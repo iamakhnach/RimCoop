@@ -49,7 +49,39 @@ public static partial class Session {
  }
 
  static void ForgetPeerDelay(Peer peer) => peerDelay.Remove(peer);
- static void ClearStepTiming() { issuedAt.Clear(); }
+
+ // ---- host: waiting for a slow guest ---------------------------------------------------------
+
+ /// <summary>The last tick each guest acknowledged (the slowest one is the one the game waits for).</summary>
+ static readonly Dictionary<Peer, int> peerAckTick = new Dictionary<Peer, int>();
+ /// <summary>Who the game is waiting for right now ("" when nobody) and for how long.</summary>
+ static string slowGuestName = "";
+ static int slowGuestSeconds;
+ static double slowGuestLoggedAt;
+
+ static void SlowGuestWaiting(double stalled) {
+  Peer? slowest = null; int least = int.MaxValue;
+  foreach (var peer in guests) {
+   if (!peer.Connected) continue;
+   int tick = peerAckTick.TryGetValue(peer, out int t) ? t : -1;
+   if (tick < least) { least = tick; slowest = peer; }
+  }
+  string name = slowest == null ? "" : NameOf(slowest);
+  bool started = slowGuestName.Length == 0;
+  slowGuestName = name.Length > 0 ? name : "?";
+  slowGuestSeconds = (int)stalled;
+  double now = Time.realtimeSinceStartup;
+  if (started || now >= slowGuestLoggedAt) {
+   slowGuestLoggedAt = now + 10;
+   CoopLog.Write("PAUSE", "Waiting for \"" + slowGuestName + "\": no answer for " + slowGuestSeconds + " s" + (slowest != null ? " (round trip " + PeerDelayMs(slowest) + " ms, waiting to send " + slowest.OutgoingCount + ")" : "") + ".");
+  }
+ }
+
+ static void SlowGuestCleared() {
+  if (slowGuestName.Length > 0) CoopLog.Write("PAUSE", "\"" + slowGuestName + "\" caught up after " + slowGuestSeconds + " s; the game goes on.");
+  slowGuestName = ""; slowGuestSeconds = 0;
+ }
+ static void ClearStepTiming() { issuedAt.Clear(); peerAckTick.Clear(); slowGuestName = ""; slowGuestSeconds = 0; }
 
  /// <summary>Round trip of steps to this guest in milliseconds (0: not measured yet).</summary>
  internal static int PeerDelayMs(Peer peer) => peerDelay.TryGetValue(peer, out double d) ? (int)Math.Round(d * 1000) : 0;

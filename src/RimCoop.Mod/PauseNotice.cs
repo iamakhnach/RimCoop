@@ -36,7 +36,7 @@ public static partial class Session {
 
  static bool HostHolding() =>
   lockHost != null && guests.Any(p => p.Connected)
-  && (lockWaiting.Count > 0 || checkpointWaiting.Count > 0 || checkpointSenders.Count > 0 || checkpointCaptureQueued || lockHostReloadPending);
+  && (lockWaiting.Count > 0 || checkpointWaiting.Count > 0 || checkpointSenders.Count > 0 || checkpointCaptureQueued || lockHostReloadPending || slowGuestName.Length > 0);
 
  /// <summary>Host: bytes of the colony handed to the network so far and in all (-1 when nothing is being sent).</summary>
  static long sendDone = -1, sendTotal = -1;
@@ -63,6 +63,7 @@ public static partial class Session {
    return;
   }
   if (checkpointCaptureQueued || checkpointWaiting.Count > 0) { stage = Coded("StageSaving"); return; }
+  if (lockWaiting.Count == 0 && slowGuestName.Length > 0) { stage = Coded("StageSlowGuest", slowGuestName, slowGuestSeconds.ToString(CultureInfo.InvariantCulture)); return; }
   stage = Coded("StageWaitingLoad", "#" + lockWaiting.Count);
  }
 
@@ -154,7 +155,8 @@ public static partial class Session {
   if (server != null) {
    if (HostHolding()) {
     HostPauseStage(out string stage, out float progress);
-    SetPauseNotice(lockPauseReason.Length > 0 ? lockPauseReason : Coded("HoldJoining"), stage, progress);
+    bool onlySlow = lockPauseReason.Length == 0 && lockWaiting.Count == 0 && checkpointWaiting.Count == 0 && checkpointSenders.Count == 0 && !checkpointCaptureQueued && !lockHostReloadPending;
+    SetPauseNotice(lockPauseReason.Length > 0 ? lockPauseReason : onlySlow ? Coded("HoldSlowGuest") : Coded("HoldJoining"), stage, progress);
     HostSendTick();
     float now = Time.realtimeSinceStartup;
     if (now >= nextPauseBroadcast) {

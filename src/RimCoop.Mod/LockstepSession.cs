@@ -23,7 +23,11 @@ public static partial class Session {
 	// Vanilla runs at most twice the speed multiplier of ticks per frame (30 at 15x); never more than this.
 	const int LockMaxTicksPerFrame = 30;
 	const int LockWindow = 120;
-	const double LockAckTimeout = 30;
+	/// <summary>A guest that stays connected but does not acknowledge for this long is reloaded as a last resort.
+	/// Before that the game simply waits for it: a slow guest is in sync, a reload would not make it faster.</summary>
+	const double LockAckTimeout = 120;
+	/// <summary>After this long without the slowest guest's answer everyone sees who the game is waiting for.</summary>
+	const double SlowGuestNoticeSeconds = 3;
 
 	static LockstepHost? lockHost;
 	static LockstepClient? lockClient;
@@ -264,6 +268,7 @@ public static partial class Session {
 		lockWaiting.Remove(peer);
 		lockExpectCheckpoint.Remove(peer);
 		ForgetPeerDelay(peer);
+		peerAckTick.Remove(peer);
 		if (lockHost != null && lockWaiting.Count == 0) lockHost.Phase = LockPhase.Running;
 	}
 
@@ -646,12 +651,17 @@ public static partial class Session {
 		}
 		if (lockAccumulator > 0) lockAccumulator = 0;
 		// Backpressure with no progress means a peer stopped acknowledging; do not stall forever.
-		if (host.CanIssue) { lockStallSince = 0; DiagAckLagCleared(); }
+		if (host.CanIssue) { if (lockStallSince > 0) SlowGuestCleared(); lockStallSince = 0; DiagAckLagCleared(); }
 		else if (lockStallSince <= 0) { lockStallSince = Time.realtimeSinceStartup; }
-		else if (Time.realtimeSinceStartup - lockStallSince > 8 && Time.realtimeSinceStartup - lockStallSince <= LockAckTimeout) { DiagAckLag(Time.realtimeSinceStartup - lockStallSince); }
-		else if (Time.realtimeSinceStartup - lockStallSince > LockAckTimeout) {
-			lockStallSince = 0;
-			LockstepScheduleResync("peer acknowledgement timeout (" + LockAckTimeout + "s)");
+		else {
+			double stalled = Time.realtimeSinceStartup - lockStallSince;
+			if (stalled > SlowGuestNoticeSeconds) SlowGuestWaiting(stalled);
+			if (stalled > 8 && stalled <= LockAckTimeout) DiagAckLag(stalled);
+			else if (stalled > LockAckTimeout) {
+				lockStallSince = 0;
+				SlowGuestCleared();
+				LockstepScheduleResync("peer acknowledgement timeout (" + LockAckTimeout + "s)");
+			}
 		}
 	}
 
@@ -982,6 +992,7 @@ public static partial class Session {
 				lockExpectCheckpoint.Remove(peer);
 				if (lockHost.Ack(lockPeerKeys.TryGetValue(peer, out string? key) ? key : peer.GetHashCode().ToString(), tick)) {
 					NoteStepAcked(peer, tick);
+					peerAckTick[peer] = tick;
 					if (lockWaiting.Remove(peer) && lockWaiting.Count == 0) {
 						AlignHostTick("resume");
 						NormalizeAiLists();

@@ -124,7 +124,7 @@
   <RimCoop.Diag.Often>Resynchronized {0} time(s) in {1} min.</RimCoop.Diag.Often>
   <RimCoop.Diag.OftenNet>Most likely someone's connection is poor: weak or unstable internet, high ping, Wi-Fi instead of a cable, a busy line. Try a cable, close downloads and streams, restart the router.</RimCoop.Diag.OftenNet>
   <RimCoop.Diag.OftenOther>Most likely it is not the internet but a difference between the games: check the mods and their settings of every player.</RimCoop.Diag.OftenOther>
-  <RimCoop.Diag.AckLag>A guest has not answered for {0} s (after {1} s the game restarts for everyone). Cause: weak internet or packet loss on the guest's side, or the guest's game froze.</RimCoop.Diag.AckLag>
+  <RimCoop.Diag.AckLag>A guest has not answered for {0} s. The game waits for them and continues by itself, no restart needed. Cause: a weak connection or packet loss on the guest's side, or their game froze. If the connection drops completely, the guest disconnects.</RimCoop.Diag.AckLag>
   <RimCoop.Diag.LostSilent>The connection to the host dropped: no data from it for over 30 s. Causes: unstable internet or Steam route; the host froze or is saving a big colony; the host closed the game. Reconnecting by itself.</RimCoop.Diag.LostSilent>
   <RimCoop.Diag.LostSteam>Steam could not connect you to the host. Check that you are both online in Steam (not invisible) and that a firewall or antivirus does not block Steam. Restarting Steam on both sides helps.</RimCoop.Diag.LostSteam>
   <RimCoop.Diag.LostSteamSend>Steam did not accept data to send to the host. Restart Steam and check your internet.</RimCoop.Diag.LostSteamSend>
@@ -142,11 +142,13 @@
   <RimCoop.PausedWaiting>Waiting {0} s · it continues by itself</RimCoop.PausedWaiting>
   <RimCoop.HoldJoining>A player is joining</RimCoop.HoldJoining>
   <RimCoop.HoldResync>Re-synchronizing the game for everyone</RimCoop.HoldResync>
+  <RimCoop.HoldSlowGuest>Waiting for a player</RimCoop.HoldSlowGuest>
   <RimCoop.StageReloadSending>Reloading the colony and sending it to {0}: {1}</RimCoop.StageReloadSending>
   <RimCoop.StageReloading>The host is reloading the colony…</RimCoop.StageReloading>
   <RimCoop.StageSending>Sending the colony to {0}: {1}</RimCoop.StageSending>
   <RimCoop.StageSaving>Saving the shared colony…</RimCoop.StageSaving>
   <RimCoop.StageWaitingLoad>Waiting for {0} to finish loading…</RimCoop.StageWaitingLoad>
+  <RimCoop.StageSlowGuest>No answer from {0} for {1} s. The game goes on when they catch up.</RimCoop.StageSlowGuest>
   <RimCoop.Pause.SendStats>Sending at {0}/s · elapsed {1} · about {2} left</RimCoop.Pause.SendStats>
   <RimCoop.Pause.SendStatsNoEta>Sending at {0}/s · elapsed {1}</RimCoop.Pause.SendStatsNoEta>
   <RimCoop.Pause.SendSlow>Sending is slow: most likely a weak link between you and the player (the host’s upload or the guest’s download) or a slow Steam route.</RimCoop.Pause.SendSlow>

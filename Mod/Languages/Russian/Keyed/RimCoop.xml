@@ -124,7 +124,7 @@
   <RimCoop.Diag.Often>Пересинхронизация уже {0} раз(а) за {1} мин.</RimCoop.Diag.Often>
   <RimCoop.Diag.OftenNet>Скорее всего, у кого-то из игроков плохое соединение: слабый или нестабильный интернет, высокий пинг, Wi-Fi вместо кабеля, занятый канал. Попробуйте кабель, закройте загрузки и стримы, перезапустите роутер.</RimCoop.Diag.OftenNet>
   <RimCoop.Diag.OftenOther>Скорее всего, дело не в интернете, а в различиях между играми: проверьте моды и их настройки у всех игроков.</RimCoop.Diag.OftenOther>
-  <RimCoop.Diag.AckLag>Один из гостей не отвечает уже {0} с (через {1} с игра перезапустится для всех). Причина: слабый интернет или потери связи у гостя, либо его игра зависла.</RimCoop.Diag.AckLag>
+  <RimCoop.Diag.AckLag>Один из гостей не отвечает уже {0} с. Игра ждёт его и продолжится сама, перезапуск не нужен. Причина: слабый интернет или потери связи у гостя, либо его игра зависла. Если связь оборвётся совсем, гость отключится.</RimCoop.Diag.AckLag>
   <RimCoop.Diag.LostSilent>Связь с хостом пропала: от него не было данных больше 30 с. Причины: нестабильный интернет или маршрут через Steam; хост завис или сохраняет большую колонию; хост закрыл игру. Переподключение идёт само.</RimCoop.Diag.LostSilent>
   <RimCoop.Diag.LostSteam>Steam не смог соединить вас с хостом. Проверьте, что вы оба в сети Steam (не «невидимка») и что брандмауэр или антивирус не блокирует Steam. Помогает перезапуск Steam у обоих.</RimCoop.Diag.LostSteam>
   <RimCoop.Diag.LostSteamSend>Steam не принял данные для отправки хосту. Перезапустите Steam и проверьте интернет.</RimCoop.Diag.LostSteamSend>
@@ -142,11 +142,13 @@
   <RimCoop.PausedWaiting>Ждём {0} с · продолжится само</RimCoop.PausedWaiting>
   <RimCoop.HoldJoining>Подключается игрок</RimCoop.HoldJoining>
   <RimCoop.HoldResync>Синхронизируем игру у всех</RimCoop.HoldResync>
+  <RimCoop.HoldSlowGuest>Ждём игрока</RimCoop.HoldSlowGuest>
   <RimCoop.StageReloadSending>Перезагружаем колонию и отправляем: {0}, {1}</RimCoop.StageReloadSending>
   <RimCoop.StageReloading>Хост перезагружает колонию…</RimCoop.StageReloading>
   <RimCoop.StageSending>Отправляем колонию: {0}, {1}</RimCoop.StageSending>
   <RimCoop.StageSaving>Сохраняем общую колонию…</RimCoop.StageSaving>
   <RimCoop.StageWaitingLoad>Ждём окончания загрузки: {0}…</RimCoop.StageWaitingLoad>
+  <RimCoop.StageSlowGuest>Нет ответа от {0} уже {1} с. Игра продолжится, когда он догонит.</RimCoop.StageSlowGuest>
   <RimCoop.Pause.SendStats>Скорость отправки {0}/с · прошло {1} · осталось около {2}</RimCoop.Pause.SendStats>
   <RimCoop.Pause.SendStatsNoEta>Скорость отправки {0}/с · прошло {1}</RimCoop.Pause.SendStatsNoEta>
   <RimCoop.Pause.SendSlow>Отправка идёт медленно: скорее всего, слабый канал между вами и игроком (отдача хоста или приём гостя) или медленный маршрут Steam.</RimCoop.Pause.SendSlow>
