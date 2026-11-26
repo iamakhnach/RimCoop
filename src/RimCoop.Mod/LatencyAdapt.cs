@@ -139,13 +139,17 @@ public static partial class Session {
 
  const double BufferMinSeconds = 0.06, BufferMaxSeconds = 0.6;
  static readonly Queue<StepBatch> guestSteps = new Queue<StepBatch>();
+ /// <summary>When each buffered step arrived (same order as guestSteps).</summary>
+ static readonly Queue<double> guestArrivals = new Queue<double>();
+ /// <summary>A buffered step older than the target plus this is played at once, whatever the measured rate says.</summary>
+ const double MaxExtraDelaySeconds = 0.3;
  static int guestQueuedTicks, guestNextTick = -1;
  static double guestLastArrival, guestGap, guestJitter, guestRate, guestRateAt, guestPlayAcc, guestPrimedAt = -1;
  static int guestRateTicks;
  static bool guestPrimed;
 
  static void ClearGuestSteps() {
-  guestSteps.Clear(); guestQueuedTicks = 0; guestNextTick = -1; guestPlayAcc = 0; guestPrimed = false;
+  guestSteps.Clear(); guestArrivals.Clear(); guestQueuedTicks = 0; guestNextTick = -1; guestPlayAcc = 0; guestPrimed = false;
   guestLastArrival = 0; guestGap = 0; guestJitter = 0; guestRateTicks = 0; guestRateAt = 0;
  }
 
@@ -155,7 +159,10 @@ public static partial class Session {
  static void QueueGuestStep(StepBatch batch) {
   double now = Time.realtimeSinceStartup;
   if (batch.Ticks > 0) {
-   if (guestLastArrival > 0) {
+   // A pause (or a speed change) between arrivals must not count as a slow clock: it would make the guest
+   // play far below the host's pace and fall seconds behind. Start the rate window again instead.
+   if (guestLastArrival > 0 && now - guestLastArrival > 0.5) { guestRateAt = now; guestRateTicks = 0; }
+   else if (guestLastArrival > 0) {
     double gap = Math.Min(2.0, now - guestLastArrival);
     guestGap = guestGap <= 0 ? gap : guestGap * 0.9 + gap * 0.1;
     guestJitter = guestJitter * 0.9 + Math.Abs(gap - guestGap) * 0.1;
@@ -170,6 +177,7 @@ public static partial class Session {
    }
   }
   guestSteps.Enqueue(batch);
+  guestArrivals.Enqueue(now);
   guestQueuedTicks += batch.Ticks;
   guestNextTick = batch.FromTick + batch.Ticks;
  }
@@ -201,11 +209,13 @@ public static partial class Session {
   int played = 0;
   while (guestSteps.Count > 0 && lockClient == state && client != null) {
    var next = guestSteps.Peek();
-   if (next.Ticks > 0 && guestPlayAcc < next.Ticks * 0.5) break;
+   bool overdue = now - guestArrivals.Peek() > target + MaxExtraDelaySeconds;
+   if (next.Ticks > 0 && guestPlayAcc < next.Ticks * 0.5 && !overdue) break;
    if (played > 0 && clock.Elapsed.TotalMilliseconds > FrameTickBudgetMs) break;
    guestSteps.Dequeue();
+   guestArrivals.Dequeue();
    guestQueuedTicks -= next.Ticks;
-   guestPlayAcc -= next.Ticks;
+   guestPlayAcc = Math.Max(guestPlayAcc - next.Ticks, overdue ? 0 : double.MinValue);
    played++;
    if (!state.CanAccept(next)) { ClearGuestSteps(); GuestStepGap(state, next); return; }
    ApplyRand(new RandState { Seed = next.RandSeed, Iterations = next.RandIterations, Tick = next.FromTick });
