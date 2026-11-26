@@ -1227,6 +1227,26 @@ static class LockstepTickPatch {
 }
 
 /// <summary>
+/// Map generation that the shared simulation itself starts (a caravan arriving at a site, an ambush, a caravan
+/// meeting, transport pods landing, settling) is queued by RimWorld as a long event and runs on a later frame,
+/// outside the shared tick. The host stops its clock while the event runs, a guest may still be playing buffered
+/// steps, so the map was entered at different ticks (or, in one log, only on the host: the guest still had the
+/// caravan on the world map). Such events run right away instead, inside the tick, the same on every peer.
+/// </summary>
+[HarmonyLib.HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.QueueLongEvent), new[] { typeof(Action), typeof(string), typeof(bool), typeof(Action<Exception>), typeof(bool), typeof(bool), typeof(Action) })]
+static class SimulationMapEventPatch {
+ static bool Prefix(Action action, string textKey, Action<Exception> exceptionHandler, Action callback) {
+  if (!Session.InSimulation || action == null || (textKey != "GeneratingMapForNewEncounter" && textKey != "GeneratingMap")) return true;
+  var clock = System.Diagnostics.Stopwatch.StartNew();
+  try { action(); }
+  catch (Exception e) { if (exceptionHandler != null) exceptionHandler(e); else Log.Error("[RimCoop] Map generation inside the shared clock failed: " + e); }
+  try { callback?.Invoke(); } catch (Exception e) { Log.Error("[RimCoop] Map generation callback failed: " + e); }
+  CoopLog.Write("MOD", "Generated a map inside the shared clock at tick " + Find.TickManager.TicksGame + " (" + textKey + ", " + clock.ElapsedMilliseconds + " ms).");
+  return false;
+ }
+}
+
+/// <summary>
 /// In a co-op session the game advances only through the shared clock. On some computers RimWorld ran one
 /// extra tick right after a checkpoint load (outside TickManagerUpdate), so the host restarted at tick N+1
 /// while guests loaded the same save at N: every guest hit a step gap and asked for a resync, forever.
