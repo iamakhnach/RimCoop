@@ -104,11 +104,14 @@ internal static class SetupMirror {
   var world = Find.World;
   if (world == null) return "";
   if (ReferenceEquals(world, signedWorld)) return signature;
+  // While a save is still loading (an older or newer game version, a world being set up) parts of the
+  // world can be missing; the signature then waits for the next call instead of failing the lobby.
+  if (world.info == null || world.grid == null || world.factionManager == null || world.worldObjects == null) return "";
   var sb = new StringBuilder();
-  sb.Append(world.info.name).Append('|').Append(world.info.seedString).Append('|').Append(Find.WorldGrid.TilesCount).Append('\n');
-  var factions = Find.FactionManager.AllFactionsListForReading;
-  foreach (var f in factions) sb.Append(f.def?.defName).Append(',').Append(f.Name).Append('\n');
-  foreach (var settlement in Find.WorldObjects.Settlements) sb.Append(settlement.Tile.tileId).Append(',').Append(factions.IndexOf(settlement.Faction)).Append(',').Append(settlement.Name).Append('\n');
+  sb.Append(world.info.name).Append('|').Append(world.info.seedString).Append('|').Append(world.grid.TilesCount).Append('\n');
+  var factions = world.factionManager.AllFactionsListForReading;
+  foreach (var f in factions) if (f != null) sb.Append(f.def?.defName).Append(',').Append(f.Name).Append('\n');
+  foreach (var settlement in world.worldObjects.Settlements) if (settlement != null) sb.Append(settlement.Tile.tileId).Append(',').Append(factions.IndexOf(settlement.Faction)).Append(',').Append(settlement.Name).Append('\n');
   signedWorld = world;
   return signature = SyncDigest.Combine(sb.ToString()).Substring(0, 32);
  }
