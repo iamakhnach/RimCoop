@@ -1,0 +1,180 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using RimCoop.Core;
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace RimCoop {
+// Native-interface input bridge. Under lockstep, a supported player action is not executed
+// locally: it becomes a command that every peer applies in the same step batch.
+[HarmonyPatch(typeof(Pawn_DraftController), "set_Drafted")]
+static class NativeDraftInputPatch {
+ static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_DraftController)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
+ static bool Prefix(Pawn_DraftController __instance,bool value){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot)return true;
+  // Only forward direct player input. Other game and mod code remains local.
+  if(!NativeInputEvent.IsPlayerMouse())return true;
+  var pawn=pawnField?.GetValue(__instance) as Pawn;
+  if(pawn==null)return false;
+  Session.SendNativeDraft(pawn.thingIDNumber,value,NativeInputEvent.MapOf(pawn));
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(Pawn_WorkSettings), "SetPriority")]
+static class NativeWorkPriorityInputPatch {
+ static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_WorkSettings)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
+ static bool Prefix(Pawn_WorkSettings __instance,WorkTypeDef __0,int __1){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot)return true;
+  if(!NativeInputEvent.IsPlayerMouse())return true;
+  var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn==null)return false;
+  Session.SendNativeWork(pawn.thingIDNumber,__0.defName,__1,NativeInputEvent.MapOf(pawn));return false;
+ }
+}
+
+[HarmonyPatch(typeof(Pawn_TimetableTracker), "SetAssignment")]
+static class NativeScheduleInputPatch {
+ static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_TimetableTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
+ static bool Prefix(Pawn_TimetableTracker __instance,int __0,TimeAssignmentDef __1){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot)return true;
+  if(!NativeInputEvent.IsPlayerMouse())return true;
+  var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn==null)return false;
+  Session.SendNativeSchedule(pawn.thingIDNumber,__0,__1.defName,NativeInputEvent.MapOf(pawn));return false;
+ }
+}
+
+[HarmonyPatch(typeof(TickManager), "set_CurTimeSpeed")]
+static class NativeTimeInputPatch {
+ static bool Prefix(TimeSpeed __0){
+  // Host speed is its own; only a guest forwards speed changes to the host.
+  if(!Session.NativeClientLoaded||Session.ApplyingNativeSnapshot)return true;
+  if(!NativeInputEvent.IsPlayerInput())return true;
+  int speed=(int)__0;if(speed<0||speed>4)return false; // 4: ultrafast (Smart Speed and similar mods)
+  Session.SendNativeSpeed(speed);return false;
+ }
+}
+
+[HarmonyPatch]
+static class NativeMoveInputPatch {
+ static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_JobTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
+ // RimWorld 1.6: TryTakeOrderedJob(Job job, JobTag? tag, bool requestQueueing). Resolve by name and first parameter.
+ static MethodBase TargetMethod()=>AccessTools.GetDeclaredMethods(typeof(Pawn_JobTracker)).FirstOrDefault(m=>m.Name=="TryTakeOrderedJob"&&m.GetParameters().Length>0&&m.GetParameters()[0].ParameterType==typeof(Job));
+ static bool Prefix(Pawn_JobTracker __instance,Job __0,JobTag? __1,bool __2){
+  // TryTakeOrderedJob marks the job player-forced itself, so any job ordered from this player's input counts.
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||Session.InSimulation||JobSync.Replaying>0||__0==null||!NativeInputEvent.IsPlayerMouse())return true;
+  var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn==null)return true;
+  if(!HostOrders.Controllable(pawn)){Session.Notify("This pawn cannot receive synchronized player orders");return false;}
+  // A guest must never execute a player order locally and then execute it a
+  // second time on the host. Forward the supported order and suppress local AI.
+  if(pawn.Drafted&&__0.def==JobDefOf.Goto&&__0.targetA.Cell.IsValid){Session.SendNativeMove(pawn.thingIDNumber,__0.targetA.Cell.x,__0.targetA.Cell.z,NativeInputEvent.MapOf(pawn));return false;}
+  if(pawn.Drafted&&(__0.def==JobDefOf.AttackMelee||__0.def==JobDefOf.AttackStatic)){var target=__0.targetA.Thing;if(target!=null&&target.thingIDNumber>0){int mode=__0.def==JobDefOf.AttackStatic?2:target is Pawn victim&&victim.Downed&&__0.killIncappedTarget?3:1;Session.SendNativeAttack(pawn.thingIDNumber,target.thingIDNumber,mode,NativeInputEvent.MapOf(pawn));return false;}}
+  JobSync.Capture(pawn,__0,__1,__2);
+  return false;
+ }
+}
+
+[HarmonyPatch]
+static class NativeStopInputPatch {
+ static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_JobTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
+ // RimWorld 1.6: StopAll(bool ifLayingKeepLaying, bool canReturnToPool).
+ static MethodBase TargetMethod()=>AccessTools.GetDeclaredMethods(typeof(Pawn_JobTracker)).FirstOrDefault(m=>m.Name=="StopAll");
+ static bool Prefix(Pawn_JobTracker __instance){if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||!NativeInputEvent.IsPlayerInput())return true;var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn?.Drafted!=true)return true;Session.SendNativeStop(pawn.thingIDNumber,NativeInputEvent.MapOf(pawn));return false;}
+}
+
+// Route native designation clicks through the host. AddDesignation is where
+// RimWorld commits most mining, harvesting, hunting and construction marks.
+[HarmonyPatch]
+static class NativeDesignationInputPatch {
+ static readonly FieldInfo targetField=AccessTools.GetDeclaredFields(typeof(Designation)).FirstOrDefault(f=>f.FieldType==typeof(LocalTargetInfo));
+ static MethodBase TargetMethod()=>AccessTools.Method(typeof(DesignationManager),"AddDesignation",new[]{typeof(Designation)});
+ static bool Prefix(DesignationManager __instance,Designation __0){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||__0==null||!NativeInputEvent.IsPlayerMouse())return true;
+  string map=NativeInputEvent.MapOf(__instance.map);
+  if(targetField?.GetValue(__0) is not LocalTargetInfo target)return Block("Native designation target could not be read; order was not applied");
+  var task=TaskFor(__0.def?.defName??"");
+  if(task==ColonyTask.None)return Block("This native designation is not synchronized yet; it was not applied");
+  // A drag designates cell by cell; the batcher sends one command per frame for all of them.
+  if(target.HasThing){var thing=target.Thing;if(thing==null)return Block("Designation target disappeared");DesignationBatcher.Designate(map,task,new BatchTarget{Thing=thing.thingIDNumber});return false;}
+  var cell=target.Cell;if(!cell.IsValid)return Block("Designation cell is invalid");
+  DesignationBatcher.Designate(map,task,new BatchTarget{X=cell.x,Z=cell.z});return false;
+ }
+ static ColonyTask TaskFor(string def){switch(def){
+  case "Mine":return ColonyTask.Mine;case "CutPlant":return ColonyTask.Cut;case "HarvestPlant":return ColonyTask.Harvest;
+  case "Deconstruct":return ColonyTask.Deconstruct;case "Haul":return ColonyTask.Haul;case "Hunt":return ColonyTask.Hunt;
+  case "Strip":return ColonyTask.Strip;case "Claim":return ColonyTask.Claim;case "Uninstall":return ColonyTask.Uninstall;
+  default:return ColonyTask.None;
+ }}
+ static bool Block(string message){Session.Notify(message);return false;}
+}
+
+[HarmonyPatch(typeof(CompForbiddable),"set_Forbidden")]
+static class NativeForbidInputPatch {
+ static readonly FieldInfo parentField=AccessTools.GetDeclaredFields(typeof(ThingComp)).FirstOrDefault(f=>typeof(ThingWithComps).IsAssignableFrom(f.FieldType));
+ static bool Prefix(CompForbiddable __instance,bool value){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||!NativeInputEvent.IsPlayerMouse())return true;
+  var thing=parentField?.GetValue(__instance) as Thing;
+  if(thing==null){Session.Notify("Could not resolve item for forbid order");return false;}
+  DesignationBatcher.Designate(NativeInputEvent.MapOf(thing.MapHeld),value?ColonyTask.Forbid:ColonyTask.Unforbid,new BatchTarget{Thing=thing.thingIDNumber});
+  return false;
+ }
+}
+
+// The native cancel tool removes marks through either the target or cell path.
+[HarmonyPatch]
+static class NativeDesignationRemoveInputPatch {
+ static IEnumerable<MethodBase> TargetMethods()=>AccessTools.GetDeclaredMethods(typeof(DesignationManager)).Where(m=>m.Name=="TryRemoveDesignationOn"||m.Name=="TryRemoveDesignationAt").Where(m=>{var p=m.GetParameters();return p.Length>0&&(p[0].ParameterType==typeof(Thing)||p[0].ParameterType==typeof(IntVec3));});
+ static bool Prefix(DesignationManager __instance,object[] __args){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||!NativeInputEvent.IsPlayerMouse()||__args.Length==0)return true;
+  string map=NativeInputEvent.MapOf(__instance.map);
+  if(__args[0] is Thing thing){DesignationBatcher.Designate(map,ColonyTask.Cancel,new BatchTarget{Thing=thing.thingIDNumber});return false;}
+  if(__args[0] is IntVec3 cell&&cell.IsValid){DesignationBatcher.Designate(map,ColonyTask.Cancel,new BatchTarget{X=cell.x,Z=cell.z});return false;}
+  return true;
+ }
+}
+
+[HarmonyPatch]
+static class NativeBuildInputPatch {
+ static readonly FieldInfo stuffField=AccessTools.Field(typeof(Designator_Build),"stuffDef");
+ static readonly FieldInfo rotationField=AccessTools.Field(typeof(Designator_Place),"placingRot");
+ static MethodBase TargetMethod()=>AccessTools.Method(typeof(Designator_Build),"DesignateSingleCell",new[]{typeof(IntVec3)});
+ static bool Prefix(Designator_Build __instance,IntVec3 __0){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||!NativeInputEvent.IsPlayerMouse())return true;
+  var def=__instance.PlacingDef;
+  if(def==null||!__0.IsValid){Session.Notify("Could not resolve native building placement");return false;}
+  // The StuffDef property, not the field: the field stays empty while the building uses its default material (wood).
+  // When no material was picked, the game builds with the default one for this building: send that, not nothing.
+  var stuff=def is ThingDef td&&td.MadeFromStuff?(__instance.StuffDef??GenStuff.DefaultStuffFor(td)):null;
+  var rotation=rotationField?.GetValue(__instance) is Rot4 r?r.AsInt:0;
+  DesignationBatcher.Build(NativeInputEvent.MapOf(Find.CurrentMap),def.defName,stuff?.defName??"",rotation,__0.x,__0.z);
+  return false;
+ }
+}
+
+// Cancelling blueprints is covered by the generic designator bridge (NativeDesignatorInput.cs).
+
+static class NativeInputEvent {
+ // Player input = a change made while IMGUI processes a mouse or keyboard event and the shared
+ // simulation is not running. Keyboard events matter: gizmo hotkeys (draft, forbid) arrive as
+ // KeyDown, and treating them as game code let them change only the local copy of the world.
+ // QA probes drive the vanilla UI code paths without a real IMGUI event.
+ static int simulated;
+ internal sealed class SimulatedInput:System.IDisposable{public SimulatedInput(){simulated++;}public void Dispose(){simulated--;}}
+ internal static System.IDisposable Simulate()=>new SimulatedInput();
+ internal static bool IsPlayerInput(){
+  if(Session.InSimulation)return false;
+  if(simulated>0)return true;
+  var current=Event.current;if(current==null)return false;
+  var type=current.type;
+  return type==EventType.MouseUp||type==EventType.MouseDown||type==EventType.KeyDown||type==EventType.KeyUp||type==EventType.Used;
+ }
+ internal static bool IsPlayerMouse()=>IsPlayerInput();
+ internal static string MapOf(Pawn? pawn)=>MapOf(pawn?.Map);
+ internal static string MapOf(Map? map)=>map?.uniqueID.ToString()??Session.LockstepMapId();
+ internal static bool IsContextClick(){var current=Event.current;return current!=null&&(current.type==EventType.MouseUp||current.type==EventType.MouseDown)&&current.button==1;}
+}
+}

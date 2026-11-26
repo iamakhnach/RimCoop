@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimCoop — Co-op (experimental)</name>
+  <author>STICKEERS</author>
+  <packageId>stickeers.rimcoop</packageId>
+  <modVersion>0.24.0</modVersion>
+  <supportedVersions>
+    <li>1.6</li>
+  </supportedVersions>
+  <description>Play one colony together with friends, in RimWorld's own interface.
+Русское описание — ниже.
+
+═══ ENGLISH ═══
+
+WHAT IT DOES
+Every player runs the same colony at the same moment (deterministic lockstep). The host keeps the clock; every order of every player happens on all computers at once. Nothing is streamed as video — each player sees the real game and plays it with the usual controls.
+
+FEATURES
+• Lobby: open a lobby, let friends in, then start a new colony or load any save together.
+• New colony together: guests see the same setup windows as the host — scenario, storyteller, world, landing site, ideoligion, colonists — in read-only mode; only the host makes choices. If a window cannot be shown, guests see the host's screen instead. Click on it to point at something.
+• Almost everything is synchronized: orders and drafting, building, zones and areas, research, work, schedules, policies, bills, item and colonist buttons, abilities and psycasts, trade, transport pods, caravans, rituals, letters and events, DLC content (Royalty, Ideology, Biotech, Anomaly, Odyssey including the gravship).
+• "Colony decisions" panel: events that ask the colony something are shown to everyone; whoever answers first decides (or the game waits for an answer — host setting).
+• Chat (Enter), map pings (Alt + left click), cursors of other players.
+• Guest permissions: the host chooses whether guests may change the speed, give orders and manage the colony.
+• Mods: mods that support the Multiplayer API work out of the box; Allow Tool is supported; mods' randomness and timing are made deterministic automatically; mod windows are synchronized, or read-only for guests when that is not safe. The game's Mods window shows a compatibility mark for each mod.
+• Mod check on join: if a guest's mods, their order or settings differ from the host's, RimCoop shows exactly what differs and can make the guest's list the same as the host's (Steam Workshop mods are subscribed and downloaded), then restarts and reconnects.
+• Safety: if the game drifts apart, it is resynchronized from the host. Only the host saves; a guest who loses the connection keeps a copy of the colony.
+• Interface in English and Russian.
+
+HOW TO CONNECT
+Host:
+1. Main menu → Co-op → Host a game → Open lobby.
+2. Start a new colony or load a save. An already running colony can be opened too: Co-op in the in-game menu.
+Guest, with Steam:
+• Stay in the main menu, open Co-op — the game appears under "Steam friends hosting co-op". You can also use "Join game" in Steam or the host's invitation. No address or port is needed.
+Guest, without Steam:
+• The host presses "Copy invitation" and sends it (address, port 30503 by default, 6-digit room code).
+• Co-op → Join a friend → enter them → Join.
+The colony loads for guests by itself. In the game, the "co-op" tab in the bottom bar shows who is playing, the invitation and guest permissions.
+
+KNOWN ISSUES
+• Experimental mod: back up your saves.
+• All players need the same RimWorld version, the same RimCoop version, and the same mods in the same order with the same settings.
+• Do not combine with other multiplayer mods (e.g. Multiplayer).
+• A connection by address is not encrypted: use it on a local network or a virtual LAN (Radmin VPN, ZeroTier, Tailscale); do not open the port to the whole internet. Steam connections go through Steam.
+• Some actions are not synchronized yet (e.g. reforming an ideoligion, renaming, reordering some bills, linked storage groups, some mod buttons). They are refused with a message instead of happening on one computer only.
+• Windows of some mods are read-only for guests (e.g. Character Editor, Map Preview).
+• With mods that generate the world differently on each computer, guests see the host's screen during colony setup instead of their own windows.
+• Mod sync downloads only Steam Workshop mods; local mods must be copied by hand.
+• Joining and resynchronization pause the game and reload it for everyone for a moment.
+• The gravship and games with 3 or more players are tested less than the rest.
+
+═══ РУССКИЙ ═══
+
+ЧТО ЭТО
+Полноценный кооператив: несколько игроков управляют одной колонией одновременно. У всех игроков идёт одна и та же игра (детерминированный lockstep): хост задаёт время, а каждый приказ любого игрока выполняется на всех компьютерах в один и тот же момент. Это не трансляция видео — каждый видит настоящую игру и играет привычным управлением.
+
+ВОЗМОЖНОСТИ
+• Лобби: откройте лобби, дождитесь друзей и начните новую колонию или загрузите любое сохранение вместе.
+• Новая колония вместе: гости видят те же окна создания, что и хост, — сценарий, рассказчик, мир, место высадки, идеология, колонисты — в режиме просмотра; выбирает только хост. Если окно показать нельзя, гости видят экран хоста. Щёлкните по нему, чтобы показать на что-нибудь.
+• Синхронизируется почти всё: приказы и призыв, строительство, зоны и области, исследования, работа, расписание, политики, заказы, кнопки предметов и колонистов, способности и пси-силы, торговля, транспортные капсулы, караваны, ритуалы, письма и события, содержимое DLC (Royalty, Ideology, Biotech, Anomaly, Odyssey, включая гравикорабль).
+• Панель «Решения колонии»: события, в которых игра что-то спрашивает, видят все; решает тот, кто ответил первым (или игра ждёт ответа — настройка хоста).
+• Чат (Enter), метки на карте (Alt + левый клик), курсоры других игроков.
+• Права гостей: хост решает, могут ли гости менять скорость, отдавать приказы и управлять колонией.
+• Моды: моды с поддержкой Multiplayer API работают сразу; поддерживается Allow Tool; случайность и время в модах автоматически делаются одинаковыми у всех; окна модов синхронизируются, а если это небезопасно — у гостей открываются только для просмотра. В окне «Моды» у каждого мода есть отметка совместимости.
+• Проверка модов при подключении: если у гостя другие моды, порядок или настройки, RimCoop покажет, что именно отличается, и может сделать список гостя таким же, как у хоста (моды из Мастерской Steam подписываются и скачиваются сами), после чего перезапустит игру и переподключится.
+• Надёжность: если игры у игроков разойдутся, игра пересинхронизируется с хоста. Сохраняет только хост; если у гостя оборвалась связь, у него остаётся копия колонии.
+• Интерфейс на русском и английском.
+
+КАК ПОДКЛЮЧИТЬСЯ
+Хост:
+1. Главное меню → Кооператив → Создать игру → Открыть лобби.
+2. Начните новую колонию или загрузите сохранение. Можно открыть и уже запущенную колонию: «Кооператив» в меню игры.
+Гость через Steam:
+• Оставайтесь в главном меню и откройте «Кооператив» — игра хоста появится в списке «Друзья в Steam, которые ведут кооператив». Также можно нажать «Присоединиться к игре» в Steam или принять приглашение хоста. Адрес и порт не нужны.
+Гость без Steam:
+• Хост нажимает «Скопировать приглашение» и отправляет его (адрес, порт — по умолчанию 30503, 6-значный код комнаты).
+• Кооператив → Подключиться → введите данные → Подключиться.
+Колония загрузится у гостя сама. В игре вкладка «кооп» на нижней панели показывает, кто играет, приглашение и права гостей.
+
+ИЗВЕСТНЫЕ ПРОБЛЕМЫ
+• Мод экспериментальный: делайте резервные копии сохранений.
+• У всех игроков должны совпадать версия RimWorld, версия RimCoop, моды, их порядок и настройки.
+• Не используйте вместе с другими мультиплеерными модами (например, Multiplayer).
+• Соединение по адресу не шифруется: используйте его в локальной сети или виртуальной (Radmin VPN, ZeroTier, Tailscale) и не открывайте порт всему интернету. Соединение через Steam идёт через сеть Steam.
+• Некоторые действия пока не синхронизируются (например, реформа идеологии, переименование, перестановка некоторых заказов, связанные группы хранения, отдельные кнопки модов). Вместо того чтобы сработать только на одном компьютере, они отклоняются с сообщением.
+• Окна некоторых модов у гостей открываются только для просмотра (например, Character Editor, Map Preview).
+• С модами, которые генерируют мир по-разному на каждом компьютере, гости при создании колонии видят экран хоста вместо своих окон.
+• Синхронизация модов скачивает только моды из Мастерской Steam; локальные моды нужно скопировать вручную.
+• Подключение и пересинхронизация ненадолго ставят игру на паузу и перезагружают её у всех.
+• Гравикорабль и игра втроём и больше проверены меньше остального.</description>
+</ModMetaData>

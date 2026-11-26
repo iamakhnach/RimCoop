@@ -1,0 +1,220 @@
+/Users/ivanmakhnach/Documents/Codex/2026-10-18/coop-anything-main-plugin-coop-anything-5/outputs/RimCoop/tests/RimCoop.Checks/Program.cs(204,321): warning CS8602: Разыменование вероятной пустой ссылки. [/Users/ivanmakhnach/Documents/Codex/2026-10-18/coop-anything-main-plugin-coop-anything-5/outputs/RimCoop/tests/RimCoop.Checks/RimCoop.Checks.csproj]
+/Users/ivanmakhnach/Documents/Codex/2026-10-18/coop-anything-main-plugin-coop-anything-5/outputs/RimCoop/tests/RimCoop.Checks/Program.cs(204,309): warning CS8604: Возможно, аргумент-ссылка, допускающий значение NULL, для параметра "source" в "IEnumerable<Frame> Enumerable.Take<Frame>(IEnumerable<Frame> source, int count)". [/Users/ivanmakhnach/Documents/Codex/2026-10-18/coop-anything-main-plugin-coop-anything-5/outputs/RimCoop/tests/RimCoop.Checks/RimCoop.Checks.csproj]
+PASS snapshot roundtrip with Unicode and identities
+PASS fragmented TCP reads
+PASS oversized frame rejected before allocation
+PASS negative frame length rejected
+PASS truncated frame rejected
+PASS unknown message rejected
+PASS wrong protocol rejected
+PASS wrong token rejected
+PASS different build rejected
+PASS trailing command payload rejected
+PASS duplicate pawn IDs rejected
+PASS NaN health rejected
+PASS loopback handshake, snapshot, command, reconnect
+PASS network duplicate sequence disconnects sender
+PASS host denies control without permission
+PASS host rejects invalid speed
+PASS host executes permitted pause
+PASS map terrain, fog, roof and rotated footprint roundtrip
+PASS partial transfer never replaces visible map
+PASS missing tile chunk prevents commit
+PASS duplicate tile chunk rejected
+PASS stale map revision rejected
+PASS wrong revision chunk rejected
+PASS entity removal and map switch replace prior state
+PASS duplicate entity identities rejected
+PASS entity outside map rejected
+PASS terrain palette overflow rejected
+PASS invalid chunk alignment rejected
+PASS receiver reset permits reconnect from revision 1
+PASS maximum map fits individual bounded frames
+PASS multi-batch entity snapshot
+PASS map snapshot over real TCP with backpressure
+PASS intent and result roundtrip
+PASS same command retry executes once
+PASS command ID cannot be reused for another destination
+PASS denied command stays denied on retry after permission changes
+PASS expired connection scope never executes
+PASS evicted ID never executes twice
+PASS out of order command rejected
+PASS new command ID executes after a denial
+PASS separate connections have independent command IDs
+PASS execution rejection is returned and cached
+PASS unknown order and invalid ID rejected by decoder
+PASS control permissions and draft state snapshot roundtrip
+PASS dense colony supports more than previous 32768 entity limit
+PASS delta atomically updates terrain flags and entities
+PASS delta tombstone removes entity
+PASS unchanged map delta contains only begin and end
+PASS palette or topology change requires full snapshot
+PASS baseline mismatch triggers explicit recovery
+PASS duplicate delta chunk rejected without publishing
+PASS missing delta chunk prevents commit
+PASS unknown tombstone rejected
+PASS stale or wrong delta revision rejected
+PASS publisher sends delta only after exact ACK
+PASS publisher recovery forces full snapshot
+PASS recovery replaces invalid high local revision
+PASS map switch uses full snapshot after acknowledged baseline
+MEASURE one-object update: full=663857 delta=134 payload bytes
+PASS one-object delta greatly reduces payload
+PASS ACK pipeline over TCP applies delta and confirms baseline
+PASS building catalogue roundtrip with material costs
+PASS duplicate building defs rejected
+PASS duplicate building materials rejected
+PASS build command definition and material roundtrip
+PASS retry cannot change building material
+PASS building permission is separate from command acceptance
+PASS combat target and style roundtrip
+PASS retry cannot change attack target
+PASS relation and downed state roundtrip
+PASS invalid faction relation rejected
+PASS corpse identity survives full and delta transfer
+PASS invalid corpse self identity rejected
+PASS entity faction change is replicated in delta
+PASS invalid entity relation rejected
+PASS colony task and target roundtrip
+PASS task marks survive full and delta transfer
+PASS mining cell marker survives delta without revealing terrain
+PASS unknown work flag rejected
+PASS pawn hunting mark roundtrip
+PASS task retry cannot change work type
+PASS outdated rendered map is preserved in command envelope
+PASS busy consumer resumes bounded incoming queue without disconnect
+PASS zone intent rectangle and target roundtrip
+PASS stockpile metadata and membership full roundtrip
+PASS growing toggles and crop roundtrip
+PASS zone settings delta preserves old map until commit
+PASS zone creation and deletion through deltas
+PASS zone expansion updates membership delta
+PASS missing full zone frame rejected
+PASS missing delta zone frame retains previous revision
+PASS duplicate zone frame rejected
+PASS unknown zone membership rejected
+PASS invalid zone priority and duplicate filter rejected
+PASS zone rectangle retry cannot change corner
+PASS zone catalogue roundtrip
+PASS world busy/resume envelope roundtrip
+PASS invalid world scope rejected
+PASS result scope identifies retired command channel
+PASS retired ACK cannot establish old world baseline
+PASS retired ACK must match known map and revision
+PASS rotated scope denies old ID and allows fresh order
+PASS world reset abandons partial map and allows reused entity ID
+PASS work priority and schedule state roundtrip
+PASS disabled work remains disabled after roundtrip
+PASS disabled work with active priority rejected
+PASS out of range priority rejected
+PASS unknown timetable assignment rejected
+PASS incomplete timetable rejected
+PASS duplicate worker identity rejected
+PASS duplicate work definition rejected
+PASS work column length mismatch rejected
+PASS work state scope and map required
+PASS work and schedule intent roundtrip
+PASS schedule retry cannot change assigned hour
+PASS work mode is permission guarded and deduplicated
+PASS null native assignment label is rejected cleanly
+PASS work decoder bounds worker count before allocation
+PASS research catalogue and fractional progress roundtrip
+PASS unknown current research rejected
+PASS duplicate research definitions rejected
+PASS research nonfinite progress rejected
+PASS research invalid cost rejected
+PASS finished research cannot remain active
+PASS finished research cannot be available
+PASS research count bounded before decoding
+PASS research trailing bytes rejected
+PASS research state requires valid scope
+PASS research intent roundtrip and conflicting retry
+PASS research permission rejection is cached
+PASS production queue and native bill identity roundtrip
+PASS production queue order preserved
+PASS duplicate native bill identity rejected across tables
+PASS duplicate table identity rejected
+PASS duplicate recipe rejected
+PASS production scopes cannot be empty
+PASS production map cannot be empty
+PASS production mode bounds rejected
+PASS production store bounds rejected
+PASS negative native repeat count rejected
+PASS production invalid skill ranges rejected
+PASS nonfinite ingredient search radius rejected
+PASS native bill limit enforced
+PASS production table count bounded before allocation
+PASS production trailing bytes rejected
+PASS production bill survives unavailable recipe catalogue
+PASS production Unicode table labels preserved
+PASS bill identity and table target in intent roundtrip
+PASS bill retry cannot select a different native bill
+PASS bill permission denial cannot execute on retry
+PASS storage quality and hit points survive full snapshot
+PASS storage filter ranges update atomically through delta
+PASS reversed storage quality rejected
+PASS unknown storage quality rejected
+PASS reversed storage hit points rejected
+PASS nonfinite storage hit points rejected
+PASS storage hit points outside normalized range rejected
+PASS storage range intent carries both endpoints
+PASS bill ingredient filter roundtrip
+PASS unknown bill ingredient selection rejected
+PASS duplicate bill ingredient definition rejected
+PASS duplicate allowed bill ingredient rejected
+PASS content fingerprints preserve active load order
+PASS content fingerprint changes for mod XML
+PASS content fingerprint changes for mod DLL
+PASS content fingerprint changes for game assembly
+PASS content fingerprint includes saved mod settings
+PASS content fingerprint excludes personal preferences
+PASS content fingerprint excludes mod documentation
+PASS content fingerprint independent of installation path
+PASS content fingerprint detects added definition files
+PASS content fingerprint rejects missing content pack
+PASS forced native pause is distinct from requested speed
+PASS pause reason length bounded
+PASS allowed area bitset and assignment roundtrip
+PASS home area is explicitly read only
+PASS unrestricted pawn assignment survives roundtrip
+PASS temporarily ignored area remains assigned
+PASS unknown assigned area rejected
+PASS duplicate allowed area identity rejected
+PASS duplicate area pawn identity rejected
+PASS area cell payload length checked
+PASS area padding bits cannot contain phantom cells
+PASS area dimensions bounded before allocation
+PASS area scope required
+PASS allowed area maximum map fits network budget
+PASS area truncated bitset rejected
+PASS area trailing bytes rejected
+PASS area rectangle endpoints preserved in command
+PASS area retry cannot replace its target
+PASS area assignment needs pawn permission
+PASS area painting needs colony permission
+PASS time permissions cannot edit colony or pawns
+PASS unknown future command is denied by default
+PASS pawn policy state roundtrip preserves all settings
+PASS unavailable policy tracker encoded explicitly
+PASS unknown assigned policy rejected
+PASS food cannot reference an apparel policy
+PASS drug cannot reference a food policy
+PASS duplicate opaque policy key rejected
+PASS unknown policy kind rejected
+PASS invalid medical care category rejected
+PASS invalid hostility response rejected
+PASS duplicate pawn policy row rejected
+PASS pawn policy catalogue bounded before allocation
+PASS pawn policy scope is required
+PASS pawn policy trailing bytes rejected
+PASS policy assignment intent preserves opaque identity
+PASS pawn policies require pawn permission
+PASS opaque identity is stable for live object
+PASS opaque identity does not alias equal native values
+PASS deleted policy key cannot resolve recreated policy
+PASS world reset retires all opaque policy references
+PASS catalogue refresh preserves only live reference keys
+PASS forced apparel count preserved in policy snapshot
+PASS forced apparel count bounds rejected
+PASS release forced apparel uses pawn permission
+216 checks passed

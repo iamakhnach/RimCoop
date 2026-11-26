@@ -1,0 +1,14 @@
+# Build output
+**/bin/
+**/obj/
+# Собранные файлы мода: их делает tools/build-and-install.sh
+Mod/Assemblies/*.dll
+
+# Старые снимки проекта (копии перед правками), в истории git они не нужны
+backup/
+
+# IDE / OS
+*.user
+.vs/
+.idea/
+.DS_Store

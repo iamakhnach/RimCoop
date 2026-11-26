@@ -1,0 +1,45 @@
+[RimCoop] Initialized; Root.Update patch installed; protocol 11
+[RimCoop QA] Host started on generated test colony
+[RimCoop QA] Socket observer connected
+[RimCoop QA] Real map received: 250x250, 33419 entities
+[RimCoop QA] Spawn and stack count replicated
+[RimCoop QA] Deletion replicated
+[RimCoop QA] Remote pause applied to real TickManager
+[RimCoop QA] Remote draft applied to real colonist
+[RimCoop QA] Duplicate command received cached result
+[RimCoop QA] Invalid destination rejected
+[RimCoop QA] Real colonist reached remotely ordered destination
+[RimCoop QA] Revoked pawn permission prevented undraft
+[RimCoop QA] Remote undraft applied
+[RimCoop QA] Socket observer connected
+[RimCoop QA] Fresh connection received full live map
+[RimCoop QA] Expired connection command rejected
+[RimCoop QA] Ready for separate game client
+[RimCoop QA] External wait: tick=310 speed=Paused pawn=(122, 0, 128) job=Wait_Wander meleeDead= meleeDowned= meleeSpawned= corpse=
+[RimCoop QA] External wait: tick=481 speed=Paused pawn=(122, 0, 122) job=GotoWander meleeDead= meleeDowned= meleeSpawned= corpse=
+[RimCoop QA] Melee combat fixture spawned
+[RimCoop QA ATTACK] id=18 style=1 targetDowned=False
+[RimCoop QA ATTACK] accepted=True killDowned=False job=AttackMelee
+[RimCoop QA] External wait: tick=2203 speed=Superfast pawn=(120, 0, 118) job=Wait_Combat meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] Ranged combat fixture spawned
+[RimCoop QA ATTACK] id=23 style=2 targetDowned=False
+[RimCoop QA ATTACK] accepted=True killDowned=False job=AttackStatic
+[RimCoop QA] External wait: tick=4043 speed=Superfast pawn=(120, 0, 118) job=AttackStatic meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] Regression fixture: existing melee job with finish flag false
+[RimCoop QA ATTACK] id=29 style=3 targetDowned=True
+[RimCoop QA ATTACK] accepted=True killDowned=True job=AttackMelee
+[RimCoop QA] Regression: explicit finish flag retained on existing melee job
+[RimCoop QA] Colony work fixtures ready
+[RimCoop QA] External wait: tick=4133 speed=Paused pawn=(121, 0, 117) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4559 speed=Superfast pawn=(121, 0, 106) job=HarvestDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011
+[RimCoop QA] External wait: tick=4728 speed=Superfast pawn=(121, 0, 104) job=CutPlantDesignated meleeDead=True meleeDowned=False meleeSpawned=False corpse=37011

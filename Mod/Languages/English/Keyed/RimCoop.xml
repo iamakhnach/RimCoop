@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.WindowTitle>Co-op</RimCoop.WindowTitle>
+  <RimCoop.WindowSubtitle>Play one colony together with friends.</RimCoop.WindowSubtitle>
+  <RimCoop.TabHost>Host a game</RimCoop.TabHost>
+  <RimCoop.TabJoin>Join a friend</RimCoop.TabJoin>
+  <RimCoop.HostIntro>Open a lobby, then start a new colony or load a save. Friends join with your address and the room code while you set things up.</RimCoop.HostIntro>
+  <RimCoop.HostIntroInGame>Open this colony to friends. They join with your address and the room code and play the same colony with you.</RimCoop.HostIntroInGame>
+  <RimCoop.RoomCode>Room code</RimCoop.RoomCode>
+  <RimCoop.RoomCodeHint>Friends need this code to join. Make a new one if a stranger saw it.</RimCoop.RoomCodeHint>
+  <RimCoop.NewCode>New code</RimCoop.NewCode>
+  <RimCoop.Port>Port</RimCoop.Port>
+  <RimCoop.PortHint>Usually 30503. Friends type the same port.</RimCoop.PortHint>
+  <RimCoop.YourAddress>Your address for friends on the same network:</RimCoop.YourAddress>
+  <RimCoop.NoAddress>No network connection found. Connect to Wi-Fi, a cable or a virtual LAN.</RimCoop.NoAddress>
+  <RimCoop.InternetHint>Playing over the internet? Use a virtual LAN (Radmin VPN, ZeroTier, Tailscale) and give friends its address. Don't open the port to the whole internet: the connection is not encrypted.</RimCoop.InternetHint>
+  <RimCoop.OpenLobby>Open lobby</RimCoop.OpenLobby>
+  <RimCoop.HostColony>Host this colony</RimCoop.HostColony>
+  <RimCoop.BadPort>The port must be a number from 1024 to 65535.</RimCoop.BadPort>
+  <RimCoop.JoinIntro>Ask the host for their address, port and room code. Stay in the main menu: the host's colony loads for you when the game starts.</RimCoop.JoinIntro>
+  <RimCoop.HostAddress>Host's address</RimCoop.HostAddress>
+  <RimCoop.SameModsHint>You and the host need the same RimWorld version, the same mods in the same order and the same RimCoop version.</RimCoop.SameModsHint>
+  <RimCoop.Join>Join</RimCoop.Join>
+  <RimCoop.Cancel>Cancel</RimCoop.Cancel>
+  <RimCoop.JoinFromMenu>To join a friend, return to the main menu first.</RimCoop.JoinFromMenu>
+  <RimCoop.NeedAddress>Type the host's address.</RimCoop.NeedAddress>
+  <RimCoop.NeedCode>The room code has 6 digits.</RimCoop.NeedCode>
+  <RimCoop.LobbyTitle>Lobby</RimCoop.LobbyTitle>
+  <RimCoop.LobbyHostSubtitle>Friends join now; start the colony when everyone is here.</RimCoop.LobbyHostSubtitle>
+  <RimCoop.LobbyGuestSubtitle>{0} is setting up the colony. It loads for you when the game starts.</RimCoop.LobbyGuestSubtitle>
+  <RimCoop.CloseLobby>Close lobby</RimCoop.CloseLobby>
+  <RimCoop.CloseLobbyConfirm>Close the lobby? Everyone in it will be disconnected.</RimCoop.CloseLobbyConfirm>
+  <RimCoop.InviteFriends>Invite friends</RimCoop.InviteFriends>
+  <RimCoop.Address>Address</RimCoop.Address>
+  <RimCoop.InviteText>Join my RimWorld co-op game (RimCoop): address {0}, port and code {1}</RimCoop.InviteText>
+  <RimCoop.CopyInvite>Copy invitation</RimCoop.CopyInvite>
+  <RimCoop.CopyTip>Copy</RimCoop.CopyTip>
+  <RimCoop.Copied>Copied: {0}</RimCoop.Copied>
+  <RimCoop.ChooseColony>Choose the colony</RimCoop.ChooseColony>
+  <RimCoop.NewColony>New colony</RimCoop.NewColony>
+  <RimCoop.OrLoadSave>…or load a save:</RimCoop.OrLoadSave>
+  <RimCoop.LoadSave>Load "{0}"</RimCoop.LoadSave>
+  <RimCoop.PickSave>Pick a save above</RimCoop.PickSave>
+  <RimCoop.Leave>Leave</RimCoop.Leave>
+  <RimCoop.HostPickedSave>The host picked the save "{0}"</RimCoop.HostPickedSave>
+  <RimCoop.HostIsOn>The host is on: {0}</RimCoop.HostIsOn>
+  <RimCoop.HostChoosing>The host is choosing the colony</RimCoop.HostChoosing>
+  <RimCoop.HostSetsUp>Only the host changes the setup. Talk it over in the chat.</RimCoop.HostSetsUp>
+  <RimCoop.Players>Players ({0})</RimCoop.Players>
+  <RimCoop.WaitingForFriends>Waiting for friends to join…</RimCoop.WaitingForFriends>
+  <RimCoop.Chat>Chat</RimCoop.Chat>
+  <RimCoop.ChatEmpty>No messages yet. Say hello!</RimCoop.ChatEmpty>
+  <RimCoop.Send>Send</RimCoop.Send>
+  <RimCoop.You>(you)</RimCoop.You>
+  <RimCoop.RoleHost>Host</RimCoop.RoleHost>
+  <RimCoop.RoleGuest>Guest</RimCoop.RoleGuest>
+  <RimCoop.StatePlaying>Playing</RimCoop.StatePlaying>
+  <RimCoop.StateLoading>Loading…</RimCoop.StateLoading>
+  <RimCoop.StateInLobby>In the lobby</RimCoop.StateInLobby>
+  <RimCoop.StateConnecting>Connecting…</RimCoop.StateConnecting>
+  <RimCoop.StageConnecting>Connecting to the host…</RimCoop.StageConnecting>
+  <RimCoop.StageRetrying>Lost the connection — trying again…</RimCoop.StageRetrying>
+  <RimCoop.StageLobbyHost>Lobby open</RimCoop.StageLobbyHost>
+  <RimCoop.StageLobbyGuest>In the lobby</RimCoop.StageLobbyGuest>
+  <RimCoop.StageLoading>Loading the shared colony…</RimCoop.StageLoading>
+  <RimCoop.StageHeld>Game paused for everyone: {0}</RimCoop.StageHeld>
+  <RimCoop.StageResync>Re-synchronizing…</RimCoop.StageResync>
+  <RimCoop.StageHosting>You are hosting · everyone in sync</RimCoop.StageHosting>
+  <RimCoop.StagePlaying>Connected · in sync with the host</RimCoop.StagePlaying>
+  <RimCoop.StageOffline>Not connected</RimCoop.StageOffline>
+  <RimCoop.HudButton>Co-op · {0}</RimCoop.HudButton>
+  <RimCoop.SessionTitle>Co-op session</RimCoop.SessionTitle>
+  <RimCoop.GuestsMay>What guests may do</RimCoop.GuestsMay>
+  <RimCoop.AllowSpeed>Pause and change game speed</RimCoop.AllowSpeed>
+  <RimCoop.AllowSpeedTip>Guests can use the time controls; the speed changes for everyone.</RimCoop.AllowSpeedTip>
+  <RimCoop.AllowOrders>Give orders to colonists</RimCoop.AllowOrders>
+  <RimCoop.AllowOrdersTip>Draft, move, right-click orders and colonists' buttons.</RimCoop.AllowOrdersTip>
+  <RimCoop.AllowColony>Manage the colony</RimCoop.AllowColony>
+  <RimCoop.AllowColonyTip>Build, zones, research, work, policies, bills, trade and answering events.</RimCoop.AllowColonyTip>
+  <RimCoop.PauseForDecisions>Pause for everyone while a decision waits</RimCoop.PauseForDecisions>
+  <RimCoop.PauseForDecisionsTip>Off: the game goes on while someone reads a letter or answers an event; whoever answers first decides. On: the game stops for everyone until the decision is answered.</RimCoop.PauseForDecisionsTip>
+  <RimCoop.GuestHint>Play as usual: your orders reach everyone at the same moment. The host decides what guests may do.</RimCoop.GuestHint>
+  <RimCoop.StopHosting>Stop hosting</RimCoop.StopHosting>
+  <RimCoop.StopHostingConfirm>Stop hosting? Guests will be disconnected; your colony stays open for you.</RimCoop.StopHostingConfirm>
+  <RimCoop.LeaveSession>Leave the game</RimCoop.LeaveSession>
+  <RimCoop.LeaveSessionConfirm>Leave the shared colony and return to the main menu? The host keeps playing.</RimCoop.LeaveSessionConfirm>
+  <RimCoop.Decisions>Colony decisions</RimCoop.Decisions>
+  <RimCoop.DecisionsHeld>Colony decisions · game paused until answered</RimCoop.DecisionsHeld>
+  <RimCoop.IsAnswering>{0} is answering…</RimCoop.IsAnswering>
+  <RimCoop.AnsweringWhat>{0} is answering: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.Open>Open</RimCoop.Open>
+  <RimCoop.PausedTitle>Game paused for everyone</RimCoop.PausedTitle>
+  <RimCoop.Join.Connecting>Connecting to the host… {0}</RimCoop.Join.Connecting>
+  <RimCoop.Join.ConnectingSlow>The first route through Steam can take 20–30 s.</RimCoop.Join.ConnectingSlow>
+  <RimCoop.Join.Waiting>Connected. Waiting for the host to save the colony… {0}</RimCoop.Join.Waiting>
+  <RimCoop.Join.WaitingHost>Host: {0}</RimCoop.Join.WaitingHost>
+  <RimCoop.Join.Total>The colony's size is not known yet: it appears when the host finishes saving and starts sending. Housekeeping data received: {0}</RimCoop.Join.Total>
+  <RimCoop.Join.Downloading>Downloading the colony: {0} of {1} ({2}%) · {3}/s</RimCoop.Join.Downloading>
+  <RimCoop.Join.DownloadStats>Elapsed {1} · about {2} left</RimCoop.Join.DownloadStats>
+  <RimCoop.Join.DownloadStatsNoEta>Elapsed {1}</RimCoop.Join.DownloadStatsNoEta>
+  <RimCoop.Join.Loading>Downloaded {0} in {1} (average {2}/s). Loading the colony… {3}</RimCoop.Join.Loading>
+  <RimCoop.Join.Stalled>No data from the host for {0} s (the connection drops after {1} s). The host may be busy, or the route through Steam is unstable.</RimCoop.Join.Stalled>
+  <RimCoop.Join.UnitKB>KB</RimCoop.Join.UnitKB>
+  <RimCoop.Join.UnitMB>MB</RimCoop.Join.UnitMB>
+  <RimCoop.Join.UnitSec>s</RimCoop.Join.UnitSec>
+  <RimCoop.TabConsole>Console</RimCoop.TabConsole>
+  <RimCoop.Console.Important>Important</RimCoop.Console.Important>
+  <RimCoop.Console.All>Everything</RimCoop.Console.All>
+  <RimCoop.Console.Problems>Problems</RimCoop.Console.Problems>
+  <RimCoop.Console.Copy>Copy</RimCoop.Console.Copy>
+  <RimCoop.Console.Clear>Clear</RimCoop.Console.Clear>
+  <RimCoop.Console.Empty>Nothing yet. RimCoop's messages, errors and advice on what to do appear here.</RimCoop.Console.Empty>
+  <RimCoop.Console.Copied>Copied to the clipboard</RimCoop.Console.Copied>
+  <RimCoop.Console.LogFile>Full log: {0}</RimCoop.Console.LogFile>
+  <RimCoop.Console.Open>RimCoop console</RimCoop.Console.Open>
+  <RimCoop.Diag.ResyncAck>The game restarts for everyone: a guest did not confirm the game for {0} s. Usually a poor connection (packet loss, high ping, Wi-Fi), or the guest's game froze or runs very slowly. Check the guests' connections and close extra programs.</RimCoop.Diag.ResyncAck>
+  <RimCoop.Diag.ResyncDigest>The players' games drifted apart: the shared calculation gave different results. Most often the mods or their settings differ, or a mod RimCoop does not support yet is active. Compare the mod lists and settings of everyone.</RimCoop.Diag.ResyncDigest>
+  <RimCoop.Diag.ResyncPeer>A guest asked for a resync itself: something changed outside the shared calculation (for example a mod window). See the RimCoop log for details.</RimCoop.Diag.ResyncPeer>
+  <RimCoop.Diag.ResyncWindow>A mod window or action changed the game for one player only, so the game had to be synchronized again ({1}).</RimCoop.Diag.ResyncWindow>
+  <RimCoop.Diag.ResyncInternal>Internal host error while issuing ticks; the game is synchronizing again. If it repeats, send the RimCoop log.</RimCoop.Diag.ResyncInternal>
+  <RimCoop.Diag.ResyncOther>The game is synchronizing again: {1}.</RimCoop.Diag.ResyncOther>
+  <RimCoop.Diag.Often>Resynchronized {0} time(s) in {1} min.</RimCoop.Diag.Often>
+  <RimCoop.Diag.OftenNet>Most likely someone's connection is poor: weak or unstable internet, high ping, Wi-Fi instead of a cable, a busy line. Try a cable, close downloads and streams, restart the router.</RimCoop.Diag.OftenNet>
+  <RimCoop.Diag.OftenOther>Most likely it is not the internet but a difference between the games: check the mods and their settings of every player.</RimCoop.Diag.OftenOther>
+  <RimCoop.Diag.AckLag>A guest has not answered for {0} s (after {1} s the game restarts for everyone). Cause: weak internet or packet loss on the guest's side, or the guest's game froze.</RimCoop.Diag.AckLag>
+  <RimCoop.Diag.LostSilent>The connection to the host dropped: no data from it for over 30 s. Causes: unstable internet or Steam route; the host froze or is saving a big colony; the host closed the game. Reconnecting by itself.</RimCoop.Diag.LostSilent>
+  <RimCoop.Diag.LostSteam>Steam could not connect you to the host. Check that you are both online in Steam (not invisible) and that a firewall or antivirus does not block Steam. Restarting Steam on both sides helps.</RimCoop.Diag.LostSteam>
+  <RimCoop.Diag.LostSteamSend>Steam did not accept data to send to the host. Restart Steam and check your internet.</RimCoop.Diag.LostSteamSend>
+  <RimCoop.Diag.LostSlow>Your computer or internet cannot take data from the host fast enough. Close downloads and extra programs, use a cable.</RimCoop.Diag.LostSlow>
+  <RimCoop.Diag.LostClosed>The host closed the connection: it stopped the game or left. If that was not planned, ask the host.</RimCoop.Diag.LostClosed>
+  <RimCoop.Diag.LostBroken>Data from the host arrived out of order or damaged. Usually the mod versions of you and the host differ. Update the mod on both.</RimCoop.Diag.LostBroken>
+  <RimCoop.Diag.LostOther>The connection to the host was lost: {0}.</RimCoop.Diag.LostOther>
+  <RimCoop.Diag.LostOften>The connection has dropped {0} time(s) in {1} min. Almost always a poor internet connection (packet loss, Wi-Fi, a busy line) or an unstable Steam route. Try a cable and restart the router.</RimCoop.Diag.LostOften>
+  <RimCoop.Diag.JoinSilent>No data from the host for {0} s. The host may be saving a big colony, or its game froze; an unstable Steam route is possible too. The wait while joining is extended to 90 s.</RimCoop.Diag.JoinSilent>
+  <RimCoop.Diag.GuestSameLists>The guest's game and mod list are the same (guest's game {0}, host's {1}), yet the check failed. Common causes: the guest has a second copy of RimCoop (in Mods and from the Workshop), different saved mod settings, or different mod files.</RimCoop.Diag.GuestSameLists>
+  <RimCoop.Diag.DuplicateOwn>{0} copies of RimCoop are installed. {1}. Because of this joining may fail the check (the copies get different ids and possibly different files), and it is unclear which one runs. Keep one: unsubscribe from the mod in the Steam Workshop or delete the folder from Mods, then restart the game.</RimCoop.Diag.DuplicateOwn>
+  <RimCoop.Diag.SourceWorkshop>Steam Workshop:</RimCoop.Diag.SourceWorkshop>
+  <RimCoop.Diag.SourceFolder>Folder:</RimCoop.Diag.SourceFolder>
+  <RimCoop.Diag.Active>active</RimCoop.Diag.Active>
+  <RimCoop.PausedWaiting>Waiting {0} s · it continues by itself</RimCoop.PausedWaiting>
+  <RimCoop.HoldJoining>A player is joining</RimCoop.HoldJoining>
+  <RimCoop.HoldResync>Re-synchronizing the game for everyone</RimCoop.HoldResync>
+  <RimCoop.StageReloadSending>Reloading the colony and sending it to {0}: {1}</RimCoop.StageReloadSending>
+  <RimCoop.StageReloading>The host is reloading the colony…</RimCoop.StageReloading>
+  <RimCoop.StageSending>Sending the colony to {0}: {1}</RimCoop.StageSending>
+  <RimCoop.StageSaving>Saving the shared colony…</RimCoop.StageSaving>
+  <RimCoop.StageWaitingLoad>Waiting for {0} to finish loading…</RimCoop.StageWaitingLoad>
+  <RimCoop.PlayersCount>{0} player(s)</RimCoop.PlayersCount>
+  <RimCoop.MainMenuButton>Co-op</RimCoop.MainMenuButton>
+  <RimCoop.MainMenuLobby>Co-op lobby ({0})</RimCoop.MainMenuLobby>
+  <RimCoop.MainMenuConnected>Co-op · connected</RimCoop.MainMenuConnected>
+  <RimCoop.MessagePrefix>Co-op: </RimCoop.MessagePrefix>
+  <RimCoop.OverlayShow>Co-op lobby · {0} · show chat</RimCoop.OverlayShow>
+  <RimCoop.OverlayHide>Co-op lobby · {0} · hide chat</RimCoop.OverlayHide>
+  <RimCoop.OverlayInvite>Address {0} · code {1}</RimCoop.OverlayInvite>
+  <RimCoop.SettingsIntro>RimCoop lets friends play one colony together. Open the co-op window from the main menu.</RimCoop.SettingsIntro>
+  <RimCoop.SettingsName>Your name for other players</RimCoop.SettingsName>
+  <RimCoop.SettingsNameHint>Others see you as: {0}. Leave empty to use your Steam name.</RimCoop.SettingsNameHint>
+  <RimCoop.OpenCoop>Open the co-op window</RimCoop.OpenCoop>
+  <RimCoop.DefaultPlayerName>Player</RimCoop.DefaultPlayerName>
+  <RimCoop.GuestN>Guest {0}</RimCoop.GuestN>
+  <RimCoop.NoSaves>No saves yet. Start a new colony instead.</RimCoop.NoSaves>
+  <RimCoop.ToldLetter>{0} answered "{1}": {2}</RimCoop.ToldLetter>
+  <RimCoop.ToldChose>{0} chose: {1}</RimCoop.ToldChose>
+  <RimCoop.ToldNamed>{0} chose the name {1}</RimCoop.ToldNamed>
+  <RimCoop.ToldNamedPawn>{0} named the pawn {1}</RimCoop.ToldNamedPawn>
+  <RimCoop.AnotherPlayer>Another player</RimCoop.AnotherPlayer>
+  <RimCoop.DevModeOff>Developer mode and god mode are off in co-op: they would change the game for one player only.</RimCoop.DevModeOff>
+  <RimCoop.SteamHostHint>Steam friends can join you without any address or port: they see your game in their co-op window, or use "Join game" in Steam.</RimCoop.SteamHostHint>
+  <RimCoop.JoinIntroSteam>Or connect by address: ask the host for their address, port and room code (for a Steam host the address is steam: followed by their id). Stay in the main menu: the host's colony loads for you when the game starts.</RimCoop.JoinIntroSteam>
+  <RimCoop.SteamFriendsHosting>Steam friends hosting co-op</RimCoop.SteamFriendsHosting>
+  <RimCoop.SteamNoneHosting>None of your Steam friends is hosting right now.</RimCoop.SteamNoneHosting>
+  <RimCoop.SteamInvite>Invite a Steam friend…</RimCoop.SteamInvite>
+  <RimCoop.SteamNoFriends>No Steam friends to invite.</RimCoop.SteamNoFriends>
+  <RimCoop.SteamInvited>Invitation sent to {0}.</RimCoop.SteamInvited>
+  <RimCoop.SteamInviteFailed>Steam did not send the invitation.</RimCoop.SteamInviteFailed>
+  <RimCoop.SteamJoinFromMenu>To join a friend's co-op game, go to the main menu first: the join starts there by itself.</RimCoop.SteamJoinFromMenu>
+  <RimCoop.JoinRefused>The host refused the connection:</RimCoop.JoinRefused>
+  <RimCoop.ChatSomeone>Someone</RimCoop.ChatSomeone>
+  <RimCoop.PingMessage>{0} marked a place on the map</RimCoop.PingMessage>
+  <RimCoop.ChatSend>Send</RimCoop.ChatSend>
+  <RimCoop.JumpToPlayer>Look where {0} is looking</RimCoop.JumpToPlayer>
+  <RimCoop.PlayerNotOnMap>{0} is not on a map right now</RimCoop.PlayerNotOnMap>
+  <RimCoop.HostPaused>The host paused the game</RimCoop.HostPaused>
+  <RimCoop.OpenLogs>Open log folder</RimCoop.OpenLogs>
+  <RimCoop.OpenLogsTip>RimCoop writes a readable log of every session (orders, refusals, errors, desyncs) to this folder, one file per game launch. Send the newest file when something goes wrong.</RimCoop.OpenLogsTip>
+
+  <!-- Mod list: co-op compatibility tag (ModCompatBadges.cs) -->
+  <RimCoop.ModCompat.Tag.Native>OK</RimCoop.ModCompat.Tag.Native>
+  <RimCoop.ModCompat.Tag.Limited>OK*</RimCoop.ModCompat.Tag.Limited>
+  <RimCoop.ModCompat.Tag.NeedsWork>!</RimCoop.ModCompat.Tag.NeedsWork>
+  <RimCoop.ModCompat.Tag.Unsupported>X</RimCoop.ModCompat.Tag.Unsupported>
+  <RimCoop.ModCompat.Tag.XmlOnly>OK?</RimCoop.ModCompat.Tag.XmlOnly>
+  <RimCoop.ModCompat.Tag.Unchecked>?</RimCoop.ModCompat.Tag.Unchecked>
+  <RimCoop.ModCompat.Tag.Suspicious>?!</RimCoop.ModCompat.Tag.Suspicious>
+  <RimCoop.ModCompat.Header>RimCoop: co-op compatibility</RimCoop.ModCompat.Header>
+  <RimCoop.ModCompat.Status.Native>Works in co-op as is</RimCoop.ModCompat.Status.Native>
+  <RimCoop.ModCompat.Status.Limited>Works, with limits</RimCoop.ModCompat.Status.Limited>
+  <RimCoop.ModCompat.Status.NeedsWork>Needs RimCoop support: may desync</RimCoop.ModCompat.Status.NeedsWork>
+  <RimCoop.ModCompat.Status.Unsupported>Not supported in co-op</RimCoop.ModCompat.Status.Unsupported>
+  <RimCoop.ModCompat.Status.XmlOnly>Not checked, but has no code: most likely works</RimCoop.ModCompat.Status.XmlOnly>
+  <RimCoop.ModCompat.Status.Unchecked>Not checked: the mod has code</RimCoop.ModCompat.Status.Unchecked>
+  <RimCoop.ModCompat.Status.Suspicious>Not checked: risky calls found in its code</RimCoop.ModCompat.Status.Suspicious>
+  <RimCoop.ModCompat.Self>This is RimCoop itself.</RimCoop.ModCompat.Self>
+  <RimCoop.ModCompat.Official>Base game or official expansion.</RimCoop.ModCompat.Official>
+  <RimCoop.ModCompat.Listed>Verdict from RimCoop's list of checked mods.</RimCoop.ModCompat.Listed>
+  <RimCoop.ModCompat.XmlOnlyNote>The mod has no assemblies (.dll), only defs, XML patches and textures. Such mods almost always work when every player has the same files.</RimCoop.ModCompat.XmlOnlyNote>
+  <RimCoop.ModCompat.CodeNote>The mod has code that has not been checked for RimCoop yet. It may work, or it may cause desyncs.</RimCoop.ModCompat.CodeNote>
+  <RimCoop.ModCompat.Inactive>A detailed code check appears once the mod is enabled and the game restarted.</RimCoop.ModCompat.Inactive>
+  <RimCoop.ModCompat.ScanFailed>The automatic code check failed (details in the game log).</RimCoop.ModCompat.ScanFailed>
+  <RimCoop.ModCompat.ScanSummary>Automatic check: {0} Harmony patches, {1} own windows.</RimCoop.ModCompat.ScanSummary>
+  <RimCoop.ModCompat.ScanWindows>Actions in the mod's own windows are not synchronized unless RimCoop knows them.</RimCoop.ModCompat.ScanWindows>
+  <RimCoop.ModCompat.ScanClean>No risky calls found: no randomness outside Rand, no wall-clock time, no threads.</RimCoop.ModCompat.ScanClean>
+  <RimCoop.ModCompat.ScanRisky>Calls found that desync when they run during play (not just in the interface):</RimCoop.ModCompat.ScanRisky>
+  <RimCoop.ModCompat.ScanMore>…and {0} more</RimCoop.ModCompat.ScanMore>
+  <RimCoop.ModCompat.Tag.MpApi>MP</RimCoop.ModCompat.Tag.MpApi>
+  <RimCoop.ModCompat.Status.MpApi>Not checked, but supports the Multiplayer API: synchronized through RimCoop</RimCoop.ModCompat.Status.MpApi>
+  <RimCoop.ModCompat.MpApiNote>The mod supports the Multiplayer mod's API: RimCoop carries out its sync declarations itself.</RimCoop.ModCompat.MpApiNote>
+  <RimCoop.ModCompat.ScanFixed>Randomness and clock calls RimCoop makes identical for everyone by itself: {0}.</RimCoop.ModCompat.ScanFixed>
+  <RimCoop.ModCompat.SameFiles>Either way, every player needs the same mod versions and mod settings, or joining is refused.</RimCoop.ModCompat.SameFiles>
+  <RimCoop.ModWatch.ReadOnly>View only: the host changes this mod window</RimCoop.ModWatch.ReadOnly>
+  <RimCoop.ModWatch.GuestDrift>{0}: a mod window changed the game in a way RimCoop cannot send. Loading the host's copy; from now on guests can only look at this window.</RimCoop.ModWatch.GuestDrift>
+  <RimCoop.ModWatch.HostResync>A mod window changed the game outside the synchronization: guests are loading a fresh copy of the host's game.</RimCoop.ModWatch.HostResync>
+  <RimCoop.ScreenShared>Guests see your screen</RimCoop.ScreenShared>
+  <RimCoop.ScreenHidden>Screen hidden from guests</RimCoop.ScreenHidden>
+  <RimCoop.ScreenShareCheckbox>Show my screen to guests</RimCoop.ScreenShareCheckbox>
+  <RimCoop.ScreenShareTip>While you set up the colony, guests see your screen: scenario, storyteller, world, landing site, pawns and every window. They cannot click anything in it, only point at places with markers. Click to hide or show the screen again.</RimCoop.ScreenShareTip>
+  <RimCoop.HostScreenFull>Full screen</RimCoop.HostScreenFull>
+  <RimCoop.HostScreenTitle>Host's screen ({0}): {1}. View only, a click points at a place for everyone</RimCoop.HostScreenTitle>
+  <RimCoop.HostScreenWaiting>Waiting for the first picture of the host's screen…</RimCoop.HostScreenWaiting>
+  <RimCoop.HostScreenStale>No new picture for {0} s</RimCoop.HostScreenStale>
+  <RimCoop.HostScreenPointTip>Click to point at this place: the host (and everyone's picture) shows a marker with your name.</RimCoop.HostScreenPointTip>
+  <RimCoop.SetupMirrorOpen>Host's windows (view)</RimCoop.SetupMirrorOpen>
+  <RimCoop.SetupBarTitle>Host ({0}): {1}</RimCoop.SetupBarTitle>
+  <RimCoop.SetupBarReadOnly>Only the host chooses. You can hover, scroll and turn the planet</RimCoop.SetupBarReadOnly>
+  <RimCoop.SetupBarScreen>Host's screen</RimCoop.SetupBarScreen>
+  <RimCoop.SetupBarLobby>Lobby</RimCoop.SetupBarLobby>
+  <RimCoop.SetupBarJump>To host's site</RimCoop.SetupBarJump>
+  <RimCoop.SetupHostChooses>Only the host makes the choices while setting up the colony — you can only watch</RimCoop.SetupHostChooses>
+  <RimCoop.Refused.Code>Wrong room code. Check the six digits the host sent you; the code changes with every new lobby.</RimCoop.Refused.Code>
+  <RimCoop.Refused.Protocol>The host has RimCoop {0}, you have {1}. You can only play together on the same version: update RimCoop for whoever has the older one and restart the game.</RimCoop.Refused.Protocol>
+  <RimCoop.Refused.Mods>Your mods differ from the host's:</RimCoop.Refused.Mods>
+  <RimCoop.Refused.ModsUnknown>Your mods or their settings differ from the host's, but the host did not send its list (it has an older RimCoop). Compare the mod lists by hand.</RimCoop.Refused.ModsUnknown>
+  <RimCoop.Refused.Handshake>The host did not accept the connection. Try again; if that does not help, reopen the lobby on the host.</RimCoop.Refused.Handshake>
+  <RimCoop.HostRefused.Code>Someone tried to join with a wrong room code.</RimCoop.HostRefused.Code>
+  <RimCoop.HostRefused.Mods>A player could not join: their mods differ. They were shown what differs and offered to match your list.</RimCoop.HostRefused.Mods>
+  <RimCoop.HostRefused.Protocol>A player could not join: they have another RimCoop version.</RimCoop.HostRefused.Protocol>
+  <RimCoop.HostRefused.Other>A player's connection could not be accepted.</RimCoop.HostRefused.Other>
+  <RimCoop.Connect.Timeout>The host does not answer. Check the address, and allow RimWorld in the host's firewall (private network).</RimCoop.Connect.Timeout>
+  <RimCoop.Connect.Refused>Nobody is waiting for players at this address. Is the host's lobby open, and is the port the same?</RimCoop.Connect.Refused>
+  <RimCoop.Connect.Unreachable>This address cannot be reached. Are you on the same network as the host? Over the internet, joining through Steam is easier.</RimCoop.Connect.Unreachable>
+  <RimCoop.Connect.Closed>The host closed the connection right away. This usually means different RimCoop versions: update the mod for both players.</RimCoop.Connect.Closed>
+  <RimCoop.Connect.NoSteam>Steam is not running. Start Steam or join by address.</RimCoop.Connect.NoSteam>
+  <RimCoop.Connect.SteamTimeout>The host did not answer through Steam. Make sure the lobby is open and try again.</RimCoop.Connect.SteamTimeout>
+  <RimCoop.Connect.BadAddress>This address does not exist. Check it for typos.</RimCoop.Connect.BadAddress>
+  <RimCoop.Connect.Other>Could not connect: {0}</RimCoop.Connect.Other>
+  <RimCoop.ModSync.SumGame>another RimWorld version</RimCoop.ModSync.SumGame>
+  <RimCoop.ModSync.SumRimCoop>another RimCoop version</RimCoop.ModSync.SumRimCoop>
+  <RimCoop.ModSync.SumMissing>missing mods: {0}</RimCoop.ModSync.SumMissing>
+  <RimCoop.ModSync.SumExtra>extra mods: {0}</RimCoop.ModSync.SumExtra>
+  <RimCoop.ModSync.SumDifferent>other mod versions: {0}</RimCoop.ModSync.SumDifferent>
+  <RimCoop.ModSync.SumOrder>another mod order</RimCoop.ModSync.SumOrder>
+  <RimCoop.ModSync.SumSettings>different mod settings: {0}</RimCoop.ModSync.SumSettings>
+  <RimCoop.ModSync.SumUnclear>the mod lists match, but the check failed: you or the host may have a second copy of a mod (in Mods and from the Steam Workshop), or the saved mod settings differ</RimCoop.ModSync.SumUnclear>
+  <RimCoop.ModSync.Open>Show differences and match the host</RimCoop.ModSync.Open>
+  <RimCoop.ModSync.Title>Your mods differ from the host's</RimCoop.ModSync.Title>
+  <RimCoop.ModSync.Intro>To play together, everyone needs the same mods, in the same order, with the same settings. Below is everything that differs. The button at the bottom makes your list the same as the host's: it downloads what is needed from the Steam Workshop, turns off extra mods, sets the order and restarts the game. After the restart you join the host by yourself.</RimCoop.ModSync.Intro>
+  <RimCoop.ModSync.GameHeader>Game version</RimCoop.ModSync.GameHeader>
+  <RimCoop.ModSync.GameLine>The host has RimWorld {0}, you have {1}</RimCoop.ModSync.GameLine>
+  <RimCoop.ModSync.GameNote>Fix this by hand: update the game in Steam for whoever has the older version. The game version must match.</RimCoop.ModSync.GameNote>
+  <RimCoop.ModSync.RimCoopHeader>RimCoop version</RimCoop.ModSync.RimCoopHeader>
+  <RimCoop.ModSync.RimCoopLine>The host has RimCoop {0}, you have {1}</RimCoop.ModSync.RimCoopLine>
+  <RimCoop.ModSync.RimCoopNote>RimCoop's files differ. Update the mod for both players to the same version.</RimCoop.ModSync.RimCoopNote>
+  <RimCoop.ModSync.MissingHeader>Missing mods ({0})</RimCoop.ModSync.MissingHeader>
+  <RimCoop.ModSync.WillEnable>Installed here: it will be turned on.</RimCoop.ModSync.WillEnable>
+  <RimCoop.ModSync.WillDownload>It will be downloaded from the Steam Workshop.</RimCoop.ModSync.WillDownload>
+  <RimCoop.ModSync.NeedDlc>This is a RimWorld expansion. You need to buy or install it: without it you cannot play with this host.</RimCoop.ModSync.NeedDlc>
+  <RimCoop.ModSync.NeedSteam>Steam is needed: subscribe to the mod in the Workshop (item {0}).</RimCoop.ModSync.NeedSteam>
+  <RimCoop.ModSync.NeedFiles>This mod is not in the Workshop. Ask the host for the mod's folder and put it in your Mods folder.</RimCoop.ModSync.NeedFiles>
+  <RimCoop.ModSync.DifferentHeader>Another mod version ({0})</RimCoop.ModSync.DifferentHeader>
+  <RimCoop.ModSync.Versions>Host's version: {0}, yours: {1}.</RimCoop.ModSync.Versions>
+  <RimCoop.ModSync.WillUpdate>It will be updated from the Steam Workshop. If the versions still differ afterwards, the host should update this mod too.</RimCoop.ModSync.WillUpdate>
+  <RimCoop.ModSync.NeedSameFiles>The mod's files differ. Get the same version from the host (its folder in Mods).</RimCoop.ModSync.NeedSameFiles>
+  <RimCoop.ModSync.ExtraHeader>Extra mods ({0})</RimCoop.ModSync.ExtraHeader>
+  <RimCoop.ModSync.WillDisable>The host does not use it: it will be turned off (not deleted).</RimCoop.ModSync.WillDisable>
+  <RimCoop.ModSync.OrderHeader>Mod order</RimCoop.ModSync.OrderHeader>
+  <RimCoop.ModSync.OrderLine>Your mods are in another order: it will be set like the host's.</RimCoop.ModSync.OrderLine>
+  <RimCoop.ModSync.SettingsHeader>Mod settings ({0})</RimCoop.ModSync.SettingsHeader>
+  <RimCoop.ModSync.SettingsTake>They will be taken from the host.</RimCoop.ModSync.SettingsTake>
+  <RimCoop.ModSync.SettingsManual>Open this mod's settings and set them like the host's.</RimCoop.ModSync.SettingsManual>
+  <RimCoop.ModSync.ValuesHeader>Single settings ({0})</RimCoop.ModSync.ValuesHeader>
+  <RimCoop.ModSync.ValueHost>The host has: {0}. Change it in the mod's settings.</RimCoop.ModSync.ValueHost>
+  <RimCoop.ModSync.TakeSettings>Also take the host's mod settings</RimCoop.ModSync.TakeSettings>
+  <RimCoop.ModSync.Apply>Match the host and restart</RimCoop.ModSync.Apply>
+  <RimCoop.ModSync.Close>Close</RimCoop.ModSync.Close>
+  <RimCoop.ModSync.Cancel>Cancel</RimCoop.ModSync.Cancel>
+  <RimCoop.ModSync.Blocked>First fix what is marked red: it cannot be done automatically.</RimCoop.ModSync.Blocked>
+  <RimCoop.ModSync.Downloading>Downloading mods from the Steam Workshop: {0} of {1} ready…</RimCoop.ModSync.Downloading>
+  <RimCoop.ModSync.SteamFailed>Steam did not let the mods download. Check that Steam is running and online.</RimCoop.ModSync.SteamFailed>
+  <RimCoop.ModSync.SteamSlow>The mods take too long to download. Check the downloads in Steam and try again.</RimCoop.ModSync.SteamSlow>
+  <RimCoop.ModSync.Failed>Could not change the mod list. The game's log has the details.</RimCoop.ModSync.Failed>
+</LanguageData>

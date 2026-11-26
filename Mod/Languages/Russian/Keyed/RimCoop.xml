@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.WindowTitle>Кооператив</RimCoop.WindowTitle>
+  <RimCoop.WindowSubtitle>Одна колония на всех — играйте вместе с друзьями.</RimCoop.WindowSubtitle>
+  <RimCoop.TabHost>Создать игру</RimCoop.TabHost>
+  <RimCoop.TabJoin>Подключиться</RimCoop.TabJoin>
+  <RimCoop.HostIntro>Откройте лобби, затем начните новую колонию или загрузите сохранение. Друзья подключаются по вашему адресу и коду комнаты, пока вы всё настраиваете.</RimCoop.HostIntro>
+  <RimCoop.HostIntroInGame>Откройте эту колонию для друзей. Они подключатся по вашему адресу и коду комнаты и будут играть в ней вместе с вами.</RimCoop.HostIntroInGame>
+  <RimCoop.RoomCode>Код комнаты</RimCoop.RoomCode>
+  <RimCoop.RoomCodeHint>Без этого кода подключиться нельзя. Если его увидел посторонний — сделайте новый.</RimCoop.RoomCodeHint>
+  <RimCoop.NewCode>Новый код</RimCoop.NewCode>
+  <RimCoop.Port>Порт</RimCoop.Port>
+  <RimCoop.PortHint>Обычно 30503. Друзья вводят такой же.</RimCoop.PortHint>
+  <RimCoop.YourAddress>Ваш адрес для друзей в той же сети:</RimCoop.YourAddress>
+  <RimCoop.NoAddress>Сеть не найдена. Подключитесь к Wi-Fi, кабелю или виртуальной локальной сети.</RimCoop.NoAddress>
+  <RimCoop.InternetHint>Играете через интернет? Используйте виртуальную локальную сеть (Radmin VPN, ZeroTier, Tailscale) и дайте друзьям её адрес. Не открывайте порт всему интернету: соединение не шифруется.</RimCoop.InternetHint>
+  <RimCoop.OpenLobby>Открыть лобби</RimCoop.OpenLobby>
+  <RimCoop.HostColony>Открыть колонию для друзей</RimCoop.HostColony>
+  <RimCoop.BadPort>Порт — число от 1024 до 65535.</RimCoop.BadPort>
+  <RimCoop.JoinIntro>Спросите у хоста адрес, порт и код комнаты. Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntro>
+  <RimCoop.HostAddress>Адрес хоста</RimCoop.HostAddress>
+  <RimCoop.SameModsHint>У вас и хоста должны совпадать версия RimWorld, список модов и их порядок, версия RimCoop.</RimCoop.SameModsHint>
+  <RimCoop.Join>Подключиться</RimCoop.Join>
+  <RimCoop.Cancel>Отмена</RimCoop.Cancel>
+  <RimCoop.JoinFromMenu>Чтобы подключиться к другу, сначала выйдите в главное меню.</RimCoop.JoinFromMenu>
+  <RimCoop.NeedAddress>Введите адрес хоста.</RimCoop.NeedAddress>
+  <RimCoop.NeedCode>Код комнаты — 6 цифр.</RimCoop.NeedCode>
+  <RimCoop.LobbyTitle>Лобби</RimCoop.LobbyTitle>
+  <RimCoop.LobbyHostSubtitle>Друзья подключаются сейчас; начинайте колонию, когда все соберутся.</RimCoop.LobbyHostSubtitle>
+  <RimCoop.LobbyGuestSubtitle>{0} настраивает колонию. Она загрузится у вас, когда игра начнётся.</RimCoop.LobbyGuestSubtitle>
+  <RimCoop.CloseLobby>Закрыть лобби</RimCoop.CloseLobby>
+  <RimCoop.CloseLobbyConfirm>Закрыть лобби? Все подключённые игроки будут отключены.</RimCoop.CloseLobbyConfirm>
+  <RimCoop.InviteFriends>Пригласить друзей</RimCoop.InviteFriends>
+  <RimCoop.Address>Адрес</RimCoop.Address>
+  <RimCoop.InviteText>Заходи в мою кооп-игру RimWorld (RimCoop): адрес {0}, порт и код {1}</RimCoop.InviteText>
+  <RimCoop.CopyInvite>Скопировать приглашение</RimCoop.CopyInvite>
+  <RimCoop.CopyTip>Скопировать</RimCoop.CopyTip>
+  <RimCoop.Copied>Скопировано: {0}</RimCoop.Copied>
+  <RimCoop.ChooseColony>Выберите колонию</RimCoop.ChooseColony>
+  <RimCoop.NewColony>Новая колония</RimCoop.NewColony>
+  <RimCoop.OrLoadSave>…или загрузите сохранение:</RimCoop.OrLoadSave>
+  <RimCoop.LoadSave>Загрузить «{0}»</RimCoop.LoadSave>
+  <RimCoop.PickSave>Выберите сохранение выше</RimCoop.PickSave>
+  <RimCoop.Leave>Выйти</RimCoop.Leave>
+  <RimCoop.HostPickedSave>Хост выбрал сохранение «{0}»</RimCoop.HostPickedSave>
+  <RimCoop.HostIsOn>Хост сейчас на экране: {0}</RimCoop.HostIsOn>
+  <RimCoop.HostChoosing>Хост выбирает колонию</RimCoop.HostChoosing>
+  <RimCoop.HostSetsUp>Настройки меняет только хост. Обсуждайте их в чате.</RimCoop.HostSetsUp>
+  <RimCoop.Players>Игроки ({0})</RimCoop.Players>
+  <RimCoop.WaitingForFriends>Ждём, пока подключатся друзья…</RimCoop.WaitingForFriends>
+  <RimCoop.Chat>Чат</RimCoop.Chat>
+  <RimCoop.ChatEmpty>Сообщений пока нет. Поздоровайтесь!</RimCoop.ChatEmpty>
+  <RimCoop.Send>Отправить</RimCoop.Send>
+  <RimCoop.You>(вы)</RimCoop.You>
+  <RimCoop.RoleHost>Хост</RimCoop.RoleHost>
+  <RimCoop.RoleGuest>Гость</RimCoop.RoleGuest>
+  <RimCoop.StatePlaying>В игре</RimCoop.StatePlaying>
+  <RimCoop.StateLoading>Загружается…</RimCoop.StateLoading>
+  <RimCoop.StateInLobby>В лобби</RimCoop.StateInLobby>
+  <RimCoop.StateConnecting>Подключается…</RimCoop.StateConnecting>
+  <RimCoop.StageConnecting>Подключение к хосту…</RimCoop.StageConnecting>
+  <RimCoop.StageRetrying>Связь потеряна — пробуем снова…</RimCoop.StageRetrying>
+  <RimCoop.StageLobbyHost>Лобби открыто</RimCoop.StageLobbyHost>
+  <RimCoop.StageLobbyGuest>В лобби</RimCoop.StageLobbyGuest>
+  <RimCoop.StageLoading>Загружаем общую колонию…</RimCoop.StageLoading>
+  <RimCoop.StageHeld>Игра на паузе у всех: {0}</RimCoop.StageHeld>
+  <RimCoop.StageResync>Синхронизация…</RimCoop.StageResync>
+  <RimCoop.StageHosting>Вы хост · у всех одна и та же игра</RimCoop.StageHosting>
+  <RimCoop.StagePlaying>Подключено · игра совпадает с хостом</RimCoop.StagePlaying>
+  <RimCoop.StageOffline>Не подключено</RimCoop.StageOffline>
+  <RimCoop.HudButton>Кооп · {0}</RimCoop.HudButton>
+  <RimCoop.SessionTitle>Кооп-сессия</RimCoop.SessionTitle>
+  <RimCoop.GuestsMay>Что можно гостям</RimCoop.GuestsMay>
+  <RimCoop.AllowSpeed>Ставить паузу и менять скорость</RimCoop.AllowSpeed>
+  <RimCoop.AllowSpeedTip>Гости могут пользоваться кнопками времени; скорость меняется у всех.</RimCoop.AllowSpeedTip>
+  <RimCoop.AllowOrders>Отдавать приказы колонистам</RimCoop.AllowOrders>
+  <RimCoop.AllowOrdersTip>Призыв, движение, приказы правой кнопкой и кнопки колонистов.</RimCoop.AllowOrdersTip>
+  <RimCoop.AllowColony>Управлять колонией</RimCoop.AllowColony>
+  <RimCoop.AllowColonyTip>Строительство, зоны, исследования, работы, политики, счета, торговля и ответы на события.</RimCoop.AllowColonyTip>
+  <RimCoop.PauseForDecisions>Пауза у всех, пока решение ждёт ответа</RimCoop.PauseForDecisions>
+  <RimCoop.PauseForDecisionsTip>Выключено: игра идёт, пока кто-то читает письмо или отвечает на событие; решает тот, кто ответил первым. Включено: игра стоит у всех, пока на решение не ответят.</RimCoop.PauseForDecisionsTip>
+  <RimCoop.GuestHint>Играйте как обычно: ваши приказы доходят до всех в один и тот же момент. Что можно гостям, решает хост.</RimCoop.GuestHint>
+  <RimCoop.StopHosting>Закрыть сессию</RimCoop.StopHosting>
+  <RimCoop.StopHostingConfirm>Закрыть сессию? Гости будут отключены, а колония останется открытой у вас.</RimCoop.StopHostingConfirm>
+  <RimCoop.LeaveSession>Выйти из игры</RimCoop.LeaveSession>
+  <RimCoop.LeaveSessionConfirm>Выйти из общей колонии в главное меню? Хост продолжит играть.</RimCoop.LeaveSessionConfirm>
+  <RimCoop.Decisions>Решения колонии</RimCoop.Decisions>
+  <RimCoop.DecisionsHeld>Решения колонии · игра на паузе до ответа</RimCoop.DecisionsHeld>
+  <RimCoop.IsAnswering>{0} отвечает…</RimCoop.IsAnswering>
+  <RimCoop.AnsweringWhat>{0} отвечает: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.Open>Открыть</RimCoop.Open>
+  <RimCoop.PausedTitle>Игра на паузе у всех</RimCoop.PausedTitle>
+  <RimCoop.Join.Connecting>Подключаемся к хосту… {0}</RimCoop.Join.Connecting>
+  <RimCoop.Join.ConnectingSlow>Первое соединение через Steam может занять 20–30 с.</RimCoop.Join.ConnectingSlow>
+  <RimCoop.Join.Waiting>Подключились. Ждём, пока хост сохранит колонию… {0}</RimCoop.Join.Waiting>
+  <RimCoop.Join.WaitingHost>Хост: {0}</RimCoop.Join.WaitingHost>
+  <RimCoop.Join.Total>Размер колонии пока неизвестен: он появится, когда хост закончит сохранение и начнёт передачу. Служебных данных получено: {0}</RimCoop.Join.Total>
+  <RimCoop.Join.Downloading>Скачиваем колонию: {0} из {1} ({2}%) · {3}/с</RimCoop.Join.Downloading>
+  <RimCoop.Join.DownloadStats>Прошло {1} · осталось около {2}</RimCoop.Join.DownloadStats>
+  <RimCoop.Join.DownloadStatsNoEta>Прошло {1}</RimCoop.Join.DownloadStatsNoEta>
+  <RimCoop.Join.Loading>Скачано {0} за {1} (в среднем {2}/с). Загружаем колонию… {3}</RimCoop.Join.Loading>
+  <RimCoop.Join.Stalled>От хоста нет данных уже {0} с (соединение оборвётся через {1} с). Хост может быть занят, или маршрут через Steam нестабилен.</RimCoop.Join.Stalled>
+  <RimCoop.Join.UnitKB>КБ</RimCoop.Join.UnitKB>
+  <RimCoop.Join.UnitMB>МБ</RimCoop.Join.UnitMB>
+  <RimCoop.Join.UnitSec>с</RimCoop.Join.UnitSec>
+  <RimCoop.TabConsole>Консоль</RimCoop.TabConsole>
+  <RimCoop.Console.Important>Важное</RimCoop.Console.Important>
+  <RimCoop.Console.All>Всё</RimCoop.Console.All>
+  <RimCoop.Console.Problems>Проблемы</RimCoop.Console.Problems>
+  <RimCoop.Console.Copy>Копировать</RimCoop.Console.Copy>
+  <RimCoop.Console.Clear>Очистить</RimCoop.Console.Clear>
+  <RimCoop.Console.Empty>Пока пусто. Здесь будут сообщения RimCoop, ошибки и подсказки, что делать.</RimCoop.Console.Empty>
+  <RimCoop.Console.Copied>Скопировано в буфер обмена</RimCoop.Console.Copied>
+  <RimCoop.Console.LogFile>Полный журнал: {0}</RimCoop.Console.LogFile>
+  <RimCoop.Console.Open>Консоль RimCoop</RimCoop.Console.Open>
+  <RimCoop.Diag.ResyncAck>Игра перезапускается для всех: один из гостей не подтверждал ход игры {0} с. Обычно это плохой интернет (потери пакетов, высокий пинг, Wi-Fi) или у гостя зависла либо сильно тормозит игра. Проверьте связь у гостей и закройте лишние программы.</RimCoop.Diag.ResyncAck>
+  <RimCoop.Diag.ResyncDigest>Игры игроков разошлись: общий расчёт дал разный результат. Чаще всего виноваты отличающиеся моды или их настройки, либо мод, который RimCoop пока не поддерживает. Сверьте списки модов и их настройки у всех.</RimCoop.Diag.ResyncDigest>
+  <RimCoop.Diag.ResyncPeer>Гость сам запросил пересинхронизацию: у него что-то изменилось вне общего расчёта (например, окно мода). Подробности в журнале RimCoop.</RimCoop.Diag.ResyncPeer>
+  <RimCoop.Diag.ResyncWindow>Окно или действие мода изменило игру только у одного игрока, поэтому игру пришлось синхронизировать заново ({1}).</RimCoop.Diag.ResyncWindow>
+  <RimCoop.Diag.ResyncInternal>Внутренняя ошибка хоста при выпуске ходов, игра синхронизируется заново. Если повторяется, пришлите журнал RimCoop.</RimCoop.Diag.ResyncInternal>
+  <RimCoop.Diag.ResyncOther>Игра синхронизируется заново: {1}.</RimCoop.Diag.ResyncOther>
+  <RimCoop.Diag.Often>Пересинхронизация уже {0} раз(а) за {1} мин.</RimCoop.Diag.Often>
+  <RimCoop.Diag.OftenNet>Скорее всего, у кого-то из игроков плохое соединение: слабый или нестабильный интернет, высокий пинг, Wi-Fi вместо кабеля, занятый канал. Попробуйте кабель, закройте загрузки и стримы, перезапустите роутер.</RimCoop.Diag.OftenNet>
+  <RimCoop.Diag.OftenOther>Скорее всего, дело не в интернете, а в различиях между играми: проверьте моды и их настройки у всех игроков.</RimCoop.Diag.OftenOther>
+  <RimCoop.Diag.AckLag>Один из гостей не отвечает уже {0} с (через {1} с игра перезапустится для всех). Причина: слабый интернет или потери связи у гостя, либо его игра зависла.</RimCoop.Diag.AckLag>
+  <RimCoop.Diag.LostSilent>Связь с хостом пропала: от него не было данных больше 30 с. Причины: нестабильный интернет или маршрут через Steam; хост завис или сохраняет большую колонию; хост закрыл игру. Переподключение идёт само.</RimCoop.Diag.LostSilent>
+  <RimCoop.Diag.LostSteam>Steam не смог соединить вас с хостом. Проверьте, что вы оба в сети Steam (не «невидимка») и что брандмауэр или антивирус не блокирует Steam. Помогает перезапуск Steam у обоих.</RimCoop.Diag.LostSteam>
+  <RimCoop.Diag.LostSteamSend>Steam не принял данные для отправки хосту. Перезапустите Steam и проверьте интернет.</RimCoop.Diag.LostSteamSend>
+  <RimCoop.Diag.LostSlow>Ваш компьютер или интернет не успевают принимать данные от хоста (слишком медленно). Закройте загрузки и лишние программы, подключитесь по кабелю.</RimCoop.Diag.LostSlow>
+  <RimCoop.Diag.LostClosed>Хост закрыл соединение: он остановил игру или вышел. Если это не планировалось, спросите хоста.</RimCoop.Diag.LostClosed>
+  <RimCoop.Diag.LostBroken>Данные от хоста пришли в неправильном порядке или повреждены. Обычно это значит, что у вас и у хоста разные версии мода. Обновите мод у обоих.</RimCoop.Diag.LostBroken>
+  <RimCoop.Diag.LostOther>Соединение с хостом потеряно: {0}.</RimCoop.Diag.LostOther>
+  <RimCoop.Diag.LostOften>Соединение рвётся уже {0} раз(а) за {1} мин. Почти всегда это плохой интернет (потери пакетов, Wi-Fi, перегруженный канал) или нестабильный маршрут через Steam. Попробуйте кабель и перезапуск роутера.</RimCoop.Diag.LostOften>
+  <RimCoop.Diag.JoinSilent>От хоста уже {0} с нет данных. Хост может сохранять большую колонию, или его игра зависла; возможен и нестабильный маршрут через Steam. Ожидание при входе продлено до 90 с.</RimCoop.Diag.JoinSilent>
+  <RimCoop.Diag.GuestSameLists>Игра и список модов у гостя те же (игра гостя {0}, хоста {1}), но проверка не прошла. Частые причины: у гостя вторая копия RimCoop (в папке Mods и из Мастерской), разные сохранённые настройки модов или разные файлы мода.</RimCoop.Diag.GuestSameLists>
+  <RimCoop.Diag.DuplicateOwn>Установлено копий RimCoop: {0}. {1}. Из-за этого вход может не пройти проверку (у копий разные идентификаторы и, возможно, файлы), и не ясно, какая из них работает. Оставьте одну: отпишитесь от мода в Мастерской Steam или удалите папку из Mods, затем перезапустите игру.</RimCoop.Diag.DuplicateOwn>
+  <RimCoop.Diag.SourceWorkshop>Мастерская Steam:</RimCoop.Diag.SourceWorkshop>
+  <RimCoop.Diag.SourceFolder>Папка:</RimCoop.Diag.SourceFolder>
+  <RimCoop.Diag.Active>включена</RimCoop.Diag.Active>
+  <RimCoop.PausedWaiting>Ждём {0} с · продолжится само</RimCoop.PausedWaiting>
+  <RimCoop.HoldJoining>Подключается игрок</RimCoop.HoldJoining>
+  <RimCoop.HoldResync>Синхронизируем игру у всех</RimCoop.HoldResync>
+  <RimCoop.StageReloadSending>Перезагружаем колонию и отправляем: {0}, {1}</RimCoop.StageReloadSending>
+  <RimCoop.StageReloading>Хост перезагружает колонию…</RimCoop.StageReloading>
+  <RimCoop.StageSending>Отправляем колонию: {0}, {1}</RimCoop.StageSending>
+  <RimCoop.StageSaving>Сохраняем общую колонию…</RimCoop.StageSaving>
+  <RimCoop.StageWaitingLoad>Ждём окончания загрузки: {0}…</RimCoop.StageWaitingLoad>
+  <RimCoop.PlayersCount>игроков: {0}</RimCoop.PlayersCount>
+  <RimCoop.MainMenuButton>Кооператив</RimCoop.MainMenuButton>
+  <RimCoop.MainMenuLobby>Кооп-лобби ({0})</RimCoop.MainMenuLobby>
+  <RimCoop.MainMenuConnected>Кооп · подключено</RimCoop.MainMenuConnected>
+  <RimCoop.MessagePrefix>Кооп: </RimCoop.MessagePrefix>
+  <RimCoop.OverlayShow>Кооп-лобби · {0} · показать чат</RimCoop.OverlayShow>
+  <RimCoop.OverlayHide>Кооп-лобби · {0} · скрыть чат</RimCoop.OverlayHide>
+  <RimCoop.OverlayInvite>Адрес {0} · код {1}</RimCoop.OverlayInvite>
+  <RimCoop.SettingsIntro>RimCoop позволяет играть одной колонией с друзьями. Окно кооператива открывается из главного меню.</RimCoop.SettingsIntro>
+  <RimCoop.SettingsName>Ваше имя для других игроков</RimCoop.SettingsName>
+  <RimCoop.SettingsNameHint>Другие видят вас как: {0}. Оставьте пустым, чтобы использовать имя в Steam.</RimCoop.SettingsNameHint>
+  <RimCoop.OpenCoop>Открыть окно кооператива</RimCoop.OpenCoop>
+  <RimCoop.DefaultPlayerName>Игрок</RimCoop.DefaultPlayerName>
+  <RimCoop.GuestN>Гость {0}</RimCoop.GuestN>
+  <RimCoop.NoSaves>Сохранений пока нет. Начните новую колонию.</RimCoop.NoSaves>
+  <RimCoop.ToldLetter>{0} ответил на «{1}»: {2}</RimCoop.ToldLetter>
+  <RimCoop.ToldChose>{0} выбрал: {1}</RimCoop.ToldChose>
+  <RimCoop.ToldNamed>{0} выбрал имя {1}</RimCoop.ToldNamed>
+  <RimCoop.ToldNamedPawn>{0} назвал пешку {1}</RimCoop.ToldNamedPawn>
+  <RimCoop.AnotherPlayer>Другой игрок</RimCoop.AnotherPlayer>
+  <RimCoop.DevModeOff>Режим разработчика и режим бога в кооперативе выключены: они меняли бы игру только у одного игрока.</RimCoop.DevModeOff>
+  <RimCoop.SteamHostHint>Друзья из Steam могут подключиться без адреса и порта: они увидят вашу игру в окне кооператива или нажмут «Присоединиться» в Steam.</RimCoop.SteamHostHint>
+  <RimCoop.JoinIntroSteam>Или подключитесь по адресу: спросите у хоста адрес, порт и код комнаты (для хоста в Steam адрес — steam: и его id). Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntroSteam>
+  <RimCoop.SteamFriendsHosting>Друзья в Steam, которые ведут кооператив</RimCoop.SteamFriendsHosting>
+  <RimCoop.SteamNoneHosting>Сейчас никто из друзей в Steam не ведёт кооператив.</RimCoop.SteamNoneHosting>
+  <RimCoop.SteamInvite>Пригласить друга из Steam…</RimCoop.SteamInvite>
+  <RimCoop.SteamNoFriends>Некого пригласить из друзей в Steam.</RimCoop.SteamNoFriends>
+  <RimCoop.SteamInvited>Приглашение отправлено: {0}.</RimCoop.SteamInvited>
+  <RimCoop.SteamInviteFailed>Steam не отправил приглашение.</RimCoop.SteamInviteFailed>
+  <RimCoop.SteamJoinFromMenu>Чтобы присоединиться к кооперативу друга, выйдите в главное меню — подключение начнётся там само.</RimCoop.SteamJoinFromMenu>
+  <RimCoop.JoinRefused>Хост не пустил в игру:</RimCoop.JoinRefused>
+  <RimCoop.ChatSomeone>Кто-то</RimCoop.ChatSomeone>
+  <RimCoop.PingMessage>{0} отметил(а) место на карте</RimCoop.PingMessage>
+  <RimCoop.ChatSend>Отправить</RimCoop.ChatSend>
+  <RimCoop.JumpToPlayer>Посмотреть туда, куда смотрит {0}</RimCoop.JumpToPlayer>
+  <RimCoop.PlayerNotOnMap>{0} сейчас не на карте</RimCoop.PlayerNotOnMap>
+  <RimCoop.HostPaused>Хост поставил игру на паузу</RimCoop.HostPaused>
+  <RimCoop.OpenLogs>Открыть папку журналов</RimCoop.OpenLogs>
+  <RimCoop.OpenLogsTip>RimCoop пишет понятный журнал каждой сессии (приказы, отказы, ошибки, рассинхроны) в эту папку, по файлу на каждый запуск игры. Если что-то пошло не так, пришлите самый новый файл.</RimCoop.OpenLogsTip>
+
+  <!-- Mod list: co-op compatibility tag (ModCompatBadges.cs) -->
+  <RimCoop.ModCompat.Tag.Native>OK</RimCoop.ModCompat.Tag.Native>
+  <RimCoop.ModCompat.Tag.Limited>OK*</RimCoop.ModCompat.Tag.Limited>
+  <RimCoop.ModCompat.Tag.NeedsWork>!</RimCoop.ModCompat.Tag.NeedsWork>
+  <RimCoop.ModCompat.Tag.Unsupported>X</RimCoop.ModCompat.Tag.Unsupported>
+  <RimCoop.ModCompat.Tag.XmlOnly>OK?</RimCoop.ModCompat.Tag.XmlOnly>
+  <RimCoop.ModCompat.Tag.Unchecked>?</RimCoop.ModCompat.Tag.Unchecked>
+  <RimCoop.ModCompat.Tag.Suspicious>?!</RimCoop.ModCompat.Tag.Suspicious>
+  <RimCoop.ModCompat.Header>RimCoop: совместимость с кооперативом</RimCoop.ModCompat.Header>
+  <RimCoop.ModCompat.Status.Native>Работает в кооперативе без доработок</RimCoop.ModCompat.Status.Native>
+  <RimCoop.ModCompat.Status.Limited>Работает, но с ограничениями</RimCoop.ModCompat.Status.Limited>
+  <RimCoop.ModCompat.Status.NeedsWork>Требует доработки RimCoop: возможен рассинхрон</RimCoop.ModCompat.Status.NeedsWork>
+  <RimCoop.ModCompat.Status.Unsupported>Не поддерживается в кооперативе</RimCoop.ModCompat.Status.Unsupported>
+  <RimCoop.ModCompat.Status.XmlOnly>Не проверен, но без кода: скорее всего работает</RimCoop.ModCompat.Status.XmlOnly>
+  <RimCoop.ModCompat.Status.Unchecked>Не проверен: в моде есть код</RimCoop.ModCompat.Status.Unchecked>
+  <RimCoop.ModCompat.Status.Suspicious>Не проверен: в коде есть опасные вызовы</RimCoop.ModCompat.Status.Suspicious>
+  <RimCoop.ModCompat.Self>Это сам RimCoop.</RimCoop.ModCompat.Self>
+  <RimCoop.ModCompat.Official>Основная игра или официальное дополнение.</RimCoop.ModCompat.Official>
+  <RimCoop.ModCompat.Listed>Оценка из списка проверенных модов RimCoop.</RimCoop.ModCompat.Listed>
+  <RimCoop.ModCompat.XmlOnlyNote>В моде нет сборок (.dll) — только дефы, XML-патчи и текстуры. Такие моды почти всегда работают, если у всех игроков одинаковые файлы.</RimCoop.ModCompat.XmlOnlyNote>
+  <RimCoop.ModCompat.CodeNote>В моде есть код, и на совместимость с RimCoop его ещё не проверяли. Мод может работать, а может вызывать рассинхрон.</RimCoop.ModCompat.CodeNote>
+  <RimCoop.ModCompat.Inactive>Подробная проверка кода появится, когда мод будет включён и игра перезапущена.</RimCoop.ModCompat.Inactive>
+  <RimCoop.ModCompat.ScanFailed>Автопроверка кода не удалась (подробности в журнале игры).</RimCoop.ModCompat.ScanFailed>
+  <RimCoop.ModCompat.ScanSummary>Автопроверка: патчей Harmony — {0}, собственных окон — {1}.</RimCoop.ModCompat.ScanSummary>
+  <RimCoop.ModCompat.ScanWindows>Действия в собственных окнах мода не синхронизируются, если RimCoop их не знает.</RimCoop.ModCompat.ScanWindows>
+  <RimCoop.ModCompat.ScanClean>Опасных вызовов не найдено: случайности не через Rand, реального времени, потоков.</RimCoop.ModCompat.ScanClean>
+  <RimCoop.ModCompat.ScanRisky>Найдены вызовы, которые дают рассинхрон, если выполняются во время игры (а не только в интерфейсе):</RimCoop.ModCompat.ScanRisky>
+  <RimCoop.ModCompat.ScanMore>…и ещё {0}</RimCoop.ModCompat.ScanMore>
+  <RimCoop.ModCompat.Tag.MpApi>MP</RimCoop.ModCompat.Tag.MpApi>
+  <RimCoop.ModCompat.Status.MpApi>Не проверен, но поддерживает Multiplayer API: синхронизируется через RimCoop</RimCoop.ModCompat.Status.MpApi>
+  <RimCoop.ModCompat.MpApiNote>Мод поддерживает API мода Multiplayer: RimCoop выполняет его объявления синхронизации сам.</RimCoop.ModCompat.MpApiNote>
+  <RimCoop.ModCompat.ScanFixed>Вызовов случайности и времени, которые RimCoop сам делает одинаковыми у всех: {0}.</RimCoop.ModCompat.ScanFixed>
+  <RimCoop.ModCompat.SameFiles>В любом случае у всех игроков должны быть одинаковые версии модов и их настроек, иначе подключиться не получится.</RimCoop.ModCompat.SameFiles>
+  <RimCoop.ModWatch.ReadOnly>Только просмотр: это окно мода меняет хост</RimCoop.ModWatch.ReadOnly>
+  <RimCoop.ModWatch.GuestDrift>{0}: окно мода изменило игру так, что RimCoop не может это передать. Загружаю копию хоста; дальше гости могут только смотреть это окно.</RimCoop.ModWatch.GuestDrift>
+  <RimCoop.ModWatch.HostResync>Окно мода изменило игру в обход синхронизации: гости загружают свежую копию игры хоста.</RimCoop.ModWatch.HostResync>
+  <RimCoop.ScreenShared>Гости видят ваш экран</RimCoop.ScreenShared>
+  <RimCoop.ScreenHidden>Экран скрыт от гостей</RimCoop.ScreenHidden>
+  <RimCoop.ScreenShareCheckbox>Показывать гостям мой экран</RimCoop.ScreenShareCheckbox>
+  <RimCoop.ScreenShareTip>Пока вы создаёте колонию, гости видят ваш экран: сценарий, рассказчика, мир, место высадки, пешек и все окна. Нажимать в нём они ничего не могут, только показывают места метками. Нажмите, чтобы скрыть или снова показать экран.</RimCoop.ScreenShareTip>
+  <RimCoop.HostScreenFull>На весь экран</RimCoop.HostScreenFull>
+  <RimCoop.HostScreenTitle>Экран хоста ({0}): {1}. Только просмотр, щелчок показывает место всем</RimCoop.HostScreenTitle>
+  <RimCoop.HostScreenWaiting>Ждём первый кадр с экрана хоста…</RimCoop.HostScreenWaiting>
+  <RimCoop.HostScreenStale>Нет новых кадров уже {0} с</RimCoop.HostScreenStale>
+  <RimCoop.HostScreenPointTip>Щёлкните, чтобы показать это место: у хоста (и на картинке у всех) появится метка с вашим именем.</RimCoop.HostScreenPointTip>
+  <RimCoop.SetupMirrorOpen>Окна хоста (просмотр)</RimCoop.SetupMirrorOpen>
+  <RimCoop.SetupBarTitle>Хост ({0}): {1}</RimCoop.SetupBarTitle>
+  <RimCoop.SetupBarReadOnly>Выбирает только хост. Можно наводить мышь, листать и крутить планету</RimCoop.SetupBarReadOnly>
+  <RimCoop.SetupBarScreen>Экран хоста</RimCoop.SetupBarScreen>
+  <RimCoop.SetupBarLobby>Лобби</RimCoop.SetupBarLobby>
+  <RimCoop.SetupBarJump>К участку хоста</RimCoop.SetupBarJump>
+  <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>
+  <RimCoop.Refused.Code>Неверный код комнаты. Проверьте шесть цифр, которые прислал хост, — код меняется при каждом новом лобби.</RimCoop.Refused.Code>
+  <RimCoop.Refused.Protocol>У хоста RimCoop {0}, а у вас {1}. Играть вместе можно только на одной версии мода — обновите RimCoop у того, у кого он старее, и перезапустите игру.</RimCoop.Refused.Protocol>
+  <RimCoop.Refused.Mods>Ваши моды отличаются от модов хоста:</RimCoop.Refused.Mods>
+  <RimCoop.Refused.ModsUnknown>Ваши моды или их настройки отличаются от хоста, но хост не прислал свой список (у него старая версия RimCoop). Сравните списки модов вручную.</RimCoop.Refused.ModsUnknown>
+  <RimCoop.Refused.Handshake>Хост не принял подключение. Попробуйте ещё раз; если не помогло — перезапустите лобби у хоста.</RimCoop.Refused.Handshake>
+  <RimCoop.HostRefused.Code>Кто-то пытался подключиться с неверным кодом комнаты.</RimCoop.HostRefused.Code>
+  <RimCoop.HostRefused.Mods>Игрок не смог подключиться: у него другие моды. Ему показано, что отличается, и предложено сделать как у вас.</RimCoop.HostRefused.Mods>
+  <RimCoop.HostRefused.Protocol>Игрок не смог подключиться: у него другая версия RimCoop.</RimCoop.HostRefused.Protocol>
+  <RimCoop.HostRefused.Other>Не удалось принять подключение игрока.</RimCoop.HostRefused.Other>
+  <RimCoop.Connect.Timeout>Хост не отвечает. Проверьте адрес и разрешите RimWorld в брандмауэре хоста (для частной сети).</RimCoop.Connect.Timeout>
+  <RimCoop.Connect.Refused>По этому адресу никто не ждёт игроков. Открыто ли лобби у хоста и совпадает ли порт?</RimCoop.Connect.Refused>
+  <RimCoop.Connect.Unreachable>До этого адреса не достучаться. Вы в одной сети с хостом? Через интернет удобнее подключаться через Steam.</RimCoop.Connect.Unreachable>
+  <RimCoop.Connect.Closed>Хост сразу закрыл соединение. Обычно это значит, что у вас разные версии RimCoop — обновите мод у обоих игроков.</RimCoop.Connect.Closed>
+  <RimCoop.Connect.NoSteam>Steam не запущен. Запустите Steam или подключитесь по адресу.</RimCoop.Connect.NoSteam>
+  <RimCoop.Connect.SteamTimeout>Хост не ответил через Steam. Убедитесь, что лобби открыто, и попробуйте ещё раз.</RimCoop.Connect.SteamTimeout>
+  <RimCoop.Connect.BadAddress>Такого адреса не существует. Проверьте, нет ли в нём опечатки.</RimCoop.Connect.BadAddress>
+  <RimCoop.Connect.Other>Не удалось подключиться: {0}</RimCoop.Connect.Other>
+  <RimCoop.ModSync.SumGame>другая версия RimWorld</RimCoop.ModSync.SumGame>
+  <RimCoop.ModSync.SumRimCoop>другая версия RimCoop</RimCoop.ModSync.SumRimCoop>
+  <RimCoop.ModSync.SumMissing>не хватает модов: {0}</RimCoop.ModSync.SumMissing>
+  <RimCoop.ModSync.SumExtra>лишних модов: {0}</RimCoop.ModSync.SumExtra>
+  <RimCoop.ModSync.SumDifferent>других версий модов: {0}</RimCoop.ModSync.SumDifferent>
+  <RimCoop.ModSync.SumOrder>другой порядок модов</RimCoop.ModSync.SumOrder>
+  <RimCoop.ModSync.SumSettings>отличаются настройки модов: {0}</RimCoop.ModSync.SumSettings>
+  <RimCoop.ModSync.SumUnclear>списки модов совпадают, но проверка не прошла: у вас или у хоста может быть вторая копия мода (в папке Mods и из Мастерской Steam) либо разные сохранённые настройки модов</RimCoop.ModSync.SumUnclear>
+  <RimCoop.ModSync.Open>Показать отличия и сделать как у хоста</RimCoop.ModSync.Open>
+  <RimCoop.ModSync.Title>Моды не совпадают с хостом</RimCoop.ModSync.Title>
+  <RimCoop.ModSync.Intro>Чтобы играть вместе, у всех должны быть одни и те же моды, в том же порядке и с теми же настройками. Ниже — всё, что отличается. Кнопка внизу сделает ваш список таким же, как у хоста: скачает нужное из Мастерской Steam, выключит лишнее, расставит порядок и перезапустит игру. После перезапуска вы подключитесь к хосту сами.</RimCoop.ModSync.Intro>
+  <RimCoop.ModSync.GameHeader>Версия игры</RimCoop.ModSync.GameHeader>
+  <RimCoop.ModSync.GameLine>У хоста RimWorld {0}, у вас {1}</RimCoop.ModSync.GameLine>
+  <RimCoop.ModSync.GameNote>Это нужно исправить вручную: обновите игру в Steam у того, у кого версия старее. Версия игры должна совпадать.</RimCoop.ModSync.GameNote>
+  <RimCoop.ModSync.RimCoopHeader>Версия RimCoop</RimCoop.ModSync.RimCoopHeader>
+  <RimCoop.ModSync.RimCoopLine>У хоста RimCoop {0}, у вас {1}</RimCoop.ModSync.RimCoopLine>
+  <RimCoop.ModSync.RimCoopNote>Файлы RimCoop отличаются. Обновите мод у обоих игроков до одной версии.</RimCoop.ModSync.RimCoopNote>
+  <RimCoop.ModSync.MissingHeader>Не хватает модов ({0})</RimCoop.ModSync.MissingHeader>
+  <RimCoop.ModSync.WillEnable>Установлен у вас — будет включён.</RimCoop.ModSync.WillEnable>
+  <RimCoop.ModSync.WillDownload>Будет скачан из Мастерской Steam.</RimCoop.ModSync.WillDownload>
+  <RimCoop.ModSync.NeedDlc>Это дополнение RimWorld. Его нужно купить или установить — без него играть с этим хостом нельзя.</RimCoop.ModSync.NeedDlc>
+  <RimCoop.ModSync.NeedSteam>Нужен Steam: подпишитесь на мод в Мастерской (номер {0}).</RimCoop.ModSync.NeedSteam>
+  <RimCoop.ModSync.NeedFiles>Этого мода нет в Мастерской. Попросите хоста прислать папку мода и положите её в папку Mods.</RimCoop.ModSync.NeedFiles>
+  <RimCoop.ModSync.DifferentHeader>Другая версия мода ({0})</RimCoop.ModSync.DifferentHeader>
+  <RimCoop.ModSync.Versions>Версия у хоста: {0}, у вас: {1}.</RimCoop.ModSync.Versions>
+  <RimCoop.ModSync.WillUpdate>Будет обновлён из Мастерской Steam. Если после этого версии всё равно разные — пусть хост тоже обновит этот мод.</RimCoop.ModSync.WillUpdate>
+  <RimCoop.ModSync.NeedSameFiles>Файлы мода отличаются. Возьмите у хоста ту же версию мода (папку из Mods).</RimCoop.ModSync.NeedSameFiles>
+  <RimCoop.ModSync.ExtraHeader>Лишние моды ({0})</RimCoop.ModSync.ExtraHeader>
+  <RimCoop.ModSync.WillDisable>У хоста его нет — будет выключен (не удалён).</RimCoop.ModSync.WillDisable>
+  <RimCoop.ModSync.OrderHeader>Порядок модов</RimCoop.ModSync.OrderHeader>
+  <RimCoop.ModSync.OrderLine>Моды стоят в другом порядке — он будет как у хоста.</RimCoop.ModSync.OrderLine>
+  <RimCoop.ModSync.SettingsHeader>Настройки модов ({0})</RimCoop.ModSync.SettingsHeader>
+  <RimCoop.ModSync.SettingsTake>Будут взяты у хоста.</RimCoop.ModSync.SettingsTake>
+  <RimCoop.ModSync.SettingsManual>Откройте настройки этого мода и выставьте их как у хоста.</RimCoop.ModSync.SettingsManual>
+  <RimCoop.ModSync.ValuesHeader>Отдельные настройки ({0})</RimCoop.ModSync.ValuesHeader>
+  <RimCoop.ModSync.ValueHost>У хоста: {0}. Измените в настройках мода.</RimCoop.ModSync.ValueHost>
+  <RimCoop.ModSync.TakeSettings>Взять у хоста и настройки модов</RimCoop.ModSync.TakeSettings>
+  <RimCoop.ModSync.Apply>Сделать как у хоста и перезапустить</RimCoop.ModSync.Apply>
+  <RimCoop.ModSync.Close>Закрыть</RimCoop.ModSync.Close>
+  <RimCoop.ModSync.Cancel>Отмена</RimCoop.ModSync.Cancel>
+  <RimCoop.ModSync.Blocked>Сначала исправьте то, что отмечено красным: это нельзя сделать автоматически.</RimCoop.ModSync.Blocked>
+  <RimCoop.ModSync.Downloading>Скачиваем моды из Мастерской Steam: готово {0} из {1}…</RimCoop.ModSync.Downloading>
+  <RimCoop.ModSync.SteamFailed>Steam не дал скачать моды. Проверьте, что Steam запущен и вы в сети.</RimCoop.ModSync.SteamFailed>
+  <RimCoop.ModSync.SteamSlow>Моды скачиваются слишком долго. Проверьте загрузки в Steam и попробуйте ещё раз.</RimCoop.ModSync.SteamSlow>
+  <RimCoop.ModSync.Failed>Не получилось изменить список модов. Подробности — в логе игры.</RimCoop.ModSync.Failed>
+</LanguageData>

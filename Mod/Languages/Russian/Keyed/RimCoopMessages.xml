@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Messages players see ("Co-op: ..."). The code keeps the English text; each player's game shows it in its own language. -->
+<LanguageData>
+  <RimCoop.Msg.InCoOpPodsSentWith_e438>В кооперативе капсулы, отправленные с Choose Where To Land, приземляются рядом с колонией</RimCoop.Msg.InCoOpPodsSentWith_e438>
+  <RimCoop.Msg.AThingToSendIsNo_9cbe>Одной из вещей для отправки уже нет</RimCoop.Msg.AThingToSendIsNo_9cbe>
+  <RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>Транспорт не удалось загрузить</RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>
+  <RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>Караван не удалось собрать</RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>
+  <RimCoop.Msg.TheCaravanCouldNotBeSplit_f4d0>Караван не удалось разделить</RimCoop.Msg.TheCaravanCouldNotBeSplit_f4d0>
+  <RimCoop.Msg.TheCaravanCannotGoThere_238e>Караван не может туда пойти</RimCoop.Msg.TheCaravanCannotGoThere_238e>
+  <RimCoop.Msg.ThisCaravanOrderIsNotSynchronized_8e3b>Этот приказ каравану в кооперативе пока не синхронизируется</RimCoop.Msg.ThisCaravanOrderIsNotSynchronized_8e3b>
+  <RimCoop.Msg.ThisChoiceNeedsAMenuThat_52ec>Для этого выбора нужно меню, которое пока не синхронизируется</RimCoop.Msg.ThisChoiceNeedsAMenuThat_52ec>
+  <RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>Этой способности больше нет</RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>
+  <RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>Эту способность сейчас нельзя использовать</RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>
+  <RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>Эту способность нельзя применить к этой цели</RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>
+  <RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>Выбранной пешки больше нет на этой карте</RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>
+  <RimCoop.Msg.ATradedItemIsNoLonger_d34f>Одной из вещей сделки уже нет</RimCoop.Msg.ATradedItemIsNoLonger_d34f>
+  <RimCoop.Msg.AddingOperationsAndBillsHereIs_2d71>Добавление операций и счетов здесь в кооперативе пока не синхронизируется</RimCoop.Msg.AddingOperationsAndBillsHereIs_2d71>
+  <RimCoop.Msg.AllowedAreaNoLongerExists_b42a>Этой разрешённой области больше нет</RimCoop.Msg.AllowedAreaNoLongerExists_b42a>
+  <RimCoop.Msg.CannotDesignateThisCell_a4d5>Эту клетку нельзя отметить</RimCoop.Msg.CannotDesignateThisCell_a4d5>
+  <RimCoop.Msg.CaravansTradeAndQuestDecisionsAre_2dc5>Караваны, торговля и решения по квестам в кооперативе пока не синхронизируются; используйте их в одиночной игре</RimCoop.Msg.CaravansTradeAndQuestDecisionsAre_2dc5>
+  <RimCoop.Msg.DismissingLettersIsNotSynchronizedIn_236b>Снятие писем в кооперативе пока не синхронизируется; используйте это в одиночной игре</RimCoop.Msg.DismissingLettersIsNotSynchronizedIn_236b>
+  <RimCoop.Msg.BedOwnerTypeChangesNeedA_fb27>Смена типа владельца кровати требует подтверждения и в кооперативе пока не синхронизируется</RimCoop.Msg.BedOwnerTypeChangesNeedA_fb27>
+  <RimCoop.Msg.UseTheRightClickMenuFor_aef2>Используйте для этого меню правой кнопки; меню на стороне хоста в кооперативе пока не синхронизируются</RimCoop.Msg.UseTheRightClickMenuFor_aef2>
+  <RimCoop.Msg.NotSynchronizedInCoOpYet_dacb>В кооперативе пока не синхронизируется; используйте это в одиночной игре</RimCoop.Msg.NotSynchronizedInCoOpYet_dacb>
+  <RimCoop.Msg.CommandIDExpiredOrOutOf_835b>Команда устарела или пришла не по порядку</RimCoop.Msg.CommandIDExpiredOrOutOf_835b>
+  <RimCoop.Msg.CommandIDReusedWithDifferentContent_e088>Номер команды повторён с другим содержимым</RimCoop.Msg.CommandIDReusedWithDifferentContent_e088>
+  <RimCoop.Msg.CommandExecutionFailed_41f0>Команду не удалось выполнить</RimCoop.Msg.CommandExecutionFailed_41f0>
+  <RimCoop.Msg.CouldNotResolveItemForForbid_0c00>Не удалось найти вещь для запрета</RimCoop.Msg.CouldNotResolveItemForForbid_0c00>
+  <RimCoop.Msg.CouldNotResolveNativeBuildingPlacement_a6bb>Не удалось определить размещение постройки</RimCoop.Msg.CouldNotResolveNativeBuildingPlacement_a6bb>
+  <RimCoop.Msg.CreatingLinkedStorageGroupsIsNot_acc4>Создание связанных групп хранения в кооперативе пока не синхронизируется</RimCoop.Msg.CreatingLinkedStorageGroupsIsNot_acc4>
+  <RimCoop.Msg.DesignationCellIsInvalid_3a3b>Недопустимая клетка обозначения</RimCoop.Msg.DesignationCellIsInvalid_3a3b>
+  <RimCoop.Msg.DesignationTargetDisappeared_2087>Цель обозначения исчезла</RimCoop.Msg.DesignationTargetDisappeared_2087>
+  <RimCoop.Msg.DesignatorUnavailableOnThisPeer_b322>Этот инструмент недоступен у этого игрока</RimCoop.Msg.DesignatorUnavailableOnThisPeer_b322>
+  <RimCoop.Msg.DraftThisPawnOnTheHost_9239>Сначала призовите пешку, затем отдавайте приказ движения или атаки</RimCoop.Msg.DraftThisPawnOnTheHost_9239>
+  <RimCoop.Msg.EmptyChoice_2f55>Пустой выбор</RimCoop.Msg.EmptyChoice_2f55>
+  <RimCoop.Msg.EnableManualPrioritiesFirst_29b3>Сначала включите ручные приоритеты</RimCoop.Msg.EnableManualPrioritiesFirst_29b3>
+  <RimCoop.Msg.ExpiredConnectionReconnectAndIssueA_0532>Соединение устарело; переподключитесь и отдайте приказ снова</RimCoop.Msg.ExpiredConnectionReconnectAndIssueA_0532>
+  <RimCoop.Msg.HostHasNotAllowedThisControl_9532>Хост не разрешил гостям это действие</RimCoop.Msg.HostHasNotAllowedThisControl_9532>
+  <RimCoop.Msg.HostIsSavingOrLoading_077b>Хост сохраняет или загружает игру</RimCoop.Msg.HostIsSavingOrLoading_077b>
+  <RimCoop.Msg.HostIsSavingOrLoadingIssue_58ac>Хост сохраняет или загружает игру; отдайте приказ после этого</RimCoop.Msg.HostIsSavingOrLoadingIssue_58ac>
+  <RimCoop.Msg.HourMustBe023Or_3c8f>Час должен быть от 0 до 23 или весь день</RimCoop.Msg.HourMustBe023Or_3c8f>
+  <RimCoop.Msg.InCoOpThisItemFilter_4c26>В кооперативе этот фильтр вещей пока не синхронизируется, поэтому здесь его менять нельзя.</RimCoop.Msg.InCoOpThisItemFilter_4c26>
+  <RimCoop.Msg.InvalidButton_d27e>Недопустимая кнопка</RimCoop.Msg.InvalidButton_d27e>
+  <RimCoop.Msg.InvalidCell_4575>Недопустимая клетка</RimCoop.Msg.InvalidCell_4575>
+  <RimCoop.Msg.InvalidInstallTarget_b82b>Недопустимое место установки</RimCoop.Msg.InvalidInstallTarget_b82b>
+  <RimCoop.Msg.InvalidMedicalCare_20c3>Недопустимый уровень медпомощи</RimCoop.Msg.InvalidMedicalCare_20c3>
+  <RimCoop.Msg.InvalidName_bb18>Недопустимое имя</RimCoop.Msg.InvalidName_bb18>
+  <RimCoop.Msg.InvalidPawnList_9199>Недопустимый список пешек</RimCoop.Msg.InvalidPawnList_9199>
+  <RimCoop.Msg.InvalidPriorityMode_460e>Недопустимый режим приоритетов</RimCoop.Msg.InvalidPriorityMode_460e>
+  <RimCoop.Msg.InvalidTargetList_aa0e>Недопустимый список целей</RimCoop.Msg.InvalidTargetList_aa0e>
+  <RimCoop.Msg.InvalidValue_7e5b>Недопустимое значение</RimCoop.Msg.InvalidValue_7e5b>
+  <RimCoop.Msg.MapIsNoLongerAvailableTo_7dc2>Эта карта больше недоступна колонии</RimCoop.Msg.MapIsNoLongerAvailableTo_7dc2>
+  <RimCoop.Msg.MapNoLongerExists_e851>Этой карты больше нет</RimCoop.Msg.MapNoLongerExists_e851>
+  <RimCoop.Msg.NativeDesignationTargetCouldNotBe_207c>Не удалось прочитать цель обозначения; приказ не выполнен</RimCoop.Msg.NativeDesignationTargetCouldNotBe_207c>
+  <RimCoop.Msg.NewPolicyRequestedItAppearsFor_fa4a>Новая политика запрошена; через мгновение она появится у всех</RimCoop.Msg.NewPolicyRequestedItAppearsFor_fa4a>
+  <RimCoop.Msg.NothingSelectedToInstall_5802>Ничего не выбрано для установки</RimCoop.Msg.NothingSelectedToInstall_5802>
+  <RimCoop.Msg.OnlyOneStepBillReorderingIs_96b4>Синхронизируется только перестановка счёта на одну позицию</RimCoop.Msg.OnlyOneStepBillReorderingIs_96b4>
+  <RimCoop.Msg.OrderQueueIsFullRetryNext_05e0>Очередь приказов заполнена; повторите через мгновение</RimCoop.Msg.OrderQueueIsFullRetryNext_05e0>
+  <RimCoop.Msg.OrderQueueIsFullTheOrder_0202>Очередь приказов заполнена; приказ отброшен</RimCoop.Msg.OrderQueueIsFullTheOrder_0202>
+  <RimCoop.Msg.PawnHasNoEditableAssignmentsOn_b68d>У пешки нет изменяемых назначений на этой карте</RimCoop.Msg.PawnHasNoEditableAssignmentsOn_b68d>
+  <RimCoop.Msg.PawnIsIncapableOfThisWork_47bd>Пешка не способна к этой работе</RimCoop.Msg.PawnIsIncapableOfThisWork_47bd>
+  <RimCoop.Msg.PoliciesOfPawnsOutsideAMap_3f47>Политики пешек вне карты пока не синхронизируются</RimCoop.Msg.PoliciesOfPawnsOutsideAMap_3f47>
+  <RimCoop.Msg.PriorityMustBe04_9898>Приоритет должен быть от 0 до 4</RimCoop.Msg.PriorityMustBe04_9898>
+  <RimCoop.Msg.PriorityRefusedByTheGame_e14e>Игра не приняла этот приоритет</RimCoop.Msg.PriorityRefusedByTheGame_e14e>
+  <RimCoop.Msg.RemovingThisBillIsNotSynchronized_ed24>Удаление этого счёта в кооперативе пока не синхронизируется</RimCoop.Msg.RemovingThisBillIsNotSynchronized_ed24>
+  <RimCoop.Msg.RenamingThisIsNotSynchronizedIn_41c1>Переименование этого в кооперативе пока не синхронизируется</RimCoop.Msg.RenamingThisIsNotSynchronizedIn_41c1>
+  <RimCoop.Msg.ReorderingThisBillIsNotSynchronized_9fb8>Перестановка этого счёта в кооперативе пока не синхронизируется</RimCoop.Msg.ReorderingThisBillIsNotSynchronized_9fb8>
+  <RimCoop.Msg.ScheduleMustContainExactly24Hours_5722>В расписании должно быть ровно 24 часа</RimCoop.Msg.ScheduleMustContainExactly24Hours_5722>
+  <RimCoop.Msg.SelectThisMapBeforeIssuingAn_e802>Сначала откройте эту карту, затем отдавайте приказ</RimCoop.Msg.SelectThisMapBeforeIssuingAn_e802>
+  <RimCoop.Msg.TargetNoLongerAcceptsThisDesignation_8e77>Цель больше не принимает это обозначение</RimCoop.Msg.TargetNoLongerAcceptsThisDesignation_8e77>
+  <RimCoop.Msg.TheButtonDidNotAskFor_9eb4>У этого игрока кнопка не запросила цель</RimCoop.Msg.TheButtonDidNotAskFor_9eb4>
+  <RimCoop.Msg.TheButtonSMenuDidNot_f4de>У этого игрока меню кнопки не открылось</RimCoop.Msg.TheButtonSMenuDidNot_f4de>
+  <RimCoop.Msg.TheButtonSMenuDiffersOn_9112>У этого игрока меню кнопки другое</RimCoop.Msg.TheButtonSMenuDiffersOn_9112>
+  <RimCoop.Msg.TheButtonSOwnerNoLonger_a632>Владельца кнопки больше нет</RimCoop.Msg.TheButtonSOwnerNoLonger_a632>
+  <RimCoop.Msg.TheCopiedPolicyNoLongerExists_193e>Копируемой политики больше нет</RimCoop.Msg.TheCopiedPolicyNoLongerExists_193e>
+  <RimCoop.Msg.TheDialogDiffersOnThisPeer_c880>У этого игрока диалог другой</RimCoop.Msg.TheDialogDiffersOnThisPeer_c880>
+  <RimCoop.Msg.TheEditedObjectNoLongerExists_6470>Изменяемого объекта больше нет</RimCoop.Msg.TheEditedObjectNoLongerExists_6470>
+  <RimCoop.Msg.TheHostPausedTheGame_42b3>Хост поставил игру на паузу</RimCoop.Msg.TheHostPausedTheGame_42b3>
+  <RimCoop.Msg.TheNegotiatorIsGone_7b99>Переговорщика больше нет</RimCoop.Msg.TheNegotiatorIsGone_7b99>
+  <RimCoop.Msg.ThePolicyCannotBeDeleted_9247>Эту политику нельзя удалить</RimCoop.Msg.ThePolicyCannotBeDeleted_9247>
+  <RimCoop.Msg.ThePolicyNoLongerExists_cb3d>Этой политики больше нет</RimCoop.Msg.ThePolicyNoLongerExists_cb3d>
+  <RimCoop.Msg.TheRenamedObjectNoLongerExists_9919>Переименованного объекта больше нет</RimCoop.Msg.TheRenamedObjectNoLongerExists_9919>
+  <RimCoop.Msg.TheTargetNoLongerExists_2e0a>Цели больше нет</RimCoop.Msg.TheTargetNoLongerExists_2e0a>
+  <RimCoop.Msg.TheThingToInstallNoLonger_cda3>Вещи для установки больше нет</RimCoop.Msg.TheThingToInstallNoLonger_cda3>
+  <RimCoop.Msg.TheTraderIsGone_2251>Торговца больше нет</RimCoop.Msg.TheTraderIsGone_2251>
+  <RimCoop.Msg.TheTraderRefusedTheDeal_ea64>Торговец отказался от сделки</RimCoop.Msg.TheTraderRefusedTheDeal_ea64>
+  <RimCoop.Msg.ThisButtonActsOnTheWhole_8df1>Эта кнопка действует на всё выделение и в кооперативе пока не синхронизируется</RimCoop.Msg.ThisButtonActsOnTheWhole_8df1>
+  <RimCoop.Msg.ThisButtonIsDisabled_01e9>Эта кнопка недоступна</RimCoop.Msg.ThisButtonIsDisabled_01e9>
+  <RimCoop.Msg.ThisButtonIsNoLongerAvailable_6cf8>Этой кнопки больше нет</RimCoop.Msg.ThisButtonIsNoLongerAvailable_6cf8>
+  <RimCoop.Msg.ThisChangeIsTooLargeTo_97bd>Изменение слишком большое для одной синхронизации; меняйте меньше за раз</RimCoop.Msg.ThisChangeIsTooLargeTo_97bd>
+  <RimCoop.Msg.ThisChoiceIsNoLongerAvailable_9327>Этот вариант больше недоступен</RimCoop.Msg.ThisChoiceIsNoLongerAvailable_9327>
+  <RimCoop.Msg.ThisDesignatorIsNotSynchronizedIn_b62f>Этот инструмент в кооперативе пока не синхронизируется; он не применён</RimCoop.Msg.ThisDesignatorIsNotSynchronizedIn_b62f>
+  <RimCoop.Msg.ThisDialogDoesNotExistOn_5774>У этого игрока такого диалога нет</RimCoop.Msg.ThisDialogDoesNotExistOn_5774>
+  <RimCoop.Msg.ThisLetterWasAlreadyAnswered_2d30>На это письмо уже ответили</RimCoop.Msg.ThisLetterWasAlreadyAnswered_2d30>
+  <RimCoop.Msg.ThisNamingCannotBeReplayed_7012>Это имя нельзя повторить у всех игроков</RimCoop.Msg.ThisNamingCannotBeReplayed_7012>
+  <RimCoop.Msg.ThisNativeDesignationIsNotSynchronized_a16a>Это обозначение пока не синхронизируется; оно не применено</RimCoop.Msg.ThisNativeDesignationIsNotSynchronized_a16a>
+  <RimCoop.Msg.ThisNativePawnOrderIsNot_5960>Этот приказ пешке пока не синхронизируется; он не выполнен</RimCoop.Msg.ThisNativePawnOrderIsNot_5960>
+  <RimCoop.Msg.ThisOrderChangedBeforeItWas_76f4>Приказ изменился, пока вы выбирали; откройте меню снова</RimCoop.Msg.ThisOrderChangedBeforeItWas_76f4>
+  <RimCoop.Msg.ThisPawnCannotReceiveSynchronizedPlayer_ce06>Этой пешке нельзя отдавать синхронизированные приказы</RimCoop.Msg.ThisPawnCannotReceiveSynchronizedPlayer_ce06>
+  <RimCoop.Msg.ThisPawnNoLongerExists_73fe>Этой пешки больше нет</RimCoop.Msg.ThisPawnNoLongerExists_73fe>
+  <RimCoop.Msg.ThisPlacementIsNotSynchronizedIn_a5e5>Такое размещение в кооперативе пока не синхронизируется</RimCoop.Msg.ThisPlacementIsNotSynchronizedIn_a5e5>
+  <RimCoop.Msg.ThisQuestNoLongerExists_6e34>Этого квеста больше нет</RimCoop.Msg.ThisQuestNoLongerExists_6e34>
+  <RimCoop.Msg.ThisQuestWasAlreadyAnswered_d36d>На этот квест уже ответили</RimCoop.Msg.ThisQuestWasAlreadyAnswered_d36d>
+  <RimCoop.Msg.ThisThingCannotBeInstalled_f40e>Эту вещь нельзя установить</RimCoop.Msg.ThisThingCannotBeInstalled_f40e>
+  <RimCoop.Msg.ThisTradeIsTooLargeTo_a85c>Сделка слишком большая для одной синхронизации; торгуйте меньшим числом видов вещей</RimCoop.Msg.ThisTradeIsTooLargeTo_a85c>
+  <RimCoop.Msg.ThisWasAlreadyAnswered_1e92>На это уже ответили</RimCoop.Msg.ThisWasAlreadyAnswered_1e92>
+  <RimCoop.Msg.ThisWasAlreadyNamed_2447>Имя уже выбрано</RimCoop.Msg.ThisWasAlreadyNamed_2447>
+  <RimCoop.Msg.TradingWithThisTraderIsNot_3b58>Торговля с этим торговцем в кооперативе пока не синхронизируется</RimCoop.Msg.TradingWithThisTraderIsNot_3b58>
+  <RimCoop.Msg.UnknownAssignmentOrder_4ba1>Неизвестный приказ назначения</RimCoop.Msg.UnknownAssignmentOrder_4ba1>
+  <RimCoop.Msg.UnknownDesignationMode_63b0>Неизвестный режим обозначения</RimCoop.Msg.UnknownDesignationMode_63b0>
+  <RimCoop.Msg.UnknownDialogCommand_9de7>Неизвестная команда диалога</RimCoop.Msg.UnknownDialogCommand_9de7>
+  <RimCoop.Msg.UnknownEdit_258c>Неизвестное изменение</RimCoop.Msg.UnknownEdit_258c>
+  <RimCoop.Msg.UnknownNaming_6687>Неизвестное имя</RimCoop.Msg.UnknownNaming_6687>
+  <RimCoop.Msg.UnknownOrUnavailableTimeAssignment_efd8>Неизвестное или недоступное назначение времени</RimCoop.Msg.UnknownOrUnavailableTimeAssignment_efd8>
+  <RimCoop.Msg.UnknownOrUnavailableWorkType_15d4>Неизвестный или недоступный вид работы</RimCoop.Msg.UnknownOrUnavailableWorkType_15d4>
+  <RimCoop.Msg.UnknownPlaySetting_7ca1>Неизвестная настройка игры</RimCoop.Msg.UnknownPlaySetting_7ca1>
+  <RimCoop.Msg.UnknownPolicyKind_dcbe>Неизвестный вид политики</RimCoop.Msg.UnknownPolicyKind_dcbe>
+  <RimCoop.Msg.UnknownCommand_73ae>Неизвестная команда</RimCoop.Msg.UnknownCommand_73ae>
+  <RimCoop.Msg.NotExecutedInAStepBatch_f934>Не выполнено в общем пакете</RimCoop.Msg.NotExecutedInAStepBatch_f934>
+  <RimCoop.Msg.OrderQueuedForTheNextLockstep_b284>Приказ поставлен в очередь</RimCoop.Msg.OrderQueuedForTheNextLockstep_b284>
+  <RimCoop.Msg.ConnectionStoppedBecauseALocalColony_0b25>Соединение остановлено: загружена локальная колония</RimCoop.Msg.ConnectionStoppedBecauseALocalColony_0b25>
+  <RimCoop.Msg.WaitingForRestoredWorld_4e33>Ждём восстановления мира</RimCoop.Msg.WaitingForRestoredWorld_4e33>
+  <RimCoop.Msg.LoadingNativeSharedColony_9cb4>Загружаем общую колонию</RimCoop.Msg.LoadingNativeSharedColony_9cb4>
+  <RimCoop.Msg.CommandExecutionFailed_ef45>Команду не удалось выполнить:{SP}</RimCoop.Msg.CommandExecutionFailed_ef45>
+  <RimCoop.Msg.OrderIsNoLongerAvailable_7e4b>Приказ больше недоступен:{SP}</RimCoop.Msg.OrderIsNoLongerAvailable_7e4b>
+  <RimCoop.Msg.OrderMenuDiffersOnThisPeer_dfff>У этого игрока меню приказов другое (</RimCoop.Msg.OrderMenuDiffersOnThisPeer_dfff>
+  <RimCoop.Msg.TheTradeIsNoLongerPossible_6467>Сделка больше невозможна для:{SP}</RimCoop.Msg.TheTradeIsNoLongerPossible_6467>
+  <RimCoop.Msg.NamingFailed_454c>Не удалось задать имя:{SP}</RimCoop.Msg.NamingFailed_454c>
+  <RimCoop.Msg.EditNotApplied_5f8c>Изменение не применено:{SP}</RimCoop.Msg.EditNotApplied_5f8c>
+  <RimCoop.Msg.ConnectionLostRetryingIn_25aa>Связь потеряна — повтор через{SP}</RimCoop.Msg.ConnectionLostRetryingIn_25aa>
+  <RimCoop.Msg.ConnectionLostReturningToTheMain_3165>Связь потеряна — возвращаемся в главное меню, чтобы переподключиться:{SP}</RimCoop.Msg.ConnectionLostReturningToTheMain_3165>
+  <RimCoop.Msg.CouldNotRepeatTheHostS_3f5f>Не удалось повторить сохранение хоста:{SP}</RimCoop.Msg.CouldNotRepeatTheHostS_3f5f>
+  <RimCoop.Msg.ThisActionIsNotSynchronizedIn_ac91>Это действие в кооперативе пока не синхронизируется</RimCoop.Msg.ThisActionIsNotSynchronizedIn_ac91>
+  <RimCoop.Msg.LaunchingAGravshipIsNotSynchronized_1aeb>Запуск гравикорабля в кооперативе пока не синхронизируется</RimCoop.Msg.LaunchingAGravshipIsNotSynchronized_1aeb>
+  <RimCoop.Msg.ReformingTheIdeoligionIsNotSynchronized_4b5b>Реформа идеологии в кооперативе пока не синхронизируется</RimCoop.Msg.ReformingTheIdeoligionIsNotSynchronized_4b5b>
+  <RimCoop.Msg.RecipeUnavailableOnThisTable_27b3>Этот рецепт недоступен на этом верстаке</RimCoop.Msg.RecipeUnavailableOnThisTable_27b3>
+  <RimCoop.Msg.WorkTableHas15BillsAlready_7c36>На верстаке уже 15 счетов</RimCoop.Msg.WorkTableHas15BillsAlready_7c36>
+  <RimCoop.Msg.ThisRitualCouldNotStart_f8d4>Этот ритуал не удалось начать</RimCoop.Msg.ThisRitualCouldNotStart_f8d4>
+  <RimCoop.Msg.CannotReachTheHostRetryingIn_8b64>Не удаётся связаться с хостом — повтор через{SP}</RimCoop.Msg.CannotReachTheHostRetryingIn_8b64>
+  <RimCoop.Msg.NoAnswerFromThisAddressCheck_f258>Нет ответа с этого адреса. Проверьте адрес и разрешите RimWorld в брандмауэре хоста (частная сеть)</RimCoop.Msg.NoAnswerFromThisAddressCheck_f258>
+  <RimCoop.Msg.NothingIsListeningThereIsThe_cdee>По этому адресу никто не ждёт подключения. Открыто ли у хоста лобби и совпадает ли порт?</RimCoop.Msg.NothingIsListeningThereIsThe_cdee>
+  <RimCoop.Msg.ThisAddressCannotBeReachedFrom_e99c>Этот адрес недоступен с этого компьютера. Оба компьютера в одной сети?</RimCoop.Msg.ThisAddressCannotBeReachedFrom_e99c>
+  <RimCoop.Msg.WrongRoomCode_db5f>Неверный код комнаты</RimCoop.Msg.WrongRoomCode_db5f>
+  <RimCoop.Msg.TheHostHasADifferentRimWorld_30c6>У хоста другая версия RimWorld, другой список модов или другие файлы модов. Сравните строки «[RimCoop] Compatibility» в Player.log у обоих игроков</RimCoop.Msg.TheHostHasADifferentRimWorld_30c6>
+  <RimCoop.Msg.InvalidAllowedAreaState_7ca1>Неверное состояние разрешённых зон</RimCoop.Msg.InvalidAllowedAreaState_7ca1>
+  <RimCoop.Msg.InvalidAllowedArea_e803>Неверная разрешённая зона</RimCoop.Msg.InvalidAllowedArea_e803>
+  <RimCoop.Msg.AreaPaddingBitsSet_8297>Повреждённые данные зоны</RimCoop.Msg.AreaPaddingBitsSet_8297>
+  <RimCoop.Msg.InvalidAreaAssignment_c162>Неверное назначение зоны</RimCoop.Msg.InvalidAreaAssignment_c162>
+  <RimCoop.Msg.AreaFrameTooLarge_a07e>Данные зон слишком велики</RimCoop.Msg.AreaFrameTooLarge_a07e>
+  <RimCoop.Msg.InvalidAreaDimensions_c988>Неверные размеры зоны</RimCoop.Msg.InvalidAreaDimensions_c988>
+  <RimCoop.Msg.TooManyAreas_f9e9>Слишком много зон</RimCoop.Msg.TooManyAreas_f9e9>
+  <RimCoop.Msg.TooManyAreaAssignments_ee3c>Слишком много назначений зон</RimCoop.Msg.TooManyAreaAssignments_ee3c>
+  <RimCoop.Msg.InvalidBillOptions_817f>Неверные параметры счёта</RimCoop.Msg.InvalidBillOptions_817f>
+  <RimCoop.Msg.InvalidSpecialFilter_c801>Неверный особый фильтр</RimCoop.Msg.InvalidSpecialFilter_c801>
+  <RimCoop.Msg.TooManySpecialFilters_641c>Слишком много особых фильтров</RimCoop.Msg.TooManySpecialFilters_641c>
+  <RimCoop.Msg.BuildCatalogueTooLarge_b48b>Каталог строительства слишком велик</RimCoop.Msg.BuildCatalogueTooLarge_b48b>
+  <RimCoop.Msg.TooManyMaterials_e986>Слишком много материалов</RimCoop.Msg.TooManyMaterials_e986>
+  <RimCoop.Msg.InvalidBuildCatalogue_26a8>Неверный каталог строительства</RimCoop.Msg.InvalidBuildCatalogue_26a8>
+  <RimCoop.Msg.InvalidBuildOption_21b9>Неверный вариант постройки</RimCoop.Msg.InvalidBuildOption_21b9>
+  <RimCoop.Msg.InvalidMaterials_870d>Неверные материалы</RimCoop.Msg.InvalidMaterials_870d>
+  <RimCoop.Msg.InvalidMaterial_0523>Неверный материал</RimCoop.Msg.InvalidMaterial_0523>
+  <RimCoop.Msg.InvalidBuildingCount_9b89>Неверное число построек</RimCoop.Msg.InvalidBuildingCount_9b89>
+  <RimCoop.Msg.InvalidBuildingSettings_8d33>Неверные настройки постройки</RimCoop.Msg.InvalidBuildingSettings_8d33>
+  <RimCoop.Msg.InvalidBuildingDialog_cd90>Неверное окно постройки</RimCoop.Msg.InvalidBuildingDialog_cd90>
+  <RimCoop.Msg.InvalidBuildingField_43e4>Неверное поле постройки</RimCoop.Msg.InvalidBuildingField_43e4>
+  <RimCoop.Msg.BuildingFrameTooLarge_eb8c>Данные построек слишком велики</RimCoop.Msg.BuildingFrameTooLarge_eb8c>
+  <RimCoop.Msg.InvalidInformationScope_5119>Неверная область сведений</RimCoop.Msg.InvalidInformationScope_5119>
+  <RimCoop.Msg.InformationListTooLarge_91f4>Список сведений слишком велик</RimCoop.Msg.InformationListTooLarge_91f4>
+  <RimCoop.Msg.InvalidInformationCount_3534>Неверное число сведений</RimCoop.Msg.InvalidInformationCount_3534>
+  <RimCoop.Msg.InformationFrameTooLarge_7d43>Данные сведений слишком велики</RimCoop.Msg.InformationFrameTooLarge_7d43>
+  <RimCoop.Msg.InvalidInformationTick_5364>Неверный тик сведений</RimCoop.Msg.InvalidInformationTick_5364>
+  <RimCoop.Msg.InvalidDetailIdentity_237d>Неверный объект подробностей</RimCoop.Msg.InvalidDetailIdentity_237d>
+  <RimCoop.Msg.CutPlants_9662>Срезать растения</RimCoop.Msg.CutPlants_9662>
+  <RimCoop.Msg.ChopWood_8313>Рубить деревья</RimCoop.Msg.ChopWood_8313>
+  <RimCoop.Msg.CancelOrders_924e>Отменить приказы</RimCoop.Msg.CancelOrders_924e>
+  <RimCoop.Msg.ContentChangedWhileFingerprinting_3071>Файлы модов изменились во время проверки совместимости</RimCoop.Msg.ContentChangedWhileFingerprinting_3071>
+  <RimCoop.Msg.MissingActiveContentPack_f4cc>Не найден включённый мод</RimCoop.Msg.MissingActiveContentPack_f4cc>
+  <RimCoop.Msg.FilthMapRequired_d461>Нужна карта для грязи</RimCoop.Msg.FilthMapRequired_d461>
+  <RimCoop.Msg.TooManyFilthEntries_8681>Слишком много записей о грязи</RimCoop.Msg.TooManyFilthEntries_8681>
+  <RimCoop.Msg.InvalidFilthEntry_6e10>Неверная запись о грязи</RimCoop.Msg.InvalidFilthEntry_6e10>
+  <RimCoop.Msg.InvalidFilthSnapshot_dc48>Неверный снимок грязи</RimCoop.Msg.InvalidFilthSnapshot_dc48>
+  <RimCoop.Msg.CheckpointExceedsTheSizeLimitWhen_3996>Сохранение слишком велико после распаковки</RimCoop.Msg.CheckpointExceedsTheSizeLimitWhen_3996>
+  <RimCoop.Msg.InvalidGameCheckpoint_556d>Неверное сохранение игры</RimCoop.Msg.InvalidGameCheckpoint_556d>
+  <RimCoop.Msg.InvalidGameCheckpointChunk_6fbc>Неверная часть сохранения игры</RimCoop.Msg.InvalidGameCheckpointChunk_6fbc>
+  <RimCoop.Msg.InvalidGameCheckpointHeader_c49b>Неверный заголовок сохранения игры</RimCoop.Msg.InvalidGameCheckpointHeader_c49b>
+  <RimCoop.Msg.GameCheckpointHasNoHeader_e449>У сохранения игры нет заголовка</RimCoop.Msg.GameCheckpointHasNoHeader_e449>
+  <RimCoop.Msg.UnexpectedGameCheckpointFrame_ca64>Неожиданная часть сохранения игры</RimCoop.Msg.UnexpectedGameCheckpointFrame_ca64>
+  <RimCoop.Msg.IncompleteGameCheckpoint_f1bf>Сохранение игры пришло не полностью</RimCoop.Msg.IncompleteGameCheckpoint_f1bf>
+  <RimCoop.Msg.GameCheckpointChecksumMismatch_a5ec>Сохранение игры повреждено при передаче</RimCoop.Msg.GameCheckpointChecksumMismatch_a5ec>
+  <RimCoop.Msg.InvalidCommandEnvelope_e0f9>Неверная команда</RimCoop.Msg.InvalidCommandEnvelope_e0f9>
+  <RimCoop.Msg.InvalidResultScope_d980>Неверный результат команды</RimCoop.Msg.InvalidResultScope_d980>
+  <RimCoop.Msg.InvalidLedger_35fa>Неверный журнал команд</RimCoop.Msg.InvalidLedger_35fa>
+  <RimCoop.Msg.LobbyChatTooLarge_5b42>Чат лобби слишком велик</RimCoop.Msg.LobbyChatTooLarge_5b42>
+  <RimCoop.Msg.LobbyUIHasTooManyFields_5d59>В лобби слишком много полей</RimCoop.Msg.LobbyUIHasTooManyFields_5d59>
+  <RimCoop.Msg.InvalidLobbyUIFieldCount_ca30>Неверное число полей лобби</RimCoop.Msg.InvalidLobbyUIFieldCount_ca30>
+  <RimCoop.Msg.InvalidLobbyUIField_361e>Неверное поле лобби</RimCoop.Msg.InvalidLobbyUIField_361e>
+  <RimCoop.Msg.InvalidLobbyState_e23a>Неверное состояние лобби</RimCoop.Msg.InvalidLobbyState_e23a>
+  <RimCoop.Msg.InvalidLobbyChat_14fc>Неверный чат лобби</RimCoop.Msg.InvalidLobbyChat_14fc>
+  <RimCoop.Msg.LobbyMessageTooLong_fa0e>Сообщение в лобби слишком длинное</RimCoop.Msg.LobbyMessageTooLong_fa0e>
+  <RimCoop.Msg.InvalidBatchHeader_30b2>Неверный заголовок шага</RimCoop.Msg.InvalidBatchHeader_30b2>
+  <RimCoop.Msg.TooManyCommands_d355>Слишком много команд</RimCoop.Msg.TooManyCommands_d355>
+  <RimCoop.Msg.InvalidStepSize_5b92>Неверный размер шага</RimCoop.Msg.InvalidStepSize_5b92>
+  <RimCoop.Msg.CommandTooLarge_32ed>Команда слишком велика</RimCoop.Msg.CommandTooLarge_32ed>
+  <RimCoop.Msg.InvalidStepBatch_72e3>Неверный шаг игры</RimCoop.Msg.InvalidStepBatch_72e3>
+  <RimCoop.Msg.InvalidCommandLength_c10b>Неверная длина команды</RimCoop.Msg.InvalidCommandLength_c10b>
+  <RimCoop.Msg.InvalidReadyTick_92e7>Неверный тик готовности</RimCoop.Msg.InvalidReadyTick_92e7>
+  <RimCoop.Msg.InvalidRandTick_2f83>Неверный тик случайности</RimCoop.Msg.InvalidRandTick_2f83>
+  <RimCoop.Msg.InvalidResyncTick_ffba>Неверный тик пересинхронизации</RimCoop.Msg.InvalidResyncTick_ffba>
+  <RimCoop.Msg.InvalidDigest_e2ad>Неверная контрольная сумма</RimCoop.Msg.InvalidDigest_e2ad>
+  <RimCoop.Msg.InvalidDesyncReport_d9df>Неверный отчёт о рассинхроне</RimCoop.Msg.InvalidDesyncReport_d9df>
+  <RimCoop.Msg.InvalidLockPhase_3ad7>Неверная фаза синхронизации</RimCoop.Msg.InvalidLockPhase_3ad7>
+  <RimCoop.Msg.PeerRequired_9755>Нужен игрок</RimCoop.Msg.PeerRequired_9755>
+  <RimCoop.Msg.TooManyCommandsForOneBatch_f7a8>Слишком много команд для одного шага</RimCoop.Msg.TooManyCommandsForOneBatch_f7a8>
+  <RimCoop.Msg.AZeroTickBatchMustCarry_6470>Пустой шаг без команд</RimCoop.Msg.AZeroTickBatchMustCarry_6470>
+  <RimCoop.Msg.StepDoesNotStartAtThe_1ba4>Шаг не совпадает с текущим тиком</RimCoop.Msg.StepDoesNotStartAtThe_1ba4>
+  <RimCoop.Msg.InvalidTargetListSize_69e9>Неверный размер списка целей</RimCoop.Msg.InvalidTargetListSize_69e9>
+  <RimCoop.Msg.InvalidThingID_4ecb>Неверный ID вещи</RimCoop.Msg.InvalidThingID_4ecb>
+  <RimCoop.Msg.EmptyTargetList_8b9c>Пустой список целей</RimCoop.Msg.EmptyTargetList_8b9c>
+  <RimCoop.Msg.TooManyTargets_0f3f>Слишком много целей</RimCoop.Msg.TooManyTargets_0f3f>
+  <RimCoop.Msg.InvalidThingTarget_fac8>Неверная цель-вещь</RimCoop.Msg.InvalidThingTarget_fac8>
+  <RimCoop.Msg.InvalidCellTarget_373c>Неверная цель-клетка</RimCoop.Msg.InvalidCellTarget_373c>
+  <RimCoop.Msg.MapBaselineMismatch_5672>Карта не совпадает с исходной</RimCoop.Msg.MapBaselineMismatch_5672>
+  <RimCoop.Msg.InvalidDeltaZones_11dd>Неверные изменения зон</RimCoop.Msg.InvalidDeltaZones_11dd>
+  <RimCoop.Msg.InvalidDeltaHeader_9bae>Неверный заголовок изменений</RimCoop.Msg.InvalidDeltaHeader_9bae>
+  <RimCoop.Msg.DeltaExceedsTransferBudget_246d>Изменения слишком велики для передачи</RimCoop.Msg.DeltaExceedsTransferBudget_246d>
+  <RimCoop.Msg.WrongDeltaRevision_7b3e>Неверная версия изменений</RimCoop.Msg.WrongDeltaRevision_7b3e>
+  <RimCoop.Msg.InvalidDeltaCells_4f88>Неверные клетки изменений</RimCoop.Msg.InvalidDeltaCells_4f88>
+  <RimCoop.Msg.InvalidDeltaTile_b08a>Неверная клетка изменений</RimCoop.Msg.InvalidDeltaTile_b08a>
+  <RimCoop.Msg.DuplicateDeltaEntity_1c7f>Повтор объекта в изменениях</RimCoop.Msg.DuplicateDeltaEntity_1c7f>
+  <RimCoop.Msg.UnknownOrDuplicateTombstone_c1c5>Неизвестное или повторное удаление</RimCoop.Msg.UnknownOrDuplicateTombstone_c1c5>
+  <RimCoop.Msg.UnexpectedDeltaMessage_85c3>Неожиданное сообщение изменений</RimCoop.Msg.UnexpectedDeltaMessage_85c3>
+  <RimCoop.Msg.IncompleteDelta_51f4>Изменения пришли не полностью</RimCoop.Msg.IncompleteDelta_51f4>
+  <RimCoop.Msg.InvalidDeltaBatch_2f6a>Неверный пакет изменений</RimCoop.Msg.InvalidDeltaBatch_2f6a>
+  <RimCoop.Msg.MapExceedsTransferBudget_f501>Карта слишком велика для передачи</RimCoop.Msg.MapExceedsTransferBudget_f501>
+  <RimCoop.Msg.MapFrameTooLarge_f5ea>Данные карты слишком велики</RimCoop.Msg.MapFrameTooLarge_f5ea>
+  <RimCoop.Msg.InvalidMapHeader_a4ac>Неверный заголовок карты</RimCoop.Msg.InvalidMapHeader_a4ac>
+  <RimCoop.Msg.WrongCellCount_8cb3>Неверное число клеток</RimCoop.Msg.WrongCellCount_8cb3>
+  <RimCoop.Msg.InvalidTile_c1c1>Неверная клетка</RimCoop.Msg.InvalidTile_c1c1>
+  <RimCoop.Msg.InvalidZoneCells_3c97>Неверные клетки зоны</RimCoop.Msg.InvalidZoneCells_3c97>
+  <RimCoop.Msg.DuplicateZoneID_95f9>Повтор ID зоны</RimCoop.Msg.DuplicateZoneID_95f9>
+  <RimCoop.Msg.UnknownZoneCell_366d>Неизвестная клетка зоны</RimCoop.Msg.UnknownZoneCell_366d>
+  <RimCoop.Msg.DuplicateEntityID_ac8c>Повтор ID объекта</RimCoop.Msg.DuplicateEntityID_ac8c>
+  <RimCoop.Msg.InvalidEntity_cd0b>Неверный объект</RimCoop.Msg.InvalidEntity_cd0b>
+  <RimCoop.Msg.PreviousTransferIncomplete_0738>Предыдущая передача не завершена</RimCoop.Msg.PreviousTransferIncomplete_0738>
+  <RimCoop.Msg.DeltaWithoutBegin_ec4b>Изменения без начала</RimCoop.Msg.DeltaWithoutBegin_ec4b>
+  <RimCoop.Msg.PreviousMapIncomplete_3884>Предыдущая карта не завершена</RimCoop.Msg.PreviousMapIncomplete_3884>
+  <RimCoop.Msg.InvalidZoneCount_4079>Неверное число зон</RimCoop.Msg.InvalidZoneCount_4079>
+  <RimCoop.Msg.InvalidPalette_e410>Неверная палитра</RimCoop.Msg.InvalidPalette_e410>
+  <RimCoop.Msg.StaleMapRevision_1db4>Устаревшая версия карты</RimCoop.Msg.StaleMapRevision_1db4>
+  <RimCoop.Msg.MapChunkWithoutBegin_4a05>Часть карты без начала</RimCoop.Msg.MapChunkWithoutBegin_4a05>
+  <RimCoop.Msg.WrongRevision_6bce>Неверная версия</RimCoop.Msg.WrongRevision_6bce>
+  <RimCoop.Msg.UnexpectedMapMessage_1f14>Неожиданное сообщение карты</RimCoop.Msg.UnexpectedMapMessage_1f14>
+  <RimCoop.Msg.IncompleteMapRevision_5399>Карта пришла не полностью</RimCoop.Msg.IncompleteMapRevision_5399>
+  <RimCoop.Msg.InvalidChunkBounds_5e80>Неверные границы части</RimCoop.Msg.InvalidChunkBounds_5e80>
+  <RimCoop.Msg.DuplicateChunk_c267>Повтор части</RimCoop.Msg.DuplicateChunk_c267>
+  <RimCoop.Msg.PatherMapRequired_9d89>Нужна карта для путей</RimCoop.Msg.PatherMapRequired_9d89>
+  <RimCoop.Msg.TooManyPatherEntries_56d2>Слишком много записей путей</RimCoop.Msg.TooManyPatherEntries_56d2>
+  <RimCoop.Msg.InvalidPatherEntry_c831>Неверная запись пути</RimCoop.Msg.InvalidPatherEntry_c831>
+  <RimCoop.Msg.InvalidPatherSnapshot_a941>Неверный снимок путей</RimCoop.Msg.InvalidPatherSnapshot_a941>
+  <RimCoop.Msg.InvalidCareCount_f5fa>Неверное число записей ухода</RimCoop.Msg.InvalidCareCount_f5fa>
+  <RimCoop.Msg.InvalidPawnCareState_344b>Неверное состояние ухода за пешкой</RimCoop.Msg.InvalidPawnCareState_344b>
+  <RimCoop.Msg.InvalidCareItem_655c>Неверный предмет ухода</RimCoop.Msg.InvalidCareItem_655c>
+  <RimCoop.Msg.InvalidCareOption_296a>Неверный вариант ухода</RimCoop.Msg.InvalidCareOption_296a>
+  <RimCoop.Msg.InvalidMedicalBill_d2b5>Неверная операция</RimCoop.Msg.InvalidMedicalBill_d2b5>
+  <RimCoop.Msg.InvalidNativeDialog_d97b>Неверное окно игры</RimCoop.Msg.InvalidNativeDialog_d97b>
+  <RimCoop.Msg.CareFrameTooLarge_ee1f>Данные ухода слишком велики</RimCoop.Msg.CareFrameTooLarge_ee1f>
+  <RimCoop.Msg.InvalidPawnPolicies_c28e>Неверные политики пешек</RimCoop.Msg.InvalidPawnPolicies_c28e>
+  <RimCoop.Msg.InvalidPolicyCatalogue_9f86>Неверный список политик</RimCoop.Msg.InvalidPolicyCatalogue_9f86>
+  <RimCoop.Msg.TooManyPoliciesOfThisType_c831>Слишком много политик этого типа</RimCoop.Msg.TooManyPoliciesOfThisType_c831>
+  <RimCoop.Msg.InvalidPawnPolicySettings_25e2>Неверные настройки политик пешки</RimCoop.Msg.InvalidPawnPolicySettings_25e2>
+  <RimCoop.Msg.UnknownAssignedPolicy_2367>Неизвестная назначенная политика</RimCoop.Msg.UnknownAssignedPolicy_2367>
+  <RimCoop.Msg.PawnPolicyFrameTooLarge_cdd4>Данные политик слишком велики</RimCoop.Msg.PawnPolicyFrameTooLarge_cdd4>
+  <RimCoop.Msg.TooManyPolicyChoices_9384>Слишком много вариантов политик</RimCoop.Msg.TooManyPolicyChoices_9384>
+  <RimCoop.Msg.TooManyPolicyPawns_c174>Слишком много пешек в политиках</RimCoop.Msg.TooManyPolicyPawns_c174>
+  <RimCoop.Msg.SlowReceiver_2913>Другой игрок не успевает принимать данные</RimCoop.Msg.SlowReceiver_2913>
+  <RimCoop.Msg.IncomingQueueStalled_82b1>Приём данных остановился</RimCoop.Msg.IncomingQueueStalled_82b1>
+  <RimCoop.Msg.OutOfOrderOrDuplicateMessage_fcf1>Сообщение пришло не по порядку или повторно</RimCoop.Msg.OutOfOrderOrDuplicateMessage_fcf1>
+  <RimCoop.Msg.ConnectionTimeout_2e38>Время ожидания подключения истекло</RimCoop.Msg.ConnectionTimeout_2e38>
+  <RimCoop.Msg.HandshakeRejected_eac4>Подключение отклонено</RimCoop.Msg.HandshakeRejected_eac4>
+  <RimCoop.Msg.WorldListTooLarge_f463>Список мира слишком велик</RimCoop.Msg.WorldListTooLarge_f463>
+  <RimCoop.Msg.InvalidWorldEntry_343f>Неверная запись мира</RimCoop.Msg.InvalidWorldEntry_343f>
+  <RimCoop.Msg.InvalidPlanetScope_3468>Неверная область планеты</RimCoop.Msg.InvalidPlanetScope_3468>
+  <RimCoop.Msg.NativePanelTooLarge_79c0>Панель игры слишком велика</RimCoop.Msg.NativePanelTooLarge_79c0>
+  <RimCoop.Msg.InvalidPanelScope_015b>Неверная область панели</RimCoop.Msg.InvalidPanelScope_015b>
+  <RimCoop.Msg.InvalidTransferRow_98ad>Неверная строка передачи</RimCoop.Msg.InvalidTransferRow_98ad>
+  <RimCoop.Msg.InvalidPolicyRange_3c0a>Неверный диапазон политики</RimCoop.Msg.InvalidPolicyRange_3c0a>
+  <RimCoop.Msg.InvalidPolicyEditor_2fde>Неверный редактор политик</RimCoop.Msg.InvalidPolicyEditor_2fde>
+  <RimCoop.Msg.InvalidPolicyQuality_58eb>Неверное качество в политике</RimCoop.Msg.InvalidPolicyQuality_58eb>
+  <RimCoop.Msg.PolicyEditorFrameTooLarge_b35a>Данные редактора политик слишком велики</RimCoop.Msg.PolicyEditorFrameTooLarge_b35a>
+  <RimCoop.Msg.InvalidFilterCount_abc9>Неверное число фильтров</RimCoop.Msg.InvalidFilterCount_abc9>
+  <RimCoop.Msg.InvalidDrugCount_7cbb>Неверное число веществ</RimCoop.Msg.InvalidDrugCount_7cbb>
+  <RimCoop.Msg.InvalidProductionText_ebc2>Неверный текст производства</RimCoop.Msg.InvalidProductionText_ebc2>
+  <RimCoop.Msg.InvalidProductionState_19a1>Неверное состояние производства</RimCoop.Msg.InvalidProductionState_19a1>
+  <RimCoop.Msg.TooManyStorageGroups_8380>Слишком много групп хранения</RimCoop.Msg.TooManyStorageGroups_8380>
+  <RimCoop.Msg.InvalidStorageKey_ffe2>Неверный ключ склада</RimCoop.Msg.InvalidStorageKey_ffe2>
+  <RimCoop.Msg.InvalidProductionTable_a2f5>Неверный верстак</RimCoop.Msg.InvalidProductionTable_a2f5>
+  <RimCoop.Msg.TooManyProductionRecipes_ccd8>Слишком много рецептов</RimCoop.Msg.TooManyProductionRecipes_ccd8>
+  <RimCoop.Msg.ProductionFrameTooLarge_e2e1>Данные производства слишком велики</RimCoop.Msg.ProductionFrameTooLarge_e2e1>
+  <RimCoop.Msg.ProductionCountOutOfBounds_514c>Количество производства вне допустимых пределов</RimCoop.Msg.ProductionCountOutOfBounds_514c>
+  <RimCoop.Msg.TrailingPayload_0c35>Лишние данные в сообщении</RimCoop.Msg.TrailingPayload_0c35>
+  <RimCoop.Msg.InvalidTextSize_0721>Неверная длина текста</RimCoop.Msg.InvalidTextSize_0721>
+  <RimCoop.Msg.FrameTooLarge_eb5a>Сообщение слишком велико</RimCoop.Msg.FrameTooLarge_eb5a>
+  <RimCoop.Msg.InvalidFrameSize_d138>Неверный размер сообщения</RimCoop.Msg.InvalidFrameSize_d138>
+  <RimCoop.Msg.ProtocolMismatch_c012>У игроков разные версии RimCoop</RimCoop.Msg.ProtocolMismatch_c012>
+  <RimCoop.Msg.UnknownMessage_87ca>Неизвестное сообщение</RimCoop.Msg.UnknownMessage_87ca>
+  <RimCoop.Msg.InvalidSequence_f0bb>Неверный порядок сообщений</RimCoop.Msg.InvalidSequence_f0bb>
+  <RimCoop.Msg.ExpectedHandshake_47c8>Ожидалось подключение</RimCoop.Msg.ExpectedHandshake_47c8>
+  <RimCoop.Msg.InvalidPauseReason_9fa4>Неверная причина паузы</RimCoop.Msg.InvalidPauseReason_9fa4>
+  <RimCoop.Msg.TooManyPawns_f9e7>Слишком много пешек</RimCoop.Msg.TooManyPawns_f9e7>
+  <RimCoop.Msg.PawnDigestMismatch_19ba>Пешки не совпадают</RimCoop.Msg.PawnDigestMismatch_19ba>
+  <RimCoop.Msg.InvalidColonySnapshot_7d09>Неверный снимок колонии</RimCoop.Msg.InvalidColonySnapshot_7d09>
+  <RimCoop.Msg.InvalidPawn_c45b>Неверная пешка</RimCoop.Msg.InvalidPawn_c45b>
+  <RimCoop.Msg.InvalidResearchState_c4cd>Неверное состояние исследований</RimCoop.Msg.InvalidResearchState_c4cd>
+  <RimCoop.Msg.InvalidResearchProject_02a3>Неверный проект исследования</RimCoop.Msg.InvalidResearchProject_02a3>
+  <RimCoop.Msg.CompletedCurrentProject_0e0d>Текущий проект уже завершён</RimCoop.Msg.CompletedCurrentProject_0e0d>
+  <RimCoop.Msg.UnknownCurrentResearch_89c6>Неизвестное текущее исследование</RimCoop.Msg.UnknownCurrentResearch_89c6>
+  <RimCoop.Msg.TooManyResearchCompletions_4eac>Слишком много завершённых исследований</RimCoop.Msg.TooManyResearchCompletions_4eac>
+  <RimCoop.Msg.InvalidResearchCompletion_36db>Неверное завершение исследования</RimCoop.Msg.InvalidResearchCompletion_36db>
+  <RimCoop.Msg.ResearchFrameTooLarge_2c84>Данные исследований слишком велики</RimCoop.Msg.ResearchFrameTooLarge_2c84>
+  <RimCoop.Msg.TooManyResearchProjects_3bdb>Слишком много проектов исследований</RimCoop.Msg.TooManyResearchProjects_3bdb>
+  <RimCoop.Msg.NameTooLong_c596>Имя слишком длинное</RimCoop.Msg.NameTooLong_c596>
+  <RimCoop.Msg.TooManyPlayers_78b2>Слишком много игроков</RimCoop.Msg.TooManyPlayers_78b2>
+  <RimCoop.Msg.InvalidPlayerState_f110>Неверное состояние игрока</RimCoop.Msg.InvalidPlayerState_f110>
+  <RimCoop.Msg.TooManyVisuals_7c24>Слишком много изображений</RimCoop.Msg.TooManyVisuals_7c24>
+  <RimCoop.Msg.InvalidVisualScope_1f71>Неверная область изображений</RimCoop.Msg.InvalidVisualScope_1f71>
+  <RimCoop.Msg.InvalidVisualRecord_f39b>Неверная запись изображения</RimCoop.Msg.InvalidVisualRecord_f39b>
+  <RimCoop.Msg.InvalidVisualAsset_6085>Неверное изображение</RimCoop.Msg.InvalidVisualAsset_6085>
+  <RimCoop.Msg.ImageDimensionMismatch_daae>Размер изображения не совпадает</RimCoop.Msg.ImageDimensionMismatch_daae>
+  <RimCoop.Msg.InvalidImageSize_11c9>Неверный размер изображения</RimCoop.Msg.InvalidImageSize_11c9>
+  <RimCoop.Msg.InvalidImageRequest_c70e>Неверный запрос изображения</RimCoop.Msg.InvalidImageRequest_c70e>
+  <RimCoop.Msg.InvalidWorkState_7db1>Неверное состояние работ</RimCoop.Msg.InvalidWorkState_7db1>
+  <RimCoop.Msg.InvalidAssignmentDefinition_58ae>Неверный вид работы</RimCoop.Msg.InvalidAssignmentDefinition_58ae>
+  <RimCoop.Msg.InvalidWorkerAssignments_6a1e>Неверные назначения работ</RimCoop.Msg.InvalidWorkerAssignments_6a1e>
+  <RimCoop.Msg.DisabledWorkHasPriority_2728>У недоступной работы задан приоритет</RimCoop.Msg.DisabledWorkHasPriority_2728>
+  <RimCoop.Msg.TooManyAssignmentDefinitions_f20d>Слишком много видов работ</RimCoop.Msg.TooManyAssignmentDefinitions_f20d>
+  <RimCoop.Msg.WorkStateExceedsFrameBudget_3120>Данные работ слишком велики</RimCoop.Msg.WorkStateExceedsFrameBudget_3120>
+  <RimCoop.Msg.TooManyWorkers_1a75>Слишком много работников</RimCoop.Msg.TooManyWorkers_1a75>
+  <RimCoop.Msg.InvalidWorldScope_5629>Неверная область мира</RimCoop.Msg.InvalidWorldScope_5629>
+  <RimCoop.Msg.InvalidZone_d1bc>Неверная зона</RimCoop.Msg.InvalidZone_d1bc>
+  <RimCoop.Msg.InvalidZoneFilter_634b>Неверный фильтр зоны</RimCoop.Msg.InvalidZoneFilter_634b>
+  <RimCoop.Msg.WrongZoneRevision_2a3a>Неверная версия зоны</RimCoop.Msg.WrongZoneRevision_2a3a>
+  <RimCoop.Msg.InvalidZoneBatch_5da1>Неверный пакет зон</RimCoop.Msg.InvalidZoneBatch_5da1>
+  <RimCoop.Msg.ZoneCatalogueTooLarge_c510>Список зон слишком велик</RimCoop.Msg.ZoneCatalogueTooLarge_c510>
+  <RimCoop.Msg.InvalidZoneCatalogue_cad3>Неверный список зон</RimCoop.Msg.InvalidZoneCatalogue_cad3>
+  <RimCoop.Msg.UnknownAllowedAreaAction_fd07>Неизвестное действие с разрешённой зоной</RimCoop.Msg.UnknownAllowedAreaAction_fd07>
+  <RimCoop.Msg.PawnDoesNotSupportAllowedAreas_1a9e>Этой пешке нельзя назначить разрешённую зону</RimCoop.Msg.PawnDoesNotSupportAllowedAreas_1a9e>
+  <RimCoop.Msg.InvalidAreaName_a008>Неверное название зоны</RimCoop.Msg.InvalidAreaName_a008>
+  <RimCoop.Msg.Maximum10AllowedAreas_6afb>Не больше 10 разрешённых зон</RimCoop.Msg.Maximum10AllowedAreas_6afb>
+  <RimCoop.Msg.BuiltInAreaIsReadOnly_0400>Встроенную зону нельзя изменить</RimCoop.Msg.BuiltInAreaIsReadOnly_0400>
+  <RimCoop.Msg.InvalidRGBColor_1b9d>Неверный цвет RGB</RimCoop.Msg.InvalidRGBColor_1b9d>
+  <RimCoop.Msg.SelectAnotherSourceArea_9d34>Выберите другую исходную зону</RimCoop.Msg.SelectAnotherSourceArea_9d34>
+  <RimCoop.Msg.InvalidAreaRectangleMaximum4096Cells_e1d4>Неверный прямоугольник зоны (не больше 4096 клеток)</RimCoop.Msg.InvalidAreaRectangleMaximum4096Cells_e1d4>
+  <RimCoop.Msg.AreaRectangleContainsHiddenCells_99ac>В прямоугольнике зоны есть скрытые клетки</RimCoop.Msg.AreaRectangleContainsHiddenCells_99ac>
+  <RimCoop.Msg.UnsupportedAllowedAreaAction_d0bb>Это действие с разрешённой зоной не поддерживается</RimCoop.Msg.UnsupportedAllowedAreaAction_d0bb>
+  <RimCoop.Msg.HostChangedMapWaitForIts_ce33>Хост сменил карту; дождитесь обновления</RimCoop.Msg.HostChangedMapWaitForIts_ce33>
+  <RimCoop.Msg.ConstructionNoLongerExistsOrIs_44ad>Постройки больше нет или она не ваша</RimCoop.Msg.ConstructionNoLongerExistsOrIs_44ad>
+  <RimCoop.Msg.UnknownBuildingCommand_83ef>Неизвестная команда строительства</RimCoop.Msg.UnknownBuildingCommand_83ef>
+  <RimCoop.Msg.InvalidBuildingCell_d3af>Неверная клетка для постройки</RimCoop.Msg.InvalidBuildingCell_d3af>
+  <RimCoop.Msg.CannotPlaceBuildingHere_1c8b>Здесь нельзя построить</RimCoop.Msg.CannotPlaceBuildingHere_1c8b>
+  <RimCoop.Msg.BuildingIsUnavailableOrResearchIs_acf4>Постройка недоступна или не изучена</RimCoop.Msg.BuildingIsUnavailableOrResearchIs_acf4>
+  <RimCoop.Msg.InvalidBuildingRotation_c791>Неверный поворот постройки</RimCoop.Msg.InvalidBuildingRotation_c791>
+  <RimCoop.Msg.InvalidBuildingMaterial_5b14>Неверный материал постройки</RimCoop.Msg.InvalidBuildingMaterial_5b14>
+  <RimCoop.Msg.CellIsOutsideTheMap_3b08>Клетка за пределами карты</RimCoop.Msg.CellIsOutsideTheMap_3b08>
+  <RimCoop.Msg.CurrentlyOn_7f05>Сейчас включено</RimCoop.Msg.CurrentlyOn_7f05>
+  <RimCoop.Msg.CurrentlyOff_e739>Сейчас выключено</RimCoop.Msg.CurrentlyOff_e739>
+  <RimCoop.Msg.HoldOpen_3ea8>Держать открытой</RimCoop.Msg.HoldOpen_3ea8>
+  <RimCoop.Msg.TargetTemperatureC_f3cf>Целевая температура (°C)</RimCoop.Msg.TargetTemperatureC_f3cf>
+  <RimCoop.Msg.AutomaticRefuelling_c93d>Автозаправка</RimCoop.Msg.AutomaticRefuelling_c93d>
+  <RimCoop.Msg.TargetFuel_b18c>Целевой уровень топлива</RimCoop.Msg.TargetFuel_b18c>
+  <RimCoop.Msg.MedicalBedClearsOwners_90da>Медицинская кровать (снимает владельцев)</RimCoop.Msg.MedicalBedClearsOwners_90da>
+  <RimCoop.Msg.BedOwnerType_7deb>Тип владельца кровати</RimCoop.Msg.BedOwnerType_7deb>
+  <RimCoop.Msg.AssignOwner_f922>Назначить владельца</RimCoop.Msg.AssignOwner_f922>
+  <RimCoop.Msg.Owner_50a9>Владелец:{SP}</RimCoop.Msg.Owner_50a9>
+  <RimCoop.Msg.LinkStorageSettings_2f22>Связать настройки хранения</RimCoop.Msg.LinkStorageSettings_2f22>
+  <RimCoop.Msg.LightRGBHex_56ee>Цвет света RGB (hex)</RimCoop.Msg.LightRGBHex_56ee>
+  <RimCoop.Msg.HostChangedMapReopenSettings_c9da>Хост сменил карту; откройте настройки снова</RimCoop.Msg.HostChangedMapReopenSettings_c9da>
+  <RimCoop.Msg.RemoteSettingsUnavailableInGodMode_75c7>В режиме бога настройки недоступны</RimCoop.Msg.RemoteSettingsUnavailableInGodMode_75c7>
+  <RimCoop.Msg.UnknownBuildingTarget_42ce>Неизвестная постройка</RimCoop.Msg.UnknownBuildingTarget_42ce>
+  <RimCoop.Msg.BuildingOrStockpileIsAbsentHidden_a361>Постройки или склада нет, он скрыт или из другого мира</RimCoop.Msg.BuildingOrStockpileIsAbsentHidden_a361>
+  <RimCoop.Msg.TargetIdentityChanged_1618>Цель изменилась</RimCoop.Msg.TargetIdentityChanged_1618>
+  <RimCoop.Msg.NativeConfirmationExpired_d857>Подтверждение устарело</RimCoop.Msg.NativeConfirmationExpired_d857>
+  <RimCoop.Msg.RoomOrBedOwnershipChangedCancel_77f6>Владельцы комнаты или кровати изменились; отмените подтверждение и задайте настройку заново</RimCoop.Msg.RoomOrBedOwnershipChangedCancel_77f6>
+  <RimCoop.Msg.InvalidConfirmationButton_5308>Неверная кнопка подтверждения</RimCoop.Msg.InvalidConfirmationButton_5308>
+  <RimCoop.Msg.ConfirmationButtonUnavailable_e129>Кнопка подтверждения недоступна</RimCoop.Msg.ConfirmationButtonUnavailable_e129>
+  <RimCoop.Msg.WaitForNativeConfirmationDelay_ce0f>Подождите задержку подтверждения</RimCoop.Msg.WaitForNativeConfirmationDelay_ce0f>
+  <RimCoop.Msg.StorageGroupNoLongerExists_ec52>Группы хранения больше нет</RimCoop.Msg.StorageGroupNoLongerExists_ec52>
+  <RimCoop.Msg.GroupNameMustContain180_d0fd>Название группы — от 1 до 80 печатных символов</RimCoop.Msg.GroupNameMustContain180_d0fd>
+  <RimCoop.Msg.ThisTargetIsNotABuilding_d2d3>Это не постройка</RimCoop.Msg.ThisTargetIsNotABuilding_d2d3>
+  <RimCoop.Msg.SettingNoLongerAvailable_3e7b>Настройка больше недоступна</RimCoop.Msg.SettingNoLongerAvailable_3e7b>
+  <RimCoop.Msg.SettingOutsideNativeRange_55c2>Значение вне допустимого диапазона</RimCoop.Msg.SettingOutsideNativeRange_55c2>
+  <RimCoop.Msg.BedOwnershipChanged_46a0>Владельцы кровати изменились</RimCoop.Msg.BedOwnershipChanged_46a0>
+  <RimCoop.Msg.ConfirmOrCancelThePendingBed_8479>Сначала подтвердите или отмените смену типа кровати</RimCoop.Msg.ConfirmOrCancelThePendingBed_8479>
+  <RimCoop.Msg.BedOwnerTypeUnavailable_e575>Тип владельца кровати недоступен</RimCoop.Msg.BedOwnerTypeUnavailable_e575>
+  <RimCoop.Msg.PawnCannotBeAssignedToThis_dadd>Эту пешку нельзя назначить на эту кровать</RimCoop.Msg.PawnCannotBeAssignedToThis_dadd>
+  <RimCoop.Msg.BedHasNoFreeOwnershipSlots_3f5b>На кровати нет свободных мест; сначала снимите владельца</RimCoop.Msg.BedHasNoFreeOwnershipSlots_3f5b>
+  <RimCoop.Msg.SwitchUnavailable_0918>Переключатель недоступен</RimCoop.Msg.SwitchUnavailable_0918>
+  <RimCoop.Msg.DoorSettingUnavailable_9db9>Настройка двери недоступна</RimCoop.Msg.DoorSettingUnavailable_9db9>
+  <RimCoop.Msg.CropNoLongerAvailable_2622>Культура больше недоступна</RimCoop.Msg.CropNoLongerAvailable_2622>
+  <RimCoop.Msg.UnknownBuildingSetting_c701>Неизвестная настройка постройки</RimCoop.Msg.UnknownBuildingSetting_c701>
+  <RimCoop.Msg.StorageSettingsUnavailable_d7f9>Настройки хранения недоступны</RimCoop.Msg.StorageSettingsUnavailable_d7f9>
+  <RimCoop.Msg.InvalidStoragePriority_8d7d>Неверный приоритет хранения</RimCoop.Msg.InvalidStoragePriority_8d7d>
+  <RimCoop.Msg.ItemOutsideFixedStorageFilter_725b>Предмет вне постоянного фильтра хранилища</RimCoop.Msg.ItemOutsideFixedStorageFilter_725b>
+  <RimCoop.Msg.SpecialFilterUnavailable_5f61>Особый фильтр недоступен</RimCoop.Msg.SpecialFilterUnavailable_5f61>
+  <RimCoop.Msg.InvalidStorageCategory_9c78>Неверная категория хранения</RimCoop.Msg.InvalidStorageCategory_9c78>
+  <RimCoop.Msg.InvalidQualityRange_1c65>Неверный диапазон качества</RimCoop.Msg.InvalidQualityRange_1c65>
+  <RimCoop.Msg.InvalidHitPointsRange_b530>Неверный диапазон прочности</RimCoop.Msg.InvalidHitPointsRange_b530>
+  <RimCoop.Msg.SourceStorageExpired_7112>Исходное хранилище больше недоступно</RimCoop.Msg.SourceStorageExpired_7112>
+  <RimCoop.Msg.TheseStoresAlreadyShareTheSame_52e2>У этих хранилищ уже общие настройки</RimCoop.Msg.TheseStoresAlreadyShareTheSame_52e2>
+  <RimCoop.Msg.UnknownStorageAction_7c46>Неизвестное действие с хранилищем</RimCoop.Msg.UnknownStorageAction_7c46>
+  <RimCoop.Msg.NoFaction_1fd1>Без фракции</RimCoop.Msg.NoFaction_1fd1>
+  <RimCoop.Msg.VisibleFires_eb94>Видимых пожаров:{SP}</RimCoop.Msg.VisibleFires_eb94>
+  <RimCoop.Msg.MapChangedReopenInformation_a647>Карта сменилась; откройте сведения снова</RimCoop.Msg.MapChangedReopenInformation_a647>
+  <RimCoop.Msg.LetterExpiredOrWasRemoved_9067>Письмо устарело или удалено</RimCoop.Msg.LetterExpiredOrWasRemoved_9067>
+  <RimCoop.Msg.ThisLetterRequiresADecisionOn_c313>Это письмо требует решения у хоста</RimCoop.Msg.ThisLetterRequiresADecisionOn_c313>
+  <RimCoop.Msg.ThisViewReadsTheLetterQuest_3ab4>Здесь письмо только читается. Задания и особые выборы решаются у хоста.</RimCoop.Msg.ThisViewReadsTheLetterQuest_3ab4>
+  <RimCoop.Msg.UnknownInformationRequest_7db9>Неизвестный запрос сведений</RimCoop.Msg.UnknownInformationRequest_7db9>
+  <RimCoop.Msg.ObjectNoLongerExistsOrIs_f2d3>Объекта больше нет или он скрыт</RimCoop.Msg.ObjectNoLongerExistsOrIs_f2d3>
+  <RimCoop.Msg.MarketValue_da6d>Рыночная стоимость</RimCoop.Msg.MarketValue_da6d>
+  <RimCoop.Msg.OpenALobbyFromTheMain_ed70>Откройте лобби из главного меню или из загруженной колонии</RimCoop.Msg.OpenALobbyFromTheMain_ed70>
+  <RimCoop.Msg.DisableOtherMultiplayerModsFirst_e911>Сначала отключите другие моды для мультиплеера</RimCoop.Msg.DisableOtherMultiplayerModsFirst_e911>
+  <RimCoop.Msg.HostingOn_fbf2>Игра открыта на{SP}</RimCoop.Msg.HostingOn_fbf2>
+  <RimCoop.Msg.LobbyOpenOn_b5db>Лобби открыто на{SP}</RimCoop.Msg.LobbyOpenOn_b5db>
+  <RimCoop.Msg.ConnectFromTheMainMenuThis_9b28>Подключайтесь из главного меню: подключение не заменяет загруженную колонию</RimCoop.Msg.ConnectFromTheMainMenuThis_9b28>
+  <RimCoop.Msg.NoRoute_e35c>Нет маршрута</RimCoop.Msg.NoRoute_e35c>
+  <RimCoop.Msg.HostingWorldResumed_38be>Хост — мир продолжается</RimCoop.Msg.HostingWorldResumed_38be>
+  <RimCoop.Msg.LobbyOpen_b314>Лобби открыто</RimCoop.Msg.LobbyOpen_b314>
+  <RimCoop.Msg.LobbyOpenWaitingForPlayers_7f80>Лобби открыто — ждём игроков</RimCoop.Msg.LobbyOpenWaitingForPlayers_7f80>
+  <RimCoop.Msg.LocalSimulationDiffersFromHostPawn_bb89>Игра у вас отличается от хоста по пешкам (</RimCoop.Msg.LocalSimulationDiffersFromHostPawn_bb89>
+  <RimCoop.Msg.WaitForConnectionState_b310>Дождитесь подключения</RimCoop.Msg.WaitForConnectionState_b310>
+  <RimCoop.Msg.Command_9b09>Команда{SP}</RimCoop.Msg.Command_9b09>
+  <RimCoop.Msg.RetryingCommand_d150>Повтор команды{SP}</RimCoop.Msg.RetryingCommand_d150>
+  <RimCoop.Msg.ConnectedWaitingForHostSnapshot_a21d>Подключено; ждём данные от хоста</RimCoop.Msg.ConnectedWaitingForHostSnapshot_a21d>
+  <RimCoop.Msg.HostingWorldCreatedOrLoaded_f1ab>Хост — мир создан или загружен</RimCoop.Msg.HostingWorldCreatedOrLoaded_f1ab>
+  <RimCoop.Msg.UnexpectedMapAcknowledgement_55cf>Неожиданное подтверждение карты</RimCoop.Msg.UnexpectedMapAcknowledgement_55cf>
+  <RimCoop.Msg.InvalidMapRequest_6e3a>Неверный запрос карты</RimCoop.Msg.InvalidMapRequest_6e3a>
+  <RimCoop.Msg.InvalidHeartbeat_b6e1>Неверный сигнал связи</RimCoop.Msg.InvalidHeartbeat_b6e1>
+  <RimCoop.Msg.Lobby_ad0b>Лобби ·{SP}</RimCoop.Msg.Lobby_ad0b>
+  <RimCoop.Msg.RecoveringMapSnapshot_dffd>Восстанавливаем карту</RimCoop.Msg.RecoveringMapSnapshot_dffd>
+  <RimCoop.Msg.UnexpectedServerMessage_37c4>Неожиданное сообщение от хоста</RimCoop.Msg.UnexpectedServerMessage_37c4>
+  <RimCoop.Msg.HostDialogPausesSimulation_272b>Окно у хоста ставит игру на паузу</RimCoop.Msg.HostDialogPausesSimulation_272b>
+  <RimCoop.Msg.HostWorldActionPausesSimulation_2f42>Действие хоста на карте мира ставит игру на паузу</RimCoop.Msg.HostWorldActionPausesSimulation_2f42>
+  <RimCoop.Msg.RemoteColonyOrdersAreDisabledIn_829d>В режиме бога приказы колонии отключены</RimCoop.Msg.RemoteColonyOrdersAreDisabledIn_829d>
+  <RimCoop.Msg.UnknownColonyOrder_3b0a>Неизвестный приказ колонии</RimCoop.Msg.UnknownColonyOrder_3b0a>
+  <RimCoop.Msg.OrderCannotBeApplied_c6de>Приказ нельзя выполнить</RimCoop.Msg.OrderCannotBeApplied_c6de>
+  <RimCoop.Msg.TargetNoLongerExistsOrIs_dbc0>Цели больше нет или она скрыта</RimCoop.Msg.TargetNoLongerExistsOrIs_dbc0>
+  <RimCoop.Msg.OrderCannotBeAppliedToThis_7fb9>Этот приказ нельзя применить к цели</RimCoop.Msg.OrderCannotBeAppliedToThis_7fb9>
+  <RimCoop.Msg.OrderCannotBeAppliedHere_ec9a>Этот приказ нельзя применить здесь</RimCoop.Msg.OrderCannotBeAppliedHere_ec9a>
+  <RimCoop.Msg.PlayerControlIsTemporarilyUnavailable_5a9f>Управление временно недоступно</RimCoop.Msg.PlayerControlIsTemporarilyUnavailable_5a9f>
+  <RimCoop.Msg.InvalidSpeed_3d39>Неверная скорость</RimCoop.Msg.InvalidSpeed_3d39>
+  <RimCoop.Msg.TimeChangeRefusedByTheGame_cf01>Игра не разрешила сменить скорость</RimCoop.Msg.TimeChangeRefusedByTheGame_cf01>
+  <RimCoop.Msg.PawnNoLongerExistsOnThis_8a20>Этой пешки больше нет на карте</RimCoop.Msg.PawnNoLongerExistsOnThis_8a20>
+  <RimCoop.Msg.PawnCannotReceivePlayerOrders_500d>Эта пешка не принимает приказы игрока</RimCoop.Msg.PawnCannotReceivePlayerOrders_500d>
+  <RimCoop.Msg.InvalidDraftState_b5c0>Неверное состояние призыва</RimCoop.Msg.InvalidDraftState_b5c0>
+  <RimCoop.Msg.DraftThePawnFirst_f18d>Сначала призовите пешку</RimCoop.Msg.DraftThePawnFirst_f18d>
+  <RimCoop.Msg.InvalidAttackMode_9896>Неверный режим атаки</RimCoop.Msg.InvalidAttackMode_9896>
+  <RimCoop.Msg.CannotAttackSelf_b4e3>Нельзя атаковать себя</RimCoop.Msg.CannotAttackSelf_b4e3>
+  <RimCoop.Msg.ThisTargetCannotBeAttacked_4bcf>Эту цель нельзя атаковать</RimCoop.Msg.ThisTargetCannotBeAttacked_4bcf>
+  <RimCoop.Msg.AttackUnavailable_1e60>Атака недоступна</RimCoop.Msg.AttackUnavailable_1e60>
+  <RimCoop.Msg.PawnRefusedAttackOrder_9ffc>Пешка не может выполнить атаку</RimCoop.Msg.PawnRefusedAttackOrder_9ffc>
+  <RimCoop.Msg.UnknownOrder_9799>Неизвестный приказ</RimCoop.Msg.UnknownOrder_9799>
+  <RimCoop.Msg.DestinationIsBlockedOrHidden_67fd>Место назначения занято или скрыто</RimCoop.Msg.DestinationIsBlockedOrHidden_67fd>
+  <RimCoop.Msg.DestinationCannotBeReached_4868>До места назначения не добраться</RimCoop.Msg.DestinationCannotBeReached_4868>
+  <RimCoop.Msg.PawnRefusedTheMoveOrder_8c59>Пешка не может туда пойти</RimCoop.Msg.PawnRefusedTheMoveOrder_8c59>
+  <RimCoop.Msg.Scenario_8ff2>Сценарий:{SP}</RimCoop.Msg.Scenario_8ff2>
+  <RimCoop.Msg.DiscussTheScenarioAndStartingRules_844a>Обсудите сценарий и правила начала в чате.</RimCoop.Msg.DiscussTheScenarioAndStartingRules_844a>
+  <RimCoop.Msg.Storyteller_48c5>Рассказчик:{SP}</RimCoop.Msg.Storyteller_48c5>
+  <RimCoop.Msg.Difficulty_5f7a>Сложность:{SP}</RimCoop.Msg.Difficulty_5f7a>
+  <RimCoop.Msg.MapSize_2214>Размер карты:{SP}</RimCoop.Msg.MapSize_2214>
+  <RimCoop.Msg.StartingTile_4d39>Место высадки:{SP}</RimCoop.Msg.StartingTile_4d39>
+  <RimCoop.Msg.StartingPawns_1cf4>Стартовые пешки:{SP}</RimCoop.Msg.StartingPawns_1cf4>
+  <RimCoop.Msg.IdeologySetupIsOpenOnThe_f993>У хоста открыта настройка идеологии.</RimCoop.Msg.IdeologySetupIsOpenOnThe_f993>
+  <RimCoop.Msg.WaitingForTheHostToChoose_e364>Ждём, пока хост начнёт новую игру или загрузит сохранение.</RimCoop.Msg.WaitingForTheHostToChoose_e364>
+  <RimCoop.Msg.SaveSelectedWaitingForHostTo_3978>Сохранение выбрано; ждём, пока хост его загрузит</RimCoop.Msg.SaveSelectedWaitingForHostTo_3978>
+  <RimCoop.Msg.SelectedSaveIsNoLongerAvailable_1fc4>Выбранное сохранение больше недоступно</RimCoop.Msg.SelectedSaveIsNoLongerAvailable_1fc4>
+  <RimCoop.Msg.CheckpointLoadDidNotReplaceThe_0921>Загрузка сохранения не заменила игру</RimCoop.Msg.CheckpointLoadDidNotReplaceThe_0921>
+  <RimCoop.Msg.HostingWorldRestored_57d8>Хост — мир восстановлен</RimCoop.Msg.HostingWorldRestored_57d8>
+  <RimCoop.Msg.AppliedAtTick_7534>Выполнено на тике{SP}</RimCoop.Msg.AppliedAtTick_7534>
+  <RimCoop.Msg.NoGame_f969>Нет игры</RimCoop.Msg.NoGame_f969>
+  <RimCoop.Msg.LockstepLostSyncAtTick_9071>Синхронизация потеряна на тике{SP}</RimCoop.Msg.LockstepLostSyncAtTick_9071>
+  <RimCoop.Msg.DESYNCAtTick_c007>РАССИНХРОН на тике{SP}</RimCoop.Msg.DESYNCAtTick_c007>
+  <RimCoop.Msg.ObserverSupportsMapsUpTo512_7654>Поддерживаются карты до 512×512</RimCoop.Msg.ObserverSupportsMapsUpTo512_7654>
+  <RimCoop.Msg.TerrainPaletteTooLarge_b061>Слишком много видов почвы</RimCoop.Msg.TerrainPaletteTooLarge_b061>
+  <RimCoop.Msg.ObserverEntityLimitReached_2f59>Достигнут предел объектов</RimCoop.Msg.ObserverEntityLimitReached_2f59>
+  <RimCoop.Msg.MapWasRemoved_55e7>Карта удалена</RimCoop.Msg.MapWasRemoved_55e7>
+  <RimCoop.Msg.UnknownDefType_be1a>Неизвестный тип определения</RimCoop.Msg.UnknownDefType_be1a>
+  <RimCoop.Msg.UnknownDef_ee76>Неизвестное определение</RimCoop.Msg.UnknownDef_ee76>
+  <RimCoop.Msg.UnknownDef_51c3>Неизвестное определение{SP}</RimCoop.Msg.UnknownDef_51c3>
+  <RimCoop.Msg.ObjectNoLongerExists_6678>Объекта больше нет</RimCoop.Msg.ObjectNoLongerExists_6678>
+  <RimCoop.Msg.ObjectChangedType_917f>Объект изменил тип</RimCoop.Msg.ObjectChangedType_917f>
+  <RimCoop.Msg.UnsupportedValue_dd77>Неподдерживаемое значение</RimCoop.Msg.UnsupportedValue_dd77>
+  <RimCoop.Msg.AParticipantIsGone_1576>Одного из участников больше нет</RimCoop.Msg.AParticipantIsGone_1576>
+  <RimCoop.Msg.AnotherPlayer_f8b1>Другой игрок</RimCoop.Msg.AnotherPlayer_f8b1>
+  <RimCoop.Msg.InvalidPresence_8402>Неверное состояние игрока</RimCoop.Msg.InvalidPresence_8402>
+  <RimCoop.Msg.ADecision_8f9c>Решение</RimCoop.Msg.ADecision_8f9c>
+  <RimCoop.Msg.NameTheColony_cf27>Назовите колонию</RimCoop.Msg.NameTheColony_cf27>
+  <RimCoop.Msg.NameTheSettlement_dc2b>Назовите поселение</RimCoop.Msg.NameTheSettlement_dc2b>
+  <RimCoop.Msg.NameTheColonyAndSettlement_e632>Назовите колонию и поселение</RimCoop.Msg.NameTheColonyAndSettlement_e632>
+  <RimCoop.Msg.GiveAName_166e>Дайте имя</RimCoop.Msg.GiveAName_166e>
+  <RimCoop.Msg.EditPath_b8a8>Путь изменения{SP}</RimCoop.Msg.EditPath_b8a8>
+  <RimCoop.Msg.UnknownField_bd4d>Неизвестное поле{SP}</RimCoop.Msg.UnknownField_bd4d>
+  <RimCoop.Msg.UnknownFilterEdit_8a7f>Неизвестное изменение фильтра{SP}</RimCoop.Msg.UnknownFilterEdit_8a7f>
+  <RimCoop.Msg.ALiveColonyIsRequiredFor_fa50>Для сохранения нужна загруженная колония</RimCoop.Msg.ALiveColonyIsRequiredFor_fa50>
+  <RimCoop.Msg.RimWorldDidNotCreateTheTemporary_21c2>RimWorld не создал временный файл сохранения</RimCoop.Msg.RimWorldDidNotCreateTheTemporary_21c2>
+  <RimCoop.Msg.NativeCheckpointIsEmptyOrExceeds_eb92>Сохранение пустое или слишком велико для передачи</RimCoop.Msg.NativeCheckpointIsEmptyOrExceeds_eb92>
+  <RimCoop.Msg.ALiveColonyIsRequiredTo_3359>Для загрузки сохранения нужна колония</RimCoop.Msg.ALiveColonyIsRequiredTo_3359>
+  <RimCoop.Msg.InvalidNativeCheckpointPayload_a2de>Неверные данные сохранения</RimCoop.Msg.InvalidNativeCheckpointPayload_a2de>
+  <RimCoop.Msg.MedicalOperationLimitReached_fb58>Достигнут предел операций</RimCoop.Msg.MedicalOperationLimitReached_fb58>
+  <RimCoop.Msg.SwitchTheHostToThisMap_2b41>Сначала переключите хоста на эту карту</RimCoop.Msg.SwitchTheHostToThisMap_2b41>
+  <RimCoop.Msg.PawnIsNoLongerInThe_47f5>Пешки больше нет в колонии</RimCoop.Msg.PawnIsNoLongerInThe_47f5>
+  <RimCoop.Msg.UnknownInteractionMenu_6f35>Неизвестное меню действий</RimCoop.Msg.UnknownInteractionMenu_6f35>
+  <RimCoop.Msg.TargetIsAbsentOrHidden_def5>Цели нет или она скрыта</RimCoop.Msg.TargetIsAbsentOrHidden_def5>
+  <RimCoop.Msg.PawnCannotReceiveOrders_4287>Пешка не принимает приказы</RimCoop.Msg.PawnCannotReceiveOrders_4287>
+  <RimCoop.Msg.NativeDialogExpired_129b>Окно игры устарело</RimCoop.Msg.NativeDialogExpired_129b>
+  <RimCoop.Msg.InvalidDialogButton_4699>Неверная кнопка окна</RimCoop.Msg.InvalidDialogButton_4699>
+  <RimCoop.Msg.NativeDialogHasNoSuchButton_97e9>В окне игры нет такой кнопки</RimCoop.Msg.NativeDialogHasNoSuchButton_97e9>
+  <RimCoop.Msg.InvalidSliderButton_c846>Неверная кнопка ползунка</RimCoop.Msg.InvalidSliderButton_c846>
+  <RimCoop.Msg.InvalidNativeAmount_feba>Неверное количество</RimCoop.Msg.InvalidNativeAmount_feba>
+  <RimCoop.Msg.InteractionExpiredRefreshItsMenu_41da>Действие устарело; откройте меню снова</RimCoop.Msg.InteractionExpiredRefreshItsMenu_41da>
+  <RimCoop.Msg.NativeActionChangedRefreshItsMenu_d422>Действие изменилось; откройте меню снова</RimCoop.Msg.NativeActionChangedRefreshItsMenu_d422>
+  <RimCoop.Msg.MedicalBillExpired_1b71>Операция больше недоступна</RimCoop.Msg.MedicalBillExpired_1b71>
+  <RimCoop.Msg.InvalidSuspension_5f19>Неверная приостановка</RimCoop.Msg.InvalidSuspension_5f19>
+  <RimCoop.Msg.InvalidOrderOffset_0661>Неверное смещение в очереди</RimCoop.Msg.InvalidOrderOffset_0661>
+  <RimCoop.Msg.ItemNoLongerBelongsToThis_322b>Предмет больше не у этой пешки</RimCoop.Msg.ItemNoLongerBelongsToThis_322b>
+  <RimCoop.Msg.ForcedApparelUnavailable_71e6>Обязательная одежда недоступна</RimCoop.Msg.ForcedApparelUnavailable_71e6>
+  <RimCoop.Msg.PawnCannotIngestThisInventoryItem_da19>Пешка не может съесть этот предмет</RimCoop.Msg.PawnCannotIngestThisInventoryItem_da19>
+  <RimCoop.Msg.ItemIsLockedQuestOwnedOr_c154>Предмет закреплён, принадлежит заданию или его нельзя выбросить</RimCoop.Msg.ItemIsLockedQuestOwnedOr_c154>
+  <RimCoop.Msg.UnknownInventoryAction_c4b9>Неизвестное действие с инвентарём</RimCoop.Msg.UnknownInventoryAction_c4b9>
+  <RimCoop.Msg.UnnamedPolicy_9bd1>Политика без названия</RimCoop.Msg.UnnamedPolicy_9bd1>
+  <RimCoop.Msg.PawnNoLongerControlledOrHosted_d117>Пешка больше не принадлежит колонии</RimCoop.Msg.PawnNoLongerControlledOrHosted_d117>
+  <RimCoop.Msg.MedicalCareSettingUnavailable_205c>Настройка лечения недоступна</RimCoop.Msg.MedicalCareSettingUnavailable_205c>
+  <RimCoop.Msg.SelfTendRequiresACapableColonist_02f7>Самолечение доступно только способному колонисту</RimCoop.Msg.SelfTendRequiresACapableColonist_02f7>
+  <RimCoop.Msg.PawnIsIncapableOfDoctorWork_df4d>Пешка не может лечить</RimCoop.Msg.PawnIsIncapableOfDoctorWork_df4d>
+  <RimCoop.Msg.HostilityResponseUnavailable_043b>Реакция на врагов недоступна</RimCoop.Msg.HostilityResponseUnavailable_043b>
+  <RimCoop.Msg.ApparelControlUnavailable_f25e>Управление одеждой недоступно</RimCoop.Msg.ApparelControlUnavailable_f25e>
+  <RimCoop.Msg.UnknownPawnPolicyAction_7269>Неизвестное действие с политикой пешки</RimCoop.Msg.UnknownPawnPolicyAction_7269>
+  <RimCoop.Msg.PolicyExpiredRefreshItsCatalogue_2dbe>Политика устарела; откройте список снова</RimCoop.Msg.PolicyExpiredRefreshItsCatalogue_2dbe>
+  <RimCoop.Msg.ThisPolicyTypeCannotBeAssigned_b334>Политику этого типа нельзя назначить этой пешке</RimCoop.Msg.ThisPolicyTypeCannotBeAssigned_b334>
+  <RimCoop.Msg.UnknownPolicyType_d632>Неизвестный тип политики</RimCoop.Msg.UnknownPolicyType_d632>
+  <RimCoop.Msg.PolicyLimitReached_83d4>Достигнут предел политик</RimCoop.Msg.PolicyLimitReached_83d4>
+  <RimCoop.Msg.PolicyWasDeletedOrBelongsTo_7d9c>Политика удалена или из другого мира</RimCoop.Msg.PolicyWasDeletedOrBelongsTo_7d9c>
+  <RimCoop.Msg.PolicyUnavailable_8b0b>Политика недоступна</RimCoop.Msg.PolicyUnavailable_8b0b>
+  <RimCoop.Msg.PolicyNameMustContain180_16cf>Название политики — от 1 до 80 печатных символов</RimCoop.Msg.PolicyNameMustContain180_16cf>
+  <RimCoop.Msg.PolicyIsInUse_88fd>Политика используется</RimCoop.Msg.PolicyIsInUse_88fd>
+  <RimCoop.Msg.ChooseAnExistingPolicyOfThe_0810>Выберите существующую политику того же типа</RimCoop.Msg.ChooseAnExistingPolicyOfThe_0810>
+  <RimCoop.Msg.DrugPolicyRequired_9818>Нужна политика веществ</RimCoop.Msg.DrugPolicyRequired_9818>
+  <RimCoop.Msg.DrugNoLongerExists_5b8e>Вещества больше нет</RimCoop.Msg.DrugNoLongerExists_5b8e>
+  <RimCoop.Msg.AddictionSettingUnavailable_4f04>Настройка зависимости недоступна</RimCoop.Msg.AddictionSettingUnavailable_4f04>
+  <RimCoop.Msg.RecreationSettingUnavailable_92c9>Настройка отдыха недоступна</RimCoop.Msg.RecreationSettingUnavailable_92c9>
+  <RimCoop.Msg.InvalidScheduleFlag_cecc>Неверный флаг расписания</RimCoop.Msg.InvalidScheduleFlag_cecc>
+  <RimCoop.Msg.InvalidInventoryAmount_f630>Неверное количество в инвентаре</RimCoop.Msg.InvalidInventoryAmount_f630>
+  <RimCoop.Msg.FrequencyMustBe0125_e9cd>Частота — от 0,1 до 25 дней</RimCoop.Msg.FrequencyMustBe0125_e9cd>
+  <RimCoop.Msg.ThresholdMustBe1100Percent_0593>Порог — от 1 до 100 процентов</RimCoop.Msg.ThresholdMustBe1100Percent_0593>
+  <RimCoop.Msg.UnknownDrugSetting_21ef>Неизвестная настройка вещества</RimCoop.Msg.UnknownDrugSetting_21ef>
+  <RimCoop.Msg.ThisPolicyHasNoItemFilter_01d1>У этой политики нет фильтра предметов</RimCoop.Msg.ThisPolicyHasNoItemFilter_01d1>
+  <RimCoop.Msg.ItemOutsidePolicyFilter_2b14>Предмет вне фильтра политики</RimCoop.Msg.ItemOutsidePolicyFilter_2b14>
+  <RimCoop.Msg.InvalidApparelHitPointsRange_0b43>Неверный диапазон прочности одежды</RimCoop.Msg.InvalidApparelHitPointsRange_0b43>
+  <RimCoop.Msg.InvalidApparelQualityRange_78c0>Неверный диапазон качества одежды</RimCoop.Msg.InvalidApparelQualityRange_78c0>
+  <RimCoop.Msg.UnknownPolicyEdit_7316>Неизвестное изменение политики</RimCoop.Msg.UnknownPolicyEdit_7316>
+  <RimCoop.Msg.WorkTableNoLongerAvailable_f5d8>Верстак больше недоступен</RimCoop.Msg.WorkTableNoLongerAvailable_f5d8>
+  <RimCoop.Msg.StyleExpiredOrUnavailableForThis_32d7>Стиль устарел или недоступен для этого рецепта</RimCoop.Msg.StyleExpiredOrUnavailableForThis_32d7>
+  <RimCoop.Msg.BillChangedOrNoLongerExists_f5a7>Счёт изменился или удалён</RimCoop.Msg.BillChangedOrNoLongerExists_f5a7>
+  <RimCoop.Msg.SpecialIngredientFilterUnavailable_957d>Особый фильтр ингредиентов недоступен</RimCoop.Msg.SpecialIngredientFilterUnavailable_957d>
+  <RimCoop.Msg.InvalidOrMandatoryBillIngredient_161f>Неверный или обязательный ингредиент</RimCoop.Msg.InvalidOrMandatoryBillIngredient_161f>
+  <RimCoop.Msg.InvalidSuspensionState_1560>Неверное состояние приостановки</RimCoop.Msg.InvalidSuspensionState_1560>
+  <RimCoop.Msg.InvalidRepeatSettings_45c5>Неверные настройки повтора</RimCoop.Msg.InvalidRepeatSettings_45c5>
+  <RimCoop.Msg.RecipeCannotCountProducts_8f8f>Этот рецепт не может считать продукцию</RimCoop.Msg.RecipeCannotCountProducts_8f8f>
+  <RimCoop.Msg.InvalidBillReorder_7017>Неверная перестановка счёта</RimCoop.Msg.InvalidBillReorder_7017>
+  <RimCoop.Msg.BillIsAtEdgeOfQueue_1b96>Счёт уже на краю очереди</RimCoop.Msg.BillIsAtEdgeOfQueue_1b96>
+  <RimCoop.Msg.UnsupportedStoreMode_d4a1>Неподдерживаемый способ хранения</RimCoop.Msg.UnsupportedStoreMode_d4a1>
+  <RimCoop.Msg.StorageGroupExpired_d31a>Группа хранения больше недоступна</RimCoop.Msg.StorageGroupExpired_d31a>
+  <RimCoop.Msg.StorageGroupCannotAcceptProducts_23b9>Группа хранения не принимает эту продукцию</RimCoop.Msg.StorageGroupCannotAcceptProducts_23b9>
+  <RimCoop.Msg.IngredientRadiusMustBe0999_eac1>Радиус поиска ингредиентов — от 0 до 999</RimCoop.Msg.IngredientRadiusMustBe0999_eac1>
+  <RimCoop.Msg.WorkerUnavailable_0066>Работник недоступен</RimCoop.Msg.WorkerUnavailable_0066>
+  <RimCoop.Msg.RecipeRequiresAMechanitor_fe3e>Рецепт требует механитора</RimCoop.Msg.RecipeRequiresAMechanitor_fe3e>
+  <RimCoop.Msg.PawnCannotPerformThisWork_c6c1>Пешка не может выполнять эту работу</RimCoop.Msg.PawnCannotPerformThisWork_c6c1>
+  <RimCoop.Msg.InvalidWorkerSkillRange_b36b>Неверный диапазон навыка работника</RimCoop.Msg.InvalidWorkerSkillRange_b36b>
+  <RimCoop.Msg.CountingGroupExpired_1a86>Группа для подсчёта больше недоступна</RimCoop.Msg.CountingGroupExpired_1a86>
+  <RimCoop.Msg.ResumeThresholdMustBeBelowTarget_b5bf>Порог возобновления должен быть меньше цели</RimCoop.Msg.ResumeThresholdMustBeBelowTarget_b5bf>
+  <RimCoop.Msg.InvalidProductCountingFlag_0c4c>Неверный флаг подсчёта продукции</RimCoop.Msg.InvalidProductCountingFlag_0c4c>
+  <RimCoop.Msg.InvalidHitPointRange_8d42>Неверный диапазон прочности</RimCoop.Msg.InvalidHitPointRange_8d42>
+  <RimCoop.Msg.InvalidWorkerGroup_2bf9>Неверная группа работников</RimCoop.Msg.InvalidWorkerGroup_2bf9>
+  <RimCoop.Msg.SlaveryRequiresIdeology_cf9c>Рабство требует дополнения Ideology</RimCoop.Msg.SlaveryRequiresIdeology_cf9c>
+  <RimCoop.Msg.ThisWorkCannotBeAssignedTo_4b16>Эту работу нельзя поручить мехам</RimCoop.Msg.ThisWorkCannotBeAssignedTo_4b16>
+  <RimCoop.Msg.InvalidBillName_c645>Неверное название счёта</RimCoop.Msg.InvalidBillName_c645>
+  <RimCoop.Msg.UnsupportedBillAction_d892>Неподдерживаемое действие со счётом</RimCoop.Msg.UnsupportedBillAction_d892>
+  <RimCoop.Msg.PrerequisitesIncomplete_0a7b>Не изучены предыдущие исследования</RimCoop.Msg.PrerequisitesIncomplete_0a7b>
+  <RimCoop.Msg.TechprintsRequired_e86c>Нужны техчертежи</RimCoop.Msg.TechprintsRequired_e86c>
+  <RimCoop.Msg.ResearchBenchOrFacilitiesRequired_7a26>Нужен исследовательский стол или оборудование</RimCoop.Msg.ResearchBenchOrFacilitiesRequired_7a26>
+  <RimCoop.Msg.MechanitorRequired_8070>Нужен механитор</RimCoop.Msg.MechanitorRequired_8070>
+  <RimCoop.Msg.AnalysisRequired_d32c>Нужен анализ</RimCoop.Msg.AnalysisRequired_d32c>
+  <RimCoop.Msg.InspectionRequired_85a0>Нужен осмотр</RimCoop.Msg.InspectionRequired_85a0>
+  <RimCoop.Msg.ResearchConfirmationExpired_e517>Подтверждение исследования устарело</RimCoop.Msg.ResearchConfirmationExpired_e517>
+  <RimCoop.Msg.UnknownOrUnavailableResearch_6ebe>Неизвестное или недоступное исследование</RimCoop.Msg.UnknownOrUnavailableResearch_6ebe>
+  <RimCoop.Msg.NoActiveResearchInThisCategory_f059>В этой категории нет текущего исследования</RimCoop.Msg.NoActiveResearchInThisCategory_f059>
+  <RimCoop.Msg.ResearchChangedRefreshBeforeStopping_718f>Исследование изменилось; обновите перед остановкой</RimCoop.Msg.ResearchChangedRefreshBeforeStopping_718f>
+  <RimCoop.Msg.InvalidResearchAction_8938>Неверное действие с исследованием</RimCoop.Msg.InvalidResearchAction_8938>
+  <RimCoop.Msg.UnknownOrUnsupportedResearch_0f19>Неизвестное или неподдерживаемое исследование</RimCoop.Msg.UnknownOrUnsupportedResearch_0f19>
+  <RimCoop.Msg.ResearchRefusedByTheGame_ebdc>Игра не разрешила это исследование</RimCoop.Msg.ResearchRefusedByTheGame_ebdc>
+  <RimCoop.Msg.HostStopped_f3ea>Хост завершил игру</RimCoop.Msg.HostStopped_f3ea>
+  <RimCoop.Msg.SteamCouldNotReachTheOther_039c>Steam не смог связаться с другим игроком (ошибка{SP}</RimCoop.Msg.SteamCouldNotReachTheOther_039c>
+  <RimCoop.Msg.SteamIsNotRunning_f0b6>Steam не запущен</RimCoop.Msg.SteamIsNotRunning_f0b6>
+  <RimCoop.Msg.TheHostDidNotAnswerThrough_433b>Хост не ответил через Steam</RimCoop.Msg.TheHostDidNotAnswerThrough_433b>
+  <RimCoop.Msg.TheOtherPlayerClosedTheConnection_0131>Другой игрок закрыл соединение</RimCoop.Msg.TheOtherPlayerClosedTheConnection_0131>
+  <RimCoop.Msg.SteamRefusedToSend_2102>Steam не смог отправить данные</RimCoop.Msg.SteamRefusedToSend_2102>
+  <RimCoop.Msg.NoDataFromTheOtherPlayer_eae4>Нет данных от другого игрока уже{SP}</RimCoop.Msg.NoDataFromTheOtherPlayer_eae4>
+  <RimCoop.Msg.FormCaravan_421f>Собрать караван</RimCoop.Msg.FormCaravan_421f>
+  <RimCoop.Msg.Mass_6d2c>Масса:{SP}</RimCoop.Msg.Mass_6d2c>
+  <RimCoop.Msg.NativeConfirmation_be4b>Подтверждение</RimCoop.Msg.NativeConfirmation_be4b>
+  <RimCoop.Msg.SelectedMapIsNoLongerAvailable_9587>Выбранная карта больше недоступна</RimCoop.Msg.SelectedMapIsNoLongerAvailable_9587>
+  <RimCoop.Msg.NativeOptionExpiredReopenItsMenu_fdb9>Вариант устарел; откройте меню снова</RimCoop.Msg.NativeOptionExpiredReopenItsMenu_fdb9>
+  <RimCoop.Msg.CaravanIsNoLongerControlled_fd8f>Караван больше не под вашим управлением</RimCoop.Msg.CaravanIsNoLongerControlled_fd8f>
+  <RimCoop.Msg.InvalidDestination_17c9>Неверное место назначения</RimCoop.Msg.InvalidDestination_17c9>
+  <RimCoop.Msg.CaravanCannotReachThisTile_27c3>Караван не может добраться сюда</RimCoop.Msg.CaravanCannotReachThisTile_27c3>
+  <RimCoop.Msg.WorldTargetExpired_84d7>Цель на карте мира устарела</RimCoop.Msg.WorldTargetExpired_84d7>
+  <RimCoop.Msg.FinishOrCancelTheCurrentDraft_3502>Сначала завершите или отмените текущий набросок</RimCoop.Msg.FinishOrCancelTheCurrentDraft_3502>
+  <RimCoop.Msg.CaravanFormationCurrentlyRequiresAHome_ae9a>Для сбора каравана нужна домашняя карта</RimCoop.Msg.CaravanFormationCurrentlyRequiresAHome_ae9a>
+  <RimCoop.Msg.QuestExpired_2843>Задание устарело</RimCoop.Msg.QuestExpired_2843>
+  <RimCoop.Msg.AcceptRewardOption_7b88>Принять вариант награды{SP}</RimCoop.Msg.AcceptRewardOption_7b88>
+  <RimCoop.Msg.StartANativeTradeInteractionFirst_edab>Сначала начните торговлю</RimCoop.Msg.StartANativeTradeInteractionFirst_edab>
+  <RimCoop.Msg.AnotherPlayerIsEditingThisTrade_a48f>Эту сделку редактирует другой игрок</RimCoop.Msg.AnotherPlayerIsEditingThisTrade_a48f>
+  <RimCoop.Msg.DraftExpiredOrBelongsToAnother_f1fa>Набросок устарел или принадлежит другому игроку</RimCoop.Msg.DraftExpiredOrBelongsToAnother_f1fa>
+  <RimCoop.Msg.DraftChangedRefreshBeforeEditingOr_e7be>Набросок изменился; обновите его перед изменением</RimCoop.Msg.DraftChangedRefreshBeforeEditingOr_e7be>
+  <RimCoop.Msg.TransferAmountIsNoLongerAllowed_9788>Это количество больше нельзя передать</RimCoop.Msg.TransferAmountIsNoLongerAllowed_9788>
+  <RimCoop.Msg.ThisDraftHasNoCaravanRoute_161b>У этого наброска нет маршрута каравана</RimCoop.Msg.ThisDraftHasNoCaravanRoute_161b>
+  <RimCoop.Msg.InvalidDestinationTile_67bb>Неверная клетка назначения</RimCoop.Msg.InvalidDestinationTile_67bb>
+  <RimCoop.Msg.TradeChangedBeforeConfirmation_e64f>Сделка изменилась до подтверждения</RimCoop.Msg.TradeChangedBeforeConfirmation_e64f>
+  <RimCoop.Msg.UnknownWorldAction_4d24>Неизвестное действие на карте мира</RimCoop.Msg.UnknownWorldAction_4d24>
+  <RimCoop.Msg.QuestCanNoLongerBeAccepted_bc8b>Задание больше нельзя принять</RimCoop.Msg.QuestCanNoLongerBeAccepted_bc8b>
+  <RimCoop.Msg.UnknownZoneAction_692e>Неизвестное действие с зоной</RimCoop.Msg.UnknownZoneAction_692e>
+  <RimCoop.Msg.ZoneNoLongerExists_0a29>Зоны больше нет</RimCoop.Msg.ZoneNoLongerExists_0a29>
+  <RimCoop.Msg.UnsupportedZone_95ab>Неподдерживаемая зона</RimCoop.Msg.UnsupportedZone_95ab>
+  <RimCoop.Msg.InvalidZoneRectangleMaximum4096Cells_5ba8>Неверный прямоугольник зоны (не больше 4096 клеток)</RimCoop.Msg.InvalidZoneRectangleMaximum4096Cells_5ba8>
+  <RimCoop.Msg.ZoneCellIsHidden_3296>Клетка зоны скрыта</RimCoop.Msg.ZoneCellIsHidden_3296>
+  <RimCoop.Msg.RectangleOverlapsAnotherZone_e6d2>Прямоугольник пересекает другую зону</RimCoop.Msg.RectangleOverlapsAnotherZone_e6d2>
+  <RimCoop.Msg.CellCannotBelongToThisZone_70ff>Эта клетка не может входить в зону</RimCoop.Msg.CellCannotBelongToThisZone_70ff>
+  <RimCoop.Msg.NoZoneCellsWouldChange_eaa4>Клетки зоны не изменятся</RimCoop.Msg.NoZoneCellsWouldChange_eaa4>
+  <RimCoop.Msg.ExpansionMustTouchTheSelectedZone_462e>Расширение должно касаться выбранной зоны</RimCoop.Msg.ExpansionMustTouchTheSelectedZone_462e>
+  <RimCoop.Msg.InvalidZoneName_6d01>Неверное название зоны</RimCoop.Msg.InvalidZoneName_6d01>
+  <RimCoop.Msg.PlantIsUnavailableForThisZone_549f>Это растение недоступно для зоны</RimCoop.Msg.PlantIsUnavailableForThisZone_549f>
+  <RimCoop.Msg.InvalidZoneToggle_ce38>Неверный переключатель зоны</RimCoop.Msg.InvalidZoneToggle_ce38>
+  <RimCoop.Msg.InvalidHitPointPercentages_663f>Неверные проценты прочности</RimCoop.Msg.InvalidHitPointPercentages_663f>
+  <RimCoop.Msg.ItemCannotBeStored_6f81>Этот предмет нельзя хранить</RimCoop.Msg.ItemCannotBeStored_6f81>
+  <RimCoop.Msg.ActionIsUnavailableForThisZone_1665>Это действие недоступно для зоны</RimCoop.Msg.ActionIsUnavailableForThisZone_1665>
+  <RimCoop.Msg.Name_7aa3>Назовите:{SP}</RimCoop.Msg.Name_7aa3>
+  <RimCoop.Msg.CouldNotSendThroughThePortal_b672>Не удалось отправить через портал</RimCoop.Msg.CouldNotSendThroughThePortal_b672>
+  <RimCoop.Msg.NothingIsSelectedToSend_5a43>Ничего не выбрано для отправки</RimCoop.Msg.NothingIsSelectedToSend_5a43>
+  <RimCoop.Msg.OnlyTheHostCanDoThis_538f>В кооперативе это может сделать только хост — попросите хоста</RimCoop.Msg.OnlyTheHostCanDoThis_538f>
+  <RimCoop.Msg.TheGravshipCouldNotTakeOff_0684>Гравикорабль не смог взлететь</RimCoop.Msg.TheGravshipCouldNotTakeOff_0684>
+  <RimCoop.Msg.TheLandingIsNoLongerWaiting_879d>Посадка больше не ожидает подтверждения</RimCoop.Msg.TheLandingIsNoLongerWaiting_879d>
+  <RimCoop.Msg.IncompatibleStorageTypes_66d6>Несовместимые типы хранилищ</RimCoop.Msg.IncompatibleStorageTypes_66d6>
+  <RimCoop.Msg.StorageLinkTargetExpired_b1af>Связываемого хранилища больше нет</RimCoop.Msg.StorageLinkTargetExpired_b1af>
+  <RimCoop.Msg.ThisBuildingDoesNotAcceptA_5a91>Эта постройка не выбирает материал</RimCoop.Msg.ThisBuildingDoesNotAcceptA_5a91>
+  <RimCoop.Msg.YourCopyOfTheColonyWas_b0d6>Ваша копия колонии сохранена как{SP}</RimCoop.Msg.YourCopyOfTheColonyWas_b0d6>
+  <RimCoop.Msg.ThisAllowToolActionIsNot_b298>Это действие Allow Tool в кооперативе пока не синхронизируется, поэтому оно не выполнено</RimCoop.Msg.ThisAllowToolActionIsNot_b298>
+  <RimCoop.Msg.InvalidCommand_7ac5>Команда повреждена и не выполнена</RimCoop.Msg.InvalidCommand_7ac5>
+  <RimCoop.Msg.UnknownAllowToolAction_63ea>Неизвестное действие Allow Tool — проверьте, что у всех одна версия мода</RimCoop.Msg.UnknownAllowToolAction_63ea>
+  <RimCoop.Msg.AllowToolHasChangedThisAction_0b52>Allow Tool у игроков отличается — это действие нельзя повторить у всех</RimCoop.Msg.AllowToolHasChangedThisAction_0b52>
+  <RimCoop.Msg.AllowToolHasChangedThisSetting_c5f8>Allow Tool у игроков отличается — эту настройку нельзя применить у всех</RimCoop.Msg.AllowToolHasChangedThisSetting_c5f8>
+  <RimCoop.Msg.WorldChangedReopenBuild_b035>Мир изменился — откройте окно строительства заново</RimCoop.Msg.WorldChangedReopenBuild_b035>
+  <RimCoop.Msg.ClickAMapCellToPlace_24cc>Щёлкните по клетке карты, чтобы поставить:{SP}</RimCoop.Msg.ClickAMapCellToPlace_24cc>
+  <RimCoop.Msg.NoProductionTableIsAvailableOn_dc3b>У хоста нет ни одного рабочего места для производства</RimCoop.Msg.NoProductionTableIsAvailableOn_dc3b>
+  <RimCoop.Msg.Offline_e01f>Не подключено</RimCoop.Msg.Offline_e01f>
+  <RimCoop.Msg.Connecting_fd3e>Подключение…</RimCoop.Msg.Connecting_fd3e>
+  <RimCoop.Msg.Stopped_1b90>Остановлено:{SP}</RimCoop.Msg.Stopped_1b90>
+  <RimCoop.Msg.ThisModActionIsNotAvailable_2be1>Этого действия мода нет на вашем компьютере — проверьте, что версии модов у всех одинаковые</RimCoop.Msg.ThisModActionIsNotAvailable_2be1>
+  <RimCoop.Msg.OnlyTheHostCanDoThis_e62f>Это может сделать только хост</RimCoop.Msg.OnlyTheHostCanDoThis_e62f>
+  <RimCoop.Msg.OnlyTheHostCanChangeThis_c916>Это может изменить только хост</RimCoop.Msg.OnlyTheHostCanChangeThis_c916>
+  <RimCoop.Msg.AModSSynchronizedMethodIs_fb5d>Действие мода незнакомо этому компьютеру (разные версии мода?):{SP}</RimCoop.Msg.AModSSynchronizedMethodIs_fb5d>
+  <RimCoop.Msg.AModSSynchronizedActionIs_8005>Действие мода незнакомо этому компьютеру (разные версии мода?):{SP}</RimCoop.Msg.AModSSynchronizedActionIs_8005>
+  <RimCoop.Msg.AModSSynchronizedSettingIs_0edd>Настройка мода незнакома этому компьютеру (разные версии мода?):{SP}</RimCoop.Msg.AModSSynchronizedSettingIs_0edd>
+  <RimCoop.Msg.AModSSynchronizedCallCould_7be3>Не удалось прочитать действие мода:{SP}</RimCoop.Msg.AModSSynchronizedCallCould_7be3>
+  <RimCoop.Msg.AModSSynchronizedActionCould_bd0a>Не удалось прочитать действие мода:{SP}</RimCoop.Msg.AModSSynchronizedActionCould_bd0a>
+  <RimCoop.Msg.AModSSynchronizedSettingCould_9b18>Не удалось прочитать настройку мода:{SP}</RimCoop.Msg.AModSSynchronizedSettingCould_9b18>
+  <RimCoop.Msg.AModSSynchronizedCallFailed_5c3d>Действие мода завершилось ошибкой:{SP}</RimCoop.Msg.AModSSynchronizedCallFailed_5c3d>
+  <RimCoop.Msg.TheObjectOfAModS_d363>Того, к чему относилось действие мода, уже нет</RimCoop.Msg.TheObjectOfAModS_d363>
+  <RimCoop.Msg.TheObjectOfAModS_9d31>Того, к чему относилась настройка мода, уже нет</RimCoop.Msg.TheObjectOfAModS_9d31>
+  <RimCoop.Msg.ThisModActionCannotBeSynchronized_2b84>Это действие мода нельзя передать другим игрокам, поэтому оно не выполнено</RimCoop.Msg.ThisModActionCannotBeSynchronized_2b84>
+  <RimCoop.Msg.ThisChangeIsTooLargeTo_9336>Изменение слишком большое, чтобы передать его за раз — меняйте по частям</RimCoop.Msg.ThisChangeIsTooLargeTo_9336>
+  <RimCoop.Msg.ChooseAnItemOrPatient_6e29>Выберите предмет или пациента</RimCoop.Msg.ChooseAnItemOrPatient_6e29>
+  <RimCoop.Msg.ChooseATarget_9e97>Выберите цель</RimCoop.Msg.ChooseATarget_9e97>
+  <RimCoop.Msg.HostHasNotAllowedPawnOrders_9ab2>Хост не разрешил гостям отдавать приказы пешкам</RimCoop.Msg.HostHasNotAllowedPawnOrders_9ab2>
+  <RimCoop.Msg.SelectAndDraftAControllableColonist_c70c>Сначала выберите своего колониста и призовите его</RimCoop.Msg.SelectAndDraftAControllableColonist_c70c>
+  <RimCoop.Msg.WorldOrdersUnavailableUntilTheHost_455a>Приказы на карте мира станут доступны, когда загрузится состояние хоста</RimCoop.Msg.WorldOrdersUnavailableUntilTheHost_455a>
+  <RimCoop.Msg.Completed_1798>Завершено</RimCoop.Msg.Completed_1798>
+  <RimCoop.Msg.WorldChangedReopenAssignments_1651>Мир изменился — откройте назначения заново</RimCoop.Msg.WorldChangedReopenAssignments_1651>
+  <RimCoop.Msg.HostConfiguringANewColony_3dfc>Хост создаёт новую колонию</RimCoop.Msg.HostConfiguringANewColony_3dfc>
+  <RimCoop.Msg.CouldNotOpenNewGameSetup_b186>Не удалось открыть создание новой игры:{SP}</RimCoop.Msg.CouldNotOpenNewGameSetup_b186>
+  <RimCoop.Msg.LoadingSave_2646>Загружается сохранение:{SP}</RimCoop.Msg.LoadingSave_2646>
+  <RimCoop.Msg.CouldNotLoadSave_59a4>Не удалось загрузить сохранение:{SP}</RimCoop.Msg.CouldNotLoadSave_59a4>
+</LanguageData>

@@ -1,0 +1,168 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace RimCoop {
+/// <summary>
+/// More game state the UI changed between ticks, found by qa/UiWriteProbe.cs (QA run 20261027-204017,
+/// which listed every game method that wrote saved state outside a tick). Each patch keeps the UI's
+/// answer and only removes the side effect, and only while lockstep owns the clock outside a tick.
+///
+/// PriorityWork.IsPrioritized: the gizmo and inspect pane ask it every frame, and once the 30 000-tick
+/// priority has expired the getter clears the pawn's prioritized work, at a frame time that differs
+/// between peers. Outside a tick it now answers without clearing; the simulation clears it as before.
+/// </summary>
+[HarmonyPatch(typeof(PriorityWork), nameof(PriorityWork.IsPrioritized), MethodType.Getter)]
+static class PriorityWorkUiIsolation {
+ static readonly AccessTools.FieldRef<PriorityWork, IntVec3> cell = AccessTools.FieldRefAccess<PriorityWork, IntVec3>("prioritizedCell");
+ static readonly AccessTools.FieldRef<PriorityWork, int> tick = AccessTools.FieldRefAccess<PriorityWork, int>("prioritizeTick");
+
+ static bool Prefix(PriorityWork __instance, ref bool __result) {
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  __result = cell(__instance).IsValid && Find.TickManager.TicksGame < tick(__instance) + 30000;
+  return false;
+ }
+}
+
+/// <summary>
+/// Job.GetCachedDriver: right-click menus ask whether a pawn can reach a cell (TraverseParms.For), which
+/// asks the pawn's job driver, which the job creates and caches on first use. A driver cached by one
+/// peer's UI is then the one the simulation uses there. Outside a tick the UI gets a driver but the
+/// job's cache is put back as it was.
+/// </summary>
+[HarmonyPatch(typeof(Job), nameof(Job.GetCachedDriver))]
+static class JobDriverUiIsolation {
+ static readonly AccessTools.FieldRef<Job, JobDriver> cachedDriver = AccessTools.FieldRefAccess<Job, JobDriver>("cachedDriver");
+ static readonly AccessTools.FieldRef<Job, JobDriver>? lastMade = AccessTools.Field(typeof(Job), "lastJobDriverMade") != null ? AccessTools.FieldRefAccess<Job, JobDriver>("lastJobDriverMade") : null;
+
+ internal struct Saved { public bool active; public JobDriver driver, last; }
+
+ static void Prefix(Job __instance, out Saved __state) {
+  __state = default;
+  if (!Session.LockstepControllingClock || Session.InSimulation) return;
+  __state = new Saved { active = true, driver = cachedDriver(__instance), last = lastMade != null ? lastMade(__instance) : null! };
+ }
+
+ static Exception? Finalizer(Job __instance, Saved __state, Exception? __exception) {
+  if (!__state.active) return __exception;
+  cachedDriver(__instance) = __state.driver;
+  if (lastMade != null) lastMade(__instance) = __state.last;
+  return __exception;
+ }
+}
+
+/// <summary>
+/// ResearchManager.GetProgress adds a zero entry for a project it has not seen yet. The research tab and
+/// the research button's progress bar ask every frame, so the progress dictionaries got new keys, in a
+/// different order, on the peer whose player looked. Outside a tick the entries it added are removed
+/// again (the answer, zero, is unchanged).
+/// </summary>
+[HarmonyPatch(typeof(ResearchManager), nameof(ResearchManager.GetProgress))]
+static class ResearchProgressUiIsolation {
+ static readonly AccessTools.FieldRef<ResearchManager, Dictionary<ResearchProjectDef, float>> progress = AccessTools.FieldRefAccess<ResearchManager, Dictionary<ResearchProjectDef, float>>("progress");
+ static readonly AccessTools.FieldRef<ResearchManager, Dictionary<ResearchProjectDef, float>>? knowledge = AccessTools.Field(typeof(ResearchManager), "anomalyKnowledge") != null ? AccessTools.FieldRefAccess<ResearchManager, Dictionary<ResearchProjectDef, float>>("anomalyKnowledge") : null;
+
+ internal struct Saved { public bool active, hadProgress, hadKnowledge; }
+
+ static void Prefix(ResearchManager __instance, ResearchProjectDef proj, out Saved __state) {
+  __state = default;
+  if (!Session.LockstepControllingClock || Session.InSimulation || proj == null) return;
+  __state = new Saved { active = true, hadProgress = progress(__instance)?.ContainsKey(proj) ?? true, hadKnowledge = knowledge == null || (knowledge(__instance)?.ContainsKey(proj) ?? true) };
+ }
+
+ static Exception? Finalizer(ResearchManager __instance, ResearchProjectDef proj, Saved __state, Exception? __exception) {
+  if (!__state.active) return __exception;
+  if (!__state.hadProgress) progress(__instance)?.Remove(proj);
+  if (!__state.hadKnowledge && knowledge != null) knowledge(__instance)?.Remove(proj);
+  return __exception;
+ }
+}
+}
+
+namespace RimCoop {
+/// <summary>
+/// Time-to-live caches: a getter returns a stored answer until N ticks have passed and then recomputes
+/// it from the current state. The danger rating (101 ticks; the storyteller, gatherings and marriage
+/// read it, and the music manager asks every frame), frozen fishing zones and their resource pause
+/// (60 ticks), deathrest pause (120 ticks) and an incident worker's can-run check. When the UI asks
+/// first, the cache refreshes at a frame time, between ticks, on that peer only, and the simulation then
+/// works with an answer from another moment than on the other peers. Found by an IL sweep for getters
+/// that compare TicksGame with a stored tick plus a constant and store TicksGame back.
+///
+/// Outside the shared simulation these getters still answer, but every field of the object they
+/// belong to is put back afterwards, so only the simulation's own reads refresh the cache.
+/// </summary>
+[HarmonyPatch]
+static class TtlCacheUiIsolation {
+ static readonly Dictionary<Type, System.Reflection.FieldInfo[]> fields = new Dictionary<Type, System.Reflection.FieldInfo[]>();
+
+ static IEnumerable<System.Reflection.MethodBase> TargetMethods() {
+  var targets = new (string type, string member, bool getter)[] {
+   ("RimWorld.DangerWatcher", "DangerRating", true),
+   ("Verse.Hediff_Deathrest", "Paused", true),
+   ("RimWorld.Zone_Fishing", "AllFishableCellsFrozen", true),
+   ("RimWorld.Zone_Fishing", "PausedDueToResourceCount", true),
+   ("RimWorld.IncidentWorker", "CanFireNow", false),
+   // D-26: colony wealth, recounted when read and more than 5000 ticks old (and always by the history
+   // tab). Mood expectations and the history tab read it on one player's screen, so that peer recounted
+   // at another tick; quest value, requested items and rewards come from it (QA run 20261028-134502).
+   ("RimWorld.WealthWatcher", "RecountIfNeeded", false),
+   ("RimWorld.WealthWatcher", "ForceRecount", false),
+  };
+  foreach (var (typeName, member, getter) in targets) {
+   var type = AccessTools.TypeByName(typeName);
+   if (type == null) continue;
+   var method = getter ? AccessTools.PropertyGetter(type, member) : AccessTools.DeclaredMethod(type, member);
+   if (method != null && !method.IsAbstract) yield return method;
+  }
+ }
+
+ static System.Reflection.FieldInfo[] FieldsOf(Type type) {
+  if (fields.TryGetValue(type, out var found)) return found;
+  var list = new List<System.Reflection.FieldInfo>();
+  for (var t = type; t != null && t != typeof(object); t = t.BaseType)
+   list.AddRange(t.GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly).Where(f => !f.IsInitOnly && !f.IsLiteral));
+  return fields[type] = list.ToArray();
+ }
+
+ static void Prefix(object __instance, out object?[]? __state) {
+  __state = null;
+  if (__instance == null || !Session.LockstepControllingClock || Session.InSimulation) return;
+  var all = FieldsOf(__instance.GetType());
+  __state = new object?[all.Length];
+  for (int i = 0; i < all.Length; i++) __state[i] = all[i].GetValue(__instance);
+ }
+
+ static Exception? Finalizer(object __instance, object?[]? __state, Exception? __exception) {
+  if (__state == null) return __exception;
+  var all = FieldsOf(__instance.GetType());
+  for (int i = 0; i < all.Length; i++) all[i].SetValue(__instance, __state[i]);
+  return __exception;
+ }
+}
+}
+
+namespace RimCoop {
+/// <summary>
+/// D-26, part two. Inside the shared simulation colony wealth is counted fresh for the current tick
+/// whenever it is read (at most once per tick), instead of "if the last count is more than 5000 ticks
+/// old". The 5000-tick cache depends on history that differs between peers (when the game was loaded,
+/// when a player's screen asked); a count of the current state is the same on every peer.
+/// </summary>
+[HarmonyPatch(typeof(WealthWatcher), "RecountIfNeeded")]
+static class SimWealthRecount {
+ static readonly AccessTools.FieldRef<WealthWatcher, float> lastCountTick = AccessTools.FieldRefAccess<WealthWatcher, float>("lastCountTick");
+ static readonly System.Reflection.MethodInfo forceRecount = AccessTools.Method(typeof(WealthWatcher), "ForceRecount");
+
+ [HarmonyPriority(Priority.First)]
+ static bool Prefix(WealthWatcher __instance) {
+  if (!Session.InSimulation || !Session.LockstepControllingClock || Current.ProgramState != ProgramState.Playing) return true;
+  if (lastCountTick(__instance) != Find.TickManager.TicksGame) forceRecount.Invoke(__instance, new object[] { false });
+  return false;
+ }
+}
+}

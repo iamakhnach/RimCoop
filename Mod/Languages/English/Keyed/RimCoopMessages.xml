@@ -1,0 +1,690 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Messages players see ("Co-op: ..."). The code keeps the English text; each player's game shows it in its own language. -->
+<LanguageData>
+  <RimCoop.Msg.InCoOpPodsSentWith_e438>In co-op, pods sent with Choose Where To Land land near the colony</RimCoop.Msg.InCoOpPodsSentWith_e438>
+  <RimCoop.Msg.AThingToSendIsNo_9cbe>A thing to send is no longer available</RimCoop.Msg.AThingToSendIsNo_9cbe>
+  <RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>The transporters could not be loaded</RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>
+  <RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>The caravan could not be formed</RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>
+  <RimCoop.Msg.TheCaravanCouldNotBeSplit_f4d0>The caravan could not be split</RimCoop.Msg.TheCaravanCouldNotBeSplit_f4d0>
+  <RimCoop.Msg.TheCaravanCannotGoThere_238e>The caravan cannot go there</RimCoop.Msg.TheCaravanCannotGoThere_238e>
+  <RimCoop.Msg.ThisCaravanOrderIsNotSynchronized_8e3b>This caravan order is not synchronized in co-op yet</RimCoop.Msg.ThisCaravanOrderIsNotSynchronized_8e3b>
+  <RimCoop.Msg.ThisChoiceNeedsAMenuThat_52ec>This choice needs a menu that is not synchronized yet</RimCoop.Msg.ThisChoiceNeedsAMenuThat_52ec>
+  <RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>This ability is no longer available</RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>
+  <RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>This ability cannot be used now</RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>
+  <RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>This ability cannot be used on this target</RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>
+  <RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>A selected pawn is no longer on this map</RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>
+  <RimCoop.Msg.ATradedItemIsNoLonger_d34f>A traded item is no longer available</RimCoop.Msg.ATradedItemIsNoLonger_d34f>
+  <RimCoop.Msg.AddingOperationsAndBillsHereIs_2d71>Adding operations and bills here is not synchronized in co-op yet</RimCoop.Msg.AddingOperationsAndBillsHereIs_2d71>
+  <RimCoop.Msg.AllowedAreaNoLongerExists_b42a>Allowed area no longer exists</RimCoop.Msg.AllowedAreaNoLongerExists_b42a>
+  <RimCoop.Msg.CannotDesignateThisCell_a4d5>Cannot designate this cell</RimCoop.Msg.CannotDesignateThisCell_a4d5>
+  <RimCoop.Msg.CaravansTradeAndQuestDecisionsAre_2dc5>Caravans, trade and quest decisions are not synchronized in co-op yet; use this on a single-player save</RimCoop.Msg.CaravansTradeAndQuestDecisionsAre_2dc5>
+  <RimCoop.Msg.DismissingLettersIsNotSynchronizedIn_236b>Dismissing letters is not synchronized in co-op yet; use this on a single-player save</RimCoop.Msg.DismissingLettersIsNotSynchronizedIn_236b>
+  <RimCoop.Msg.BedOwnerTypeChangesNeedA_fb27>Bed owner type changes need a native confirmation and are not synchronized in co-op yet; use this on a single-player save</RimCoop.Msg.BedOwnerTypeChangesNeedA_fb27>
+  <RimCoop.Msg.UseTheRightClickMenuFor_aef2>Use the right-click menu for this interaction; host-side menus are not synchronized in co-op yet; use this on a single-player save</RimCoop.Msg.UseTheRightClickMenuFor_aef2>
+  <RimCoop.Msg.NotSynchronizedInCoOpYet_dacb>Not synchronized in co-op yet; use this on a single-player save</RimCoop.Msg.NotSynchronizedInCoOpYet_dacb>
+  <RimCoop.Msg.CommandIDExpiredOrOutOf_835b>Command ID expired or out of order</RimCoop.Msg.CommandIDExpiredOrOutOf_835b>
+  <RimCoop.Msg.CommandIDReusedWithDifferentContent_e088>Command ID reused with different content</RimCoop.Msg.CommandIDReusedWithDifferentContent_e088>
+  <RimCoop.Msg.CommandExecutionFailed_41f0>Command execution failed</RimCoop.Msg.CommandExecutionFailed_41f0>
+  <RimCoop.Msg.CouldNotResolveItemForForbid_0c00>Could not resolve item for forbid order</RimCoop.Msg.CouldNotResolveItemForForbid_0c00>
+  <RimCoop.Msg.CouldNotResolveNativeBuildingPlacement_a6bb>Could not resolve native building placement</RimCoop.Msg.CouldNotResolveNativeBuildingPlacement_a6bb>
+  <RimCoop.Msg.CreatingLinkedStorageGroupsIsNot_acc4>Creating linked storage groups is not synchronized in co-op yet</RimCoop.Msg.CreatingLinkedStorageGroupsIsNot_acc4>
+  <RimCoop.Msg.DesignationCellIsInvalid_3a3b>Designation cell is invalid</RimCoop.Msg.DesignationCellIsInvalid_3a3b>
+  <RimCoop.Msg.DesignationTargetDisappeared_2087>Designation target disappeared</RimCoop.Msg.DesignationTargetDisappeared_2087>
+  <RimCoop.Msg.DesignatorUnavailableOnThisPeer_b322>Designator unavailable on this peer</RimCoop.Msg.DesignatorUnavailableOnThisPeer_b322>
+  <RimCoop.Msg.DraftThisPawnOnTheHost_9239>Draft this pawn on the host before issuing a direct movement or attack order</RimCoop.Msg.DraftThisPawnOnTheHost_9239>
+  <RimCoop.Msg.EmptyChoice_2f55>Empty choice</RimCoop.Msg.EmptyChoice_2f55>
+  <RimCoop.Msg.EnableManualPrioritiesFirst_29b3>Enable manual priorities first</RimCoop.Msg.EnableManualPrioritiesFirst_29b3>
+  <RimCoop.Msg.ExpiredConnectionReconnectAndIssueA_0532>Expired connection; reconnect and issue a new command</RimCoop.Msg.ExpiredConnectionReconnectAndIssueA_0532>
+  <RimCoop.Msg.HostHasNotAllowedThisControl_9532>Host has not allowed this control</RimCoop.Msg.HostHasNotAllowedThisControl_9532>
+  <RimCoop.Msg.HostIsSavingOrLoading_077b>Host is saving or loading</RimCoop.Msg.HostIsSavingOrLoading_077b>
+  <RimCoop.Msg.HostIsSavingOrLoadingIssue_58ac>Host is saving or loading; issue a new order afterwards</RimCoop.Msg.HostIsSavingOrLoadingIssue_58ac>
+  <RimCoop.Msg.HourMustBe023Or_3c8f>Hour must be 0–23 or all day</RimCoop.Msg.HourMustBe023Or_3c8f>
+  <RimCoop.Msg.InCoOpThisItemFilter_4c26>In co-op this item filter is not synchronized yet, so it cannot be edited here.</RimCoop.Msg.InCoOpThisItemFilter_4c26>
+  <RimCoop.Msg.InvalidButton_d27e>Invalid button</RimCoop.Msg.InvalidButton_d27e>
+  <RimCoop.Msg.InvalidCell_4575>Invalid cell</RimCoop.Msg.InvalidCell_4575>
+  <RimCoop.Msg.InvalidInstallTarget_b82b>Invalid install target</RimCoop.Msg.InvalidInstallTarget_b82b>
+  <RimCoop.Msg.InvalidMedicalCare_20c3>Invalid medical care</RimCoop.Msg.InvalidMedicalCare_20c3>
+  <RimCoop.Msg.InvalidName_bb18>Invalid name</RimCoop.Msg.InvalidName_bb18>
+  <RimCoop.Msg.InvalidPawnList_9199>Invalid pawn list</RimCoop.Msg.InvalidPawnList_9199>
+  <RimCoop.Msg.InvalidPriorityMode_460e>Invalid priority mode</RimCoop.Msg.InvalidPriorityMode_460e>
+  <RimCoop.Msg.InvalidTargetList_aa0e>Invalid target list</RimCoop.Msg.InvalidTargetList_aa0e>
+  <RimCoop.Msg.InvalidValue_7e5b>Invalid value</RimCoop.Msg.InvalidValue_7e5b>
+  <RimCoop.Msg.MapIsNoLongerAvailableTo_7dc2>Map is no longer available to the colony</RimCoop.Msg.MapIsNoLongerAvailableTo_7dc2>
+  <RimCoop.Msg.MapNoLongerExists_e851>Map no longer exists</RimCoop.Msg.MapNoLongerExists_e851>
+  <RimCoop.Msg.NativeDesignationTargetCouldNotBe_207c>Native designation target could not be read; order was not applied</RimCoop.Msg.NativeDesignationTargetCouldNotBe_207c>
+  <RimCoop.Msg.NewPolicyRequestedItAppearsFor_fa4a>New policy requested; it appears for every player in a moment</RimCoop.Msg.NewPolicyRequestedItAppearsFor_fa4a>
+  <RimCoop.Msg.NothingSelectedToInstall_5802>Nothing selected to install</RimCoop.Msg.NothingSelectedToInstall_5802>
+  <RimCoop.Msg.OnlyOneStepBillReorderingIs_96b4>Only one-step bill reordering is synchronized</RimCoop.Msg.OnlyOneStepBillReorderingIs_96b4>
+  <RimCoop.Msg.OrderQueueIsFullRetryNext_05e0>Order queue is full; retry next tick</RimCoop.Msg.OrderQueueIsFullRetryNext_05e0>
+  <RimCoop.Msg.OrderQueueIsFullTheOrder_0202>Order queue is full; the order was dropped</RimCoop.Msg.OrderQueueIsFullTheOrder_0202>
+  <RimCoop.Msg.PawnHasNoEditableAssignmentsOn_b68d>Pawn has no editable assignments on this map</RimCoop.Msg.PawnHasNoEditableAssignmentsOn_b68d>
+  <RimCoop.Msg.PawnIsIncapableOfThisWork_47bd>Pawn is incapable of this work</RimCoop.Msg.PawnIsIncapableOfThisWork_47bd>
+  <RimCoop.Msg.PoliciesOfPawnsOutsideAMap_3f47>Policies of pawns outside a map are not synchronized yet</RimCoop.Msg.PoliciesOfPawnsOutsideAMap_3f47>
+  <RimCoop.Msg.PriorityMustBe04_9898>Priority must be 0–4</RimCoop.Msg.PriorityMustBe04_9898>
+  <RimCoop.Msg.PriorityRefusedByTheGame_e14e>Priority refused by the game</RimCoop.Msg.PriorityRefusedByTheGame_e14e>
+  <RimCoop.Msg.RemovingThisBillIsNotSynchronized_ed24>Removing this bill is not synchronized in co-op yet</RimCoop.Msg.RemovingThisBillIsNotSynchronized_ed24>
+  <RimCoop.Msg.RenamingThisIsNotSynchronizedIn_41c1>Renaming this is not synchronized in co-op yet</RimCoop.Msg.RenamingThisIsNotSynchronizedIn_41c1>
+  <RimCoop.Msg.ReorderingThisBillIsNotSynchronized_9fb8>Reordering this bill is not synchronized in co-op yet</RimCoop.Msg.ReorderingThisBillIsNotSynchronized_9fb8>
+  <RimCoop.Msg.ScheduleMustContainExactly24Hours_5722>Schedule must contain exactly 24 hours</RimCoop.Msg.ScheduleMustContainExactly24Hours_5722>
+  <RimCoop.Msg.SelectThisMapBeforeIssuingAn_e802>Select this map before issuing an order</RimCoop.Msg.SelectThisMapBeforeIssuingAn_e802>
+  <RimCoop.Msg.TargetNoLongerAcceptsThisDesignation_8e77>Target no longer accepts this designation</RimCoop.Msg.TargetNoLongerAcceptsThisDesignation_8e77>
+  <RimCoop.Msg.TheButtonDidNotAskFor_9eb4>The button did not ask for a target on this peer</RimCoop.Msg.TheButtonDidNotAskFor_9eb4>
+  <RimCoop.Msg.TheButtonSMenuDidNot_f4de>The button's menu did not open on this peer</RimCoop.Msg.TheButtonSMenuDidNot_f4de>
+  <RimCoop.Msg.TheButtonSMenuDiffersOn_9112>The button's menu differs on this peer</RimCoop.Msg.TheButtonSMenuDiffersOn_9112>
+  <RimCoop.Msg.TheButtonSOwnerNoLonger_a632>The button's owner no longer exists</RimCoop.Msg.TheButtonSOwnerNoLonger_a632>
+  <RimCoop.Msg.TheCopiedPolicyNoLongerExists_193e>The copied policy no longer exists</RimCoop.Msg.TheCopiedPolicyNoLongerExists_193e>
+  <RimCoop.Msg.TheDialogDiffersOnThisPeer_c880>The dialog differs on this peer</RimCoop.Msg.TheDialogDiffersOnThisPeer_c880>
+  <RimCoop.Msg.TheEditedObjectNoLongerExists_6470>The edited object no longer exists</RimCoop.Msg.TheEditedObjectNoLongerExists_6470>
+  <RimCoop.Msg.TheHostPausedTheGame_42b3>The host paused the game</RimCoop.Msg.TheHostPausedTheGame_42b3>
+  <RimCoop.Msg.TheNegotiatorIsGone_7b99>The negotiator is gone</RimCoop.Msg.TheNegotiatorIsGone_7b99>
+  <RimCoop.Msg.ThePolicyCannotBeDeleted_9247>The policy cannot be deleted</RimCoop.Msg.ThePolicyCannotBeDeleted_9247>
+  <RimCoop.Msg.ThePolicyNoLongerExists_cb3d>The policy no longer exists</RimCoop.Msg.ThePolicyNoLongerExists_cb3d>
+  <RimCoop.Msg.TheRenamedObjectNoLongerExists_9919>The renamed object no longer exists</RimCoop.Msg.TheRenamedObjectNoLongerExists_9919>
+  <RimCoop.Msg.TheTargetNoLongerExists_2e0a>The target no longer exists</RimCoop.Msg.TheTargetNoLongerExists_2e0a>
+  <RimCoop.Msg.TheThingToInstallNoLonger_cda3>The thing to install no longer exists</RimCoop.Msg.TheThingToInstallNoLonger_cda3>
+  <RimCoop.Msg.TheTraderIsGone_2251>The trader is gone</RimCoop.Msg.TheTraderIsGone_2251>
+  <RimCoop.Msg.TheTraderRefusedTheDeal_ea64>The trader refused the deal</RimCoop.Msg.TheTraderRefusedTheDeal_ea64>
+  <RimCoop.Msg.ThisButtonActsOnTheWhole_8df1>This button acts on the whole selection and is not synchronized in co-op yet</RimCoop.Msg.ThisButtonActsOnTheWhole_8df1>
+  <RimCoop.Msg.ThisButtonIsDisabled_01e9>This button is disabled</RimCoop.Msg.ThisButtonIsDisabled_01e9>
+  <RimCoop.Msg.ThisButtonIsNoLongerAvailable_6cf8>This button is no longer available</RimCoop.Msg.ThisButtonIsNoLongerAvailable_6cf8>
+  <RimCoop.Msg.ThisChangeIsTooLargeTo_97bd>This change is too large to synchronize at once; change fewer items at a time</RimCoop.Msg.ThisChangeIsTooLargeTo_97bd>
+  <RimCoop.Msg.ThisChoiceIsNoLongerAvailable_9327>This choice is no longer available</RimCoop.Msg.ThisChoiceIsNoLongerAvailable_9327>
+  <RimCoop.Msg.ThisDesignatorIsNotSynchronizedIn_b62f>This designator is not synchronized in co-op yet; it was not applied</RimCoop.Msg.ThisDesignatorIsNotSynchronizedIn_b62f>
+  <RimCoop.Msg.ThisDialogDoesNotExistOn_5774>This dialog does not exist on this peer</RimCoop.Msg.ThisDialogDoesNotExistOn_5774>
+  <RimCoop.Msg.ThisLetterWasAlreadyAnswered_2d30>This letter was already answered</RimCoop.Msg.ThisLetterWasAlreadyAnswered_2d30>
+  <RimCoop.Msg.ThisNamingCannotBeReplayed_7012>This naming cannot be replayed</RimCoop.Msg.ThisNamingCannotBeReplayed_7012>
+  <RimCoop.Msg.ThisNativeDesignationIsNotSynchronized_a16a>This native designation is not synchronized yet; it was not applied</RimCoop.Msg.ThisNativeDesignationIsNotSynchronized_a16a>
+  <RimCoop.Msg.ThisNativePawnOrderIsNot_5960>This native pawn order is not synchronized yet; it was not executed locally</RimCoop.Msg.ThisNativePawnOrderIsNot_5960>
+  <RimCoop.Msg.ThisOrderChangedBeforeItWas_76f4>This order changed before it was chosen; open the menu again</RimCoop.Msg.ThisOrderChangedBeforeItWas_76f4>
+  <RimCoop.Msg.ThisPawnCannotReceiveSynchronizedPlayer_ce06>This pawn cannot receive synchronized player orders</RimCoop.Msg.ThisPawnCannotReceiveSynchronizedPlayer_ce06>
+  <RimCoop.Msg.ThisPawnNoLongerExists_73fe>This pawn no longer exists</RimCoop.Msg.ThisPawnNoLongerExists_73fe>
+  <RimCoop.Msg.ThisPlacementIsNotSynchronizedIn_a5e5>This placement is not synchronized in co-op yet</RimCoop.Msg.ThisPlacementIsNotSynchronizedIn_a5e5>
+  <RimCoop.Msg.ThisQuestNoLongerExists_6e34>This quest no longer exists</RimCoop.Msg.ThisQuestNoLongerExists_6e34>
+  <RimCoop.Msg.ThisQuestWasAlreadyAnswered_d36d>This quest was already answered</RimCoop.Msg.ThisQuestWasAlreadyAnswered_d36d>
+  <RimCoop.Msg.ThisThingCannotBeInstalled_f40e>This thing cannot be installed</RimCoop.Msg.ThisThingCannotBeInstalled_f40e>
+  <RimCoop.Msg.ThisTradeIsTooLargeTo_a85c>This trade is too large to synchronize at once; trade fewer kinds of things</RimCoop.Msg.ThisTradeIsTooLargeTo_a85c>
+  <RimCoop.Msg.ThisWasAlreadyAnswered_1e92>This was already answered</RimCoop.Msg.ThisWasAlreadyAnswered_1e92>
+  <RimCoop.Msg.ThisWasAlreadyNamed_2447>This was already named</RimCoop.Msg.ThisWasAlreadyNamed_2447>
+  <RimCoop.Msg.TradingWithThisTraderIsNot_3b58>Trading with this trader is not synchronized in co-op yet</RimCoop.Msg.TradingWithThisTraderIsNot_3b58>
+  <RimCoop.Msg.UnknownAssignmentOrder_4ba1>Unknown assignment order</RimCoop.Msg.UnknownAssignmentOrder_4ba1>
+  <RimCoop.Msg.UnknownDesignationMode_63b0>Unknown designation mode</RimCoop.Msg.UnknownDesignationMode_63b0>
+  <RimCoop.Msg.UnknownDialogCommand_9de7>Unknown dialog command</RimCoop.Msg.UnknownDialogCommand_9de7>
+  <RimCoop.Msg.UnknownEdit_258c>Unknown edit</RimCoop.Msg.UnknownEdit_258c>
+  <RimCoop.Msg.UnknownNaming_6687>Unknown naming</RimCoop.Msg.UnknownNaming_6687>
+  <RimCoop.Msg.UnknownOrUnavailableTimeAssignment_efd8>Unknown or unavailable time assignment</RimCoop.Msg.UnknownOrUnavailableTimeAssignment_efd8>
+  <RimCoop.Msg.UnknownOrUnavailableWorkType_15d4>Unknown or unavailable work type</RimCoop.Msg.UnknownOrUnavailableWorkType_15d4>
+  <RimCoop.Msg.UnknownPlaySetting_7ca1>Unknown play setting</RimCoop.Msg.UnknownPlaySetting_7ca1>
+  <RimCoop.Msg.UnknownPolicyKind_dcbe>Unknown policy kind</RimCoop.Msg.UnknownPolicyKind_dcbe>
+  <RimCoop.Msg.UnknownCommand_73ae>Unknown command</RimCoop.Msg.UnknownCommand_73ae>
+  <RimCoop.Msg.NotExecutedInAStepBatch_f934>Not executed in a step batch</RimCoop.Msg.NotExecutedInAStepBatch_f934>
+  <RimCoop.Msg.OrderQueuedForTheNextLockstep_b284>Order queued for the next lockstep batch</RimCoop.Msg.OrderQueuedForTheNextLockstep_b284>
+  <RimCoop.Msg.ConnectionStoppedBecauseALocalColony_0b25>Connection stopped because a local colony was loaded</RimCoop.Msg.ConnectionStoppedBecauseALocalColony_0b25>
+  <RimCoop.Msg.WaitingForRestoredWorld_4e33>Waiting for restored world</RimCoop.Msg.WaitingForRestoredWorld_4e33>
+  <RimCoop.Msg.LoadingNativeSharedColony_9cb4>Loading native shared colony</RimCoop.Msg.LoadingNativeSharedColony_9cb4>
+  <RimCoop.Msg.CommandExecutionFailed_ef45>Command execution failed:{SP}</RimCoop.Msg.CommandExecutionFailed_ef45>
+  <RimCoop.Msg.OrderIsNoLongerAvailable_7e4b>Order is no longer available:{SP}</RimCoop.Msg.OrderIsNoLongerAvailable_7e4b>
+  <RimCoop.Msg.OrderMenuDiffersOnThisPeer_dfff>Order menu differs on this peer (</RimCoop.Msg.OrderMenuDiffersOnThisPeer_dfff>
+  <RimCoop.Msg.TheTradeIsNoLongerPossible_6467>The trade is no longer possible for{SP}</RimCoop.Msg.TheTradeIsNoLongerPossible_6467>
+  <RimCoop.Msg.NamingFailed_454c>Naming failed:{SP}</RimCoop.Msg.NamingFailed_454c>
+  <RimCoop.Msg.EditNotApplied_5f8c>Edit not applied:{SP}</RimCoop.Msg.EditNotApplied_5f8c>
+  <RimCoop.Msg.ConnectionLostRetryingIn_25aa>Connection lost — retrying in{SP}</RimCoop.Msg.ConnectionLostRetryingIn_25aa>
+  <RimCoop.Msg.ConnectionLostReturningToTheMain_3165>Connection lost — returning to the main menu to reconnect:{SP}</RimCoop.Msg.ConnectionLostReturningToTheMain_3165>
+  <RimCoop.Msg.CouldNotRepeatTheHostS_3f5f>Could not repeat the host's save:{SP}</RimCoop.Msg.CouldNotRepeatTheHostS_3f5f>
+  <RimCoop.Msg.ThisActionIsNotSynchronizedIn_ac91>This action is not synchronized in co-op yet</RimCoop.Msg.ThisActionIsNotSynchronizedIn_ac91>
+  <RimCoop.Msg.LaunchingAGravshipIsNotSynchronized_1aeb>Launching a gravship is not synchronized in co-op yet</RimCoop.Msg.LaunchingAGravshipIsNotSynchronized_1aeb>
+  <RimCoop.Msg.ReformingTheIdeoligionIsNotSynchronized_4b5b>Reforming the ideoligion is not synchronized in co-op yet</RimCoop.Msg.ReformingTheIdeoligionIsNotSynchronized_4b5b>
+  <RimCoop.Msg.RecipeUnavailableOnThisTable_27b3>Recipe unavailable on this table</RimCoop.Msg.RecipeUnavailableOnThisTable_27b3>
+  <RimCoop.Msg.WorkTableHas15BillsAlready_7c36>Work table has 15 bills already</RimCoop.Msg.WorkTableHas15BillsAlready_7c36>
+  <RimCoop.Msg.ThisRitualCouldNotStart_f8d4>This ritual could not start</RimCoop.Msg.ThisRitualCouldNotStart_f8d4>
+  <RimCoop.Msg.CannotReachTheHostRetryingIn_8b64>Cannot reach the host — retrying in{SP}</RimCoop.Msg.CannotReachTheHostRetryingIn_8b64>
+  <RimCoop.Msg.NoAnswerFromThisAddressCheck_f258>No answer from this address. Check the address, and allow RimWorld in the host's firewall (private network)</RimCoop.Msg.NoAnswerFromThisAddressCheck_f258>
+  <RimCoop.Msg.NothingIsListeningThereIsThe_cdee>Nothing is listening there. Is the host's lobby open, and is the port the same?</RimCoop.Msg.NothingIsListeningThereIsThe_cdee>
+  <RimCoop.Msg.ThisAddressCannotBeReachedFrom_e99c>This address cannot be reached from this computer. Are both computers on the same network?</RimCoop.Msg.ThisAddressCannotBeReachedFrom_e99c>
+  <RimCoop.Msg.WrongRoomCode_db5f>Wrong room code</RimCoop.Msg.WrongRoomCode_db5f>
+  <RimCoop.Msg.TheHostHasADifferentRimWorld_30c6>The host has a different RimWorld version, mod list or mod files. Compare the "[RimCoop] Compatibility" lines in both players' Player.log</RimCoop.Msg.TheHostHasADifferentRimWorld_30c6>
+  <RimCoop.Msg.InvalidAllowedAreaState_7ca1>Invalid allowed area state</RimCoop.Msg.InvalidAllowedAreaState_7ca1>
+  <RimCoop.Msg.InvalidAllowedArea_e803>Invalid allowed area</RimCoop.Msg.InvalidAllowedArea_e803>
+  <RimCoop.Msg.AreaPaddingBitsSet_8297>Area padding bits set</RimCoop.Msg.AreaPaddingBitsSet_8297>
+  <RimCoop.Msg.InvalidAreaAssignment_c162>Invalid area assignment</RimCoop.Msg.InvalidAreaAssignment_c162>
+  <RimCoop.Msg.AreaFrameTooLarge_a07e>Area frame too large</RimCoop.Msg.AreaFrameTooLarge_a07e>
+  <RimCoop.Msg.InvalidAreaDimensions_c988>Invalid area dimensions</RimCoop.Msg.InvalidAreaDimensions_c988>
+  <RimCoop.Msg.TooManyAreas_f9e9>Too many areas</RimCoop.Msg.TooManyAreas_f9e9>
+  <RimCoop.Msg.TooManyAreaAssignments_ee3c>Too many area assignments</RimCoop.Msg.TooManyAreaAssignments_ee3c>
+  <RimCoop.Msg.InvalidBillOptions_817f>Invalid bill options</RimCoop.Msg.InvalidBillOptions_817f>
+  <RimCoop.Msg.InvalidSpecialFilter_c801>Invalid special filter</RimCoop.Msg.InvalidSpecialFilter_c801>
+  <RimCoop.Msg.TooManySpecialFilters_641c>Too many special filters</RimCoop.Msg.TooManySpecialFilters_641c>
+  <RimCoop.Msg.BuildCatalogueTooLarge_b48b>Build catalogue too large</RimCoop.Msg.BuildCatalogueTooLarge_b48b>
+  <RimCoop.Msg.TooManyMaterials_e986>Too many materials</RimCoop.Msg.TooManyMaterials_e986>
+  <RimCoop.Msg.InvalidBuildCatalogue_26a8>Invalid build catalogue</RimCoop.Msg.InvalidBuildCatalogue_26a8>
+  <RimCoop.Msg.InvalidBuildOption_21b9>Invalid build option</RimCoop.Msg.InvalidBuildOption_21b9>
+  <RimCoop.Msg.InvalidMaterials_870d>Invalid materials</RimCoop.Msg.InvalidMaterials_870d>
+  <RimCoop.Msg.InvalidMaterial_0523>Invalid material</RimCoop.Msg.InvalidMaterial_0523>
+  <RimCoop.Msg.InvalidBuildingCount_9b89>Invalid building count</RimCoop.Msg.InvalidBuildingCount_9b89>
+  <RimCoop.Msg.InvalidBuildingSettings_8d33>Invalid building settings</RimCoop.Msg.InvalidBuildingSettings_8d33>
+  <RimCoop.Msg.InvalidBuildingDialog_cd90>Invalid building dialog</RimCoop.Msg.InvalidBuildingDialog_cd90>
+  <RimCoop.Msg.InvalidBuildingField_43e4>Invalid building field</RimCoop.Msg.InvalidBuildingField_43e4>
+  <RimCoop.Msg.BuildingFrameTooLarge_eb8c>Building frame too large</RimCoop.Msg.BuildingFrameTooLarge_eb8c>
+  <RimCoop.Msg.InvalidInformationScope_5119>Invalid information scope</RimCoop.Msg.InvalidInformationScope_5119>
+  <RimCoop.Msg.InformationListTooLarge_91f4>Information list too large</RimCoop.Msg.InformationListTooLarge_91f4>
+  <RimCoop.Msg.InvalidInformationCount_3534>Invalid information count</RimCoop.Msg.InvalidInformationCount_3534>
+  <RimCoop.Msg.InformationFrameTooLarge_7d43>Information frame too large</RimCoop.Msg.InformationFrameTooLarge_7d43>
+  <RimCoop.Msg.InvalidInformationTick_5364>Invalid information tick</RimCoop.Msg.InvalidInformationTick_5364>
+  <RimCoop.Msg.InvalidDetailIdentity_237d>Invalid detail identity</RimCoop.Msg.InvalidDetailIdentity_237d>
+  <RimCoop.Msg.CutPlants_9662>Cut plants</RimCoop.Msg.CutPlants_9662>
+  <RimCoop.Msg.ChopWood_8313>Chop wood</RimCoop.Msg.ChopWood_8313>
+  <RimCoop.Msg.CancelOrders_924e>Cancel orders</RimCoop.Msg.CancelOrders_924e>
+  <RimCoop.Msg.ContentChangedWhileFingerprinting_3071>Content changed while fingerprinting</RimCoop.Msg.ContentChangedWhileFingerprinting_3071>
+  <RimCoop.Msg.MissingActiveContentPack_f4cc>Missing active content pack</RimCoop.Msg.MissingActiveContentPack_f4cc>
+  <RimCoop.Msg.FilthMapRequired_d461>Filth map required</RimCoop.Msg.FilthMapRequired_d461>
+  <RimCoop.Msg.TooManyFilthEntries_8681>Too many filth entries</RimCoop.Msg.TooManyFilthEntries_8681>
+  <RimCoop.Msg.InvalidFilthEntry_6e10>Invalid filth entry</RimCoop.Msg.InvalidFilthEntry_6e10>
+  <RimCoop.Msg.InvalidFilthSnapshot_dc48>Invalid filth snapshot</RimCoop.Msg.InvalidFilthSnapshot_dc48>
+  <RimCoop.Msg.CheckpointExceedsTheSizeLimitWhen_3996>Checkpoint exceeds the size limit when unpacked</RimCoop.Msg.CheckpointExceedsTheSizeLimitWhen_3996>
+  <RimCoop.Msg.InvalidGameCheckpoint_556d>Invalid game checkpoint</RimCoop.Msg.InvalidGameCheckpoint_556d>
+  <RimCoop.Msg.InvalidGameCheckpointChunk_6fbc>Invalid game checkpoint chunk</RimCoop.Msg.InvalidGameCheckpointChunk_6fbc>
+  <RimCoop.Msg.InvalidGameCheckpointHeader_c49b>Invalid game checkpoint header</RimCoop.Msg.InvalidGameCheckpointHeader_c49b>
+  <RimCoop.Msg.GameCheckpointHasNoHeader_e449>Game checkpoint has no header</RimCoop.Msg.GameCheckpointHasNoHeader_e449>
+  <RimCoop.Msg.UnexpectedGameCheckpointFrame_ca64>Unexpected game checkpoint frame</RimCoop.Msg.UnexpectedGameCheckpointFrame_ca64>
+  <RimCoop.Msg.IncompleteGameCheckpoint_f1bf>Incomplete game checkpoint</RimCoop.Msg.IncompleteGameCheckpoint_f1bf>
+  <RimCoop.Msg.GameCheckpointChecksumMismatch_a5ec>Game checkpoint checksum mismatch</RimCoop.Msg.GameCheckpointChecksumMismatch_a5ec>
+  <RimCoop.Msg.InvalidCommandEnvelope_e0f9>Invalid command envelope</RimCoop.Msg.InvalidCommandEnvelope_e0f9>
+  <RimCoop.Msg.InvalidResultScope_d980>Invalid result scope</RimCoop.Msg.InvalidResultScope_d980>
+  <RimCoop.Msg.InvalidLedger_35fa>Invalid ledger</RimCoop.Msg.InvalidLedger_35fa>
+  <RimCoop.Msg.LobbyChatTooLarge_5b42>Lobby chat too large</RimCoop.Msg.LobbyChatTooLarge_5b42>
+  <RimCoop.Msg.LobbyUIHasTooManyFields_5d59>Lobby UI has too many fields</RimCoop.Msg.LobbyUIHasTooManyFields_5d59>
+  <RimCoop.Msg.InvalidLobbyUIFieldCount_ca30>Invalid lobby UI field count</RimCoop.Msg.InvalidLobbyUIFieldCount_ca30>
+  <RimCoop.Msg.InvalidLobbyUIField_361e>Invalid lobby UI field</RimCoop.Msg.InvalidLobbyUIField_361e>
+  <RimCoop.Msg.InvalidLobbyState_e23a>Invalid lobby state</RimCoop.Msg.InvalidLobbyState_e23a>
+  <RimCoop.Msg.InvalidLobbyChat_14fc>Invalid lobby chat</RimCoop.Msg.InvalidLobbyChat_14fc>
+  <RimCoop.Msg.LobbyMessageTooLong_fa0e>Lobby message too long</RimCoop.Msg.LobbyMessageTooLong_fa0e>
+  <RimCoop.Msg.InvalidBatchHeader_30b2>Invalid batch header</RimCoop.Msg.InvalidBatchHeader_30b2>
+  <RimCoop.Msg.TooManyCommands_d355>Too many commands</RimCoop.Msg.TooManyCommands_d355>
+  <RimCoop.Msg.InvalidStepSize_5b92>Invalid step size</RimCoop.Msg.InvalidStepSize_5b92>
+  <RimCoop.Msg.CommandTooLarge_32ed>Command too large</RimCoop.Msg.CommandTooLarge_32ed>
+  <RimCoop.Msg.InvalidStepBatch_72e3>Invalid step batch</RimCoop.Msg.InvalidStepBatch_72e3>
+  <RimCoop.Msg.InvalidCommandLength_c10b>Invalid command length</RimCoop.Msg.InvalidCommandLength_c10b>
+  <RimCoop.Msg.InvalidReadyTick_92e7>Invalid ready tick</RimCoop.Msg.InvalidReadyTick_92e7>
+  <RimCoop.Msg.InvalidRandTick_2f83>Invalid rand tick</RimCoop.Msg.InvalidRandTick_2f83>
+  <RimCoop.Msg.InvalidResyncTick_ffba>Invalid resync tick</RimCoop.Msg.InvalidResyncTick_ffba>
+  <RimCoop.Msg.InvalidDigest_e2ad>Invalid digest</RimCoop.Msg.InvalidDigest_e2ad>
+  <RimCoop.Msg.InvalidDesyncReport_d9df>Invalid desync report</RimCoop.Msg.InvalidDesyncReport_d9df>
+  <RimCoop.Msg.InvalidLockPhase_3ad7>Invalid lock phase</RimCoop.Msg.InvalidLockPhase_3ad7>
+  <RimCoop.Msg.PeerRequired_9755>Peer required</RimCoop.Msg.PeerRequired_9755>
+  <RimCoop.Msg.TooManyCommandsForOneBatch_f7a8>Too many commands for one batch</RimCoop.Msg.TooManyCommandsForOneBatch_f7a8>
+  <RimCoop.Msg.AZeroTickBatchMustCarry_6470>A zero-tick batch must carry commands</RimCoop.Msg.AZeroTickBatchMustCarry_6470>
+  <RimCoop.Msg.StepDoesNotStartAtThe_1ba4>Step does not start at the local tick</RimCoop.Msg.StepDoesNotStartAtThe_1ba4>
+  <RimCoop.Msg.InvalidTargetListSize_69e9>Invalid target list size</RimCoop.Msg.InvalidTargetListSize_69e9>
+  <RimCoop.Msg.InvalidThingID_4ecb>Invalid thing ID</RimCoop.Msg.InvalidThingID_4ecb>
+  <RimCoop.Msg.EmptyTargetList_8b9c>Empty target list</RimCoop.Msg.EmptyTargetList_8b9c>
+  <RimCoop.Msg.TooManyTargets_0f3f>Too many targets</RimCoop.Msg.TooManyTargets_0f3f>
+  <RimCoop.Msg.InvalidThingTarget_fac8>Invalid thing target</RimCoop.Msg.InvalidThingTarget_fac8>
+  <RimCoop.Msg.InvalidCellTarget_373c>Invalid cell target</RimCoop.Msg.InvalidCellTarget_373c>
+  <RimCoop.Msg.MapBaselineMismatch_5672>Map baseline mismatch</RimCoop.Msg.MapBaselineMismatch_5672>
+  <RimCoop.Msg.InvalidDeltaZones_11dd>Invalid delta zones</RimCoop.Msg.InvalidDeltaZones_11dd>
+  <RimCoop.Msg.InvalidDeltaHeader_9bae>Invalid delta header</RimCoop.Msg.InvalidDeltaHeader_9bae>
+  <RimCoop.Msg.DeltaExceedsTransferBudget_246d>Delta exceeds transfer budget</RimCoop.Msg.DeltaExceedsTransferBudget_246d>
+  <RimCoop.Msg.WrongDeltaRevision_7b3e>Wrong delta revision</RimCoop.Msg.WrongDeltaRevision_7b3e>
+  <RimCoop.Msg.InvalidDeltaCells_4f88>Invalid delta cells</RimCoop.Msg.InvalidDeltaCells_4f88>
+  <RimCoop.Msg.InvalidDeltaTile_b08a>Invalid delta tile</RimCoop.Msg.InvalidDeltaTile_b08a>
+  <RimCoop.Msg.DuplicateDeltaEntity_1c7f>Duplicate delta entity</RimCoop.Msg.DuplicateDeltaEntity_1c7f>
+  <RimCoop.Msg.UnknownOrDuplicateTombstone_c1c5>Unknown or duplicate tombstone</RimCoop.Msg.UnknownOrDuplicateTombstone_c1c5>
+  <RimCoop.Msg.UnexpectedDeltaMessage_85c3>Unexpected delta message</RimCoop.Msg.UnexpectedDeltaMessage_85c3>
+  <RimCoop.Msg.IncompleteDelta_51f4>Incomplete delta</RimCoop.Msg.IncompleteDelta_51f4>
+  <RimCoop.Msg.InvalidDeltaBatch_2f6a>Invalid delta batch</RimCoop.Msg.InvalidDeltaBatch_2f6a>
+  <RimCoop.Msg.MapExceedsTransferBudget_f501>Map exceeds transfer budget</RimCoop.Msg.MapExceedsTransferBudget_f501>
+  <RimCoop.Msg.MapFrameTooLarge_f5ea>Map frame too large</RimCoop.Msg.MapFrameTooLarge_f5ea>
+  <RimCoop.Msg.InvalidMapHeader_a4ac>Invalid map header</RimCoop.Msg.InvalidMapHeader_a4ac>
+  <RimCoop.Msg.WrongCellCount_8cb3>Wrong cell count</RimCoop.Msg.WrongCellCount_8cb3>
+  <RimCoop.Msg.InvalidTile_c1c1>Invalid tile</RimCoop.Msg.InvalidTile_c1c1>
+  <RimCoop.Msg.InvalidZoneCells_3c97>Invalid zone cells</RimCoop.Msg.InvalidZoneCells_3c97>
+  <RimCoop.Msg.DuplicateZoneID_95f9>Duplicate zone ID</RimCoop.Msg.DuplicateZoneID_95f9>
+  <RimCoop.Msg.UnknownZoneCell_366d>Unknown zone cell</RimCoop.Msg.UnknownZoneCell_366d>
+  <RimCoop.Msg.DuplicateEntityID_ac8c>Duplicate entity ID</RimCoop.Msg.DuplicateEntityID_ac8c>
+  <RimCoop.Msg.InvalidEntity_cd0b>Invalid entity</RimCoop.Msg.InvalidEntity_cd0b>
+  <RimCoop.Msg.PreviousTransferIncomplete_0738>Previous transfer incomplete</RimCoop.Msg.PreviousTransferIncomplete_0738>
+  <RimCoop.Msg.DeltaWithoutBegin_ec4b>Delta without begin</RimCoop.Msg.DeltaWithoutBegin_ec4b>
+  <RimCoop.Msg.PreviousMapIncomplete_3884>Previous map incomplete</RimCoop.Msg.PreviousMapIncomplete_3884>
+  <RimCoop.Msg.InvalidZoneCount_4079>Invalid zone count</RimCoop.Msg.InvalidZoneCount_4079>
+  <RimCoop.Msg.InvalidPalette_e410>Invalid palette</RimCoop.Msg.InvalidPalette_e410>
+  <RimCoop.Msg.StaleMapRevision_1db4>Stale map revision</RimCoop.Msg.StaleMapRevision_1db4>
+  <RimCoop.Msg.MapChunkWithoutBegin_4a05>Map chunk without begin</RimCoop.Msg.MapChunkWithoutBegin_4a05>
+  <RimCoop.Msg.WrongRevision_6bce>Wrong revision</RimCoop.Msg.WrongRevision_6bce>
+  <RimCoop.Msg.UnexpectedMapMessage_1f14>Unexpected map message</RimCoop.Msg.UnexpectedMapMessage_1f14>
+  <RimCoop.Msg.IncompleteMapRevision_5399>Incomplete map revision</RimCoop.Msg.IncompleteMapRevision_5399>
+  <RimCoop.Msg.InvalidChunkBounds_5e80>Invalid chunk bounds</RimCoop.Msg.InvalidChunkBounds_5e80>
+  <RimCoop.Msg.DuplicateChunk_c267>Duplicate chunk</RimCoop.Msg.DuplicateChunk_c267>
+  <RimCoop.Msg.PatherMapRequired_9d89>Pather map required</RimCoop.Msg.PatherMapRequired_9d89>
+  <RimCoop.Msg.TooManyPatherEntries_56d2>Too many pather entries</RimCoop.Msg.TooManyPatherEntries_56d2>
+  <RimCoop.Msg.InvalidPatherEntry_c831>Invalid pather entry</RimCoop.Msg.InvalidPatherEntry_c831>
+  <RimCoop.Msg.InvalidPatherSnapshot_a941>Invalid pather snapshot</RimCoop.Msg.InvalidPatherSnapshot_a941>
+  <RimCoop.Msg.InvalidCareCount_f5fa>Invalid care count</RimCoop.Msg.InvalidCareCount_f5fa>
+  <RimCoop.Msg.InvalidPawnCareState_344b>Invalid pawn care state</RimCoop.Msg.InvalidPawnCareState_344b>
+  <RimCoop.Msg.InvalidCareItem_655c>Invalid care item</RimCoop.Msg.InvalidCareItem_655c>
+  <RimCoop.Msg.InvalidCareOption_296a>Invalid care option</RimCoop.Msg.InvalidCareOption_296a>
+  <RimCoop.Msg.InvalidMedicalBill_d2b5>Invalid medical bill</RimCoop.Msg.InvalidMedicalBill_d2b5>
+  <RimCoop.Msg.InvalidNativeDialog_d97b>Invalid native dialog</RimCoop.Msg.InvalidNativeDialog_d97b>
+  <RimCoop.Msg.CareFrameTooLarge_ee1f>Care frame too large</RimCoop.Msg.CareFrameTooLarge_ee1f>
+  <RimCoop.Msg.InvalidPawnPolicies_c28e>Invalid pawn policies</RimCoop.Msg.InvalidPawnPolicies_c28e>
+  <RimCoop.Msg.InvalidPolicyCatalogue_9f86>Invalid policy catalogue</RimCoop.Msg.InvalidPolicyCatalogue_9f86>
+  <RimCoop.Msg.TooManyPoliciesOfThisType_c831>Too many policies of this type</RimCoop.Msg.TooManyPoliciesOfThisType_c831>
+  <RimCoop.Msg.InvalidPawnPolicySettings_25e2>Invalid pawn policy settings</RimCoop.Msg.InvalidPawnPolicySettings_25e2>
+  <RimCoop.Msg.UnknownAssignedPolicy_2367>Unknown assigned policy</RimCoop.Msg.UnknownAssignedPolicy_2367>
+  <RimCoop.Msg.PawnPolicyFrameTooLarge_cdd4>Pawn policy frame too large</RimCoop.Msg.PawnPolicyFrameTooLarge_cdd4>
+  <RimCoop.Msg.TooManyPolicyChoices_9384>Too many policy choices</RimCoop.Msg.TooManyPolicyChoices_9384>
+  <RimCoop.Msg.TooManyPolicyPawns_c174>Too many policy pawns</RimCoop.Msg.TooManyPolicyPawns_c174>
+  <RimCoop.Msg.SlowReceiver_2913>Slow receiver</RimCoop.Msg.SlowReceiver_2913>
+  <RimCoop.Msg.IncomingQueueStalled_82b1>Incoming queue stalled</RimCoop.Msg.IncomingQueueStalled_82b1>
+  <RimCoop.Msg.OutOfOrderOrDuplicateMessage_fcf1>Out-of-order or duplicate message</RimCoop.Msg.OutOfOrderOrDuplicateMessage_fcf1>
+  <RimCoop.Msg.ConnectionTimeout_2e38>Connection timeout</RimCoop.Msg.ConnectionTimeout_2e38>
+  <RimCoop.Msg.HandshakeRejected_eac4>Handshake rejected</RimCoop.Msg.HandshakeRejected_eac4>
+  <RimCoop.Msg.WorldListTooLarge_f463>World list too large</RimCoop.Msg.WorldListTooLarge_f463>
+  <RimCoop.Msg.InvalidWorldEntry_343f>Invalid world entry</RimCoop.Msg.InvalidWorldEntry_343f>
+  <RimCoop.Msg.InvalidPlanetScope_3468>Invalid planet scope</RimCoop.Msg.InvalidPlanetScope_3468>
+  <RimCoop.Msg.NativePanelTooLarge_79c0>Native panel too large</RimCoop.Msg.NativePanelTooLarge_79c0>
+  <RimCoop.Msg.InvalidPanelScope_015b>Invalid panel scope</RimCoop.Msg.InvalidPanelScope_015b>
+  <RimCoop.Msg.InvalidTransferRow_98ad>Invalid transfer row</RimCoop.Msg.InvalidTransferRow_98ad>
+  <RimCoop.Msg.InvalidPolicyRange_3c0a>Invalid policy range</RimCoop.Msg.InvalidPolicyRange_3c0a>
+  <RimCoop.Msg.InvalidPolicyEditor_2fde>Invalid policy editor</RimCoop.Msg.InvalidPolicyEditor_2fde>
+  <RimCoop.Msg.InvalidPolicyQuality_58eb>Invalid policy quality</RimCoop.Msg.InvalidPolicyQuality_58eb>
+  <RimCoop.Msg.PolicyEditorFrameTooLarge_b35a>Policy editor frame too large</RimCoop.Msg.PolicyEditorFrameTooLarge_b35a>
+  <RimCoop.Msg.InvalidFilterCount_abc9>Invalid filter count</RimCoop.Msg.InvalidFilterCount_abc9>
+  <RimCoop.Msg.InvalidDrugCount_7cbb>Invalid drug count</RimCoop.Msg.InvalidDrugCount_7cbb>
+  <RimCoop.Msg.InvalidProductionText_ebc2>Invalid production text</RimCoop.Msg.InvalidProductionText_ebc2>
+  <RimCoop.Msg.InvalidProductionState_19a1>Invalid production state</RimCoop.Msg.InvalidProductionState_19a1>
+  <RimCoop.Msg.TooManyStorageGroups_8380>Too many storage groups</RimCoop.Msg.TooManyStorageGroups_8380>
+  <RimCoop.Msg.InvalidStorageKey_ffe2>Invalid storage key</RimCoop.Msg.InvalidStorageKey_ffe2>
+  <RimCoop.Msg.InvalidProductionTable_a2f5>Invalid production table</RimCoop.Msg.InvalidProductionTable_a2f5>
+  <RimCoop.Msg.TooManyProductionRecipes_ccd8>Too many production recipes</RimCoop.Msg.TooManyProductionRecipes_ccd8>
+  <RimCoop.Msg.ProductionFrameTooLarge_e2e1>Production frame too large</RimCoop.Msg.ProductionFrameTooLarge_e2e1>
+  <RimCoop.Msg.ProductionCountOutOfBounds_514c>Production count out of bounds</RimCoop.Msg.ProductionCountOutOfBounds_514c>
+  <RimCoop.Msg.TrailingPayload_0c35>Trailing payload</RimCoop.Msg.TrailingPayload_0c35>
+  <RimCoop.Msg.InvalidTextSize_0721>Invalid text size</RimCoop.Msg.InvalidTextSize_0721>
+  <RimCoop.Msg.FrameTooLarge_eb5a>Frame too large</RimCoop.Msg.FrameTooLarge_eb5a>
+  <RimCoop.Msg.InvalidFrameSize_d138>Invalid frame size</RimCoop.Msg.InvalidFrameSize_d138>
+  <RimCoop.Msg.ProtocolMismatch_c012>Protocol mismatch</RimCoop.Msg.ProtocolMismatch_c012>
+  <RimCoop.Msg.UnknownMessage_87ca>Unknown message</RimCoop.Msg.UnknownMessage_87ca>
+  <RimCoop.Msg.InvalidSequence_f0bb>Invalid sequence</RimCoop.Msg.InvalidSequence_f0bb>
+  <RimCoop.Msg.ExpectedHandshake_47c8>Expected handshake</RimCoop.Msg.ExpectedHandshake_47c8>
+  <RimCoop.Msg.InvalidPauseReason_9fa4>Invalid pause reason</RimCoop.Msg.InvalidPauseReason_9fa4>
+  <RimCoop.Msg.TooManyPawns_f9e7>Too many pawns</RimCoop.Msg.TooManyPawns_f9e7>
+  <RimCoop.Msg.PawnDigestMismatch_19ba>Pawn digest mismatch</RimCoop.Msg.PawnDigestMismatch_19ba>
+  <RimCoop.Msg.InvalidColonySnapshot_7d09>Invalid colony snapshot</RimCoop.Msg.InvalidColonySnapshot_7d09>
+  <RimCoop.Msg.InvalidPawn_c45b>Invalid pawn</RimCoop.Msg.InvalidPawn_c45b>
+  <RimCoop.Msg.InvalidResearchState_c4cd>Invalid research state</RimCoop.Msg.InvalidResearchState_c4cd>
+  <RimCoop.Msg.InvalidResearchProject_02a3>Invalid research project</RimCoop.Msg.InvalidResearchProject_02a3>
+  <RimCoop.Msg.CompletedCurrentProject_0e0d>Completed current project</RimCoop.Msg.CompletedCurrentProject_0e0d>
+  <RimCoop.Msg.UnknownCurrentResearch_89c6>Unknown current research</RimCoop.Msg.UnknownCurrentResearch_89c6>
+  <RimCoop.Msg.TooManyResearchCompletions_4eac>Too many research completions</RimCoop.Msg.TooManyResearchCompletions_4eac>
+  <RimCoop.Msg.InvalidResearchCompletion_36db>Invalid research completion</RimCoop.Msg.InvalidResearchCompletion_36db>
+  <RimCoop.Msg.ResearchFrameTooLarge_2c84>Research frame too large</RimCoop.Msg.ResearchFrameTooLarge_2c84>
+  <RimCoop.Msg.TooManyResearchProjects_3bdb>Too many research projects</RimCoop.Msg.TooManyResearchProjects_3bdb>
+  <RimCoop.Msg.NameTooLong_c596>Name too long</RimCoop.Msg.NameTooLong_c596>
+  <RimCoop.Msg.TooManyPlayers_78b2>Too many players</RimCoop.Msg.TooManyPlayers_78b2>
+  <RimCoop.Msg.InvalidPlayerState_f110>Invalid player state</RimCoop.Msg.InvalidPlayerState_f110>
+  <RimCoop.Msg.TooManyVisuals_7c24>Too many visuals</RimCoop.Msg.TooManyVisuals_7c24>
+  <RimCoop.Msg.InvalidVisualScope_1f71>Invalid visual scope</RimCoop.Msg.InvalidVisualScope_1f71>
+  <RimCoop.Msg.InvalidVisualRecord_f39b>Invalid visual record</RimCoop.Msg.InvalidVisualRecord_f39b>
+  <RimCoop.Msg.InvalidVisualAsset_6085>Invalid visual asset</RimCoop.Msg.InvalidVisualAsset_6085>
+  <RimCoop.Msg.ImageDimensionMismatch_daae>Image dimension mismatch</RimCoop.Msg.ImageDimensionMismatch_daae>
+  <RimCoop.Msg.InvalidImageSize_11c9>Invalid image size</RimCoop.Msg.InvalidImageSize_11c9>
+  <RimCoop.Msg.InvalidImageRequest_c70e>Invalid image request</RimCoop.Msg.InvalidImageRequest_c70e>
+  <RimCoop.Msg.InvalidWorkState_7db1>Invalid work state</RimCoop.Msg.InvalidWorkState_7db1>
+  <RimCoop.Msg.InvalidAssignmentDefinition_58ae>Invalid assignment definition</RimCoop.Msg.InvalidAssignmentDefinition_58ae>
+  <RimCoop.Msg.InvalidWorkerAssignments_6a1e>Invalid worker assignments</RimCoop.Msg.InvalidWorkerAssignments_6a1e>
+  <RimCoop.Msg.DisabledWorkHasPriority_2728>Disabled work has priority</RimCoop.Msg.DisabledWorkHasPriority_2728>
+  <RimCoop.Msg.TooManyAssignmentDefinitions_f20d>Too many assignment definitions</RimCoop.Msg.TooManyAssignmentDefinitions_f20d>
+  <RimCoop.Msg.WorkStateExceedsFrameBudget_3120>Work state exceeds frame budget</RimCoop.Msg.WorkStateExceedsFrameBudget_3120>
+  <RimCoop.Msg.TooManyWorkers_1a75>Too many workers</RimCoop.Msg.TooManyWorkers_1a75>
+  <RimCoop.Msg.InvalidWorldScope_5629>Invalid world scope</RimCoop.Msg.InvalidWorldScope_5629>
+  <RimCoop.Msg.InvalidZone_d1bc>Invalid zone</RimCoop.Msg.InvalidZone_d1bc>
+  <RimCoop.Msg.InvalidZoneFilter_634b>Invalid zone filter</RimCoop.Msg.InvalidZoneFilter_634b>
+  <RimCoop.Msg.WrongZoneRevision_2a3a>Wrong zone revision</RimCoop.Msg.WrongZoneRevision_2a3a>
+  <RimCoop.Msg.InvalidZoneBatch_5da1>Invalid zone batch</RimCoop.Msg.InvalidZoneBatch_5da1>
+  <RimCoop.Msg.ZoneCatalogueTooLarge_c510>Zone catalogue too large</RimCoop.Msg.ZoneCatalogueTooLarge_c510>
+  <RimCoop.Msg.InvalidZoneCatalogue_cad3>Invalid zone catalogue</RimCoop.Msg.InvalidZoneCatalogue_cad3>
+  <RimCoop.Msg.UnknownAllowedAreaAction_fd07>Unknown allowed area action</RimCoop.Msg.UnknownAllowedAreaAction_fd07>
+  <RimCoop.Msg.PawnDoesNotSupportAllowedAreas_1a9e>Pawn does not support allowed areas</RimCoop.Msg.PawnDoesNotSupportAllowedAreas_1a9e>
+  <RimCoop.Msg.InvalidAreaName_a008>Invalid area name</RimCoop.Msg.InvalidAreaName_a008>
+  <RimCoop.Msg.Maximum10AllowedAreas_6afb>Maximum 10 allowed areas</RimCoop.Msg.Maximum10AllowedAreas_6afb>
+  <RimCoop.Msg.BuiltInAreaIsReadOnly_0400>Built-in area is read-only</RimCoop.Msg.BuiltInAreaIsReadOnly_0400>
+  <RimCoop.Msg.InvalidRGBColor_1b9d>Invalid RGB color</RimCoop.Msg.InvalidRGBColor_1b9d>
+  <RimCoop.Msg.SelectAnotherSourceArea_9d34>Select another source area</RimCoop.Msg.SelectAnotherSourceArea_9d34>
+  <RimCoop.Msg.InvalidAreaRectangleMaximum4096Cells_e1d4>Invalid area rectangle (maximum 4096 cells)</RimCoop.Msg.InvalidAreaRectangleMaximum4096Cells_e1d4>
+  <RimCoop.Msg.AreaRectangleContainsHiddenCells_99ac>Area rectangle contains hidden cells</RimCoop.Msg.AreaRectangleContainsHiddenCells_99ac>
+  <RimCoop.Msg.UnsupportedAllowedAreaAction_d0bb>Unsupported allowed area action</RimCoop.Msg.UnsupportedAllowedAreaAction_d0bb>
+  <RimCoop.Msg.HostChangedMapWaitForIts_ce33>Host changed map; wait for its new view</RimCoop.Msg.HostChangedMapWaitForIts_ce33>
+  <RimCoop.Msg.ConstructionNoLongerExistsOrIs_44ad>Construction no longer exists or is not yours</RimCoop.Msg.ConstructionNoLongerExistsOrIs_44ad>
+  <RimCoop.Msg.UnknownBuildingCommand_83ef>Unknown building command</RimCoop.Msg.UnknownBuildingCommand_83ef>
+  <RimCoop.Msg.InvalidBuildingCell_d3af>Invalid building cell</RimCoop.Msg.InvalidBuildingCell_d3af>
+  <RimCoop.Msg.CannotPlaceBuildingHere_1c8b>Cannot place building here</RimCoop.Msg.CannotPlaceBuildingHere_1c8b>
+  <RimCoop.Msg.BuildingIsUnavailableOrResearchIs_acf4>Building is unavailable or research is incomplete</RimCoop.Msg.BuildingIsUnavailableOrResearchIs_acf4>
+  <RimCoop.Msg.InvalidBuildingRotation_c791>Invalid building rotation</RimCoop.Msg.InvalidBuildingRotation_c791>
+  <RimCoop.Msg.InvalidBuildingMaterial_5b14>Invalid building material</RimCoop.Msg.InvalidBuildingMaterial_5b14>
+  <RimCoop.Msg.CellIsOutsideTheMap_3b08>Cell is outside the map</RimCoop.Msg.CellIsOutsideTheMap_3b08>
+  <RimCoop.Msg.CurrentlyOn_7f05>Currently on</RimCoop.Msg.CurrentlyOn_7f05>
+  <RimCoop.Msg.CurrentlyOff_e739>Currently off</RimCoop.Msg.CurrentlyOff_e739>
+  <RimCoop.Msg.HoldOpen_3ea8>Hold open</RimCoop.Msg.HoldOpen_3ea8>
+  <RimCoop.Msg.TargetTemperatureC_f3cf>Target temperature (°C)</RimCoop.Msg.TargetTemperatureC_f3cf>
+  <RimCoop.Msg.AutomaticRefuelling_c93d>Automatic refuelling</RimCoop.Msg.AutomaticRefuelling_c93d>
+  <RimCoop.Msg.TargetFuel_b18c>Target fuel</RimCoop.Msg.TargetFuel_b18c>
+  <RimCoop.Msg.MedicalBedClearsOwners_90da>Medical bed (clears owners)</RimCoop.Msg.MedicalBedClearsOwners_90da>
+  <RimCoop.Msg.BedOwnerType_7deb>Bed owner type</RimCoop.Msg.BedOwnerType_7deb>
+  <RimCoop.Msg.AssignOwner_f922>Assign owner</RimCoop.Msg.AssignOwner_f922>
+  <RimCoop.Msg.Owner_50a9>Owner:{SP}</RimCoop.Msg.Owner_50a9>
+  <RimCoop.Msg.LinkStorageSettings_2f22>Link storage settings</RimCoop.Msg.LinkStorageSettings_2f22>
+  <RimCoop.Msg.LightRGBHex_56ee>Light RGB (hex)</RimCoop.Msg.LightRGBHex_56ee>
+  <RimCoop.Msg.HostChangedMapReopenSettings_c9da>Host changed map; reopen settings</RimCoop.Msg.HostChangedMapReopenSettings_c9da>
+  <RimCoop.Msg.RemoteSettingsUnavailableInGodMode_75c7>Remote settings unavailable in god mode</RimCoop.Msg.RemoteSettingsUnavailableInGodMode_75c7>
+  <RimCoop.Msg.UnknownBuildingTarget_42ce>Unknown building target</RimCoop.Msg.UnknownBuildingTarget_42ce>
+  <RimCoop.Msg.BuildingOrStockpileIsAbsentHidden_a361>Building or stockpile is absent, hidden or belongs to another world</RimCoop.Msg.BuildingOrStockpileIsAbsentHidden_a361>
+  <RimCoop.Msg.TargetIdentityChanged_1618>Target identity changed</RimCoop.Msg.TargetIdentityChanged_1618>
+  <RimCoop.Msg.NativeConfirmationExpired_d857>Native confirmation expired</RimCoop.Msg.NativeConfirmationExpired_d857>
+  <RimCoop.Msg.RoomOrBedOwnershipChangedCancel_77f6>Room or bed ownership changed; cancel this confirmation and issue a fresh setting</RimCoop.Msg.RoomOrBedOwnershipChangedCancel_77f6>
+  <RimCoop.Msg.InvalidConfirmationButton_5308>Invalid confirmation button</RimCoop.Msg.InvalidConfirmationButton_5308>
+  <RimCoop.Msg.ConfirmationButtonUnavailable_e129>Confirmation button unavailable</RimCoop.Msg.ConfirmationButtonUnavailable_e129>
+  <RimCoop.Msg.WaitForNativeConfirmationDelay_ce0f>Wait for native confirmation delay</RimCoop.Msg.WaitForNativeConfirmationDelay_ce0f>
+  <RimCoop.Msg.StorageGroupNoLongerExists_ec52>Storage group no longer exists</RimCoop.Msg.StorageGroupNoLongerExists_ec52>
+  <RimCoop.Msg.GroupNameMustContain180_d0fd>Group name must contain 1–80 printable characters</RimCoop.Msg.GroupNameMustContain180_d0fd>
+  <RimCoop.Msg.ThisTargetIsNotABuilding_d2d3>This target is not a building</RimCoop.Msg.ThisTargetIsNotABuilding_d2d3>
+  <RimCoop.Msg.SettingNoLongerAvailable_3e7b>Setting no longer available</RimCoop.Msg.SettingNoLongerAvailable_3e7b>
+  <RimCoop.Msg.SettingOutsideNativeRange_55c2>Setting outside native range</RimCoop.Msg.SettingOutsideNativeRange_55c2>
+  <RimCoop.Msg.BedOwnershipChanged_46a0>Bed ownership changed</RimCoop.Msg.BedOwnershipChanged_46a0>
+  <RimCoop.Msg.ConfirmOrCancelThePendingBed_8479>Confirm or cancel the pending bed conversion first</RimCoop.Msg.ConfirmOrCancelThePendingBed_8479>
+  <RimCoop.Msg.BedOwnerTypeUnavailable_e575>Bed owner type unavailable</RimCoop.Msg.BedOwnerTypeUnavailable_e575>
+  <RimCoop.Msg.PawnCannotBeAssignedToThis_dadd>Pawn cannot be assigned to this bed</RimCoop.Msg.PawnCannotBeAssignedToThis_dadd>
+  <RimCoop.Msg.BedHasNoFreeOwnershipSlots_3f5b>Bed has no free ownership slots; unassign an owner first</RimCoop.Msg.BedHasNoFreeOwnershipSlots_3f5b>
+  <RimCoop.Msg.SwitchUnavailable_0918>Switch unavailable</RimCoop.Msg.SwitchUnavailable_0918>
+  <RimCoop.Msg.DoorSettingUnavailable_9db9>Door setting unavailable</RimCoop.Msg.DoorSettingUnavailable_9db9>
+  <RimCoop.Msg.CropNoLongerAvailable_2622>Crop no longer available</RimCoop.Msg.CropNoLongerAvailable_2622>
+  <RimCoop.Msg.UnknownBuildingSetting_c701>Unknown building setting</RimCoop.Msg.UnknownBuildingSetting_c701>
+  <RimCoop.Msg.StorageSettingsUnavailable_d7f9>Storage settings unavailable</RimCoop.Msg.StorageSettingsUnavailable_d7f9>
+  <RimCoop.Msg.InvalidStoragePriority_8d7d>Invalid storage priority</RimCoop.Msg.InvalidStoragePriority_8d7d>
+  <RimCoop.Msg.ItemOutsideFixedStorageFilter_725b>Item outside fixed storage filter</RimCoop.Msg.ItemOutsideFixedStorageFilter_725b>
+  <RimCoop.Msg.SpecialFilterUnavailable_5f61>Special filter unavailable</RimCoop.Msg.SpecialFilterUnavailable_5f61>
+  <RimCoop.Msg.InvalidStorageCategory_9c78>Invalid storage category</RimCoop.Msg.InvalidStorageCategory_9c78>
+  <RimCoop.Msg.InvalidQualityRange_1c65>Invalid quality range</RimCoop.Msg.InvalidQualityRange_1c65>
+  <RimCoop.Msg.InvalidHitPointsRange_b530>Invalid hit points range</RimCoop.Msg.InvalidHitPointsRange_b530>
+  <RimCoop.Msg.SourceStorageExpired_7112>Source storage expired</RimCoop.Msg.SourceStorageExpired_7112>
+  <RimCoop.Msg.TheseStoresAlreadyShareTheSame_52e2>These stores already share the same settings</RimCoop.Msg.TheseStoresAlreadyShareTheSame_52e2>
+  <RimCoop.Msg.UnknownStorageAction_7c46>Unknown storage action</RimCoop.Msg.UnknownStorageAction_7c46>
+  <RimCoop.Msg.NoFaction_1fd1>No faction</RimCoop.Msg.NoFaction_1fd1>
+  <RimCoop.Msg.VisibleFires_eb94>Visible fires:{SP}</RimCoop.Msg.VisibleFires_eb94>
+  <RimCoop.Msg.MapChangedReopenInformation_a647>Map changed; reopen information</RimCoop.Msg.MapChangedReopenInformation_a647>
+  <RimCoop.Msg.LetterExpiredOrWasRemoved_9067>Letter expired or was removed</RimCoop.Msg.LetterExpiredOrWasRemoved_9067>
+  <RimCoop.Msg.ThisLetterRequiresADecisionOn_c313>This letter requires a decision on the host</RimCoop.Msg.ThisLetterRequiresADecisionOn_c313>
+  <RimCoop.Msg.ThisViewReadsTheLetterQuest_3ab4>This view reads the letter. Quest offers and special choices are handled on the host.</RimCoop.Msg.ThisViewReadsTheLetterQuest_3ab4>
+  <RimCoop.Msg.UnknownInformationRequest_7db9>Unknown information request</RimCoop.Msg.UnknownInformationRequest_7db9>
+  <RimCoop.Msg.ObjectNoLongerExistsOrIs_f2d3>Object no longer exists or is hidden</RimCoop.Msg.ObjectNoLongerExistsOrIs_f2d3>
+  <RimCoop.Msg.MarketValue_da6d>Market value</RimCoop.Msg.MarketValue_da6d>
+  <RimCoop.Msg.OpenALobbyFromTheMain_ed70>Open a lobby from the main menu or a loaded colony</RimCoop.Msg.OpenALobbyFromTheMain_ed70>
+  <RimCoop.Msg.DisableOtherMultiplayerModsFirst_e911>Disable other multiplayer mods first</RimCoop.Msg.DisableOtherMultiplayerModsFirst_e911>
+  <RimCoop.Msg.HostingOn_fbf2>Hosting on{SP}</RimCoop.Msg.HostingOn_fbf2>
+  <RimCoop.Msg.LobbyOpenOn_b5db>Lobby open on{SP}</RimCoop.Msg.LobbyOpenOn_b5db>
+  <RimCoop.Msg.ConnectFromTheMainMenuThis_9b28>Connect from the main menu; this observer does not replace a loaded colony</RimCoop.Msg.ConnectFromTheMainMenuThis_9b28>
+  <RimCoop.Msg.NoRoute_e35c>No route</RimCoop.Msg.NoRoute_e35c>
+  <RimCoop.Msg.HostingWorldResumed_38be>Hosting — world resumed</RimCoop.Msg.HostingWorldResumed_38be>
+  <RimCoop.Msg.LobbyOpen_b314>Lobby open</RimCoop.Msg.LobbyOpen_b314>
+  <RimCoop.Msg.LobbyOpenWaitingForPlayers_7f80>Lobby open — waiting for players</RimCoop.Msg.LobbyOpenWaitingForPlayers_7f80>
+  <RimCoop.Msg.LocalSimulationDiffersFromHostPawn_bb89>Local simulation differs from host pawn state (</RimCoop.Msg.LocalSimulationDiffersFromHostPawn_bb89>
+  <RimCoop.Msg.WaitForConnectionState_b310>Wait for connection state</RimCoop.Msg.WaitForConnectionState_b310>
+  <RimCoop.Msg.Command_9b09>Command{SP}</RimCoop.Msg.Command_9b09>
+  <RimCoop.Msg.RetryingCommand_d150>Retrying command{SP}</RimCoop.Msg.RetryingCommand_d150>
+  <RimCoop.Msg.ConnectedWaitingForHostSnapshot_a21d>Connected; waiting for host snapshot</RimCoop.Msg.ConnectedWaitingForHostSnapshot_a21d>
+  <RimCoop.Msg.HostingWorldCreatedOrLoaded_f1ab>Hosting — world created or loaded</RimCoop.Msg.HostingWorldCreatedOrLoaded_f1ab>
+  <RimCoop.Msg.UnexpectedMapAcknowledgement_55cf>Unexpected map acknowledgement</RimCoop.Msg.UnexpectedMapAcknowledgement_55cf>
+  <RimCoop.Msg.InvalidMapRequest_6e3a>Invalid map request</RimCoop.Msg.InvalidMapRequest_6e3a>
+  <RimCoop.Msg.InvalidHeartbeat_b6e1>Invalid heartbeat</RimCoop.Msg.InvalidHeartbeat_b6e1>
+  <RimCoop.Msg.Lobby_ad0b>Lobby ·{SP}</RimCoop.Msg.Lobby_ad0b>
+  <RimCoop.Msg.RecoveringMapSnapshot_dffd>Recovering map snapshot</RimCoop.Msg.RecoveringMapSnapshot_dffd>
+  <RimCoop.Msg.UnexpectedServerMessage_37c4>Unexpected server message</RimCoop.Msg.UnexpectedServerMessage_37c4>
+  <RimCoop.Msg.HostDialogPausesSimulation_272b>Host dialog pauses simulation</RimCoop.Msg.HostDialogPausesSimulation_272b>
+  <RimCoop.Msg.HostWorldActionPausesSimulation_2f42>Host world action pauses simulation</RimCoop.Msg.HostWorldActionPausesSimulation_2f42>
+  <RimCoop.Msg.RemoteColonyOrdersAreDisabledIn_829d>Remote colony orders are disabled in god mode</RimCoop.Msg.RemoteColonyOrdersAreDisabledIn_829d>
+  <RimCoop.Msg.UnknownColonyOrder_3b0a>Unknown colony order</RimCoop.Msg.UnknownColonyOrder_3b0a>
+  <RimCoop.Msg.OrderCannotBeApplied_c6de>Order cannot be applied</RimCoop.Msg.OrderCannotBeApplied_c6de>
+  <RimCoop.Msg.TargetNoLongerExistsOrIs_dbc0>Target no longer exists or is hidden</RimCoop.Msg.TargetNoLongerExistsOrIs_dbc0>
+  <RimCoop.Msg.OrderCannotBeAppliedToThis_7fb9>Order cannot be applied to this target</RimCoop.Msg.OrderCannotBeAppliedToThis_7fb9>
+  <RimCoop.Msg.OrderCannotBeAppliedHere_ec9a>Order cannot be applied here</RimCoop.Msg.OrderCannotBeAppliedHere_ec9a>
+  <RimCoop.Msg.PlayerControlIsTemporarilyUnavailable_5a9f>Player control is temporarily unavailable</RimCoop.Msg.PlayerControlIsTemporarilyUnavailable_5a9f>
+  <RimCoop.Msg.InvalidSpeed_3d39>Invalid speed</RimCoop.Msg.InvalidSpeed_3d39>
+  <RimCoop.Msg.TimeChangeRefusedByTheGame_cf01>Time change refused by the game</RimCoop.Msg.TimeChangeRefusedByTheGame_cf01>
+  <RimCoop.Msg.PawnNoLongerExistsOnThis_8a20>Pawn no longer exists on this map</RimCoop.Msg.PawnNoLongerExistsOnThis_8a20>
+  <RimCoop.Msg.PawnCannotReceivePlayerOrders_500d>Pawn cannot receive player orders</RimCoop.Msg.PawnCannotReceivePlayerOrders_500d>
+  <RimCoop.Msg.InvalidDraftState_b5c0>Invalid draft state</RimCoop.Msg.InvalidDraftState_b5c0>
+  <RimCoop.Msg.DraftThePawnFirst_f18d>Draft the pawn first</RimCoop.Msg.DraftThePawnFirst_f18d>
+  <RimCoop.Msg.InvalidAttackMode_9896>Invalid attack mode</RimCoop.Msg.InvalidAttackMode_9896>
+  <RimCoop.Msg.CannotAttackSelf_b4e3>Cannot attack self</RimCoop.Msg.CannotAttackSelf_b4e3>
+  <RimCoop.Msg.ThisTargetCannotBeAttacked_4bcf>This target cannot be attacked</RimCoop.Msg.ThisTargetCannotBeAttacked_4bcf>
+  <RimCoop.Msg.AttackUnavailable_1e60>Attack unavailable</RimCoop.Msg.AttackUnavailable_1e60>
+  <RimCoop.Msg.PawnRefusedAttackOrder_9ffc>Pawn refused attack order</RimCoop.Msg.PawnRefusedAttackOrder_9ffc>
+  <RimCoop.Msg.UnknownOrder_9799>Unknown order</RimCoop.Msg.UnknownOrder_9799>
+  <RimCoop.Msg.DestinationIsBlockedOrHidden_67fd>Destination is blocked or hidden</RimCoop.Msg.DestinationIsBlockedOrHidden_67fd>
+  <RimCoop.Msg.DestinationCannotBeReached_4868>Destination cannot be reached</RimCoop.Msg.DestinationCannotBeReached_4868>
+  <RimCoop.Msg.PawnRefusedTheMoveOrder_8c59>Pawn refused the move order</RimCoop.Msg.PawnRefusedTheMoveOrder_8c59>
+  <RimCoop.Msg.Scenario_8ff2>Scenario:{SP}</RimCoop.Msg.Scenario_8ff2>
+  <RimCoop.Msg.DiscussTheScenarioAndStartingRules_844a>Discuss the scenario and starting rules in chat.</RimCoop.Msg.DiscussTheScenarioAndStartingRules_844a>
+  <RimCoop.Msg.Storyteller_48c5>Storyteller:{SP}</RimCoop.Msg.Storyteller_48c5>
+  <RimCoop.Msg.Difficulty_5f7a>Difficulty:{SP}</RimCoop.Msg.Difficulty_5f7a>
+  <RimCoop.Msg.MapSize_2214>Map size:{SP}</RimCoop.Msg.MapSize_2214>
+  <RimCoop.Msg.StartingTile_4d39>Starting tile:{SP}</RimCoop.Msg.StartingTile_4d39>
+  <RimCoop.Msg.StartingPawns_1cf4>Starting pawns:{SP}</RimCoop.Msg.StartingPawns_1cf4>
+  <RimCoop.Msg.IdeologySetupIsOpenOnThe_f993>Ideology setup is open on the host.</RimCoop.Msg.IdeologySetupIsOpenOnThe_f993>
+  <RimCoop.Msg.WaitingForTheHostToChoose_e364>Waiting for the host to choose new game or load a save.</RimCoop.Msg.WaitingForTheHostToChoose_e364>
+  <RimCoop.Msg.SaveSelectedWaitingForHostTo_3978>Save selected; waiting for host to load it</RimCoop.Msg.SaveSelectedWaitingForHostTo_3978>
+  <RimCoop.Msg.SelectedSaveIsNoLongerAvailable_1fc4>Selected save is no longer available</RimCoop.Msg.SelectedSaveIsNoLongerAvailable_1fc4>
+  <RimCoop.Msg.CheckpointLoadDidNotReplaceThe_0921>Checkpoint load did not replace the game</RimCoop.Msg.CheckpointLoadDidNotReplaceThe_0921>
+  <RimCoop.Msg.HostingWorldRestored_57d8>Hosting — world restored</RimCoop.Msg.HostingWorldRestored_57d8>
+  <RimCoop.Msg.AppliedAtTick_7534>Applied at tick{SP}</RimCoop.Msg.AppliedAtTick_7534>
+  <RimCoop.Msg.NoGame_f969>No game</RimCoop.Msg.NoGame_f969>
+  <RimCoop.Msg.LockstepLostSyncAtTick_9071>Lockstep lost sync at tick{SP}</RimCoop.Msg.LockstepLostSyncAtTick_9071>
+  <RimCoop.Msg.DESYNCAtTick_c007>DESYNC at tick{SP}</RimCoop.Msg.DESYNCAtTick_c007>
+  <RimCoop.Msg.ObserverSupportsMapsUpTo512_7654>Observer supports maps up to 512×512</RimCoop.Msg.ObserverSupportsMapsUpTo512_7654>
+  <RimCoop.Msg.TerrainPaletteTooLarge_b061>Terrain palette too large</RimCoop.Msg.TerrainPaletteTooLarge_b061>
+  <RimCoop.Msg.ObserverEntityLimitReached_2f59>Observer entity limit reached</RimCoop.Msg.ObserverEntityLimitReached_2f59>
+  <RimCoop.Msg.MapWasRemoved_55e7>Map was removed</RimCoop.Msg.MapWasRemoved_55e7>
+  <RimCoop.Msg.UnknownDefType_be1a>Unknown def type</RimCoop.Msg.UnknownDefType_be1a>
+  <RimCoop.Msg.UnknownDef_ee76>Unknown def</RimCoop.Msg.UnknownDef_ee76>
+  <RimCoop.Msg.UnknownDef_51c3>Unknown def{SP}</RimCoop.Msg.UnknownDef_51c3>
+  <RimCoop.Msg.ObjectNoLongerExists_6678>Object no longer exists</RimCoop.Msg.ObjectNoLongerExists_6678>
+  <RimCoop.Msg.ObjectChangedType_917f>Object changed type</RimCoop.Msg.ObjectChangedType_917f>
+  <RimCoop.Msg.UnsupportedValue_dd77>Unsupported value</RimCoop.Msg.UnsupportedValue_dd77>
+  <RimCoop.Msg.AParticipantIsGone_1576>A participant is gone</RimCoop.Msg.AParticipantIsGone_1576>
+  <RimCoop.Msg.AnotherPlayer_f8b1>Another player</RimCoop.Msg.AnotherPlayer_f8b1>
+  <RimCoop.Msg.InvalidPresence_8402>Invalid presence</RimCoop.Msg.InvalidPresence_8402>
+  <RimCoop.Msg.ADecision_8f9c>A decision</RimCoop.Msg.ADecision_8f9c>
+  <RimCoop.Msg.NameTheColony_cf27>Name the colony</RimCoop.Msg.NameTheColony_cf27>
+  <RimCoop.Msg.NameTheSettlement_dc2b>Name the settlement</RimCoop.Msg.NameTheSettlement_dc2b>
+  <RimCoop.Msg.NameTheColonyAndSettlement_e632>Name the colony and settlement</RimCoop.Msg.NameTheColonyAndSettlement_e632>
+  <RimCoop.Msg.GiveAName_166e>Give a name</RimCoop.Msg.GiveAName_166e>
+  <RimCoop.Msg.EditPath_b8a8>Edit path{SP}</RimCoop.Msg.EditPath_b8a8>
+  <RimCoop.Msg.UnknownField_bd4d>Unknown field{SP}</RimCoop.Msg.UnknownField_bd4d>
+  <RimCoop.Msg.UnknownFilterEdit_8a7f>Unknown filter edit{SP}</RimCoop.Msg.UnknownFilterEdit_8a7f>
+  <RimCoop.Msg.ALiveColonyIsRequiredFor_fa50>A live colony is required for a native game checkpoint</RimCoop.Msg.ALiveColonyIsRequiredFor_fa50>
+  <RimCoop.Msg.RimWorldDidNotCreateTheTemporary_21c2>RimWorld did not create the temporary checkpoint file</RimCoop.Msg.RimWorldDidNotCreateTheTemporary_21c2>
+  <RimCoop.Msg.NativeCheckpointIsEmptyOrExceeds_eb92>Native checkpoint is empty or exceeds the transfer limit</RimCoop.Msg.NativeCheckpointIsEmptyOrExceeds_eb92>
+  <RimCoop.Msg.ALiveColonyIsRequiredTo_3359>A live colony is required to reload the checkpoint</RimCoop.Msg.ALiveColonyIsRequiredTo_3359>
+  <RimCoop.Msg.InvalidNativeCheckpointPayload_a2de>Invalid native checkpoint payload</RimCoop.Msg.InvalidNativeCheckpointPayload_a2de>
+  <RimCoop.Msg.MedicalOperationLimitReached_fb58>Medical operation limit reached</RimCoop.Msg.MedicalOperationLimitReached_fb58>
+  <RimCoop.Msg.SwitchTheHostToThisMap_2b41>Switch the host to this map first</RimCoop.Msg.SwitchTheHostToThisMap_2b41>
+  <RimCoop.Msg.PawnIsNoLongerInThe_47f5>Pawn is no longer in the colony</RimCoop.Msg.PawnIsNoLongerInThe_47f5>
+  <RimCoop.Msg.UnknownInteractionMenu_6f35>Unknown interaction menu</RimCoop.Msg.UnknownInteractionMenu_6f35>
+  <RimCoop.Msg.TargetIsAbsentOrHidden_def5>Target is absent or hidden</RimCoop.Msg.TargetIsAbsentOrHidden_def5>
+  <RimCoop.Msg.PawnCannotReceiveOrders_4287>Pawn cannot receive orders</RimCoop.Msg.PawnCannotReceiveOrders_4287>
+  <RimCoop.Msg.NativeDialogExpired_129b>Native dialog expired</RimCoop.Msg.NativeDialogExpired_129b>
+  <RimCoop.Msg.InvalidDialogButton_4699>Invalid dialog button</RimCoop.Msg.InvalidDialogButton_4699>
+  <RimCoop.Msg.NativeDialogHasNoSuchButton_97e9>Native dialog has no such button</RimCoop.Msg.NativeDialogHasNoSuchButton_97e9>
+  <RimCoop.Msg.InvalidSliderButton_c846>Invalid slider button</RimCoop.Msg.InvalidSliderButton_c846>
+  <RimCoop.Msg.InvalidNativeAmount_feba>Invalid native amount</RimCoop.Msg.InvalidNativeAmount_feba>
+  <RimCoop.Msg.InteractionExpiredRefreshItsMenu_41da>Interaction expired; refresh its menu</RimCoop.Msg.InteractionExpiredRefreshItsMenu_41da>
+  <RimCoop.Msg.NativeActionChangedRefreshItsMenu_d422>Native action changed; refresh its menu</RimCoop.Msg.NativeActionChangedRefreshItsMenu_d422>
+  <RimCoop.Msg.MedicalBillExpired_1b71>Medical bill expired</RimCoop.Msg.MedicalBillExpired_1b71>
+  <RimCoop.Msg.InvalidSuspension_5f19>Invalid suspension</RimCoop.Msg.InvalidSuspension_5f19>
+  <RimCoop.Msg.InvalidOrderOffset_0661>Invalid order offset</RimCoop.Msg.InvalidOrderOffset_0661>
+  <RimCoop.Msg.ItemNoLongerBelongsToThis_322b>Item no longer belongs to this pawn</RimCoop.Msg.ItemNoLongerBelongsToThis_322b>
+  <RimCoop.Msg.ForcedApparelUnavailable_71e6>Forced apparel unavailable</RimCoop.Msg.ForcedApparelUnavailable_71e6>
+  <RimCoop.Msg.PawnCannotIngestThisInventoryItem_da19>Pawn cannot ingest this inventory item</RimCoop.Msg.PawnCannotIngestThisInventoryItem_da19>
+  <RimCoop.Msg.ItemIsLockedQuestOwnedOr_c154>Item is locked, quest-owned or cannot be dropped</RimCoop.Msg.ItemIsLockedQuestOwnedOr_c154>
+  <RimCoop.Msg.UnknownInventoryAction_c4b9>Unknown inventory action</RimCoop.Msg.UnknownInventoryAction_c4b9>
+  <RimCoop.Msg.UnnamedPolicy_9bd1>Unnamed policy</RimCoop.Msg.UnnamedPolicy_9bd1>
+  <RimCoop.Msg.PawnNoLongerControlledOrHosted_d117>Pawn no longer controlled or hosted by colony</RimCoop.Msg.PawnNoLongerControlledOrHosted_d117>
+  <RimCoop.Msg.MedicalCareSettingUnavailable_205c>Medical care setting unavailable</RimCoop.Msg.MedicalCareSettingUnavailable_205c>
+  <RimCoop.Msg.SelfTendRequiresACapableColonist_02f7>Self-tend requires a capable colonist</RimCoop.Msg.SelfTendRequiresACapableColonist_02f7>
+  <RimCoop.Msg.PawnIsIncapableOfDoctorWork_df4d>Pawn is incapable of Doctor work</RimCoop.Msg.PawnIsIncapableOfDoctorWork_df4d>
+  <RimCoop.Msg.HostilityResponseUnavailable_043b>Hostility response unavailable</RimCoop.Msg.HostilityResponseUnavailable_043b>
+  <RimCoop.Msg.ApparelControlUnavailable_f25e>Apparel control unavailable</RimCoop.Msg.ApparelControlUnavailable_f25e>
+  <RimCoop.Msg.UnknownPawnPolicyAction_7269>Unknown pawn policy action</RimCoop.Msg.UnknownPawnPolicyAction_7269>
+  <RimCoop.Msg.PolicyExpiredRefreshItsCatalogue_2dbe>Policy expired; refresh its catalogue</RimCoop.Msg.PolicyExpiredRefreshItsCatalogue_2dbe>
+  <RimCoop.Msg.ThisPolicyTypeCannotBeAssigned_b334>This policy type cannot be assigned to this pawn</RimCoop.Msg.ThisPolicyTypeCannotBeAssigned_b334>
+  <RimCoop.Msg.UnknownPolicyType_d632>Unknown policy type</RimCoop.Msg.UnknownPolicyType_d632>
+  <RimCoop.Msg.PolicyLimitReached_83d4>Policy limit reached</RimCoop.Msg.PolicyLimitReached_83d4>
+  <RimCoop.Msg.PolicyWasDeletedOrBelongsTo_7d9c>Policy was deleted or belongs to an earlier world</RimCoop.Msg.PolicyWasDeletedOrBelongsTo_7d9c>
+  <RimCoop.Msg.PolicyUnavailable_8b0b>Policy unavailable</RimCoop.Msg.PolicyUnavailable_8b0b>
+  <RimCoop.Msg.PolicyNameMustContain180_16cf>Policy name must contain 1–80 printable characters</RimCoop.Msg.PolicyNameMustContain180_16cf>
+  <RimCoop.Msg.PolicyIsInUse_88fd>Policy is in use</RimCoop.Msg.PolicyIsInUse_88fd>
+  <RimCoop.Msg.ChooseAnExistingPolicyOfThe_0810>Choose an existing policy of the same type</RimCoop.Msg.ChooseAnExistingPolicyOfThe_0810>
+  <RimCoop.Msg.DrugPolicyRequired_9818>Drug policy required</RimCoop.Msg.DrugPolicyRequired_9818>
+  <RimCoop.Msg.DrugNoLongerExists_5b8e>Drug no longer exists</RimCoop.Msg.DrugNoLongerExists_5b8e>
+  <RimCoop.Msg.AddictionSettingUnavailable_4f04>Addiction setting unavailable</RimCoop.Msg.AddictionSettingUnavailable_4f04>
+  <RimCoop.Msg.RecreationSettingUnavailable_92c9>Recreation setting unavailable</RimCoop.Msg.RecreationSettingUnavailable_92c9>
+  <RimCoop.Msg.InvalidScheduleFlag_cecc>Invalid schedule flag</RimCoop.Msg.InvalidScheduleFlag_cecc>
+  <RimCoop.Msg.InvalidInventoryAmount_f630>Invalid inventory amount</RimCoop.Msg.InvalidInventoryAmount_f630>
+  <RimCoop.Msg.FrequencyMustBe0125_e9cd>Frequency must be 0.1–25 days</RimCoop.Msg.FrequencyMustBe0125_e9cd>
+  <RimCoop.Msg.ThresholdMustBe1100Percent_0593>Threshold must be 1–100 percent</RimCoop.Msg.ThresholdMustBe1100Percent_0593>
+  <RimCoop.Msg.UnknownDrugSetting_21ef>Unknown drug setting</RimCoop.Msg.UnknownDrugSetting_21ef>
+  <RimCoop.Msg.ThisPolicyHasNoItemFilter_01d1>This policy has no item filter</RimCoop.Msg.ThisPolicyHasNoItemFilter_01d1>
+  <RimCoop.Msg.ItemOutsidePolicyFilter_2b14>Item outside policy filter</RimCoop.Msg.ItemOutsidePolicyFilter_2b14>
+  <RimCoop.Msg.InvalidApparelHitPointsRange_0b43>Invalid apparel hit points range</RimCoop.Msg.InvalidApparelHitPointsRange_0b43>
+  <RimCoop.Msg.InvalidApparelQualityRange_78c0>Invalid apparel quality range</RimCoop.Msg.InvalidApparelQualityRange_78c0>
+  <RimCoop.Msg.UnknownPolicyEdit_7316>Unknown policy edit</RimCoop.Msg.UnknownPolicyEdit_7316>
+  <RimCoop.Msg.WorkTableNoLongerAvailable_f5d8>Work table no longer available</RimCoop.Msg.WorkTableNoLongerAvailable_f5d8>
+  <RimCoop.Msg.StyleExpiredOrUnavailableForThis_32d7>Style expired or unavailable for this recipe</RimCoop.Msg.StyleExpiredOrUnavailableForThis_32d7>
+  <RimCoop.Msg.BillChangedOrNoLongerExists_f5a7>Bill changed or no longer exists</RimCoop.Msg.BillChangedOrNoLongerExists_f5a7>
+  <RimCoop.Msg.SpecialIngredientFilterUnavailable_957d>Special ingredient filter unavailable</RimCoop.Msg.SpecialIngredientFilterUnavailable_957d>
+  <RimCoop.Msg.InvalidOrMandatoryBillIngredient_161f>Invalid or mandatory bill ingredient</RimCoop.Msg.InvalidOrMandatoryBillIngredient_161f>
+  <RimCoop.Msg.InvalidSuspensionState_1560>Invalid suspension state</RimCoop.Msg.InvalidSuspensionState_1560>
+  <RimCoop.Msg.InvalidRepeatSettings_45c5>Invalid repeat settings</RimCoop.Msg.InvalidRepeatSettings_45c5>
+  <RimCoop.Msg.RecipeCannotCountProducts_8f8f>Recipe cannot count products</RimCoop.Msg.RecipeCannotCountProducts_8f8f>
+  <RimCoop.Msg.InvalidBillReorder_7017>Invalid bill reorder</RimCoop.Msg.InvalidBillReorder_7017>
+  <RimCoop.Msg.BillIsAtEdgeOfQueue_1b96>Bill is at edge of queue</RimCoop.Msg.BillIsAtEdgeOfQueue_1b96>
+  <RimCoop.Msg.UnsupportedStoreMode_d4a1>Unsupported store mode</RimCoop.Msg.UnsupportedStoreMode_d4a1>
+  <RimCoop.Msg.StorageGroupExpired_d31a>Storage group expired</RimCoop.Msg.StorageGroupExpired_d31a>
+  <RimCoop.Msg.StorageGroupCannotAcceptProducts_23b9>Storage group cannot accept products</RimCoop.Msg.StorageGroupCannotAcceptProducts_23b9>
+  <RimCoop.Msg.IngredientRadiusMustBe0999_eac1>Ingredient radius must be 0–999</RimCoop.Msg.IngredientRadiusMustBe0999_eac1>
+  <RimCoop.Msg.WorkerUnavailable_0066>Worker unavailable</RimCoop.Msg.WorkerUnavailable_0066>
+  <RimCoop.Msg.RecipeRequiresAMechanitor_fe3e>Recipe requires a mechanitor</RimCoop.Msg.RecipeRequiresAMechanitor_fe3e>
+  <RimCoop.Msg.PawnCannotPerformThisWork_c6c1>Pawn cannot perform this work</RimCoop.Msg.PawnCannotPerformThisWork_c6c1>
+  <RimCoop.Msg.InvalidWorkerSkillRange_b36b>Invalid worker skill range</RimCoop.Msg.InvalidWorkerSkillRange_b36b>
+  <RimCoop.Msg.CountingGroupExpired_1a86>Counting group expired</RimCoop.Msg.CountingGroupExpired_1a86>
+  <RimCoop.Msg.ResumeThresholdMustBeBelowTarget_b5bf>Resume threshold must be below target count</RimCoop.Msg.ResumeThresholdMustBeBelowTarget_b5bf>
+  <RimCoop.Msg.InvalidProductCountingFlag_0c4c>Invalid product counting flag</RimCoop.Msg.InvalidProductCountingFlag_0c4c>
+  <RimCoop.Msg.InvalidHitPointRange_8d42>Invalid hit point range</RimCoop.Msg.InvalidHitPointRange_8d42>
+  <RimCoop.Msg.InvalidWorkerGroup_2bf9>Invalid worker group</RimCoop.Msg.InvalidWorkerGroup_2bf9>
+  <RimCoop.Msg.SlaveryRequiresIdeology_cf9c>Slavery requires Ideology</RimCoop.Msg.SlaveryRequiresIdeology_cf9c>
+  <RimCoop.Msg.ThisWorkCannotBeAssignedTo_4b16>This work cannot be assigned to mechs</RimCoop.Msg.ThisWorkCannotBeAssignedTo_4b16>
+  <RimCoop.Msg.InvalidBillName_c645>Invalid bill name</RimCoop.Msg.InvalidBillName_c645>
+  <RimCoop.Msg.UnsupportedBillAction_d892>Unsupported bill action</RimCoop.Msg.UnsupportedBillAction_d892>
+  <RimCoop.Msg.PrerequisitesIncomplete_0a7b>Prerequisites incomplete</RimCoop.Msg.PrerequisitesIncomplete_0a7b>
+  <RimCoop.Msg.TechprintsRequired_e86c>Techprints required</RimCoop.Msg.TechprintsRequired_e86c>
+  <RimCoop.Msg.ResearchBenchOrFacilitiesRequired_7a26>Research bench or facilities required</RimCoop.Msg.ResearchBenchOrFacilitiesRequired_7a26>
+  <RimCoop.Msg.MechanitorRequired_8070>Mechanitor required</RimCoop.Msg.MechanitorRequired_8070>
+  <RimCoop.Msg.AnalysisRequired_d32c>Analysis required</RimCoop.Msg.AnalysisRequired_d32c>
+  <RimCoop.Msg.InspectionRequired_85a0>Inspection required</RimCoop.Msg.InspectionRequired_85a0>
+  <RimCoop.Msg.ResearchConfirmationExpired_e517>Research confirmation expired</RimCoop.Msg.ResearchConfirmationExpired_e517>
+  <RimCoop.Msg.UnknownOrUnavailableResearch_6ebe>Unknown or unavailable research</RimCoop.Msg.UnknownOrUnavailableResearch_6ebe>
+  <RimCoop.Msg.NoActiveResearchInThisCategory_f059>No active research in this category</RimCoop.Msg.NoActiveResearchInThisCategory_f059>
+  <RimCoop.Msg.ResearchChangedRefreshBeforeStopping_718f>Research changed; refresh before stopping</RimCoop.Msg.ResearchChangedRefreshBeforeStopping_718f>
+  <RimCoop.Msg.InvalidResearchAction_8938>Invalid research action</RimCoop.Msg.InvalidResearchAction_8938>
+  <RimCoop.Msg.UnknownOrUnsupportedResearch_0f19>Unknown or unsupported research</RimCoop.Msg.UnknownOrUnsupportedResearch_0f19>
+  <RimCoop.Msg.ResearchRefusedByTheGame_ebdc>Research refused by the game</RimCoop.Msg.ResearchRefusedByTheGame_ebdc>
+  <RimCoop.Msg.HostStopped_f3ea>Host stopped</RimCoop.Msg.HostStopped_f3ea>
+  <RimCoop.Msg.SteamCouldNotReachTheOther_039c>Steam could not reach the other player (error{SP}</RimCoop.Msg.SteamCouldNotReachTheOther_039c>
+  <RimCoop.Msg.SteamIsNotRunning_f0b6>Steam is not running</RimCoop.Msg.SteamIsNotRunning_f0b6>
+  <RimCoop.Msg.TheHostDidNotAnswerThrough_433b>The host did not answer through Steam</RimCoop.Msg.TheHostDidNotAnswerThrough_433b>
+  <RimCoop.Msg.TheOtherPlayerClosedTheConnection_0131>The other player closed the connection</RimCoop.Msg.TheOtherPlayerClosedTheConnection_0131>
+  <RimCoop.Msg.SteamRefusedToSend_2102>Steam refused to send</RimCoop.Msg.SteamRefusedToSend_2102>
+  <RimCoop.Msg.NoDataFromTheOtherPlayer_eae4>No data from the other player for{SP}</RimCoop.Msg.NoDataFromTheOtherPlayer_eae4>
+  <RimCoop.Msg.FormCaravan_421f>Form caravan</RimCoop.Msg.FormCaravan_421f>
+  <RimCoop.Msg.Mass_6d2c>Mass:{SP}</RimCoop.Msg.Mass_6d2c>
+  <RimCoop.Msg.NativeConfirmation_be4b>Native confirmation</RimCoop.Msg.NativeConfirmation_be4b>
+  <RimCoop.Msg.SelectedMapIsNoLongerAvailable_9587>Selected map is no longer available</RimCoop.Msg.SelectedMapIsNoLongerAvailable_9587>
+  <RimCoop.Msg.NativeOptionExpiredReopenItsMenu_fdb9>Native option expired; reopen its menu</RimCoop.Msg.NativeOptionExpiredReopenItsMenu_fdb9>
+  <RimCoop.Msg.CaravanIsNoLongerControlled_fd8f>Caravan is no longer controlled</RimCoop.Msg.CaravanIsNoLongerControlled_fd8f>
+  <RimCoop.Msg.InvalidDestination_17c9>Invalid destination</RimCoop.Msg.InvalidDestination_17c9>
+  <RimCoop.Msg.CaravanCannotReachThisTile_27c3>Caravan cannot reach this tile</RimCoop.Msg.CaravanCannotReachThisTile_27c3>
+  <RimCoop.Msg.WorldTargetExpired_84d7>World target expired</RimCoop.Msg.WorldTargetExpired_84d7>
+  <RimCoop.Msg.FinishOrCancelTheCurrentDraft_3502>Finish or cancel the current draft first</RimCoop.Msg.FinishOrCancelTheCurrentDraft_3502>
+  <RimCoop.Msg.CaravanFormationCurrentlyRequiresAHome_ae9a>Caravan formation currently requires a home map</RimCoop.Msg.CaravanFormationCurrentlyRequiresAHome_ae9a>
+  <RimCoop.Msg.QuestExpired_2843>Quest expired</RimCoop.Msg.QuestExpired_2843>
+  <RimCoop.Msg.AcceptRewardOption_7b88>Accept reward option{SP}</RimCoop.Msg.AcceptRewardOption_7b88>
+  <RimCoop.Msg.StartANativeTradeInteractionFirst_edab>Start a native trade interaction first</RimCoop.Msg.StartANativeTradeInteractionFirst_edab>
+  <RimCoop.Msg.AnotherPlayerIsEditingThisTrade_a48f>Another player is editing this trade</RimCoop.Msg.AnotherPlayerIsEditingThisTrade_a48f>
+  <RimCoop.Msg.DraftExpiredOrBelongsToAnother_f1fa>Draft expired or belongs to another player</RimCoop.Msg.DraftExpiredOrBelongsToAnother_f1fa>
+  <RimCoop.Msg.DraftChangedRefreshBeforeEditingOr_e7be>Draft changed; refresh before editing or committing</RimCoop.Msg.DraftChangedRefreshBeforeEditingOr_e7be>
+  <RimCoop.Msg.TransferAmountIsNoLongerAllowed_9788>Transfer amount is no longer allowed</RimCoop.Msg.TransferAmountIsNoLongerAllowed_9788>
+  <RimCoop.Msg.ThisDraftHasNoCaravanRoute_161b>This draft has no caravan route</RimCoop.Msg.ThisDraftHasNoCaravanRoute_161b>
+  <RimCoop.Msg.InvalidDestinationTile_67bb>Invalid destination tile</RimCoop.Msg.InvalidDestinationTile_67bb>
+  <RimCoop.Msg.TradeChangedBeforeConfirmation_e64f>Trade changed before confirmation</RimCoop.Msg.TradeChangedBeforeConfirmation_e64f>
+  <RimCoop.Msg.UnknownWorldAction_4d24>Unknown world action</RimCoop.Msg.UnknownWorldAction_4d24>
+  <RimCoop.Msg.QuestCanNoLongerBeAccepted_bc8b>Quest can no longer be accepted</RimCoop.Msg.QuestCanNoLongerBeAccepted_bc8b>
+  <RimCoop.Msg.UnknownZoneAction_692e>Unknown zone action</RimCoop.Msg.UnknownZoneAction_692e>
+  <RimCoop.Msg.ZoneNoLongerExists_0a29>Zone no longer exists</RimCoop.Msg.ZoneNoLongerExists_0a29>
+  <RimCoop.Msg.UnsupportedZone_95ab>Unsupported zone</RimCoop.Msg.UnsupportedZone_95ab>
+  <RimCoop.Msg.InvalidZoneRectangleMaximum4096Cells_5ba8>Invalid zone rectangle (maximum 4096 cells)</RimCoop.Msg.InvalidZoneRectangleMaximum4096Cells_5ba8>
+  <RimCoop.Msg.ZoneCellIsHidden_3296>Zone cell is hidden</RimCoop.Msg.ZoneCellIsHidden_3296>
+  <RimCoop.Msg.RectangleOverlapsAnotherZone_e6d2>Rectangle overlaps another zone</RimCoop.Msg.RectangleOverlapsAnotherZone_e6d2>
+  <RimCoop.Msg.CellCannotBelongToThisZone_70ff>Cell cannot belong to this zone</RimCoop.Msg.CellCannotBelongToThisZone_70ff>
+  <RimCoop.Msg.NoZoneCellsWouldChange_eaa4>No zone cells would change</RimCoop.Msg.NoZoneCellsWouldChange_eaa4>
+  <RimCoop.Msg.ExpansionMustTouchTheSelectedZone_462e>Expansion must touch the selected zone</RimCoop.Msg.ExpansionMustTouchTheSelectedZone_462e>
+  <RimCoop.Msg.InvalidZoneName_6d01>Invalid zone name</RimCoop.Msg.InvalidZoneName_6d01>
+  <RimCoop.Msg.PlantIsUnavailableForThisZone_549f>Plant is unavailable for this zone</RimCoop.Msg.PlantIsUnavailableForThisZone_549f>
+  <RimCoop.Msg.InvalidZoneToggle_ce38>Invalid zone toggle</RimCoop.Msg.InvalidZoneToggle_ce38>
+  <RimCoop.Msg.InvalidHitPointPercentages_663f>Invalid hit point percentages</RimCoop.Msg.InvalidHitPointPercentages_663f>
+  <RimCoop.Msg.ItemCannotBeStored_6f81>Item cannot be stored</RimCoop.Msg.ItemCannotBeStored_6f81>
+  <RimCoop.Msg.ActionIsUnavailableForThisZone_1665>Action is unavailable for this zone</RimCoop.Msg.ActionIsUnavailableForThisZone_1665>
+  <RimCoop.Msg.Name_7aa3>Name{SP}</RimCoop.Msg.Name_7aa3>
+  <RimCoop.Msg.CouldNotSendThroughThePortal_b672>Could not send through the portal</RimCoop.Msg.CouldNotSendThroughThePortal_b672>
+  <RimCoop.Msg.NothingIsSelectedToSend_5a43>Nothing is selected to send</RimCoop.Msg.NothingIsSelectedToSend_5a43>
+  <RimCoop.Msg.OnlyTheHostCanDoThis_538f>Only the host can do this in co-op; ask the host</RimCoop.Msg.OnlyTheHostCanDoThis_538f>
+  <RimCoop.Msg.TheGravshipCouldNotTakeOff_0684>The gravship could not take off</RimCoop.Msg.TheGravshipCouldNotTakeOff_0684>
+  <RimCoop.Msg.TheLandingIsNoLongerWaiting_879d>The landing is no longer waiting</RimCoop.Msg.TheLandingIsNoLongerWaiting_879d>
+  <RimCoop.Msg.IncompatibleStorageTypes_66d6>Incompatible storage types</RimCoop.Msg.IncompatibleStorageTypes_66d6>
+  <RimCoop.Msg.StorageLinkTargetExpired_b1af>Storage link target expired</RimCoop.Msg.StorageLinkTargetExpired_b1af>
+  <RimCoop.Msg.ThisBuildingDoesNotAcceptA_5a91>This building does not accept a material</RimCoop.Msg.ThisBuildingDoesNotAcceptA_5a91>
+  <RimCoop.Msg.YourCopyOfTheColonyWas_b0d6>Your copy of the colony was saved as{SP}</RimCoop.Msg.YourCopyOfTheColonyWas_b0d6>
+  <RimCoop.Msg.ThisAllowToolActionIsNot_b298>This Allow Tool action is not synchronized in co-op yet; it was not applied</RimCoop.Msg.ThisAllowToolActionIsNot_b298>
+  <RimCoop.Msg.InvalidCommand_7ac5>Invalid command</RimCoop.Msg.InvalidCommand_7ac5>
+  <RimCoop.Msg.UnknownAllowToolAction_63ea>Unknown Allow Tool action</RimCoop.Msg.UnknownAllowToolAction_63ea>
+  <RimCoop.Msg.AllowToolHasChangedThisAction_0b52>Allow Tool has changed; this action cannot be replayed</RimCoop.Msg.AllowToolHasChangedThisAction_0b52>
+  <RimCoop.Msg.AllowToolHasChangedThisSetting_c5f8>Allow Tool has changed; this setting cannot be replayed</RimCoop.Msg.AllowToolHasChangedThisSetting_c5f8>
+  <RimCoop.Msg.WorldChangedReopenBuild_b035>World changed; reopen Build</RimCoop.Msg.WorldChangedReopenBuild_b035>
+  <RimCoop.Msg.ClickAMapCellToPlace_24cc>Click a map cell to place{SP}</RimCoop.Msg.ClickAMapCellToPlace_24cc>
+  <RimCoop.Msg.NoProductionTableIsAvailableOn_dc3b>No production table is available on the host</RimCoop.Msg.NoProductionTableIsAvailableOn_dc3b>
+  <RimCoop.Msg.Offline_e01f>Offline</RimCoop.Msg.Offline_e01f>
+  <RimCoop.Msg.Connecting_fd3e>Connecting…</RimCoop.Msg.Connecting_fd3e>
+  <RimCoop.Msg.Stopped_1b90>Stopped:{SP}</RimCoop.Msg.Stopped_1b90>
+  <RimCoop.Msg.ThisModActionIsNotAvailable_2be1>This mod action is not available on this computer</RimCoop.Msg.ThisModActionIsNotAvailable_2be1>
+  <RimCoop.Msg.OnlyTheHostCanDoThis_e62f>Only the host can do this</RimCoop.Msg.OnlyTheHostCanDoThis_e62f>
+  <RimCoop.Msg.OnlyTheHostCanChangeThis_c916>Only the host can change this</RimCoop.Msg.OnlyTheHostCanChangeThis_c916>
+  <RimCoop.Msg.AModSSynchronizedMethodIs_fb5d>A mod's synchronized method is unknown on this computer:{SP}</RimCoop.Msg.AModSSynchronizedMethodIs_fb5d>
+  <RimCoop.Msg.AModSSynchronizedActionIs_8005>A mod's synchronized action is unknown on this computer:{SP}</RimCoop.Msg.AModSSynchronizedActionIs_8005>
+  <RimCoop.Msg.AModSSynchronizedSettingIs_0edd>A mod's synchronized setting is unknown on this computer:{SP}</RimCoop.Msg.AModSSynchronizedSettingIs_0edd>
+  <RimCoop.Msg.AModSSynchronizedCallCould_7be3>A mod's synchronized call could not be read:{SP}</RimCoop.Msg.AModSSynchronizedCallCould_7be3>
+  <RimCoop.Msg.AModSSynchronizedActionCould_bd0a>A mod's synchronized action could not be read:{SP}</RimCoop.Msg.AModSSynchronizedActionCould_bd0a>
+  <RimCoop.Msg.AModSSynchronizedSettingCould_9b18>A mod's synchronized setting could not be read:{SP}</RimCoop.Msg.AModSSynchronizedSettingCould_9b18>
+  <RimCoop.Msg.AModSSynchronizedCallFailed_5c3d>A mod's synchronized call failed:{SP}</RimCoop.Msg.AModSSynchronizedCallFailed_5c3d>
+  <RimCoop.Msg.TheObjectOfAModS_d363>The object of a mod's synchronized call no longer exists</RimCoop.Msg.TheObjectOfAModS_d363>
+  <RimCoop.Msg.TheObjectOfAModS_9d31>The object of a mod's setting no longer exists</RimCoop.Msg.TheObjectOfAModS_9d31>
+  <RimCoop.Msg.ThisModActionCannotBeSynchronized_2b84>This mod action cannot be synchronized in co-op; it was not applied</RimCoop.Msg.ThisModActionCannotBeSynchronized_2b84>
+  <RimCoop.Msg.ThisChangeIsTooLargeTo_9336>This change is too large to synchronize at once</RimCoop.Msg.ThisChangeIsTooLargeTo_9336>
+  <RimCoop.Msg.ChooseAnItemOrPatient_6e29>Choose an item or patient</RimCoop.Msg.ChooseAnItemOrPatient_6e29>
+  <RimCoop.Msg.ChooseATarget_9e97>Choose a target</RimCoop.Msg.ChooseATarget_9e97>
+  <RimCoop.Msg.HostHasNotAllowedPawnOrders_9ab2>Host has not allowed pawn orders</RimCoop.Msg.HostHasNotAllowedPawnOrders_9ab2>
+  <RimCoop.Msg.SelectAndDraftAControllableColonist_c70c>Select and draft a controllable colonist first</RimCoop.Msg.SelectAndDraftAControllableColonist_c70c>
+  <RimCoop.Msg.WorldOrdersUnavailableUntilTheHost_455a>World orders unavailable until the host state is ready</RimCoop.Msg.WorldOrdersUnavailableUntilTheHost_455a>
+  <RimCoop.Msg.Completed_1798>Completed</RimCoop.Msg.Completed_1798>
+  <RimCoop.Msg.WorldChangedReopenAssignments_1651>World changed; reopen assignments</RimCoop.Msg.WorldChangedReopenAssignments_1651>
+  <RimCoop.Msg.HostConfiguringANewColony_3dfc>Host configuring a new colony</RimCoop.Msg.HostConfiguringANewColony_3dfc>
+  <RimCoop.Msg.CouldNotOpenNewGameSetup_b186>Could not open new game setup:{SP}</RimCoop.Msg.CouldNotOpenNewGameSetup_b186>
+  <RimCoop.Msg.LoadingSave_2646>Loading save:{SP}</RimCoop.Msg.LoadingSave_2646>
+  <RimCoop.Msg.CouldNotLoadSave_59a4>Could not load save:{SP}</RimCoop.Msg.CouldNotLoadSave_59a4>
+</LanguageData>

@@ -1,0 +1,157 @@
+using System;
+using HarmonyLib;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// RimWorld 1.6 schedules path jobs at the start of a tick (Map.MapPreTick → PathFinder.PathFinderTick)
+/// and only waits for them at the start of the next tick. One of those jobs,
+/// <c>PathGridDoorsBlockedJob</c>, runs on a worker thread and reads live game objects (other pawns'
+/// positions and jobs, door state) while the main thread keeps ticking and moving them. The result
+/// depends on thread timing, so two lockstep peers can compute different paths from the same state
+/// (seen in QA run 20261024-123050: a wandering animal took different routes on host and guest).
+///
+/// While lockstep owns the clock, the scheduled jobs are completed immediately after scheduling, so
+/// they see exactly the state at MapPreTick on every peer. Results are still handed out at the start
+/// of the next tick, as in vanilla; only the race is removed. Costs some main-thread wait per tick.
+/// </summary>
+[HarmonyPatch(typeof(PathFinder), nameof(PathFinder.PathFinderTick))]
+static class DeterministicPathfindingPatch {
+ static readonly Action<PathFinder> forceComplete = AccessTools.MethodDelegate<Action<PathFinder>>(AccessTools.Method(typeof(PathFinder), "ForceCompleteScheduledJobs"));
+
+ static void Postfix(PathFinder __instance) {
+  if (Session.LockstepControllingClock) forceComplete(__instance);
+ }
+}
+}
+
+namespace RimCoop {
+/// <summary>
+/// Map.MapUpdate runs once per rendered frame and, besides drawing, catches up four pieces of
+/// simulation state that are recomputed lazily from dirty flags: power nets and connections, the
+/// region grid, regions and rooms, and the glow grid. Peers group ticks into frames differently (the
+/// host may run three ticks in one frame, a guest applies the same batch in another frame), so in
+/// lockstep these recomputations happened after different ticks on different peers. Region layout then
+/// differs, and paths built on it differ (QA run 20261024-140037: a colonist took another route), and
+/// lighting or power changes would take effect a tick apart.
+///
+/// While the shared simulation runs, the same four updates are made at the start of every tick, in
+/// MapUpdate's order. Whatever a frame recomputes between two ticks is then exactly what the next tick
+/// would have recomputed, so every peer sees the same state at every tick.
+///
+/// The sky is the fifth: SkyManagerUpdate sets the map's current sky and sky glow once per frame from
+/// the time of day, weather and conditions, and the simulation reads that glow (outdoor light for
+/// rest, darkness, solar power). At x3 the host runs several ticks per frame and the guest groups them
+/// differently, so around dawn and dusk the peers saw different light at the same tick (QA run
+/// 20261027-193725: Rand use split 8 ticks after switching to x3 at dawn, and an animal later chose
+/// another job). The sky is now set at the start of every tick, as SkyManagerUpdate would set it.
+/// </summary>
+[HarmonyPatch(typeof(TickManager), nameof(TickManager.DoSingleTick))]
+static class DeterministicMapUpdatesPatch {
+ static readonly Func<SkyManager, SkyTarget> currentSkyTarget = AccessTools.MethodDelegate<Func<SkyManager, SkyTarget>>(AccessTools.Method(typeof(SkyManager), "CurrentSkyTarget"));
+ static readonly AccessTools.FieldRef<SkyManager, SkyTarget> curSky = AccessTools.FieldRefAccess<SkyManager, SkyTarget>("curSky");
+ static readonly AccessTools.FieldRef<SkyManager, float> curSkyGlow = AccessTools.FieldRefAccess<SkyManager, float>("curSkyGlowInt");
+
+ static void Prefix() {
+  if (!Session.InSimulation) return;
+  var maps = Find.Maps;
+  for (int i = 0; i < maps.Count; i++) {
+   var map = maps[i];
+   map.powerNetManager.UpdatePowerNetsAndConnections_First();
+   map.regionGrid.UpdateClean();
+   map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
+   map.glowGrid.GlowGridUpdate_First();
+   var sky = map.skyManager;
+   var target = currentSkyTarget(sky);
+   curSky(sky) = target;
+   curSkyGlow(sky) = target.glow;
+  }
+ }
+}
+}
+
+namespace RimCoop {
+/// <summary>
+/// Player UI between ticks (right-click menus, tooltips, inspect panels) asks the same questions the
+/// simulation asks — can this pawn reach that cell, how dangerous is that region — and RimWorld caches
+/// the answers: the reachability cache until regions change, region dangers for the current tick
+/// number. Such answers exist on one peer only (QA runs 20261024-152908 and -162056: paths diverged
+/// right after the guest built a right-click menu). Clearing them only where the UI touched them would
+/// itself make peers differ, so every peer clears the same caches at the same points:
+/// the reachability cache before every batch, and region danger caches before every batch that carries
+/// commands (commands run before the batch's first tick, at the tick number the UI just used; ticks
+/// themselves start a new tick number and recompute dangers anyway).
+/// </summary>
+static class UiCacheGuard {
+ static readonly AccessTools.FieldRef<Region, int> dangersForTick = AccessTools.FieldRefAccess<Region, int>("cachedDangersForTick");
+ static readonly AccessTools.FieldRef<int> safeRangesForTick = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Region), "cachedSafeTemperatureRangesForTick"));
+
+ /// <summary>Called by host and guests right before a batch's commands run, inside the simulation.</summary>
+ internal static void ForgetUiAnswers(int commands) {
+  var maps = Find.Maps;
+  for (int i = 0; i < maps.Count; i++) {
+   var map = maps[i];
+   map.reachability.ClearCache();
+   if (commands > 0) foreach (var region in map.regionGrid.AllRegions_NoRebuild_InvalidAllowed) dangersForTick(region) = -1;
+  }
+  if (commands > 0) safeRangesForTick() = -1;
+ }
+}
+}
+
+namespace RimCoop {
+/// <summary>
+/// A pawn keeps its chosen melee verb (with its target and the tick it was chosen) for 60 ticks, and
+/// choosing one draws Rand. Player UI asks for it too — the right-click menu builds melee attack options
+/// (FloatMenuUtility.GetMeleeAttackAction), tooltips and gizmos call Pawn.TryGetAttackVerb — so on the
+/// peer whose player looked, the shared simulation then found a cached verb and skipped two Rand draws
+/// the other peers made (QA run 20261025-231449: host drew Pawn_MeleeVerbs.ChooseMeleeVerb at tick 2445,
+/// the guest did not, and an animal picked another wander cell). Outside the simulation the call still
+/// answers, but the pawn's cache and Rand are put back as they were.
+/// </summary>
+[HarmonyPatch(typeof(RimWorld.Pawn_MeleeVerbs), nameof(RimWorld.Pawn_MeleeVerbs.TryGetMeleeVerb))]
+static class MeleeVerbUiIsolation {
+ static readonly AccessTools.FieldRef<RimWorld.Pawn_MeleeVerbs, Verb> verbRef = AccessTools.FieldRefAccess<RimWorld.Pawn_MeleeVerbs, Verb>("curMeleeVerb");
+ static readonly AccessTools.FieldRef<RimWorld.Pawn_MeleeVerbs, Thing> targetRef = AccessTools.FieldRefAccess<RimWorld.Pawn_MeleeVerbs, Thing>("curMeleeVerbTarget");
+ static readonly AccessTools.FieldRef<RimWorld.Pawn_MeleeVerbs, int> tickRef = AccessTools.FieldRefAccess<RimWorld.Pawn_MeleeVerbs, int>("curMeleeVerbUpdateTick");
+ static readonly AccessTools.FieldRef<RimWorld.Pawn_MeleeVerbs, int> terrainTickRef = AccessTools.FieldRefAccess<RimWorld.Pawn_MeleeVerbs, int>("lastTerrainBasedVerbUseTick");
+ static readonly AccessTools.FieldRef<RimWorld.Pawn_MeleeVerbs, RimWorld.Pawn_MeleeVerbs_TerrainSource> terrainRef = AccessTools.FieldRefAccess<RimWorld.Pawn_MeleeVerbs, RimWorld.Pawn_MeleeVerbs_TerrainSource>("terrainVerbs");
+
+ internal struct Saved { public bool active; public Verb verb; public Thing target; public int tick, terrainTick; public RimWorld.Pawn_MeleeVerbs_TerrainSource terrain; }
+
+ static void Prefix(RimWorld.Pawn_MeleeVerbs __instance, out Saved __state) {
+  __state = default;
+  if (!Session.LockstepControllingClock || Session.InSimulation) return;
+  __state = new Saved { active = true, verb = verbRef(__instance), target = targetRef(__instance), tick = tickRef(__instance), terrainTick = terrainTickRef(__instance), terrain = terrainRef(__instance) };
+  Rand.PushState();
+ }
+
+ static Exception? Finalizer(RimWorld.Pawn_MeleeVerbs __instance, Saved __state, Exception? __exception) {
+  if (!__state.active) return __exception;
+  verbRef(__instance) = __state.verb;
+  targetRef(__instance) = __state.target;
+  tickRef(__instance) = __state.tick;
+  terrainTickRef(__instance) = __state.terrainTick;
+  terrainRef(__instance) = __state.terrain;
+  Rand.PopState();
+  return __exception;
+ }
+}
+}
+
+namespace RimCoop {
+/// <summary>
+/// StatWorker keeps a short-lived cache of stat values (GetStatValue with cacheStaleAfterTicks): the value
+/// computed first is reused until it is that many ticks old. Player UI (inspect pane, tooltips, gizmos,
+/// work tab) asks for stats too, so on the peer whose player looked, the shared simulation later read a
+/// value computed at another tick than the other peers did — a hauling pawn whose load changed moved at
+/// another speed and stood one cell apart (live game, host log 2026-10-31: "pawn.621 host 118,116 |
+/// guest 119,116"). Outside the simulation the cache is now neither read nor filled.
+/// </summary>
+[HarmonyPatch(typeof(RimWorld.StatWorker), nameof(RimWorld.StatWorker.GetValue), new[] { typeof(Thing), typeof(bool), typeof(int) })]
+static class StatCacheUiIsolation {
+ static void Prefix(ref int cacheStaleAfterTicks) {
+  if (cacheStaleAfterTicks >= 0 && Session.LockstepControllingClock && !Session.InSimulation) cacheStaleAfterTicks = -1;
+ }
+}
+}

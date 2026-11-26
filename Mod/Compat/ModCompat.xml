@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  RimCoop: co-op compatibility of mods, shown in the game's mod list (tag at the end of each row).
+  status: Native (works as is) | Limited (works, with limits) | NeedsWork (desync until RimCoop supports it) | Unsupported.
+  Mods not listed here get an automatic verdict (no code / code not checked / suspicious calls found).
+  Checked against the 1.6 assemblies of each mod, 2026-10-30 (RimCoop 0.18, protocol 42).
+-->
+<ModCompat>
+
+  <!-- ===== Libraries ===== -->
+  <mod packageId="brrainz.harmony" steamId="2009463077" status="Native">
+    <name>Harmony</name>
+    <note lang="Russian">Библиотека патчей, её использует и сам RimCoop.</note>
+    <note lang="English">Patching library; RimCoop itself uses it.</note>
+  </mod>
+  <mod packageId="UnlimitedHugs.HugsLib" steamId="818773962" status="Native">
+    <name>HugsLib</name>
+    <note lang="Russian">Библиотека. Для Allow Tool RimCoop сравнивает при подключении те настройки из общего файла HugsLib, которые влияют на игру. Shift/Ctrl, о которых спрашивают моды на HugsLib, во время игры берутся из команды игрока, а не с клавиатуры каждого компьютера.</note>
+    <note lang="English">Library. For Allow Tool, RimCoop compares on join the settings in HugsLib's shared file that change the game. Shift/Ctrl asked for by HugsLib-based mods during play come from the player's command, not from each computer's keyboard.</note>
+  </mod>
+  <mod packageId="adaptive.storage.framework" steamId="3033901359" status="Limited">
+    <name>Adaptive Storage Framework</name>
+    <note lang="Russian">Хранилища, настройки склада и кнопки работают. Не синхронизирована только кнопка «выбросить» во вкладке содержимого (ContentsITab.EjectThing): нажатие гостя сработает только у него. Пока выбрасывайте вещи приказом пешке.</note>
+    <note lang="English">Storage, storage settings and buttons work. Only the "drop" button in the contents tab (ContentsITab.EjectThing) is not synchronized yet: a guest's click only happens on their side. Drop items with a pawn order for now.</note>
+  </mod>
+
+  <!-- ===== Work out of the box ===== -->
+  <mod packageId="FrozenSnowFox.FilthVanishesWithRainAndTime" steamId="1508341791" status="Native">
+    <name>[FSF] Filth Vanishes With Rain And Time</name>
+    <note lang="Russian">Только XML-патчи.</note>
+    <note lang="English">XML patches only.</note>
+  </mod>
+  <mod packageId="automatic.bionicicons" steamId="1677616980" status="Native">
+    <name>Bionic icons</name>
+    <note lang="Russian">Только значки в интерфейсе.</note>
+    <note lang="English">Interface icons only.</note>
+  </mod>
+  <mod packageId="LazyCat.NoPseudoTranslate" steamId="2808842065" status="Native">
+    <name>No Pseudo Translate</name>
+    <note lang="Russian">Влияет только на текст в режиме разработчика, а он в кооперативе выключен.</note>
+    <note lang="English">Only changes text in developer mode, which is off in co-op.</note>
+  </mod>
+  <mod packageId="kamikadza13.NonUnoPinata" steamId="2782016838" status="Native">
+    <name>Non uno Pinata rus</name>
+    <note lang="Russian">Перевод. Совместимость определяется самим модом Non uno Pinata.</note>
+    <note lang="English">Translation. Compatibility depends on Non uno Pinata itself.</note>
+  </mod>
+  <mod packageId="DawnsGlow.qualcolor" steamId="3513846773" status="Native">
+    <name>Quality Colors (Continued)</name>
+    <note lang="Russian">Только цвета в интерфейсе. Пока настройки цветов должны совпадать у всех игроков (RimCoop сравнивает настройки всех модов).</note>
+    <note lang="English">Interface colours only. For now the colour settings must match for all players (RimCoop compares every mod's settings).</note>
+  </mod>
+  <mod packageId="brrainz.cameraplus" steamId="867467808" status="Native">
+    <name>Camera+</name>
+    <note lang="Russian">Камера и маркеры — только интерфейс. Правила маркеров хранятся в сохранении, поэтому после перезапуска гостя у него будут правила хоста. Пока настройки мода должны совпадать у всех игроков.</note>
+    <note lang="English">Camera and markers are interface only. Marker rules are stored in the save, so after a guest restarts they get the host's rules. For now the mod settings must match for all players.</note>
+  </mod>
+  <mod packageId="Jaxe.RimHUD" steamId="1508850027" status="Native">
+    <name>RimHUD</name>
+    <note lang="Russian">Интерфейс. Выбор еды, одежды, зоны и расписания в нём идёт через те же действия, что и в обычной игре, и синхронизируется. Пока настройки мода должны совпадать у всех игроков.</note>
+    <note lang="English">Interface. Food, outfit, area and schedule pickers use the same actions as the base game and are synchronized. For now the mod settings must match for all players.</note>
+  </mod>
+  <mod packageId="fed1sPlay.PawnTargetFix" steamId="2014789938" status="Native">
+    <name>Pawn Target Fix</name>
+    <note lang="Russian">Меняет выбор цели. Кэш сбрасывается каждый тик, результат у всех одинаковый. Настройки должны совпадать (это проверяется при подключении).</note>
+    <note lang="English">Changes target selection. Its cache is cleared every tick, so the result is the same for everyone. Settings must match (checked on join).</note>
+  </mod>
+  <mod packageId="legodude17.smartdecon" steamId="2398365712" status="Native">
+    <name>Smarter Deconstruction and Mining</name>
+    <note lang="Russian">Только проверка крыш перед работой, результат у всех одинаковый. Сборки мода есть только для 1.2–1.4 — убедитесь, что он вообще загружается в 1.6.</note>
+    <note lang="English">Only checks roofs before work, with the same result for everyone. The mod only ships builds for 1.2–1.4 — make sure it loads in 1.6 at all.</note>
+  </mod>
+  <mod packageId="Dubwise.DubsBreakMod" steamId="1722398508" status="Native">
+    <name>Dubs Break Mod</name>
+    <note lang="Russian">Меняет только пороги срывов, результат у всех одинаковый. Настройки должны совпадать (это проверяется при подключении).</note>
+    <note lang="English">Only changes mental break thresholds, with the same result for everyone. Settings must match (checked on join).</note>
+  </mod>
+  <mod packageId="madarauchiha.undraftaftertucking" steamId="2157495459" status="Native">
+    <name>Undraft After Tucking</name>
+    <note lang="Russian">Маленький патч: снимает призыв после того, как пешку уложили в кровать.</note>
+    <note lang="English">Small patch that undrafts a pawn after it tucks someone into bed.</note>
+  </mod>
+  <mod packageId="Memegoddess.PickUpAndHaul" steamId="3526273433" status="Native">
+    <name>Pick Up And Haul - Continued</name>
+    <note lang="Russian">Только логика переноски. Случайности не через Rand и реального времени нет, порядок вещей одинаковый. Стоит проверить в долгой игре.</note>
+    <note lang="English">Hauling logic only. No randomness outside Rand, no wall-clock time, and the item order is the same everywhere. Worth checking in a long session.</note>
+  </mod>
+
+  <!-- ===== Work with limits ===== -->
+  <mod packageId="sarg.smartspeed" steamId="1504723424" status="Native">
+    <name>Smart Speed</name>
+    <note lang="Russian">Скорость задаёт хост, его настройки Smart Speed действуют для всех. Гости тоже могут включать ультраскорость (RimCoop 0.24), темп ограничен 60×.</note>
+    <note lang="English">The host sets the speed and their Smart Speed settings apply to everyone. Guests can pick ultrafast too (RimCoop 0.24); the rate is capped at 60×.</note>
+  </mod>
+  <mod packageId="sbz.NeatStorage" steamId="3416243474" status="Limited">
+    <name>[sbz] Neat Storage</name>
+    <note lang="Russian">Только XML поверх Adaptive Storage Framework, ограничения такие же: кнопка «выбросить» во вкладке содержимого пока не синхронизирована.</note>
+    <note lang="English">XML on top of Adaptive Storage Framework, with the same limit: the "drop" button in the contents tab is not synchronized yet.</note>
+  </mod>
+  <mod packageId="sbz.GravshipStorage" steamId="3537905298" status="Limited">
+    <name>[sbz] Gravship Storage</name>
+    <note lang="Russian">Только XML поверх Adaptive Storage Framework, ограничения такие же: кнопка «выбросить» во вкладке содержимого пока не синхронизирована.</note>
+    <note lang="English">XML on top of Adaptive Storage Framework, with the same limit: the "drop" button in the contents tab is not synchronized yet.</note>
+  </mod>
+  <mod packageId="sbz.NeatStorageFridge" steamId="3486264784" status="Limited">
+    <name>[sbz] Fridge</name>
+    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Патчи проходимости результат у всех одинаковый. Ограничения как у ASF: кнопка «выбросить» пока не синхронизирована.</note>
+    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Its reachability patches give the same result for everyone. Same limit as ASF: the "drop" button is not synchronized yet.</note>
+  </mod>
+
+  <!-- ===== Desync until RimCoop supports them ===== -->
+  <mod packageId="avilmask.CommonSense" steamId="1561769193" status="NeedsWork">
+    <name>Common Sense</name>
+    <note lang="Russian">При блуждании в непогоду мод берёт случайное число из UnityEngine.Random, а не из генератора игры, — у игроков выходит разное (рассинхрон в дождь и снег). Отметки «выгрузить» во вкладке снаряжения ставятся только у того, кто нажал.</note>
+    <note lang="English">While wandering in bad weather it draws a random number from UnityEngine.Random instead of the game's generator, so players get different results (desync in rain and snow). "Unload" marks in the gear tab are only set for the player who clicked.</note>
+  </mod>
+  <mod packageId="dhultgren.smarterconstruction" steamId="2202185773" status="NeedsWork">
+    <name>Smarter Construction</name>
+    <note lang="Russian">Приоритет строительства считается с System.Random — у игроков разный порядок стройки, будет рассинхрон.</note>
+    <note lang="English">Construction priority uses System.Random, so players build in a different order: desync.</note>
+  </mod>
+  <mod packageId="MemeGoddess.RunAndGun" steamId="3562365100" status="NeedsWork">
+    <name>RunAndGun - Continued</name>
+    <note lang="Russian">Будут ли враги стрелять при бегстве, решает UnityEngine.Random — рассинхрон в боях с отступлением. Переключатель «стрелять на ходу» синхронизируется.</note>
+    <note lang="English">Whether fleeing enemies shoot is decided by UnityEngine.Random: desync in fights where enemies flee. The "run and gun" toggle is synchronized.</note>
+  </mod>
+  <mod packageId="Fuu.BloodAnimations" steamId="3228047321" status="Limited">
+    <name>Blood Animations</name>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): гильзы и брызги крови больше не влияют на общую случайность. В кооперативе кровь от летящих брызг не оставляет пятен (обычные пятна крови от ран остаются).</note>
+    <note lang="English">Supported (RimCoop 0.24): casings and blood flecks no longer touch the shared random stream. In co-op, flying blood flecks leave no filth (normal blood filth from wounds stays).</note>
+  </mod>
+  <mod packageId="avilmask.NonUnoPinata" steamId="1778821244" status="NeedsWork">
+    <name>Non uno Pinata (don't drop items)</name>
+    <note lang="Russian">Сама механика (вещи не выпадают) работает. Но отметки «что снимать» во вкладке снаряжения ставятся только у того, кто нажал.</note>
+    <note lang="English">The mechanic itself (items are not dropped) works. But the "what to strip" marks in the gear tab are only set for the player who clicked.</note>
+  </mod>
+  <mod packageId="UnlimitedHugs.AllowTool" steamId="761421485" status="Native">
+    <name>Allow Tool</name>
+    <note lang="Russian">Полностью поддерживается (RimCoop 0.19). Синхронизированы: все инструменты (разрешить, запретить, срочно унести, добить, собрать зрелое) кликом, кнопками на вещах и перетаскиванием; «разрешить всё»; выборочная добыча; все пункты ПКМ-меню на кнопках приказов и горячая клавиша действия (с видимой областью, выделением и Shift/Ctrl того, кто нажал); охота отряда и её настройки. «Выделить похожие» меняет только ваше выделение. Список «срочно унести» у всех считается одинаково. Настройки, влияющие на игру (типы работ, навык и разрешение для «добить», охота отряда), сравниваются при подключении. Настройки выборочной добычи у каждого игрока свои.</note>
+    <note lang="English">Fully supported (RimCoop 0.19). Synchronized: every tool (allow, forbid, haul urgently, finish off, harvest fully grown) by click, by buttons on things and by dragging; "allow all"; strip mining; every right-click menu action on order buttons and the context hotkey (with the area, selection and Shift/Ctrl of the player who used it); party hunting and its options. "Select similar" only changes your own selection. The urgent haul list is computed the same way everywhere. Settings that change the game (work types, finish-off skill and unforbid, party hunting) are compared on join. Strip-mine settings are personal.</note>
+  </mod>
+  <mod packageId="kearril.ChooseWhereToLand" steamId="3537970831" status="Limited">
+    <name>Choose Where To Land</name>
+    <note lang="Russian">Поддерживается с ограничением (RimCoop 0.24): в кооперативе выбор места не открывается, капсулы и шаттлы садятся рядом с колонией — как в моде при отмене выбора.</note>
+    <note lang="English">Supported with a limit (RimCoop 0.24): in co-op the spot picker does not open; pods and shuttles land near the colony, as the mod does when the picker is cancelled.</note>
+  </mod>
+  <mod packageId="radio14.PrisonerManagementPanel" steamId="3523828989" status="Limited">
+    <name>Prisoner Management Panel</name>
+    <note lang="Russian">Поддерживается с ограничением (RimCoop 0.24): окна мода у гостей только для просмотра, изменения хоста доходят до гостей перезагрузкой. Извлечение генов по расписанию идёт у всех одинаково, на всех картах колонии.</note>
+    <note lang="English">Supported with a limit (RimCoop 0.24): the mod's windows are view-only for guests; the host's changes reach guests by a reload. Scheduled gene extraction runs the same everywhere, on every colony map.</note>
+  </mod>
+  <mod packageId="PureMJ.MjRimMods.SmartMeditation" steamId="2800676538" status="NeedsWork">
+    <name>Smart Meditation</name>
+    <note lang="Russian">При выборе отдыха мод берёт случайность из System.Random — у игроков разные решения, рассинхрон.</note>
+    <note lang="English">Uses System.Random when choosing recreation, so players get different decisions: desync.</note>
+  </mod>
+  <mod packageId="Memegoddess.SmartMedicine" steamId="3526251680" status="NeedsWork">
+    <name>Smart Medicine - Continued</name>
+    <note lang="Russian">Лечение работает. Не синхронизированы: запас лекарств (вкладка снаряжения, окно запаса), лекарство на отдельную рану (ПКМ во вкладке здоровья) и «операции без ограничений».</note>
+    <note lang="English">Tending works. Not synchronized: medicine stock (gear tab, stock window), medicine per injury (right-click in the health tab) and "unlimited surgery".</note>
+  </mod>
+  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="NeedsWork">
+    <name>Map Preview</name>
+    <note lang="Russian">Само превью на карте мира — интерфейс. Перегенерация сида тайла меняет мир только у того, кто нажал, — новая карта сгенерируется по-разному. Не пользуйтесь перегенерацией в кооперативе.</note>
+    <note lang="English">The world-map preview itself is interface only. Rerolling a tile seed changes the world only for the player who clicked, so the new map generates differently. Do not reroll in co-op.</note>
+  </mod>
+  <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
+    <name>Character Editor</name>
+    <note lang="Russian">Редактор меняет пешек, вещи и фракции напрямую, поэтому в кооперативе им пользуется только хост: у гостей его окна открываются только для просмотра. Когда хост закончил править, гости загружают свежую копию игры хоста (несколько секунд).</note>
+    <note lang="English">The editor changes pawns, items and factions directly, so in co-op only the host uses it: guests see its windows view-only. When the host is done editing, guests load a fresh copy of the host's game (a few seconds).</note>
+  </mod>
+
+</ModCompat>

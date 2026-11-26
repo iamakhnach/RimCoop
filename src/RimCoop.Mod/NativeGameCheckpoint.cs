@@ -1,0 +1,49 @@
+using System;
+using System.IO;
+using System.Linq;
+using RimCoop.Core;
+using Verse;
+
+namespace RimCoop {
+// Captures a private, short-lived native RimWorld save for an initial client
+// Game load. It never overwrites the player's named colony save.
+internal static class NativeGameCheckpoint {
+ // Set while a received checkpoint waits to be loaded; deleted once the load finishes.
+ internal static string? PendingPath;
+ internal static byte[] Capture(){
+  if(Current.ProgramState!=ProgramState.Playing||Current.Game==null)throw new InvalidOperationException("A live colony is required for a native game checkpoint");
+  string name="RimCoopSync-"+Guid.NewGuid().ToString("N");
+  GameDataSaveLoader.SaveGame(name);
+  var file=GenFilePaths.AllSavedGameFiles.FirstOrDefault(f=>string.Equals(Path.GetFileNameWithoutExtension(f.Name),name,StringComparison.Ordinal));
+  if(file==null)throw new IOException("RimWorld did not create the temporary checkpoint file");
+  try{var bytes=File.ReadAllBytes(file.FullName);if(bytes.Length==0||bytes.Length>GameCheckpointWire.MaxBytes)throw new InvalidDataException("Native checkpoint is empty or exceeds the transfer limit");return bytes;}
+  finally{try{file.Delete();}catch(Exception e){Log.Warning("[RimCoop] Could not remove temporary checkpoint: "+e.Message);}}
+ }
+ // The checkpoint must be loaded through RimWorld's normal flow: GameDataSaveLoader.LoadGame
+ // switches to the Play scene, Root_Play.Start creates UIRoot_Play and only then loads the
+ // file. Calling SavedGameLoaderNow directly from the entry scene crashes in Find.MapUI.
+ // Loading from an active colony is allowed: GameDataSaveLoader replaces the local game, which
+ // is exactly what an existing guest must do when another peer joins and everyone reloads.
+ internal static void Load(byte[] bytes){
+  WriteAndLoad(GameCheckpointWire.Unpack(bytes),"RimCoopClient-");
+ }
+ // The host also continues from the checkpoint it captured, so derived state that the save
+ // rebuilds (room temperatures, rooms/regions, effecters, geysers) is reconstructed identically
+ // on every peer instead of letting the host continue from its live values.
+ internal static void LoadForHost(byte[] bytes){
+  if(Current.ProgramState!=ProgramState.Playing||Current.Game==null)throw new InvalidOperationException("A live colony is required to reload the checkpoint");
+  WriteAndLoad(bytes,"RimCoopHost-");
+ }
+ static void WriteAndLoad(byte[] bytes,string prefix){
+  if(bytes==null||bytes.Length==0||bytes.Length>GameCheckpointWire.MaxBytes)throw new InvalidDataException("Invalid native checkpoint payload");
+  string name=prefix+Guid.NewGuid().ToString("N");string path=GenFilePaths.FilePathForSavedGame(name);File.WriteAllBytes(path,bytes);
+  try{PendingPath=path;GameDataSaveLoader.LoadGame(new FileInfo(path));}
+  catch{DeletePending();throw;}
+ }
+ internal static void DeletePending(){
+  string? path=PendingPath;PendingPath=null;
+  if(path==null)return;
+  try{File.Delete(path);}catch(Exception e){Log.Warning("[RimCoop] Could not remove client checkpoint: "+e.Message);}
+ }
+}
+}

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- The assembly the Multiplayer API looks for ("Multiplayer", type Multiplayer.Common.MultiplayerAPIBridge).
+     It holds one field; RimCoop fills it at startup (src/RimCoop.Mod/MpApi/MpBridge.cs). No references. -->
+<PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>Multiplayer</AssemblyName><RootNamespace>Multiplayer.Common</RootNamespace><Nullable>disable</Nullable></PropertyGroup>
+<ItemGroup><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/></ItemGroup>
+</Project>

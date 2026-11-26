@@ -1,0 +1,66 @@
+[RimCoop] Initialized; Root.Update patch installed; protocol 10
+[RimCoop QA] Host started on generated test colony
+[RimCoop QA] Socket observer connected
+[RimCoop QA] Real map received: 250x250, 28325 entities
+[RimCoop QA] Spawn and stack count replicated
+[RimCoop QA] Deletion replicated
+[RimCoop QA] Remote pause applied to real TickManager
+[RimCoop QA] Remote draft applied to real colonist
+[RimCoop QA] Duplicate command received cached result
+[RimCoop QA] Invalid destination rejected
+[RimCoop QA] Real colonist reached remotely ordered destination
+[RimCoop QA] Revoked pawn permission prevented undraft
+[RimCoop QA] Remote undraft applied
+[RimCoop QA] Socket observer connected
+[RimCoop QA] Fresh connection received full live map
+[RimCoop QA] Expired connection command rejected
+[RimCoop QA] Ready for separate game client
+[RimCoop QA] External wait: tick=351 speed=Paused pawn=(128, 0, 101) job=Wait_Wander meleeDead= meleeDowned= meleeSpawned= corpse=
+[RimCoop QA] External wait: tick=497 speed=Paused pawn=(128, 0, 95) job=GotoWander meleeDead= meleeDowned= meleeSpawned= corpse=
+[RimCoop QA] Melee combat fixture spawned
+[RimCoop QA ATTACK] id=18 style=1 targetDowned=False
+[RimCoop QA ATTACK] accepted=True killDowned=False job=AttackMelee
+[RimCoop QA] External wait: tick=2093 speed=Superfast pawn=(124, 0, 101) job=Wait_Combat meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Ranged combat fixture spawned
+[RimCoop QA ATTACK] id=23 style=2 targetDowned=False
+[RimCoop QA ATTACK] accepted=True killDowned=False job=AttackStatic
+[RimCoop QA] External wait: tick=3948 speed=Superfast pawn=(124, 0, 101) job=AttackStatic meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Regression fixture: existing melee job with finish flag false
+[RimCoop QA ATTACK] id=29 style=3 targetDowned=True
+[RimCoop QA ATTACK] accepted=True killDowned=True job=AttackMelee
+[RimCoop QA] Regression: explicit finish flag retained on existing melee job
+[RimCoop QA] Colony work fixtures ready
+[RimCoop QA] External wait: tick=4034 speed=Paused pawn=(124, 0, 100) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] External wait: tick=4449 speed=Superfast pawn=(128, 0, 94) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone fixtures ready
+[RimCoop QA] Zone workers: temp=1.98053 haul=False sow=False jobs=Mushy:GotoWander,Anya:GotoWander,Tamara:GotoWander
+[RimCoop QA] External wait: tick=5990 speed=Paused pawn=(123, 0, 92) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone workers: temp=1.98053 haul=False sow=False jobs=Mushy:GotoWander,Anya:GotoWander,Tamara:GotoWander
+[RimCoop QA] External wait: tick=5990 speed=Paused pawn=(123, 0, 92) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone workers: temp=1.98053 haul=False sow=False jobs=Mushy:GotoWander,Anya:GotoWander,Tamara:GotoWander
+[RimCoop QA] External wait: tick=6356 speed=Superfast pawn=(117, 0, 84) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone workers: temp=3.633366 haul=True sow=True jobs=Mushy:Clean,Anya:Wait_Wander,Tamara:Clean
+[RimCoop QA] External wait: tick=8036 speed=Paused pawn=(115, 0, 54) job=Clean meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone workers: temp=3.633366 haul=True sow=True jobs=Mushy:Clean,Anya:Wait_Wander,Tamara:Clean
+[RimCoop QA] External wait: tick=8036 speed=Paused pawn=(115, 0, 54) job=Clean meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Assignment-controlled mining fixture ready
+[RimCoop QA] Zone workers: temp=4.190722 haul=True sow=True jobs=Mushy:Mine,Anya:Wait_Wander,Tamara:GotoWander
+[RimCoop QA] External wait: tick=9062 speed=Superfast pawn=(112, 0, 48) job=Mine meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone workers: temp=5.37656 haul=True sow=True jobs=Mushy:GotoWander,Anya:GotoWander,Tamara:GotoWander
+[RimCoop QA] External wait: tick=10094 speed=Paused pawn=(115, 0, 51) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Zone workers: temp=5.37656 haul=True sow=True jobs=Mushy:GotoWander,Anya:GotoWander,Tamara:GotoWander
+[RimCoop QA] External wait: tick=10094 speed=Paused pawn=(115, 0, 51) job=GotoWander meleeDead=True meleeDowned=False meleeSpawned=False corpse=37890
+[RimCoop QA] Native worker jobs confirmed: mine, chop, harvest, cut, deconstruct
+[RimCoop QA] Native haul and sow confirmed in remotely configured zones
+[RimCoop QA] Remote priorities drove native mining; schedule endpoints confirmed
+[RimCoop QA] Authority confirmed melee death and ranged damage
+[RimCoop QA] Map traffic: full=3, delta=122, fullBytes=7816616, deltaBytes=869441
+[RimCoop QA] Remote wall construction and deconstruction confirmed by colony AI
+[RimCoop QA] Separate game client verified against authoritative pawn
+[RimCoop QA] Native save queued with 32-second background barrier
+[RimCoop QA] Native save completed; post-save mutation created
+[RimCoop QA] Native load queued
+[RimCoop QA] Remote work priorities and all timetable hours survived save/load
+[RimCoop QA] New Game instance restored tick, pawn and zone settings; post-save item absent
+[RimCoop QA] Save/load and automatic client reconnect verified on authority
+[RimCoop QA] PASS map, spawn, deletion, pause, draft, move, duplicate, permission, reconnect, expired scope

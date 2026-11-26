@@ -1,0 +1,430 @@
+#!/usr/bin/env bash
+# Two-process lockstep QA for RimCoop on macOS. Prints exactly one verdict line:
+#   RESULT: PASS | RESULT: FAIL (<reasons>) | RESULT: TIMEOUT (<stage>)
+#
+# Usage (from Оригинал/RimCoop):
+#   qa/run.sh              build the QA DLL, run host + guest, score the logs
+#   qa/run.sh --no-build   reuse src/RimCoop.Mod/bin/QA/net472
+#   qa/run.sh --selftest   check that the scorer fails on known-bad logs (no game needed)
+#   qa/run.sh --score DIR  score host.log/guest.log already in DIR
+#   qa/run.sh --features   the same scenario plus the feature tour: every co-op feature (rituals, permits,
+#                          bills, orders, world map...) used once through the game's own code, with all DLC
+#   qa/run.sh --soak [N]   the same scenario plus N ticks (default 12000) at x3 without commands, which
+#                          must pass without a single resync (raids, weather, illness, traders play out)
+#
+# Never touches your game install, saves or settings: the game is cloned with APFS copy-on-write
+# (cp -c) into $QA_ROOT, and both instances use their own -savedatafolder profiles there.
+# Environment: RIMWORLD_APP (default: Steam install), QA_ROOT (default: ~/RimCoopQA),
+#              QA_TIMEOUT seconds for the whole scenario (default 900).
+#              QA_HOST_ARGS extra host flags, e.g. "-rimcooplegacyfeeds" to measure the old observer feeds.
+#              QA_TRACE=full also logs every path, every job decision and the call site of every Rand
+#                draw (slow; use it to find where host and guest differ once a run reports it).
+set -uo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+RIMWORLD_APP="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app}"
+QA_ROOT="${QA_ROOT:-$HOME/RimCoopQA}"
+QA_TIMEOUT_SET="${QA_TIMEOUT:-}"
+QA_TIMEOUT="${QA_TIMEOUT:-900}"
+PORT=30513
+CODE=654321
+EXPECTED_CHECKS="paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
+# --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
+FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action"
+# Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
+EXPECTED_HOST_CHECKS="host-autosave join-pause-notice dialog-host-pending dialog-host-presence dialog-host-resolved dialog-host-name"
+
+# ---- scorer -------------------------------------------------------------------------------------
+# score HOST_LOG GUEST_LOG -> prints the verdict, returns 0 only on PASS.
+score() {
+	local host="$1" guest="$2" reasons=()
+	[[ -s "$host" ]] || reasons+=("host log missing")
+	[[ -s "$guest" ]] || reasons+=("guest log missing")
+	if (( ${#reasons[@]} == 0 )); then
+		local f
+		for f in "$host" "$guest"; do
+			local who; who=$(basename "$f" .log)
+			grep -q '\[RimCoop\] Patch classes applied [0-9]*, empty 0, failed 0' "$f" || reasons+=("$who: patches not all applied")
+			grep -q 'Patch class .* could not be applied' "$f" && reasons+=("$who: patch error")
+			grep -q 'Slow receiver\|Guest rejected' "$f" && reasons+=("$who: connection dropped")
+		done
+		grep -q '\[RimCoop\] Lockstep resumed at tick' "$host" || reasons+=("host never resumed lockstep")
+		grep -q '\[RimCoop\] Lockstep client ready at tick' "$guest" || reasons+=("guest never became ready")
+		grep -q 'DESYNC at tick' "$host" && reasons+=("host reported DESYNC")
+		# A host save changes the game (RimWorld drops stale entries while writing); the guest must repeat it.
+		if grep -q 'QA AUTOSAVE\] queued' "$host" && ! grep -q "Repeated the host's save" "$guest"; then reasons+=("guest did not repeat the host's save"); fi
+		grep -q '\[RimCoop QA DONE\]' "$guest" || reasons+=("guest scenario did not finish")
+		local name
+		for name in $EXPECTED_CHECKS; do
+			if grep -q "\[RimCoop QA CHECK\] $name PASS" "$guest"; then :
+			elif grep -q "\[RimCoop QA CHECK\] $name FAIL" "$guest"; then reasons+=("check $name failed")
+			else reasons+=("check $name missing"); fi
+		done
+		for name in $EXPECTED_HOST_CHECKS; do
+			if grep -q "\[RimCoop QA HOSTCHECK\] $name PASS" "$host"; then :
+			elif grep -q "\[RimCoop QA HOSTCHECK\] $name FAIL" "$host"; then reasons+=("host check $name failed")
+			else reasons+=("host check $name missing"); fi
+		done
+		# Every command the guest applied must have been applied by the host at the same tick with
+		# the same result (both sides log CMDRESULT with -rimcoopcmdtrace).
+		local h g
+		h=$(grep -o 'CMDRESULT HOST\] .*' "$host" | sed 's/CMDRESULT HOST\] //' | sort)
+		g=$(grep -o 'CMDRESULT CLIENT\] .*' "$guest" | sed 's/CMDRESULT CLIENT\] //' | sort)
+		[[ -n "$g" ]] || reasons+=("guest applied no commands")
+		# State oracle: every digest the guest computed must equal the host's digest for that tick.
+		local hd gd
+		hd=$(grep -o 'DIGEST HOST\] tick=[0-9]* rand=[^ ]* map=[^ ]* pawns=[^ ]* things=[0-9]*' "$host" | sed 's/DIGEST HOST\] //;s/ rand=[^ ]*//' | sort)
+		gd=$(grep -o 'DIGEST CLIENT\] tick=[0-9]* rand=[^ ]* map=[^ ]* pawns=[^ ]* things=[0-9]*' "$guest" | sed 's/DIGEST CLIENT\] //;s/ rand=[^ ]*//' | sort)
+		local dcount; dcount=$(printf '%s' "$gd" | grep -c . || true)
+		(( dcount >= 10 )) || reasons+=("guest reported only $dcount digests")
+		local dmiss; dmiss=$(comm -13 <(printf '%s\n' "$hd") <(printf '%s\n' "$gd") | grep . | head -2)
+		[[ -z "$dmiss" ]] || reasons+=("digest differs: ${dmiss//$'\n'/ | }")
+		# Feature tour: every peer describes each result ("QA FSTATE"); the host's description must be identical.
+		local hf gf fmiss
+		hf=$(grep -o 'QA FSTATE\] .*' "$host" | sort)
+		gf=$(grep -o 'QA FSTATE\] .*' "$guest" | sort)
+		if [[ -n "$gf" ]]; then
+			# In the guest's order, so the first line named is where host and guest went apart.
+			fmiss=$(grep -o 'QA FSTATE\] .*' "$guest" | grep -vxFf <(printf '%s\n' "$hf") | sed 's/QA FSTATE\] //' | head -2)
+			[[ -z "$fmiss" ]] || reasons+=("feature state differs on the host (first: ${fmiss//$'\n'/ | }; host had: $(grep -o "QA FSTATE\] ${fmiss%% *} .*" "$host" | head -1 | sed 's/QA FSTATE\] //'))")
+		fi
+		if [[ -n "$g" ]]; then
+			local missing; missing=$(comm -13 <(printf '%s\n' "$h") <(printf '%s\n' "$g") | head -3)
+			[[ -z "$missing" ]] || reasons+=("command results differ: ${missing//$'\n'/ | }")
+		fi
+	fi
+	if (( ${#reasons[@]} == 0 )); then echo "RESULT: PASS"; return 0; fi
+	local joined; joined=$(printf '%s; ' "${reasons[@]}"); echo "RESULT: FAIL (${joined%; })"
+	explain_desync "$host" "$guest"
+	return 1
+}
+
+# Diagnostic only: tick rate against single player and traffic, from the QA PERF lines (10 s windows
+# while lockstep runs). Never changes the verdict.
+perf_summary() {
+	local host="$1" guest="$2" who f
+	for who in HOST CLIENT; do
+		f="$host"; [[ $who == CLIENT ]] && f="$guest"
+		grep -o "QA PERF $who\] .*" "$f" | awk -v who="$who" '
+			{ for (i = 1; i <= NF; i++) { split($i, kv, "="); v[kv[1]] = kv[2] }
+			  if (v["steady"] != "1") { skipped++; next }
+			  if (v["speed"] == "Paused" || v["expected"] + 0 <= 0) next
+			  n++; r = v["tps"] / v["expected"]; sum += r; if (n == 1 || r < min) min = r
+			  split(v["frameMs"], fm, "/"); fsum += fm[1]; s += v["sentKBs"]; rc += v["recvKBs"]
+			  if ("guestLagTicks" in v) { split(v["guestLagTicks"], lg, "/"); lagn++; lags += lg[1]; if (lg[2] + 0 > lagmax) lagmax = lg[2] + 0 } }
+			END { if (n == 0) { printf "Perf %s: no steady samples (%d with joins/transfers skipped)\n", who, skipped; exit }
+			      printf "Perf %s: %d steady samples (%d with joins/transfers skipped), tick rate %.0f%% of single player (min %.0f%%), frame %.1f ms, sent %.1f KB/s, received %.1f KB/s\n", who, n, skipped, 100 * sum / n, 100 * min, fsum / n, s / n, rc / n
+			      if (lagn > 0) printf "Perf %s: guest trails the host by %.0f ticks on average, %d at most (its screen shows the same game that much later)\n", who, lags / lagn, lagmax }'
+	done
+}
+
+# QA_UIWRITES=1: every game method that changed saved state outside a tick, with its call count and
+# the first caller chain, written to uiwrites.txt next to the logs; the summary names the busiest.
+uiwrite_report() {
+	local run="$1" who f role
+	grep -q 'QA UIWRITE\] probe' "$run/host.log" 2>/dev/null || return 0
+	: > "$run/uiwrites.txt"
+	for who in host guest; do
+		f="$run/$who.log"; role=HOST; [[ $who == guest ]] && role=CLIENT
+		grep -o "QA UIWRITE\] probe.*" "$f" | head -1 | sed "s/^/$who: /" >> "$run/uiwrites.txt"
+		perl -ne 'if (/QA UIWRITES '"$role"'\] tick=\d+ (.*)/) { $last = $1 } if (/QA UIWRITE '"$role"'\] first (\S+) tick=(\d+) via (.*)/) { $via{$1} = "tick $2 via $3" }
+			END { my %n = map { /^(.*)=(\d+)$/ ? ($1, $2) : () } split / /, $last; $n{$_} //= 1 for keys %via;
+			      for my $m (sort { $n{$b} <=> $n{$a} } keys %n) { print "'"$who"' $n{$m}x $m  ($via{$m})\n" } }' "$f" >> "$run/uiwrites.txt"
+	done
+	echo "UI writes: $(grep -c '^host ' "$run/uiwrites.txt") methods on the host, $(grep -c '^guest ' "$run/uiwrites.txt") on the guest changed game state outside a tick (all in $run/uiwrites.txt); busiest:"
+	grep '^\(host\|guest\) ' "$run/uiwrites.txt" | sort -t' ' -k2,2nr | head -12 | cut -c1-230 | sed 's/^/  /'
+}
+
+# Diagnostic only: the first tick, among ticks both peers simulated, where host and guest drew a
+# different number of Rand values or from different call sites, and how the two sequences differ.
+# Batches resynchronize Rand, so such a tick often does not change the verdict - but it is a desync
+# waiting to happen.
+rand_report() {
+	local host="$1" guest="$2" rt
+	grep -q 'QA RANDSITES HOST' "$host" && grep -q 'QA RANDSITES CLIENT' "$guest" || return 0
+	rt=$(join <(grep -o 'QA RANDSITES HOST\] tick=[0-9]* n=[^ ]* h=[^ ]*' "$host" | sed 's/.*tick=//' | sort -k1,1 -u) \
+	          <(grep -o 'QA RANDSITES CLIENT\] tick=[0-9]* n=[^ ]* h=[^ ]*' "$guest" | sed 's/.*tick=//' | sort -k1,1 -u) \
+		| awk '$2 != $4 || $3 != $5 {print $1}' | sort -n | head -1)
+	if [[ -z "$rt" ]]; then echo "Rand: host and guest drew the same values on every shared tick"; return 0; fi
+	echo "Rand: first tick with different draws: $rt (host < > guest):"
+	if ! grep -q "QA RANDDUMP HOST\] tick=$rt [^ ]" "$host"; then
+		echo "  counts differ; rerun with QA_TRACE=full to see which functions drew them"
+		join <(grep -o 'QA RANDSITES HOST\] tick=[0-9]* n=[^ ]*' "$host" | sed 's/.*tick=//' | sort -k1,1 -u) <(grep -o 'QA RANDSITES CLIENT\] tick=[0-9]* n=[^ ]*' "$guest" | sed 's/.*tick=//' | sort -k1,1 -u) | awk -v t="$rt" '$1 == t {print "  host " $2 ", guest " $3}'
+		return 0
+	fi
+	diff <(grep -o "QA RANDDUMP HOST\] tick=$rt .*" "$host" | head -1 | sed 's/.*tick=[0-9]* //' | perl -pe 's/ \| /\n/g; s/^[0-9]*@//mg') \
+	     <(grep -o "QA RANDDUMP CLIENT\] tick=$rt .*" "$guest" | head -1 | sed 's/.*tick=[0-9]* //' | perl -pe 's/ \| /\n/g; s/^[0-9]*@//mg') \
+		| grep '^[<>]' | head -12 | sed 's/^/  /'
+}
+
+# On a digest mismatch, prints which parts of the state differ at the first mismatching tick
+# (needs -rimcoopdigestparts lines in both logs). Diagnostic only; never changes the verdict.
+explain_desync() {
+	local host="$1" guest="$2" t
+	t=$(grep -o 'DESYNC at tick [0-9]*' "$host" | head -1 | grep -o '[0-9]*$')
+	if [[ -z "$t" ]]; then
+		t=$(comm -13 <(grep -o 'DIGEST HOST\] tick=[0-9]* rand=[^ ]* map=[^ ]* pawns=[^ ]*' "$host" | sed 's/DIGEST HOST\] //;s/ rand=[^ ]*//' | sort) \
+			<(grep -o 'DIGEST CLIENT\] tick=[0-9]* rand=[^ ]* map=[^ ]* pawns=[^ ]*' "$guest" | sed 's/DIGEST CLIENT\] //;s/ rand=[^ ]*//' | sort) \
+			| grep -o '^tick=[0-9]*' | grep -o '[0-9]*' | sort -n | head -1)
+	fi
+	[[ -n "$t" ]] || return 0
+	local hp gp
+	hp=$(grep -o "DIGESTPARTS HOST\] tick=$t | .*" "$host" | head -1)
+	gp=$(grep -o "DIGESTPARTS CLIENT\] tick=$t | .*" "$guest" | head -1)
+	if [[ -z "$hp" || -z "$gp" ]]; then echo "Desync details: no DIGESTPARTS lines for tick $t"; return 0; fi
+	echo "Desync details at tick $t (host < > guest):"
+	diff <(printf '%s\n' "${hp#*] }" | perl -pe 's/ \| /\n/g; s/;/\n/g') <(printf '%s\n' "${gp#*] }" | perl -pe 's/ \| /\n/g; s/;/\n/g') \
+		| grep '^[<>]' | head -40 | sed 's/^/  /'
+	# The very first job decision that differs since the guest joined (any pawn): what the peers decided
+	# differently and when, usually long before the 60-tick digest notices it.
+	local ready; ready=$(grep -o 'Lockstep client ready at tick [0-9]*' "$guest" | head -1 | grep -o '[0-9]*$')
+	if [[ -n "$ready" ]] && grep -q 'QA JOB HOST' "$host"; then
+		echo "First differing job decisions after the guest joined at tick $ready (host < > guest):"
+		diff <(grep -o 'QA JOB HOST\] .*' "$host" | sed 's/QA JOB HOST\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+		     <(grep -o 'QA JOB CLIENT\] .*' "$guest" | sed 's/QA JOB CLIENT\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+			| grep '^[<>]' | head -6 | sed 's/^/  /'
+	fi
+	# Wild plant spawn attempts: the first cell the peers judged differently, with every input.
+	if [[ -n "$ready" ]] && grep -q 'QA PLANT HOST' "$host"; then
+		local pl; pl=$(diff <(grep -o 'QA PLANT HOST\] .*' "$host" | sed 's/QA PLANT HOST\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+		                <(grep -o 'QA PLANT CLIENT\] .*' "$guest" | sed 's/QA PLANT CLIENT\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+			| grep '^[<>]' | head -4)
+		[[ -n "$pl" ]] && { echo "First wild plant attempt judged differently (host < > guest):"; printf '%s\n' "$pl" | sed 's/^/  /'; }
+	fi
+	# Mood updates: the first colonist mood the peers computed differently, with its thoughts.
+	if [[ -n "$ready" ]] && grep -q 'QA MOOD HOST' "$host"; then
+		local md; md=$(diff <(grep -o 'QA MOOD HOST\] .*' "$host" | sed 's/QA MOOD HOST\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+		                <(grep -o 'QA MOOD CLIENT\] .*' "$guest" | sed 's/QA MOOD CLIENT\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+			| grep '^[<>]' | head -2)
+		[[ -n "$md" ]] && { echo "First mood update computed differently (host < > guest):"; printf '%s\n' "$md" | cut -c1-600 | sed 's/^/  /'; }
+	fi
+	# First tick whose Rand call sites differ (count and hash per tick), and where the two sequences part.
+	if grep -q 'QA RANDSITES HOST' "$host"; then
+		local rt; rt=$(diff <(grep -o 'QA RANDSITES HOST\] tick=[0-9]* n=[^ ]* h=[^ ]*' "$host" | sed 's/QA RANDSITES HOST\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+		                <(grep -o 'QA RANDSITES CLIENT\] tick=[0-9]* n=[^ ]* h=[^ ]*' "$guest" | sed 's/QA RANDSITES CLIENT\] //' | awk -v t="$t" -v r="$ready" '{split($1,a,"="); if (a[2] <= t && a[2] > r) print}') \
+			| grep '^[<>]' | head -1 | grep -o 'tick=[0-9]*' | grep -o '[0-9]*')
+		if [[ -n "$rt" ]]; then
+			echo "First tick with different Rand use: $rt (host $(grep -o "QA RANDSITES HOST\] tick=$rt n=[0-9]*" "$host" | head -1 | sed 's/.*n=//') draws, guest $(grep -o "QA RANDSITES CLIENT\] tick=$rt n=[0-9]*" "$guest" | head -1 | sed 's/.*n=//'))"
+			grep -q "QA RANDDUMP HOST\] tick=$rt [^ ]" "$host" || echo "  rerun with QA_TRACE=full to see which functions drew them"
+			diff <(grep -o "QA RANDDUMP HOST\] tick=$rt .*" "$host" | head -1 | sed 's/.*tick=[0-9]* //' | perl -pe 's/ \| /\n/g') \
+			     <(grep -o "QA RANDDUMP CLIENT\] tick=$rt .*" "$guest" | head -1 | sed 's/.*tick=[0-9]* //' | perl -pe 's/ \| /\n/g') \
+				| grep '^[<>]' | head -12 | sed 's/^/  /'
+		fi
+	fi
+	# Paths of the pawns that differ, over the last 600 ticks: same request with another path means the
+	# path finder itself is not deterministic; different requests mean the pawn diverged before.
+	local id
+	grep -q 'QA PATH HOST' "$host" || return 0
+	for id in $(diff <(printf '%s\n' "${hp#*] }" | perl -pe 's/ \| /\n/g; s/;/\n/g') <(printf '%s\n' "${gp#*] }" | perl -pe 's/ \| /\n/g; s/;/\n/g') | grep '^[<>]' | grep -o '[0-9][0-9]*@' | tr -d '@' | sort -u | head -3); do
+		echo "Paths of pawn $id before tick $t (host < > guest):"
+		diff <(grep -o "QA PATH HOST\] tick=[0-9]* pawn=$id .*" "$host" | sed 's/QA PATH HOST\] //' | awk -v t="$t" '{split($1,a,"="); if (a[2] <= t && a[2] > t - 600) print}') \
+		     <(grep -o "QA PATH CLIENT\] tick=[0-9]* pawn=$id .*" "$guest" | sed 's/QA PATH CLIENT\] //' | awk -v t="$t" '{split($1,a,"="); if (a[2] <= t && a[2] > t - 600) print}') \
+			| grep '^[<>]' | head -8 | sed 's/^/  /'
+	done
+}
+
+# Feeds known-bad logs to the scorer; each must FAIL, and one good pair must PASS.
+selftest() {
+	local d; d=$(mktemp -d)
+	local good_host='[RimCoop] Patch classes applied 28, empty 0, failed 0.
+[RimCoop] Lockstep resumed at tick 700.
+[RimCoop QA CMDRESULT HOST] tick=760 action=Draft pawn=5 result=ok'
+	for n in $EXPECTED_HOST_CHECKS; do good_host+=$'\n'"[RimCoop QA HOSTCHECK] $n PASS x"; done
+	local good_guest_digests="" good_host_digests="" t
+	for t in 60 120 180 240 300 360 420 480 540 600; do
+		good_host_digests+="[RimCoop QA DIGEST HOST] tick=$t rand=1:2 map=0/250x250/pawns=3 pawns=ABC$t things=100"$'\n'
+		good_guest_digests+="[RimCoop QA DIGEST CLIENT] tick=$t rand=9:9 map=0/250x250/pawns=3 pawns=ABC$t things=100"$'\n'
+	done
+	local good_guest='[RimCoop] Patch classes applied 28, empty 0, failed 0.
+[RimCoop] Lockstep client ready at tick 700.
+[RimCoop QA CMDRESULT CLIENT] tick=760 action=Draft pawn=5 result=ok'
+	local checks=""; local n; for n in $EXPECTED_CHECKS; do checks+="[RimCoop QA CHECK] $n PASS x"$'\n'; done
+	printf '%s\n%s' "$good_host" "$good_host_digests" > "$d/host.log"; printf '%s\n%s%s[RimCoop QA DONE]\n' "$good_guest" "$good_guest_digests" "$checks" > "$d/guest.log"
+	local ok=1
+	score "$d/host.log" "$d/guest.log" > /dev/null || { echo "selftest: good logs did not pass"; ok=0; }
+	bad() { # name, sed expression applied to guest or host
+		cp "$d/host.log" "$d/h.log"; cp "$d/guest.log" "$d/g.log"
+		eval "$2"
+		if score "$d/h.log" "$d/g.log" > /dev/null; then echo "selftest: '$1' was scored PASS"; ok=0; fi
+	}
+	bad "desync"           'echo "[RimCoop] DESYNC at tick 840" >> "$d/h.log"'
+	bad "failed check"     'sed -i.bak "s/paused-order PASS/paused-order FAIL/" "$d/g.log"'
+	bad "missing check"    'sed -i.bak "/grouped-build/d" "$d/g.log"'
+	bad "not finished"     'sed -i.bak "/QA DONE/d" "$d/g.log"'
+	bad "result mismatch"  'sed -i.bak "s/result=ok/result=Pawn refused/" "$d/g.log"'
+	bad "patch failure"    'sed -i.bak "s/failed 0/failed 1/" "$d/h.log"'
+	bad "empty guest"      ': > "$d/g.log"'
+	bad "digest mismatch"  'sed -i.bak "s/pawns=ABC300 things=100/pawns=XYZ300 things=100/" "$d/g.log"'
+	bad "too few digests"  'sed -i.bak "/DIGEST CLIENT/d" "$d/g.log"'
+	bad "dropped"          'echo "[RimCoop] Guest rejected: Slow receiver" >> "$d/h.log"'
+	bad "host check fail"  'sed -i.bak "s/host-autosave PASS/host-autosave FAIL/" "$d/h.log"'
+	bad "host check gone"  'sed -i.bak "/HOSTCHECK/d" "$d/h.log"'
+	bad "feature state"    'echo "[RimCoop QA FSTATE] f-x guest-only" >> "$d/g.log"; echo "[RimCoop QA FSTATE] f-x host" >> "$d/h.log"'
+	bad "save not repeated" 'echo "[RimCoop QA AUTOSAVE] queued at tick 900" >> "$d/h.log"'
+	rm -rf "$d"
+	if (( ok )); then echo "RESULT: PASS (scorer selftest)"; return 0; fi
+	echo "RESULT: FAIL (scorer selftest)"; return 1
+}
+
+# ---- runner -------------------------------------------------------------------------------------
+PIDS=()
+cleanup() { local p; for p in "${PIDS[@]:-}"; do [[ -n "$p" ]] && kill "$p" 2>/dev/null; done; }
+trap cleanup EXIT
+
+wait_for() { # file pattern seconds pid
+	local file="$1" pattern="$2" limit="$3" pid="$4" t=0
+	while (( t < limit )); do
+		[[ -f "$file" ]] && grep -q "$pattern" "$file" && return 0
+		kill -0 "$pid" 2>/dev/null || return 2
+		# RimWorld stops writing a log after 10 000 messages: results would never appear and the games
+		# would keep running on their own (after the scenario the guest leaves and plays alone).
+		grep -qs 'Reached max messages limit' "${LOG_DIR:-/nonexistent}"/*.log && return 3
+		sleep 2; t=$((t + 2))
+	done
+	return 1
+}
+
+# QA_DLC=1: the test games also run Royalty, Ideology, Biotech, Anomaly and Odyssey (abilities, psycasts).
+DLC_MODS=""
+[[ -n "${QA_DLC:-}" ]] && DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+
+profile() { # dir
+	mkdir -p "$1/Config"
+	cat > "$1/Config/ModsConfig.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<ModsConfigData>
+  <version>$GAME_VERSION</version>
+  <activeMods>
+    <li>ludeon.rimworld</li>
+$DLC_MODS    <li>stickeers.rimcoop</li>
+  </activeMods>
+</ModsConfigData>
+EOF
+}
+
+main() {
+	local soak="" mode=""
+	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
+	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
+	local features=""
+	if [[ "${1:-}" == "--features" ]]; then
+		features="-rimcoopqafeatures"; QA_DLC=1
+		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+		EXPECTED_CHECKS="$EXPECTED_CHECKS $FEATURE_CHECKS"
+		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=1800
+		shift
+	fi
+	if [[ "${1:-}" == "--soak" ]]; then
+		soak="${2:-12000}"; [[ "$soak" =~ ^[0-9]+$ ]] || soak=12000
+		EXPECTED_CHECKS="$EXPECTED_CHECKS soak"
+		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=2400
+		shift; [[ "${1:-}" =~ ^[0-9]+$ ]] && shift
+	fi
+	# Cheap diagnostics always; the expensive traces only with QA_TRACE=full.
+	local trace="-rimcoopdigestparts -rimcooprandsites"
+	[[ "${QA_TRACE:-}" == "full" ]] && trace="$trace -rimcooppathtrace -rimcoopjobtrace -rimcoopplanttrace -rimcoopmoodtrace -rimcooprandsitesfull"
+	# QA_UIWRITES=1: list every game method that changed saved state outside the shared simulation.
+	[[ -n "${QA_UIWRITES:-}" ]] && trace="$trace -rimcoopuiwrites"
+	case "${1:-}" in
+		--selftest) selftest; exit $? ;;
+		--score) score "$2/host.log" "$2/guest.log"; v=$?; perf_summary "$2/host.log" "$2/guest.log"; rand_report "$2/host.log" "$2/guest.log"; exit $v ;;
+	esac
+	selftest > /dev/null || { echo "RESULT: FAIL (scorer selftest)"; exit 1; }
+	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
+	if [[ "${1:-}" != "--no-build" ]]; then
+		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true -v q --nologo > "$QA_ROOT.build.log" 2>&1 \
+			|| { echo "RESULT: FAIL (QA build failed, see $QA_ROOT.build.log)"; exit 1; }
+	fi
+	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net472"
+	[[ -f "$qa/RimCoop.dll" ]] || { echo "RESULT: FAIL (no QA build in $qa)"; exit 1; }
+
+	mkdir -p "$QA_ROOT"
+	local app="$QA_ROOT/RimWorldMac.app"
+	if [[ ! -d "$app" ]]; then cp -cR "$RIMWORLD_APP" "$app" 2>/dev/null || cp -R "$RIMWORLD_APP" "$app"; fi
+	local mod="$app/Mods/RimCoop"
+	rm -rf "$mod"; mkdir -p "$mod"
+	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
+	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/0Harmony.dll" "$qa/Multiplayer.dll" "$mod/Assemblies/"
+	GAME_VERSION=$(grep -o 'RimWorld [0-9][^ ]* rev[0-9]*' "$HOME/Library/Logs/Ludeon Studios/RimWorld by Ludeon Studios/Player.log" 2>/dev/null | head -1 | sed 's/RimWorld //')
+	GAME_VERSION="${GAME_VERSION:-1.6.4871 rev597}"
+	local run; run="$QA_ROOT/runs/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$run"; LOG_DIR="$run"
+	rm -rf "$QA_ROOT/host" "$QA_ROOT/guest"; profile "$QA_ROOT/host"; profile "$QA_ROOT/guest"
+	local bin; bin=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -1)
+	[[ -n "$bin" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
+	local window=(-screen-fullscreen 0 -screen-width 1024 -screen-height 720)
+
+	# --ui: one game in English, then one in Russian, open every RimCoop window in the main menu and
+	# save screenshots (tour-en-*.png, tour-ru-*.png) into the run folder.
+	if [[ "$mode" == "ui" ]]; then
+		local lang dir pid w
+		for lang in en ru; do
+			dir="$QA_ROOT/ui-$lang"; rm -rf "$dir"; profile "$dir"
+			if [[ "$lang" == "ru" ]]; then
+				printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<PrefsData>' '  <langFolderName>Russian (Русский)</langFolderName>' '</PrefsData>' > "$dir/Config/Prefs.xml"
+			fi
+			"$bin" "${window[@]}" -savedatafolder="$dir" -logFile "$run/ui-$lang.log" -rimcoopuitour > /dev/null 2>&1 &
+			pid=$!; PIDS+=("$pid"); disown "$pid"
+			wait_for "$run/ui-$lang.log" '\[RimCoop QA UITOUR DONE\]' 240 "$pid"
+			w=$?
+			kill "$pid" 2>/dev/null; sleep 2
+			(( w == 0 )) || { echo "RESULT: FAIL (UI tour in $lang did not finish, see $run/ui-$lang.log)"; exit 1; }
+		done
+		echo "RESULT: PASS (UI tour)"
+		ls "$run"/*.png 2>/dev/null | sed 's|.*/|  |'
+		echo "Logs: $run"
+		exit 0
+	fi
+
+	# --setup: the host opens a lobby and walks through the new-colony pages; the guest must show each one
+	# as the game's own window (SetupMirror) and end with the host's pawns. Screenshots: setup-*.png.
+	if [[ "$mode" == "setup" ]]; then
+		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" -rimcoopqasetuphost ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
+		local sh=$!; PIDS+=("$sh"); disown "$sh"
+		wait_for "$run/host.log" 'autohost listening' 300 "$sh" || { echo "RESULT: FAIL (host did not open the lobby, see $run/host.log)"; exit 1; }
+		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqasetupguest -rimcoopqashot="$run/setup.png" > /dev/null 2>&1 &
+		local sg=$!; PIDS+=("$sg"); disown "$sg"
+		wait_for "$run/guest.log" '\[RimCoop QA SETUP DONE\]' 900 "$sg"
+		local w=$?
+		cleanup; sleep 2
+		(( w == 0 )) || { echo "RESULT: FAIL (setup walk did not finish, logs in $run)"; exit 1; }
+		local done hostpawns guestpawns
+		done=$(grep -o '\[RimCoop QA SETUP DONE\].*' "$run/guest.log" | tail -1)
+		hostpawns=$(grep -o 'SETUP HOST\] page=RimWorld.Page_ConfigureStartingPawns pawns=.*' "$run/host.log" | tail -1 | sed 's/.*pawns=//')
+		guestpawns=$(echo "$done" | sed 's/.*lastPawns=//')
+		echo "$done"
+		grep -h "copy of the host's\|planet generated here differs\|Could not read the host" "$run/guest.log" | sort -u | head -20
+		echo "Host pawns:  $hostpawns"; echo "Guest pawns: $guestpawns"
+		ls "$run"/setup-*.png 2>/dev/null | sed 's|.*/|  |'
+		echo "Logs: $run"
+		if [[ "$done" == *"=0"* || -z "$hostpawns" || "$hostpawns" != "$guestpawns" ]]; then echo "RESULT: FAIL"; exit 1; fi
+		echo "RESULT: PASS (setup copy)"; exit 0
+	fi
+
+	"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" \
+		-quicktest -rimcoopautohost -rimcoopcmdtrace $trace -rimcoopqaautosave ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
+	local host_pid=$!; PIDS+=("$host_pid"); disown "$host_pid"
+	wait_for "$run/host.log" 'autohost listening' 300 "$host_pid"
+	case $? in 1) echo "RESULT: TIMEOUT (host did not start hosting)"; exit 1 ;; 2) echo "RESULT: FAIL (host process exited, see $run/host.log)"; exit 1 ;; esac
+
+	"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" \
+		-rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopautocommands -rimcoopcmdtrace -rimcoopqastopcheck $features $trace ${soak:+-rimcoopqasoak=$soak} > /dev/null 2>&1 &
+	local guest_pid=$!; PIDS+=("$guest_pid"); disown "$guest_pid"
+	wait_for "$run/guest.log" '\[RimCoop QA DONE\]' "$QA_TIMEOUT" "$guest_pid"
+	local waited=$?
+	kill -0 "$host_pid" 2>/dev/null || { echo "RESULT: FAIL (host process exited during the run, see $run)"; exit 1; }
+	cleanup; sleep 2
+	if (( waited == 1 )); then echo "RESULT: TIMEOUT (guest scenario not finished in ${QA_TIMEOUT}s, logs in $run)"; exit 1; fi
+	if (( waited == 2 )); then echo "RESULT: FAIL (guest process exited, logs in $run)"; exit 1; fi
+	if (( waited == 3 )); then echo "RESULT: FAIL (a game stopped writing its log at RimWorld's 10 000-message limit, logs in $run)"; exit 1; fi
+	score "$run/host.log" "$run/guest.log"
+	local verdict=$?
+	perf_summary "$run/host.log" "$run/guest.log"
+	rand_report "$run/host.log" "$run/guest.log"
+	uiwrite_report "$run"
+	local holds; holds=$(grep -o 'Game no longer held after [0-9.]* s' "$run/host.log" | grep -o '[0-9.]* s' | paste -sd, - | sed 's/,/, /g')
+	[[ -n "$holds" ]] && echo "Game held for joins and resyncs: $holds"
+	echo "Logs: $run"
+	exit $verdict
+}
+
+main "$@"

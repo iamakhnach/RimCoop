@@ -1,0 +1,89 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+namespace RimCoop.Core {
+/// <summary>A player in the session as everyone sees it.</summary>
+public sealed class RosterEntry { public string Name = ""; public bool Host, You; public RosterState State; }
+public enum RosterState : byte { Connecting = 0, Loading = 1, Playing = 2, InLobby = 3 }
+
+/// <summary>Player names: a guest sends its name (Profile), the host sends the list of players (Roster).</summary>
+public static class RosterWire {
+ public const int MaxName = 40, MaxPlayers = 16;
+ public static string CleanName(string? name) {
+  var chars = new List<char>();
+  foreach (var c in (name ?? "").Trim()) if (!char.IsControl(c) && chars.Count < MaxName) chars.Add(c);
+  return new string(chars.ToArray());
+ }
+ public static byte[] Profile(string name) => Wire.Payload(w => Wire.Text(w, CleanName(name)));
+ public static string Profile(byte[] bytes) => Wire.Decode(bytes, r => { var n = Wire.Text(r); if (n.Length > MaxName * 2) throw new InvalidDataException("Name too long"); return CleanName(n); });
+ /// <param name="you">Index of the receiving player in the list (-1 for none).</param>
+ public static byte[] Encode(IList<RosterEntry> players, int you) => Wire.Payload(w => {
+  if (players.Count > MaxPlayers) throw new InvalidDataException("Too many players");
+  w.Write((byte)players.Count);
+  for (int i = 0; i < players.Count; i++) { Wire.Text(w, CleanName(players[i].Name)); w.Write(players[i].Host); w.Write((byte)players[i].State); w.Write(i == you); }
+ });
+ public static List<RosterEntry> Decode(byte[] bytes) => Wire.Decode(bytes, r => {
+  int n = r.ReadByte(); if (n > MaxPlayers) throw new InvalidDataException("Too many players");
+  var list = new List<RosterEntry>();
+  for (int i = 0; i < n; i++) {
+   var e = new RosterEntry { Name = CleanName(Wire.Text(r)), Host = r.ReadBoolean() };
+   byte state = r.ReadByte(); if (!Enum.IsDefined(typeof(RosterState), state)) throw new InvalidDataException("Invalid player state");
+   e.State = (RosterState)state; e.You = r.ReadBoolean();
+   list.Add(e);
+  }
+  return list;
+ });
+}
+
+/// <summary>Where a player's mouse and camera are on the map (shown to the other players).</summary>
+public sealed class CursorInfo {
+ public string Name = ""; public int Map = -1; public float X, Z, CamX, CamZ; public byte Color;
+ /// <summary>Looking at the world map: the tile under the mouse (-1: none) and its planet layer.</summary>
+ public bool World; public int Tile = -1, Layer;
+ /// <summary>What the player has selected: things on the map (ids) and world objects (ids).</summary>
+ public List<int> Things = new List<int>(), WorldObjects = new List<int>();
+}
+public static class CursorWire {
+ public const int MaxCursors = 16;
+ public const int MaxSelected = 64;
+ public static byte[] Own(CursorInfo c) => Wire.Payload(w => { w.Write(c.Map); w.Write(c.X); w.Write(c.Z); w.Write(c.CamX); w.Write(c.CamZ); Extra(w, c); });
+ public static CursorInfo Own(byte[] bytes) => Wire.Decode(bytes, r => {
+  var c = new CursorInfo { Map = r.ReadInt32(), X = r.ReadSingle(), Z = r.ReadSingle(), CamX = r.ReadSingle(), CamZ = r.ReadSingle() };
+  if (!Finite(c.X) || !Finite(c.Z) || !Finite(c.CamX) || !Finite(c.CamZ)) throw new InvalidDataException("Invalid cursor");
+  Extra(r, c);
+  return c;
+ });
+ static void Extra(BinaryWriter w, CursorInfo c) {
+  w.Write(c.World); w.Write(c.Tile); w.Write(c.Layer);
+  Ids(w, c.Things); Ids(w, c.WorldObjects);
+ }
+ static void Ids(BinaryWriter w, List<int> ids) { int n = Math.Min(ids.Count, MaxSelected); w.Write((byte)n); for (int i = 0; i < n; i++) w.Write(ids[i]); }
+ static void Extra(BinaryReader r, CursorInfo c) {
+  c.World = r.ReadBoolean(); c.Tile = r.ReadInt32(); c.Layer = r.ReadInt32();
+  c.Things = Ids(r); c.WorldObjects = Ids(r);
+ }
+ static List<int> Ids(BinaryReader r) {
+  int n = r.ReadByte(); if (n > MaxSelected) throw new InvalidDataException("Too many selected objects");
+  var list = new List<int>(n);
+  for (int i = 0; i < n; i++) list.Add(r.ReadInt32());
+  return list;
+ }
+ public static byte[] Encode(IList<CursorInfo> list) => Wire.Payload(w => {
+  if (list.Count > MaxCursors) throw new InvalidDataException("Too many cursors");
+  w.Write((byte)list.Count);
+  foreach (var c in list) { Wire.Text(w, RosterWire.CleanName(c.Name)); w.Write(c.Map); w.Write(c.X); w.Write(c.Z); w.Write(c.CamX); w.Write(c.CamZ); w.Write(c.Color); Extra(w, c); }
+ });
+ public static List<CursorInfo> Decode(byte[] bytes) => Wire.Decode(bytes, r => {
+  int n = r.ReadByte(); if (n > MaxCursors) throw new InvalidDataException("Too many cursors");
+  var list = new List<CursorInfo>();
+  for (int i = 0; i < n; i++) {
+   var c = new CursorInfo { Name = RosterWire.CleanName(Wire.Text(r)), Map = r.ReadInt32(), X = r.ReadSingle(), Z = r.ReadSingle(), CamX = r.ReadSingle(), CamZ = r.ReadSingle(), Color = r.ReadByte() };
+   if (!Finite(c.X) || !Finite(c.Z) || !Finite(c.CamX) || !Finite(c.CamZ)) throw new InvalidDataException("Invalid cursor");
+   Extra(r, c);
+   list.Add(c);
+  }
+  return list;
+ });
+ static bool Finite(float f) => !float.IsNaN(f) && !float.IsInfinity(f) && Math.Abs(f) < 100000f;
+}
+}

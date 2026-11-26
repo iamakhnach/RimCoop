@@ -1,0 +1,99 @@
+#if RIMCOOP_QA
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// qa/run.sh --setup: the host opens a lobby, waits for the guest, starts a new colony and walks through
+/// every setup page (scenario, storyteller, world, site, ideoligion with Ideology, pawns), randomizes a
+/// pawn on the last page and stops there. The guest reports whether it shows each page as the game's
+/// own window (SetupMirror) and whether its pawns are the host's, and takes a screenshot of each page:
+///   [RimCoop QA SETUP HOST] page=… pawns=…
+///   [RimCoop QA SETUP GUEST] page=… native=… pawns=…
+///   [RimCoop QA SETUP DONE] scenario=1 storyteller=1 world=1 site=1 pawns=1 lastPawns=…
+/// </summary>
+static class QaSetupMirror {
+ static readonly bool host = GenCommandLine.CommandLineArgPassed("rimcoopqasetuphost");
+ static readonly bool guest = GenCommandLine.CommandLineArgPassed("rimcoopqasetupguest");
+ static float next, pageSince, joinedAt = -1f, started = -1f;
+ static string lastPage = "";
+ static int stage;
+ static bool randomized;
+
+ internal static void Update() {
+  if (host) Host();
+  if (guest) Guest();
+ }
+
+ static Page? TopPage => Find.WindowStack?.Windows.LastOrDefault(w => w is Page) as Page;
+
+ static string Names(IEnumerable<Pawn>? pawns) => pawns == null ? "" : string.Join("|", pawns.Select(p => p?.Name?.ToStringFull ?? "?"));
+
+ static void Host() {
+  float now = Time.realtimeSinceStartup;
+  if (Current.ProgramState != ProgramState.Entry || LongEventHandler.AnyEventNowOrWaiting) return;
+  if (!Session.Hosting) { Session.Host("127.0.0.1", 30513, "654321"); Log.Message("[RimCoop QA] autohost listening on 30513 (setup)"); return; }
+  if (Session.Players.Count < 2) return;
+  if (joinedAt < 0) { joinedAt = now; return; }
+  if (stage == 0) { if (now - joinedAt < 8f) return; Session.CreateNewLobbyGame(); stage = 1; pageSince = now; return; }
+  var page = TopPage;
+  string type = page?.GetType().FullName ?? "";
+  if (type != lastPage) { lastPage = type; pageSince = now; Log.Message("[RimCoop QA SETUP HOST] page=" + type); }
+  if (now < next) return;
+  next = now + 2f;
+  if (page == null) return;
+  if (page is Page_ConfigureStartingPawns) {
+   var pawns = Find.GameInitData.startingAndOptionalPawns;
+   if (!randomized && now - pageSince > 12f) { randomized = true; StartingPawnUtility.RandomizePawn(0); Log.Message("[RimCoop QA SETUP HOST] randomized pawn 0"); }
+   Log.Message("[RimCoop QA SETUP HOST] page=" + type + " pawns=" + Names(pawns));
+   return;
+  }
+  // Each page stays 14 s so the guest can look at it, then the host moves on.
+  if (now - pageSince < 14f) return;
+  if (page is Page_SelectStartingSite && !Find.WorldInterface.SelectedTile.Valid) { Find.WorldInterface.SelectedTile = TileFinder.RandomStartingTile(); return; }
+  if (page is Page_SelectScenario && AccessTools.Field(typeof(Page_SelectScenario), "curScen").GetValue(page) == null) return;
+  try {
+   if ((bool)AccessTools.Method(typeof(Page), "CanDoNext").Invoke(page, null)) AccessTools.Method(typeof(Page), "DoNext").Invoke(page, null);
+   pageSince = now;
+  } catch (Exception e) { Log.Error("[RimCoop QA SETUP HOST] could not go on from " + type + ": " + e.GetBaseException()); pageSince = now + 30f; }
+ }
+
+ static readonly Dictionary<string, bool> seen = new Dictionary<string, bool>();
+ static readonly HashSet<string> shot = new HashSet<string>();
+ static string lastPawns = "";
+ static float pawnsSince = -1f;
+
+ static void Guest() {
+  float now = Time.realtimeSinceStartup;
+  if (started < 0) started = now;
+  if (now < next) return;
+  next = now + 2f;
+  var state = Session.Lobby;
+  string hostPage = state?.PageType ?? "";
+  bool native = SetupMirror.Active && SetupMirror.MirrorType == hostPage;
+  string pawns = native && hostPage == "RimWorld.Page_ConfigureStartingPawns" ? Names(Current.Game?.InitData?.startingAndOptionalPawns) : "";
+  Log.Message("[RimCoop QA SETUP GUEST] page=" + hostPage + " native=" + native + " note=" + SetupMirror.StatusNote + " overlay=" + (state?.Overlay ?? "") + (pawns.Length > 0 ? " pawns=" + pawns : ""));
+  if (hostPage.Length > 0) { seen.TryGetValue(hostPage, out bool was); seen[hostPage] = was || native; }
+  if (native && shot.Add(hostPage) && GenCommandLine.TryGetCommandLineArg("rimcoopqashot", out string path))
+   ScreenCapture.CaptureScreenshot(path.Replace(".png", "-" + hostPage.Replace("RimWorld.", "") + ".png"));
+  // The pawns page: after the host has randomized a pawn (12 s in), the guest's names must be the host's (run.sh compares them).
+  if (pawns.Length > 0) { lastPawns = pawns; if (pawnsSince < 0) pawnsSince = now; }
+  bool Seen(string t) => seen.TryGetValue("RimWorld." + t, out bool v) && v;
+  bool done = pawnsSince >= 0 && now - pawnsSince > 30f;
+  if (done || now - started > 540f) {
+   Log.Message("[RimCoop QA SETUP DONE] scenario=" + B(Seen("Page_SelectScenario")) + " storyteller=" + B(Seen("Page_SelectStoryteller")) + " world=" + B(Seen("Page_CreateWorldParams"))
+    + " site=" + B(Seen("Page_SelectStartingSite")) + (ModsConfig.IdeologyActive ? " ideo=" + B(Seen("Page_ChooseIdeoPreset")) : "") + " pawns=" + B(Seen("Page_ConfigureStartingPawns")) + " lastPawns=" + lastPawns);
+   next = float.MaxValue;
+  }
+ }
+
+ static string B(bool v) => v ? "1" : "0";
+}
+}
+#endif

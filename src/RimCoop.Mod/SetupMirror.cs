@@ -1,0 +1,882 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using System.Text;
+using System.Xml;
+using HarmonyLib;
+using RimCoop.Core;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// While the host sets up a new colony, a guest sees the game's own setup windows, drawn on the guest's
+/// computer from a copy of the host's setup: the same scenario list, storyteller and difficulty, world
+/// parameters, the same planet (the guest generates it from the host's recipe and checks it is the
+/// same), the ideoligion pages and the starting pawns (sent as save data). The guest can hover for
+/// tooltips, scroll, and move the planet camera freely; clicks and keys in these windows do nothing.
+/// A small bar above them has the chat and buttons for the host's screen and the lobby.
+///
+/// The host's screen (LobbyScreen.cs) remains for everything that is not rebuilt: a dialog the host has
+/// open above the page, a mod's own setup page, a planet that came out differently, or any page that
+/// failed to draw here.
+///
+/// Host: <see cref="CaptureHost"/> adds to the lobby state what the guest needs every half second (the
+/// window above the page, the selected tile, a fingerprint of the planet, the factions' ids, the game
+/// setup data); <see cref="HostSendBlobs"/> sends the larger pieces (scenario, planet recipe, pawns,
+/// ideoligions) when they changed. The planet recipe is taken where the game generates the world.
+/// </summary>
+internal static class SetupMirror {
+ internal static readonly bool Disabled = GenCommandLine.CommandLineArgPassed("rimcoopnosetupmirror");
+
+ enum Need { Nothing, Game, World, Pawns }
+
+ static readonly Dictionary<string, Need> Pages = new Dictionary<string, Need>(StringComparer.Ordinal) {
+  ["RimWorld.Page_SelectScenario"] = Need.Nothing,
+  ["RimWorld.Page_SelectStoryteller"] = Need.Game,
+  ["RimWorld.Page_CreateWorldParams"] = Need.Game,
+  ["RimWorld.Page_SelectStartingSite"] = Need.World,
+  ["RimWorld.Page_ChooseIdeoPreset"] = Need.World,
+  ["RimWorld.Page_ConfigureIdeo"] = Need.World,
+  ["RimWorld.Page_ConfigureFluidIdeo"] = Need.World,
+  ["RimWorld.Page_ConfigureStartingPawns"] = Need.Pawns,
+ };
+
+ internal static bool Supported(string type) => Pages.ContainsKey(type);
+
+ // =====================================================================================
+ // Host
+ // =====================================================================================
+
+ internal static string PawnRef(Pawn? p) {
+  var list = Current.Game?.InitData?.startingAndOptionalPawns;
+  int i = p == null || list == null ? -1 : list.IndexOf(p);
+  return i < 0 ? "" : "#p" + i;
+ }
+
+ static bool IgnoredOverlay(Window w) => w is ImmediateWindow || w is FloatMenu || w.GetType().Assembly == typeof(SetupMirror).Assembly;
+
+ /// <summary>Host, with each lobby state: what the guest's copy needs besides the page's own fields.</summary>
+ internal static void CaptureHost(LobbyState s, Window? page) {
+  if (page != null) {
+   var top = Find.WindowStack?.Windows.LastOrDefault(w => !IgnoredOverlay(w));
+   if (top != null && !ReferenceEquals(top, page)) s.Overlay = Clip(top.GetType().FullName ?? top.GetType().Name, 250);
+  }
+  var init = Current.Game?.InitData;
+  if (init != null) foreach (var f in typeof(GameInitData).GetFields(BindingFlags.Instance | BindingFlags.Public)) {
+   var v = SimpleValue(f.FieldType, f.GetValue(init));
+   if (v != null) s.InitFields.Add(new LobbyUiField { Name = f.Name, Type = f.FieldType.FullName ?? f.FieldType.Name, Value = v });
+  }
+  // A colony that is already loaded has no setup page: the world interface or the faction list may not exist yet.
+  if (Current.Game?.World != null && Find.World != null) {
+   var tile = Find.WorldInterface != null ? Find.WorldInterface.SelectedTile : PlanetTile.Invalid;
+   s.SelectedTile = tile.Valid ? tile.tileId : -1;
+   s.WorldSignature = Signature();
+   var factions = Find.FactionManager?.AllFactionsListForReading;
+   if (factions != null) s.FactionIds = Clip(string.Join(";", factions.Select(f => (f.def?.defName ?? "") + ":" + f.loadID)), 8000);
+  }
+ }
+
+ static string Clip(string s, int max) => s.Length > max ? s.Substring(0, max) : s;
+
+ static string? SimpleValue(Type t, object? v) {
+  if (v == null) return t.IsValueType ? null : "";
+  if (t == typeof(int) || t == typeof(bool) || t.IsEnum) return Convert.ToString(v, CultureInfo.InvariantCulture);
+  if (t == typeof(float)) return ((float)v).ToString("R", CultureInfo.InvariantCulture);
+  if (t == typeof(PlanetTile)) return ((PlanetTile)v).tileId.ToString(CultureInfo.InvariantCulture);
+  if (typeof(Def).IsAssignableFrom(t)) return ((Def)v).defName;
+  return null;
+ }
+
+ static World? signedWorld;
+ static string signature = "";
+
+ /// <summary>The planet's fingerprint: its name, seed and size, the factions and every settlement (all of them come from the generator's random numbers).</summary>
+ static string Signature() {
+  var world = Find.World;
+  if (world == null) return "";
+  if (ReferenceEquals(world, signedWorld)) return signature;
+  var sb = new StringBuilder();
+  sb.Append(world.info.name).Append('|').Append(world.info.seedString).Append('|').Append(Find.WorldGrid.TilesCount).Append('\n');
+  var factions = Find.FactionManager.AllFactionsListForReading;
+  foreach (var f in factions) sb.Append(f.def?.defName).Append(',').Append(f.Name).Append('\n');
+  foreach (var settlement in Find.WorldObjects.Settlements) sb.Append(settlement.Tile.tileId).Append(',').Append(factions.IndexOf(settlement.Faction)).Append(',').Append(settlement.Name).Append('\n');
+  signedWorld = world;
+  return signature = SyncDigest.Combine(sb.ToString()).Substring(0, 32);
+ }
+
+ // ---- the planet recipe (taken where the game generates the world) ----
+
+ static volatile string recipe = "";
+ static Game? recipeGame;
+
+ internal static void RecordRecipe(float coverage, string seed, OverallRainfall rainfall, OverallTemperature temperature, OverallPopulation population, LandmarkDensity landmarks, List<FactionDef> factions, float pollution) {
+  if (!Session.Hosting || !Session.LobbyActive || Current.ProgramState != ProgramState.Entry || Current.Game == null) return;
+  var inv = CultureInfo.InvariantCulture;
+  var parts = new List<string> {
+   coverage.ToString("R", inv), seed ?? "", ((int)rainfall).ToString(inv), ((int)temperature).ToString(inv), ((int)population).ToString(inv), ((int)landmarks).ToString(inv), pollution.ToString("R", inv),
+   string.Join(",", (factions ?? new List<FactionDef>()).Select(f => f?.defName ?? "")),
+   Ints(Current.Game.uniqueIDsManager),
+   Current.Game.storyteller?.def?.defName ?? "", Current.Game.storyteller?.difficultyDef?.defName ?? "", Values(Current.Game.storyteller?.difficulty),
+  };
+  recipeGame = Current.Game;
+  recipe = string.Join("\u001e", parts.Select(p => p.Replace("\u001e", "")));
+ }
+
+ /// <summary>The id counters ("name=value,…"): the guest generates the planet from the same ones, so every faction and pawn gets the same id.</summary>
+ static string Ints(object? o) {
+  if (o == null) return "";
+  return string.Join(",", o.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(f => f.FieldType == typeof(int)).Select(f => f.Name + "=" + ((int)f.GetValue(o)).ToString(CultureInfo.InvariantCulture)));
+ }
+
+ static string Values(object? o) {
+  if (o == null) return "";
+  return string.Join(",", o.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public).Where(f => f.FieldType == typeof(float) || f.FieldType == typeof(bool) || f.FieldType == typeof(int))
+   .Select(f => f.Name + "=" + Convert.ToString(f.GetValue(o), CultureInfo.InvariantCulture)));
+ }
+
+ static void SetInts(object o, string text, bool all) {
+  foreach (var pair in text.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) {
+   int eq = pair.IndexOf('='); if (eq <= 0) continue;
+   var f = o.GetType().GetField(pair.Substring(0, eq), BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+   if (f == null || f.IsInitOnly || (!all && !f.IsPublic)) continue;
+   string v = pair.Substring(eq + 1);
+   try {
+    if (f.FieldType == typeof(int)) f.SetValue(o, int.Parse(v, CultureInfo.InvariantCulture));
+    else if (f.FieldType == typeof(float)) f.SetValue(o, float.Parse(v, CultureInfo.InvariantCulture));
+    else if (f.FieldType == typeof(bool)) f.SetValue(o, bool.Parse(v));
+   } catch { }
+  }
+ }
+
+ // ---- larger pieces, sent when they change ----
+
+ static readonly Dictionary<string, (string hash, byte[] data)> hostBlobs = new Dictionary<string, (string, byte[])>(StringComparer.Ordinal);
+ static readonly Dictionary<Peer, Dictionary<string, string>> sent = new Dictionary<Peer, Dictionary<string, string>>();
+ static Game? blobGame, scenarioGame;
+ static string pawnPrint = "", ideoPrint = "";
+ static float pawnsAt = -100f, ideosAt = -100f;
+
+ internal static void HostSendBlobs(List<Peer> guests) {
+  if (!Session.Hosting || Disabled) return;
+  foreach (var gone in sent.Keys.Where(p => !guests.Contains(p)).ToList()) sent.Remove(gone);
+  if (guests.Count == 0) return;
+  // A new game setup (the host went back to the main menu and started again): everything is new.
+  if (!ReferenceEquals(blobGame, Current.Game)) { blobGame = Current.Game; hostBlobs.Clear(); pawnPrint = ideoPrint = ""; scenarioGame = null; }
+  if (Current.ProgramState != ProgramState.Entry) return;
+  float now = Time.realtimeSinceStartup;
+  var page = Find.WindowStack?.Windows.LastOrDefault(w => w is Page);
+
+  // The scenario: the one the host is looking at on the scenario page; once the game is set up, its scenario as it
+  // was then (saved once per game: later saves may differ in details, and the guest would rebuild the planet).
+  if (page is Page_SelectScenario) { if (AccessTools.Field(typeof(Page_SelectScenario), "curScen").GetValue(page) is Scenario looked) Put("scenario", Save(looked)); scenarioGame = null; }
+  else if (Current.Game?.Scenario != null && !ReferenceEquals(scenarioGame, Current.Game)) { scenarioGame = Current.Game; Put("scenario", Save(Current.Game.Scenario)); }
+
+  if (recipe.Length > 0 && ReferenceEquals(recipeGame, Current.Game)) Put("recipe", recipe);
+
+  var init = Current.Game?.InitData;
+  if (Current.Game?.World != null && init != null && init.startingAndOptionalPawns.Count > 0) {
+   string print = PawnPrint(init);
+   if (print != pawnPrint || now - pawnsAt > 6f) {
+    pawnPrint = print; pawnsAt = now;
+    var doc = new SetupPawns { pawns = init.startingAndOptionalPawns.ToList(), count = init.startingPawnCount, possessions = Possessions(init), ideos = PlayerIdeos(page) };
+    var seen = new HashSet<Pawn>(doc.pawns);
+    foreach (var p in doc.pawns) foreach (var r in p.relations?.DirectRelations ?? new List<DirectPawnRelation>())
+     if (r.otherPawn != null && seen.Add(r.otherPawn) && doc.relatives.Count < 40) doc.relatives.Add(r.otherPawn);
+    Put("pawns", Save(doc));
+   }
+  }
+  if (ModsConfig.IdeologyActive && Current.Game?.World != null) {
+   bool ideoPage = page is Page_ChooseIdeoPreset || page is Page_ConfigureIdeo;
+   if (now - ideosAt > (ideoPage ? 1f : 6f)) {
+    ideosAt = now;
+    var doc = new SetupIdeos { ideos = PlayerIdeos(page), primary = Find.FactionManager.OfPlayer?.ideos?.PrimaryIdeo?.id ?? -1 };
+    string print = doc.primary + ":" + string.Join(",", doc.ideos.Select(i => i.id));
+    if (doc.ideos.Count > 0 || print != ideoPrint) { ideoPrint = print; Put("ideos", Save(doc)); }
+   }
+  }
+
+  foreach (var peer in guests) {
+   if (!peer.Connected) continue;
+   if (!sent.TryGetValue(peer, out var hashes)) sent[peer] = hashes = new Dictionary<string, string>(StringComparer.Ordinal);
+   foreach (var b in hostBlobs) {
+    if (hashes.TryGetValue(b.Key, out var h) && h == b.Value.hash) continue;
+    if (peer.OutgoingCount > 24) break;
+    hashes[b.Key] = b.Value.hash;
+    peer.Send(Kind.LobbyBlob, LobbyBlobWire.Encode(new LobbyBlob { Key = b.Key, Hash = b.Value.hash, Data = b.Value.data }));
+   }
+  }
+ }
+
+ static void Put(string key, string? text) {
+  if (string.IsNullOrEmpty(text)) return;
+  string hash = SyncDigest.Combine(text).Substring(0, 32);
+  if (hostBlobs.TryGetValue(key, out var old) && old.hash == hash) return;
+  var data = Zip(text!);
+  if (data.Length > LobbyBlobWire.MaxData) { Log.ErrorOnce("[RimCoop] The setup piece " + key + " is too large to send (" + data.Length / 1024 + " KB).", key.GetHashCode() ^ 0x52435352); return; }
+  hostBlobs[key] = (hash, data);
+ }
+
+ static string? Save(IExposable o) {
+  if (Scribe.mode != LoadSaveMode.Inactive) return null;
+  try { return Scribe.saver.DebugOutputFor(o); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not save " + o.GetType().Name + " for guests: " + e.Message, o.GetType().GetHashCode() ^ 0x52435353); return null; }
+ }
+
+ /// <summary>The player's ideoligions and the ones the setup page shows (a preset being looked at).</summary>
+ static List<Ideo> PlayerIdeos(Window? page) {
+  var list = new List<Ideo>();
+  if (!ModsConfig.IdeologyActive) return list;
+  try {
+   var player = Find.FactionManager?.OfPlayer;
+   if (player?.ideos != null) list.AddRange(player.ideos.AllIdeos);
+   if (page != null) foreach (var f in page.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
+    if (typeof(Ideo).IsAssignableFrom(f.FieldType) && f.GetValue(page) is Ideo i && !list.Contains(i)) list.Add(i);
+  } catch { }
+  return list;
+ }
+
+ /// <summary>A quick fingerprint of the starting pawns: what the setup page lets the host change.</summary>
+ static string PawnPrint(GameInitData init) {
+  var sb = new StringBuilder();
+  sb.Append(init.startingPawnCount).Append('|').Append(init.startingPossessions?.Sum(kv => kv.Value?.Count ?? 0) ?? 0).Append('\n');
+  foreach (var p in init.startingAndOptionalPawns) {
+   try {
+    sb.Append(p.thingIDNumber).Append(p.Name?.ToStringFull).Append(p.gender).Append(p.ageTracker?.AgeBiologicalTicks).Append(p.ageTracker?.AgeChronologicalTicks);
+    var st = p.story;
+    if (st != null) sb.Append(st.Childhood?.defName).Append(st.Adulthood?.defName).Append(st.hairDef?.defName).Append(st.headType?.defName).Append(st.bodyType?.defName).Append(st.favoriteColor?.defName);
+    if (st?.traits != null) foreach (var t in st.traits.allTraits) sb.Append(t.def.defName).Append(t.Degree);
+    if (p.skills != null) foreach (var s in p.skills.skills) sb.Append(s.Level).Append((int)s.passion);
+    if (p.apparel != null) foreach (var a in p.apparel.WornApparel) sb.Append(a.thingIDNumber);
+    if (p.equipment != null) foreach (var e in p.equipment.AllEquipmentListForReading) sb.Append(e.thingIDNumber);
+    if (p.genes != null) sb.Append(p.genes.GenesListForReading.Count).Append(p.genes.XenotypeLabel);
+    sb.Append(p.health?.hediffSet?.hediffs.Count).Append(p.ideo?.Ideo?.id).Append('\n');
+   } catch { sb.Append('?'); }
+  }
+  return sb.ToString();
+ }
+
+ static string Possessions(GameInitData init) {
+  if (init.startingPossessions == null) return "";
+  var parts = new List<string>();
+  foreach (var kv in init.startingPossessions) {
+   int i = init.startingAndOptionalPawns.IndexOf(kv.Key);
+   if (i < 0 || kv.Value == null) continue;
+   parts.Add(i + ":" + string.Join(",", kv.Value.Where(c => c.ThingDef != null).Select(c => c.ThingDef.defName + "*" + c.Count)));
+  }
+  return string.Join(";", parts);
+ }
+
+ static byte[] Zip(string text) {
+  using var ms = new MemoryStream();
+  using (var gz = new GZipStream(ms, System.IO.Compression.CompressionLevel.Fastest, true)) { var b = Encoding.UTF8.GetBytes(text); gz.Write(b, 0, b.Length); }
+  return ms.ToArray();
+ }
+
+ static string Unzip(byte[] data) {
+  using var ms = new MemoryStream(data);
+  using var gz = new GZipStream(ms, CompressionMode.Decompress);
+  using var reader = new StreamReader(gz, Encoding.UTF8);
+  var sb = new StringBuilder();
+  var buffer = new char[8192];
+  int n;
+  while ((n = reader.Read(buffer, 0, buffer.Length)) > 0) { sb.Append(buffer, 0, n); if (sb.Length > 64 * 1024 * 1024) throw new InvalidDataException("Setup piece too large"); }
+  return sb.ToString();
+ }
+
+ // =====================================================================================
+ // Guest
+ // =====================================================================================
+
+ static readonly Dictionary<string, (string hash, byte[] data)> blobs = new Dictionary<string, (string, byte[])>(StringComparer.Ordinal);
+ internal static void ReceiveBlob(LobbyBlob b) { if (!Session.Hosting) blobs[b.Key] = (b.Hash, b.Data); }
+ static string Hash(string key) => blobs.TryGetValue(key, out var b) ? b.hash : "";
+ static string? Text(string key) { if (!blobs.TryGetValue(key, out var b)) return null; try { return Unzip(b.data); } catch (Exception e) { Log.Warning("[RimCoop] Bad setup piece " + key + ": " + e.Message); return null; } }
+
+ static Game? game;
+ static string gameScenario = "", worldRecipe = "", pawnsLoaded = "", ideosLoaded = "", lastHostPage = "", streamKey = "";
+ static bool building, worldReady, worldBad, worldChecked, suspended, lobbyHidden, streamAuto, streamDeclined, pawnsBad;
+ static LobbyState? applied;
+ static string localSignature = "";
+ static Scenario? loadedScenario;
+ static readonly Dictionary<int, Ideo> ideos = new Dictionary<int, Ideo>();
+ static readonly HashSet<string> failed = new HashSet<string>(StringComparer.Ordinal);
+ static Page? mirror;
+ static string mirrorType = "";
+ static Window_SetupBar? bar;
+
+ internal static bool IsMirror(Window w) => mirror != null && ReferenceEquals(w, mirror);
+ internal static bool Active => mirror != null;
+ internal static string MirrorType => mirrorType;
+ internal static string StatusNote = "";
+
+ /// <summary>The lobby's button: the guest may open the copy (after "Lobby", or once a page failed and was cleared).</summary>
+ internal static bool CanShow(LobbyState state) => !Disabled && !Session.Hosting && mirror == null && Supported(state.PageType) && state.Overlay.Length == 0;
+ internal static void Resume() { suspended = false; failed.Remove(Session.Lobby?.PageType ?? ""); streamDeclined = false; }
+ internal static void Suspend() { suspended = true; CloseMirror(); ShowLobby(); }
+
+ /// <summary>Every frame (Root.Update).</summary>
+ internal static void Update() {
+  if (Session.Hosting) return;
+  Session.FlushScreenAck();
+  var s = Session.Lobby;
+  if (s == null || !Session.Connected || Current.ProgramState != ProgramState.Entry) { if (mirror != null) CloseMirror(); return; }
+  if (building || LongEventHandler.AnyEventNowOrWaiting) return;
+  string page = s.PageType;
+  if (page != lastHostPage) { lastHostPage = page; suspended = false; }
+  string key = page + "|" + s.Overlay;
+  if (key != streamKey) { streamKey = key; streamDeclined = false; }
+
+  bool native = false;
+  if (!Disabled && !suspended && page.Length > 0 && Supported(page) && !failed.Contains(page)) {
+   try { native = Prepare(s, page); }
+   catch (Exception e) { Fail(page, "preparing", e); native = false; }
+  }
+  if (native) {
+   try { Open(page); Apply(s); } catch (Exception e) { Fail(page, "opening", e); native = false; }
+  }
+  // The host is back in the main menu: the copy of its game is not needed any more.
+  if (page.Length == 0 && game != null && !building) ReleaseGame();
+  if (!native && mirror != null) CloseMirror();
+  if (mirror == null && lobbyHidden) ShowLobby();
+
+  // The host's screen while the host is somewhere the copy does not cover (a dialog above the page, a mod's page…).
+  bool wantStream = page.Length > 0 && !suspended && (!native || s.Overlay.Length > 0) && LobbyScreenView.HasImage && !building;
+  bool open = Find.WindowStack.IsOpen<Dialog_HostScreen>();
+  if (wantStream && !open && !streamDeclined) {
+   if (streamAuto) streamDeclined = true;   // the guest closed it: not again until the host moves on
+   else { Find.WindowStack.Add(new Dialog_HostScreen()); streamAuto = true; }
+  } else if (!wantStream && streamAuto) {
+   if (open) Find.WindowStack.TryRemove(typeof(Dialog_HostScreen), false);
+   streamAuto = false;
+  }
+  if (!open && !wantStream) streamAuto = false;
+ }
+
+ static void Fail(string page, string what, Exception e) {
+  if (failed.Add(page)) Log.Warning("[RimCoop] The copy of the host's " + page + " is not available here (" + what + "): " + e.GetBaseException().Message + "\n" + e.StackTrace + "\nShowing the host's screen instead.");
+  CloseMirror();
+ }
+
+ // ---- the guest's copy of the setup ----
+
+ static bool Prepare(LobbyState s, string page) {
+  var need = Pages[page];
+  if (need == Need.Nothing) return true;
+  StatusNote = "";
+  string scenario = Hash("scenario");
+  if (scenario.Length == 0) { StatusNote = "waiting"; return false; }
+  // A new scenario, or the copy's game replaced from outside: build it (again). A scenario that could
+  // not be read is not retried every frame; the next one from the host is.
+  if (gameScenario != scenario || (game != null && !ReferenceEquals(Current.Game, game))) BuildGame(scenario);
+  if (game == null) return false;
+  if (need == Need.Game) return true;
+
+  string recipeHash = Hash("recipe");
+  if (recipeHash.Length == 0) { StatusNote = "waiting"; return false; }
+  if (recipeHash != worldRecipe) { StartWorld(recipeHash); return false; }
+  if (!worldReady || worldBad) return false;
+  if (!worldChecked && s.WorldSignature.Length > 0) {
+   worldChecked = true;
+   if (s.WorldSignature != localSignature) {
+    worldBad = true;
+    Log.Warning("[RimCoop] The planet generated here differs from the host's (" + localSignature + " vs " + s.WorldSignature + "): a mod's world generation is not repeatable. Showing the host's screen for the planet, ideoligion and pawn pages.");
+    return false;
+   }
+  }
+  if (!worldChecked) return false;
+
+  string ideoHash = Hash("ideos");
+  if (ideoHash.Length > 0 && ideoHash != ideosLoaded) { ideosLoaded = ideoHash; LoadIdeos(); }
+  if (need == Need.Pawns) {
+   string pawnsHash = Hash("pawns");
+   if (pawnsHash.Length == 0) return false;
+   if (pawnsHash != pawnsLoaded) { pawnsLoaded = pawnsHash; pawnsBad = !LoadPawns(); applied = null; }
+   if (pawnsBad) return false;
+  }
+  return true;
+ }
+
+ static void BuildGame(string scenarioHash) {
+  ReleaseGame();
+  gameScenario = scenarioHash;
+  var xml = Text("scenario");
+  Scenario? scenario = xml == null ? null : Load<Scenario>(xml, Enumerable.Empty<ILoadReferenceable>());
+  if (scenario == null) { Log.Warning("[RimCoop] The host's scenario could not be read here."); return; }
+  loadedScenario = scenario;
+  Game.ClearCaches();
+  var g = new Game();
+  Current.Game = g;
+  g.InitData = new GameInitData();
+  g.Scenario = scenario;
+  scenario.PreConfigure();
+  g.InitData.startedFromEntry = true;
+  game = g;
+ }
+
+ static void StartWorld(string recipeHash) {
+  worldRecipe = recipeHash; worldReady = false; worldBad = false; worldChecked = false; localSignature = "";
+  var text = Text("recipe");
+  var g = game;
+  if (text == null || g == null) { worldBad = true; return; }
+  var p = text.Split('\u001e');
+  if (p.Length < 12) { worldBad = true; return; }
+  var inv = CultureInfo.InvariantCulture;
+  float coverage = float.Parse(p[0], inv), pollution = float.Parse(p[6], inv);
+  string seed = p[1];
+  var rainfall = (OverallRainfall)int.Parse(p[2], inv); var temperature = (OverallTemperature)int.Parse(p[3], inv);
+  var population = (OverallPopulation)int.Parse(p[4], inv); var landmarks = (LandmarkDensity)int.Parse(p[5], inv);
+  var factions = p[7].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(n => DefDatabase<FactionDef>.GetNamedSilentFail(n)).ToList();
+  if (factions.Any(f => f == null)) { Log.Warning("[RimCoop] The host's planet uses factions this game does not have."); worldBad = true; return; }
+  SetInts(g.uniqueIDsManager, p[8], all: true);
+  var story = DefDatabase<StorytellerDef>.GetNamedSilentFail(p[9]); var difficultyDef = DefDatabase<DifficultyDef>.GetNamedSilentFail(p[10]);
+  if (story != null && difficultyDef != null) { var d = new Difficulty(difficultyDef); SetInts(d, p[11], all: false); g.storyteller = new Storyteller(story, difficultyDef, d); }
+  building = true;
+  string? error = null;
+  LongEventHandler.QueueLongEvent(() => {
+   try {
+    g.InitData.ResetWorldRelatedMapInitData();
+    g.World = WorldGenerator.GenerateWorld(coverage, seed, rainfall, temperature, population, landmarks, factions!, pollution);
+   } catch (Exception e) { error = e.GetBaseException().Message; }
+   LongEventHandler.ExecuteWhenFinished(() => {
+    building = false;
+    if (!ReferenceEquals(g, game)) { Discard(g); return; }
+    if (g.World == null || error != null) { worldBad = true; Log.Warning("[RimCoop] Could not generate the host's planet here: " + error); return; }
+    try {
+     g.World.renderer.RegenerateAllLayersNow();
+     AlignFactions(Session.Lobby?.FactionIds ?? "");
+     signedWorld = null;
+     localSignature = Signature();
+     worldReady = true;
+    } catch (Exception e) { worldBad = true; Log.Warning("[RimCoop] The host's planet could not be prepared here: " + e.Message); }
+   });
+  }, "GeneratingWorld", true, null);
+ }
+
+ /// <summary>Gives the guest's factions the host's ids (the pawns and ideoligions the host sends refer to them).</summary>
+ static void AlignFactions(string ids) {
+  var mine = Find.FactionManager.AllFactionsListForReading;
+  var theirs = ids.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split(':')).Where(x => x.Length == 2).ToList();
+  if (theirs.Count != mine.Count) return;
+  for (int i = 0; i < mine.Count; i++)
+   if (mine[i].def?.defName == theirs[i][0] && int.TryParse(theirs[i][1], out int id)) mine[i].loadID = id;
+ }
+
+ static void LoadIdeos() {
+  var xml = Text("ideos");
+  if (xml == null) return;
+  var doc = Load<SetupIdeos>(xml, Factions());
+  if (doc == null) return;
+  foreach (var ideo in doc.ideos) Adopt(ideo);
+  // The host's player ideoligion (made on the ideoligion pages, so with an id this copy never had) becomes this copy's too.
+  var primary = doc.ideos.FirstOrDefault(i => i.id == doc.primary);
+  var tracker = Find.FactionManager.OfPlayer?.ideos;
+  if (primary == null || tracker == null) return;
+  try {
+   var old = primaryIdeo(tracker);
+   if (ReferenceEquals(old, primary)) return;
+   var list = Find.IdeoManager.IdeosListForReading;
+   int at = old == null ? -1 : list.IndexOf(old);
+   if (!list.Contains(primary)) { if (at >= 0) list[at] = primary; else list.Add(primary); }
+   primaryIdeo(tracker) = primary;
+  } catch { }
+ }
+
+ /// <summary>A loaded ideoligion of the host takes the place of the guest's one with the same id (in the list the pages draw).</summary>
+ static readonly AccessTools.FieldRef<FactionIdeosTracker, Ideo> primaryIdeo = AccessTools.FieldRefAccess<FactionIdeosTracker, Ideo>("primaryIdeo");
+ static void Adopt(Ideo ideo) {
+  ideos[ideo.id] = ideo;
+  try {
+   var list = Find.IdeoManager.IdeosListForReading;
+   int i = list.FindIndex(x => x.id == ideo.id);
+   if (i >= 0) list[i] = ideo;
+   var tracker = Find.FactionManager.OfPlayer?.ideos;
+   if (tracker != null && primaryIdeo(tracker)?.id == ideo.id) primaryIdeo(tracker) = ideo;
+  } catch { }
+ }
+
+ static bool LoadPawns() {
+  var xml = Text("pawns");
+  if (xml == null) return false;
+  var doc = Load<SetupPawns>(xml, Factions());
+  if (doc == null || doc.pawns.Count == 0) { Log.Warning("[RimCoop] The host's starting pawns could not be read here."); return false; }
+  foreach (var ideo in doc.ideos) if (!ideos.ContainsKey(ideo.id)) Adopt(ideo);
+  var init = game!.InitData;
+  init.startingAndOptionalPawns = doc.pawns;
+  init.startingPawnCount = doc.count;
+  var possessions = new Dictionary<Pawn, List<ThingDefCount>>();
+  foreach (var part in (doc.possessions ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) {
+   int c = part.IndexOf(':');
+   if (c < 0 || !int.TryParse(part.Substring(0, c), out int i) || i < 0 || i >= doc.pawns.Count) continue;
+   var items = new List<ThingDefCount>();
+   foreach (var item in part.Substring(c + 1).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) {
+    int star = item.LastIndexOf('*');
+    var def = star > 0 ? DefDatabase<ThingDef>.GetNamedSilentFail(item.Substring(0, star)) : null;
+    if (def != null && int.TryParse(item.Substring(star + 1), out int count) && count > 0) items.Add(new ThingDefCount(def, count));
+   }
+   possessions[doc.pawns[i]] = items;
+  }
+  init.startingPossessions = possessions;
+  return true;
+ }
+
+ static IEnumerable<ILoadReferenceable> Factions() => Find.FactionManager?.AllFactionsListForReading.Cast<ILoadReferenceable>() ?? Enumerable.Empty<ILoadReferenceable>();
+
+ // ---- loading save data (references to things the guest does not have stay empty, quietly) ----
+
+ internal static int Silent;
+ static int silenced;
+ static readonly AccessTools.FieldRef<CrossRefHandler, LoadedObjectDirectory> directory = AccessTools.FieldRefAccess<CrossRefHandler, LoadedObjectDirectory>("loadedObjectDirectory");
+
+ static T? Load<T>(string xml, IEnumerable<ILoadReferenceable> supply) where T : class, IExposable {
+  if (Scribe.mode != LoadSaveMode.Inactive) return null;
+  var doc = new XmlDocument();
+  doc.LoadXml("<root>" + xml + "</root>");
+  T? result = null;
+  string? error = null;
+  Silent++; silenced = 0;
+  try {
+   Scribe.loader.curXmlParent = doc.DocumentElement;
+   Scribe.loader.curParent = null;
+   Scribe.loader.curPathRelToParent = null;
+   Scribe.mode = LoadSaveMode.LoadingVars;
+   Scribe_Deep.Look(ref result, "saveable");
+   var dir = directory(Scribe.loader.crossRefs);
+   foreach (var r in supply) { try { dir.RegisterLoaded(r); } catch { } }
+   Scribe.loader.crossRefs.ResolveAllCrossReferences();
+   Scribe.loader.initer.DoAllPostLoadInits();
+  } catch (Exception e) {
+   error = e.GetBaseException().Message;
+   result = null;
+  } finally {
+   Scribe.loader.crossRefs.Clear(false);
+   Scribe.loader.initer.Clear();
+   Scribe.loader.curXmlParent = null;
+   Scribe.loader.curParent = null;
+   Scribe.loader.curPathRelToParent = null;
+   Scribe.mode = LoadSaveMode.Inactive;
+   Silent--;
+  }
+  if (error != null) Log.Warning("[RimCoop] Could not read the host's " + typeof(T).Name + ": " + error);
+  if (silenced > 0) Log.Message("[RimCoop] Read the host's " + typeof(T).Name + " (" + silenced + " references to things only the host has were left empty).");
+  return result;
+ }
+
+ internal static bool Quiet() { if (Silent <= 0) return false; silenced++; return true; }
+
+ // ---- the window ----
+
+ static void Open(string type) {
+  if (mirror != null && mirrorType == type && Find.WindowStack.IsOpen(mirror)) return;
+  CloseMirror();
+  var t = GenTypes.GetTypeInAnyAssembly(type);
+  if (t == null || !typeof(Page).IsAssignableFrom(t)) throw new InvalidOperationException("Unknown page " + type);
+  var page = (Page)Activator.CreateInstance(t);
+  page.closeOnCancel = false; page.closeOnAccept = false; page.doCloseX = false; page.doCloseButton = false;
+  mirror = page; mirrorType = type; applied = null;
+  Find.WindowStack.Add(page);
+  HideLobby();
+  if (bar == null || !Find.WindowStack.IsOpen(bar)) { bar = new Window_SetupBar(); Find.WindowStack.Add(bar); }
+ }
+
+ static void CloseMirror() {
+  var m = mirror;
+  mirror = null; mirrorType = "";
+  if (m != null && Find.WindowStack != null && Find.WindowStack.IsOpen(m)) Find.WindowStack.TryRemove(m, false);
+  if (bar != null && Find.WindowStack != null && Find.WindowStack.IsOpen(bar)) Find.WindowStack.TryRemove(bar, false);
+  bar = null;
+ }
+
+ static void HideLobby() {
+  if (Find.WindowStack.IsOpen<CoopMenuWindow>()) { Find.WindowStack.TryRemove(typeof(CoopMenuWindow), false); lobbyHidden = true; }
+ }
+
+ static void ShowLobby() {
+  lobbyHidden = false;
+  if (Session.Lobby != null && Current.ProgramState == ProgramState.Entry && !Find.WindowStack.IsOpen<CoopMenuWindow>()) Find.WindowStack.Add(new CoopMenuWindow());
+ }
+
+ /// <summary>The host's choices on the copy, every frame.</summary>
+ static void Apply(LobbyState s) {
+  var page = mirror;
+  if (page == null) return;
+  if (page is Page_SelectStartingSite && s.SelectedTile >= 0 && Find.World != null && s.SelectedTile < Find.WorldGrid.TilesCount) {
+   PlanetTile selected = s.SelectedTile;
+   if (Find.WorldInterface.SelectedTile != selected) Find.WorldInterface.SelectedTile = selected;
+  }
+  // The rest only when a new state has come (twice a second) or the page is new.
+  if (ReferenceEquals(applied, s)) return;
+  applied = s;
+  var init = Current.Game?.InitData;
+  if (init != null && ReferenceEquals(Current.Game, game)) foreach (var f in s.InitFields) {
+   if (f.Name == "startingAndOptionalPawns" || f.Name == "startingPossessions" || f.Name == "playerFaction" || f.Name == "startedFromEntry" || f.Name == "gameToLoad") continue;
+   var field = typeof(GameInitData).GetField(f.Name, BindingFlags.Instance | BindingFlags.Public);
+   if (field == null || (field.FieldType.FullName ?? field.FieldType.Name) != f.Type) continue;
+   try { var v = Parse(field.FieldType, f.Value); if (v != null || !field.FieldType.IsValueType) field.SetValue(init, v); } catch { }
+  }
+  foreach (var data in s.UiFields) {
+   try {
+    var names = data.Name.Split('.');
+    object? target = page;
+    FieldInfo? field = null;
+    for (int i = 0; i < names.Length; i++) {
+     field = FieldOf(target!.GetType(), names[i]);
+     if (field == null) break;
+     if (i < names.Length - 1) {
+      var next = field.GetValue(target);
+      // A nested object the host has and the copy does not yet (custom difficulty values): made empty, then filled.
+      if (next == null && !field.FieldType.IsAbstract && field.FieldType.GetConstructor(Type.EmptyTypes) != null) { next = Activator.CreateInstance(field.FieldType); field.SetValue(target, next); }
+      target = next;
+      if (target == null) { field = null; break; }
+     }
+    }
+    if (field == null || (field.FieldType.FullName ?? field.FieldType.Name) != data.Type) continue;
+    var value = Parse(field.FieldType, data.Value);
+    if (value == null && field.FieldType.IsValueType) continue;
+    field.SetValue(target, value);
+   } catch { }
+  }
+ }
+
+ static readonly Dictionary<(Type, string), FieldInfo?> fields = new Dictionary<(Type, string), FieldInfo?>();
+ static FieldInfo? FieldOf(Type type, string name) {
+  if (fields.TryGetValue((type, name), out var f)) return f;
+  for (var t = type; t != null && f == null; t = t.BaseType) f = t.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+  return fields[(type, name)] = f;
+ }
+
+ static object? Parse(Type type, string value) {
+  var inv = CultureInfo.InvariantCulture;
+  if (type == typeof(string)) return value;
+  if (type == typeof(bool)) return bool.Parse(value);
+  if (type == typeof(int)) return int.Parse(value, inv);
+  if (type == typeof(float)) return float.Parse(value, inv);
+  if (type == typeof(double)) return double.Parse(value, inv);
+  if (type.IsEnum) return Enum.Parse(type, value);
+  if (type == typeof(PlanetTile)) { PlanetTile t = int.Parse(value, inv); return t; }
+  if (type == typeof(Vector2)) { var xy = value.Split(','); return new Vector2(float.Parse(xy[0], inv), float.Parse(xy[1], inv)); }
+  if (typeof(Def).IsAssignableFrom(type)) return value.Length == 0 ? null : GenDefDatabase.GetDefSilentFail(type, value, false);
+  if (typeof(Pawn).IsAssignableFrom(type)) {
+   var list = Current.Game?.InitData?.startingAndOptionalPawns;
+   return value.StartsWith("#p", StringComparison.Ordinal) && list != null && int.TryParse(value.Substring(2), out int i) && i >= 0 && i < list.Count ? list[i] : null;
+  }
+  if (typeof(Ideo).IsAssignableFrom(type)) {
+   if (!value.StartsWith("#i", StringComparison.Ordinal) || !int.TryParse(value.Substring(2), out int id)) return null;
+   return ideos.TryGetValue(id, out var ideo) ? ideo : Find.World != null ? Find.IdeoManager.IdeosListForReading.FirstOrDefault(x => x.id == id) : null;
+  }
+  if (type == typeof(Scenario)) {
+   var parts = value.Split('\t');
+   foreach (var sc in ScenarioLister.AllScenarios()) if (sc.name == parts[0] && (parts.Length < 2 || sc.fileName == parts[1])) return sc;
+   return loadedScenario != null && loadedScenario.name == parts[0] ? loadedScenario : null;
+  }
+  if (type.IsGenericType && typeof(IList).IsAssignableFrom(type) && typeof(Def).IsAssignableFrom(type.GetGenericArguments()[0])) {
+   var list = (IList)Activator.CreateInstance(type);
+   foreach (var name in value.Split('\n')) { var def = name.Length == 0 ? null : GenDefDatabase.GetDefSilentFail(type.GetGenericArguments()[0], name, false); if (def != null) list.Add(def); }
+   return list;
+  }
+  throw new NotSupportedException();
+ }
+
+ static bool IsInput(EventType t) => t == EventType.MouseDown || t == EventType.MouseUp || t == EventType.MouseDrag || t == EventType.KeyDown || t == EventType.KeyUp;
+
+ /// <summary>Draws the copy (instead of DoWindowContents): hover and the scroll wheel work, clicks and keys do not.</summary>
+ internal static void Contents(Window window, Rect rect) {
+  var ev = Event.current;
+  bool swallow = ev != null && IsInput(ev.type);
+  if (swallow) ev!.type = EventType.Ignore;
+  try { window.DoWindowContents(rect); }
+  catch (Exception e) { Fail(mirrorType, "drawing", e); }
+  finally { if (swallow && Event.current != null) Event.current.type = EventType.Used; }
+  if (Event.current?.type == EventType.Repaint) HostOnlyBanner(rect);
+ }
+
+ /// <summary>On the guest's copy only: every choice on these pages is the host's.</summary>
+ static void HostOnlyBanner(Rect rect) {
+  var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
+  Verse.Text.Font = GameFont.Small;
+  string text = CoopUi.T("SetupHostChooses");
+  float w = Math.Min(rect.width - 16f, Verse.Text.CalcSize(text).x + 32f);
+  var r = new Rect(rect.x + (rect.width - w) / 2f, rect.y + 2f, w, 28f);
+  Widgets.DrawBoxSolid(r, new Color(0.08f, 0.08f, 0.08f, 0.9f));
+  GUI.color = CoopUi.Warn;
+  Widgets.DrawBox(r);
+  Verse.Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, text);
+  Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color;
+ }
+
+ /// <summary>The same for a page's ExtraOnGUI (the starting site page draws its buttons there).</summary>
+ internal static void ExtraOnGUI(Window window) {
+  if (!IsMirror(window)) { window.ExtraOnGUI(); return; }
+  var ev = Event.current;
+  bool swallow = ev != null && IsInput(ev.type);
+  if (swallow) ev!.type = EventType.Ignore;
+  try { window.ExtraOnGUI(); }
+  catch (Exception e) { Fail(mirrorType, "drawing", e); }
+  finally { if (swallow && Event.current != null) Event.current.type = EventType.Used; }
+ }
+
+ internal static void JumpToHostTile() {
+  var s = Session.Lobby;
+  if (s != null && s.SelectedTile >= 0 && Find.World != null) Find.WorldCameraDriver.JumpTo((PlanetTile)s.SelectedTile);
+ }
+
+ internal static bool OnSitePage => mirror is Page_SelectStartingSite;
+
+ // ---- ending ----
+
+ internal static void Clear() {
+  CloseMirror();
+  if (building) { var stale = game; game = null; pendingDiscard = stale; }
+  else ReleaseGame();
+  blobs.Clear(); failed.Clear(); ideos.Clear();
+  gameScenario = worldRecipe = pawnsLoaded = ideosLoaded = lastHostPage = streamKey = localSignature = "";
+  worldReady = worldBad = worldChecked = suspended = streamAuto = streamDeclined = pawnsBad = false;
+  applied = null;
+  loadedScenario = null;
+  lobbyHidden = false;
+ }
+
+ static Game? pendingDiscard;
+
+ static void ReleaseGame() {
+  var g = game;
+  game = null; gameScenario = worldRecipe = pawnsLoaded = ideosLoaded = localSignature = ""; worldReady = worldBad = worldChecked = pawnsBad = false; ideos.Clear(); applied = null;
+  if (g != null) Discard(g);
+ }
+
+ static void Discard(Game g) {
+  if (ReferenceEquals(pendingDiscard, g)) pendingDiscard = null;
+  if (ReferenceEquals(Current.Game, g)) Current.Game = null;
+  try { g.Dispose(); } catch { }
+ }
+}
+
+/// <summary>The starting pawns as the host sends them: the pawns with their relatives and the ideoligions they follow, so references between them resolve.</summary>
+public sealed class SetupPawns : IExposable {
+ public List<Ideo> ideos = new List<Ideo>();
+ public List<Pawn> pawns = new List<Pawn>();
+ public List<Pawn> relatives = new List<Pawn>();
+ public string possessions = "";
+ public int count;
+ public void ExposeData() {
+  Scribe_Collections.Look(ref ideos, "ideos", LookMode.Deep);
+  Scribe_Collections.Look(ref pawns, "pawns", LookMode.Deep);
+  Scribe_Collections.Look(ref relatives, "relatives", LookMode.Deep);
+  Scribe_Values.Look(ref possessions, "possessions", "");
+  Scribe_Values.Look(ref count, "count", 0);
+  if (Scribe.mode == LoadSaveMode.PostLoadInit) {
+   ideos ??= new List<Ideo>(); pawns ??= new List<Pawn>(); relatives ??= new List<Pawn>();
+   ideos.RemoveAll(i => i == null); pawns.RemoveAll(p => p == null); relatives.RemoveAll(p => p == null);
+  }
+ }
+}
+
+public sealed class SetupIdeos : IExposable {
+ public List<Ideo> ideos = new List<Ideo>();
+ public int primary = -1;
+ public void ExposeData() {
+  Scribe_Collections.Look(ref ideos, "ideos", LookMode.Deep);
+  Scribe_Values.Look(ref primary, "primary", -1);
+  if (Scribe.mode == LoadSaveMode.PostLoadInit) { ideos ??= new List<Ideo>(); ideos.RemoveAll(i => i == null); }
+ }
+}
+
+/// <summary>The guest's bar above the copied setup page: who is setting up, the chat, the host's screen, the lobby.</summary>
+internal sealed class Window_SetupBar : Window {
+ string input = "";
+ public Window_SetupBar() {
+  layer = WindowLayer.Super; absorbInputAroundWindow = false; closeOnClickedOutside = false; closeOnCancel = false; closeOnAccept = false;
+  doCloseX = false; doCloseButton = false; preventCameraMotion = false; draggable = true; drawShadow = false; forcePause = false;
+ }
+ public override Vector2 InitialSize => new Vector2(380f, 168f);
+ protected override float Margin => 8f;
+ protected override void SetInitialSizeAndPosition() => windowRect = new Rect(UI.screenWidth - InitialSize.x - 8f, 8f, InitialSize.x, InitialSize.y);
+
+ public override void DoWindowContents(Rect rect) {
+  var state = Session.Lobby;
+  if (state == null) return;
+  string host = Session.Players.FirstOrDefault(p => p.Host)?.Name ?? CoopUi.T("RoleHost");
+  Text.Font = GameFont.Small;
+  GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(rect.x, rect.y, rect.width, 22f), CoopUi.T("SetupBarTitle", host, state.Page).Truncate(rect.width));
+  GUI.color = CoopUi.Subtle;
+  Text.Font = GameFont.Tiny;
+  Widgets.Label(new Rect(rect.x, rect.y + 22f, rect.width, 18f), CoopUi.T("SetupBarReadOnly").Truncate(rect.width));
+  Text.Font = GameFont.Small;
+  GUI.color = Color.white;
+  float y = rect.y + 42f;
+  foreach (var line in state.Chat.Skip(Math.Max(0, state.Chat.Count - 2))) {
+   Widgets.Label(new Rect(rect.x, y, rect.width, 22f), (line.Author + ": " + line.Text).Truncate(rect.width));
+   y += 20f;
+  }
+  y = rect.yMax - 60f;
+  GUI.SetNextControlName("RimCoopSetupChat");
+  input = Widgets.TextField(new Rect(rect.x, y, rect.width - 88f, 26f), input);
+  bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter) && GUI.GetNameOfFocusedControl() == "RimCoopSetupChat";
+  if (Widgets.ButtonText(new Rect(rect.xMax - 84f, y, 84f, 26f), CoopUi.T("Send")) || enter) { Session.SendLobbyChat(input); input = ""; if (enter) Event.current.Use(); }
+  y += 30f;
+  float w = (rect.width - 8f) / 3f;
+  if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarScreen"))) LobbyScreenView.OpenFull();
+  if (Widgets.ButtonText(new Rect(rect.x + w + 4f, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
+  if (SetupMirror.OnSitePage && Widgets.ButtonText(new Rect(rect.x + 2f * (w + 4f), y, w, 26f), CoopUi.T("SetupBarJump"))) SetupMirror.JumpToHostTile();
+ }
+}
+
+/// <summary>Host: the planet recipe, taken where the game generates the world.</summary>
+[HarmonyPatch(typeof(WorldGenerator), nameof(WorldGenerator.GenerateWorld))]
+static class SetupWorldRecipePatch {
+ static void Prefix(float planetCoverage, string seedString, OverallRainfall overallRainfall, OverallTemperature overallTemperature, OverallPopulation population, LandmarkDensity landmarkDensity, List<FactionDef> factions, float pollution) {
+  try { SetupMirror.RecordRecipe(planetCoverage, seedString, overallRainfall, overallTemperature, population, landmarkDensity, factions, pollution); }
+  catch (Exception e) { Log.Warning("[RimCoop] Could not record the planet recipe for guests: " + e.Message); }
+ }
+}
+
+/// <summary>WindowStack draws each window's ExtraOnGUI: the guest's copy gets it without clicks.</summary>
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.WindowStackOnGUI))]
+static class SetupMirrorExtraPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+  ModWindowWatch.Replace(instructions, AccessTools.Method(typeof(Window), nameof(Window.ExtraOnGUI)), AccessTools.Method(typeof(SetupMirror), nameof(SetupMirror.ExtraOnGUI)), "WindowStack.WindowStackOnGUI");
+}
+
+/// <summary>The copy never moves to another page or starts a game.</summary>
+static class SetupMirrorGuardTargets {
+ internal static IEnumerable<MethodBase> Methods(params string[] names) {
+  foreach (var name in names)
+   foreach (var type in typeof(Page).Assembly.GetTypes().Where(t => typeof(Page).IsAssignableFrom(t) && SetupMirror.Supported(t.FullName ?? "")).Append(typeof(Page))) {
+    var m = AccessTools.DeclaredMethod(type, name);
+    if (m != null && !m.IsAbstract) yield return m;
+   }
+ }
+}
+
+[HarmonyPatch]
+static class SetupMirrorCanNextGuard {
+ static IEnumerable<MethodBase> TargetMethods() => SetupMirrorGuardTargets.Methods("CanDoNext").Where(m => m is MethodInfo mi && mi.ReturnType == typeof(bool));
+ static bool Prefix(Page __instance, ref bool __result) { if (!SetupMirror.IsMirror(__instance)) return true; __result = false; return false; }
+}
+
+[HarmonyPatch]
+static class SetupMirrorMoveGuard {
+ static IEnumerable<MethodBase> TargetMethods() => SetupMirrorGuardTargets.Methods("DoNext", "DoBack").Where(m => m is MethodInfo mi && mi.ReturnType == typeof(void));
+ static bool Prefix(Page __instance) => !SetupMirror.IsMirror(__instance);
+}
+
+/// <summary>While a guest reads the host's save data, references to things only the host has would each log a warning.</summary>
+[HarmonyPatch]
+static class SetupMirrorQuietLog {
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(Log), nameof(Log.Warning), new[] { typeof(string) });
+  yield return AccessTools.Method(typeof(Log), nameof(Log.Error), new[] { typeof(string) });
+  yield return AccessTools.Method(typeof(Log), nameof(Log.ErrorOnce), new[] { typeof(string), typeof(int) });
+ }
+ static bool Prefix() => !SetupMirror.Quiet();
+}
+}

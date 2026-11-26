@@ -1,0 +1,214 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.CompilerServices;
+using HarmonyLib;
+using RimCoop.Core;
+using RimWorld;
+using UnityEngine;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// Shared decisions in co-op, the way co-op games usually handle them:
+///
+/// - A window the game opens by itself (an incident offer, naming the colony or a newborn) does not pop
+///   up on anyone's screen. Every player gets an entry in the decisions panel and opens it when they
+///   want; the first answer in the shared queue decides, later answers are refused, and the other
+///   players' windows close with a message saying who chose what.
+/// - Soft lock: while a player has a shared window open (such a decision, a letter, trade, comms), the
+///   other players see "X is answering…". It is not a real lock: closing the window clears it.
+/// - Nothing pauses the game for everyone silently. With the host's "pause for decisions" setting on,
+///   the shared clock stops while a decision waits or someone answers one, and everyone sees why.
+///
+/// Presence goes through the shared queue like any command but never touches the simulation.
+/// </summary>
+internal static class Decisions {
+ sealed class RefEq : IEqualityComparer<Window> { public bool Equals(Window a, Window b) => ReferenceEquals(a, b); public int GetHashCode(Window o) => RuntimeHelpers.GetHashCode(o); }
+
+ internal sealed class Pending { public string Key = ""; public Window Window = null!; public string Label = ""; }
+ internal sealed class Presence { public string Player = "", Label = "", Scope = ""; public bool Local; }
+
+ static readonly List<Pending> pending = new List<Pending>();
+ static readonly Dictionary<string, Presence> presence = new Dictionary<string, Presence>();
+ static readonly Dictionary<Window, string> announced = new Dictionary<Window, string>(new RefEq());
+ static readonly List<string> outbox = new List<string>();
+ static readonly Dictionary<string, string> names = new Dictionary<string, string>();
+ static Game? game;
+
+ static void Check() {
+  if (ReferenceEquals(game, Current.Game)) return;
+  game = Current.Game; pending.Clear(); presence.Clear(); announced.Clear(); outbox.Clear();
+ }
+
+ internal static IReadOnlyList<Pending> PendingList { get { Check(); return pending; } }
+ internal static IEnumerable<KeyValuePair<string, Presence>> Present { get { Check(); return presence; } }
+ internal static bool AnyWaiting { get { Check(); return pending.Count > 0 || presence.Count > 0; } }
+
+ /// <summary>This player's name as others see it.</summary>
+ internal static string PlayerName => Session.PlayerName;
+
+ /// <summary>The name a player sent with their commands, by command scope.</summary>
+ internal static string NameOf(string scope, string fallback = "Another player") => names.TryGetValue(scope, out var n) ? n : fallback;
+ internal static void NoteName(string scope, string name) { if (!string.IsNullOrEmpty(scope) && !string.IsNullOrEmpty(name)) names[scope] = name; }
+
+ // ---- pending windows (simulation) ----
+
+ internal static void AddPending(Window window, string key, string label) {
+  Check();
+  pending.RemoveAll(p => p.Key == key);
+  pending.Add(new Pending { Key = key, Window = window, Label = label });
+#if RIMCOOP_QA
+  Log.Message("[RimCoop QA DECISION] pending " + key + " '" + label + "'");
+#endif
+ }
+
+ internal static bool IsPending(string key) { Check(); return pending.Any(p => p.Key == key); }
+ internal static Pending? PendingFor(Window window) { Check(); return pending.FirstOrDefault(p => ReferenceEquals(p.Window, window)); }
+
+ /// <summary>The decision is answered or gone: drop it and close this player's window for it.</summary>
+ internal static void Resolve(string key) {
+  Check();
+  foreach (var p in pending.Where(p => p.Key == key).ToList()) {
+   pending.Remove(p);
+   if (Find.WindowStack.IsOpen(p.Window)) p.Window.Close(false);
+  }
+  presence.Remove(key);
+#if RIMCOOP_QA
+  Log.Message("[RimCoop QA DECISION] resolved " + key);
+#endif
+ }
+
+ internal static void Open(Pending p) {
+  if (Find.WindowStack.IsOpen(p.Window)) return;
+  Find.WindowStack.Add(p.Window);
+ }
+
+ // ---- presence (soft lock) ----
+
+ /// <summary>A window opened on this player's screen.</summary>
+ internal static void OnOpened(Window window) {
+  if (!Session.LockstepInputActive) return;
+  Check();
+  var key = DialogSync.KeyOf(window, out string label);
+  if (key == null || announced.ContainsKey(window)) return;
+  announced[window] = key;
+  outbox.Add("open\n" + key + "\n" + label);
+ }
+
+ internal static void OnClosed(Window window) {
+  if (!announced.TryGetValue(window, out var key)) return;
+  announced.Remove(window);
+  if (Session.LockstepInputActive) outbox.Add("close\n" + key);
+ }
+
+ /// <summary>Called every frame: sends presence changes and keeps the panel open while it has entries.</summary>
+ internal static void Update() {
+  if (Current.ProgramState != ProgramState.Playing || Current.Game == null || !Session.LockstepControllingClock) return;
+  Check();
+  if (outbox.Count > 0 && EditWatch.Active) {
+   foreach (var text in outbox) DialogSync.SubmitPresence(text);
+   outbox.Clear();
+  }
+  if (Find.WindowStack == null) return;
+  bool show = pending.Count > 0 || presence.Values.Any(p => !p.Local);
+  if (show && !Find.WindowStack.IsOpen<CoopDecisionsWindow>()) Find.WindowStack.Add(new CoopDecisionsWindow());
+ }
+
+ internal static string? ApplyPresence(Intent c) {
+  Check();
+  NoteName(c.Scope, c.Def);
+  var parts = (c.Option ?? "").Split('\n');
+  if (parts.Length < 2) return "Invalid presence";
+  string key = parts[1];
+  if (parts[0] == "open") {
+   // Stale: the decision was answered before this player's window was announced.
+   if (key.StartsWith("sim:", StringComparison.Ordinal) && !IsPending(key) && !DialogSync.SimDialogOpenable(key)) return null;
+   presence[key] = new Presence { Player = c.Def, Label = parts.Length > 2 ? parts[2] : "", Scope = c.Scope, Local = Session.IsLocalScope(c.Scope) };
+  } else if (presence.TryGetValue(key, out var p) && p.Scope == c.Scope) presence.Remove(key);
+#if RIMCOOP_QA
+  Log.Message("[RimCoop QA DECISION] presence " + parts[0] + " " + key + " by '" + c.Def + "' local=" + Session.IsLocalScope(c.Scope));
+#endif
+  return null;
+ }
+
+ internal static Presence? PresenceOf(string key) { Check(); return presence.TryGetValue(key, out var p) ? p : null; }
+
+ /// <summary>Host: the shared clock waits for decisions (host setting).</summary>
+ internal static bool HoldsClock => RimCoopSettings.Current.pauseForDecisions && AnyWaiting;
+}
+
+/// <summary>Host settings of RimCoop that are saved with the game's mod settings.</summary>
+public sealed class RimCoopSettings : ModSettings {
+ internal static RimCoopSettings Current = new RimCoopSettings();
+ /// <summary>Stop the shared game while a decision waits or a player answers one (off: the game goes on).</summary>
+ public bool pauseForDecisions;
+ /// <summary>The name other players see ("" uses the Steam name).</summary>
+ public string playerName = "";
+ /// <summary>The last host this player joined.</summary>
+ public string lastAddress = "", lastPort = "30503";
+ /// <summary>"address|port|code" to join again after a restart for the host's mods ("" none).</summary>
+ public string pendingJoin = "";
+ public override void ExposeData() {
+  Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
+  Scribe_Values.Look(ref playerName, "playerName", "");
+  Scribe_Values.Look(ref lastAddress, "lastAddress", "");
+  Scribe_Values.Look(ref lastPort, "lastPort", "30503");
+  Scribe_Values.Look(ref pendingJoin, "pendingJoin", "");
+ }
+}
+
+/// <summary>The decisions panel: decisions the game asks the colony, and who is answering what.</summary>
+public sealed class CoopDecisionsWindow : Window {
+ const float Row = 28f, Width = 380f;
+ public CoopDecisionsWindow() {
+  doCloseX = false; closeOnCancel = false; closeOnAccept = false; closeOnClickedOutside = false;
+  absorbInputAroundWindow = false; preventCameraMotion = false; forcePause = false; draggable = true;
+  layer = WindowLayer.GameUI; soundAppear = null; soundClose = null; doWindowBackground = true;
+ }
+
+ int Rows => Decisions.PendingList.Count + Decisions.Present.Count(p => !p.Value.Local && !Decisions.IsPending(p.Key));
+ public override Vector2 InitialSize => new Vector2(Width, 60f + Math.Max(1, Rows) * Row);
+ protected override void SetInitialSizeAndPosition() {
+  // Right side, below the learning helper and above the letters.
+  windowRect = new Rect(UI.screenWidth - Width - 10f, Math.Min(250f, UI.screenHeight * 0.28f), InitialSize.x, InitialSize.y).Rounded();
+ }
+
+ public override void DoWindowContents(Rect rect) {
+  if (Current.Game == null || Rows == 0) { Close(false); return; }
+  float wanted = 60f + Rows * Row;
+  if (Math.Abs(windowRect.height - wanted) > 1f) windowRect.height = wanted;
+  Text.Font = GameFont.Small;
+  bool held = Session.Hosting && Decisions.HoldsClock;
+  GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(0f, 0f, rect.width, 24f), held ? CoopUi.T("DecisionsHeld") : CoopUi.T("Decisions"));
+  GUI.color = Color.white;
+  float y = 28f;
+  foreach (var p in Decisions.PendingList.ToList()) {
+   var who = Decisions.PresenceOf(p.Key);
+   string note = who != null && !who.Local ? "  — " + CoopUi.T("IsAnswering", who.Player) : "";
+   Widgets.Label(new Rect(0f, y + 3f, rect.width - 76f, Row), (Session.Localize(p.Label) + note).Truncate(rect.width - 80f));
+   if (!Find.WindowStack.IsOpen(p.Window) && Widgets.ButtonText(new Rect(rect.width - 70f, y, 70f, Row - 4f), CoopUi.T("Open"))) Decisions.Open(p);
+   y += Row;
+  }
+  GUI.color = new Color(0.75f, 0.75f, 0.75f);
+  foreach (var e in Decisions.Present.Where(e => !e.Value.Local && !Decisions.IsPending(e.Key)).ToList()) {
+   Widgets.Label(new Rect(0f, y + 3f, rect.width, Row), CoopUi.T("AnsweringWhat", e.Value.Player, Session.Localize(e.Value.Label)).Truncate(rect.width - 4f));
+   y += Row;
+  }
+  GUI.color = Color.white;
+ }
+}
+
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+static class DecisionOpenedPatch {
+ static void Postfix(WindowStack __instance, Window window) {
+  if (window != null && Session.LockstepControllingClock && __instance.IsOpen(window)) Decisions.OnOpened(window);
+ }
+}
+
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.TryRemove), new[] { typeof(Window), typeof(bool) })]
+static class DecisionClosedPatch {
+ static void Postfix(Window window, bool __result) { if (__result && window != null) Decisions.OnClosed(window); }
+}
+}

@@ -1,0 +1,38 @@
+[RimCoop] Initialized; Root.Update patch installed; protocol 11
+[RimCoop CLIENT QA] Connecting from main menu in separate process
+[RimCoop CLIENT QA] Progress stage=1 tick= pawn=, destination=122,122 job= speed= result= connection=Connecting…
+[RimCoop CLIENT QA] Deliberately invalidated map baseline
+[RimCoop CLIENT QA] Map and controllable colonist received
+[RimCoop CLIENT QA] Draft confirmed through host snapshot
+[RimCoop CLIENT QA] Movement confirmed through host snapshot
+[RimCoop CLIENT QA] Delta commits=1, successful baseline recovery=1
+[RimCoop CLIENT QA] Remote wall blueprint replicated
+[RimCoop CLIENT QA] Duplicate build returned cached result
+[RimCoop CLIENT QA] Cancelled blueprint removed through delta
+[RimCoop CLIENT QA] Invalid building, material and location rejected
+[RimCoop CLIENT QA] Progress stage=31 tick=720 pawn=122,126 destination=122,122 job=GotoWander speed=3 result=Command 12: Applied connection=Live observer — host tick 720
+[RimCoop CLIENT QA] Blueprint completed by colony AI and replicated as a real wall
+[RimCoop CLIENT QA] Undrafted, self and missing-target attacks rejected
+[RimCoop CLIENT QA] Progress stage=46 tick=3650 pawn=120,118 destination=122,122 job=Wait_Combat speed=3 result=Command 19: Applied connection=Live observer — host tick 3650
+[RimCoop CLIENT QA] Melee death replicated with matching corpse identity
+[RimCoop CLIENT QA] Native ranged attack caused replicated damage
+[RimCoop CLIENT QA] Stop command accepted
+[RimCoop CLIENT QA] Finish-off regression passed with replicated corpse
+[RimCoop CLIENT QA] Progress stage=60 tick=4133 pawn=121,117 destination=122,122 job=GotoWander speed=0 result=Command 33: Applied connection=Live observer — host tick 4133
+[RimCoop CLIENT QA] Mining designation and deduplication replicated
+[RimCoop CLIENT QA] Mining designation cancellation replicated
+[RimCoop CLIENT QA] All colony task markers replicated
+[RimCoop CLIENT QA] Forbid and allow state replicated
+[RimCoop CLIENT QA] Progress stage=66 tick=4242 pawn=121,117 destination=122,122 job=GotoWander speed=3 result=Command 44: Applied connection=Live observer — host tick 4242
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] Progress stage=66 tick=4728 pawn=121,104 destination=122,122 job=CutPlantDesignated speed=3 result=Command 44: Applied connection=Live observer — host tick 4728
+[RimCoop CLIENT QA] FAIL System.NullReferenceException: Object reference not set to an instance of an object

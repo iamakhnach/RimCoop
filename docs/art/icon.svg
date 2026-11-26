@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs>
+  <radialGradient id="sky" cx="0.5" cy="0.3" r="0.85"><stop offset="0" stop-color="#1b4248"/><stop offset="1" stop-color="#071015"/></radialGradient>
+  <radialGradient id="planet" cx="0.5" cy="0.02" r="0.6"><stop offset="0" stop-color="#7a4426"/><stop offset="1" stop-color="#1c0e08"/></radialGradient>
+  <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <clipPath id="clip"><rect width="256" height="256" rx="40"/></clipPath>
+</defs>
+<g clip-path="url(#clip)">
+<rect width="256" height="256" fill="url(#sky)"/>
+<circle cx="83.0" cy="58.5" r="1" fill="#fff" opacity="0.71"/>
+<circle cx="160.5" cy="45.9" r="1" fill="#fff" opacity="0.55"/>
+<circle cx="63.8" cy="58.4" r="1" fill="#fff" opacity="0.64"/>
+<circle cx="112.2" cy="3.5" r="1.3" fill="#fff" opacity="0.99"/>
+<circle cx="119.1" cy="67.0" r="1.3" fill="#fff" opacity="0.86"/>
+<circle cx="117.3" cy="26.9" r="1" fill="#fff" opacity="0.61"/>
+<circle cx="17.2" cy="53.8" r="1" fill="#fff" opacity="0.41"/>
+<circle cx="113.1" cy="76.5" r="0.6" fill="#fff" opacity="0.38"/>
+<circle cx="33.3" cy="138.3" r="1" fill="#fff" opacity="0.86"/>
+<circle cx="130.9" cy="8.1" r="1.3" fill="#fff" opacity="0.93"/>
+<circle cx="167.1" cy="117.6" r="0.6" fill="#fff" opacity="0.91"/>
+<circle cx="255.0" cy="109.8" r="0.6" fill="#fff" opacity="0.48"/>
+<circle cx="251.3" cy="73.8" r="0.8" fill="#fff" opacity="0.80"/>
+<circle cx="184.6" cy="33.2" r="1" fill="#fff" opacity="0.75"/>
+<circle cx="64.6" cy="48.6" r="1.3" fill="#fff" opacity="0.53"/>
+<circle cx="208.8" cy="21.5" r="1.3" fill="#fff" opacity="0.98"/>
+<circle cx="122.9" cy="88.8" r="1.3" fill="#fff" opacity="0.68"/>
+<circle cx="81.7" cy="5.5" r="0.8" fill="#fff" opacity="0.61"/>
+<circle cx="163.0" cy="41.7" r="1" fill="#fff" opacity="0.93"/>
+<circle cx="43.2" cy="117.7" r="0.6" fill="#fff" opacity="0.85"/>
+<circle cx="12.4" cy="128.7" r="1" fill="#fff" opacity="0.71"/>
+<circle cx="148.5" cy="132.4" r="0.6" fill="#fff" opacity="0.51"/>
+<circle cx="137.1" cy="128.5" r="1.8" fill="#fff" opacity="0.87"/>
+<circle cx="67.8" cy="148.6" r="1.3" fill="#fff" opacity="0.45"/>
+<circle cx="84.7" cy="12.2" r="0.8" fill="#fff" opacity="0.46"/>
+<circle cx="190.4" cy="7.2" r="1.3" fill="#fff" opacity="0.51"/>
+<circle cx="163.6" cy="147.6" r="1.3" fill="#fff" opacity="0.95"/>
+<circle cx="229.3" cy="110.0" r="1.8" fill="#fff" opacity="0.37"/>
+<circle cx="128" cy="760" r="560" fill="#eb9a43" opacity="0.6" filter="url(#glow)"/>
+<circle cx="128" cy="760" r="560" fill="url(#planet)"/>
+<circle cx="128" cy="760" r="560" fill="none" stroke="#f6b86c" stroke-width="2.5" opacity="0.9"/>
+<g transform="translate(92,206) scale(0.92,0.92)">
+  <!-- back gear -->
+  <rect x="10" y="-128" width="7" height="78" rx="2" fill="#0a0c0f" transform="rotate(18 13 -90)"/>
+  <!-- legs -->
+  <path d="M-16,-62 L-20,-2 L-8,-2 L-2,-50 L4,-2 L16,-2 L14,-62 Z" fill="#0b0d10"/>
+  <!-- boots -->
+  <rect x="-23" y="-6" width="17" height="7" rx="3" fill="#0b0d10"/><rect x="3" y="-6" width="17" height="7" rx="3" fill="#0b0d10"/>
+  <!-- torso -->
+  <path d="M-25,-118 Q-27,-90 -20,-60 L18,-60 Q25,-90 23,-118 Q0,-128 -25,-118 Z" fill="#0b0d10"/>
+  <!-- arms -->
+  <path d="M-25,-116 Q-36,-92 -30,-66 L-22,-66 Q-26,-92 -17,-110 Z" fill="#0b0d10"/>
+  <path d="M23,-116 Q34,-92 29,-66 L21,-66 Q24,-92 16,-110 Z" fill="#0b0d10"/>
+  <!-- scarf -->
+  <path d="M-16,-122 Q-1,-112 15,-122 L15,-114 Q-1,-104 -16,-114 Z" fill="#e8873a"/>
+  <path d="M8,-116 L18,-92 L11,-90 L2,-112 Z" fill="#e8873a"/>
+  <!-- head -->
+  <circle cx="-1" cy="-138" r="15" fill="#0b0d10"/>
+  <!-- rim light -->
+  <path d="M-25,-118 Q-27,-90 -20,-60" stroke="#e9a557" stroke-width="2" fill="none" opacity="0.55"/>
+  <path d="M-15,-147 A15,15 0 0 1 2,-153" stroke="#e9a557" stroke-width="2.2" fill="none" opacity="0.7"/>
+</g>
+<g transform="translate(166,206) scale(-0.88,0.88)">
+  <!-- back gear -->
+  <rect x="-30" y="-118" width="22" height="40" rx="6" fill="#0a0c0f"/>
+  <!-- legs -->
+  <path d="M-16,-62 L-20,-2 L-8,-2 L-2,-50 L4,-2 L16,-2 L14,-62 Z" fill="#0b0d10"/>
+  <!-- boots -->
+  <rect x="-23" y="-6" width="17" height="7" rx="3" fill="#0b0d10"/><rect x="3" y="-6" width="17" height="7" rx="3" fill="#0b0d10"/>
+  <!-- torso -->
+  <path d="M-25,-118 Q-27,-90 -20,-60 L18,-60 Q25,-90 23,-118 Q0,-128 -25,-118 Z" fill="#0b0d10"/>
+  <!-- arms -->
+  <path d="M-25,-116 Q-36,-92 -30,-66 L-22,-66 Q-26,-92 -17,-110 Z" fill="#0b0d10"/>
+  <path d="M23,-116 Q34,-92 29,-66 L21,-66 Q24,-92 16,-110 Z" fill="#0b0d10"/>
+  <!-- scarf -->
+  <path d="M-16,-122 Q-1,-112 15,-122 L15,-114 Q-1,-104 -16,-114 Z" fill="#3fb3a6"/>
+  <path d="M8,-116 L18,-92 L11,-90 L2,-112 Z" fill="#3fb3a6"/>
+  <!-- head -->
+  <circle cx="-1" cy="-138" r="15" fill="#0b0d10"/>
+  <!-- rim light -->
+  <path d="M-25,-118 Q-27,-90 -20,-60" stroke="#e9a557" stroke-width="2" fill="none" opacity="0.55"/>
+  <path d="M-15,-147 A15,15 0 0 1 2,-153" stroke="#e9a557" stroke-width="2.2" fill="none" opacity="0.7"/>
+</g>
+<path d="M92,63 Q129,30 166,68" stroke="#ffd59a" stroke-width="5" fill="none" stroke-dasharray="1 11" stroke-linecap="round"/>
+<circle cx="129" cy="46" r="7" fill="#ffd59a"/>
+</g>
+<rect x="2" y="2" width="252" height="252" rx="38" fill="none" stroke="#e2c48f" stroke-opacity="0.55" stroke-width="4"/>
+</svg>

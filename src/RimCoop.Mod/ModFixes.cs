@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// Small fixes for mods that would make the players' games drift apart, each one only when its mod is
+/// loaded:
+///  - Blood Animations: shell casings appear only where a player's camera looks and its blood flecks
+///    draw random numbers; both are kept out of the shared random stream, and filth made by a flying
+///    blood fleck (a picture that is not saved and exists only where it was drawn) is not made in co-op;
+///  - Choose Where To Land: arriving pods opened a targeting cursor on every computer from inside the
+///    simulation; in co-op they land near the colony, as the mod does when the cursor is cancelled;
+///  - Prisoner Management Panel: the automatic gene extraction ran on the map the player looks at, with
+///    a timer that is not saved; in co-op it runs on every map on a fixed schedule.
+/// </summary>
+internal static class ModFixes {
+ internal const string BloodAnimations = "Fuu.BloodAnimations";
+ internal const string ChooseWhereToLand = "kearril.ChooseWhereToLand";
+ internal const string PrisonerPanel = "radio14.PrisonerManagementPanel";
+
+ internal static IEnumerable<MethodBase> DeclaredMethods(string typeName, params string[] names) {
+  var type = AccessTools.TypeByName(typeName);
+  if (type == null) yield break;
+  foreach (var m in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)) {
+   if (m.IsAbstract || m.ContainsGenericParameters || m.GetMethodBody() == null || PatchSafety.ReturnsStruct(m)) continue;
+   if (names.Length == 0 || names.Contains(m.Name)) yield return m;
+  }
+  if (names.Length == 0 || names.Contains(".ctor"))
+   foreach (var c in type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+    if (c.GetMethodBody() != null) yield return c;
+ }
+
+ /// <summary>FilthMaker.TryMakeFilth called from a visual effect: not in co-op.</summary>
+ internal static bool VisualFilth(IntVec3 c, Map map, ThingDef filthDef, int count, FilthSourceFlags additionalFlags, bool shouldPropagate) {
+  if (Session.LockstepControllingClock) return false;
+  return FilthMaker.TryMakeFilth(c, map, filthDef, count, additionalFlags, shouldPropagate);
+ }
+}
+
+/// <summary>Rules for RimCoop's broad patches (every method of a type).</summary>
+internal static class PatchSafety {
+ /// <summary>A method returning a struct (FleckMaker.GetDataStatic returns FleckCreationData). On Linux
+ /// (x64 System V calling convention) a patched copy of such a method can hand its caller a broken value:
+ /// on Steam Deck every steam geyser puff and drop pod landing then failed with a NullReferenceException in
+ /// FleckMaker. Broad patches leave these methods alone; their callers are patched anyway.</summary>
+ internal static bool ReturnsStruct(MethodBase m) => m is MethodInfo mi && mi.ReturnType != typeof(void) && mi.ReturnType.IsValueType && !mi.ReturnType.IsPrimitive && !mi.ReturnType.IsEnum;
+
+ static readonly HashSet<string> reported = new HashSet<string>();
+ /// <summary>A finalizer that hands an exception on loses its stack trace: log it once, whole, first.</summary>
+ internal static void Report(Exception e, MethodBase original) {
+  string key = original?.DeclaringType?.FullName + "." + original?.Name + ":" + e.GetType().Name;
+  lock (reported) if (!reported.Add(key)) return;
+  Log.Warning("[RimCoop] Exception in " + original?.DeclaringType?.FullName + "." + original?.Name + " (patched by RimCoop): " + e);
+ }
+}
+
+// ---- Blood Animations ---------------------------------------------------------------------
+
+[ForMod(ModFixes.BloodAnimations)]
+[HarmonyPatch]
+static class BloodAnimationsRandIsolation {
+ static IEnumerable<MethodBase> TargetMethods() =>
+  ModFixes.DeclaredMethods("BloodAnimations.Verb_TryCastNextBurstShot", "ThrowCasing", "ThrowCasingTurret")
+   .Concat(ModFixes.DeclaredMethods("BloodAnimations.FleckMaker"))
+   .Concat(ModFixes.DeclaredMethods("BloodAnimations.FleckThrownBlood"))
+   .Concat(ModFixes.DeclaredMethods("BloodAnimations.MoteThrowCasing"))
+   .Concat(ModFixes.DeclaredMethods("BloodAnimations.SubEffecter_SprayerTriggeredBlood", "SubTrigger"))
+   .Where(m => !(m is MethodInfo mi && mi.Name.StartsWith("get_", StringComparison.Ordinal)));
+
+ // The same push/pop as VisualRandIsolation: these draws never advance the shared stream.
+ static void Prefix(out bool __state) {
+  __state = Session.LockstepControllingClock;
+  if (__state) Rand.PushState();
+ }
+ static void Postfix(ref bool __state) {
+  if (!__state) return;
+  Rand.PopState();
+  __state = false;
+ }
+ static Exception Finalizer(ref bool __state, Exception __exception, MethodBase __originalMethod) {
+  if (__state) Rand.PopState();
+  if (__exception != null) PatchSafety.Report(__exception, __originalMethod);
+  return __exception;
+ }
+}
+
+[ForMod(ModFixes.BloodAnimations)]
+[HarmonyPatch]
+static class BloodAnimationsVisualFilth {
+ static readonly MethodInfo tryMakeFilth = AccessTools.Method(typeof(FilthMaker), nameof(FilthMaker.TryMakeFilth),
+  new[] { typeof(IntVec3), typeof(Map), typeof(ThingDef), typeof(int), typeof(FilthSourceFlags), typeof(bool) });
+ static IEnumerable<MethodBase> TargetMethods() =>
+  ModFixes.DeclaredMethods("BloodAnimations.FleckThrownBlood", "TimeInterval")
+   .Concat(ModFixes.DeclaredMethods("BloodAnimations.SubEffecter_SprayerTriggeredBlood", "SubTrigger"));
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+  var replacement = AccessTools.Method(typeof(ModFixes), nameof(ModFixes.VisualFilth));
+  foreach (var i in instructions) {
+   if (tryMakeFilth != null && i.Calls(tryMakeFilth)) { i.opcode = OpCodes.Call; i.operand = replacement; }
+   yield return i;
+  }
+ }
+}
+
+// ---- Choose Where To Land -----------------------------------------------------------------
+
+[ForMod(ModFixes.ChooseWhereToLand)]
+[HarmonyPatch]
+static class ChooseWhereToLandArrival {
+ static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("ChooseWhereToLand.PawnsArrivalModeWorker_ChooseWhereToLand"), "TravellingTransportersArrived");
+ static bool notified;
+
+ static bool Prefix(List<ActiveTransporterInfo> transporters, Map map) {
+  if (!Session.LockstepControllingClock || transporters == null || map == null) return true;
+  // What the mod does when its cursor is cancelled: land near the colony (or at the map's edge).
+  if (!DropCellFinder.TryFindRaidDropCenterClose(out var near, map)) near = DropCellFinder.FindRaidDropCenterDistant(map);
+  if (DropPodUtility.IsShuttle(transporters)) {
+   var shuttle = transporters.FirstOrDefault();
+   if (shuttle != null) TransportersArrivalActionUtility.DropShuttle(shuttle, map, near);
+  } else TransportersArrivalActionUtility.DropTravellingDropPods(transporters, near, map);
+  if (!notified) { notified = true; Session.Notify("In co-op, pods sent with Choose Where To Land land near the colony"); }
+  return false;
+ }
+}
+
+// ---- Prisoner Management Panel ------------------------------------------------------------
+
+[ForMod(ModFixes.PrisonerPanel)]
+[HarmonyPatch]
+static class PrisonerPanelGeneExtraction {
+ const int Interval = 250;
+ static MethodInfo? run, storage, isOpen;
+
+ static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("PrisonerManagementPanel.GeneExtraction.GeneExtractionScheduler"), "GameComponentTick");
+
+ static bool Prefix() {
+  if (!Session.LockstepControllingClock) return true;
+  if (Find.TickManager.TicksGame % Interval != 0) return false;
+  run ??= AccessTools.Method(AccessTools.TypeByName("PrisonerManagementPanel.GeneExtraction.GeneAllocator"), "ExecuteGeneExtractionByPawns");
+  var storageType = AccessTools.TypeByName("PrisonerManagementPanel.GeneExtraction.GeneExtractionStorage");
+  storage ??= AccessTools.PropertyGetter(storageType, "Instance");
+  isOpen ??= AccessTools.Method(storageType, "IsOpen");
+  if (run == null) return false;
+  var instance = storage?.Invoke(null, null);
+  if (instance != null && isOpen != null && !(bool)isOpen.Invoke(instance, null)) return false;
+  // Every map in the same order on every computer, each as "the current map" the mod reads.
+  foreach (var map in Find.Maps.ToList()) {
+   if (!map.IsPlayerHome) continue;
+   try { MapContext.Run(map, () => run.Invoke(null, null)); }
+   catch (Exception e) { Log.ErrorOnce("[RimCoop] Prisoner Management Panel gene extraction failed: " + (e.InnerException?.Message ?? e.Message), 0x52435047); }
+  }
+  return false;
+ }
+}
+}

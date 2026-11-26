@@ -1,0 +1,59 @@
+[RimCoop] Initialized; Root.Update patch installed; protocol 10
+[RimCoop CLIENT QA] Connecting from main menu in separate process
+[RimCoop CLIENT QA] Progress stage=1 tick= pawn=, destination=128,95 job= speed= result= connection=Connecting…
+[RimCoop CLIENT QA] Deliberately invalidated map baseline
+[RimCoop CLIENT QA] Map and controllable colonist received
+[RimCoop CLIENT QA] Draft confirmed through host snapshot
+[RimCoop CLIENT QA] Movement confirmed through host snapshot
+[RimCoop CLIENT QA] Delta commits=1, successful baseline recovery=1
+[RimCoop CLIENT QA] Remote wall blueprint replicated
+[RimCoop CLIENT QA] Duplicate build returned cached result
+[RimCoop CLIENT QA] Cancelled blueprint removed through delta
+[RimCoop CLIENT QA] Invalid building, material and location rejected
+[RimCoop CLIENT QA] Progress stage=31 tick=611 pawn=128,97 destination=128,95 job=Wait_Wander speed=3 result=Command 12: Applied connection=Live observer — host tick 611
+[RimCoop CLIENT QA] Blueprint completed by colony AI and replicated as a real wall
+[RimCoop CLIENT QA] Undrafted, self and missing-target attacks rejected
+[RimCoop CLIENT QA] Progress stage=46 tick=3623 pawn=124,101 destination=128,95 job=Wait_Combat speed=3 result=Command 19: Applied connection=Live observer — host tick 3623
+[RimCoop CLIENT QA] Melee death replicated with matching corpse identity
+[RimCoop CLIENT QA] Native ranged attack caused replicated damage
+[RimCoop CLIENT QA] Stop command accepted
+[RimCoop CLIENT QA] Finish-off regression passed with replicated corpse
+[RimCoop CLIENT QA] Progress stage=60 tick=4034 pawn=124,100 destination=128,95 job=GotoWander speed=0 result=Command 33: Applied connection=Live observer — host tick 4034
+[RimCoop CLIENT QA] Mining designation and deduplication replicated
+[RimCoop CLIENT QA] Mining designation cancellation replicated
+[RimCoop CLIENT QA] All colony task markers replicated
+[RimCoop CLIENT QA] Forbid and allow state replicated
+[RimCoop CLIENT QA] Progress stage=66 tick=4109 pawn=124,100 destination=128,95 job=GotoWander speed=3 result=Command 44: Applied connection=Live observer — host tick 4109
+[RimCoop CLIENT QA] Progress stage=66 tick=4692 pawn=128,89 destination=128,95 job=GotoWander speed=3 result=Command 44: Applied connection=Live observer — host tick 4692
+[RimCoop CLIENT QA] Worker completion and removals received through deltas
+[RimCoop CLIENT QA] Stockpile creation and duplicate result confirmed
+[RimCoop CLIENT QA] Progress stage=67 tick=5990 pawn=123,92 destination=128,95 job=GotoWander speed=0 result=Command 50: Applied connection=Live observer — host tick 5990
+[RimCoop CLIENT QA] Crop, sow/harvest toggles and storage filter/priority replicated
+[RimCoop CLIENT QA] Progress stage=67 tick=5990 pawn=123,92 destination=128,95 job=GotoWander speed=0 result=Command 59: Applied connection=Live observer — host tick 5990
+[RimCoop CLIENT QA] Zone shrink, expand and deletion replicated
+[RimCoop CLIENT QA] Invalid crop, overlap and zone bounds rejected
+[RimCoop CLIENT QA] Zone completion: hauled=False sown=False
+[RimCoop CLIENT QA] Progress stage=67 tick=7814 pawn=114,56 destination=128,95 job=Clean speed=3 result=Command 65: Applied connection=Live observer — host tick 7814
+[RimCoop CLIENT QA] Native hauling and planted crop received through deltas
+[RimCoop CLIENT QA] Zone settings window rendered
+[RimCoop CLIENT QA] Remote manual priorities and cached work order confirmed
+[RimCoop CLIENT QA] Progress stage=67 tick=8036 pawn=115,54 destination=128,95 job=Clean speed=0 result=Command 74: Applied connection=Live observer — host tick 8036
+[RimCoop CLIENT QA] Incapable work rejected
+[RimCoop CLIENT QA] Simple/manual modes, schedule hours and invalid assignment checks passed
+[RimCoop CLIENT QA] Progress stage=67 tick=8036 pawn=115,54 destination=128,95 job=Clean speed=0 result=Command 86: Applied connection=Live observer — host tick 8036
+[RimCoop CLIENT QA] Mining result received after remote worker assignments
+[RimCoop CLIENT QA] Progress stage=67 tick=10094 pawn=115,51 destination=128,95 job=GotoWander speed=0 result=Command 91: Applied connection=Live observer — host tick 10094
+[RimCoop CLIENT QA] Work and timetable windows rendered
+[RimCoop CLIENT QA] Progress stage=5 tick=10094 pawn=115,51 destination=128,95 job=GotoWander speed=0 result=Command 91: Applied connection=Live observer — host tick 10094
+[RimCoop CLIENT QA] Busy-world and retired-scope commands rejected
+[RimCoop CLIENT QA] Progress stage=6 tick= pawn=, destination=128,95 job= speed= result=Command 100001: Host is saving or loading; issue a new order afterwards connection=Host is saving or loading
+[RimCoop CLIENT QA] Progress stage=6 tick= pawn=, destination=128,95 job= speed= result=Command 100001: Host is saving or loading; issue a new order afterwards connection=Host is saving or loading
+[RimCoop CLIENT QA] Progress stage=6 tick= pawn=, destination=128,95 job= speed= result=Command 100001: Host is saving or loading; issue a new order afterwards connection=Host is saving or loading
+[RimCoop CLIENT QA] Progress stage=6 tick=10094 pawn=115,51 destination=128,95 job=GotoWander speed=0 result= connection=Live observer — host tick 10094
+[RimCoop CLIENT QA] Connection survived 32-second save; post-save mutation observed
+[RimCoop CLIENT QA] Loaded world received with fresh command scope and rolled-back state
+[RimCoop CLIENT QA] Old-world action did not mutate loaded pawn
+[RimCoop CLIENT QA] Automatic reconnect received fresh world and command scope
+[RimCoop CLIENT QA] Progress stage=6 tick=10122 pawn=115,51 destination=128,95 job=Wait_Combat speed=0 result=Command 1: Applied connection=Live observer — host tick 10122
+[RimCoop CLIENT QA] New orders and deduplication work after load/reconnect
+[RimCoop CLIENT QA] PASS separate game client: map, draft, move, pause, undraft

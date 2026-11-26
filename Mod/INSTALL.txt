@@ -1,0 +1,16 @@
+RimCoop — co-op for RimWorld 1.6 (by STICKEERS)
+
+INSTALL
+Steam Workshop: subscribe. Manual: put this folder into RimWorld's Mods folder (Mods/RimCoop). Enable "RimCoop — Co-op (experimental)" in the Mods menu and restart. All players need the same RimWorld version, the same RimCoop version and the same mods in the same order.
+
+PLAY
+1. Host: main menu → "Co-op" → "Host a game" → "Open lobby", then "New colony" or load a save. An open colony can be hosted too (Co-op in the game's menu).
+2. Guests with Steam: main menu → "Co-op" → "Join a friend"; the host appears under "Steam friends hosting co-op" — click "Join". Steam's own "Join game" and the host's Steam invitation work too.
+3. Guests without Steam: type the host's address, port and room code (the host has a copy button) and click "Join".
+4. The colony loads for guests by itself. In the game, the "co-op" tab in the bottom bar shows the players, the invitation and what guests may do.
+Your name for other players: Options → Mod settings → RimCoop (empty = your Steam name).
+
+NOTES
+• A connection by address is not encrypted: use it on a local network or a virtual LAN (Radmin VPN, ZeroTier, Tailscale); do not open the port to the whole internet. Steam connections go through Steam's networking.
+• Actions that are not synchronized yet are refused with a message. Not synchronized yet: launching a gravship (Odyssey), creating an ideoligion from scratch during a session.
+• Experimental: back up your saves.

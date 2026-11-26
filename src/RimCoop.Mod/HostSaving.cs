@@ -1,0 +1,151 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using HarmonyLib;
+using RimCoop.Core;
+using RimWorld;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// Saving on the host (autosave, or the player's own save from the menu) writes the shared game to disk
+/// without changing it, so it must not be treated like a load: no world barrier, no new session scopes,
+/// no checkpoint for the guests. The lockstep clock simply waits while the save runs and continues on the
+/// same tick afterwards. Loads and every other long event still use the barrier.
+/// </summary>
+public static partial class Session {
+ // Private RimWorld fields, resolved on first use; if a game update renames them, saving falls back to
+ // the old behaviour (world barrier) instead of breaking the session class.
+ static AccessTools.FieldRef<object?>? currentEventRef;
+ static AccessTools.FieldRef<IEnumerable>? eventQueueRef;
+ static AccessTools.FieldRef<object, string>? eventTextKeyRef;
+ static bool longEventFieldsTried, hostSaveLogged;
+
+ static bool ResolveLongEventFields() {
+  if (longEventFieldsTried) return eventTextKeyRef != null;
+  longEventFieldsTried = true;
+  try {
+   var queuedType = AccessTools.Inner(typeof(LongEventHandler), "QueuedLongEvent");
+   currentEventRef = AccessTools.StaticFieldRefAccess<object?>(AccessTools.Field(typeof(LongEventHandler), "currentEvent"));
+   eventQueueRef = AccessTools.StaticFieldRefAccess<IEnumerable>(AccessTools.Field(typeof(LongEventHandler), "eventQueue"));
+   eventTextKeyRef = AccessTools.FieldRefAccess<string>(queuedType, "eventTextKey");
+  } catch (Exception e) {
+   currentEventRef = null; eventQueueRef = null; eventTextKeyRef = null;
+   Log.Warning("[RimCoop] Long event fields not found; host saves will pause the session as a reload: " + e.Message);
+  }
+  return eventTextKeyRef != null;
+ }
+
+ static bool IsSaveEvent(object? queued) {
+  if (queued == null) return true;
+  string key = eventTextKeyRef!(queued) ?? "";
+  return key == "Autosaving" || key == "SavingLongEvent";
+ }
+
+ /// <summary>True while the only long events pending or running on the host are saves of the hosted game.</summary>
+ static bool HostIsOnlySaving() {
+  if (Current.ProgramState != ProgramState.Playing || !ReferenceEquals(hostedGame, Current.Game)) return false;
+  if (Scribe.mode != LoadSaveMode.Inactive && Scribe.mode != LoadSaveMode.Saving) return false;
+  if (!ResolveLongEventFields()) return false;
+  try {
+   if (!IsSaveEvent(currentEventRef!())) return false;
+   foreach (var queued in eventQueueRef!()) if (!IsSaveEvent(queued)) return false;
+   return true;
+  } catch (Exception e) {
+   Log.Warning("[RimCoop] Could not inspect the pending long events: " + e.Message);
+   return false;
+  }
+ }
+
+ /// <summary>Host frame during a save: keep the session, do not advance the shared clock.</summary>
+ static void NoteHostSaving() {
+  if (hostSaveLogged) return;
+  hostSaveLogged = true;
+  Log.Message("[RimCoop] Host is saving the game at tick " + Find.TickManager.TicksGame + "; the session waits without a reload.");
+ }
+
+ static void NoteHostSaveFinished() {
+  if (!hostSaveLogged) return;
+  hostSaveLogged = false;
+  Log.Message("[RimCoop] Host save finished at tick " + Find.TickManager.TicksGame + "; the session continues.");
+  // Saving is not read-only in RimWorld: while writing, many ExposeData methods drop stale entries
+  // (invalid designations, expired memories, dead lord members, transporter and trader leftovers).
+  // The guests must make the same changes at the same tick, so the next batch starts with SaveSync
+  // and every guest runs the same save into a throwaway file before any further tick.
+  if (lockHost != null && guests.Any(p => p.Connected))
+   lockQueue.Insert(0, LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", 0, "", 0, 0, ""));
+ }
+
+ /// <summary>Guest: repeats the host's save (and its side effects) into a temporary file that is deleted at once.</summary>
+ static string? GuestRepeatHostSave(Intent c) {
+  if (lockHost != null) return null;
+  string name = "RimCoopSaveSync-" + Guid.NewGuid().ToString("N");
+  // The save may draw Rand; the host's draws happened before its next batch recorded the Rand state.
+  Rand.PushState();
+  try {
+   GameDataSaveLoader.SaveGame(name);
+   Log.Message("[RimCoop] Repeated the host's save at tick " + Find.TickManager.TicksGame + " (host saved at " + c.Value + ").");
+  } catch (Exception e) {
+   Log.Warning("[RimCoop] Could not repeat the host's save: " + e.Message);
+   return "Could not repeat the host's save: " + e.Message;
+  } finally {
+   Rand.PopState();
+   try { var file = GenFilePaths.AllSavedGameFiles.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == name); file?.Delete(); }
+   catch (Exception e) { Log.Warning("[RimCoop] Could not remove the repeated save: " + e.Message); }
+  }
+  return null;
+ }
+
+#if RIMCOOP_QA
+ // -rimcoopqaautosave: the host autosaves once in the middle of the scenario and checks that the
+ // session survived it (same lockstep instance, no checkpoint for the guests).
+ static bool qaAutosaveQueued, qaAutosaveDone, qaAutosaveChecked;
+ static object? qaAutosaveHost;
+ static void QaHostAutosave() {
+  if (qaAutosaveChecked || !GenCommandLine.CommandLineArgPassed("rimcoopqaautosave")) return;
+  if (lockHost == null || guests.Count == 0 || Current.ProgramState != ProgramState.Playing) return;
+  if (!qaAutosaveQueued) {
+   if (lockHost.Phase != LockPhase.Running || checkpointWaiting.Count > 0) return;
+   if (qaAutosaveAt < 0) { qaAutosaveAt = Find.TickManager.TicksGame + 1500; return; }
+   if (Find.TickManager.TicksGame < qaAutosaveAt) return;
+   qaAutosaveQueued = true;
+   qaAutosaveHost = lockHost;
+   Log.Message("[RimCoop QA AUTOSAVE] queued at tick " + Find.TickManager.TicksGame);
+   LongEventHandler.QueueLongEvent(() => { Find.Autosaver.DoAutosave(); qaAutosaveDone = true; }, "Autosaving", false, null);
+   return;
+  }
+  if (!qaAutosaveDone || LongEventHandler.AnyEventNowOrWaiting) return;
+  qaAutosaveChecked = true;
+  bool same = ReferenceEquals(qaAutosaveHost, lockHost) && !worldBusy && checkpointWaiting.Count == 0 && !lockHostReloadPending;
+  Log.Message("[RimCoop QA HOSTCHECK] host-autosave " + (same ? "PASS" : "FAIL") + " tick=" + Find.TickManager.TicksGame + " sameSession=" + ReferenceEquals(qaAutosaveHost, lockHost) + " barrier=" + worldBusy + " reload=" + lockHostReloadPending);
+ }
+ static int qaAutosaveAt = -1;
+#endif
+}
+
+/// <summary>
+/// Temporary co-op checkpoints are normal save files in the player's save folder while they exist.
+/// If the game stops between writing and deleting one (crash, force quit), it would stay in the save list,
+/// so leftovers from earlier sessions are removed when the game reaches the main menu with no session.
+/// Only files named exactly like the mod's own checkpoints are touched.
+/// </summary>
+internal static class CheckpointCleanup {
+ static readonly Regex OwnCheckpoint = new Regex("^RimCoop(Sync|Host|Client|SaveSync)-[0-9a-f]{32}$", RegexOptions.CultureInvariant);
+ static bool done;
+
+ internal static void RunOnce() {
+  if (done || Current.ProgramState != ProgramState.Entry || Session.Hosting || Session.Connected) return;
+  done = true;
+  int removed = 0;
+  try {
+   foreach (var file in GenFilePaths.AllSavedGameFiles.ToList()) {
+    if (!OwnCheckpoint.IsMatch(Path.GetFileNameWithoutExtension(file.Name))) continue;
+    try { file.Delete(); removed++; } catch (Exception e) { Log.Warning("[RimCoop] Could not remove leftover checkpoint " + file.Name + ": " + e.Message); }
+   }
+  } catch (Exception e) { Log.Warning("[RimCoop] Checkpoint cleanup failed: " + e.Message); }
+  if (removed > 0) Log.Message("[RimCoop] Removed " + removed + " leftover co-op checkpoint file(s) from the save folder.");
+ }
+}
+}
