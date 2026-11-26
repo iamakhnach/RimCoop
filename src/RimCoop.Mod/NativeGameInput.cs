@@ -78,6 +78,30 @@ static class NativeMoveInputPatch {
  }
 }
 
+// RimWorld 1.6 group move (right-click or drag with several drafted pawns): the jobs are issued by
+// MultiPawnGotoController.IssueGotoJobs, which Selector also calls when the right button is released outside
+// a mouse event (Layout/Repaint). Without this the ordered moves were not recognised as player input and ran
+// only on the clicking player's game: a desync with drafted pawns.
+[HarmonyPatch(typeof(MultiPawnGotoController), "IssueGotoJobs")]
+static class NativeGroupGotoInputPatch {
+ static void Prefix(out System.IDisposable? __state){__state=Session.LockstepInputActive&&!Session.InSimulation&&!Session.ApplyingNativeSnapshot?NativeInputEvent.Simulate():null;}
+ static System.Exception? Finalizer(System.Exception? __exception,System.IDisposable? __state){__state?.Dispose();return __exception;}
+}
+
+// "Go here" on the cell a drafted pawn already stands on: vanilla ends its Goto job right there
+// (EndCurrentJob), outside TryTakeOrderedJob, so it changed only the clicking player's game. It is sent as an
+// ordinary move order; HostOrders applies the same rule on every peer.
+[HarmonyPatch(typeof(FloatMenuOptionProvider_DraftedMove), nameof(FloatMenuOptionProvider_DraftedMove.PawnGotoAction))]
+static class NativeGotoHereInputPatch {
+ static bool Prefix(IntVec3 clickCell,Pawn pawn,IntVec3 gotoLoc){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||Session.InSimulation||JobSync.Replaying>0||pawn==null||!NativeInputEvent.IsPlayerMouse())return true;
+  if(pawn.Position!=gotoLoc)return true; // a real move: TryTakeOrderedJob is intercepted (NativeMoveInputPatch)
+  if(pawn.CurJobDef==JobDefOf.Goto)Session.SendNativeMove(pawn.thingIDNumber,gotoLoc.x,gotoLoc.z,NativeInputEvent.MapOf(pawn));
+  if(pawn.Spawned)FleckMaker.Static(gotoLoc,pawn.Map,FleckDefOf.FeedbackGoto);
+  return false;
+ }
+}
+
 [HarmonyPatch]
 static class NativeStopInputPatch {
  static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_JobTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));

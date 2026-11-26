@@ -72,6 +72,10 @@ public static class HostOrders {
   if(c.Action!=ActionKind.Move)return "Unknown order";
   if(!pawn.Drafted)return "Draft the pawn first";
   var cell=new IntVec3(c.X,0,c.Z);if(!cell.InBounds(map)||map.fogGrid.IsFogged(cell)||!cell.Standable(map))return "Destination is blocked or hidden";
+  // As vanilla's PawnGotoAction: a move to the cell the pawn stands on finishes its walk, a move to where it
+  // is already walking changes nothing.
+  if(pawn.Position==cell){if(pawn.CurJobDef==JobDefOf.Goto)pawn.jobs.EndCurrentJob(JobCondition.Succeeded);return null;}
+  if(pawn.CurJobDef==JobDefOf.Goto&&pawn.CurJob.targetA.Cell==cell)return null;
   var canGo=FloatMenuOptionProvider_DraftedMove.PawnCanGoto(pawn,cell);if(!canGo.Accepted)return "Destination cannot be reached";
   var job=JobMaker.MakeJob(JobDefOf.Goto,cell);job.playerForced=true;
   return pawn.jobs.TryTakeOrderedJob(job,JobTag.Misc)?null:"Pawn refused the move order";
