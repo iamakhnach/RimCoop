@@ -54,6 +54,8 @@
   <RimCoop.You>(you)</RimCoop.You>
   <RimCoop.RoleHost>Host</RimCoop.RoleHost>
   <RimCoop.RoleGuest>Guest</RimCoop.RoleGuest>
+  <RimCoop.PingMs>{0} ms</RimCoop.PingMs>
+  <RimCoop.PingTip>Delay to this player: {0} ms (from the host issuing a step to the confirmation). Up to ~150 ms it is not noticeable. With a larger delay the game goes on, but the host keeps a bigger lead and the guest's orders take effect that much later.</RimCoop.PingTip>
   <RimCoop.StatePlaying>Playing</RimCoop.StatePlaying>
   <RimCoop.StateLoading>Loading…</RimCoop.StateLoading>
   <RimCoop.StateInLobby>In the lobby</RimCoop.StateInLobby>

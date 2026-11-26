@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 namespace RimCoop.Core {
 /// <summary>A player in the session as everyone sees it.</summary>
-public sealed class RosterEntry { public string Name = ""; public bool Host, You; public RosterState State; }
+public sealed class RosterEntry { public string Name = ""; public bool Host, You; public RosterState State; /// <summary>Round trip of the shared clock's steps to this player, ms (0: host or not measured).</summary>
+ public int PingMs; }
 public enum RosterState : byte { Connecting = 0, Loading = 1, Playing = 2, InLobby = 3 }
 
 /// <summary>Player names: a guest sends its name (Profile), the host sends the list of players (Roster).</summary>
@@ -20,7 +21,7 @@ public static class RosterWire {
  public static byte[] Encode(IList<RosterEntry> players, int you) => Wire.Payload(w => {
   if (players.Count > MaxPlayers) throw new InvalidDataException("Too many players");
   w.Write((byte)players.Count);
-  for (int i = 0; i < players.Count; i++) { Wire.Text(w, CleanName(players[i].Name)); w.Write(players[i].Host); w.Write((byte)players[i].State); w.Write(i == you); }
+  for (int i = 0; i < players.Count; i++) { Wire.Text(w, CleanName(players[i].Name)); w.Write(players[i].Host); w.Write((byte)players[i].State); w.Write(i == you); w.Write((ushort)Math.Max(0, Math.Min(ushort.MaxValue, players[i].PingMs))); }
  });
  public static List<RosterEntry> Decode(byte[] bytes) => Wire.Decode(bytes, r => {
   int n = r.ReadByte(); if (n > MaxPlayers) throw new InvalidDataException("Too many players");
@@ -28,7 +29,7 @@ public static class RosterWire {
   for (int i = 0; i < n; i++) {
    var e = new RosterEntry { Name = CleanName(Wire.Text(r)), Host = r.ReadBoolean() };
    byte state = r.ReadByte(); if (!Enum.IsDefined(typeof(RosterState), state)) throw new InvalidDataException("Invalid player state");
-   e.State = (RosterState)state; e.You = r.ReadBoolean();
+   e.State = (RosterState)state; e.You = r.ReadBoolean(); e.PingMs = r.ReadUInt16();
    list.Add(e);
   }
   return list;

@@ -101,8 +101,9 @@ internal static class CoopUi {
  internal static void PlayerRow(Rect r, RosterEntry p, bool alt) {
   if (alt) Widgets.DrawLightHighlight(r);
   string name = p.Name + (p.You ? " " + T("You") : "");
-  Widgets.Label(new Rect(r.x + 6f, r.y + 3f, r.width * 0.55f, 24f), name.Truncate(r.width * 0.55f));
+  Widgets.Label(new Rect(r.x + 6f, r.y + 3f, r.width * 0.48f, 24f), name.Truncate(r.width * 0.48f));
   string role = p.Host ? T("RoleHost") : T("RoleGuest");
+  if (!p.Host && p.PingMs > 0) role += " · " + T("PingMs", p.PingMs);
   var (state, color) = p.State switch {
    RosterState.Playing => (T("StatePlaying"), Good),
    RosterState.Loading => (T("StateLoading"), Warn),
@@ -110,7 +111,9 @@ internal static class CoopUi {
    _ => (T("StateConnecting"), Warn),
   };
   GUI.color = Subtle;
-  Widgets.Label(new Rect(r.x + r.width * 0.56f, r.y + 3f, r.width * 0.2f, 24f), role);
+  if (p.PingMs >= 300) GUI.color = Warn;
+  Widgets.Label(new Rect(r.x + r.width * 0.5f, r.y + 3f, r.width * 0.26f, 24f), role.Truncate(r.width * 0.26f));
+  if (!p.Host && p.PingMs > 0) TooltipHandler.TipRegion(new Rect(r.x + r.width * 0.5f, r.y, r.width * 0.26f, r.height), T("PingTip", p.PingMs));
   GUI.color = color;
   Text.Anchor = TextAnchor.UpperRight;
   Widgets.Label(new Rect(r.x + r.width * 0.7f, r.y + 3f, r.width * 0.3f - 6f, 24f), state);

@@ -54,6 +54,8 @@
   <RimCoop.You>(вы)</RimCoop.You>
   <RimCoop.RoleHost>Хост</RimCoop.RoleHost>
   <RimCoop.RoleGuest>Гость</RimCoop.RoleGuest>
+  <RimCoop.PingMs>{0} мс</RimCoop.PingMs>
+  <RimCoop.PingTip>Задержка до этого игрока: {0} мс (ход от хоста до подтверждения). До ~150 мс незаметно. С большой задержкой игра продолжается, но хост держит больший запас хода, а приказы гостя выполняются позже на эту задержку.</RimCoop.PingTip>
   <RimCoop.StatePlaying>В игре</RimCoop.StatePlaying>
   <RimCoop.StateLoading>Загружается…</RimCoop.StateLoading>
   <RimCoop.StateInLobby>В лобби</RimCoop.StateInLobby>

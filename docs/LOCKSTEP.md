@@ -55,10 +55,16 @@ no longer drive the guest's native game.
 
 - `ticks` per batch is bounded (`1..64`); the host chooses the rate from the game speed.
 - The host keeps at most `Window` ticks between its own tick and the slowest acknowledged
-  peer. Beyond that it stops issuing batches until acks arrive.
+  peer. Beyond that it stops issuing batches until acks arrive. The window is sized in time
+  (`LatencyAdapt.cs`): about twice the slowest guest's measured step round trip plus 0.25 s,
+  between 1 and 6 s, converted to ticks at the current speed (at least 120, at most 3600 so
+  that digest checks still find the host's digest).
+- A guest does not run a batch the moment it arrives: it keeps a small buffer (0.06–0.6 s,
+  from how uneven the arrivals are) and plays it at the measured arrival rate, faster when the
+  buffer grows and slower when it runs low. A new batch must follow the last buffered one.
 - A guest that is `ResyncLag` ticks behind, or fails to ack within a timeout, is asked to
   reload.
-- `Step.fromTick` must equal the receiver's current tick. A mismatch is a desync, not a
+- `Step.fromTick` must equal the tick after the receiver's last buffered step. A mismatch is a desync, not a
   recoverable state: the guest requests a resync.
 
 ## RNG
