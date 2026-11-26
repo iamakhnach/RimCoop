@@ -66,9 +66,10 @@ internal static class NativePolicyInput {
 static class NativeAreaRestrictionPatch {
  static readonly AccessTools.FieldRef<Pawn_PlayerSettings, Pawn> pawnRef = AccessTools.FieldRefAccess<Pawn_PlayerSettings, Pawn>("pawn");
  static bool Prefix(Pawn_PlayerSettings __instance, Area value) {
-  if (!ColonyInput.Capture) return true;
+  if (!Session.LockstepInputActive || Session.ApplyingNativeSnapshot || !NativeInputEvent.IsPlayerPaint()) return true;
   var pawn = pawnRef(__instance);
   if (pawn == null || !pawn.Spawned) return true;
+  if (NativeInputEvent.PaintedRecently("area:" + pawn.thingIDNumber + ":" + (value == null ? 0 : value.ID + 1))) return false;
   Session.SubmitLockstep(ActionKind.Area, pawn.thingIDNumber, value: (int)AreaAction.Assign, target: value == null ? 0 : value.ID + 1, mapId: ColonyInput.MapOf(pawn.Map));
   return false;
  }

@@ -42,8 +42,9 @@ static class NativeScheduleInputPatch {
  static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_TimetableTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
  static bool Prefix(Pawn_TimetableTracker __instance,int __0,TimeAssignmentDef __1){
   if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot)return true;
-  if(!NativeInputEvent.IsPlayerMouse())return true;
+  if(!NativeInputEvent.IsPlayerPaint())return true;
   var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn==null)return false;
+  if(NativeInputEvent.PaintedRecently("schedule:"+pawn.thingIDNumber+":"+__0+":"+__1?.defName))return false;
   Session.SendNativeSchedule(pawn.thingIDNumber,__0,__1.defName,NativeInputEvent.MapOf(pawn));return false;
  }
 }
@@ -197,6 +198,24 @@ static class NativeInputEvent {
   return type==EventType.MouseUp||type==EventType.MouseDown||type==EventType.KeyDown||type==EventType.KeyUp||type==EventType.Used;
  }
  internal static bool IsPlayerMouse()=>IsPlayerInput();
+ /// <summary>Drag painting (timetable hours, allowed areas): vanilla changes the value in whatever IMGUI event
+ /// is being drawn while the button is held (Repaint, Layout, MouseDrag), not only on a mouse event. Those changes
+ /// are the player's too; without this they ran only on the painting player's game.</summary>
+ internal static bool IsPlayerPaint(){
+  if(IsPlayerInput())return true;
+  if(Session.InSimulation)return false;
+  var current=Event.current;if(current==null)return false;
+  return current.type==EventType.MouseDrag||((current.type==EventType.Repaint||current.type==EventType.Layout)&&(Input.GetMouseButton(0)||Input.GetMouseButton(1)));
+ }
+ // While painting, the local value changes only when the shared order comes back, so vanilla asks for the same
+ // change every frame until then: send it once per second at most.
+ static readonly Dictionary<string,float> painted=new Dictionary<string,float>();
+ internal static bool PaintedRecently(string key){
+  float now=Time.realtimeSinceStartup;
+  if(painted.Count>256)foreach(var old in painted.Where(kv=>now-kv.Value>1f).Select(kv=>kv.Key).ToList())painted.Remove(old);
+  if(painted.TryGetValue(key,out float at)&&now-at<1f)return true;
+  painted[key]=now;return false;
+ }
  internal static string MapOf(Pawn? pawn)=>MapOf(pawn?.Map);
  internal static string MapOf(Map? map)=>map?.uniqueID.ToString()??Session.LockstepMapId();
  internal static bool IsContextClick(){var current=Event.current;return current!=null&&(current.type==EventType.MouseUp||current.type==EventType.MouseDown)&&current.button==1;}
