@@ -303,6 +303,7 @@ public static partial class Session {
 			if (haulCellCyclesField?.GetValue(null) is List<int> cells) cells.Clear();
 		} catch (Exception e) { Log.Warning("[RimCoop] Haul cursor reset failed: " + e.Message); }
 	}
+	static readonly FieldInfo[] idCounterFields = typeof(UniqueIDsManager).GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Where(f => f.FieldType == typeof(int)).OrderBy(f => f.Name, StringComparer.Ordinal).ToArray();
 	static readonly FieldInfo? haulGroupCycleField = AccessTools.Field(typeof(ListerHaulables), "groupCycleIndex");
 	static readonly FieldInfo? haulCellCyclesField = AccessTools.Field(typeof(ListerHaulables), "cellCycleIndices");
 
@@ -1134,6 +1135,9 @@ public static partial class Session {
 			detail.Add("colony.incidentqueue=" + string.Join(",", ((AccessTools.Field(typeof(IncidentQueue), "queuedIncidents")?.GetValue(Find.Storyteller.incidentQueue) as List<QueuedIncident>) ?? new List<QueuedIncident>()).Select(qi => (qi.FiringIncident?.def?.defName ?? "-") + "@" + qi.FireTick)));
 			foreach (var g in Find.WorldObjects.AllWorldObjects.GroupBy(o => o.def.defName).OrderBy(g => g.Key, StringComparer.Ordinal)) detail.Add("world." + g.Key + "=" + g.Count());
 			detail.Add("colony.worldpawns=" + Find.WorldPawns.AllPawnsAlive.Count + " alive, " + Find.WorldPawns.AllPawnsDead.Count + " dead");
+			// The shared ID counters (things, jobs, bills...): a counter that moved on one peer only names the
+			// cause of the next desync (two peers spawn the same animal under different IDs).
+			detail.Add("colony.ids=" + string.Join(" ", idCounterFields.Select(f => f.Name.Replace("next", "").Replace("ID", "") + ":" + f.GetValue(Find.UniqueIDsManager))));
 			foreach (var fa in Find.FactionManager.AllFactionsListForReading) if (!fa.IsPlayer && !fa.Hidden) detail.Add("faction." + fa.loadID + " " + fa.def.defName + "=" + fa.PlayerGoodwill + " " + fa.PlayerRelationKind);
 		} catch (Exception e) { detail.Add("detail.error=" + e.GetType().Name); }
 		detail.AddRange(settingsDetail);

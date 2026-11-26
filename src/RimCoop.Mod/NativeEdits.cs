@@ -414,10 +414,15 @@ internal static class EditState {
  }
 
  /// <summary>Restores the "before" values on the local object (the edit only takes effect through the shared command).</summary>
+ /// <summary>True while a local edit is being undone (the shared command will redo it on every peer).</summary>
+ internal static bool Reverting;
+
  internal static void Revert(object root, List<KeyValuePair<string, string>> changes, Dictionary<string, string> before) {
   var undo = new List<KeyValuePair<string, string>>();
   foreach (var c in changes) if (before.TryGetValue(c.Key, out string old)) undo.Add(new KeyValuePair<string, string>(c.Key, old));
+  Reverting = true;
   try { Apply(root, undo, quiet: true); } catch (Exception e) { Log.Warning("[RimCoop] Could not undo a local edit: " + e.Message); }
+  finally { Reverting = false; }
  }
 
  internal static void Apply(object root, List<KeyValuePair<string, string>> changes, bool quiet = false) {
@@ -557,6 +562,20 @@ internal static class EditState {
 /// the bill details dialog, the bills tab toggles, the storage tab (priority, item filter) and the
 /// apparel, food, drug and reading policy dialogs work in co-op, on the host and on guests alike.
 /// </summary>
+/// <summary>
+/// A storage edit made in a watched window is applied locally, recorded and undone at once; the shared command
+/// then applies it on every peer. RimWorld reacts to every storage change right away
+/// (StorageSettings.TryNotifyChanged → Notify_SettingsChanged → ListerHaulables.Notify_SlotGroupChanged, which
+/// re-checks every stored thing and removes haul designations), so the local edit and its undo re-sorted the
+/// hauling state of the editing player only: pawns then hauled differently (a HaulToCell desync right after a
+/// stockpile filter change). Those notifications are skipped for the local edit and its undo; the shared
+/// command sends them on every peer.
+/// </summary>
+[HarmonyPatch(typeof(StorageSettings), "TryNotifyChanged")]
+static class SilentLocalStorageEditPatch {
+ static bool Prefix() => Session.InSimulation || !(EditState.Reverting || (EditWatch.Depth > 0 && EditWatch.Active));
+}
+
 internal static class EditWatch {
  /// <summary>Set while a watched window draws: item filters may be edited there.</summary>
  internal static int Depth;
