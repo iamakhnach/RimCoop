@@ -145,6 +145,9 @@
   <RimCoop.StageSending>Sending the colony to {0}: {1}</RimCoop.StageSending>
   <RimCoop.StageSaving>Saving the shared colony…</RimCoop.StageSaving>
   <RimCoop.StageWaitingLoad>Waiting for {0} to finish loading…</RimCoop.StageWaitingLoad>
+  <RimCoop.Pause.SendStats>Sending at {0}/s · elapsed {1} · about {2} left</RimCoop.Pause.SendStats>
+  <RimCoop.Pause.SendStatsNoEta>Sending at {0}/s · elapsed {1}</RimCoop.Pause.SendStatsNoEta>
+  <RimCoop.Pause.SendSlow>Sending is slow: most likely a weak link between you and the player (the host’s upload or the guest’s download) or a slow Steam route.</RimCoop.Pause.SendSlow>
   <RimCoop.PlayersCount>{0} player(s)</RimCoop.PlayersCount>
   <RimCoop.MainMenuButton>Co-op</RimCoop.MainMenuButton>
   <RimCoop.MainMenuLobby>Co-op lobby ({0})</RimCoop.MainMenuLobby>

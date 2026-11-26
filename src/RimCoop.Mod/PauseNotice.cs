@@ -38,10 +38,18 @@ public static partial class Session {
   lockHost != null && guests.Any(p => p.Connected)
   && (lockWaiting.Count > 0 || checkpointWaiting.Count > 0 || checkpointSenders.Count > 0 || checkpointCaptureQueued || lockHostReloadPending);
 
+ /// <summary>Host: bytes of the colony handed to the network so far and in all (-1 when nothing is being sent).</summary>
+ static long sendDone = -1, sendTotal = -1;
+ static double sendStartedAt = -1, sendSampleAt, sendSpeed, sendLogAt;
+ static long sendSampleBytes, sendLastTotal;
+ /// <summary>Host: the speed line under the bar while the colony is being sent ("" otherwise).</summary>
+ internal static string HostSendDetail = "";
+
  static void HostPauseStage(out string stage, out float progress) {
-  progress = -1f;
+  progress = -1f; sendDone = sendTotal = -1;
   if (lockHostReloadPending) {
    progress = PreSendProgress();
+   if (progress >= 0f) { sendDone = (long)(progress * lockPreSentBytes); sendTotal = lockPreSentBytes; }
    stage = progress >= 0f ? Coded("StageReloadSending", "#" + lockPreSent.Count, (int)(progress * 100f) + "% (" + (lockPreSentBytes / 1048576f).ToString("F1", CultureInfo.InvariantCulture) + " MB)")
     : Coded("StageReloading");
    return;
@@ -50,11 +58,36 @@ public static partial class Session {
    long total = 0, done = 0;
    foreach (var sender in checkpointSenders.Values) { total += sender.Data.Length; done += sender.Offset; }
    progress = total > 0 ? (float)done / total : 0f;
+   sendDone = done; sendTotal = total;
    stage = Coded("StageSending", "#" + checkpointSenders.Count, (int)(progress * 100f) + "% (" + (done / 1048576f).ToString("F1", CultureInfo.InvariantCulture) + " / " + (total / 1048576f).ToString("F1", CultureInfo.InvariantCulture) + " MB)");
    return;
   }
   if (checkpointCaptureQueued || checkpointWaiting.Count > 0) { stage = Coded("StageSaving"); return; }
   stage = Coded("StageWaitingLoad", "#" + lockWaiting.Count);
+ }
+
+ /// <summary>Host: speed (smoothed over half-second samples), time spent and time left for the colony being sent.</summary>
+ static void HostSendTick() {
+  double now = Time.realtimeSinceStartup;
+  if (sendTotal <= 0 || sendDone < 0) {
+   if (sendStartedAt >= 0) CoopLog.Write("NET", "Colony sending finished: " + FormatSize(sendLastTotal) + " in " + FormatDuration(now - sendStartedAt));
+   sendStartedAt = -1; sendSpeed = 0; HostSendDetail = "";
+   return;
+  }
+  if (sendStartedAt < 0 || sendDone < sendSampleBytes) { sendStartedAt = now; sendSampleAt = now; sendSampleBytes = sendDone; sendSpeed = 0; }
+  if (now - sendSampleAt >= 0.5) {
+   double instant = Math.Max(0, sendDone - sendSampleBytes) / (now - sendSampleAt);
+   sendSpeed = sendSpeed <= 0 ? instant : sendSpeed * 0.6 + instant * 0.4;
+   sendSampleAt = now; sendSampleBytes = sendDone;
+  }
+  sendLastTotal = sendTotal;
+  double elapsed = now - sendStartedAt;
+  string speed = sendSpeed > 1 ? FormatSize(sendSpeed) : "…";
+  HostSendDetail = sendSpeed > 1 && sendDone < sendTotal
+   ? F("Pause.SendStats", speed, FormatDuration(elapsed), FormatDuration((sendTotal - sendDone) / sendSpeed))
+   : F("Pause.SendStatsNoEta", speed, FormatDuration(elapsed));
+  if (sendSpeed > 1 && sendSpeed < 64 * 1024 && elapsed > 10) HostSendDetail += "\n" + F("Pause.SendSlow");
+  if (now >= sendLogAt) { sendLogAt = now + 5; CoopLog.Write("NET", "Sending the colony: " + FormatSize(sendDone) + " / " + FormatSize(sendTotal) + ", " + speed + "/s, " + FormatDuration(elapsed)); }
  }
 
  // The pause window's texts travel as translation keys with arguments ("@Key\u001farg…"), so each player
@@ -122,6 +155,7 @@ public static partial class Session {
    if (HostHolding()) {
     HostPauseStage(out string stage, out float progress);
     SetPauseNotice(lockPauseReason.Length > 0 ? lockPauseReason : Coded("HoldJoining"), stage, progress);
+    HostSendTick();
     float now = Time.realtimeSinceStartup;
     if (now >= nextPauseBroadcast) {
      nextPauseBroadcast = now + 0.5f;
@@ -139,6 +173,7 @@ public static partial class Session {
 #endif
     }
     lockPauseReason = "";
+    sendDone = sendTotal = -1; HostSendTick();
     if (PauseTitle.Length > 0) ClearPauseNotice();
    }
   } else if (client == null && PauseTitle.Length > 0 && !qaFakePause) ClearPauseNotice();
@@ -183,7 +218,10 @@ public sealed class CoopPauseWindow : Window {
   GUI.color = Color.white;
   Widgets.Label(new Rect(0f, 60f, rect.width, 24f), Session.LocalizeLines(Session.PauseStage).Truncate(rect.width));
   if (Session.PauseProgress >= 0f) Widgets.FillableBar(new Rect(0f, 88f, rect.width, 14f), Mathf.Clamp01(Session.PauseProgress));
-  if (!Session.Hosting && Session.JoinDetail.Length > 0) {
+  if (Session.Hosting && Session.HostSendDetail.Length > 0) {
+   GUI.color = CoopUi.Subtle;
+   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f), Session.HostSendDetail);
+  } else if (!Session.Hosting && Session.JoinDetail.Length > 0) {
    GUI.color = Session.JoinStalled ? CoopUi.Warn : CoopUi.Subtle;
    Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f), Session.JoinDetail);
   }

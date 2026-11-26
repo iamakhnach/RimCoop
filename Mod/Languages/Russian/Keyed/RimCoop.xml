@@ -145,6 +145,9 @@
   <RimCoop.StageSending>Отправляем колонию: {0}, {1}</RimCoop.StageSending>
   <RimCoop.StageSaving>Сохраняем общую колонию…</RimCoop.StageSaving>
   <RimCoop.StageWaitingLoad>Ждём окончания загрузки: {0}…</RimCoop.StageWaitingLoad>
+  <RimCoop.Pause.SendStats>Скорость отправки {0}/с · прошло {1} · осталось около {2}</RimCoop.Pause.SendStats>
+  <RimCoop.Pause.SendStatsNoEta>Скорость отправки {0}/с · прошло {1}</RimCoop.Pause.SendStatsNoEta>
+  <RimCoop.Pause.SendSlow>Отправка идёт медленно: скорее всего, слабый канал между вами и игроком (отдача хоста или приём гостя) или медленный маршрут Steam.</RimCoop.Pause.SendSlow>
   <RimCoop.PlayersCount>игроков: {0}</RimCoop.PlayersCount>
   <RimCoop.MainMenuButton>Кооператив</RimCoop.MainMenuButton>
   <RimCoop.MainMenuLobby>Кооп-лобби ({0})</RimCoop.MainMenuLobby>
