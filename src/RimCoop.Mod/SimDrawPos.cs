@@ -50,3 +50,28 @@ static class SmearDropPatch {
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
 }
 }
+
+namespace RimCoop {
+// A shot starts at the caster's DrawPos (with the lean around cover and the recoil jitter, both advanced per
+// frame), and the projectile's flight time follows from that start: a shot could land a tick apart on two
+// computers. The same applies to abilities that launch or spray projectiles.
+[HarmonyPatch(typeof(Verb_LaunchProjectile), "TryCastShot")]
+static class ShotOriginPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
+}
+
+[HarmonyPatch(typeof(Verb_ArcSprayProjectile), "HitCell")]
+static class ArcSprayOriginPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
+}
+
+[HarmonyPatch(typeof(RimWorld.CompAbilityEffect_LaunchProjectile), "LaunchProjectile")]
+static class AbilityProjectileOriginPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
+}
+
+[HarmonyPatch(typeof(RimWorld.CompAbilityEffect_SprayLiquid), nameof(RimWorld.CompAbilityEffect_SprayLiquid.Apply))]
+static class SprayLiquidOriginPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
+}
+}
