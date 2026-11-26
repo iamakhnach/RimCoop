@@ -156,9 +156,15 @@ public static partial class Session {
   return fingerprint;
  }
 
+ /// <summary>Mods with "multiplayer" in their id that may run next to RimCoop: Multiplayer Compatibility only uses the
+ /// Multiplayer API, which RimCoop hosts (MpApi/MpBridge.cs); its lookups of the Multiplayer mod's internals fail softly.</summary>
+ static readonly HashSet<string> MultiplayerFriendly=new HashSet<string>(StringComparer.OrdinalIgnoreCase){"rwmt.multiplayercompatibility"};
+ /// <summary>Name of an active mod that is another multiplayer implementation (the Multiplayer mod itself and the like), or null.</summary>
+ internal static string? ConflictingMultiplayerMod()=>LoadedModManager.RunningModsListForReading.FirstOrDefault(m=>m.PackageId.IndexOf("multiplayer",StringComparison.OrdinalIgnoreCase)>=0&&!MultiplayerFriendly.Contains(m.PackageIdPlayerFacing))?.Name;
+
  public static void Host(string address,int port,string token){
   if(Current.ProgramState!=ProgramState.Playing&&Current.ProgramState!=ProgramState.Entry)throw new InvalidOperationException("Open a lobby from the main menu or a loaded colony");
-  if(LoadedModManager.RunningModsListForReading.Any(m=>m.PackageId.IndexOf("multiplayer",StringComparison.OrdinalIgnoreCase)>=0))throw new InvalidOperationException("Disable other multiplayer mods first");
+  var otherMultiplayer=ConflictingMultiplayerMod();if(otherMultiplayer!=null)throw new InvalidOperationException("Disable other multiplayer mods first ("+otherMultiplayer+")");
   bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;server=new Listener(address,port,token,Fingerprint()){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),RimCoopVersion=OwnVersion()};SteamTransport.StartHosting(server);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
   CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+", room code "+token+(SteamTransport.Available?", Steam on":""));
  }

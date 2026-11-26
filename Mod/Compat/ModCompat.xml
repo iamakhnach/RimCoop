@@ -18,6 +18,16 @@
     <note lang="Russian">Библиотека. Для Allow Tool RimCoop сравнивает при подключении те настройки из общего файла HugsLib, которые влияют на игру. Shift/Ctrl, о которых спрашивают моды на HugsLib, во время игры берутся из команды игрока, а не с клавиатуры каждого компьютера.</note>
     <note lang="English">Library. For Allow Tool, RimCoop compares on join the settings in HugsLib's shared file that change the game. Shift/Ctrl asked for by HugsLib-based mods during play come from the player's command, not from each computer's keyboard.</note>
   </mod>
+  <mod packageId="rwmt.Multiplayer" steamId="1752864297" status="Unsupported">
+    <name>Multiplayer</name>
+    <note lang="Russian">Другой мод совместной игры. Вместе с RimCoop не работает: хост не откроется, а поддержка Multiplayer API в RimCoop выключится. Он не нужен: моды с поддержкой Multiplayer RimCoop синхронизирует сам. Prepatcher тоже нужен только ему.</note>
+    <note lang="English">Another co-op mod. It does not work together with RimCoop: hosting is refused and RimCoop's Multiplayer API support turns off. It is not needed: RimCoop synchronizes mods that support Multiplayer by itself. Prepatcher is only needed by it.</note>
+  </mod>
+  <mod packageId="rwmt.MultiplayerCompatibility" steamId="1629973374" status="Limited">
+    <name>Multiplayer Compatibility</name>
+    <note lang="Russian">Экспериментально (RimCoop 0.24): можно ставить вместе с RimCoop, патчи для модов идут через Multiplayer API, который предоставляет RimCoop. Игра покажет, что не хватает зависимости Multiplayer, — это ожидаемо. Часть патчей обращается к внутренностям мода Multiplayer; такие патчи не сработают и оставят ошибки в журнале. В совместной игре не проверялся.</note>
+    <note lang="English">Experimental (RimCoop 0.24): it may run together with RimCoop; its patches for other mods go through the Multiplayer API that RimCoop provides. The game will report the missing Multiplayer dependency; that is expected. Some patches reach into the Multiplayer mod's internals; those will not work and leave errors in the log. Not tested in a co-op game.</note>
+  </mod>
   <mod packageId="adaptive.storage.framework" steamId="3033901359" status="Limited">
     <name>Adaptive Storage Framework</name>
     <note lang="Russian">Хранилища, настройки склада и кнопки работают. Не синхронизирована только кнопка «выбросить» во вкладке содержимого (ContentsITab.EjectThing): нажатие гостя сработает только у него. Пока выбрасывайте вещи приказом пешке.</note>
