@@ -115,7 +115,7 @@
   <RimCoop.Console.Open>RimCoop console</RimCoop.Console.Open>
   <RimCoop.Diag.ResyncAck>The game restarts for everyone: a guest did not confirm the game for {0} s. Usually a poor connection (packet loss, high ping, Wi-Fi), or the guest's game froze or runs very slowly. Check the guests' connections and close extra programs.</RimCoop.Diag.ResyncAck>
   <RimCoop.Diag.ResyncDigest>The players' games drifted apart: the shared calculation gave different results. Most often the mods or their settings differ, or a mod RimCoop does not support yet is active. Compare the mod lists and settings of everyone.</RimCoop.Diag.ResyncDigest>
-  <RimCoop.Diag.ResyncPeer>A guest asked for a resync itself: something changed outside the shared calculation (for example a mod window). See the RimCoop log for details.</RimCoop.Diag.ResyncPeer>
+  <RimCoop.Diag.ResyncPeer>A guest asked for a resync itself: its game drifted from the host (a missed step or a change outside the shared calculation, for example a mod window). See the guest's RimCoop log for details.</RimCoop.Diag.ResyncPeer>
   <RimCoop.Diag.ResyncWindow>A mod window or action changed the game for one player only, so the game had to be synchronized again ({1}).</RimCoop.Diag.ResyncWindow>
   <RimCoop.Diag.ResyncInternal>Internal host error while issuing ticks; the game is synchronizing again. If it repeats, send the RimCoop log.</RimCoop.Diag.ResyncInternal>
   <RimCoop.Diag.ResyncOther>The game is synchronizing again: {1}.</RimCoop.Diag.ResyncOther>

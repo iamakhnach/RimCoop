@@ -145,6 +145,19 @@ public static partial class Session {
 	// the game run its own code here instead of treating it as player input.
 	static int lockSimDepth;
 	internal static bool InSimulation => lockSimDepth > 0;
+	/// <summary>Hosting or joined (or joining): the game clock belongs to the session.</summary>
+	internal static bool InCoopSession => server != null || client != null;
+	static int strayTicks;
+	static double strayLogAt;
+	/// <summary>A game tick tried to run outside the shared clock and was skipped.</summary>
+	internal static void NoteStrayTick() {
+		strayTicks++;
+		double now = Time.realtimeSinceStartup;
+		if (now < strayLogAt) return;
+		strayLogAt = now + 60;
+		string where = string.Join(" <- ", Environment.StackTrace.Split('\n').Skip(3).Take(6).Select(l => l.Trim()));
+		CoopLog.Write("WARN", "Skipped a game tick outside the shared clock (" + strayTicks + " so far, tick " + (Current.Game != null ? Find.TickManager.TicksGame.ToString() : "-") + "): " + where);
+	}
 	/// <summary>Counts entries into the shared simulation (UI code can tell whether the simulation ran meanwhile).</summary>
 	internal static int SimEpoch;
 
@@ -191,6 +204,7 @@ public static partial class Session {
 		lockStallSince = 0;
 		lockResyncRequestedAt = 0;
 		lockSimDepth = 0;
+		strayTicks = 0; strayLogAt = 0;
 		lockFilthPayload = null;
 		lockPatherPayload = null;
 		lockHostCheckpoint = null;
@@ -953,6 +967,7 @@ public static partial class Session {
 				// reached it (to the last batches of the old game) must not resume the clock: the guest is
 				// still loading and would miss every batch until it is ready (a "Step gap" and one more resync).
 				if (lockExpectCheckpoint.TryGetValue(peer, out long expected) && loaded < expected) return true;
+				if (lockExpectCheckpoint.ContainsKey(peer) && tick != lockHost.Tick) CoopLog.Write("WARN", "Player \"" + NameOf(peer) + "\" loaded the checkpoint at tick " + tick + ", the host is at tick " + lockHost.Tick + ": the first step will not fit.");
 				lockExpectCheckpoint.Remove(peer);
 				if (lockHost.Ack(lockPeerKeys.TryGetValue(peer, out string? key) ? key : peer.GetHashCode().ToString(), tick)) {
 					if (lockWaiting.Remove(peer) && lockWaiting.Count == 0) {
@@ -1184,5 +1199,21 @@ namespace RimCoop {
 [HarmonyLib.HarmonyPatch(typeof(TickManager), nameof(TickManager.TickManagerUpdate))]
 static class LockstepTickPatch {
  static bool Prefix() => !Session.LockstepControllingClock;
+}
+
+/// <summary>
+/// In a co-op session the game advances only through the shared clock. On some computers RimWorld ran one
+/// extra tick right after a checkpoint load (outside TickManagerUpdate), so the host restarted at tick N+1
+/// while guests loaded the same save at N: every guest hit a step gap and asked for a resync, forever.
+/// Any tick outside the shared simulation is skipped and the first one is logged with where it came from.
+/// </summary>
+[HarmonyLib.HarmonyPatch(typeof(TickManager), nameof(TickManager.DoSingleTick))]
+[HarmonyLib.HarmonyPriority(HarmonyLib.Priority.First)]
+static class StrayTickGuardPatch {
+ static bool Prefix() {
+  if (Session.InSimulation || !Session.InCoopSession) return true;
+  Session.NoteStrayTick();
+  return false;
+ }
 }
 }
