@@ -296,6 +296,7 @@ public static partial class Session {
 #endif
     PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();if(!worldBusy)HostFeeds(now);
    }
+   if(client!=null&&GuestGiveUpIfLooping())return;
    if(client!=null){
     LockstepPollClientLoad();
     if(lockClient!=null){LocalEditWatcher.Check();EditWatch.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpClient();}

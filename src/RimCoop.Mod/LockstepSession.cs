@@ -542,6 +542,7 @@ public static partial class Session {
 		if (lockRand.Tick != startTick) Log.Warning("[RimCoop] Checkpoint tick " + startTick + " differs from RandSync tick " + lockRand.Tick + "; using the checkpoint tick.");
 		lockClient = new LockstepClient(startTick) { Phase = LockPhase.Running };
 		ClearGuestSteps();
+		guestLoadedAt = Time.realtimeSinceStartup;
 		lockResyncRequestedAt = 0;
 		lockHost = null;
 		lockQueue.Clear();
@@ -969,6 +970,7 @@ public static partial class Session {
 		double now = Time.realtimeSinceStartup;
 		if (lockResyncRequestedAt > 0 && now - lockResyncRequestedAt < 15) return;
 		lockResyncRequestedAt = now;
+		if (NoteGuestGap(now)) return;
 		Log.Error("[RimCoop] Step gap: local tick " + clientState.Tick + (expected != clientState.Tick ? " (buffered up to " + expected + ")" : "") + ", batch from " + (batch?.FromTick.ToString() ?? "?") + ". Requesting resync.");
 		SyncWarning = "Lockstep lost sync at tick " + clientState.Tick;
 		if (client != null) {

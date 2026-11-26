@@ -102,6 +102,39 @@ public static partial class Session {
   return ticks;
  }
 
+ // ---- guest: giving up a resync loop ----------------------------------------------------------
+
+ /// <summary>A step gap this soon after loading the shared colony means the load itself does not match the host.</summary>
+ const double FastGapSeconds = 10;
+ /// <summary>After this many such gaps in a row the guest stops instead of reloading everyone again.</summary>
+ const int FastGapLimit = 3;
+ static double guestLoadedAt = -1;
+ static int guestFastGaps;
+ static bool guestSyncFailed;
+
+ /// <summary>Guest: counts gaps that come right after a load. True when the guest gives up (no resync request).</summary>
+ static bool NoteGuestGap(double now) {
+  if (guestLoadedAt >= 0 && now - guestLoadedAt < FastGapSeconds) guestFastGaps++;
+  else guestFastGaps = 1;
+  if (guestFastGaps < FastGapLimit) return false;
+  if (!guestSyncFailed) CoopLog.Write("DESYNC", "The game went out of step right after loading the shared colony " + guestFastGaps + " times in a row (local tick " + (lockClient?.Tick.ToString() ?? "-") + "); stopping instead of asking for another resync.");
+  guestSyncFailed = true;
+  return true;
+ }
+
+ /// <summary>Guest, at the start of the frame: leaves the session after a resync loop, with the reason.</summary>
+ static bool GuestGiveUpIfLooping() {
+  if (!guestSyncFailed) return false;
+  guestSyncFailed = false; guestFastGaps = 0; guestLoadedAt = -1;
+  string text = CoopUi.T("Diag.SyncLoop");
+  CoopConsole.Advise("syncLoop", text, 0);
+  bool inGame = Current.ProgramState == ProgramState.Playing;
+  Stop();
+  Status = text;
+  if (inGame) GenScene.GoToMainMenu();
+  return true;
+ }
+
  // ---- guest: buffered, paced playback -------------------------------------------------------
 
  const double BufferMinSeconds = 0.06, BufferMaxSeconds = 0.6;
