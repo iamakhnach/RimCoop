@@ -295,7 +295,16 @@ public static partial class Session {
 	// otherwise the two simulations consume Rand at different points from the first tick.
 	static void NormalizeTransients() {
 		foreach (var map in Find.Maps) NormalizeTransients(map);
+		// ListerHaulables walks storage cells with STATIC cursors (shared by every map, never saved): each
+		// player's value depended on everything that player's game had ticked before, so after a checkpoint
+		// the host and a guest re-checked different stockpile cells and their pawns hauled different things.
+		try {
+			if (haulGroupCycleField != null) haulGroupCycleField.SetValue(null, 0);
+			if (haulCellCyclesField?.GetValue(null) is List<int> cells) cells.Clear();
+		} catch (Exception e) { Log.Warning("[RimCoop] Haul cursor reset failed: " + e.Message); }
 	}
+	static readonly FieldInfo? haulGroupCycleField = AccessTools.Field(typeof(ListerHaulables), "groupCycleIndex");
+	static readonly FieldInfo? haulCellCyclesField = AccessTools.Field(typeof(ListerHaulables), "cellCycleIndices");
 
 	static void NormalizeTransients(Map map) {
 		try {
@@ -1224,6 +1233,31 @@ namespace RimCoop {
 [HarmonyLib.HarmonyPatch(typeof(TickManager), nameof(TickManager.TickManagerUpdate))]
 static class LockstepTickPatch {
  static bool Prefix() => !Session.LockstepControllingClock;
+}
+
+/// <summary>
+/// The things that may need hauling are a HashSet: its order depends on the history of additions and removals.
+/// A guest's storage edit is applied locally and reverted (EditWatch) before the shared command arrives, which
+/// removes and re-adds things only on that guest, so haulers walked the set in another order and picked other
+/// things (a HaulToCell desync). Inside the shared simulation the set is handed out sorted by thing ID instead.
+/// </summary>
+[HarmonyLib.HarmonyPatch(typeof(ListerHaulables), nameof(ListerHaulables.ThingsPotentiallyNeedingHauling))]
+static class OrderedHaulablesPatch {
+ sealed class Cache { public int Count = -1, Version = -1; public HashSet<Thing>? Source; public readonly List<Thing> Sorted = new List<Thing>(); }
+ static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ListerHaulables, Cache> caches = new System.Runtime.CompilerServices.ConditionalWeakTable<ListerHaulables, Cache>();
+ static readonly FieldInfo? versionField = AccessTools.Field(typeof(HashSet<Thing>), "_version") ?? AccessTools.Field(typeof(HashSet<Thing>), "version") ?? AccessTools.Field(typeof(HashSet<Thing>), "m_version");
+ static void Postfix(ListerHaulables __instance, ref ICollection<Thing> __result) {
+  if (!Session.InSimulation || !(__result is HashSet<Thing> set)) return;
+  var cache = caches.GetValue(__instance, _ => new Cache());
+  int version = versionField?.GetValue(set) is int v ? v : -2;
+  if (version == -2 || !ReferenceEquals(cache.Source, set) || cache.Version != version || cache.Count != set.Count) {
+   cache.Sorted.Clear();
+   cache.Sorted.AddRange(set);
+   cache.Sorted.Sort((a, b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
+   cache.Source = set; cache.Version = version; cache.Count = set.Count;
+  }
+  __result = cache.Sorted;
+ }
 }
 
 /// <summary>
