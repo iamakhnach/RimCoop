@@ -2,6 +2,12 @@
 
 ## 0.24.0 — протокол 49
 
+- **Нет двойных команд вместе с Multiplayer Compatibility.** MP Compat синхронизирует часть того же, что RimCoop
+  поддерживает сам: `SetShouldStrip` Non uno Pinata, `InterfaceDrop` вкладки RPG Style Inventory (его же ловит
+  общий перехват выбрасывания), поле `ShouldUnload` Common Sense. С обоими одно нажатие могло уйти двумя
+  командами. Теперь, если метод или поле объявлены синхронными через Multiplayer API другим модом
+  (`MpBridge.SyncedByMod`, `FieldSyncedByMod`), своя обработка RimCoop уступает: общий перехват вызовов
+  (`CallSync`), Non uno Pinata, Common Sense, а на будущее и Adaptive Storage и ползунок Inventory Management.
 - **Multiplayer Compatibility загружается целиком.** Его конструктор после загрузки модулей вызывает
   `MpCompatLoader.ClearCaches`, а тот без проверки сбрасывает кэши типов самого мода Multiplayer
   (`Multiplayer.Client.Util.TypeCache` и др.). Без мода Multiplayer это падало с NullReferenceException, и

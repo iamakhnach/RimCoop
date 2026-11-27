@@ -83,7 +83,7 @@ internal static class GearMarkSupport {
 
  /// <summary>The player's click: sent instead of run. <paramref name="comp"/> belongs to the item.</summary>
  internal static bool SendStrip(bool value, ThingComp? comp, Pawn? pawn, ThingWithComps? holder) {
-  if (!MpApi.MpBridge.Capturing) return true;
+  if (!MpApi.MpBridge.Capturing || MpApi.MpBridge.SyncedByMod(SetShouldStrip)) return true;   // Multiplayer Compatibility sends it
   var item = comp?.parent;
   if (item == null || pawn == null || holder == null || item.thingIDNumber <= 0) return true;
   ModSupport.Submit(StripKind, holder.MapHeld, pawn.thingIDNumber + "," + holder.thingIDNumber, target: item.thingIDNumber, z: value ? 1 : 0);
@@ -143,9 +143,12 @@ static class CommonSenseUnloadPatch {
   __state = MpApi.MpBridge.Capturing && GearMarkSupport.ShouldUnload(Comp(__instance, __args));
  }
 
+ /// <summary>Multiplayer Compatibility watches the same field (and syncs the menu options): it sends the change.</summary>
+ static bool ByMpCompat => MpApi.MpBridge.FieldSyncedByMod("CommonSense.CompUnloadChecker", "ShouldUnload");
+
  // The gear tab row may create the comp while it draws (its value then starts unmarked).
  static void Postfix(object __instance, object[] __args, bool __state) {
-  if (!MpApi.MpBridge.Capturing) return;
+  if (!MpApi.MpBridge.Capturing || ByMpCompat) return;
   GearMarkSupport.SendUnloadIfChanged(GearMarkSupport.UnloadCompOf(Item(__instance, __args)), __state);
  }
 }

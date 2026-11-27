@@ -85,6 +85,14 @@ internal static class MpBridge {
   reg.RunLocally = runLocally;
  }
 
+ /// <summary>A mod declared this method synchronized through the Multiplayer API (Multiplayer Compatibility,
+ /// the mod itself): RimCoop's own handling of it steps aside, or one click would be sent twice.</summary>
+ internal static bool SyncedByMod(MethodBase? method) =>
+  method != null && methods.TryGetValue(method, out var reg) && !reg.QuietForOthers;
+
+ /// <summary>A mod declared a field synchronized (type full name and member path, e.g. "CommonSense.CompUnloadChecker", "ShouldUnload").</summary>
+ internal static bool FieldSyncedByMod(string typeFullName, string path) => fields.ContainsKey(typeFullName + "/" + path);
+
  /// <summary>After startup: every copy of the API must have found RimCoop (a mod that touched MP before RimCoop loaded locks it off).</summary>
  internal static void CheckEnabled() {
   if (!Installed) return;

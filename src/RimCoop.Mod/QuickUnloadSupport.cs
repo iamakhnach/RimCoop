@@ -133,7 +133,7 @@ internal static class QuickUnloadSupport {
  }
 
  internal static bool SendDrop(object closure, MethodBase method, int count) {
-  if (!MpApi.MpBridge.Capturing) return true;
+  if (!MpApi.MpBridge.Capturing || MpApi.MpBridge.SyncedByMod(method)) return true;
   var item = ItemOf(closure);
   var pawn = AccessTools.Field(closure.GetType(), "pawn")?.GetValue(closure) as Pawn;
   if (item == null || pawn == null || item.thingIDNumber <= 0) return true;

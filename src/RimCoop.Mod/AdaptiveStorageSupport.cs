@@ -20,7 +20,7 @@ internal static class AdaptiveStorageSupport {
 
  /// <summary>The player's click: sent instead of run.</summary>
  internal static bool Send(Thing thing, int count, IntVec3 offset) {
-  if (!MpApi.MpBridge.Capturing || thing == null) return true;
+  if (!MpApi.MpBridge.Capturing || thing == null || MpApi.MpBridge.SyncedByMod(Eject)) return true;
   if (thing.thingIDNumber <= 0) { Session.Notify("This item cannot be dropped in co-op"); return false; }
   ModSupport.Submit(EjectKind, thing.MapHeld, offset.x + "," + offset.z, target: thing.thingIDNumber, z: count);
   return false;
