@@ -139,10 +139,10 @@
     <note lang="Russian">Поддерживается (RimCoop 0.24): гильзы и брызги крови больше не влияют на общую случайность. В кооперативе кровь от летящих брызг не оставляет пятен (обычные пятна крови от ран остаются).</note>
     <note lang="English">Supported (RimCoop 0.24): casings and blood flecks no longer touch the shared random stream. In co-op, flying blood flecks leave no filth (normal blood filth from wounds stays).</note>
   </mod>
-  <mod packageId="avilmask.NonUnoPinata" steamId="1778821244" status="NeedsWork">
+  <mod packageId="avilmask.NonUnoPinata" steamId="1778821244" status="Native">
     <name>Non uno Pinata (don't drop items)</name>
-    <note lang="Russian">Сама механика (вещи не выпадают) работает. Но отметки «что снимать» во вкладке снаряжения ставятся только у того, кто нажал.</note>
-    <note lang="English">The mechanic itself (items are not dropped) works. But the "what to strip" marks in the gear tab are only set for the player who clicked.</note>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): механика (вещи не выпадают) работает, отметки «снять эту вещь» во вкладке снаряжения и в меню RPG Style Inventory синхронизированы, отметка снятия ставится на карте пешки у всех игроков. В совместной игре не проверялось.</note>
+    <note lang="English">Supported (RimCoop 0.24): the mechanic (items are not dropped) works; "strip this item" marks in the gear tab and the RPG Style Inventory menu are synchronized, and the strip designation lands on the pawn's map for every player. Not tested in a co-op game yet.</note>
   </mod>
   <mod packageId="UnlimitedHugs.AllowTool" steamId="761421485" status="Native">
     <name>Allow Tool</name>

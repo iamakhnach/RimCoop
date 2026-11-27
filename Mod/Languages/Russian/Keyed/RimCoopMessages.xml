@@ -691,4 +691,7 @@
   <RimCoop.Msg.AdaptiveStorageHasChangedThisDrop_f872>Adaptive Storage изменился; это выбрасывание нельзя повторить</RimCoop.Msg.AdaptiveStorageHasChangedThisDrop_f872>
   <RimCoop.Msg.TheItemIsNoLongerIn_d26b>Этой вещи уже нет на складе</RimCoop.Msg.TheItemIsNoLongerIn_d26b>
   <RimCoop.Msg.DropFailed_0f4c>Не удалось выбросить:{SP}</RimCoop.Msg.DropFailed_0f4c>
+  <RimCoop.Msg.NonUnoPinataHasChangedThis_f65f>Non uno Pinata изменился; эту отметку нельзя повторить</RimCoop.Msg.NonUnoPinataHasChangedThis_f65f>
+  <RimCoop.Msg.TheItemIsNoLongerThere_d673>Этой вещи там уже нет</RimCoop.Msg.TheItemIsNoLongerThere_d673>
+  <RimCoop.Msg.MarkingFailed_effa>Не удалось поставить отметку:{SP}</RimCoop.Msg.MarkingFailed_effa>
 </LanguageData>

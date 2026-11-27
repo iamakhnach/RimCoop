@@ -700,6 +700,10 @@ M=[
 ("Adaptive Storage has changed; this drop cannot be replayed","Adaptive Storage изменился; это выбрасывание нельзя повторить"),
 ("The item is no longer in storage","Этой вещи уже нет на складе"),
 ("Drop failed: ","Не удалось выбросить: "),
+# Non uno Pinata, Common Sense
+("Non uno Pinata has changed; this mark cannot be replayed","Non uno Pinata изменился; эту отметку нельзя повторить"),
+("The item is no longer there","Этой вещи там уже нет"),
+("Marking failed: ","Не удалось поставить отметку: "),
 ]
 import hashlib,re,os
 def key(t):
