@@ -39,12 +39,15 @@ public static partial class Session {
    s.Summary=ClipLobby(string.Join("\n",details),1800);
   }else{s.Page="Lobby";s.Summary="Waiting for the host to choose new game or load a save.";}
   s.WorldFields.AddRange(worldSetupFields.Select(f=>new LobbyUiField{Name=f.Name,Type=f.Type,Value=f.Value}));
-  s.Busy=LoadingScreen.HostBusy(selectedSave);try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
+  s.Busy=LoadingScreen.HostBusy(selectedSave);if(s.PageType.Length==0)s.Saves=SavesText();try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
   s.Chat.AddRange(lobbyChat.Skip(Math.Max(0,lobbyChat.Count-64)));return s;
  }
  static string ScenarioValue(Scenario? scenario)=>scenario==null?"":scenario.name+"\t"+scenario.fileName;
  static void AddLobbyLine(string author,string text){text=new string((text??"").Where(c=>!char.IsControl(c)||c=='\n').ToArray()).Trim();if(text.Length==0)return;if(text.Length>300)text=text.Substring(0,300);lobbyChat.Add(new LobbyLine{Author=ClipLobby(author,80),Text=text});if(lobbyChat.Count>64)lobbyChat.RemoveRange(0,lobbyChat.Count-64);}
  public static void SendLobbyChat(string text){text=(text??"").Trim();if(text.Length==0)return;if(text.Length>300)text=text.Substring(0,300);if(Hosting&&lobbyActive)AddLobbyLine(PlayerName,text);else if(Connected&&Lobby!=null)client!.Send(Kind.LobbyChat,LobbyWire.Chat(text));}
+ static string savesText="";static double savesAt=-100;
+ /// <summary>Host: the saves list for the guests' copy of the lobby ("name\tdate" lines), read at most every 5 s.</summary>
+ static string SavesText(){double now=Time.realtimeSinceStartup;if(now-savesAt<5)return savesText;savesAt=now;try{var sb=new System.Text.StringBuilder();foreach(var f in GenFilePaths.AllSavedGameFiles.OrderByDescending(f=>f.LastWriteTimeUtc).Take(100)){string line=Path.GetFileNameWithoutExtension(f.Name).Replace('\t',' ').Replace('\n',' ')+"\t"+f.LastWriteTime.ToString("g")+"\n";if(sb.Length+line.Length>11000)break;sb.Append(line);}savesText=sb.ToString();}catch{savesText="";}return savesText;}
  public static List<string> LobbySaves()=>GenFilePaths.AllSavedGameFiles.OrderByDescending(f=>f.LastWriteTimeUtc).Take(100).Select(f=>Path.GetFileNameWithoutExtension(f.Name)).ToList();
  public static void CreateNewLobbyGame(){if(!Hosting||!lobbyActive||Current.ProgramState!=ProgramState.Entry)return;selectedSave="";lobbyPhase="Host configuring a new colony";try{Find.WindowStack.Add(new Page_SelectScenario());}catch(Exception e){lobbyPhase="Could not open new game setup: "+e.GetBaseException().Message;Log.Error("[RimCoop] Cannot open scenario selection: "+e);}}
  public static void SelectLobbySave(string name){if(!Hosting||!lobbyActive)return;if(!LobbySaves().Contains(name,StringComparer.Ordinal))return;selectedSave=name;lobbyPhase="Save selected; waiting for host to load it";}

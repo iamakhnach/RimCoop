@@ -416,12 +416,14 @@ public sealed class CoopMenuWindow : Window {
   if (Widgets.ButtonText(new Rect(rect.xMax - 160f, rect.y, 150f, 32f), T("Leave"))) Session.Stop();
   float top = rect.y + 70f, h = rect.height - 70f, side = Math.Min(340f, rect.width * 0.3f);
   float mw = rect.width - side - 16f;
-  string what = !string.IsNullOrEmpty(state.Save) ? T("HostPickedSave", state.Save) : state.Page.Length > 0 ? T("HostIsOn", state.Page) : T("HostChoosing");
+  string what = !string.IsNullOrEmpty(state.Save) ? T("HostPickedSave", state.Save) : state.PageType.Length > 0 && state.Page.Length > 0 ? T("HostIsOn", state.Page) : T("HostChoosing");
   var page = Section(new Rect(rect.x, top, mw, h), what);
   float bx = page.xMax;
-  if (LobbyScreenView.HasImage) { bx -= 170f; if (Widgets.ButtonText(new Rect(bx, top - 4f, 170f, 26f), T("HostScreenFull"))) LobbyScreenView.OpenFull(); }
+  if (LobbyScreenView.HasImage && state.PageType.Length > 0) { bx -= 170f; if (Widgets.ButtonText(new Rect(bx, top - 4f, 170f, 26f), T("HostScreenFull"))) LobbyScreenView.OpenFull(); }
   if (SetupMirror.CanShow(state)) { bx -= 206f; if (Widgets.ButtonText(new Rect(bx, top - 4f, 200f, 26f), T("SetupMirrorOpen"))) SetupMirror.Resume(); }
-  if (!LobbyScreenView.Draw(page)) {
+  // The host is in its lobby (no setup page): the guest sees its own copy of the host's choice, not a picture.
+  if (state.PageType.Length == 0) DrawHostChoiceCopy(page, state);
+  else if (!LobbyScreenView.Draw(page)) {
    float y = page.y + 8f;
    y += Hint(new Rect(page.x + 8f, y, page.width - 16f, 60f), T("HostSetsUp")) + 12f;
    if (state.Summary.Length > 0) Widgets.Label(new Rect(page.x + 8f, y, page.width - 16f, page.yMax - y), Session.LocalizeLines(state.Summary));
@@ -429,6 +431,35 @@ public sealed class CoopMenuWindow : Window {
   float sx = rect.x + mw + 16f;
   DrawPlayers(new Rect(sx, top, side, 200f));
   DrawChat(new Rect(sx, top + 210f, side, h - 210f), state);
+ }
+
+ Vector2 hostSavesScroll;
+
+ /// <summary>Guest: the host's "choose the colony" panel as the host sees it — new colony or a save, the host's pick highlighted. Only the host chooses.</summary>
+ void DrawHostChoiceCopy(Rect r, LobbyState state) {
+  float y = r.y;
+  y += Hint(new Rect(r.x, y, r.width, 40f), T("HostChoiceCopyHint")) + 8f;
+  BigButton(new Rect(r.x, y, r.width, ButtonHeight), T("NewColony"), false);
+  y += ButtonHeight + 12f;
+  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y, r.width, 24f), T("OrLoadSave")); GUI.color = Color.white;
+  y += 26f;
+  var saves = (state.Saves ?? "").Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => { int t = l.IndexOf('\t'); return t < 0 ? (l, "") : (l.Substring(0, t), l.Substring(t + 1)); }).ToList();
+  var list = new Rect(r.x, y, r.width, r.yMax - y - ButtonHeight - 12f);
+  var view = new Rect(0f, 0f, list.width - 16f, Math.Max(list.height, saves.Count * 32f));
+  Widgets.BeginScrollView(list, ref hostSavesScroll, view);
+  for (int i = 0; i < saves.Count; i++) {
+   var row = new Rect(0f, i * 32f, view.width, 30f);
+   bool selected = saves[i].Item1 == state.Save;
+   if (selected) Widgets.DrawHighlightSelected(row); else if (i % 2 == 1) Widgets.DrawLightHighlight(row);
+   Widgets.Label(new Rect(row.x + 6f, row.y + 4f, row.width * 0.62f, 24f), saves[i].Item1.Truncate(row.width * 0.62f));
+   GUI.color = Subtle; Text.Anchor = TextAnchor.UpperRight;
+   Widgets.Label(new Rect(row.x + row.width * 0.62f, row.y + 4f, row.width * 0.38f - 6f, 24f), saves[i].Item2);
+   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  }
+  if (saves.Count == 0) Hint(new Rect(6f, 4f, view.width - 12f, 60f), T("NoSaves"));
+  Widgets.EndScrollView();
+  bool picked = !string.IsNullOrEmpty(state.Save);
+  BigButton(new Rect(r.x, r.yMax - ButtonHeight, r.width, ButtonHeight), picked ? T("LoadSave", state.Save) : T("PickSave"), false);
  }
 
  static string SaveDate(string save) {
