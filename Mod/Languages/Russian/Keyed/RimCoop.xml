@@ -81,6 +81,9 @@
   <RimCoop.AllowColonyTip>Строительство, зоны, исследования, работы, политики, счета, торговля и ответы на события.</RimCoop.AllowColonyTip>
   <RimCoop.PauseForDecisions>Пауза у всех, пока решение ждёт ответа</RimCoop.PauseForDecisions>
   <RimCoop.PauseForDecisionsTip>Выключено: игра идёт, пока кто-то читает письмо или отвечает на событие; решает тот, кто ответил первым. Включено: игра стоит у всех, пока на решение не ответят.</RimCoop.PauseForDecisionsTip>
+  <RimCoop.SaveForEveryone>Сохранять игру у всех игроков</RimCoop.SaveForEveryone>
+  <RimCoop.SaveForEveryoneTip>Для хоста. Выключено: игра сохраняется только у хоста. Включено: когда хост сохраняет игру (автосохранение или из меню), у каждого гостя в тот же момент появляется такое же сохранение — как его собственное автосохранение, по его настройке числа автосохранений.</RimCoop.SaveForEveryoneTip>
+  <RimCoop.SavedForEveryone>Сохранение хоста записано и у вас: {0}</RimCoop.SavedForEveryone>
   <RimCoop.GuestHint>Играйте как обычно: ваши приказы доходят до всех в один и тот же момент. Что можно гостям, решает хост.</RimCoop.GuestHint>
   <RimCoop.StopHosting>Закрыть сессию</RimCoop.StopHosting>
   <RimCoop.StopHostingConfirm>Закрыть сессию? Гости будут отключены, а колония останется открытой у вас.</RimCoop.StopHostingConfirm>

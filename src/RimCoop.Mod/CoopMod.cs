@@ -93,6 +93,8 @@ public sealed class CoopMod : Mod {
   y+=CoopUi.Hint(new Rect(rect.x+310,y,rect.width-310,40),CoopUi.T("SettingsNameHint",Session.PlayerName))+16;
   Widgets.CheckboxLabeled(new Rect(rect.x,y,590,28),CoopUi.T("PauseForDecisions"),ref settings.pauseForDecisions);y+=30;
   y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("PauseForDecisionsTip"))+20;
+  Widgets.CheckboxLabeled(new Rect(rect.x,y,590,28),CoopUi.T("SaveForEveryone"),ref settings.saveForEveryone);y+=30;
+  y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("SaveForEveryoneTip"))+20;
   if(Widgets.ButtonText(new Rect(rect.x,y,300,36),CoopUi.T("OpenCoop")))Find.WindowStack.Add(new CoopMenuWindow());
   if(Widgets.ButtonText(new Rect(rect.x+310,y,280,36),CoopUi.T("OpenLogs")))CoopLog.OpenFolder();y+=42;
   y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("OpenLogsTip"));

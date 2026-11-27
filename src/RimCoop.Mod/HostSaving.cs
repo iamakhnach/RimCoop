@@ -74,25 +74,38 @@ public static partial class Session {
   // (invalid designations, expired memories, dead lord members, transporter and trader leftovers).
   // The guests must make the same changes at the same tick, so the next batch starts with SaveSync
   // and every guest runs the same save into a throwaway file before any further tick.
+  // target 1: the host's choice "save for everyone" — the guests keep their copy as their own autosave.
   if (lockHost != null && guests.Any(p => p.Connected))
-   lockQueue.Insert(0, LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", 0, "", 0, 0, ""));
+   lockQueue.Insert(0, LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", RimCoopSettings.Current.saveForEveryone ? 1 : 0, "", 0, 0, ""));
  }
 
- /// <summary>Guest: repeats the host's save (and its side effects) into a temporary file that is deleted at once.</summary>
+ static readonly System.Reflection.MethodInfo? newAutosaveName = AccessTools.Method(typeof(Autosaver), "NewAutosaveFileName");
+
+ /// <summary>
+ /// Guest: repeats the host's save (and its side effects) at the same tick. Normally into a temporary file
+ /// deleted at once; when the host chose "save for everyone" the file is kept as this player's next
+ /// autosave (Autosave-N, rotated by this player's own autosave count).
+ /// </summary>
  static string? GuestRepeatHostSave(Intent c) {
   if (lockHost != null) return null;
+  bool keep = c.Target == 1;
   string name = "RimCoopSaveSync-" + Guid.NewGuid().ToString("N");
+  if (keep) {
+   try { name = (string)newAutosaveName!.Invoke(Find.Autosaver, null); }
+   catch (Exception e) { keep = false; Log.Warning("[RimCoop] No autosave name for the host's save, it is not kept: " + e.Message); }
+  }
   // The save may draw Rand; the host's draws happened before its next batch recorded the Rand state.
   Rand.PushState();
   try {
    GameDataSaveLoader.SaveGame(name);
-   Log.Message("[RimCoop] Repeated the host's save at tick " + Find.TickManager.TicksGame + " (host saved at " + c.Value + ").");
+   Log.Message("[RimCoop] Repeated the host's save at tick " + Find.TickManager.TicksGame + " (host saved at " + c.Value + ")" + (keep ? "; kept as " + name + "." : "."));
+   if (keep) Messages.Message(CoopUi.T("SavedForEveryone", name), MessageTypeDefOf.SilentInput, false);
   } catch (Exception e) {
    Log.Warning("[RimCoop] Could not repeat the host's save: " + e.Message);
    return "Could not repeat the host's save: " + e.Message;
   } finally {
    Rand.PopState();
-   try { var file = GenFilePaths.AllSavedGameFiles.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == name); file?.Delete(); }
+   if (!keep) try { var file = GenFilePaths.AllSavedGameFiles.FirstOrDefault(f => Path.GetFileNameWithoutExtension(f.Name) == name); file?.Delete(); }
    catch (Exception e) { Log.Warning("[RimCoop] Could not remove the repeated save: " + e.Message); }
   }
   return null;
@@ -105,6 +118,7 @@ public static partial class Session {
  static object? qaAutosaveHost;
  static void QaHostAutosave() {
   if (qaAutosaveChecked || !GenCommandLine.CommandLineArgPassed("rimcoopqaautosave")) return;
+  if (GenCommandLine.CommandLineArgPassed("rimcoopqasaveforeveryone")) RimCoopSettings.Current.saveForEveryone = true;
   if (lockHost == null || guests.Count == 0 || Current.ProgramState != ProgramState.Playing) return;
   if (!qaAutosaveQueued) {
    if (lockHost.Phase != LockPhase.Running || checkpointWaiting.Count > 0) return;
