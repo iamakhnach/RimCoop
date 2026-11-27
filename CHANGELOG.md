@@ -2,6 +2,11 @@
 
 ## 0.24.0 — протокол 49
 
+- **RimCoop поставляет Multiplayer API 0.6** (`Mod/Assemblies/0MultiplayerAPI.dll`, неизменённая сборка из мода
+  Multiplayer для 1.6, MIT). Multiplayer Compatibility собран под API 0.6 и обычно получает его от мода Multiplayer.
+  В кооп-прогоне с 17 модами ни один мод не принёс API для 1.6 — MP Compat не загрузился совсем
+  (`ReflectionTypeLoadException`: нет `ISyncMethod`, `ISyncDelegate`, `ThingFilterContext`), а хост API RimCoop не
+  включился. Теперь API есть всегда: MP Compat загружается, его модули регистрируют синхронизацию через RimCoop.
 - **Список совместимости модов обновлён** (`Mod/Compat/ModCompat.xml` — метки в окне модов, `docs/MODS.md`):
   - моды, прошедшие кооп-прогон QA с модами (Adaptive Storage, Neat Storage, Multiplayer Compatibility, RPG Style
     Inventory, Nice Inventory Tab, Smart Meditation, Smarter Construction, Non uno Pinata, Common Sense, Inventory

@@ -26,8 +26,12 @@ SOFTWARE.
 
 Multiplayer (rwmt) — https://github.com/rwmt/Multiplayer
 `src/RimCoop.Mod/MpApi/MpMethodUtil.cs` is ported from `Source/MultiplayerLoader/MpMethodUtil.cs`.
-RimCoop implements the public Multiplayer API (https://github.com/rwmt/MultiplayerAPI) at run time
-and does not ship or reference that API's DLL.
+RimCoop implements the public Multiplayer API (https://github.com/rwmt/MultiplayerAPI) at run time.
+`Mod/Assemblies/0MultiplayerAPI.dll` (source in the repository: `lib/0MultiplayerAPI.dll`) is the unmodified
+build 0.6.0.0 of that API, taken from the Multiplayer mod's release for RimWorld 1.6 (SHA-256
+863766df5fd24a31eda1e59947f026abd5b8dc99cb0d7bca6a8a3d356b65ad8d). It is shipped so that mods built against
+the API (Multiplayer Compatibility needs 0.6) find it without the Multiplayer mod. MultiplayerAPI is under the
+same MIT License, Copyright (c) 2018 Zetrith, below.
 
 MIT License
 
