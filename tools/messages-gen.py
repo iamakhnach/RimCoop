@@ -708,6 +708,9 @@ M=[
 # Inventory Management (Quick Unload)
 ("Inventory Management has changed; this mark cannot be replayed","Inventory Management изменился; эту отметку нельзя повторить"),
 ("Inventory Management has changed; this drop cannot be replayed","Inventory Management изменился; это выбрасывание нельзя повторить"),
+# Map reroll
+("Invalid tile","Неверный тайл"),
+("This tile already has a map","На этом тайле уже есть карта"),
 ]
 import hashlib,re,os
 def key(t):

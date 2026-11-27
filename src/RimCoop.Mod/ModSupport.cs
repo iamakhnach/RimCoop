@@ -46,6 +46,7 @@ internal static class ModSupport {
    if (Active(AllowToolSupport.PackageId)) { AllowToolSupport.Register(); Log.Message("[RimCoop] Co-op support for Allow Tool enabled."); }
    if (Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
    GearMarkSupport.Register();
+   MapReroll.Register();
    if (Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
    if (Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }

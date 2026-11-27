@@ -697,4 +697,5 @@
   <RimCoop.Msg.CommonSenseHasChangedThisMark_2964>Common Sense изменился; эту отметку нельзя повторить</RimCoop.Msg.CommonSenseHasChangedThisMark_2964>
   <RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>Inventory Management изменился; эту отметку нельзя повторить</RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>
   <RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>Inventory Management изменился; это выбрасывание нельзя повторить</RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>
+  <RimCoop.Msg.ThisTileAlreadyHasAMap_9921>На этом тайле уже есть карта</RimCoop.Msg.ThisTileAlreadyHasAMap_9921>
 </LanguageData>

@@ -697,4 +697,5 @@
   <RimCoop.Msg.CommonSenseHasChangedThisMark_2964>Common Sense has changed; this mark cannot be replayed</RimCoop.Msg.CommonSenseHasChangedThisMark_2964>
   <RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>Inventory Management has changed; this mark cannot be replayed</RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>
   <RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>Inventory Management has changed; this drop cannot be replayed</RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>
+  <RimCoop.Msg.ThisTileAlreadyHasAMap_9921>This tile already has a map</RimCoop.Msg.ThisTileAlreadyHasAMap_9921>
 </LanguageData>

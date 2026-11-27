@@ -307,4 +307,10 @@
   <RimCoop.ModSync.SteamFailed>Steam не дал скачать моды. Проверьте, что Steam запущен и вы в сети.</RimCoop.ModSync.SteamFailed>
   <RimCoop.ModSync.SteamSlow>Моды скачиваются слишком долго. Проверьте загрузки в Steam и попробуйте ещё раз.</RimCoop.ModSync.SteamSlow>
   <RimCoop.ModSync.Failed>Не получилось изменить список модов. Подробности — в логе игры.</RimCoop.ModSync.Failed>
+  <RimCoop.MapReroll.Tip>Перегенерировать карту этого тайла. Новая карта будет одинаковой у всех игроков; посмотреть её заранее нельзя.</RimCoop.MapReroll.Tip>
+  <RimCoop.MapReroll.TipRerolled>Карта этого тайла перегенерирована ({0} раз). Можно перегенерировать ещё раз или вернуть исходную.</RimCoop.MapReroll.TipRerolled>
+  <RimCoop.MapReroll.Reroll>Перегенерировать карту тайла</RimCoop.MapReroll.Reroll>
+  <RimCoop.MapReroll.Reset>Вернуть исходную карту тайла</RimCoop.MapReroll.Reset>
+  <RimCoop.MapReroll.Done>Карта тайла перегенерирована ({0}). Она появится, когда на тайл придут или поселятся.</RimCoop.MapReroll.Done>
+  <RimCoop.MapReroll.DoneReset>Для тайла снова исходная карта.</RimCoop.MapReroll.DoneReset>
 </LanguageData>
