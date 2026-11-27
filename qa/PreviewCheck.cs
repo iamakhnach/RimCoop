@@ -26,6 +26,7 @@ static class PreviewCheck {
  // ---- co-op: a variant picked by the guest must give the host the same map (qa/run.sh compares the hashes) ----
 
  internal const int RerollVariant = 3;
+ internal static bool WindowOpened;
  static bool subscribed;
  static readonly System.Collections.Generic.List<(PlanetTile tile, int n)> pendingHashes = new System.Collections.Generic.List<(PlanetTile, int)>();
 
@@ -35,8 +36,14 @@ static class PreviewCheck {
   var l = new System.Collections.Generic.List<PlanetTile>(); grid.GetTileNeighbors(map.Tile, l);
   var tile = l.FirstOrDefault(t => !grid[t].WaterCovered && grid[t].hilliness != Hilliness.Impassable && !Find.WorldObjects.AnyWorldObjectAt(t));
   if (!tile.Valid) { Log.Message("[RimCoop QA CMD] no empty tile for the map reroll"); return tile; }
-  // As a player would: the preview window opens first (it builds the preview in its WindowUpdate).
-  if (!Find.WindowStack.IsOpen<TilePreviewWindow>()) Find.WindowStack.Add(new TilePreviewWindow(tile));
+  // As a player would: select the tile, press the "Tile map" button (RimCoop's gizmo capture must press
+  // a window-only button locally), the window builds the preview; then pick the variant.
+  Find.WorldSelector.ClearSelection();
+  Find.WorldSelector.SelectedTile = tile;
+  var button = MapReroll.Gizmos().OfType<Command>().FirstOrDefault();
+  if (button != null) using (NativeInputEvent.Simulate()) button.ProcessInput(new UnityEngine.Event { type = UnityEngine.EventType.MouseUp });
+  WindowOpened = Find.WindowStack.IsOpen<TilePreviewWindow>();
+  Log.Message("[RimCoop QA CMD] pressed the Tile map button: " + (button != null ? button.Label : "missing") + ", window " + (WindowOpened ? "open" : "not open"));
   MapReroll.Send(tile, RerollVariant);
   Log.Message("[RimCoop QA CMD] picked map variant " + RerollVariant + " for tile " + tile + " at tick " + Find.TickManager.TicksGame);
   return tile;
@@ -68,7 +75,7 @@ static class PreviewCheck {
   var grid = Find.WorldGrid;
   var l = new System.Collections.Generic.List<PlanetTile>(); grid.GetTileNeighbors(Find.CurrentMap.Tile, l);
   windowTile = l.FirstOrDefault(t => !grid[t].WaterCovered && !Find.WorldObjects.AnyWorldObjectAt(t));
-  if (windowTile.Valid) { CameraJumper.TryJump(new GlobalTargetInfo(windowTile)); Find.WorldSelector.SelectedTile = windowTile; Find.WindowStack.Add(new TilePreviewWindow(windowTile)); shotFrames = 0; }
+  if (windowTile.Valid) { CameraJumper.TryJump(new GlobalTargetInfo(windowTile)); Find.WorldSelector.ClearSelection(); Find.WorldSelector.SelectedTile = windowTile; shotFrames = 0; }
  }
 
  static float lastFrameAt, longestFrame;
@@ -78,11 +85,22 @@ static class PreviewCheck {
   float now = UnityEngine.Time.realtimeSinceStartup;
   if (shotFrames > 0 && now - lastFrameAt > longestFrame) { longestFrame = now - lastFrameAt; longestAt = shotFrames; }
   lastFrameAt = now;
-  if (++shotFrames != 240) return;
+  ++shotFrames;
+  if (shotFrames == 120) {
+   // The tile's world map buttons, with "Tile map" among them; then the window, opened the way the button does.
+   Capture("preview-button.png");
+   MapReroll.OpenPreview(windowTile);
+   return;
+  }
+  if (shotFrames != 240) return;
   Log.Message("[RimCoop QA PREVIEW] longest frame after switching to the world map and opening the window: " + (longestFrame * 1000f).ToString("F0") + " ms (frame " + longestAt + ")");
-  var path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "preview-window.png");
+  Capture("preview-window.png");
+ }
+
+ static void Capture(string name) {
+  var path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, name);
   Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")?.GetMethod("CaptureScreenshot", new[] { typeof(string) })?.Invoke(null, new object[] { path });
-  Log.Message("[RimCoop QA PREVIEW] window screenshot " + path);
+  Log.Message("[RimCoop QA PREVIEW] screenshot " + path);
  }
 
  static int pictures;

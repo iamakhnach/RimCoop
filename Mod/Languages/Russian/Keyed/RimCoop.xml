@@ -326,4 +326,6 @@
   <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>
+  <RimCoop.MapPreview.Button>Карта тайла</RimCoop.MapPreview.Button>
+  <RimCoop.MapPreview.ButtonVariant>Карта тайла (вар. {0})</RimCoop.MapPreview.ButtonVariant>
 </LanguageData>

@@ -326,4 +326,6 @@
   <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
+  <RimCoop.MapPreview.Button>Tile map</RimCoop.MapPreview.Button>
+  <RimCoop.MapPreview.ButtonVariant>Tile map (var. {0})</RimCoop.MapPreview.ButtonVariant>
 </LanguageData>

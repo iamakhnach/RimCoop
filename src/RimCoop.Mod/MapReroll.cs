@@ -16,7 +16,7 @@ namespace RimCoop {
 /// The game seeds a new map with HashCombineInt(world seed, tile) in MapGenerator.GenerateMap; every
 /// generation step derives its own seed from that one. RimCoop mixes a per-tile reroll number into it
 /// (<see cref="RerolledMapSeeds"/>, saved with the world): number 0 is the game's own map, every reroll
-/// gives a different one. A selected tile without a map gets a button in the world inspect pane that opens
+/// gives a different one. A selected tile without a map gets a "Tile map" button among the world map buttons that opens
 /// the preview window: the player browses variants on their own computer (nothing changes) and picks one;
 /// the pick is a command, so the number changes for every player at the same tick and a map generated
 /// there later is the same everywhere. Without a co-op session it applies at once.
@@ -48,19 +48,26 @@ internal static class MapReroll {
 
  // ---- the button ----
 
- internal static void DrawButton(Rect rect, ref float lineEndWidth) {
-  if (Current.ProgramState != ProgramState.Playing || Find.WorldSelector.SingleSelectedObject != null || Find.WorldSelector.NumSelectedObjects > 0) return;
+ /// <summary>The "Tile map" button among the world map buttons of a selected tile without a map (with
+ /// "Jump to", "Send caravan"): the game's own map icon, the picked variant in the label.</summary>
+ internal static IEnumerable<Gizmo> Gizmos() {
+  if (Current.ProgramState != ProgramState.Playing || Find.WorldSelector.NumSelectedObjects > 0) yield break;
   var tile = Find.WorldSelector.SelectedTile;
-  if (!tile.Valid || HasMap(tile)) return;
+  if (!tile.Valid || HasMap(tile) || Find.WorldGrid[tile] == null) yield break;
   int n = RerolledMapSeeds.Get()?.Count(tile) ?? 0;
-  var button = new Rect(rect.width - lineEndWidth - 24f, 0f, 24f, 24f);
-  TooltipHandler.TipRegion(button, n == 0 ? CoopUi.T("MapReroll.Tip") : CoopUi.T("MapReroll.TipRerolled", n));
-  icon ??= ContentFinder<Texture2D>.Get("UI/Buttons/Dev/Reload");
-  if (Widgets.ButtonImage(button, icon)) {
-   Find.WindowStack.TryRemove(typeof(TilePreviewWindow), doCloseSound: false);
-   Find.WindowStack.Add(new TilePreviewWindow(tile));
-  }
-  lineEndWidth += 24f;
+  icon ??= ContentFinder<Texture2D>.Get("UI/Commands/ShowMap");
+  yield return new Command_Action {
+   defaultLabel = n == 0 ? CoopUi.T("MapPreview.Button") : CoopUi.T("MapPreview.ButtonVariant", n),
+   defaultDesc = n == 0 ? CoopUi.T("MapReroll.Tip") : CoopUi.T("MapReroll.TipRerolled", n),
+   icon = icon,
+   action = () => OpenPreview(tile),
+  };
+ }
+
+ /// <summary>Opens the preview window (only this player's interface: RimCoop's gizmo capture presses window-only buttons locally).</summary>
+ internal static void OpenPreview(PlanetTile tile) {
+  Find.WindowStack.TryRemove(typeof(TilePreviewWindow), doCloseSound: false);
+  Find.WindowStack.Add(new TilePreviewWindow(tile));
  }
 
  /// <summary>The player picks variant <paramref name="n"/> for the tile (0: the original map).</summary>
@@ -148,8 +155,11 @@ static class MapRerollSeedPatch {
  }
 }
 
-[HarmonyPatch(typeof(WorldInspectPane), "DoInspectPaneButtons")]
+[HarmonyPatch(typeof(WorldGrid), nameof(WorldGrid.GetGizmos))]
 static class MapRerollButtonPatch {
- static void Postfix(Rect rect, ref float lineEndWidth) => MapReroll.DrawButton(rect, ref lineEndWidth);
+ static IEnumerable<Gizmo> Postfix(IEnumerable<Gizmo> __result) {
+  foreach (var g in __result) yield return g;
+  foreach (var g in MapReroll.Gizmos()) yield return g;
+ }
 }
 }

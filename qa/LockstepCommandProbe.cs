@@ -159,6 +159,8 @@ static partial class LockstepCommandProbe {
 			case 7: Research(); rerollTile = PreviewCheck.SendReroll(map); Next(now); break;
 			case 8:
 				if (Find.TickManager.TicksGame - checkTick < 120) return;
+				Check("map-preview-button", PreviewCheck.WindowOpened, "window opened by the button on the guest");
+				Find.WindowStack.TryRemove(typeof(TilePreviewWindow), false);
 				Check("map-reroll", rerollTile.Valid && RerolledMapSeeds.Get()?.Count(rerollTile) == PreviewCheck.RerollVariant, "tile=" + rerollTile + " variant=" + (rerollTile.Valid ? RerolledMapSeeds.Get()?.Count(rerollTile) : -1) + " wanted=" + PreviewCheck.RerollVariant);
 				Check("research-tab", researchTarget != null && Find.ResearchManager.GetProject() == researchTarget, "project=" + (Find.ResearchManager.GetProject()?.defName ?? "none") + " wanted=" + (researchTarget?.defName ?? "none"));
 				Policies(actor);
