@@ -231,6 +231,7 @@ internal sealed class TilePreviewWindow : Window {
   Free();
   result = TilePreview.Generate(tile, shown);
   generatedFor = shown;
+  Log.Message("[RimCoop] Map preview of tile " + tile + ", variant " + shown + ": " + result.Millis.ToString("F0") + " ms" + (result.Error != null ? ", error " + result.Error : "") + ".");
  }
 
  public override void DoWindowContents(Rect inRect) {

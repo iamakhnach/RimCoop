@@ -35,6 +35,8 @@ static class PreviewCheck {
   var l = new System.Collections.Generic.List<PlanetTile>(); grid.GetTileNeighbors(map.Tile, l);
   var tile = l.FirstOrDefault(t => !grid[t].WaterCovered && grid[t].hilliness != Hilliness.Impassable && !Find.WorldObjects.AnyWorldObjectAt(t));
   if (!tile.Valid) { Log.Message("[RimCoop QA CMD] no empty tile for the map reroll"); return tile; }
+  // As a player would: the preview window opens first (it builds the preview in its WindowUpdate).
+  if (!Find.WindowStack.IsOpen<TilePreviewWindow>()) Find.WindowStack.Add(new TilePreviewWindow(tile));
   MapReroll.Send(tile, RerollVariant);
   Log.Message("[RimCoop QA CMD] picked map variant " + RerollVariant + " for tile " + tile + " at tick " + Find.TickManager.TicksGame);
   return tile;
@@ -69,8 +71,15 @@ static class PreviewCheck {
   if (windowTile.Valid) { CameraJumper.TryJump(new GlobalTargetInfo(windowTile)); Find.WorldSelector.SelectedTile = windowTile; Find.WindowStack.Add(new TilePreviewWindow(windowTile)); shotFrames = 0; }
  }
 
+ static float lastFrameAt, longestFrame;
+ static int longestAt;
+
  static void Screenshot() {
+  float now = UnityEngine.Time.realtimeSinceStartup;
+  if (shotFrames > 0 && now - lastFrameAt > longestFrame) { longestFrame = now - lastFrameAt; longestAt = shotFrames; }
+  lastFrameAt = now;
   if (++shotFrames != 240) return;
+  Log.Message("[RimCoop QA PREVIEW] longest frame after switching to the world map and opening the window: " + (longestFrame * 1000f).ToString("F0") + " ms (frame " + longestAt + ")");
   var path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "preview-window.png");
   Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")?.GetMethod("CaptureScreenshot", new[] { typeof(string) })?.Invoke(null, new object[] { path });
   Log.Message("[RimCoop QA PREVIEW] window screenshot " + path);
