@@ -124,10 +124,10 @@
     <note lang="Russian">Поддерживается (RimCoop 0.24): случайность при блуждании в непогоду с 0.20 берётся из общего потока RimCoop, отметки «выгрузить» во вкладке снаряжения и в меню RPG Style Inventory синхронизированы. В совместной игре не проверялось, стоит проверить в долгой игре.</note>
     <note lang="English">Supported (RimCoop 0.24): the random number for wandering in bad weather comes from RimCoop's shared stream since 0.20; "unload" marks in the gear tab and the RPG Style Inventory menu are synchronized. Not tested in a co-op game yet; worth checking in a long session.</note>
   </mod>
-  <mod packageId="dhultgren.smarterconstruction" steamId="2202185773" status="NeedsWork">
+  <mod packageId="dhultgren.smarterconstruction" steamId="2202185773" status="Native">
     <name>Smarter Construction</name>
-    <note lang="Russian">Приоритет строительства считается с System.Random — у игроков разный порядок стройки, будет рассинхрон.</note>
-    <note lang="English">Construction priority uses System.Random, so players build in a different order: desync.</note>
+    <note lang="Russian">Приоритет строительства считается с System.Random; с RimCoop 0.20 эти вызовы внутри общего хода берут числа из общего потока, порядок стройки у всех одинаковый. Других источников расхождения в коде нет. В совместной игре не проверялось.</note>
+    <note lang="English">Construction priority uses System.Random; since RimCoop 0.20 these calls draw from the shared stream inside the shared simulation, so everyone builds in the same order. No other source of desync in its code. Not tested in a co-op game yet.</note>
   </mod>
   <mod packageId="MemeGoddess.RunAndGun" steamId="3562365100" status="NeedsWork">
     <name>RunAndGun - Continued</name>
@@ -159,10 +159,10 @@
     <note lang="Russian">Поддерживается с ограничением (RimCoop 0.24): окна мода у гостей только для просмотра, изменения хоста доходят до гостей перезагрузкой. Извлечение генов по расписанию идёт у всех одинаково, на всех картах колонии.</note>
     <note lang="English">Supported with a limit (RimCoop 0.24): the mod's windows are view-only for guests; the host's changes reach guests by a reload. Scheduled gene extraction runs the same everywhere, on every colony map.</note>
   </mod>
-  <mod packageId="PureMJ.MjRimMods.SmartMeditation" steamId="2800676538" status="NeedsWork">
+  <mod packageId="PureMJ.MjRimMods.SmartMeditation" steamId="2800676538" status="Native">
     <name>Smart Meditation</name>
-    <note lang="Russian">При выборе отдыха мод берёт случайность из System.Random — у игроков разные решения, рассинхрон.</note>
-    <note lang="English">Uses System.Random when choosing recreation, so players get different decisions: desync.</note>
+    <note lang="Russian">Выбор отдыха использует System.Random; с RimCoop 0.20 эти вызовы внутри общего хода берут числа из общего потока, решения у всех одинаковые. Других источников расхождения в коде нет. В совместной игре не проверялось.</note>
+    <note lang="English">Choosing recreation uses System.Random; since RimCoop 0.20 these calls draw from the shared stream inside the shared simulation, so everyone gets the same decisions. No other source of desync in its code. Not tested in a co-op game yet.</note>
   </mod>
   <mod packageId="Memegoddess.SmartMedicine" steamId="3526251680" status="NeedsWork">
     <name>Smart Medicine - Continued</name>
