@@ -2,6 +2,14 @@
 
 ## 0.24.0 — протокол 49
 
+- **Multiplayer Compatibility загружается целиком.** Его конструктор после загрузки модулей вызывает
+  `MpCompatLoader.ClearCaches`, а тот без проверки сбрасывает кэши типов самого мода Multiplayer
+  (`Multiplayer.Client.Util.TypeCache` и др.). Без мода Multiplayer это падало с NullReferenceException, и
+  `Harmony.PatchAll` мода не выполнялся. Теперь, если мода Multiplayer нет, RimCoop заменяет `ClearCaches` на сброс
+  кэша типов игры. По разбору сборки модули MP Compat есть для 35 модов из типичного большого списка (VE Framework
+  и почти все VE, HAR, Simple Sidearms, Vehicle Framework, Alpha Genes/Memes и др.); части модулей, которые
+  обращаются к внутренностям мода Multiplayer, не сработают (асинхронное время, окно причёсок HAR, Dubs Mint Menus,
+  поля пси-фокуса VPE). В игре не проверялось.
 - **RPG Style Inventory Revamped — в таблице совместимости, «работает».** По IL мод не меняет игру напрямую: его
   `InterfaceDrop(Thing)` объявлен в наследнике `ITab_Pawn_Gear`, и `CallSync` уже перехватывает его по имени, как и
   игровой; остальное — обычные приказы пешке. В совместной игре не проверялось.
