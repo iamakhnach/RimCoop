@@ -21,6 +21,26 @@ internal static class MultiplayerCompatSupport {
  internal static bool MultiplayerPresent => AccessTools.TypeByName("Multiplayer.Client.Multiplayer") != null;
 }
 
+/// <summary>
+/// MpSyncWorkers.HasSyncWorker asks the Multiplayer mod's serializer (Multiplayer.Client.Multiplayer.serialization,
+/// CanHandle) whether it already has a sync worker for a type; without the Multiplayer mod Harmony's
+/// DeclaredField throws and the module that asked (Vanilla Events Expanded) fails to load. RimCoop answers
+/// "no": the module then registers its own worker for the type, which RimCoop's API host runs.
+/// </summary>
+[ForMod(MultiplayerCompatSupport.PackageId)]
+[PatchEarly]
+[HarmonyPatch]
+static class MultiplayerCompatSyncWorkerPatch {
+ static MethodBase? Target => AccessTools.Method(AccessTools.TypeByName("Multiplayer.Compat.MpSyncWorkers"), "HasSyncWorker");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(ref bool __result) {
+  if (MultiplayerCompatSupport.MultiplayerPresent) return true;
+  __result = false;
+  return false;
+ }
+}
+
 [ForMod(MultiplayerCompatSupport.PackageId)]
 [PatchEarly]
 [HarmonyPatch]

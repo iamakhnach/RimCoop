@@ -2,6 +2,13 @@
 
 ## 0.24.0 — протокол 49
 
+- **Multiplayer Compatibility: модуль Vanilla Events Expanded загружается.** Модуль спрашивал у мода Multiplayer, есть
+  ли у того сериализатор для типа (`MpSyncWorkers.HasSyncWorker` читает `Multiplayer.Client.Multiplayer.serialization`),
+  и без мода Multiplayer падал. Теперь RimCoop отвечает «нет» — модуль регистрирует свой сериализатор, его выполняет
+  хост API RimCoop. Если мод передаёт в `RegisterSyncMethod` пустой метод (его нет в установленной версии
+  поддерживаемого мода), ошибка теперь так и говорит, а не «индекс вне массива». Не загружаются модули MP Compat для
+  Alpha Genes, Vanilla Fishing и QualityBuilder: они написаны под другие версии этих модов (нет нужных методов и
+  типов) — то же было бы и с модом Multiplayer.
 - **RimCoop поставляет Multiplayer API 0.6** (`Mod/Assemblies/0MultiplayerAPI.dll`, неизменённая сборка из мода
   Multiplayer для 1.6, MIT). Multiplayer Compatibility собран под API 0.6 и обычно получает его от мода Multiplayer.
   В кооп-прогоне с 17 модами ни один мод не принёс API для 1.6 — MP Compat не загрузился совсем

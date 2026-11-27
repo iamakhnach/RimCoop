@@ -138,7 +138,9 @@ internal static class MpBridge {
    case "RegisterAll": RegisterAll((Assembly)c.Args[0]!); return null;
    case "RegisterSyncField": return Proxy(api, "ISyncField", c.Args[0] is FieldInfo fi ? RegisterField(fi.DeclaringType!, fi.Name, fi.IsStatic) : RegisterField((Type)c.Args[0]!, (string)c.Args[1]!, false));
    case "RegisterSyncMethod": {
-    MethodInfo m = c.Args[0] is MethodInfo mi ? mi : MethodByName((Type)c.Args[0]!, (string)c.Args[1]!, c.Args[2] as Array);
+    // (MethodInfo, SyncType[]) or (Type, string, SyncType[]); a null method: the caller did not find it (another version of its mod).
+    if (c.Args[0] == null) throw new ArgumentNullException("method", "The mod registered no method: the method it looked for does not exist in the installed version of the mod it supports.");
+    MethodInfo m = c.Args[0] is MethodInfo mi ? mi : MethodByName((Type)c.Args[0]!, (string)c.Args[1]!, c.Args.Length > 2 ? c.Args[2] as Array : null);
     return Proxy(api, "ISyncMethod", RegisterMethod(m, c.Args.Length > 1 ? (c.Args[c.Args.Length - 1] as Array) : null));
    }
    case "RegisterSyncMethodLambda":
