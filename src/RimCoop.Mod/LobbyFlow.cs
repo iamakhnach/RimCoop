@@ -39,7 +39,7 @@ public static partial class Session {
    s.Summary=ClipLobby(string.Join("\n",details),1800);
   }else{s.Page="Lobby";s.Summary="Waiting for the host to choose new game or load a save.";}
   s.WorldFields.AddRange(worldSetupFields.Select(f=>new LobbyUiField{Name=f.Name,Type=f.Type,Value=f.Value}));
-  s.Busy=LoadingScreen.HostBusy(selectedSave);s.Marks=HostMarks();if(s.PageType.Length==0)s.Saves=SavesText();try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
+  s.Busy=LoadingScreen.HostBusy(selectedSave);s.Marks=HostMarks();if(s.PageType.Length==0)s.Saves=SavesText();if(!LongEventHandler.AnyEventNowOrWaiting)try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
   s.Chat.AddRange(lobbyChat.Skip(Math.Max(0,lobbyChat.Count-64)));return s;
  }
  static string ScenarioValue(Scenario? scenario)=>scenario==null?"":scenario.name+"\t"+scenario.fileName;
@@ -55,7 +55,7 @@ public static partial class Session {
  static void PumpLobby(){
   while(server!.Poll(out var peer)){if(guests.Count>=8)peer.Dispose();else{guests.Add(peer);checkpointWaiting.Add(peer);ledgers[peer]=new CommandLedger(Guid.NewGuid().ToString("N"));publishers[peer]=new MapPublisher();}}
   foreach(var peer in guests.ToArray()){if(!peer.Connected){guests.Remove(peer);ledgers.Remove(peer);publishers.Remove(peer);continue;}try{int budget=32;while(budget-->0&&peer.Poll(out var frame)){if(frame.Kind==Kind.Ping){if(frame.Payload.Length!=0)peer.Dispose();}else if(HostHandleProfile(peer,frame)){}else if(HostHandleCursor(peer,frame)){}else if(HostHandleLobbyScreen(peer,frame)){}else if(HostHandleLobbyStatus(peer,frame)){}else if(frame.Kind==Kind.LobbyChat){string text=LobbyWire.Chat(frame.Payload);if(text.Length>0)AddLobbyLine(NameOf(peer),text);}else peer.Dispose();}}catch{peer.Dispose();}}
-  double now=Time.realtimeSinceStartup;if(now>=nextHostPing){nextHostPing=now+5;foreach(var peer in guests)peer.Send(Kind.Ping,Array.Empty<byte>());}HostSendRoster();if(now>=nextLobbyFeed){nextLobbyFeed=now+0.5;Lobby=CaptureLobby();byte[] payload=LobbyWire.Encode(Lobby);foreach(var peer in guests)peer.Send(Kind.LobbyState,payload);try{SetupMirror.HostSendBlobs(guests);}catch(Exception e){Log.ErrorOnce("[RimCoop] Could not send the setup to guests: "+e.Message,0x52435351);}}
+  double now=Time.realtimeSinceStartup;if(now>=nextHostPing){nextHostPing=now+5;foreach(var peer in guests)peer.Send(Kind.Ping,Array.Empty<byte>());}HostSendRoster();if(now>=nextLobbyFeed){nextLobbyFeed=now+0.5;Lobby=CaptureLobby();byte[] payload=LobbyWire.Encode(Lobby);foreach(var peer in guests)peer.Send(Kind.LobbyState,payload);if(!LongEventHandler.AnyEventNowOrWaiting)try{SetupMirror.HostSendBlobs(guests);}catch(Exception e){Log.ErrorOnce("[RimCoop] Could not send the setup to guests: "+e.Message,0x52435351);}}
   LobbyScreenPump();
   UpdateHostBar();
  }
