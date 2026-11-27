@@ -52,6 +52,43 @@ internal static class SetupMirror {
 
  internal static bool Supported(string type) => Pages.ContainsKey(type);
 
+ /// <summary>Dialogs above a page that guests draw themselves (read-only) instead of watching the host's screen.</summary>
+ static readonly HashSet<string> Overlays = new HashSet<string>(StringComparer.Ordinal) { "RimWorld.Dialog_AnomalySettings", "RimWorld.Dialog_AdvancedGameConfig" };
+ static Window? overlay;
+ static string overlayType = "";
+ static bool OverlayCovered(LobbyState s) => s.Overlay.Length == 0 || Overlays.Contains(s.Overlay);
+
+ /// <summary>The host's dialog above the page, as the guest's own read-only copy.</summary>
+ static void SyncOverlay(LobbyState s) {
+  if (!Overlays.Contains(s.Overlay) || mirror == null) { CloseOverlay(); return; }
+  if (overlay == null || overlayType != s.Overlay || !Find.WindowStack.IsOpen(overlay)) {
+   CloseOverlay();
+   var t = GenTypes.GetTypeInAnyAssembly(s.Overlay);
+   var ctor = t?.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).OrderBy(c => c.GetParameters().Length).FirstOrDefault();
+   if (t == null || ctor == null) return;
+   // Arguments from the page under it: the difficulty being edited, the selected tile; anything else its default.
+   var args = ctor.GetParameters().Select(p => {
+    if (p.ParameterType == typeof(Difficulty)) return FieldOf(mirror.GetType(), "difficultyValues")?.GetValue(mirror) ?? Find.Storyteller?.difficulty;
+    if (p.ParameterType == typeof(PlanetTile)) return (object)(Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid);
+    return p.ParameterType.IsValueType ? Activator.CreateInstance(p.ParameterType) : null;
+   }).ToArray();
+   var w = (Window)ctor.Invoke(args);
+   w.doCloseX = false; w.doCloseButton = false; w.closeOnCancel = false; w.closeOnAccept = false; w.closeOnClickedOutside = false;
+   overlay = w; overlayType = s.Overlay; overlayApplied = null;
+   Find.WindowStack.Add(w);
+  }
+  if (ReferenceEquals(overlayApplied, s)) return;
+  overlayApplied = s;
+  ApplyFields(overlay, s.OverlayFields, false);
+ }
+ static LobbyState? overlayApplied;
+
+ static void CloseOverlay() {
+  var w = overlay;
+  overlay = null; overlayType = "";
+  if (w != null && Find.WindowStack != null && Find.WindowStack.IsOpen(w)) Find.WindowStack.TryRemove(w, false);
+ }
+
  /// <summary>
  /// Pages where the guest may click to look around: which starting pawn is shown and whether clothes
  /// are drawn are the guest's own view. Anything else a click changes on the copy (the host's choices,
@@ -87,7 +124,10 @@ internal static class SetupMirror {
  internal static void CaptureHost(LobbyState s, Window? page) {
   if (page != null) {
    var top = Find.WindowStack?.Windows.LastOrDefault(w => !IgnoredOverlay(w));
-   if (top != null && !ReferenceEquals(top, page)) s.Overlay = Clip(top.GetType().FullName ?? top.GetType().Name, 250);
+   if (top != null && !ReferenceEquals(top, page)) {
+    s.Overlay = Clip(top.GetType().FullName ?? top.GetType().Name, 250);
+    if (Overlays.Contains(s.Overlay)) Session.CaptureFields(top, s.OverlayFields);
+   }
   }
   var init = Current.Game?.InitData;
   if (init != null) foreach (var f in typeof(GameInitData).GetFields(BindingFlags.Instance | BindingFlags.Public)) {
@@ -334,13 +374,13 @@ internal static class SetupMirror {
  static string mirrorType = "";
  static Window_SetupBar? bar;
 
- internal static bool IsMirror(Window w) => mirror != null && ReferenceEquals(w, mirror);
+ internal static bool IsMirror(Window w) => mirror != null && (ReferenceEquals(w, mirror) || ReferenceEquals(w, overlay));
  internal static bool Active => mirror != null;
  internal static string MirrorType => mirrorType;
  internal static string StatusNote = "";
 
  /// <summary>The lobby's button: the guest may open the copy (after "Lobby", or once a page failed and was cleared).</summary>
- internal static bool CanShow(LobbyState state) => !Disabled && !Session.Hosting && mirror == null && Supported(state.PageType) && state.Overlay.Length == 0;
+ internal static bool CanShow(LobbyState state) => !Disabled && !Session.Hosting && mirror == null && Supported(state.PageType) && OverlayCovered(state);
  internal static void Resume() { suspended = false; failed.Remove(Session.Lobby?.PageType ?? ""); streamDeclined = false; }
  internal static void Suspend() { suspended = true; CloseMirror(); ShowLobby(); }
 
@@ -362,7 +402,7 @@ internal static class SetupMirror {
    catch (Exception e) { Fail(page, "preparing", e); native = false; }
   }
   if (native) {
-   try { Open(page); Apply(s); KeepHostPawns(); } catch (Exception e) { Fail(page, "opening", e); native = false; }
+   try { Open(page); Apply(s); KeepHostPawns(); SyncOverlay(s); } catch (Exception e) { Fail(page, "opening", e); native = false; }
   }
   // The host is back in the main menu: the copy of its game is not needed any more.
   if (page.Length == 0 && game != null && !building) ReleaseGame();
@@ -370,7 +410,7 @@ internal static class SetupMirror {
   if (mirror == null && lobbyHidden) ShowLobby();
 
   // The host's screen while the host is somewhere the copy does not cover (a dialog above the page, a mod's page…).
-  bool wantStream = page.Length > 0 && !suspended && (!native || s.Overlay.Length > 0) && LobbyScreenView.HasImage && !building;
+  bool wantStream = page.Length > 0 && !suspended && (!native || !OverlayCovered(s)) && LobbyScreenView.HasImage && !building;
   bool open = Find.WindowStack.IsOpen<Dialog_HostScreen>();
   if (wantStream && !open && !streamDeclined) {
    if (streamAuto) streamDeclined = true;   // the guest closed it: not again until the host moves on
@@ -623,6 +663,7 @@ internal static class SetupMirror {
  }
 
  static void CloseMirror() {
+  CloseOverlay();
   var m = mirror;
   mirror = null; mirrorType = "";
   if (m != null && Find.WindowStack != null && Find.WindowStack.IsOpen(m)) Find.WindowStack.TryRemove(m, false);
@@ -657,11 +698,16 @@ internal static class SetupMirror {
    if (field == null || (field.FieldType.FullName ?? field.FieldType.Name) != f.Type) continue;
    try { var v = Parse(field.FieldType, f.Value); if (v != null || !field.FieldType.IsValueType) field.SetValue(init, v); } catch { }
   }
-  foreach (var data in s.UiFields) {
-   if (ownView && ViewFields.Contains(data.Name)) continue;
+  ApplyFields(page, s.UiFields, true);
+ }
+
+ /// <summary>Puts the host's field values onto the guest's copy of a window ("a.b" reaches into nested objects).</summary>
+ static void ApplyFields(object root, List<LobbyUiField> fields, bool skipView) {
+  foreach (var data in fields) {
+   if (skipView && ownView && ViewFields.Contains(data.Name)) continue;
    try {
     var names = data.Name.Split('.');
-    object? target = page;
+    object? target = root;
     FieldInfo? field = null;
     for (int i = 0; i < names.Length; i++) {
      field = FieldOf(target!.GetType(), names[i]);
@@ -682,11 +728,11 @@ internal static class SetupMirror {
   }
  }
 
- static readonly Dictionary<(Type, string), FieldInfo?> fields = new Dictionary<(Type, string), FieldInfo?>();
+ static readonly Dictionary<(Type, string), FieldInfo?> fieldInfos = new Dictionary<(Type, string), FieldInfo?>();
  static FieldInfo? FieldOf(Type type, string name) {
-  if (fields.TryGetValue((type, name), out var f)) return f;
+  if (fieldInfos.TryGetValue((type, name), out var f)) return f;
   for (var t = type; t != null && f == null; t = t.BaseType) f = t.GetField(name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-  return fields[(type, name)] = f;
+  return fieldInfos[(type, name)] = f;
  }
 
  static object? Parse(Type type, string value) {
@@ -736,7 +782,7 @@ internal static class SetupMirror {
   var ev = Event.current;
   // "Back to the host's choice" beside the banner, once the guest looks at something else.
   if (ownView && ev != null && ev.type == EventType.MouseDown && BackRect(rect).Contains(ev.mousePosition)) { ownView = false; applied = null; if (Session.Lobby != null) Apply(Session.Lobby); CoopUi.Click(); ev.Use(); return; }
-  bool look = ev != null && Interactive.Contains(mirrorType) && (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.MouseDrag);
+  bool look = ev != null && !ReferenceEquals(window, overlay) && Interactive.Contains(mirrorType) && (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.MouseDrag);
   if (look) { LookAround(window, rect); return; }
   ContentsSwallowed(window, rect, ev);
  }
@@ -747,7 +793,7 @@ internal static class SetupMirror {
   try { window.DoWindowContents(rect); }
   catch (Exception e) { Fail(mirrorType, "drawing", e); }
   finally { if (swallow && Event.current != null) Event.current.type = EventType.Used; }
-  if (Event.current?.type == EventType.Repaint) HostOnlyBanner(rect);
+  if (Event.current?.type == EventType.Repaint && !ReferenceEquals(window, overlay)) HostOnlyBanner(rect);
  }
 
  /// <summary>A guest's mouse click on an interactive copy: the page handles it, then everything but the view is put back.</summary>
