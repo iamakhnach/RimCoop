@@ -185,6 +185,12 @@
   <RimCoop.MainMenuLobby>Кооп-лобби ({0})</RimCoop.MainMenuLobby>
   <RimCoop.MainMenuConnected>Кооп · подключено</RimCoop.MainMenuConnected>
   <RimCoop.MessagePrefix>Кооп: </RimCoop.MessagePrefix>
+  <RimCoop.HostBar.Title>Кооп-лобби</RimCoop.HostBar.Title>
+  <RimCoop.HostBar.ShowChat>Чат ▾</RimCoop.HostBar.ShowChat>
+  <RimCoop.HostBar.HideChat>Чат ▴</RimCoop.HostBar.HideChat>
+  <RimCoop.HostBar.ShareScreen>Показывать гостям мой экран</RimCoop.HostBar.ShareScreen>
+  <RimCoop.HostBar.GeneratingPlanet>создаёт планету…</RimCoop.HostBar.GeneratingPlanet>
+  <RimCoop.HostBar.PlanetDiffers>планета другая — смотрит ваш экран</RimCoop.HostBar.PlanetDiffers>
   <RimCoop.OverlayShow>Кооп-лобби · {0} · показать чат</RimCoop.OverlayShow>
   <RimCoop.OverlayHide>Кооп-лобби · {0} · скрыть чат</RimCoop.OverlayHide>
   <RimCoop.OverlayInvite>Адрес {0} · код {1}</RimCoop.OverlayInvite>
@@ -276,8 +282,6 @@
   <RimCoop.SetupBarLobby>Лобби</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>К участку хоста</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>
-  <RimCoop.SetupGuestPlanet>{0}: создаёт планету у себя…</RimCoop.SetupGuestPlanet>
-  <RimCoop.SetupGuestPlanetBad>{0}: планета вышла другой — видит ваш экран</RimCoop.SetupGuestPlanetBad>
   <RimCoop.SetupWaitGuestsPlanet>Подождите гостей ({0}): они создают планету у себя. Когда она будет готова, вы сможете вместе обсудить, где основать колонию.</RimCoop.SetupWaitGuestsPlanet>
   <RimCoop.SetupTilePreview>Превью карты клетки</RimCoop.SetupTilePreview>
   <RimCoop.HostChoiceCopyHint>Так это выглядит у хоста. Выбирает хост — новую колонию или сохранение; когда он начнёт, вы увидите его экраны настройки.</RimCoop.HostChoiceCopyHint>
@@ -289,10 +293,6 @@
   <RimCoop.Loading.Other>Хост занят: {0}</RimCoop.Loading.Other>
   <RimCoop.Loading.Elapsed>Прошло</RimCoop.Loading.Elapsed>
   <RimCoop.Loading.Hint>Это может занять несколько минут. Колония появится у вас сама, ничего нажимать не нужно.</RimCoop.Loading.Hint>
-  <RimCoop.Loading.Hide>Скрыть</RimCoop.Loading.Hide>
-  <RimCoop.Loading.Leave>Отключиться</RimCoop.Loading.Leave>
-  <RimCoop.Loading.LeaveConfirm>Отключиться от хоста? Чтобы играть вместе, придётся подключиться заново.</RimCoop.Loading.LeaveConfirm>
-  <RimCoop.SetupHostChoosesLook>Выбирает только хост. Нажмите на пешку слева, чтобы посмотреть её; кнопка «i» открывает подробности.</RimCoop.SetupHostChoosesLook>
   <RimCoop.Loading.StepHost>Хост готовит колонию</RimCoop.Loading.StepHost>
   <RimCoop.Loading.StepHostDone>Колония создана</RimCoop.Loading.StepHostDone>
   <RimCoop.Loading.StepSave>Хост сохраняет её для вас</RimCoop.Loading.StepSave>
@@ -306,6 +306,10 @@
   <RimCoop.Loading.LastData>Последние данные</RimCoop.Loading.LastData>
   <RimCoop.Loading.Now>только что</RimCoop.Loading.Now>
   <RimCoop.Loading.StalledHint>От хоста давно ничего не приходит. Если так останется долго, проверьте, что игра хоста не свёрнута и не зависла, или переподключитесь.</RimCoop.Loading.StalledHint>
+  <RimCoop.Loading.Hide>Скрыть</RimCoop.Loading.Hide>
+  <RimCoop.Loading.Leave>Отключиться</RimCoop.Loading.Leave>
+  <RimCoop.Loading.LeaveConfirm>Отключиться от хоста? Чтобы играть вместе, придётся подключиться заново.</RimCoop.Loading.LeaveConfirm>
+  <RimCoop.SetupHostChoosesLook>Выбирает только хост. Нажмите на пешку слева, чтобы посмотреть её; кнопка «i» открывает подробности.</RimCoop.SetupHostChoosesLook>
   <RimCoop.SetupHostChoosesScenario>Хост выбрал: {0}. Нажимайте на сценарии, чтобы сравнить их — выбор останется за хостом.</RimCoop.SetupHostChoosesScenario>
   <RimCoop.SetupHostChoosesIdeo>Выбирает только хост. Нажимайте на идеологии и стили, чтобы посмотреть их.</RimCoop.SetupHostChoosesIdeo>
   <RimCoop.SetupBackToHost>← К выбору хоста</RimCoop.SetupBackToHost>

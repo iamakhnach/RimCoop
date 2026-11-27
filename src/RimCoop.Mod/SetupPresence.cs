@@ -36,7 +36,6 @@ public static partial class Session {
   return true;
  }
 
- internal static bool HostOnSitePageForBar => HostOnSitePage;
  static bool HostOnSitePage => Find.WindowStack != null && Find.WindowStack.Windows.LastOrDefault(w => w is Page) is Page_SelectStartingSite;
 
  /// <summary>Host, with each lobby state: every player's selected tile on the starting site page.</summary>
@@ -58,19 +57,90 @@ public static partial class Session {
  internal static List<(string name, string world)> GuestWorlds() =>
   guests.Where(p => guestSetup.TryGetValue(p, out var g) && (g.World == "generating" || g.World == "bad")).Select(p => (NameOf(p), guestSetup[p].World)).ToList();
 
- internal static int GuestPlanetLines => Hosting && lobbyActive ? GuestWorlds().Count : 0;
-
- /// <summary>Host bar: one line per guest still generating the planet (or with a planet that came out differently).</summary>
- internal static float DrawGuestPlanets(Rect r) {
-  float y = r.y;
-  foreach (var (name, world) in GuestWorlds()) {
-   Text.Font = GameFont.Tiny;
-   GUI.color = world == "bad" ? CoopUi.Subtle : CoopUi.Warn;
-   Widgets.Label(new Rect(r.x, y, r.width, 20f), CoopUi.T(world == "bad" ? "SetupGuestPlanetBad" : "SetupGuestPlanet", name).Truncate(r.width));
-   GUI.color = Color.white; Text.Font = GameFont.Small;
-   y += 20f;
+ /// <summary>Host bar: what a guest is doing in the lobby (planet being generated, ready…).</summary>
+ static string GuestDoing(Peer p) {
+  if (guestSetup.TryGetValue(p, out var g)) {
+   if (g.World == "generating") return CoopUi.T("HostBar.GeneratingPlanet");
+   if (g.World == "bad") return CoopUi.T("HostBar.PlanetDiffers");
   }
-  return y;
+  return CoopUi.T("StateInLobby");
+ }
+
+ const float BarRow = 24f, BarChat = 200f;
+
+ internal static float HostBarHeight() {
+  float h = 30f + 4f;                              // title
+  h += (1 + guests.Count(g => g.Connected)) * BarRow + 6f; // players
+  if (guests.Count > 0) h += 28f;                 // share screen
+  h += 30f;                                       // invitation
+  if (HostOnSitePage) h += 32f;                   // tile preview
+  if (lobbyExpanded) h += BarChat;                // chat
+  return h;
+ }
+
+ /// <summary>Host bar: title and chat toggle, players with their colour and state, sharing the screen, the invitation (copy), the tile preview, the chat.</summary>
+ internal static void DrawHostBar(Rect r) {
+  float y = r.y;
+  Text.Font = GameFont.Medium; GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(r.x, y, r.width - 110f, 30f), CoopUi.T("HostBar.Title"));
+  GUI.color = Color.white; Text.Font = GameFont.Small;
+  var chat = new Rect(r.xMax - 104f, y + 2f, 104f, 26f);
+  int unread = Lobby?.Chat.Count ?? 0;
+  if (Widgets.ButtonText(chat, CoopUi.T(lobbyExpanded ? "HostBar.HideChat" : "HostBar.ShowChat") + (unread > 0 && !lobbyExpanded ? " (" + unread + ")" : ""))) lobbyExpanded = !lobbyExpanded;
+  y += 34f;
+  // Players.
+  var rows = new List<(string name, string doing, Color color, Color stateColor)> { (PlayerName + " " + CoopUi.T("You"), CoopUi.T("RoleHost"), CursorColor(0), CoopUi.Subtle) };
+  foreach (var p in guests.Where(g => g.Connected)) {
+   string doing = GuestDoing(p);
+   bool busy = guestSetup.TryGetValue(p, out var g) && g.World == "generating";
+   rows.Add((NameOf(p), doing, CursorColor((byte)(guests.IndexOf(p) + 1)), busy ? CoopUi.Warn : CoopUi.Good));
+  }
+  for (int i = 0; i < rows.Count; i++) {
+   var row = new Rect(r.x, y, r.width, BarRow - 2f);
+   if (i % 2 == 1) Widgets.DrawLightHighlight(row);
+   GUI.color = rows[i].color; GUI.DrawTexture(new Rect(row.x + 4f, row.y + 7f, 9f, 9f), BaseContent.WhiteTex);
+   GUI.color = Color.white; Widgets.Label(new Rect(row.x + 20f, row.y + 1f, row.width * 0.5f, 22f), rows[i].name.Truncate(row.width * 0.5f - 20f));
+   GUI.color = rows[i].stateColor; Text.Anchor = TextAnchor.UpperRight; Text.Font = GameFont.Tiny;
+   Widgets.Label(new Rect(row.x + row.width * 0.45f, row.y + 3f, row.width * 0.55f - 4f, 20f), rows[i].doing.Truncate(row.width * 0.55f - 4f));
+   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   y += BarRow;
+  }
+  y += 6f;
+  if (guests.Count > 0) {
+   var share = new Rect(r.x, y, r.width, 24f);
+   Widgets.CheckboxLabeled(share, CoopUi.T("HostBar.ShareScreen"), ref ShareSetupScreen);
+   TooltipHandler.TipRegion(share, CoopUi.T("ScreenShareTip"));
+   y += 28f;
+  }
+  // The invitation: address and room code, with a copy button.
+  string address = (LocalAddresses().FirstOrDefault() ?? "?") + ":" + lobbyPort;
+  Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
+  Widgets.Label(new Rect(r.x, y + 4f, r.width - 30f, 20f), CoopUi.T("OverlayInvite", address, lobbyCode).Truncate(r.width - 30f));
+  Text.Font = GameFont.Small; GUI.color = Color.white;
+  CoopUi.CopyButton(new Rect(r.xMax - 24f, y + 2f, 22f, 22f), CoopUi.T("InviteText", LocalAddresses().FirstOrDefault() ?? "?", lobbyPort + " · " + lobbyCode));
+  y += 30f;
+  if (HostOnSitePage) {
+   var tile = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
+   if (Widgets.ButtonText(new Rect(r.x, y, r.width, 28f), CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
+   y += 32f;
+  }
+  if (!lobbyExpanded) return;
+  var s = Lobby;
+  var area = new Rect(r.x, y, r.width, BarChat - 4f);
+  Widgets.DrawMenuSection(area);
+  var inner = area.ContractedBy(6f);
+  var lines = s?.Chat.Skip(Math.Max(0, s.Chat.Count - 4)).ToArray() ?? new LobbyLine[0];
+  float cy = inner.y;
+  if (lines.Length == 0) { GUI.color = CoopUi.Subtle; Widgets.Label(new Rect(inner.x, cy, inner.width, 40f), CoopUi.T("ChatEmpty")); GUI.color = Color.white; }
+  foreach (var line in lines) {
+   GUI.color = CoopUi.Accent; Widgets.Label(new Rect(inner.x, cy, inner.width, 20f), line.Author); GUI.color = Color.white;
+   float h = Math.Min(36f, Text.CalcHeight(line.Text, inner.width));
+   Widgets.Label(new Rect(inner.x, cy + 18f, inner.width, h), line.Text);
+   cy += h + 22f;
+   if (cy > inner.yMax - 40f) break;
+  }
+  lobbyInput = Widgets.TextField(new Rect(inner.x, inner.yMax - 28f, inner.width - 80f, 28f), lobbyInput);
+  if (Widgets.ButtonText(new Rect(inner.xMax - 74f, inner.yMax - 28f, 74f, 28f), CoopUi.T("Send"))) { SendLobbyChat(lobbyInput); lobbyInput = ""; }
  }
 
  /// <summary>Host, while the host bar draws: on the site page, a notice at the top while guests still generate the planet.</summary>

@@ -67,24 +67,7 @@ public static partial class Session {
   else if(!want&&open)Find.WindowStack!.TryRemove(typeof(Window_HostSetupBar),false);
  }
  internal static bool HostBarExpanded=>lobbyExpanded;
- /// <summary>The host bar's contents: players, sharing the screen, the invitation, the guests' planets, the chat.</summary>
- internal static void DrawHostBar(Rect r){
-  var s=Lobby??CaptureLobby();
-  float y=r.y;
-  if(Widgets.ButtonText(new Rect(r.x,y,r.width,28),CoopUi.T(lobbyExpanded?"OverlayHide":"OverlayShow",Players.Count)))lobbyExpanded=!lobbyExpanded;
-  y+=32;
-  if(guests.Count>0){var share=new Rect(r.x,y,r.width,26);GUI.color=ShareSetupScreen?CoopUi.Good:CoopUi.Subtle;if(Widgets.ButtonText(share,CoopUi.T(ShareSetupScreen?"ScreenShared":"ScreenHidden")))ShareSetupScreen=!ShareSetupScreen;GUI.color=Color.white;TooltipHandler.TipRegion(share,CoopUi.T("ScreenShareTip"));y+=30;}
-  Text.Font=GameFont.Tiny;GUI.color=CoopUi.Subtle;Widgets.Label(new Rect(r.x,y,r.width,18),CoopUi.T("OverlayInvite",(LocalAddresses().FirstOrDefault()??"?")+":"+lobbyPort,lobbyCode).Truncate(r.width));GUI.color=Color.white;Text.Font=GameFont.Small;y+=20;
-  y=DrawGuestPlanets(new Rect(r.x,y,r.width,r.yMax-y));
-  if(HostOnSitePage){var tile=Find.WorldInterface?.SelectedTile??PlanetTile.Invalid;if(Widgets.ButtonText(new Rect(r.x,y+2,r.width,26),CoopUi.T("SetupTilePreview"),active:tile.Valid)&&tile.Valid)MapReroll.OpenPreview(tile);y+=30;}
-  if(!lobbyExpanded)return;
-  var area=new Rect(r.x,y+2,r.width,r.yMax-y-2);if(area.height<70)return;Widgets.DrawMenuSection(area);var inner=area.ContractedBy(6);
-  var lines=s.Chat.Skip(Math.Max(0,s.Chat.Count-4)).ToArray();float cy=inner.y;
-  if(lines.Length==0){GUI.color=CoopUi.Subtle;Widgets.Label(new Rect(inner.x,cy,inner.width,40),CoopUi.T("ChatEmpty"));GUI.color=Color.white;}
-  foreach(var line in lines){GUI.color=CoopUi.Accent;Widgets.Label(new Rect(inner.x,cy,inner.width,20),line.Author);GUI.color=Color.white;float h=Math.Min(36,Text.CalcHeight(line.Text,inner.width));Widgets.Label(new Rect(inner.x,cy+18,inner.width,h),line.Text);cy+=h+22;if(cy>inner.yMax-40)break;}
-  lobbyInput=Widgets.TextField(new Rect(inner.x,inner.yMax-28,inner.width-80,28),lobbyInput);
-  if(Widgets.ButtonText(new Rect(inner.xMax-74,inner.yMax-28,74,28),CoopUi.T("Send"))){SendLobbyChat(lobbyInput);lobbyInput="";}
- }
+
 }
 
 // RimWorld's normal world-parameter page expects a stitched page chain. The
@@ -105,11 +88,11 @@ internal sealed class Window_HostSetupBar : Window {
   doCloseX=false;doCloseButton=false;preventCameraMotion=false;draggable=true;drawShadow=false;forcePause=false;soundAppear=null;soundClose=null;
  }
  float height=150f;
- public override Vector2 InitialSize=>new Vector2(330f,height);
- protected override float Margin=>8f;
+ public override Vector2 InitialSize=>new Vector2(340f,height);
+ protected override float Margin=>10f;
  protected override void SetInitialSizeAndPosition()=>windowRect=new Rect(UI.screenWidth-InitialSize.x-8f,8f,InitialSize.x,InitialSize.y);
  public override void DoWindowContents(Rect rect){
-  float want=(Session.HostBarExpanded?340f:150f)+Session.GuestPlanetLines*20f+(Session.HostOnSitePageForBar?30f:0f);
+  float want=Session.HostBarHeight()+Margin*2f;
   Session.DrawWaitForGuests();
   if(Math.Abs(windowRect.height-want)>1f)windowRect.height=want;
   Session.DrawHostBar(rect);
