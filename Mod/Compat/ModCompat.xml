@@ -108,6 +108,12 @@
     <note lang="English">Supported (RimCoop 0.24): every action of the tab (wear, take off to the inventory, drop, equip a weapon from the inventory or put it away, order apparel at a workbench) is synchronized whole and runs the same for every player. The mod's messages are shown only to the player who acted. Not tested in a co-op game yet.</note>
   </mod>
 
+  <mod packageId="Sandy.RPGStyleInventory.avilmask.Revamped" steamId="2478833213" status="Native">
+    <name>RPG Style Inventory Revamped</name>
+    <note lang="Russian">Вкладка-наследник игровой вкладки снаряжения: «выбросить» перехватывается тем же синхронизированным вызовом, что и в игре, остальные действия — обычные приказы пешке. Отметки Common Sense, Non uno Pinata и Inventory Management в её меню синхронизированы (RimCoop 0.24). В совместной игре не проверялось.</note>
+    <note lang="English">A subclass of the game's gear tab: "drop" goes through the same synchronized call as in the game, everything else is an ordinary pawn order. Common Sense, Non uno Pinata and Inventory Management marks in its menu are synchronized (RimCoop 0.24). Not tested in a co-op game yet.</note>
+  </mod>
+
   <!-- ===== Work with limits ===== -->
   <mod packageId="sarg.smartspeed" steamId="1504723424" status="Native">
     <name>Smart Speed</name>
