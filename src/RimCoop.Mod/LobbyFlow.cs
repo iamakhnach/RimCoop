@@ -52,22 +52,36 @@ public static partial class Session {
   foreach(var peer in guests.ToArray()){if(!peer.Connected){guests.Remove(peer);ledgers.Remove(peer);publishers.Remove(peer);continue;}try{int budget=32;while(budget-->0&&peer.Poll(out var frame)){if(frame.Kind==Kind.Ping){if(frame.Payload.Length!=0)peer.Dispose();}else if(HostHandleProfile(peer,frame)){}else if(HostHandleCursor(peer,frame)){}else if(HostHandleLobbyScreen(peer,frame)){}else if(frame.Kind==Kind.LobbyChat){string text=LobbyWire.Chat(frame.Payload);if(text.Length>0)AddLobbyLine(NameOf(peer),text);}else peer.Dispose();}}catch{peer.Dispose();}}
   double now=Time.realtimeSinceStartup;if(now>=nextHostPing){nextHostPing=now+5;foreach(var peer in guests)peer.Send(Kind.Ping,Array.Empty<byte>());}HostSendRoster();if(now>=nextLobbyFeed){nextLobbyFeed=now+0.5;Lobby=CaptureLobby();byte[] payload=LobbyWire.Encode(Lobby);foreach(var peer in guests)peer.Send(Kind.LobbyState,payload);try{SetupMirror.HostSendBlobs(guests);}catch(Exception e){Log.ErrorOnce("[RimCoop] Could not send the setup to guests: "+e.Message,0x52435351);}}
   LobbyScreenPump();
+  UpdateHostBar();
  }
- internal static void DrawLobbyOverlay(Rect rect){
-  if(!lobbyActive||!Hosting||Current.ProgramState==ProgramState.Playing)return;
-  var s=Lobby??CaptureLobby();float w=380,x=Math.Max(0,rect.width-w);
-  var head=new Rect(x,4,w,30);
-  if(Widgets.ButtonText(head,CoopUi.T(lobbyExpanded?"OverlayHide":"OverlayShow",Players.Count)))lobbyExpanded=!lobbyExpanded;
-  if(guests.Count>0){var share=new Rect(x-196,4,190,30);GUI.color=ShareSetupScreen?CoopUi.Good:CoopUi.Subtle;if(Widgets.ButtonText(share,CoopUi.T(ShareSetupScreen?"ScreenShared":"ScreenHidden")))ShareSetupScreen=!ShareSetupScreen;GUI.color=Color.white;TooltipHandler.TipRegion(share,CoopUi.T("ScreenShareTip"));}
-  GUI.color=CoopUi.Subtle;Widgets.Label(new Rect(x,36,w,24),CoopUi.T("OverlayInvite",(LocalAddresses().FirstOrDefault()??"?")+":"+lobbyPort,lobbyCode));GUI.color=Color.white;
+ /// <summary>Host, while a setup page is open: the small co-op bar in the screen's top-right corner (Window_HostSetupBar).</summary>
+ internal static void UpdateHostBar(){
+  bool want=lobbyActive&&Hosting&&Current.ProgramState==ProgramState.Entry&&Find.WindowStack!=null&&Find.WindowStack.Windows.Any(w=>w is Page);
+  bool open=Find.WindowStack!=null&&Find.WindowStack.IsOpen<Window_HostSetupBar>();
+  if(want&&!open)Find.WindowStack!.Add(new Window_HostSetupBar());
+  else if(!want&&open)Find.WindowStack!.TryRemove(typeof(Window_HostSetupBar),false);
+ }
+ internal static bool HostBarExpanded=>lobbyExpanded;
+ /// <summary>The host bar's contents: players, sharing the screen, the invitation, the guests' planets, the chat.</summary>
+ internal static void DrawHostBar(Rect r){
+  var s=Lobby??CaptureLobby();
+  float y=r.y;
+  if(Widgets.ButtonText(new Rect(r.x,y,r.width,28),CoopUi.T(lobbyExpanded?"OverlayHide":"OverlayShow",Players.Count)))lobbyExpanded=!lobbyExpanded;
+  y+=32;
+  if(guests.Count>0){var share=new Rect(r.x,y,r.width,26);GUI.color=ShareSetupScreen?CoopUi.Good:CoopUi.Subtle;if(Widgets.ButtonText(share,CoopUi.T(ShareSetupScreen?"ScreenShared":"ScreenHidden")))ShareSetupScreen=!ShareSetupScreen;GUI.color=Color.white;TooltipHandler.TipRegion(share,CoopUi.T("ScreenShareTip"));y+=30;}
+  Text.Font=GameFont.Tiny;GUI.color=CoopUi.Subtle;Widgets.Label(new Rect(r.x,y,r.width,18),CoopUi.T("OverlayInvite",(LocalAddresses().FirstOrDefault()??"?")+":"+lobbyPort,lobbyCode).Truncate(r.width));GUI.color=Color.white;Text.Font=GameFont.Small;y+=20;
+  y=DrawGuestPlanets(new Rect(r.x,y,r.width,r.yMax-y));
   if(!lobbyExpanded)return;
-  var area=new Rect(x,62,w,Math.Min(230,rect.height-66));Widgets.DrawMenuSection(area);var inner=area.ContractedBy(8);
+  var area=new Rect(r.x,y+2,r.width,r.yMax-y-2);if(area.height<70)return;Widgets.DrawMenuSection(area);var inner=area.ContractedBy(6);
   var lines=s.Chat.Skip(Math.Max(0,s.Chat.Count-4)).ToArray();float cy=inner.y;
   if(lines.Length==0){GUI.color=CoopUi.Subtle;Widgets.Label(new Rect(inner.x,cy,inner.width,40),CoopUi.T("ChatEmpty"));GUI.color=Color.white;}
   foreach(var line in lines){GUI.color=CoopUi.Accent;Widgets.Label(new Rect(inner.x,cy,inner.width,20),line.Author);GUI.color=Color.white;float h=Math.Min(36,Text.CalcHeight(line.Text,inner.width));Widgets.Label(new Rect(inner.x,cy+18,inner.width,h),line.Text);cy+=h+22;if(cy>inner.yMax-40)break;}
   lobbyInput=Widgets.TextField(new Rect(inner.x,inner.yMax-28,inner.width-80,28),lobbyInput);
   if(Widgets.ButtonText(new Rect(inner.xMax-74,inner.yMax-28,74,28),CoopUi.T("Send"))){SendLobbyChat(lobbyInput);lobbyInput="";}
  }
+ /// <summary>Host bar: guests whose copy of the planet is not ready yet (filled in by the guests' status, LobbyStatus).</summary>
+ internal static int GuestPlanetLines=>0;
+ internal static float DrawGuestPlanets(Rect r){return r.y;}
 }
 
 // RimWorld's normal world-parameter page expects a stitched page chain. The
@@ -81,9 +95,20 @@ static class WorldParamsSiteFallbackPatch {
  }
 }
 
-[HarmonyPatch]
-static class LobbyPageOverlay {
- static IEnumerable<MethodBase> TargetMethods(){var assembly=typeof(Page_SelectScenario).Assembly;foreach(var name in new[]{"Page_SelectScenario","Page_SelectStoryteller","Page_CreateWorldParams","Page_SelectStartingSite","Page_ConfigureStartingPawns","Page_ChooseIdeoPreset","Page_ConfigureIdeo","Page_ConfigureFluidIdeo"}){var type=assembly.GetType("RimWorld."+name,false);var method=type==null?null:AccessTools.Method(type,"DoWindowContents",new[]{typeof(Rect)});if(method!=null&&!method.IsAbstract)yield return method;}}
- static void Postfix(Rect __0)=>Session.DrawLobbyOverlay(__0);
+/// <summary>Host: the co-op bar above the setup pages (it used to be drawn inside the page and covered its buttons).</summary>
+internal sealed class Window_HostSetupBar : Window {
+ public Window_HostSetupBar(){
+  layer=WindowLayer.Super;absorbInputAroundWindow=false;closeOnClickedOutside=false;closeOnCancel=false;closeOnAccept=false;
+  doCloseX=false;doCloseButton=false;preventCameraMotion=false;draggable=true;drawShadow=false;forcePause=false;soundAppear=null;soundClose=null;
+ }
+ float height=150f;
+ public override Vector2 InitialSize=>new Vector2(330f,height);
+ protected override float Margin=>8f;
+ protected override void SetInitialSizeAndPosition()=>windowRect=new Rect(UI.screenWidth-InitialSize.x-8f,8f,InitialSize.x,InitialSize.y);
+ public override void DoWindowContents(Rect rect){
+  float want=Session.HostBarExpanded?340f:150f+Session.GuestPlanetLines*20f;
+  if(Math.Abs(windowRect.height-want)>1f)windowRect.height=want;
+  Session.DrawHostBar(rect);
+ }
 }
 }
