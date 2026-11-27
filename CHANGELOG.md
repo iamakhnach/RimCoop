@@ -2,6 +2,12 @@
 
 ## 0.24.0 — протокол 49
 
+- **QA с модами: `QA_MODS`.** `qa/run.sh` берёт список packageId из `QA_MODS` (в порядке загрузки, Harmony ставится
+  перед игрой), находит папки модов по корневому `packageId` в Мастерской Steam и в папке `Mods` игры
+  (`qa/install_mods.py`) и клонирует их в тестовую игру; оба профиля получают этот список. Первый прогон с 12 модами
+  (Adaptive Storage, Neat Storage, Multiplayer Compatibility, HugsLib, RPG Style Inventory, Nice Inventory Tab, Smart
+  Meditation, Smarter Construction, Non uno Pinata, Common Sense, Inventory Management, Harmony) — PASS, без
+  рассинхронов. Действия самих модов сценарий пока не нажимает.
 - **Патчи RimCoop ставятся после загрузки игры.** Найдено в игре с модами: на Mono установка патча может сразу
   выполнить статические конструкторы классов, которых он касается, а многие патчи RimCoop задевают чужой код
   (все designators, кнопки и письма всех модов, переписывание случайности `ModDeterminism`, поддержка отдельных

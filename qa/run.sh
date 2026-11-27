@@ -17,6 +17,9 @@
 # Environment: RIMWORLD_APP (default: Steam install), QA_ROOT (default: ~/RimCoopQA),
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
 #              QA_HOST_ARGS extra host flags, e.g. "-rimcooplegacyfeeds" to measure the old observer feeds.
+#              QA_MODS="packageId ..." other mods for both games, in load order (brrainz.harmony goes before the
+#                game); their folders are found by packageId in the Steam Workshop folder and the game's Mods
+#                folder and cloned into the test game. Example: QA_MODS="brrainz.harmony avilmask.commonsense"
 #              QA_TRACE=full also logs every path, every job decision and the call site of every Rand
 #                draw (slow; use it to find where host and guest differ once a run reports it).
 set -uo pipefail
@@ -288,6 +291,22 @@ wait_for() { # file pattern seconds pid
 DLC_MODS=""
 [[ -n "${QA_DLC:-}" ]] && DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
 
+# QA_MODS: <li> lines before the game (Harmony) and after RimCoop (everything else).
+PRE_MODS=""; POST_MODS=""
+qa_mods_lines() {
+	local id nl=$'\n'
+	for id in ${QA_MODS:-}; do
+		if [[ "$id" == "brrainz.harmony" ]]; then PRE_MODS+="    <li>$id</li>$nl"; else POST_MODS+="    <li>$id</li>$nl"; fi
+	done
+}
+
+# Clones every QA_MODS folder into the test game's Mods folder (found by the packageId in About.xml).
+qa_mods_install() { # app
+	[[ -n "${QA_MODS:-}" ]] || return 0
+	local workshop="$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100"
+	python3 -I "$ROOT/qa/install_mods.py" "$1/Mods" "$workshop" "$RIMWORLD_APP/Mods" $QA_MODS
+}
+
 profile() { # dir
 	mkdir -p "$1/Config"
 	cat > "$1/Config/ModsConfig.xml" <<EOF
@@ -295,9 +314,9 @@ profile() { # dir
 <ModsConfigData>
   <version>$GAME_VERSION</version>
   <activeMods>
-    <li>ludeon.rimworld</li>
+$PRE_MODS    <li>ludeon.rimworld</li>
 $DLC_MODS    <li>stickeers.rimcoop</li>
-  </activeMods>
+$POST_MODS  </activeMods>
 </ModsConfigData>
 EOF
 }
@@ -345,6 +364,7 @@ main() {
 	rm -rf "$mod"; mkdir -p "$mod"
 	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
 	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/0Harmony.dll" "$qa/Multiplayer.dll" "$mod/Assemblies/"
+	qa_mods_lines; qa_mods_install "$app" || { echo "RESULT: FAIL (QA_MODS could not be installed)"; exit 1; }
 	GAME_VERSION=$(grep -o 'RimWorld [0-9][^ ]* rev[0-9]*' "$HOME/Library/Logs/Ludeon Studios/RimWorld by Ludeon Studios/Player.log" 2>/dev/null | head -1 | sed 's/RimWorld //')
 	GAME_VERSION="${GAME_VERSION:-1.6.4871 rev597}"
 	local run; run="$QA_ROOT/runs/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$run"; LOG_DIR="$run"
