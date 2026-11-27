@@ -105,6 +105,7 @@ static class PumpPatch { static void Postfix(){Session.Update();ModSupport.Updat
  QaLockstepSmoke.Update();
  UiTour.Update();
  QaSetupMirror.Update();
+ PreviewCheck.Update();
 #endif
 } }
 public static partial class Session {

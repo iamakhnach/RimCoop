@@ -307,10 +307,20 @@
   <RimCoop.ModSync.SteamFailed>Steam не дал скачать моды. Проверьте, что Steam запущен и вы в сети.</RimCoop.ModSync.SteamFailed>
   <RimCoop.ModSync.SteamSlow>Моды скачиваются слишком долго. Проверьте загрузки в Steam и попробуйте ещё раз.</RimCoop.ModSync.SteamSlow>
   <RimCoop.ModSync.Failed>Не получилось изменить список модов. Подробности — в логе игры.</RimCoop.ModSync.Failed>
-  <RimCoop.MapReroll.Tip>Перегенерировать карту этого тайла. Новая карта будет одинаковой у всех игроков; посмотреть её заранее нельзя.</RimCoop.MapReroll.Tip>
-  <RimCoop.MapReroll.TipRerolled>Карта этого тайла перегенерирована ({0} раз). Можно перегенерировать ещё раз или вернуть исходную.</RimCoop.MapReroll.TipRerolled>
-  <RimCoop.MapReroll.Reroll>Перегенерировать карту тайла</RimCoop.MapReroll.Reroll>
-  <RimCoop.MapReroll.Reset>Вернуть исходную карту тайла</RimCoop.MapReroll.Reset>
+  <RimCoop.MapReroll.Tip>Превью карты этого тайла: можно посмотреть другие варианты и выбрать один. Выбор одинаков у всех игроков.</RimCoop.MapReroll.Tip>
+  <RimCoop.MapReroll.TipRerolled>Превью карты этого тайла. Сейчас выбран вариант {0}.</RimCoop.MapReroll.TipRerolled>
   <RimCoop.MapReroll.Done>Карта тайла перегенерирована ({0}). Она появится, когда на тайл придут или поселятся.</RimCoop.MapReroll.Done>
   <RimCoop.MapReroll.DoneReset>Для тайла снова исходная карта.</RimCoop.MapReroll.DoneReset>
+  <RimCoop.MapPreview.Title>Карта тайла</RimCoop.MapPreview.Title>
+  <RimCoop.MapPreview.Original>Исходная карта</RimCoop.MapPreview.Original>
+  <RimCoop.MapPreview.Variant>Вариант {0}</RimCoop.MapPreview.Variant>
+  <RimCoop.MapPreview.Chosen>выбран</RimCoop.MapPreview.Chosen>
+  <RimCoop.MapPreview.NotChosen>не выбран</RimCoop.MapPreview.NotChosen>
+  <RimCoop.MapPreview.HasMap>На этом тайле уже есть карта.</RimCoop.MapPreview.HasMap>
+  <RimCoop.MapPreview.Making>Строим превью…</RimCoop.MapPreview.Making>
+  <RimCoop.MapPreview.Failed>Не удалось построить превью: {0}</RimCoop.MapPreview.Failed>
+  <RimCoop.MapPreview.Stats>Горы {0}%, вода {1}%. Без руин, растений и животных.</RimCoop.MapPreview.Stats>
+  <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
+  <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
+  <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>
 </LanguageData>

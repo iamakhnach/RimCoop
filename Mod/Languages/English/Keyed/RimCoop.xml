@@ -307,10 +307,20 @@
   <RimCoop.ModSync.SteamFailed>Steam did not let the mods download. Check that Steam is running and online.</RimCoop.ModSync.SteamFailed>
   <RimCoop.ModSync.SteamSlow>The mods take too long to download. Check the downloads in Steam and try again.</RimCoop.ModSync.SteamSlow>
   <RimCoop.ModSync.Failed>Could not change the mod list. The game's log has the details.</RimCoop.ModSync.Failed>
-  <RimCoop.MapReroll.Tip>Reroll this tile's map. The new map is the same for every player; it cannot be previewed.</RimCoop.MapReroll.Tip>
-  <RimCoop.MapReroll.TipRerolled>This tile's map has been rerolled ({0} times). You can reroll again or go back to the original.</RimCoop.MapReroll.TipRerolled>
-  <RimCoop.MapReroll.Reroll>Reroll the tile's map</RimCoop.MapReroll.Reroll>
-  <RimCoop.MapReroll.Reset>Back to the tile's original map</RimCoop.MapReroll.Reset>
+  <RimCoop.MapReroll.Tip>Preview this tile's map: look at other variants and pick one. The pick is the same for every player.</RimCoop.MapReroll.Tip>
+  <RimCoop.MapReroll.TipRerolled>Preview this tile's map. Variant {0} is picked now.</RimCoop.MapReroll.TipRerolled>
   <RimCoop.MapReroll.Done>The tile's map has been rerolled ({0}). It appears when someone arrives at or settles the tile.</RimCoop.MapReroll.Done>
   <RimCoop.MapReroll.DoneReset>The tile has its original map again.</RimCoop.MapReroll.DoneReset>
+  <RimCoop.MapPreview.Title>Tile map</RimCoop.MapPreview.Title>
+  <RimCoop.MapPreview.Original>Original map</RimCoop.MapPreview.Original>
+  <RimCoop.MapPreview.Variant>Variant {0}</RimCoop.MapPreview.Variant>
+  <RimCoop.MapPreview.Chosen>picked</RimCoop.MapPreview.Chosen>
+  <RimCoop.MapPreview.NotChosen>not picked</RimCoop.MapPreview.NotChosen>
+  <RimCoop.MapPreview.HasMap>This tile already has a map.</RimCoop.MapPreview.HasMap>
+  <RimCoop.MapPreview.Making>Making the preview…</RimCoop.MapPreview.Making>
+  <RimCoop.MapPreview.Failed>The preview could not be made: {0}</RimCoop.MapPreview.Failed>
+  <RimCoop.MapPreview.Stats>Mountains {0}%, water {1}%. Without ruins, plants and animals.</RimCoop.MapPreview.Stats>
+  <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
+  <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
+  <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
 </LanguageData>
