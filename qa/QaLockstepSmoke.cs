@@ -12,6 +12,16 @@ static class QaLockstepSmoke {
   LockstepCommandProbe.Update();
   if(GenCommandLine.CommandLineArgPassed("rimcoopautohost")) Host();
   if(GenCommandLine.TryGetCommandLineArg("rimcoopautoclient", out string target)) Client(target);
+  if(GenCommandLine.CommandLineArgPassed("rimcoopqalobbyhost")) LobbyHost();
+ }
+ static bool lobbyOpened;
+ /// <summary>qa/run.sh --manual: the host opens a lobby in the main menu and shows it; everything after that is done by hand.</summary>
+ static void LobbyHost() {
+  if(lobbyOpened||Current.ProgramState!=ProgramState.Entry||LongEventHandler.AnyEventNowOrWaiting||Find.WindowStack==null) return;
+  lobbyOpened=true;
+  if(!Session.Hosting) Session.Host("127.0.0.1",30513,"654321");
+  if(!Find.WindowStack.IsOpen<CoopMenuWindow>()) Find.WindowStack.Add(new CoopMenuWindow());
+  Log.Message("[RimCoop QA] manual lobby listening on 30513");
  }
  static bool savedProbe;
  static void Host() {

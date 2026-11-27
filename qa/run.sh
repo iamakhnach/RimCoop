@@ -9,6 +9,8 @@
 #   qa/run.sh --score DIR  score host.log/guest.log already in DIR
 #   qa/run.sh --features   the same scenario plus the feature tour: every co-op feature (rituals, permits,
 #                          bills, orders, world map...) used once through the game's own code, with all DLC
+#   qa/run.sh --manual     for testing by hand: two games with every DLC in the player's language, the host
+#                          opens a lobby, the guest joins it; both stay open after the script ends
 #   qa/run.sh --soak [N]   the same scenario plus N ticks (default 12000) at x3 without commands, which
 #                          must pass without a single resync (raids, weather, illness, traders play out)
 #
@@ -335,6 +337,10 @@ main() {
 	local soak="" mode=""
 	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
+	if [[ "${1:-}" == "--manual" ]]; then
+		mode="manual"; QA_DLC=1; shift
+		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+	fi
 	local features=""
 	if [[ "${1:-}" == "--features" ]]; then
 		features="-rimcoopqafeatures"; QA_DLC=1
@@ -401,6 +407,25 @@ main() {
 		done
 		echo "RESULT: PASS (UI tour)"
 		ls "$run"/*.png 2>/dev/null | sed 's|.*/|  |'
+		echo "Logs: $run"
+		exit 0
+	fi
+
+	# --manual: two games for testing by hand. They are not stopped when this script ends.
+	if [[ "$mode" == "manual" ]]; then
+		local lang dir mh mg
+		lang=$(grep -o '<langFolderName>[^<]*' "$HOME/Library/Application Support/RimWorld/Config/Prefs.xml" 2>/dev/null | sed 's/<langFolderName>//')
+		for dir in "$QA_ROOT/host" "$QA_ROOT/guest"; do
+			[[ -n "$lang" ]] && printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<PrefsData>' "  <langFolderName>$lang</langFolderName>" '</PrefsData>' > "$dir/Config/Prefs.xml"
+		done
+		local big=(-screen-fullscreen 0 -screen-width 1280 -screen-height 800)
+		"$bin" "${big[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" -rimcoopqalobbyhost > /dev/null 2>&1 &
+		mh=$!; disown "$mh"
+		wait_for "$run/host.log" 'manual lobby listening' 300 "$mh" || { echo "RESULT: FAIL (host did not open the lobby, see $run/host.log)"; kill "$mh" 2>/dev/null; exit 1; }
+		"$bin" "${big[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE > /dev/null 2>&1 &
+		mg=$!; disown "$mg"
+		wait_for "$run/guest.log" 'connected=True' 300 "$mg" || { echo "RESULT: FAIL (guest did not connect, see $run/guest.log)"; exit 1; }
+		echo "MANUAL: host pid $mh, guest pid $mg (stop them with: kill $mh $mg)"
 		echo "Logs: $run"
 		exit 0
 	fi
