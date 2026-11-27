@@ -79,10 +79,15 @@ internal static class CallSync {
  internal static IEnumerable<MethodBase> Targets() { Build(); return baseOf!.Keys; }
 
  /// <summary>Returns true when the call was sent instead of run.</summary>
+ /// <summary>Mods that handle one of these calls themselves in the player's interface (Quick Unload's drop
+ /// count slider): when one returns true the call runs locally and the mod synchronizes the outcome.</summary>
+ internal static readonly List<Func<MethodBase, object, object[], bool>> LocalHandlers = new List<Func<MethodBase, object, object[], bool>>();
+
  internal static bool Capture(MethodBase original, object instance, object[] args) {
   if (Replaying > 0 || Session.InSimulation || !EditWatch.Active || !NativeInputEvent.IsPlayerInput()) return false;
   Build();
   if (!baseOf!.TryGetValue(original, out var root)) return false;
+  foreach (var local in LocalHandlers) if (local(root, instance, args)) return false;
   // An inspector tab acts on the selected object: it is rebuilt on every peer with the same selection.
   var address = original.IsStatic ? "static" : instance is ITab ? "itab:" + instance.GetType().FullName + "|" + GizmoInput.EncodeSelection() : EditAddress.Of(instance);
   var parts = new List<string> { address ?? "" };

@@ -695,4 +695,6 @@
   <RimCoop.Msg.TheItemIsNoLongerThere_d673>The item is no longer there</RimCoop.Msg.TheItemIsNoLongerThere_d673>
   <RimCoop.Msg.MarkingFailed_effa>Marking failed:{SP}</RimCoop.Msg.MarkingFailed_effa>
   <RimCoop.Msg.CommonSenseHasChangedThisMark_2964>Common Sense has changed; this mark cannot be replayed</RimCoop.Msg.CommonSenseHasChangedThisMark_2964>
+  <RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>Inventory Management has changed; this mark cannot be replayed</RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>
+  <RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>Inventory Management has changed; this drop cannot be replayed</RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>
 </LanguageData>

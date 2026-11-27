@@ -96,6 +96,12 @@
     <note lang="English">Hauling logic only. No randomness outside Rand, no wall-clock time, and the item order is the same everywhere. Worth checking in a long session.</note>
   </mod>
 
+  <mod packageId="helldan.inventorymanagement" steamId="3690087113" status="Native">
+    <name>Inventory Management</name>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): отметки «оставить в инвентаре» и «не есть» во вкладке снаряжения, в RPG Style Inventory и Nice Inventory Tab синхронизированы, окно «выбросить часть» (Shift + выбросить) тоже. Приказы из меню и кнопок мода идут через общую синхронизацию. В совместной игре не проверялось.</note>
+    <note lang="English">Supported (RimCoop 0.24): the "keep in inventory" and "do not eat" marks in the gear tab, RPG Style Inventory and Nice Inventory Tab are synchronized, and so is the "drop some" slider (Shift + drop). Orders from the mod's menus and buttons go through the general synchronization. Not tested in a co-op game yet.</note>
+  </mod>
+
   <!-- ===== Work with limits ===== -->
   <mod packageId="sarg.smartspeed" steamId="1504723424" status="Native">
     <name>Smart Speed</name>

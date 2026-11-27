@@ -705,6 +705,9 @@ M=[
 ("The item is no longer there","Этой вещи там уже нет"),
 ("Marking failed: ","Не удалось поставить отметку: "),
 ("Common Sense has changed; this mark cannot be replayed","Common Sense изменился; эту отметку нельзя повторить"),
+# Inventory Management (Quick Unload)
+("Inventory Management has changed; this mark cannot be replayed","Inventory Management изменился; эту отметку нельзя повторить"),
+("Inventory Management has changed; this drop cannot be replayed","Inventory Management изменился; это выбрасывание нельзя повторить"),
 ]
 import hashlib,re,os
 def key(t):
