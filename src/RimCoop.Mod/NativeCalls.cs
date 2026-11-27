@@ -51,6 +51,11 @@ internal static class CallSync {
   ("RimWorld.GravshipLandingMarker", "set_GravshipRotation", null),
   // Mech colour (mechs tab).
   ("RimWorld.Faction", "set_AllegianceColor", null),
+  // Feeding tab (Biotech): who feeds a baby and which baby foods are allowed.
+  ("Verse.AI.Pawn_MindState", "SetAutofeeder", null),
+  ("RimWorld.Pawn_FoodRestrictionTracker", "SetBabyFoodAllowed", null),
+  // Contents tabs: dropping one thing (genepack holders, transporters, map portals).
+  ("RimWorld.ITab_ContentsBase", "OnDropThing", null),
  };
 
  static Dictionary<MethodBase, MethodInfo>? baseOf;

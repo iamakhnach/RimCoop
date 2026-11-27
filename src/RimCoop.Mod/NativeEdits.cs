@@ -1010,6 +1010,44 @@ static class WindTurbineAutoCutEditPatch {
  static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
 }
 
+/// <summary>Entity tab (Anomaly): the containment mode (study, extract bioferrite, …) is written directly to the held entity's comp.</summary>
+[HarmonyPatch(typeof(ITab_Entity), "FillTab")]
+static class EntityTabEditPatch {
+ static readonly MethodInfo? selPawn = AccessTools.DeclaredPropertyGetter(typeof(ITab_Entity), "SelPawn") ?? AccessTools.PropertyGetter(typeof(ITab), "SelPawn");
+ static void Prefix(ITab_Entity __instance, out EditWatch.Scope? __state) {
+  __state = null;
+  if (!EditWatch.Active || selPawn == null) return;
+  __state = EditWatch.Begin((selPawn.Invoke(__instance, null) as Pawn)?.GetComp<CompHoldingPlatformTarget>());
+ }
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
+/// <summary>
+/// Genepack holder tab (Biotech): the "load this genepack" checkbox of a row writes the genepack's target
+/// container and the container's list of genepacks to load. Both are recorded around the row; the list
+/// is a list of things, so collections are recorded for this scope.
+/// </summary>
+[HarmonyPatch(typeof(ITab_ContentsGenepackHolder), "DoRow")]
+static class GenepackRowEditPatch {
+ static readonly MethodInfo? container = AccessTools.PropertyGetter(typeof(ITab_ContentsGenepackHolder), "ContainerThing");
+ static void Prefix(ITab_ContentsGenepackHolder __instance, object[] __args, out EditWatch.Scope? __state) {
+  __state = null;
+  if (!EditWatch.Active) return;
+  var genepack = __args.OfType<Genepack>().FirstOrDefault();
+  var comp = (container?.Invoke(__instance, null) as ThingWithComps)?.GetComp<CompGenepackContainer>();
+  if (genepack == null && comp == null) return;
+  bool old = EditState.Collections;
+  EditState.Collections = true;
+  try { __state = EditWatch.Begin(genepack, comp); } finally { EditState.Collections = old; }
+ }
+ static void Finalizer(EditWatch.Scope? __state) {
+  if (__state == null) return;
+  bool old = EditState.Collections;
+  EditState.Collections = true;
+  try { EditWatch.End(__state); } finally { EditState.Collections = old; }
+ }
+}
+
 [HarmonyPatch(typeof(Dialog_AutoSlaughter), nameof(Dialog_AutoSlaughter.DoWindowContents))]
 static class AutoSlaughterEditPatch {
  static readonly AccessTools.FieldRef<Dialog_AutoSlaughter, Map> map = AccessTools.FieldRefAccess<Dialog_AutoSlaughter, Map>("map");
