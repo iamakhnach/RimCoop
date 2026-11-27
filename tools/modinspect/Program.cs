@@ -4,6 +4,7 @@
 //   dotnet run --project tools/modinspect -- il      <dll> <typeFilter> <method> IL of a method ("*" = all methods of matching types)
 //   dotnet run --project tools/modinspect -- fields  <dll> <typeFilter>          fields with their types (static marked)
 //   dotnet run --project tools/modinspect -- attrs   <dll>                      Harmony and MpCompat attributes (patch targets)
+//   dotnet run --project tools/modinspect -- asm     <dll>...                   assembly name, version and references
 //   dotnet run --project tools/modinspect -- statics <dll>...                   static fields written outside static constructors,
 //                                                                               UI and settings code (state that may survive
 //                                                                               loading a save and differ between players)
@@ -18,6 +19,7 @@ using System.Text.RegularExpressions;
 if (args.Length < 2) { Console.Error.WriteLine("usage: types|il|fields|attrs|statics <dll> ..."); return 1; }
 switch (args[0]) {
  case "statics": foreach (var dll in args.Skip(1)) Inspector.Statics(dll); return 0;
+ case "asm": foreach (var dll in args.Skip(1)) Inspector.Assembly(dll); return 0;
 }
 var ins = new Inspector(args[1]);
 switch (args[0]) {
@@ -155,6 +157,16 @@ sealed class Inspector {
    foreach (var fh in t.GetFields()) { var f = md.GetFieldDefinition(fh); Show(tn + "." + md.GetString(f.Name), f.GetCustomAttributes()); }
    foreach (var mh in t.GetMethods()) { var m = md.GetMethodDefinition(mh); Show(tn + "::" + md.GetString(m.Name), m.GetCustomAttributes()); }
   }
+ }
+
+ /// <summary>"path | name version | references".</summary>
+ internal static void Assembly(string path) {
+  try {
+   var ins = new Inspector(path);
+   var a = ins.md.GetAssemblyDefinition();
+   var refs = ins.md.AssemblyReferences.Select(h => ins.md.GetAssemblyReference(h)).Select(r => ins.md.GetString(r.Name) + " " + r.Version);
+   Console.WriteLine(path + " | " + ins.md.GetString(a.Name) + " " + a.Version + " | " + string.Join(", ", refs));
+  } catch (Exception e) { Console.WriteLine(path + " | " + e.Message); }
  }
 
  static readonly Regex UiMethod = new("Settings|DoWindowContents|OnGUI|Draw|Window|Dialog|ExposeData|Debug|Log|Texture|Graphic|Render|Print|Gizmo|Tooltip|Label|Tab", RegexOptions.Compiled);
