@@ -119,10 +119,10 @@
   </mod>
 
   <!-- ===== Desync until RimCoop supports them ===== -->
-  <mod packageId="avilmask.CommonSense" steamId="1561769193" status="NeedsWork">
+  <mod packageId="avilmask.CommonSense" steamId="1561769193" status="Native">
     <name>Common Sense</name>
-    <note lang="Russian">При блуждании в непогоду мод берёт случайное число из UnityEngine.Random, а не из генератора игры, — у игроков выходит разное (рассинхрон в дождь и снег). Отметки «выгрузить» во вкладке снаряжения ставятся только у того, кто нажал.</note>
-    <note lang="English">While wandering in bad weather it draws a random number from UnityEngine.Random instead of the game's generator, so players get different results (desync in rain and snow). "Unload" marks in the gear tab are only set for the player who clicked.</note>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): случайность при блуждании в непогоду с 0.20 берётся из общего потока RimCoop, отметки «выгрузить» во вкладке снаряжения и в меню RPG Style Inventory синхронизированы. В совместной игре не проверялось, стоит проверить в долгой игре.</note>
+    <note lang="English">Supported (RimCoop 0.24): the random number for wandering in bad weather comes from RimCoop's shared stream since 0.20; "unload" marks in the gear tab and the RPG Style Inventory menu are synchronized. Not tested in a co-op game yet; worth checking in a long session.</note>
   </mod>
   <mod packageId="dhultgren.smarterconstruction" steamId="2202185773" status="NeedsWork">
     <name>Smarter Construction</name>

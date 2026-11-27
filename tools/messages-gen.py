@@ -704,6 +704,7 @@ M=[
 ("Non uno Pinata has changed; this mark cannot be replayed","Non uno Pinata изменился; эту отметку нельзя повторить"),
 ("The item is no longer there","Этой вещи там уже нет"),
 ("Marking failed: ","Не удалось поставить отметку: "),
+("Common Sense has changed; this mark cannot be replayed","Common Sense изменился; эту отметку нельзя повторить"),
 ]
 import hashlib,re,os
 def key(t):
