@@ -2,6 +2,9 @@
 
 ## 0.24.0 — протокол 49
 
+- **Map Preview в списке совместимости: подпись, что его функции уже есть в RimCoop.** В окне модов и в
+  `docs/MODS.md` у мода сказано: кнопка «Карта тайла» на карте мира даёт превью и выбор варианта карты всем
+  игрокам, сам мод для кооператива не нужен.
 - **Список совместимости: моды Multiplayer Compatibility проверены кооп-прогоном.** Прогон QA с 17 модами (VEF, VRE
   Android, Alpha Genes/Memes, HAR, VPE, Vanilla Fishing/Genetics/Events/Brewing, Simple Sidearms, Vehicle Framework,
   QualityBuilder, Dubs Mint Minimap/Menus, LightsOut, MP Compat) — PASS. У 13 модов модуль MP Compat загружается —

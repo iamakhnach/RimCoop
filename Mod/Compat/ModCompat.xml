@@ -189,8 +189,8 @@
   </mod>
   <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Limited">
     <name>Map Preview</name>
-    <note lang="Russian">Превью на карте мира — интерфейс, работает у всех. Перегенерировать карту тайла может только хост (с RimCoop 0.21): у гостей окна мода только для просмотра, а после правки хоста гости загружают свежую копию игры, так что новая карта у всех одинаковая.</note>
-    <note lang="English">The world-map preview is interface only and works for everyone. Only the host can reroll a tile's map (since RimCoop 0.21): guests see the mod's windows view-only, and after the host's change guests load a fresh copy of the game, so the new map is the same for everyone.</note>
+    <note lang="Russian">Его функции уже есть в RimCoop: кнопка «Карта тайла» на карте мира показывает превью карты и даёт выбрать вариант всем игрокам, одинаково у всех — сам мод для кооператива не нужен. Если он стоит: превью на карте мира — интерфейс, работает у всех. Перегенерировать карту тайла может только хост (с RimCoop 0.21): у гостей окна мода только для просмотра, а после правки хоста гости загружают свежую копию игры, так что новая карта у всех одинаковая.</note>
+    <note lang="English">Its features are already built into RimCoop: the "Tile map" button on the world map shows a preview of the map and lets every player pick a variant, the same for everyone, so the mod is not needed for co-op. If it is installed: the world-map preview is interface only and works for everyone. Only the host can reroll a tile's map (since RimCoop 0.21): guests see the mod's windows view-only, and after the host's change guests load a fresh copy of the game, so the new map is the same for everyone.</note>
   </mod>
   <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
     <name>Character Editor</name>
