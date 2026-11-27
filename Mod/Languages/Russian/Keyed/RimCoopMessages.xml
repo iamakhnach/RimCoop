@@ -687,4 +687,8 @@
   <RimCoop.Msg.CouldNotOpenNewGameSetup_b186>Не удалось открыть создание новой игры:{SP}</RimCoop.Msg.CouldNotOpenNewGameSetup_b186>
   <RimCoop.Msg.LoadingSave_2646>Загружается сохранение:{SP}</RimCoop.Msg.LoadingSave_2646>
   <RimCoop.Msg.CouldNotLoadSave_59a4>Не удалось загрузить сохранение:{SP}</RimCoop.Msg.CouldNotLoadSave_59a4>
+  <RimCoop.Msg.ThisItemCannotBeDroppedIn_3b6d>Эту вещь нельзя выбросить в кооперативе</RimCoop.Msg.ThisItemCannotBeDroppedIn_3b6d>
+  <RimCoop.Msg.AdaptiveStorageHasChangedThisDrop_f872>Adaptive Storage изменился; это выбрасывание нельзя повторить</RimCoop.Msg.AdaptiveStorageHasChangedThisDrop_f872>
+  <RimCoop.Msg.TheItemIsNoLongerIn_d26b>Этой вещи уже нет на складе</RimCoop.Msg.TheItemIsNoLongerIn_d26b>
+  <RimCoop.Msg.DropFailed_0f4c>Не удалось выбросить:{SP}</RimCoop.Msg.DropFailed_0f4c>
 </LanguageData>

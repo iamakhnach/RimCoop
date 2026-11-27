@@ -28,10 +28,10 @@
     <note lang="Russian">Экспериментально (RimCoop 0.24): можно ставить вместе с RimCoop, патчи для модов идут через Multiplayer API, который предоставляет RimCoop. Игра покажет, что не хватает зависимости Multiplayer, — это ожидаемо. Часть патчей обращается к внутренностям мода Multiplayer; такие патчи не сработают и оставят ошибки в журнале. В совместной игре не проверялся.</note>
     <note lang="English">Experimental (RimCoop 0.24): it may run together with RimCoop; its patches for other mods go through the Multiplayer API that RimCoop provides. The game will report the missing Multiplayer dependency; that is expected. Some patches reach into the Multiplayer mod's internals; those will not work and leave errors in the log. Not tested in a co-op game.</note>
   </mod>
-  <mod packageId="adaptive.storage.framework" steamId="3033901359" status="Limited">
+  <mod packageId="adaptive.storage.framework" steamId="3033901359" status="Native">
     <name>Adaptive Storage Framework</name>
-    <note lang="Russian">Хранилища, настройки склада и кнопки работают. Не синхронизирована только кнопка «выбросить» во вкладке содержимого (ContentsITab.EjectThing): нажатие гостя сработает только у него. Пока выбрасывайте вещи приказом пешке.</note>
-    <note lang="English">Storage, storage settings and buttons work. Only the "drop" button in the contents tab (ContentsITab.EjectThing) is not synchronized yet: a guest's click only happens on their side. Drop items with a pawn order for now.</note>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): хранилища, настройки склада и все кнопки работают, «выбросить» во вкладке содержимого (кнопка, «выбросить всё», «выбросить часть», перетаскивание) синхронизировано. В совместной игре не проверялось.</note>
+    <note lang="English">Supported (RimCoop 0.24): storage, storage settings and all buttons work; "drop" in the contents tab (the button, "drop all", "drop some", dragging) is synchronized. Not tested in a co-op game yet.</note>
   </mod>
 
   <!-- ===== Work out of the box ===== -->
@@ -102,20 +102,20 @@
     <note lang="Russian">Скорость задаёт хост, его настройки Smart Speed действуют для всех. Гости тоже могут включать ультраскорость (RimCoop 0.24), темп ограничен 60×.</note>
     <note lang="English">The host sets the speed and their Smart Speed settings apply to everyone. Guests can pick ultrafast too (RimCoop 0.24); the rate is capped at 60×.</note>
   </mod>
-  <mod packageId="sbz.NeatStorage" steamId="3416243474" status="Limited">
+  <mod packageId="sbz.NeatStorage" steamId="3416243474" status="Native">
     <name>[sbz] Neat Storage</name>
-    <note lang="Russian">Только XML поверх Adaptive Storage Framework, ограничения такие же: кнопка «выбросить» во вкладке содержимого пока не синхронизирована.</note>
-    <note lang="English">XML on top of Adaptive Storage Framework, with the same limit: the "drop" button in the contents tab is not synchronized yet.</note>
+    <note lang="Russian">Только XML поверх Adaptive Storage Framework, работает так же, как он (RimCoop 0.24).</note>
+    <note lang="English">XML on top of Adaptive Storage Framework; works the same as it does (RimCoop 0.24).</note>
   </mod>
-  <mod packageId="sbz.GravshipStorage" steamId="3537905298" status="Limited">
+  <mod packageId="sbz.GravshipStorage" steamId="3537905298" status="Native">
     <name>[sbz] Gravship Storage</name>
-    <note lang="Russian">Только XML поверх Adaptive Storage Framework, ограничения такие же: кнопка «выбросить» во вкладке содержимого пока не синхронизирована.</note>
-    <note lang="English">XML on top of Adaptive Storage Framework, with the same limit: the "drop" button in the contents tab is not synchronized yet.</note>
+    <note lang="Russian">Только XML поверх Adaptive Storage Framework, работает так же, как он (RimCoop 0.24).</note>
+    <note lang="English">XML on top of Adaptive Storage Framework; works the same as it does (RimCoop 0.24).</note>
   </mod>
-  <mod packageId="sbz.NeatStorageFridge" steamId="3486264784" status="Limited">
+  <mod packageId="sbz.NeatStorageFridge" steamId="3486264784" status="Native">
     <name>[sbz] Fridge</name>
-    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Патчи проходимости результат у всех одинаковый. Ограничения как у ASF: кнопка «выбросить» пока не синхронизирована.</note>
-    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Its reachability patches give the same result for everyone. Same limit as ASF: the "drop" button is not synchronized yet.</note>
+    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Патчи проходимости дают у всех одинаковый результат, «выбросить» синхронизировано, как у ASF (RimCoop 0.24).</note>
+    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Its reachability patches give the same result for everyone; "drop" is synchronized as in ASF (RimCoop 0.24).</note>
   </mod>
 
   <!-- ===== Desync until RimCoop supports them ===== -->

@@ -31,15 +31,15 @@
 | No Pseudo Translate | 2808842065 | Меняет только текст режима разработчика |
 | Smarter Deconstruction and Mining | 2398365712 | Сборки мода есть только для 1.2–1.4, может не загрузиться в 1.6 |
 | Non uno Pinata rus | 2782016838 | Перевод; работает так же, как сам Non uno Pinata (см. ниже) |
+| Adaptive Storage Framework | 3033901359 | «Выбросить» во вкладке содержимого синхронизировано с 0.24, в игре не проверялось |
+| [sbz] Neat Storage | 3416243474 | Как Adaptive Storage Framework |
+| [sbz] Gravship Storage | 3537905298 | Как Adaptive Storage Framework |
+| [sbz] Fridge | 3486264784 | Как Adaptive Storage Framework |
 
 ## Работают с ограничениями
 
 | Мод | Steam ID | Ограничение |
 |---|---|---|
-| Adaptive Storage Framework | 3033901359 | Кнопка «выбросить» во вкладке содержимого срабатывает только у нажавшего. Выбрасывайте вещи приказом пешке |
-| [sbz] Neat Storage | 3416243474 | То же, что у Adaptive Storage Framework |
-| [sbz] Gravship Storage | 3537905298 | То же, что у Adaptive Storage Framework |
-| [sbz] Fridge | 3486264784 | То же, что у Adaptive Storage Framework |
 | Blood Animations | 3228047321 | Летящие брызги крови в кооперативе не оставляют пятен |
 | Choose Where To Land | 3537970831 | Выбор места не открывается, капсулы и шаттлы садятся рядом с колонией |
 | Prisoner Management Panel | 3523828989 | Окна мода у гостей только для просмотра |

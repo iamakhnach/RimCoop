@@ -687,4 +687,8 @@
   <RimCoop.Msg.CouldNotOpenNewGameSetup_b186>Could not open new game setup:{SP}</RimCoop.Msg.CouldNotOpenNewGameSetup_b186>
   <RimCoop.Msg.LoadingSave_2646>Loading save:{SP}</RimCoop.Msg.LoadingSave_2646>
   <RimCoop.Msg.CouldNotLoadSave_59a4>Could not load save:{SP}</RimCoop.Msg.CouldNotLoadSave_59a4>
+  <RimCoop.Msg.ThisItemCannotBeDroppedIn_3b6d>This item cannot be dropped in co-op</RimCoop.Msg.ThisItemCannotBeDroppedIn_3b6d>
+  <RimCoop.Msg.AdaptiveStorageHasChangedThisDrop_f872>Adaptive Storage has changed; this drop cannot be replayed</RimCoop.Msg.AdaptiveStorageHasChangedThisDrop_f872>
+  <RimCoop.Msg.TheItemIsNoLongerIn_d26b>The item is no longer in storage</RimCoop.Msg.TheItemIsNoLongerIn_d26b>
+  <RimCoop.Msg.DropFailed_0f4c>Drop failed:{SP}</RimCoop.Msg.DropFailed_0f4c>
 </LanguageData>

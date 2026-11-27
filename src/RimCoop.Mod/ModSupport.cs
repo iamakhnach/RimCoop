@@ -44,6 +44,7 @@ internal static class ModSupport {
   registered = true;
   try {
    if (Active(AllowToolSupport.PackageId)) { AllowToolSupport.Register(); Log.Message("[RimCoop] Co-op support for Allow Tool enabled."); }
+   if (Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
   // Mods that support the Multiplayer mod: RimCoop hosts its API (MpApi/MpBridge.cs).
   MpApi.MpBridge.Install();

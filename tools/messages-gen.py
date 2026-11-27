@@ -695,6 +695,11 @@ M=[
 ('Could not open new game setup: ','Не удалось открыть создание новой игры: '),
 ('Loading save: ','Загружается сохранение: '),
 ('Could not load save: ','Не удалось загрузить сохранение: '),
+# Adaptive Storage Framework
+("This item cannot be dropped in co-op","Эту вещь нельзя выбросить в кооперативе"),
+("Adaptive Storage has changed; this drop cannot be replayed","Adaptive Storage изменился; это выбрасывание нельзя повторить"),
+("The item is no longer in storage","Этой вещи уже нет на складе"),
+("Drop failed: ","Не удалось выбросить: "),
 ]
 import hashlib,re,os
 def key(t):
