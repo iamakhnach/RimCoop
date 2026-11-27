@@ -2,6 +2,17 @@
 
 ## 0.24.0 — протокол 49
 
+- **Список совместимости модов обновлён** (`Mod/Compat/ModCompat.xml` — метки в окне модов, `docs/MODS.md`):
+  - моды, прошедшие кооп-прогон QA с модами (Adaptive Storage, Neat Storage, Multiplayer Compatibility, RPG Style
+    Inventory, Nice Inventory Tab, Smart Meditation, Smarter Construction, Non uno Pinata, Common Sense, Inventory
+    Management), помечены «кооп-прогон» вместо «не проверялось»;
+  - 29 модов из большого списка, которые синхронизирует Multiplayer Compatibility (VE Framework и почти все VE, HAR,
+    Alpha Genes, Alpha Memes, Simple Sidearms, Vehicle Framework, Dubs Mint Minimap/Menus и др.), добавлены с меткой
+    «работает с ограничениями»: нужен MP Compat, в игре не проверялись; отдельно отмечено, какие части модулей
+    без мода Multiplayer не работают (окно стилиста HAR, ползунки пси-фокуса VPE, модуль Dubs Mint Menus);
+  - в `docs/MODS.md` новые разделы: моды со своим Multiplayer API, точечные исправления RimCoop без полной проверки
+    (The News, Ariandel Library), рискованные неразобранные моды (SOS2, Melee Animation, Worksites Expanded,
+    торговые моды, IRBM).
 - **The News и Ariandel Library: состояние, переживающее загрузку.** Скан модов большого списка на статические поля,
   которые меняются в игре (`tools/modinspect statics`, 179 сборок), и разбор кандидатов:
   - The News кэширует качество радиоприёма в статических полях и обновляет его по тику; кэш влияет на новости и мысли
