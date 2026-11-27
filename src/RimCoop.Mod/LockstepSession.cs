@@ -833,6 +833,9 @@ public static partial class Session {
 
 	internal static bool IsLocalScope(string scope) => scope == (lockHost != null ? HostScope : ConnectionScope);
 	internal static bool IsLocalCommander(Pawn? pawn) => pawn != null && commanders.TryGetValue(pawn.thingIDNumber, out var scope) ? IsLocalScope(scope) : Hosting;
+	/// <summary>The player who last ordered this pawn; the host when nobody has.</summary>
+	internal static string CommanderScope(Pawn? pawn) => pawn != null && commanders.TryGetValue(pawn.thingIDNumber, out var scope) ? scope : HostScope;
+	internal static bool IsHostScope(string scope) => scope == HostScope;
 
 	static void DeliverLockResult(Intent c, string? result) {
 		foreach (var peer in guests.ToArray()) {

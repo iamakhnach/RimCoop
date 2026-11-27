@@ -176,6 +176,10 @@
   <RimCoop.ToldNamed>{0} выбрал имя {1}</RimCoop.ToldNamed>
   <RimCoop.ToldNamedPawn>{0} назвал пешку {1}</RimCoop.ToldNamedPawn>
   <RimCoop.AnotherPlayer>Другой игрок</RimCoop.AnotherPlayer>
+  <RimCoop.TradeHostName>хост</RimCoop.TradeHostName>
+  <RimCoop.TradeSharedOwner>Эту сделку видят все игроки и могут менять количество. Принимаете сделку вы.</RimCoop.TradeSharedOwner>
+  <RimCoop.TradeSharedViewer>Сделку принимает {0}. Вы можете менять количество, но кнопка «Принять» работает только у этого игрока.</RimCoop.TradeSharedViewer>
+  <RimCoop.TradeOnlyOwner>Принять эту сделку может только {0}.</RimCoop.TradeOnlyOwner>
   <RimCoop.DevModeOff>Режим разработчика игры в кооперативе выключен: его действия меняли бы игру только у одного игрока. Режим бога и основные команды есть в «Инструментах разработчика» RimCoop (панель «Кооп»).</RimCoop.DevModeOff>
   <RimCoop.SteamHostHint>Друзья из Steam могут подключиться без адреса и порта: они увидят вашу игру в окне кооператива или нажмут «Присоединиться» в Steam.</RimCoop.SteamHostHint>
   <RimCoop.JoinIntroSteam>Или подключитесь по адресу: спросите у хоста адрес, порт и код комнаты (для хоста в Steam адрес — steam: и его id). Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntroSteam>

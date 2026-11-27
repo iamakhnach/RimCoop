@@ -334,12 +334,12 @@ public static partial class Session {
 #if RIMCOOP_QA
     QaHostAutosave();
 #endif
-    PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();if(!worldBusy)HostFeeds(now);
+    PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();if(!worldBusy)HostFeeds(now);
    }
    if(client!=null&&GuestGiveUpIfLooping())return;
    if(client!=null){
     LockstepPollClientLoad();
-    if(lockClient!=null){LocalEditWatcher.Check();EditWatch.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpClient();}
+    if(lockClient!=null){LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpClient();}
     if(!client.Connected){string reason=client.Error;client.Dispose();client=null;bool inSharedGame=nativeClientLoaded||LockstepIsGuest;LockstepReset();nativeClientLoaded=false;ScheduleRetry(reason);if(inSharedGame&&Current.ProgramState==ProgramState.Playing){string backup=SaveGuestBackup();returningToMenu=true;Status="Connection lost — returning to the main menu to reconnect: "+reason+(backup.Length>0?"\nYour copy of the colony was saved as \""+backup+"\"":"");GenScene.GoToMainMenu();}return;}
     if(Current.ProgramState==ProgramState.Playing&&!nativeClientLoaded&&!lockClientPending){Stop();Status="Connection stopped because a local colony was loaded";return;}
     double now=Time.realtimeSinceStartup;if(now>=nextPing){nextPing=now+5;client.Send(Kind.Ping,Array.Empty<byte>());}PumpCursors();

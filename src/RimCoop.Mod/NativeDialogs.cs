@@ -23,7 +23,7 @@ namespace RimCoop {
 /// (incident offers, naming) become entries of the decisions panel on every peer (NativeDecisions.cs).
 /// </summary>
 internal static class DialogSync {
- internal enum Op { LetterChoice = 0, TreeChoice = 1, LetterRemove = 2, QuestAccept = 3, Name = 4, PawnName = 5, Trade = 6, QuestDismiss = 7, Presence = 8, LoadTransporters = 9, FormCaravan = 10, CaravanPath = 11, SplitCaravan = 12, Call = 13, Ritual = 14, PsychicRitual = 15, Permit = 16, Bill = 17, Job = 18, PawnPolicy = 19, WorldOption = 20, Blob = 21, EnterPortal = 22, Chat = 23, Ping = 24, GravLaunch = 25, GravMove = 26, GravLand = 27, GravAbort = 28, Mod = 29, Qa = 99 }
+ internal enum Op { LetterChoice = 0, TreeChoice = 1, LetterRemove = 2, QuestAccept = 3, Name = 4, PawnName = 5, Trade = 6, QuestDismiss = 7, Presence = 8, LoadTransporters = 9, FormCaravan = 10, CaravanPath = 11, SplitCaravan = 12, Call = 13, Ritual = 14, PsychicRitual = 15, Permit = 16, Bill = 17, Job = 18, PawnPolicy = 19, WorldOption = 20, Blob = 21, EnterPortal = 22, Chat = 23, Ping = 24, GravLaunch = 25, GravMove = 26, GravLand = 27, GravAbort = 28, Mod = 29, TradeCounts = 30, TradeClose = 31, Qa = 99 }
 
  sealed class RefEq<T> : IEqualityComparer<T> where T : class { public bool Equals(T a, T b) => ReferenceEquals(a, b); public int GetHashCode(T o) => RuntimeHelpers.GetHashCode(o); }
 
@@ -69,8 +69,9 @@ internal static class DialogSync {
    Decisions.AddPending(tree, "sim:" + id, TreeLabel(tree));
    return false;
   }
+  // The trade window is shared: every player sees it, the one who started the trade accepts (SharedTrade).
+  if (window is Dialog_Trade) { SharedTrade.Opened(commanded ? Session.CurrentCommandScope : null); return true; }
   if (commanded) return forIssuer;
-  if (window is Dialog_Trade) return Session.IsLocalCommander(TradeSession.playerNegotiator);
   if (window is Dialog_GiveName give) { Decisions.AddPending(give, "name:" + give.GetType().FullName, NameLabel(give)); return false; }
   if (window is Dialog_NamePawn namePawn) {
    var pawn = PawnNamePatch.PawnOf(namePawn);
@@ -278,7 +279,13 @@ internal static class DialogSync {
     Tell(c, "ToldNamedPawn", name.ToStringShort);
     return null;
    }
-   case Op.Trade: return TradeSync.Apply(c);
+   case Op.Trade: {
+    var result = TradeSync.Apply(c);
+    SharedTrade.ApplyClose(c.Def, c.Pawn);
+    return result;
+   }
+   case Op.TradeCounts: return SharedTrade.ApplyCounts(c);
+   case Op.TradeClose: SharedTrade.ApplyClose(c.Def, c.Pawn); return null;
    case Op.QuestDismiss: {
     var quest = Find.QuestManager.QuestsListForReading.FirstOrDefault(q => q.id == c.Target);
     if (quest == null) return "This quest no longer exists";
@@ -336,7 +343,7 @@ internal static class DialogSync {
 /// Tradeables are named by the ID of the first thing in them.
 /// </summary>
 internal static class TradeSync {
- static string KeyOf(Tradeable t) {
+ internal static string KeyOf(Tradeable t) {
   var colony = t.thingsColony.FirstOrDefault(); var trader = t.thingsTrader.FirstOrDefault();
   return colony != null ? "c" + colony.thingIDNumber : trader != null ? "t" + trader.thingIDNumber : "";
  }
@@ -349,7 +356,7 @@ internal static class TradeSync {
   _ => EditAddress.Of(trader),
  };
 
- static ITrader? ResolveTrader(string address) {
+ internal static ITrader? ResolveTrader(string address) {
   if (address.StartsWith("ship:", StringComparison.Ordinal)) {
    var rest = address.Substring(5); int c = rest.IndexOf(':');
    var map = Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == rest.Substring(0, c));
@@ -365,6 +372,7 @@ internal static class TradeSync {
  /// <summary>TradeDeal.TryExecute from the trade window: sends the deal instead of executing it.</summary>
  internal static Captured Capture() {
   if (!DialogSync.Active || !TradeSession.Active) return Captured.NotCaptured;
+  if (!SharedTrade.LocalOwns) { Messages.Message(CoopUi.T("TradeOnlyOwner", SharedTrade.OwnerName), MessageTypeDefOf.RejectInput, false); return Captured.Refused; }
   var trader = TraderAddress(TradeSession.trader);
   var negotiator = TradeSession.playerNegotiator;
   if (trader == null || negotiator == null) { Session.Notify("Trading with this trader is not synchronized in co-op yet"); return Captured.Refused; }
@@ -372,6 +380,8 @@ internal static class TradeSync {
   string option = string.Join(";", counts);
   if (option.Length > 7800) { Session.Notify("This trade is too large to synchronize at once; trade fewer kinds of things"); return Captured.Refused; }
   string map = (negotiator.MapHeld ?? Find.CurrentMap)?.uniqueID.ToString() ?? "";
+  SharedTrade.Flush();
+  SharedTrade.JustAccepted = true;
   Session.SubmitLockstep(ActionKind.Dialog, negotiator.thingIDNumber, value: (int)DialogSync.Op.Trade, def: trader, stuff: TradeSession.giftMode ? "gift" : "", mapId: map, option: option);
   return Captured.Sent;
  }
