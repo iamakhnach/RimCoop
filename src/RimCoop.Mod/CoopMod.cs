@@ -284,6 +284,7 @@ public static partial class Session {
    if(client==null&&connecting==null&&joinTarget!=null&&Time.realtimeSinceStartup>=retryAt){if(Current.ProgramState!=ProgramState.Entry){if(!returningToMenu)Stop();return;}returningToMenu=false;StartConnecting();}
    RejoinAfterRestart();
    JoinProgressTick();
+   LoadingScreen.Update();
    CheckOwnDuplicates();
    if(server!=null){
     ReportRefusals();

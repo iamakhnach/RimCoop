@@ -276,6 +276,17 @@
   <RimCoop.SetupBarLobby>Лобби</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>К участку хоста</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>
+  <RimCoop.Loading.Colony>Загружаем колонию хоста</RimCoop.Loading.Colony>
+  <RimCoop.Loading.World>Хост создаёт планету</RimCoop.Loading.World>
+  <RimCoop.Loading.Map>Хост генерирует карту колонии</RimCoop.Loading.Map>
+  <RimCoop.Loading.Save>Хост загружает сохранение «{0}»</RimCoop.Loading.Save>
+  <RimCoop.Loading.SaveNoName>Хост загружает сохранение</RimCoop.Loading.SaveNoName>
+  <RimCoop.Loading.Other>Хост занят: {0}</RimCoop.Loading.Other>
+  <RimCoop.Loading.Elapsed>Прошло: {0}</RimCoop.Loading.Elapsed>
+  <RimCoop.Loading.Hint>Это может занять несколько минут. Колония появится у вас сама, ничего нажимать не нужно.</RimCoop.Loading.Hint>
+  <RimCoop.Loading.Hide>Скрыть</RimCoop.Loading.Hide>
+  <RimCoop.Loading.Leave>Отключиться</RimCoop.Loading.Leave>
+  <RimCoop.Loading.LeaveConfirm>Отключиться от хоста? Чтобы играть вместе, придётся подключиться заново.</RimCoop.Loading.LeaveConfirm>
   <RimCoop.SetupHostChoosesLook>Выбирает только хост. Нажмите на пешку слева, чтобы посмотреть её; кнопка «i» открывает подробности.</RimCoop.SetupHostChoosesLook>
   <RimCoop.Refused.Code>Неверный код комнаты. Проверьте шесть цифр, которые прислал хост, — код меняется при каждом новом лобби.</RimCoop.Refused.Code>
   <RimCoop.Refused.Protocol>У хоста RimCoop {0}, а у вас {1}. Играть вместе можно только на одной версии мода — обновите RimCoop у того, у кого он старее, и перезапустите игру.</RimCoop.Refused.Protocol>

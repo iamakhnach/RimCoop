@@ -38,7 +38,7 @@
 
 ```bash
 dotnet build src/RimCoop.Mod/RimCoop.Mod.csproj -c Release   # сборка мода
-cd tests/RimCoop.Checks && dotnet run -c Release              # проверки (261)
+cd tests/RimCoop.Checks && dotnet run -c Release              # проверки (262)
 cd tests/RimCoop.LockstepTests && dotnet run -c Release       # тесты lockstep (24)
 tools/build-and-install.sh                                    # собрать и поставить в Mods и в ~/Downloads/RimCoop
 ```
