@@ -232,16 +232,32 @@ public static partial class Session {
   return CoopUi.T("Connect.Other",r);
  }
 
+ static double colonyWaitSince=-1,colonyWaitLog;
+ /// <summary>Host: a joining guest has waited more than 10 s for the colony to be saved; says why (every 10 s) in the RimCoop log.</summary>
+ static void NoteColonyNotSent(){
+  if(checkpointWaiting.Count==0||checkpointCaptureQueued){colonyWaitSince=-1;return;}
+  double now=Time.realtimeSinceStartup;
+  if(colonyWaitSince<0){colonyWaitSince=now;colonyWaitLog=now+10;return;}
+  if(now<colonyWaitLog)return;
+  colonyWaitLog=now+10;
+  bool control=false;try{control=Current.Game!=null&&Current.Game.PlayerHasControl;}catch{}
+  CoopLog.Write("NET","Colony not sent yet after "+(int)(now-colonyWaitSince)+" s: waiting="+checkpointWaiting.Count+" worldBusy="+worldBusy+" longEvent="+LongEventHandler.AnyEventNowOrWaiting+" scribe="+Scribe.mode+" playerHasControl="+control+" fading="+ScreenFader.IsFading+" reloadPending="+lockHostReloadPending+" suppressBarrier="+lockSuppressWorldBarrier+" state="+Current.ProgramState);
+ }
  static void BeginWorldBarrier(){
-  ResearchOrders.RotateCompletionKeys();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();PolicyEditorOrders.Reply=null;worldBusy=true;hostMap=null;View=null;Visuals=null;Planet=null;Native=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;transfers.Clear();checkpointSenders.Clear();checkpointWaiting.Clear();BuildChoice=null;
+  ResearchOrders.RotateCompletionKeys();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();PolicyEditorOrders.Reply=null;worldBusy=true;hostMap=null;View=null;Visuals=null;Planet=null;Native=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;transfers.Clear();
+  // Guests still waiting for the colony (or receiving one) get it once the world is back: the barrier used to drop
+  // them, and a guest from the lobby then waited for the new colony until it reconnected.
+  foreach(var p in checkpointWaiting.Concat(checkpointSenders.Keys))checkpointAfterBarrier.Add(p);
+  checkpointSenders.Clear();checkpointWaiting.Clear();BuildChoice=null;
   foreach(var p in guests){publishers[p].Recover();ledgers[p]=new CommandLedger(Guid.NewGuid().ToString("N"));p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=true}));}
   Status="Host is saving or loading";
  }
- static void ResumeWorld(){worldBusy=false;hostedGame=Current.Game;nextMap=nextSnapshot=nextBuildMenu=0;foreach(var p in guests)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=false}));LockstepHostStarted();Status="Hosting — world resumed";}
+ static readonly HashSet<Peer> checkpointAfterBarrier=new HashSet<Peer>();
+ static void ResumeWorld(){worldBusy=false;hostedGame=Current.Game;foreach(var p in checkpointAfterBarrier)if(p.Connected&&guests.Contains(p))checkpointWaiting.Add(p);checkpointAfterBarrier.Clear();nextMap=nextSnapshot=nextBuildMenu=0;foreach(var p in guests)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=false}));LockstepHostStarted();Status="Hosting — world resumed";}
  public static void Stop(){CoopLog.SessionEnded("left the session");
   SetupMirror.Clear();LobbyScreenView.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;ResearchOrders.Reset();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();lobbyActive=false;lobbyExpanded=false;lobbyPhase="Lobby open";selectedSave="";lobbyAddress=lobbyCode="";lobbyPort=0;lobbyChat.Clear();PolicyEditorOrders.Reply=null;joinTarget=null;retryAt=0;retryDelay=1;hostedGame=null;worldBusy=false;remoteBusy=false;ConnectionScope="";nextHostPing=0;
   if(server!=null)SteamTransport.StopHosting();server?.Dispose();server=null;client?.Dispose();client=null;
-  foreach(var p in guests)p.Dispose();guests.Clear();selectedMaps.Clear();ledgers.Clear();checkpointWaiting.Clear();checkpointSenders.Clear();checkpointReceiver.Reset();checkpointCaptureQueued=false;lockHostCheckpoint=null;lockHostReloadPending=false;lockHostLoadStarted=false;lockLoadedCheckpoint=false;lockSuppressWorldBarrier=false;LockstepReset();ClearNotices();ClearPauseNotice();ClearRoster();hostPauseAnnounced=false;lockPauseReason="";nativeClientLoaded=false;returningToMenu=false;commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";transfers.Clear();publishers.Clear();mapFailures=0;ClientMapRecoveries=ClientDeltaCommits=0;maps.Reset();hostMap=null;nextMap=0;
+  foreach(var p in guests)p.Dispose();guests.Clear();selectedMaps.Clear();ledgers.Clear();checkpointWaiting.Clear();checkpointAfterBarrier.Clear();checkpointSenders.Clear();checkpointReceiver.Reset();checkpointCaptureQueued=false;lockHostCheckpoint=null;lockHostReloadPending=false;lockHostLoadStarted=false;lockLoadedCheckpoint=false;lockSuppressWorldBarrier=false;LockstepReset();ClearNotices();ClearPauseNotice();ClearRoster();hostPauseAnnounced=false;lockPauseReason="";nativeClientLoaded=false;returningToMenu=false;commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";transfers.Clear();publishers.Clear();mapFailures=0;ClientMapRecoveries=ClientDeltaCommits=0;maps.Reset();hostMap=null;nextMap=0;
   var pending=connecting;connecting=null;
   if(pending!=null)pending.ContinueWith(t=>{if(t.Status==TaskStatus.RanToCompletion)t.Result.Dispose();else if(t.IsFaulted){var ignored=t.Exception;}});
   AllowControl=false;AllowOrders=false;AllowBuild=false;BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();nextBuildMenu=0;View=null;SyncWarning="";syncMismatchCount=syncMatchCount=0;Status="Offline";
@@ -288,8 +304,9 @@ public static partial class Session {
    CheckOwnDuplicates();
    if(server!=null){
     ReportRefusals();
-    if(lobbyActive&&Current.ProgramState==ProgramState.Playing){lobbyActive=false;hostedGame=Current.Game;nextMap=nextSnapshot=nextBuildMenu=0;foreach(var peer in guests)checkpointWaiting.Add(peer);LockstepHostStarted();Status="Hosting — world created or loaded";}
+    if(lobbyActive&&Current.ProgramState==ProgramState.Playing){lobbyActive=false;hostedGame=Current.Game;nextMap=nextSnapshot=nextBuildMenu=0;foreach(var peer in guests)checkpointWaiting.Add(peer);LockstepHostStarted();foreach(var peer in guests)LockstepPeerJoined(peer);Status="Hosting — world created or loaded";}
     if(lobbyActive){PumpLobby();return;}
+    NoteColonyNotSent();
     if(lockHostReloadPending){LockstepPollHostReload();return;}
     if(lockSuppressWorldBarrier){if(LongEventHandler.AnyEventNowOrWaiting||Scribe.mode!=LoadSaveMode.Inactive)return;lockSuppressWorldBarrier=false;}
      if(Current.ProgramState==ProgramState.Playing&&!worldBusy&&lockHost==null)LockstepHostStarted();
@@ -314,6 +331,10 @@ public static partial class Session {
       if(LockstepHandleHostFrame(p,frame))continue;
        if(frame.Kind==Kind.Ping){if(frame.Payload.Length!=0)p.Dispose();continue;}
       if(frame.Kind==Kind.LobbyChat){if(!lobbyActive)LobbyWire.Chat(frame.Payload);continue;}
+      // A guest that has not left the lobby yet (the colony is still on its way) may send a late screen
+      // acknowledgement, pointer or setup status: harmless now. Dropping the guest for it made the new
+      // colony reach guests only after their automatic reconnect.
+      if(frame.Kind==Kind.LobbyScreenAck||frame.Kind==Kind.LobbyPoint||frame.Kind==Kind.LobbyStatus)continue;
       if(frame.Kind==Kind.VisualRequest){if(!worldBusy&&GuestMap(p) is Map requestedMap)VisualAssets.Request(p,frame.Payload,ledgers[p].Scope,requestedMap.uniqueID.ToString());continue;}
       if(frame.Kind==Kind.MapAck){if(!publishers[p].Acknowledge(frame.Payload))throw new InvalidDataException("Unexpected map acknowledgement");continue;}
       if(frame.Kind==Kind.MapRequest){if(frame.Payload.Length!=0)throw new InvalidDataException("Invalid map request");publishers[p].Recover();transfers.Remove(p);continue;}
