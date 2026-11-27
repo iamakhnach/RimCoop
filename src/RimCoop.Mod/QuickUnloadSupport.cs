@@ -33,7 +33,10 @@ internal static class QuickUnloadSupport {
 
  internal static bool Available => lockedStorage != null && lockedConsume != null;
 
+ static bool registered;
+
  internal static void Register() {
+  registered = true;
   ModSupport.Register(LockKind, ApplyLock);
   ModSupport.Register(DropKind, ApplyDrop);
   CallSync.LocalHandlers.Add(SliderTakesDrop);
@@ -87,8 +90,12 @@ internal static class QuickUnloadSupport {
  // ---- drop count slider ----
 
  /// <summary>What the mod's prefix checks before it opens its slider (Patch_Drop.Prefix_InterfaceDrop).</summary>
- static bool SliderTakesDrop(MethodBase root, object instance, object[] args) {
-  if (root.Name != "InterfaceDrop" || args.Length < 1 || !(args[0] is Thing t)) return false;
+ static bool SliderTakesDrop(MethodBase root, object instance, object[] args) =>
+  root.Name == "InterfaceDrop" && args.Length > 0 && args[0] is Thing t && SliderWouldOpen(t);
+
+ /// <summary>True when the mod (active) would open its count slider for this drop now.</summary>
+ internal static bool SliderWouldOpen(Thing t) {
+  if (!registered) return false;
   var settings = settingsField?.GetValue(null);   // set by the mod's constructor
   if (settings == null || sliderEnabled == null || !(sliderEnabled.GetValue(settings) is bool on) || !on) return false;
   return !t.def.destroyOnDrop && t.stackCount > 1 && Event.current != null && Event.current.shift;

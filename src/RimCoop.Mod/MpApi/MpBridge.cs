@@ -50,15 +50,39 @@ internal static class MpBridge {
    var otherHost = LoadedModManager.RunningModsListForReading.SelectMany(m => m.assemblies.loadedAssemblies).FirstOrDefault(a => a.GetName().Name == "Multiplayer");
    if (otherHost != bridgeAssembly) { Log.Warning("[RimCoop] Another Multiplayer API host (the Multiplayer mod?) is loaded before RimCoop; RimCoop's Multiplayer API support is off."); return; }
    field.SetValue(null, ProxyFactory.Create(apiCopies.Select(a => a.GetType("Multiplayer.API.IAPI")!).ToArray(), ApiCall));
-   MpCodec.TypeByName = name => GenTypes.GetTypeInAnyAssembly(name) ?? AccessTools.TypeByName(name);
-   MpCodec.WorkerFactory = (type, writing, w, r) => ProxyFactory.Create(type, c => MpCodec.WorkerCall(c, w, r), writing);
-   MpGameCodecs.Register();
-   ModSupport.Register(MethodKind, ApplyMethod);
-   ModSupport.Register(FieldKind, ApplyField);
-   ModSupport.Register(DelegateKind, ApplyDelegate);
+   EnsureCore();
    Installed = true;
    Log.Message("[RimCoop] Multiplayer API host ready (" + apiCopies.Count + " API cop" + (apiCopies.Count == 1 ? "y" : "ies") + ": " + string.Join(", ", apiCopies.Select(a => a.GetName().Version.ToString())) + ").");
   } catch (Exception e) { Log.Error("[RimCoop] Multiplayer API host could not start: " + e); }
+ }
+
+ static bool coreReady;
+
+ /// <summary>The synchronized calls themselves (codecs and command handlers), also used by RimCoop's own
+ /// support of mods that do not ship the Multiplayer API (<see cref="SyncStaticMethod"/>).</summary>
+ internal static void EnsureCore() {
+  if (coreReady) return;
+  coreReady = true;
+  MpCodec.TypeByName = name => GenTypes.GetTypeInAnyAssembly(name) ?? AccessTools.TypeByName(name);
+  MpCodec.WorkerFactory = (type, writing, w, r) => ProxyFactory.Create(type, c => MpCodec.WorkerCall(c, w, r), writing);
+  MpGameCodecs.Register();
+  ModSupport.Register(MethodKind, ApplyMethod);
+  ModSupport.Register(FieldKind, ApplyField);
+  ModSupport.Register(DelegateKind, ApplyDelegate);
+ }
+
+ /// <summary>
+ /// A mod's method, synchronized as if the mod had declared it through the Multiplayer API: called from the
+ /// player's interface it is sent instead of run, and every peer runs it at the same tick with the same
+ /// arguments (things and pawns by id, defs by name). Messages it shows stay with the player who acted.
+ /// </summary>
+ /// <param name="runLocally">When it returns true for the call's arguments, the call runs in this player's
+ /// interface as usual (another mod's support handles it there, e.g. a dialog it opens).</param>
+ internal static void SyncMethod(MethodInfo method, Func<object?[], bool>? runLocally = null) {
+  EnsureCore();
+  var reg = RegisterMethod(method, null);
+  reg.QuietForOthers = true;
+  reg.RunLocally = runLocally;
  }
 
  /// <summary>After startup: every copy of the API must have found RimCoop (a mod that touched MP before RimCoop loaded locks it off).</summary>
@@ -259,6 +283,9 @@ internal static class MpBridge {
 
  sealed class MethodRegistration : CallRegistration {
   public Type?[] ArgTypes = Array.Empty<Type?>();
+  /// <summary>RimCoop's own registrations: messages of another player's call are not shown here.</summary>
+  public bool QuietForOthers;
+  public Func<object?[], bool>? RunLocally;
   internal override bool Send(object? target, object?[] args) => SendMethod(this, target, args);
  }
 
@@ -282,6 +309,7 @@ internal static class MpBridge {
 
  static bool MethodPrefix(MethodBase __originalMethod, object? __instance, object?[] __args) {
   if (!Capturing || !methods.TryGetValue(__originalMethod, out var reg)) return true;
+  if (reg.RunLocally != null && reg.RunLocally(__args)) return true;
   SendMethod(reg, __instance, __args);
   return false;
  }
@@ -362,9 +390,13 @@ internal static class MpBridge {
   } catch (Exception e) { return "A mod's synchronized call could not be read: " + e.Message; }
   if (!reg.Method.IsStatic && target == null) return "The object of a mod's synchronized call no longer exists";
   return Run(c, ctx, () => {
-   if (reg.PreInvoke != null) Invoke(reg.PreInvoke, target, args);
-   try { reg.Method.Invoke(target, args); } catch (TargetInvocationException e) { throw e.InnerException ?? e; }
-   if (reg.PostInvoke != null) Invoke(reg.PostInvoke, target, args);
+   bool quiet = ModSupport.Quiet;
+   if (reg.QuietForOthers) ModSupport.Quiet = !Session.IsLocalScope(c.Scope);
+   try {
+    if (reg.PreInvoke != null) Invoke(reg.PreInvoke, target, args);
+    try { reg.Method.Invoke(target, args); } catch (TargetInvocationException e) { throw e.InnerException ?? e; }
+    if (reg.PostInvoke != null) Invoke(reg.PostInvoke, target, args);
+   } finally { ModSupport.Quiet = quiet; }
   });
  }
 
