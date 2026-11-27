@@ -61,35 +61,36 @@
 
 У этих модов нет своей поддержки совместной игры, но для них есть модули в
 [Multiplayer Compatibility](https://steamcommunity.com/sharedfiles/filedetails/?id=1629973374). RimCoop выполняет
-их через свой Multiplayer API и с 0.24 загружает MP Compat без самого мода Multiplayer. Без MP Compat эти моды
-могут давать рассинхрон. В совместной игре с этими модами RimCoop не проверялся.
+их через свой Multiplayer API, с 0.24 загружает MP Compat без самого мода Multiplayer и сам поставляет нужный ему
+Multiplayer API 0.6. Без MP Compat эти моды могут давать рассинхрон. «Кооп-прогон» — моды из прогона QA с 17 модами
+(хост и гость): модуль MP Compat загружается, общий сценарий без рассинхрона, кнопки модов вживую не нажимались.
 
 | Мод | Steam ID | Замечание |
 |---|---|---|
-| Vanilla Expanded Framework | 2023507013 | Часть модуля для асинхронного времени не работает — в RimCoop его и нет |
-| Humanoid Alien Races | 839005762 | Окно стилиста в модуле опирается на внутренности мода Multiplayer — может не синхронизироваться |
-| Vanilla Psycasts Expanded | 2842502659 | Ползунки пси-фокуса и предела нейрожара в модуле опираются на внутренности мода Multiplayer |
-| Dubs Mint Menus | 1446523594 | Модуль целиком на внутренностях мода Multiplayer, скорее всего не работает; окна мода ловит общий наблюдатель RimCoop |
-| Vehicle Framework | 3014915404 | |
-| Alpha Genes | 2891845502 | |
-| Alpha Memes | 2661356814 | |
-| Simple sidearms | 927155256 | |
-| Vanilla Races Expanded — Android, Sanguophage | 2975771801, 2963116383 | |
+| Vanilla Expanded Framework | 2023507013 | Кооп-прогон. Часть модуля для асинхронного времени не работает — в RimCoop его и нет |
+| Humanoid Alien Races | 839005762 | Кооп-прогон. Окно стилиста в модуле опирается на внутренности мода Multiplayer — может не синхронизироваться |
+| Vanilla Psycasts Expanded | 2842502659 | Кооп-прогон. Ползунки пси-фокуса и предела нейрожара в модуле опираются на внутренности мода Multiplayer |
+| Dubs Mint Menus | 1446523594 | Кооп-прогон: модуль загрузился; его части на внутренностях мода Multiplayer могут не работать, окна мода ловит общий наблюдатель RimCoop |
+| Vehicle Framework | 3014915404 | Кооп-прогон; кнопки турелей техники синхронизируются с 0.24 |
+| Alpha Genes | 2891845502 | **Модуль MP Compat не загружается с установленной версией мода** — возможен рассинхрон в его кнопках и способностях |
+| Alpha Memes | 2661356814 | Кооп-прогон |
+| Simple sidearms | 927155256 | Кооп-прогон |
+| Vanilla Races Expanded — Android, Sanguophage | 2975771801, 2963116383 | Android — кооп-прогон |
 | Vanilla Psycasts Expanded — Hemosage, Puppeteer | 2990596478, 3033779606 | |
 | Vanilla Persona Weapons Expanded | 2826922787 | |
-| Vanilla Genetics Expanded | 2801160906 | |
-| Vanilla Events Expanded | 1938420742 | |
+| Vanilla Genetics Expanded | 2801160906 | Кооп-прогон |
+| Vanilla Events Expanded | 1938420742 | Кооп-прогон; модуль загружается с 0.24 (RimCoop отвечает на его вопрос о сериализаторах) |
 | Vanilla Landmarks Expanded | 3656316229 | |
-| Vanilla Fishing Expanded | 1914064942 | |
-| Vanilla Brewing Expanded | 2186560858 | |
+| Vanilla Fishing Expanded | 1914064942 | **Модуль MP Compat не загружается с установленной версией мода** — возможен рассинхрон |
+| Vanilla Brewing Expanded | 2186560858 | Кооп-прогон |
 | Vanilla Recycling Expanded | 3155781848 | |
 | Vanilla Ideology Expanded — Dryads, Memes and Structures | 2720631512, 2636329500 | |
 | Vanilla Plants Expanded — More Plants, Mushrooms | 2748889667, 3006389281 | |
 | Vanilla Animals Expanded — Waste Animals, Endangered | 2962126499, 2366589898 | |
-| QualityBuilder Unofficial 1.6 | 3512466087 | |
-| Dubs Mint Minimap | 1662119905 | |
+| QualityBuilder Unofficial 1.6 | 3512466087 | **Модуль MP Compat не загружается с установленной версией мода**; designator мода идёт через общую синхронизацию RimCoop |
+| Dubs Mint Minimap | 1662119905 | Кооп-прогон |
 | Fortifications - Industrial | 2561619583 | |
-| LightsOut | 2584269293 | |
+| LightsOut | 2584269293 | Кооп-прогон |
 
 Модули есть и для модов из списков выше (Adaptive Storage, Common Sense, Non uno Pinata, Smarter Construction, RPG
 Style Inventory, HugsLib): там, где RimCoop поддерживает мод сам, он уступает модулю, чтобы не было двойных команд.

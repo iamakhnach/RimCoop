@@ -201,148 +201,148 @@
   <!-- ===== Synchronized by Multiplayer Compatibility modules (install it) ===== -->
   <mod packageId="smashphil.vehicleframework" steamId="3014915404" status="Limited">
     <name>Vehicle Framework</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
   <mod packageId="oskarpotocki.vanillafactionsexpanded.core" steamId="2023507013" status="Limited">
     <name>Vanilla Expanded Framework</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся. Часть модуля для асинхронного времени не работает — в RimCoop его и нет.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game. The async time part of the module does not work — RimCoop has no async time anyway.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались. Часть модуля для асинхронного времени не работает — в RimCoop его и нет.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live. The async time part of the module does not work — RimCoop has no async time anyway.</note>
   </mod>
   <mod packageId="vanillaracesexpanded.android" steamId="2975771801" status="Limited">
     <name>Vanilla Races Expanded - Android</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
   <mod packageId="sarg.alphamemes" steamId="2661356814" status="Limited">
     <name>Alpha Memes</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
-  <mod packageId="sarg.alphagenes" steamId="2891845502" status="Limited">
+  <mod packageId="sarg.alphagenes" steamId="2891845502" status="NeedsWork">
     <name>Alpha Genes</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Модуль Multiplayer Compatibility для Alpha Genes не загружается с установленной версией мода (в ней нет метода CompScorpionCounter.CompGetGizmosExtra, который он ищет) — то же было бы и с модом Multiplayer. Без модуля кнопки и способности мода, которые он синхронизировал, могут давать рассинхрон.</note>
+    <note lang="English">The Multiplayer Compatibility module for Alpha Genes does not load with the installed version of the mod (CompScorpionCounter.CompGetGizmosExtra, which it looks for, is missing) — the same would happen with the Multiplayer mod. Without the module the mod's buttons and abilities it covered may desync.</note>
   </mod>
   <mod packageId="erdelf.humanoidalienraces" steamId="839005762" status="Limited">
     <name>Humanoid Alien Races</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся. Окно смены внешности у стилиста в модуле использует внутренности мода Multiplayer и может не синхронизироваться.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game. The styling station dialog part of the module uses the Multiplayer mod's internals and may not synchronize.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались. Окно смены внешности у стилиста в модуле использует внутренности мода Multiplayer и может не синхронизироваться.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live. The styling station dialog part of the module uses the Multiplayer mod's internals and may not synchronize.</note>
   </mod>
   <mod packageId="vanillaexpanded.recycling" steamId="3155781848" status="Limited">
     <name>Vanilla Recycling Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.ideo.dryads" steamId="2720631512" status="Limited">
     <name>Vanilla Ideology Expanded - Dryads</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaracesexpanded.sanguophage" steamId="2963116383" status="Limited">
     <name>Vanilla Races Expanded - Sanguophage</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vpersonaweaponse" steamId="2826922787" status="Limited">
     <name>Vanilla Persona Weapons Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vpsycastse" steamId="2842502659" status="Limited">
     <name>Vanilla Psycasts Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся. Ползунки пси-фокуса и предела нейрожара в модуле используют внутренности мода Multiplayer и могут не синхронизироваться.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game. The psyfocus and neural heat limit sliders use the Multiplayer mod's internals in the module and may not synchronize.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались. Ползунки пси-фокуса и предела нейрожара в модуле используют внутренности мода Multiplayer и могут не синхронизироваться.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live. The psyfocus and neural heat limit sliders use the Multiplayer mod's internals in the module and may not synchronize.</note>
   </mod>
   <mod packageId="vanillaexpanded.vpe.hemosage" steamId="2990596478" status="Limited">
     <name>Vanilla Psycasts Expanded - Hemosage</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vpe.puppeteer" steamId="3033779606" status="Limited">
     <name>Vanilla Psycasts Expanded - Puppeteer</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vexploratione" steamId="3656316229" status="Limited">
     <name>Vanilla Landmarks Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
-  <mod packageId="vanillaexpanded.vcef" steamId="1914064942" status="Limited">
+  <mod packageId="vanillaexpanded.vcef" steamId="1914064942" status="NeedsWork">
     <name>Vanilla Fishing Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Модуль Multiplayer Compatibility для Vanilla Fishing не загружается с установленной версией мода (нет типа, который он ищет) — то же было бы и с модом Multiplayer. Без модуля возможен рассинхрон в действиях мода.</note>
+    <note lang="English">The Multiplayer Compatibility module for Vanilla Fishing does not load with the installed version of the mod (a type it looks for is missing) — the same would happen with the Multiplayer mod. Without the module the mod's actions may desync.</note>
   </mod>
   <mod packageId="vanillaexpanded.vmemese" steamId="2636329500" status="Limited">
     <name>Vanilla Ideology Expanded - Memes and Structures</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vaewaste" steamId="2962126499" status="Limited">
     <name>Vanilla Animals Expanded — Waste Animals</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vgeneticse" steamId="2801160906" status="Limited">
     <name>Vanilla Genetics Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
   <mod packageId="vanillaexpanded.vplantsemore" steamId="2748889667" status="Limited">
     <name>Vanilla Plants Expanded - More Plants</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vplantsemushrooms" steamId="3006389281" status="Limited">
     <name>Vanilla Plants Expanded - Mushrooms</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="vanillaexpanded.vee" steamId="1938420742" status="Limited">
     <name>Vanilla Events Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
   <mod packageId="vanillaexpanded.vbrewe" steamId="2186560858" status="Limited">
     <name>Vanilla Brewing Expanded</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
   <mod packageId="vanillaexpanded.vaeendandext" steamId="2366589898" status="Limited">
     <name>Vanilla Animals Expanded — Endangered</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="petetimessix.simplesidearms" steamId="927155256" status="Limited">
     <name>Simple sidearms</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
-  <mod packageId="hatti.qualitybuilder" steamId="3512466087" status="Limited">
+  <mod packageId="hatti.qualitybuilder" steamId="3512466087" status="NeedsWork">
     <name>QualityBuilder Unofficial 1.6</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Модуль Multiplayer Compatibility для QualityBuilder не загружается с установленной версией мода (метода, который он регистрирует, в ней нет) — то же было бы и с модом Multiplayer. Без модуля кнопки мода могут давать рассинхрон; designator мода синхронизирует общий перехват RimCoop.</note>
+    <note lang="English">The Multiplayer Compatibility module for QualityBuilder does not load with the installed version of the mod (the method it registers is missing) — the same would happen with the Multiplayer mod. Without the module the mod's buttons may desync; its designator goes through RimCoop's general designator sync.</note>
   </mod>
   <mod packageId="dubwise.dubsmintminimap" steamId="1662119905" status="Limited">
     <name>Dubs Mint Minimap</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
   <mod packageId="aoba.fortress.industrial" steamId="2561619583" status="Limited">
     <name>Fortifications - Industrial</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="dubwise.dubsmintmenus" steamId="1446523594" status="Limited">
     <name>Dubs Mint Menus</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся. Модуль для Dubs Mint Menus целиком построен на внутренностях мода Multiplayer и без него, скорее всего, не работает; изменения в окнах мода ловит общий наблюдатель RimCoop (в худшем случае окна у гостей станут только для просмотра).</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game. The Dubs Mint Menus module is built on the Multiplayer mod's internals and most likely does not work without it; RimCoop's general window watch catches changes in the mod's windows (at worst they become view-only for guests).</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались. Модуль для Dubs Mint Menus целиком построен на внутренностях мода Multiplayer и без него, скорее всего, не работает; изменения в окнах мода ловит общий наблюдатель RimCoop (в худшем случае окна у гостей станут только для просмотра).</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live. The Dubs Mint Menus module is built on the Multiplayer mod's internals and most likely does not work without it; RimCoop's general window watch catches changes in the mod's windows (at worst they become view-only for guests).</note>
   </mod>
   <mod packageId="juanlopez2008.lightsout" steamId="2584269293" status="Limited">
     <name>LightsOut</name>
-    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer, с 0.24). Без него возможен рассинхрон. В совместной игре не проверялся.</note>
-    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod, since 0.24). Without it the game may desync. Not tested in a co-op game.</note>
+    <note lang="Russian">Синхронизируется модулем Multiplayer Compatibility — поставьте его (RimCoop загружает его без мода Multiplayer и сам поставляет нужный ему Multiplayer API 0.6, с 0.24). Без него возможен рассинхрон. Кооп-прогон QA (хост и гость, 17 модов): модуль загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
+    <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
 
 </ModCompat>

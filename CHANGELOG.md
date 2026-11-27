@@ -2,6 +2,11 @@
 
 ## 0.24.0 — протокол 49
 
+- **Список совместимости: моды Multiplayer Compatibility проверены кооп-прогоном.** Прогон QA с 17 модами (VEF, VRE
+  Android, Alpha Genes/Memes, HAR, VPE, Vanilla Fishing/Genetics/Events/Brewing, Simple Sidearms, Vehicle Framework,
+  QualityBuilder, Dubs Mint Minimap/Menus, LightsOut, MP Compat) — PASS. У 13 модов модуль MP Compat загружается —
+  метка «кооп-прогон»; у Alpha Genes, Vanilla Fishing и QualityBuilder модули не грузятся с установленными
+  версиями модов — статус «требует доработки».
 - **Multiplayer Compatibility: модуль Vanilla Events Expanded загружается.** Модуль спрашивал у мода Multiplayer, есть
   ли у того сериализатор для типа (`MpSyncWorkers.HasSyncWorker` читает `Multiplayer.Client.Multiplayer.serialization`),
   и без мода Multiplayer падал. Теперь RimCoop отвечает «нет» — модуль регистрирует свой сериализатор, его выполняет
