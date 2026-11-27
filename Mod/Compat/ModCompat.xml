@@ -169,10 +169,10 @@
     <note lang="Russian">Лечение работает. Не синхронизированы: запас лекарств (вкладка снаряжения, окно запаса), лекарство на отдельную рану (ПКМ во вкладке здоровья) и «операции без ограничений».</note>
     <note lang="English">Tending works. Not synchronized: medicine stock (gear tab, stock window), medicine per injury (right-click in the health tab) and "unlimited surgery".</note>
   </mod>
-  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="NeedsWork">
+  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Limited">
     <name>Map Preview</name>
-    <note lang="Russian">Само превью на карте мира — интерфейс. Перегенерация сида тайла меняет мир только у того, кто нажал, — новая карта сгенерируется по-разному. Не пользуйтесь перегенерацией в кооперативе.</note>
-    <note lang="English">The world-map preview itself is interface only. Rerolling a tile seed changes the world only for the player who clicked, so the new map generates differently. Do not reroll in co-op.</note>
+    <note lang="Russian">Превью на карте мира — интерфейс, работает у всех. Перегенерировать карту тайла может только хост (с RimCoop 0.21): у гостей окна мода только для просмотра, а после правки хоста гости загружают свежую копию игры, так что новая карта у всех одинаковая.</note>
+    <note lang="English">The world-map preview is interface only and works for everyone. Only the host can reroll a tile's map (since RimCoop 0.21): guests see the mod's windows view-only, and after the host's change guests load a fresh copy of the game, so the new map is the same for everyone.</note>
   </mod>
   <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
     <name>Character Editor</name>
