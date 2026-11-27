@@ -43,6 +43,8 @@ internal static class EditAddress {
    case Faction faction: return "faction:" + faction.loadID;
    case IdeoManager im: return ReferenceEquals(im, Find.IdeoManager) ? "ideomgr:0" : null;
    case MechanitorControlGroup group: { var mech = group.Tracker?.Pawn; int i = mech?.mechanitor?.controlGroups.IndexOf(group) ?? -1; return mech == null || mech.thingIDNumber <= 0 || i < 0 ? null : "mcg:" + mech.thingIDNumber + ":" + i; }
+   // A pawn's gene (Biotech): its pawn and the gene's load id.
+   case Gene gene: return gene.pawn != null && gene.pawn.thingIDNumber > 0 && gene.pawn.genes != null && gene.pawn.genes.GenesListForReading.Contains(gene) ? "gene:" + gene.pawn.thingIDNumber + ":" + gene.loadID : null;
    // Components of the game, the world and a map (one of each type): mods keep their state there.
    case GameComponent gc: return Current.Game != null && Current.Game.components.Contains(gc) ? "gamecomp:" + gc.GetType().FullName : null;
    case RimWorld.Planet.WorldComponent wc: return Find.World != null && Find.World.components.Contains(wc) ? "worldcomp:" + wc.GetType().FullName : null;
@@ -116,6 +118,11 @@ internal static class EditAddress {
     if (p.Length != 2 || !int.TryParse(p[0], out int mid2) || !int.TryParse(p[1], out int gi)) return null;
     var groups = (FindThing(mid2) as Pawn)?.mechanitor?.controlGroups;
     return groups != null && gi >= 0 && gi < groups.Count ? groups[gi] : null;
+   }
+   case "gene": {
+    var p = rest.Split(':');
+    if (p.Length != 2 || !int.TryParse(p[0], out int gpid) || !int.TryParse(p[1], out int gload)) return null;
+    return (FindThing(gpid) as Pawn)?.genes?.GenesListForReading.FirstOrDefault(g => g.loadID == gload);
    }
    case "ppart": {
     int c = rest.IndexOf(':'); if (c < 0 || !int.TryParse(rest.Substring(0, c), out int pid)) return null;
@@ -693,7 +700,7 @@ internal static class EditWatch {
 
  static string MapOf(string address) {
   var o = EditAddress.Resolve(address);
-  Map? map = o switch { AutoSlaughterManager m => Find.Maps.FirstOrDefault(x => x.autoSlaughterManager == m), Thing t => t.MapHeld, Zone z => z.Map, Area a => a.Map, StorageGroup g => g.Map, Bill b => (b.billStack?.billGiver as Thing)?.MapHeld, StorageSettings s => (s.owner as Thing)?.MapHeld ?? (s.owner as Zone)?.Map ?? (s.owner as StorageGroup)?.Map, ThingComp c => c.parent?.MapHeld, MapComponent mc => mc.map, _ => null };
+  Map? map = o switch { AutoSlaughterManager m => Find.Maps.FirstOrDefault(x => x.autoSlaughterManager == m), Thing t => t.MapHeld, Zone z => z.Map, Area a => a.Map, StorageGroup g => g.Map, Bill b => (b.billStack?.billGiver as Thing)?.MapHeld, StorageSettings s => (s.owner as Thing)?.MapHeld ?? (s.owner as Zone)?.Map ?? (s.owner as StorageGroup)?.Map, ThingComp c => c.parent?.MapHeld, MapComponent mc => mc.map, Gene g => g.pawn?.MapHeld, _ => null };
   return (map ?? Find.CurrentMap ?? Find.AnyPlayerHomeMap)?.uniqueID.ToString() ?? "";
  }
 
