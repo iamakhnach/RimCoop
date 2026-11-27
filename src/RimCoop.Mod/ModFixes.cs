@@ -18,12 +18,14 @@ namespace RimCoop {
 ///  - Choose Where To Land: arriving pods opened a targeting cursor on every computer from inside the
 ///    simulation; in co-op they land near the colony, as the mod does when the cursor is cancelled;
 ///  - Prisoner Management Panel: the automatic gene extraction ran on the map the player looks at, with
-///    a timer that is not saved; in co-op it runs on every map on a fixed schedule.
+///    a timer that is not saved; in co-op it runs on every map on a fixed schedule;
+///  - Smarter Construction: static caches that survive loading are cleared on every game load.
 /// </summary>
 internal static class ModFixes {
  internal const string BloodAnimations = "Fuu.BloodAnimations";
  internal const string ChooseWhereToLand = "kearril.ChooseWhereToLand";
  internal const string PrisonerPanel = "radio14.PrisonerManagementPanel";
+ internal const string SmarterConstruction = "dhultgren.smarterconstruction";
 
  internal static IEnumerable<MethodBase> DeclaredMethods(string typeName, params string[] names) {
   var type = AccessTools.TypeByName(typeName);
@@ -156,6 +158,32 @@ static class PrisonerPanelGeneExtraction {
    catch (Exception e) { Log.ErrorOnce("[RimCoop] Prisoner Management Panel gene extraction failed: " + (e.InnerException?.Message ?? e.Message), 0x52435047); }
   }
   return false;
+ }
+}
+
+// ---- Smarter Construction ------------------------------------------------------------------
+
+/// <summary>
+/// Smarter Construction keeps static state that survives loading a save: a cell → construction priority
+/// cache with expiry ticks (Patch_WorkGiver_Scanner_GetPriority.cache) and a per-tick throttle counter
+/// (WorkGiver_ConstructFinishFrames_JobOnThing.currentTick / thingsUpdatedThisTick). A guest that loads the
+/// game starts with them empty, the host keeps what its earlier session left, and pawns then pick different
+/// frames to build. Every peer clears them when a game is loaded or started (Game.FinalizeInit), as the
+/// mod's state is after a fresh start. Its map components are created anew on load and need nothing.
+/// Multiplayer Compatibility does the same for an older version of the mod (other field names).
+/// </summary>
+[ForMod(ModFixes.SmarterConstruction)]
+[HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
+static class SmarterConstructionCachesPatch {
+ static readonly Type? priority = AccessTools.TypeByName("SmarterConstruction.Patches.Patch_WorkGiver_Scanner_GetPriority");
+ static readonly Type? frames = AccessTools.TypeByName("SmarterConstruction.Patches.WorkGiver_ConstructFinishFrames_JobOnThing");
+
+ static void Postfix() {
+  try {
+   (AccessTools.Field(priority, "cache")?.GetValue(null) as System.Collections.IDictionary)?.Clear();
+   AccessTools.Field(frames, "currentTick")?.SetValue(null, 0);
+   AccessTools.Field(frames, "thingsUpdatedThisTick")?.SetValue(null, 0);
+  } catch (Exception e) { Log.Warning("[RimCoop] Could not reset Smarter Construction caches: " + e.Message); }
  }
 }
 }

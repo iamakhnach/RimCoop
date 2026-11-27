@@ -144,8 +144,8 @@
   </mod>
   <mod packageId="dhultgren.smarterconstruction" steamId="2202185773" status="Native">
     <name>Smarter Construction</name>
-    <note lang="Russian">Приоритет строительства считается с System.Random; с RimCoop 0.20 эти вызовы внутри общего хода берут числа из общего потока, порядок стройки у всех одинаковый. Других источников расхождения в коде нет. В совместной игре не проверялось.</note>
-    <note lang="English">Construction priority uses System.Random; since RimCoop 0.20 these calls draw from the shared stream inside the shared simulation, so everyone builds in the same order. No other source of desync in its code. Not tested in a co-op game yet.</note>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): System.Random в расчёте приоритета стройки с 0.20 берёт числа из общего потока, а статические кэши мода (приоритеты клеток, счётчик за тик) RimCoop очищает при каждой загрузке игры, чтобы у хоста и гостей они начинались одинаково. В совместной игре не проверялось.</note>
+    <note lang="English">Supported (RimCoop 0.24): System.Random in the construction priority draws from the shared stream since 0.20, and RimCoop clears the mod's static caches (cell priorities, per-tick counter) on every game load so they start the same for the host and guests. Not tested in a co-op game yet.</note>
   </mod>
   <mod packageId="MemeGoddess.RunAndGun" steamId="3562365100" status="NeedsWork">
     <name>RunAndGun - Continued</name>
