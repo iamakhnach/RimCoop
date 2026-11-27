@@ -711,6 +711,11 @@ M=[
 # Map reroll
 ("Invalid tile","Неверный тайл"),
 ("This tile already has a map","На этом тайле уже есть карта"),
+# Developer tools
+("No research project is selected","Исследование не выбрано"),
+("Unknown thing","Неизвестная вещь"),
+("Unknown pawn kind","Неизвестный вид пешки"),
+("Not a living pawn","Это не живая пешка"),
 ]
 import hashlib,re,os
 def key(t):

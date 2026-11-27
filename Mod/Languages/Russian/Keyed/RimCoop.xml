@@ -176,7 +176,7 @@
   <RimCoop.ToldNamed>{0} выбрал имя {1}</RimCoop.ToldNamed>
   <RimCoop.ToldNamedPawn>{0} назвал пешку {1}</RimCoop.ToldNamedPawn>
   <RimCoop.AnotherPlayer>Другой игрок</RimCoop.AnotherPlayer>
-  <RimCoop.DevModeOff>Режим разработчика и режим бога в кооперативе выключены: они меняли бы игру только у одного игрока.</RimCoop.DevModeOff>
+  <RimCoop.DevModeOff>Режим разработчика игры в кооперативе выключен: его действия меняли бы игру только у одного игрока. Режим бога и основные команды есть в «Инструментах разработчика» RimCoop (панель «Кооп»).</RimCoop.DevModeOff>
   <RimCoop.SteamHostHint>Друзья из Steam могут подключиться без адреса и порта: они увидят вашу игру в окне кооператива или нажмут «Присоединиться» в Steam.</RimCoop.SteamHostHint>
   <RimCoop.JoinIntroSteam>Или подключитесь по адресу: спросите у хоста адрес, порт и код комнаты (для хоста в Steam адрес — steam: и его id). Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntroSteam>
   <RimCoop.SteamFriendsHosting>Друзья в Steam, которые ведут кооператив</RimCoop.SteamFriendsHosting>
@@ -328,4 +328,42 @@
   <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>
   <RimCoop.MapPreview.Button>Карта тайла</RimCoop.MapPreview.Button>
   <RimCoop.MapPreview.ButtonVariant>Карта тайла (вар. {0})</RimCoop.MapPreview.ButtonVariant>
+  <RimCoop.Dev.Open>Инструменты разработчика</RimCoop.Dev.Open>
+  <RimCoop.Dev.Title>Инструменты разработчика</RimCoop.Dev.Title>
+  <RimCoop.Dev.Subtitle>Каждое действие — общая команда: у всех игроков происходит одно и то же.</RimCoop.Dev.Subtitle>
+  <RimCoop.Dev.SubtitleGuest>Каждое действие — общая команда. Хост может запретить их гостям — тогда действие не выполнится.</RimCoop.Dev.SubtitleGuest>
+  <RimCoop.Dev.Tab.General>Общее</RimCoop.Dev.Tab.General>
+  <RimCoop.Dev.Tab.Things>Вещи</RimCoop.Dev.Tab.Things>
+  <RimCoop.Dev.Tab.Pawns>Пешки</RimCoop.Dev.Tab.Pawns>
+  <RimCoop.Dev.Tab.Map>На карте</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Events>События</RimCoop.Dev.Tab.Events>
+  <RimCoop.Dev.GodMode>Режим бога (у всех)</RimCoop.Dev.GodMode>
+  <RimCoop.Dev.GodModeTip>Стройка сразу и без ресурсов, мгновенные работы. Включается и выключается у всех игроков одновременно.</RimCoop.Dev.GodModeTip>
+  <RimCoop.Dev.FinishResearch>Завершить текущее исследование</RimCoop.Dev.FinishResearch>
+  <RimCoop.Dev.AllResearch>Изучить всё</RimCoop.Dev.AllResearch>
+  <RimCoop.Dev.GeneralHint>Режим разработчика самой игры в кооперативе выключен; здесь — команды, которые работают у всех.</RimCoop.Dev.GeneralHint>
+  <RimCoop.Dev.FactionColony>Колония</RimCoop.Dev.FactionColony>
+  <RimCoop.Dev.FactionHostile>Враги</RimCoop.Dev.FactionHostile>
+  <RimCoop.Dev.FactionNone>Без фракции</RimCoop.Dev.FactionNone>
+  <RimCoop.Dev.Destroy>Удалить (выберите вещь или пешку)</RimCoop.Dev.Destroy>
+  <RimCoop.Dev.Kill>Убить (выберите пешку)</RimCoop.Dev.Kill>
+  <RimCoop.Dev.Heal>Вылечить полностью (выберите пешку)</RimCoop.Dev.Heal>
+  <RimCoop.Dev.Teleport>Телепорт (выберите пешку, затем клетку)</RimCoop.Dev.Teleport>
+  <RimCoop.Dev.MapHint>После нажатия выберите цель на карте. Правая кнопка мыши — отмена.</RimCoop.Dev.MapHint>
+  <RimCoop.Dev.NeedMap>Откройте карту колонии, чтобы выбрать цель.</RimCoop.Dev.NeedMap>
+  <RimCoop.Dev.Search>Поиск…</RimCoop.Dev.Search>
+  <RimCoop.Dev.Count>Кол-во</RimCoop.Dev.Count>
+  <RimCoop.Dev.Access>Команды разработчика</RimCoop.Dev.Access>
+  <RimCoop.Dev.AccessTip>Кто может пользоваться инструментами разработчика RimCoop (режим бога, создание вещей и пешек, события). Нажмите, чтобы сменить.</RimCoop.Dev.AccessTip>
+  <RimCoop.Dev.AccessOff>выключены</RimCoop.Dev.AccessOff>
+  <RimCoop.Dev.AccessHost>только хост</RimCoop.Dev.AccessHost>
+  <RimCoop.Dev.AccessEveryone>все игроки</RimCoop.Dev.AccessEveryone>
+  <RimCoop.Dev.GodOn>Режим бога включён у всех.</RimCoop.Dev.GodOn>
+  <RimCoop.Dev.GodOff>Режим бога выключен у всех.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.ResearchAll>Все исследования завершены.</RimCoop.Dev.ResearchAll>
+  <RimCoop.Dev.ResearchDone>Исследование завершено: {0}.</RimCoop.Dev.ResearchDone>
+  <RimCoop.Dev.Spawned>Создано: {0}.</RimCoop.Dev.Spawned>
+  <RimCoop.Dev.Done>Готово: {0}.</RimCoop.Dev.Done>
+  <RimCoop.Dev.IncidentDone>Событие запущено: {0}.</RimCoop.Dev.IncidentDone>
+  <RimCoop.Dev.IncidentFailed>Событие не смогло начаться: {0}.</RimCoop.Dev.IncidentFailed>
 </LanguageData>

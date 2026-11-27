@@ -164,10 +164,13 @@ static partial class LockstepCommandProbe {
 				Check("map-reroll", rerollTile.Valid && RerolledMapSeeds.Get()?.Count(rerollTile) == PreviewCheck.RerollVariant, "tile=" + rerollTile + " variant=" + (rerollTile.Valid ? RerolledMapSeeds.Get()?.Count(rerollTile) : -1) + " wanted=" + PreviewCheck.RerollVariant);
 				Check("research-tab", researchTarget != null && Find.ResearchManager.GetProject() == researchTarget, "project=" + (Find.ResearchManager.GetProject()?.defName ?? "none") + " wanted=" + (researchTarget?.defName ?? "none"));
 				Policies(actor);
+				DevCheck.GuestUse(actor, map);
 				Next(now);
 				break;
 			case 9:
 				if (Find.TickManager.TicksGame - checkTick < 120) return;
+				var dev = DevCheck.GuestCheck(map);
+				Check("dev-tools", dev.pass, dev.detail);
 				Check("apparel-policy", policyTarget != null && actor.outfits?.CurrentApparelPolicy == policyTarget, "policy=" + actor.outfits?.CurrentApparelPolicy?.label + " wanted=" + policyTarget?.label);
 				Check("medical-field", actor.playerSettings.medCare == medicalTarget, "medCare=" + actor.playerSettings.medCare + " wanted=" + medicalTarget);
 				Zone(actor, map);

@@ -698,4 +698,8 @@
   <RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>Inventory Management has changed; this mark cannot be replayed</RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>
   <RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>Inventory Management has changed; this drop cannot be replayed</RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>
   <RimCoop.Msg.ThisTileAlreadyHasAMap_9921>This tile already has a map</RimCoop.Msg.ThisTileAlreadyHasAMap_9921>
+  <RimCoop.Msg.NoResearchProjectIsSelected_6e8b>No research project is selected</RimCoop.Msg.NoResearchProjectIsSelected_6e8b>
+  <RimCoop.Msg.UnknownThing_207e>Unknown thing</RimCoop.Msg.UnknownThing_207e>
+  <RimCoop.Msg.UnknownPawnKind_f426>Unknown pawn kind</RimCoop.Msg.UnknownPawnKind_f426>
+  <RimCoop.Msg.NotALivingPawn_89aa>Not a living pawn</RimCoop.Msg.NotALivingPawn_89aa>
 </LanguageData>

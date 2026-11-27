@@ -698,4 +698,8 @@
   <RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>Inventory Management изменился; эту отметку нельзя повторить</RimCoop.Msg.InventoryManagementHasChangedThisMark_e66f>
   <RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>Inventory Management изменился; это выбрасывание нельзя повторить</RimCoop.Msg.InventoryManagementHasChangedThisDrop_3901>
   <RimCoop.Msg.ThisTileAlreadyHasAMap_9921>На этом тайле уже есть карта</RimCoop.Msg.ThisTileAlreadyHasAMap_9921>
+  <RimCoop.Msg.NoResearchProjectIsSelected_6e8b>Исследование не выбрано</RimCoop.Msg.NoResearchProjectIsSelected_6e8b>
+  <RimCoop.Msg.UnknownThing_207e>Неизвестная вещь</RimCoop.Msg.UnknownThing_207e>
+  <RimCoop.Msg.UnknownPawnKind_f426>Неизвестный вид пешки</RimCoop.Msg.UnknownPawnKind_f426>
+  <RimCoop.Msg.NotALivingPawn_89aa>Это не живая пешка</RimCoop.Msg.NotALivingPawn_89aa>
 </LanguageData>

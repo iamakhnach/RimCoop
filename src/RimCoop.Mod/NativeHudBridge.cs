@@ -57,7 +57,7 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    CopyRow(new Rect(invite.x, invite.y + 56f, invite.width, 26f), T("RoomCode"), Session.HostCode);
    y += inviteH + 10f;
 
-   float rightsH = 24f + 20f + 4 * 30f;
+   float rightsH = 24f + 20f + 5 * 30f;
    var rights = Section(new Rect(rect.x, rect.y + y, rect.width, rightsH), T("GuestsMay"));
    var l = new Listing_Standard();
    l.Begin(rights);
@@ -67,11 +67,20 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    bool pause = RimCoopSettings.Current.pauseForDecisions;
    l.CheckboxLabeled(T("PauseForDecisions"), ref pause, T("PauseForDecisionsTip"));
    if (pause != RimCoopSettings.Current.pauseForDecisions) { RimCoopSettings.Current.pauseForDecisions = pause; RimCoopSettings.Current.Write(); }
+   var devRow = l.GetRect(28f);
+   Widgets.Label(devRow.LeftHalf(), T("Dev.Access"));
+   if (Widgets.ButtonText(devRow.RightHalf(), DevTools.AccessLabel(RimCoopSettings.Current.devTools))) {
+    RimCoopSettings.Current.devTools = (RimCoopSettings.Current.devTools + 1) % 3;
+    RimCoopSettings.Current.Write();
+   }
+   TooltipHandler.TipRegion(devRow, T("Dev.AccessTip"));
    l.End();
   } else {
    Hint(new Rect(rect.x, rect.y + y, rect.width, 60f), T("GuestHint"));
   }
 
+  var devButton = new Rect(rect.x, rect.yMax - ButtonHeight * 3f - 16f, rect.width, ButtonHeight);
+  if (DevTools.CanUse && Widgets.ButtonText(devButton, T("Dev.Open"))) Find.WindowStack.Add(new DevToolsWindow());
   var console = new Rect(rect.x, rect.yMax - ButtonHeight * 2f - 8f, rect.width, ButtonHeight);
   if (Widgets.ButtonText(console, T("Console.Open"))) Find.WindowStack.Add(new CoopMenuWindow(false, true));
   var leave = new Rect(rect.x, rect.yMax - ButtonHeight, rect.width, ButtonHeight);

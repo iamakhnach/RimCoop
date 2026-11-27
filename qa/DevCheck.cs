@@ -1,0 +1,135 @@
+#if RIMCOOP_QA
+using System;
+using System.Linq;
+using RimWorld;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// RimCoop's developer tools in the game.
+/// -rimcoopqadevcheck (single player, with -quicktest): every tool once, through DevTools as the window does
+/// (without a session the commands run at once): god mode (a wall placed with the build designator appears
+/// finished), spawning steel and a muffalo, wounding and healing a colonist, teleport, kill, destroy, research,
+/// an event. Lines "[RimCoop QA DEV] name PASS|FAIL ..." and "[RimCoop QA DEV DONE] PASS|FAIL".
+/// Co-op: the guest scenario (LockstepCommandProbe) calls <see cref="GuestUse"/> and <see cref="GuestCheck"/>.
+/// -rimcoopqadeveveryone on the host lets every player use the tools; -rimcoopqadevexpect on the guest
+/// says the host allowed it (otherwise the host must refuse).
+/// </summary>
+static class DevCheck {
+ static bool done;
+ static int frames;
+ static bool ok = true;
+
+ static void Check(string name, bool pass, string detail) {
+  ok &= pass;
+  Log.Message("[RimCoop QA DEV] " + name + " " + (pass ? "PASS" : "FAIL") + " " + detail);
+ }
+
+ internal static void Update() {
+  if (GenCommandLine.CommandLineArgPassed("rimcoopqadeveveryone") && Session.Hosting) RimCoopSettings.Current.devTools = DevTools.Everyone;
+  if (!GenCommandLine.CommandLineArgPassed("rimcoopqadevcheck")) return;
+  if (done) { Shot(); return; }
+  if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null || ++frames < 120) return;
+  done = true;
+  try { Run(Find.CurrentMap); } catch (Exception e) { ok = false; Log.Error("[RimCoop QA DEV] exception " + e); }
+  Log.Message("[RimCoop QA DEV DONE] " + (ok ? "PASS" : "FAIL"));
+  Find.WindowStack.Add(new DevToolsWindow());
+ }
+
+ static int shotFrames;
+ /// <summary>The window, captured two seconds after it opened (save data folder, dev-window.png).</summary>
+ static void Shot() {
+  if (++shotFrames != 120) return;
+  var path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "dev-window.png");
+  Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")?.GetMethod("CaptureScreenshot", new[] { typeof(string) })?.Invoke(null, new object[] { path });
+  Log.Message("[RimCoop QA DEV] screenshot " + path);
+ }
+
+ static IntVec3 FreeCell(Map map, IntVec3 near) =>
+  CellFinder.TryFindRandomCellNear(near, map, 12, c => c.Standable(map) && c.GetFirstItem(map) == null && c.GetEdifice(map) == null && !c.Fogged(map), out var cell) ? cell : near;
+
+ static void Run(Map map) {
+  var colonist = map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).First();
+  var home = colonist.Position;
+
+  // God mode: on, then a wall with the game's build designator appears finished (not as a blueprint).
+  DevTools.SetGodMode(true);
+  Check("god-on", DebugSettings.godMode, "godMode=" + DebugSettings.godMode);
+  var wallCell = FreeCell(map, home);
+  var designator = new Designator_Build(ThingDefOf.Wall);
+  designator.SetStuffDef(ThingDefOf.WoodLog);
+  designator.DesignateSingleCell(wallCell);
+  var edifice = wallCell.GetEdifice(map);
+  Check("god-build", edifice?.def == ThingDefOf.Wall, "edifice=" + edifice?.def?.defName);
+  DevTools.SetGodMode(false);
+  Check("god-off", !DebugSettings.godMode, "godMode=" + DebugSettings.godMode);
+
+  // Steel: 150 = two stacks near the cell.
+  var steelCell = FreeCell(map, home);
+  int before = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);
+  DevTools.SpawnThing(ThingDefOf.Steel, 150, steelCell, map);
+  int after = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);
+  Check("spawn-thing", after - before == 150, "steel " + before + " -> " + after);
+
+  // A muffalo of the colony, then killed.
+  var muffaloKind = DefDatabase<PawnKindDef>.GetNamed("Muffalo");
+  var animalsBefore = map.mapPawns.AllPawnsSpawned.Where(p => p.kindDef == muffaloKind).Select(p => p.thingIDNumber).ToList();
+  DevTools.SpawnPawn(muffaloKind, DevTools.FactionColony, FreeCell(map, home), map);
+  var muffalo = map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.kindDef == muffaloKind && !animalsBefore.Contains(p.thingIDNumber));
+  Check("spawn-pawn", muffalo != null && muffalo.Faction == Faction.OfPlayer, "muffalo=" + muffalo + " faction=" + muffalo?.Faction);
+  if (muffalo != null) { DevTools.OnTarget("kill", muffalo); Check("kill", muffalo.Dead, "dead=" + muffalo.Dead); }
+
+  // A wound, then heal.
+  colonist.TakeDamage(new DamageInfo(DamageDefOf.Cut, 8f));
+  bool hurt = colonist.health.hediffSet.hediffs.Any(h => h is Hediff_Injury);
+  DevTools.OnTarget("heal", colonist);
+  bool healed = !colonist.health.hediffSet.hediffs.Any(h => h is Hediff_Injury);
+  Check("heal", hurt && healed, "hurt=" + hurt + " healed=" + healed);
+
+  // Teleport.
+  var to = FreeCell(map, home + new IntVec3(6, 0, 6));
+  DevTools.Teleport(colonist, to);
+  Check("teleport", colonist.Position == to, "at " + colonist.Position + " wanted " + to);
+
+  // Destroy the steel.
+  var steel = steelCell.GetFirstItem(map);
+  if (steel != null) { DevTools.OnTarget("destroy", steel); Check("destroy", steel.Destroyed, "destroyed=" + steel.Destroyed); }
+  else Check("destroy", false, "no steel at the cell");
+
+  // Research: pick one, finish it.
+  var project = DefDatabase<ResearchProjectDef>.AllDefs.Where(d => d.CanStartNow && !d.IsFinished).OrderBy(d => d.defName).FirstOrDefault();
+  if (project != null) { Find.ResearchManager.SetCurrentProject(project); DevTools.FinishResearch(false); Check("research", project.IsFinished, project.defName + " finished=" + project.IsFinished); }
+
+  // An event.
+  var incident = DefDatabase<IncidentDef>.GetNamedSilentFail("ResourcePodCrash");
+  int letters = Find.LetterStack.LettersListForReading.Count;
+  if (incident != null) { DevTools.RunIncident(incident, map); Check("incident", Find.LetterStack.LettersListForReading.Count > letters, "letters " + letters + " -> " + Find.LetterStack.LettersListForReading.Count); }
+ }
+
+ // ---- co-op: the guest uses the tools ----
+
+ static IntVec3 guestSteelCell = IntVec3.Invalid;
+ static int guestSteelBefore;
+
+ /// <summary>Guest: god mode on and 75 steel on a free cell next to the pawn (two shared commands).</summary>
+ internal static void GuestUse(Pawn actor, Map map) {
+  guestSteelCell = FreeCell(map, actor.Position);
+  guestSteelBefore = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);
+  DevTools.SetGodMode(true);
+  DevTools.SpawnThing(ThingDefOf.Steel, 75, guestSteelCell, map);
+  Log.Message("[RimCoop QA CMD] dev tools: god mode on, 75 steel at " + guestSteelCell + " at tick " + Find.TickManager.TicksGame);
+ }
+
+ /// <summary>Guest, a while later: with the host's permission both took effect, without it neither did.</summary>
+ internal static (bool pass, string detail) GuestCheck(Map map) {
+  bool expect = GenCommandLine.CommandLineArgPassed("rimcoopqadevexpect");
+  int steel = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount) - guestSteelBefore;
+  bool god = DebugSettings.godMode;
+  bool refused = Session.NoticesShown.Any(n => n.Contains("Host has not allowed"));
+  bool pass = expect ? god && steel == 75 : !god && steel == 0 && refused;
+  if (god) DevTools.SetGodMode(false);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " refusedNotice=" + refused);
+ }
+}
+}
+#endif

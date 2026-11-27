@@ -146,6 +146,8 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>Host: when the host saves (autosave or from the menu), every guest keeps the same save as its
  /// own autosave (off: the game is saved only on the host).</summary>
  public bool saveForEveryone;
+ /// <summary>Host: who may use RimCoop's developer tools (DevTools: 0 off, 1 the host only, 2 every player).</summary>
+ public int devTools = DevTools.HostOnly;
  /// <summary>The name other players see ("" uses the Steam name).</summary>
  public string playerName = "";
  /// <summary>The last host this player joined.</summary>
@@ -155,6 +157,7 @@ public sealed class RimCoopSettings : ModSettings {
  public override void ExposeData() {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
+  Scribe_Values.Look(ref devTools, "devTools", DevTools.HostOnly);
   Scribe_Values.Look(ref playerName, "playerName", "");
   Scribe_Values.Look(ref lastAddress, "lastAddress", "");
   Scribe_Values.Look(ref lastPort, "lastPort", "30503");

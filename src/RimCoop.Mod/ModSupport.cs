@@ -62,6 +62,7 @@ internal static class ModSupport {
    if (Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
    GearMarkSupport.Register();
    MapReroll.Register();
+   DevTools.Register();
    if (Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
    if (Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
@@ -83,6 +84,9 @@ internal static class ModSupport {
   string mapId = (map ?? Find.CurrentMap ?? Find.AnyPlayerHomeMap)?.uniqueID.ToString() ?? "";
   Session.SubmitLockstep(ActionKind.Dialog, 0, modifiers, z, value: (int)DialogSync.Op.Mod, def: kind, stuff: stuff, target: target, mapId: mapId, option: option);
  }
+
+ /// <summary>Single player: runs a mod command here at once (no session, nothing is silenced).</summary>
+ internal static string? RunHere(Intent c) => handlers.TryGetValue(c.Def, out var apply) ? apply(c) : "This mod action is not available on this computer";
 
  internal static string? Apply(Intent c) {
   if (!handlers.TryGetValue(c.Def, out var apply)) return "This mod action is not available on this computer";

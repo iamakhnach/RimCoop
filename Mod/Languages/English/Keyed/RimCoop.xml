@@ -176,7 +176,7 @@
   <RimCoop.ToldNamed>{0} chose the name {1}</RimCoop.ToldNamed>
   <RimCoop.ToldNamedPawn>{0} named the pawn {1}</RimCoop.ToldNamedPawn>
   <RimCoop.AnotherPlayer>Another player</RimCoop.AnotherPlayer>
-  <RimCoop.DevModeOff>Developer mode and god mode are off in co-op: they would change the game for one player only.</RimCoop.DevModeOff>
+  <RimCoop.DevModeOff>The game's developer mode is off in co-op: its actions would change the game for one player only. God mode and the main commands are in RimCoop's Developer tools (Co-op panel).</RimCoop.DevModeOff>
   <RimCoop.SteamHostHint>Steam friends can join you without any address or port: they see your game in their co-op window, or use "Join game" in Steam.</RimCoop.SteamHostHint>
   <RimCoop.JoinIntroSteam>Or connect by address: ask the host for their address, port and room code (for a Steam host the address is steam: followed by their id). Stay in the main menu: the host's colony loads for you when the game starts.</RimCoop.JoinIntroSteam>
   <RimCoop.SteamFriendsHosting>Steam friends hosting co-op</RimCoop.SteamFriendsHosting>
@@ -328,4 +328,42 @@
   <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
   <RimCoop.MapPreview.Button>Tile map</RimCoop.MapPreview.Button>
   <RimCoop.MapPreview.ButtonVariant>Tile map (var. {0})</RimCoop.MapPreview.ButtonVariant>
+  <RimCoop.Dev.Open>Developer tools</RimCoop.Dev.Open>
+  <RimCoop.Dev.Title>Developer tools</RimCoop.Dev.Title>
+  <RimCoop.Dev.Subtitle>Every action is a shared command: the same thing happens for every player.</RimCoop.Dev.Subtitle>
+  <RimCoop.Dev.SubtitleGuest>Every action is a shared command. The host may not allow them for guests; then the action does not run.</RimCoop.Dev.SubtitleGuest>
+  <RimCoop.Dev.Tab.General>General</RimCoop.Dev.Tab.General>
+  <RimCoop.Dev.Tab.Things>Things</RimCoop.Dev.Tab.Things>
+  <RimCoop.Dev.Tab.Pawns>Pawns</RimCoop.Dev.Tab.Pawns>
+  <RimCoop.Dev.Tab.Map>On the map</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Events>Events</RimCoop.Dev.Tab.Events>
+  <RimCoop.Dev.GodMode>God mode (for everyone)</RimCoop.Dev.GodMode>
+  <RimCoop.Dev.GodModeTip>Instant building without resources, instant work. Switched on and off for every player at once.</RimCoop.Dev.GodModeTip>
+  <RimCoop.Dev.FinishResearch>Finish the current research</RimCoop.Dev.FinishResearch>
+  <RimCoop.Dev.AllResearch>Finish all research</RimCoop.Dev.AllResearch>
+  <RimCoop.Dev.GeneralHint>The game's own developer mode is off in co-op; these commands work for everyone.</RimCoop.Dev.GeneralHint>
+  <RimCoop.Dev.FactionColony>Colony</RimCoop.Dev.FactionColony>
+  <RimCoop.Dev.FactionHostile>Hostile</RimCoop.Dev.FactionHostile>
+  <RimCoop.Dev.FactionNone>No faction</RimCoop.Dev.FactionNone>
+  <RimCoop.Dev.Destroy>Destroy (pick a thing or pawn)</RimCoop.Dev.Destroy>
+  <RimCoop.Dev.Kill>Kill (pick a pawn)</RimCoop.Dev.Kill>
+  <RimCoop.Dev.Heal>Heal fully (pick a pawn)</RimCoop.Dev.Heal>
+  <RimCoop.Dev.Teleport>Teleport (pick a pawn, then a cell)</RimCoop.Dev.Teleport>
+  <RimCoop.Dev.MapHint>After pressing, pick the target on the map. Right click cancels.</RimCoop.Dev.MapHint>
+  <RimCoop.Dev.NeedMap>Open a colony map to pick a target.</RimCoop.Dev.NeedMap>
+  <RimCoop.Dev.Search>Search…</RimCoop.Dev.Search>
+  <RimCoop.Dev.Count>Count</RimCoop.Dev.Count>
+  <RimCoop.Dev.Access>Developer commands</RimCoop.Dev.Access>
+  <RimCoop.Dev.AccessTip>Who may use RimCoop's developer tools (god mode, spawning things and pawns, events). Click to change.</RimCoop.Dev.AccessTip>
+  <RimCoop.Dev.AccessOff>off</RimCoop.Dev.AccessOff>
+  <RimCoop.Dev.AccessHost>host only</RimCoop.Dev.AccessHost>
+  <RimCoop.Dev.AccessEveryone>every player</RimCoop.Dev.AccessEveryone>
+  <RimCoop.Dev.GodOn>God mode is on for everyone.</RimCoop.Dev.GodOn>
+  <RimCoop.Dev.GodOff>God mode is off for everyone.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.ResearchAll>All research is finished.</RimCoop.Dev.ResearchAll>
+  <RimCoop.Dev.ResearchDone>Research finished: {0}.</RimCoop.Dev.ResearchDone>
+  <RimCoop.Dev.Spawned>Spawned: {0}.</RimCoop.Dev.Spawned>
+  <RimCoop.Dev.Done>Done: {0}.</RimCoop.Dev.Done>
+  <RimCoop.Dev.IncidentDone>Event started: {0}.</RimCoop.Dev.IncidentDone>
+  <RimCoop.Dev.IncidentFailed>The event could not start: {0}.</RimCoop.Dev.IncidentFailed>
 </LanguageData>

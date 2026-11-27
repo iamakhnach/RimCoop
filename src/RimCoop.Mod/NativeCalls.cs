@@ -403,8 +403,9 @@ static class DryadCasteEditPatch {
 
 
 /// <summary>
-/// Developer mode and god mode act on one copy of the world only: in a co-op session they are off for
-/// everyone (the game reads them as off; the player's own setting is kept for single player).
+/// The game's developer mode acts on one copy of the world only: in a co-op session it is off for everyone
+/// (the game reads it as off; the player's own setting is kept for single player). God mode and a chosen set
+/// of debug actions work through RimCoop's developer tools instead (DevTools: shared commands).
 /// </summary>
 [HarmonyPatch(typeof(Prefs), nameof(Prefs.DevMode), MethodType.Getter)]
 static class CoopDevModeOffPatch {
@@ -413,7 +414,6 @@ static class CoopDevModeOffPatch {
  static bool Prefix(ref bool __result) {
   if (!Session.LockstepControllingClock) { told = false; return true; }
   __result = false;
-  if (DebugSettings.godMode) DebugSettings.godMode = false;
   if (!told && prefsData()?.devMode == true && Current.ProgramState == ProgramState.Playing) { told = true; Session.Inform("RimCoop.DevModeOff".Translate()); }
   return false;
  }

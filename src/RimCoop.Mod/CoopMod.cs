@@ -108,6 +108,7 @@ static class PumpPatch { static void Postfix(){Session.Update();ModSupport.Updat
  UiTour.Update();
  QaSetupMirror.Update();
  PreviewCheck.Update();
+ DevCheck.Update();
 #endif
 } }
 public static partial class Session {
@@ -194,12 +195,14 @@ public static partial class Session {
  internal static string? ConflictingMultiplayerMod()=>LoadedModManager.RunningModsListForReading.FirstOrDefault(m=>m.PackageId.IndexOf("multiplayer",StringComparison.OrdinalIgnoreCase)>=0&&!MultiplayerFriendly.Contains(m.PackageIdPlayerFacing))?.Name;
 
  public static void Host(string address,int port,string token){
+  DevTools.ResetForSession();
   if(Current.ProgramState!=ProgramState.Playing&&Current.ProgramState!=ProgramState.Entry)throw new InvalidOperationException("Open a lobby from the main menu or a loaded colony");
   var otherMultiplayer=ConflictingMultiplayerMod();if(otherMultiplayer!=null)throw new InvalidOperationException("Disable other multiplayer mods first ("+otherMultiplayer+")");
   bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;server=new Listener(address,port,token,Fingerprint()){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),RimCoopVersion=OwnVersion()};SteamTransport.StartHosting(server);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
   CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+", room code "+token+(SteamTransport.Available?", Steam on":""));
  }
  public static void Join(string address,int port,string token){
+  DevTools.ResetForSession();
   JoinRefused="";
   if(Current.ProgramState==ProgramState.Playing)throw new InvalidOperationException("Connect from the main menu; this observer does not replace a loaded colony");
   Stop();Refusal=null;HostModList=null;ModDiff=null;NoteJoin(address,port,token);joinTarget=new JoinTarget{Address=address,Port=port,Token=token};StartConnecting();
@@ -315,7 +318,7 @@ public static partial class Session {
       if(frame.Kind==Kind.MapRequest){if(frame.Payload.Length!=0)throw new InvalidDataException("Invalid map request");publishers[p].Recover();transfers.Remove(p);continue;}
       if(frame.Kind!=Kind.Command){p.Dispose();break;}
       var intent=IntentWire.Decode(frame.Payload);
-      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild);
+      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent);
       ClearReplies();
       var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
       p.Send(Kind.CommandResult,IntentWire.Encode(outcome));

@@ -17,6 +17,7 @@
 # Environment: RIMWORLD_APP (default: Steam install), QA_ROOT (default: ~/RimCoopQA),
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
 #              QA_HOST_ARGS extra host flags, e.g. "-rimcooplegacyfeeds" to measure the old observer feeds.
+#              QA_GUEST_ARGS extra guest flags, e.g. "-rimcoopqadevexpect" (with QA_HOST_ARGS="-rimcoopqadeveveryone").
 #              QA_MODS="packageId ..." other mods for both games, in load order (brrainz.harmony goes before the
 #                game); their folders are found by packageId in the Steam Workshop folder and the game's Mods
 #                folder and cloned into the test game. Example: QA_MODS="brrainz.harmony avilmask.commonsense"
@@ -31,7 +32,7 @@ QA_TIMEOUT_SET="${QA_TIMEOUT:-}"
 QA_TIMEOUT="${QA_TIMEOUT:-900}"
 PORT=30513
 CODE=654321
-EXPECTED_CHECKS="map-reroll map-preview-button paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
+EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
 # --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
 FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action"
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
@@ -436,7 +437,7 @@ main() {
 	case $? in 1) echo "RESULT: TIMEOUT (host did not start hosting)"; exit 1 ;; 2) echo "RESULT: FAIL (host process exited, see $run/host.log)"; exit 1 ;; esac
 
 	"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" \
-		-rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopautocommands -rimcoopcmdtrace -rimcoopqastopcheck $features $trace ${soak:+-rimcoopqasoak=$soak} > /dev/null 2>&1 &
+		-rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopautocommands -rimcoopcmdtrace -rimcoopqastopcheck $features $trace ${soak:+-rimcoopqasoak=$soak} ${QA_GUEST_ARGS:-} > /dev/null 2>&1 &
 	local guest_pid=$!; PIDS+=("$guest_pid"); disown "$guest_pid"
 	wait_for "$run/guest.log" '\[RimCoop QA DONE\]' "$QA_TIMEOUT" "$guest_pid"
 	local waited=$?
