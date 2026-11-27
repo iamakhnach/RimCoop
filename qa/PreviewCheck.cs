@@ -23,7 +23,39 @@ static class PreviewCheck {
  static int shotFrames = -1;
  static PlanetTile windowTile = PlanetTile.Invalid;
 
+ // ---- co-op: a variant picked by the guest must give the host the same map (qa/run.sh compares the hashes) ----
+
+ internal const int RerollVariant = 3;
+ static bool subscribed;
+ static readonly System.Collections.Generic.List<(PlanetTile tile, int n)> pendingHashes = new System.Collections.Generic.List<(PlanetTile, int)>();
+
+ /// <summary>Guest scenario: picks variant 3 for an empty land tile next to the colony (a command, like the window's button).</summary>
+ internal static PlanetTile SendReroll(Map map) {
+  var grid = Find.WorldGrid;
+  var l = new System.Collections.Generic.List<PlanetTile>(); grid.GetTileNeighbors(map.Tile, l);
+  var tile = l.FirstOrDefault(t => !grid[t].WaterCovered && grid[t].hilliness != Hilliness.Impassable && !Find.WorldObjects.AnyWorldObjectAt(t));
+  if (!tile.Valid) { Log.Message("[RimCoop QA CMD] no empty tile for the map reroll"); return tile; }
+  MapReroll.Send(tile, RerollVariant);
+  Log.Message("[RimCoop QA CMD] picked map variant " + RerollVariant + " for tile " + tile + " at tick " + Find.TickManager.TicksGame);
+  return tile;
+ }
+
+ /// <summary>Host and guest: after a variant is applied, the preview of that variant, hashed, outside the shared simulation.</summary>
+ static void ReportRerolls() {
+  if (!subscribed) { subscribed = true; MapReroll.Changed += (tile, n) => pendingHashes.Add((tile, n)); }
+  if (pendingHashes.Count == 0 || Session.InSimulation || LongEventHandler.AnyEventNowOrWaiting) return;
+  foreach (var (tile, n) in pendingHashes.ToList()) {
+   var r = TilePreview.Generate(tile, n);
+   uint h = 2166136261;
+   for (int i = 0; i < r.Terrain.Length; i++) { h = (h ^ (uint)(r.Terrain[i]?.shortHash ?? 0)) * 16777619; h = (h ^ (r.Rock[i] ? 1u : 0u)) * 16777619; }
+   if (r.Texture != null) UnityEngine.Object.Destroy(r.Texture);
+   Log.Message("[RimCoop QA REROLL " + (Session.Hosting ? "HOST" : "CLIENT") + "] tile=" + tile + " variant=" + n + " cells=" + r.Cells + " hash=" + h.ToString("x8"));
+  }
+  pendingHashes.Clear();
+ }
+
  internal static void Update() {
+  if (Session.Hosting || Session.Connected) ReportRerolls();
   if (!GenCommandLine.CommandLineArgPassed("rimcoopqapreviewcheck")) return;
   if (shotFrames >= 0) { Screenshot(); return; }
   if (done) return;

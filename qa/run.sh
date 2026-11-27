@@ -31,7 +31,7 @@ QA_TIMEOUT_SET="${QA_TIMEOUT:-}"
 QA_TIMEOUT="${QA_TIMEOUT:-900}"
 PORT=30513
 CODE=654321
-EXPECTED_CHECKS="paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
+EXPECTED_CHECKS="map-reroll paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
 # --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
 FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action"
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
@@ -57,6 +57,12 @@ score() {
 		# A host save changes the game (RimWorld drops stale entries while writing); the guest must repeat it.
 		if grep -q 'QA AUTOSAVE\] queued' "$host" && ! grep -q "Repeated the host's save" "$guest"; then reasons+=("guest did not repeat the host's save"); fi
 		grep -q '\[RimCoop QA DONE\]' "$guest" || reasons+=("guest scenario did not finish")
+		# A map variant picked by the guest must give the host the same map preview (terrain and rock hash).
+		local hr gr
+		hr=$(grep -o 'QA REROLL HOST\] .*' "$host" | sed 's/QA REROLL HOST\] //' | sort)
+		gr=$(grep -o 'QA REROLL CLIENT\] .*' "$guest" | sed 's/QA REROLL CLIENT\] //' | sort)
+		if [[ -z "$hr" || -z "$gr" ]]; then reasons+=("map reroll hash missing (host '${hr:0:60}', guest '${gr:0:60}')")
+		elif [[ "$hr" != "$gr" ]]; then reasons+=("map reroll differs: host '${hr:0:90}' guest '${gr:0:90}'"); fi
 		local name
 		for name in $EXPECTED_CHECKS; do
 			if grep -q "\[RimCoop QA CHECK\] $name PASS" "$guest"; then :
@@ -231,7 +237,8 @@ selftest() {
 	local d; d=$(mktemp -d)
 	local good_host='[RimCoop] Patch classes applied 28, empty 0, failed 0.
 [RimCoop] Lockstep resumed at tick 700.
-[RimCoop QA CMDRESULT HOST] tick=760 action=Draft pawn=5 result=ok'
+[RimCoop QA CMDRESULT HOST] tick=760 action=Draft pawn=5 result=ok
+[RimCoop QA REROLL HOST] tile=12,0 variant=3 cells=62500 hash=0badf00d'
 	for n in $EXPECTED_HOST_CHECKS; do good_host+=$'\n'"[RimCoop QA HOSTCHECK] $n PASS x"; done
 	local good_guest_digests="" good_host_digests="" t
 	for t in 60 120 180 240 300 360 420 480 540 600; do
@@ -240,7 +247,8 @@ selftest() {
 	done
 	local good_guest='[RimCoop] Patch classes applied 28, empty 0, failed 0.
 [RimCoop] Lockstep client ready at tick 700.
-[RimCoop QA CMDRESULT CLIENT] tick=760 action=Draft pawn=5 result=ok'
+[RimCoop QA CMDRESULT CLIENT] tick=760 action=Draft pawn=5 result=ok
+[RimCoop QA REROLL CLIENT] tile=12,0 variant=3 cells=62500 hash=0badf00d'
 	local checks=""; local n; for n in $EXPECTED_CHECKS; do checks+="[RimCoop QA CHECK] $n PASS x"$'\n'; done
 	printf '%s\n%s' "$good_host" "$good_host_digests" > "$d/host.log"; printf '%s\n%s%s[RimCoop QA DONE]\n' "$good_guest" "$good_guest_digests" "$checks" > "$d/guest.log"
 	local ok=1
@@ -262,6 +270,7 @@ selftest() {
 	bad "dropped"          'echo "[RimCoop] Guest rejected: Slow receiver" >> "$d/h.log"'
 	bad "host check fail"  'sed -i.bak "s/host-autosave PASS/host-autosave FAIL/" "$d/h.log"'
 	bad "host check gone"  'sed -i.bak "/HOSTCHECK/d" "$d/h.log"'
+	bad "map reroll differs" 'sed -i.bak "s/hash=0badf00d/hash=12345678/" "$d/g.log"'
 	bad "feature state"    'echo "[RimCoop QA FSTATE] f-x guest-only" >> "$d/g.log"; echo "[RimCoop QA FSTATE] f-x host" >> "$d/h.log"'
 	bad "save not repeated" 'echo "[RimCoop QA AUTOSAVE] queued at tick 900" >> "$d/h.log"'
 	rm -rf "$d"

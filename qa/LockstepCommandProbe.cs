@@ -37,6 +37,7 @@ static partial class LockstepCommandProbe {
 	static readonly List<IntVec3> zoneCells = new List<IntVec3>();
 	static IntVec3 orderCell = IntVec3.Invalid;
 	static int checkTick;
+	static RimWorld.Planet.PlanetTile rerollTile = RimWorld.Planet.PlanetTile.Invalid;
 
 	public static void Update() {
 		if (Session.Hosting) HostDialogChecks();
@@ -155,9 +156,10 @@ static partial class LockstepCommandProbe {
 				Check("session-alive", Session.Connected && string.IsNullOrEmpty(Session.SyncWarning), "warning='" + Session.SyncWarning + "'");
 				Next(now);
 				break;
-			case 7: Research(); Next(now); break;
+			case 7: Research(); rerollTile = PreviewCheck.SendReroll(map); Next(now); break;
 			case 8:
 				if (Find.TickManager.TicksGame - checkTick < 120) return;
+				Check("map-reroll", rerollTile.Valid && RerolledMapSeeds.Get()?.Count(rerollTile) == PreviewCheck.RerollVariant, "tile=" + rerollTile + " variant=" + (rerollTile.Valid ? RerolledMapSeeds.Get()?.Count(rerollTile) : -1) + " wanted=" + PreviewCheck.RerollVariant);
 				Check("research-tab", researchTarget != null && Find.ResearchManager.GetProject() == researchTarget, "project=" + (Find.ResearchManager.GetProject()?.defName ?? "none") + " wanted=" + (researchTarget?.defName ?? "none"));
 				Policies(actor);
 				Next(now);

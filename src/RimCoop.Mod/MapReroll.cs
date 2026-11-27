@@ -28,6 +28,9 @@ internal static class MapReroll {
 
  internal static void Register() => ModSupport.Register(Kind, Apply);
 
+ /// <summary>A tile got a new variant (on every peer, inside the shared simulation).</summary>
+ internal static event System.Action<PlanetTile, int>? Changed;
+
  internal static string Key(PlanetTile tile) => (tile.Layer?.LayerID ?? 0) + ":" + tile.tileId;
 
  internal static bool HasMap(PlanetTile tile) => Find.WorldObjects.MapParentAt(tile) is MapParent p && p.HasMap;
@@ -62,6 +65,7 @@ internal static class MapReroll {
 
  /// <summary>The player picks variant <paramref name="n"/> for the tile (0: the original map).</summary>
  internal static void Send(PlanetTile tile, int n) {
+  Log.Message("[RimCoop] Map variant " + n + " picked for tile " + tile + ".");
   if (!Session.LockstepInputActive) { Change(tile, n, true); return; }
   ModSupport.Submit(Kind, null, Key(tile), z: n);
  }
@@ -79,6 +83,7 @@ internal static class MapReroll {
   var store = RerolledMapSeeds.Get();
   if (store == null) return "Invalid tile";
   store.Set(tile, n);
+  try { Changed?.Invoke(tile, n); } catch (System.Exception e) { Log.Warning("[RimCoop] Map reroll listener failed: " + e.Message); }
   if (tell) Messages.Message(n == 0 ? CoopUi.T("MapReroll.DoneReset") : CoopUi.T("MapReroll.Done", n), new GlobalTargetInfo(tile), MessageTypeDefOf.NeutralEvent, false);
   return null;
  }
