@@ -14,7 +14,7 @@ using Frame=RimCoop.Core.Frame;
 
 namespace RimCoop {
 public sealed class CoopMod : Mod {
- public CoopMod(ModContentPack content):base(content){CoopLog.Init();RimCoopSettings.Current=GetSettings<RimCoopSettings>();ApplyPatches();Log.Message("[RimCoop] Initialized; Root.Update patch installed; protocol "+Wire.Version);}
+ public CoopMod(ModContentPack content):base(content){CoopLog.Init();RimCoopSettings.Current=GetSettings<RimCoopSettings>();ApplyPatches();Log.Message("[RimCoop] Initialized; patches follow when the game has loaded; protocol "+Wire.Version);}
  // PatchAll aborts on the first incompatible target, which silently disables the whole mod
  // when RimWorld changes one method signature. Apply each class independently instead.
  /// <summary>A patch class whose targets could not all be patched at once: each target on its own.</summary>
@@ -40,9 +40,38 @@ public sealed class CoopMod : Mod {
   return done;
  }
 
+ /// <summary>
+ /// In RimCoop's constructor only what must be in place before the other mods' constructors and static
+ /// constructors: the Multiplayer API host and the [PatchEarly] classes. Everything else waits for
+ /// <see cref="ApplyDeferredPatches"/>.
+ /// </summary>
  static void ApplyPatches(){
+  var all=typeof(CoopMod).Assembly.GetTypes().Where(t=>t.GetCustomAttributes(typeof(HarmonyPatch),true).Any()&&ModSupport.PatchApplies(t)).OrderBy(t=>t.FullName).ToArray();
+  var early=all.Where(ModSupport.Early).ToArray();
+  if(early.Length>0){var (a,e,f)=PatchClasses(early);Log.Message("[RimCoop] Early patch classes applied "+a+", empty "+e+", failed "+f+".");}
+  deferredPatches=all.Where(t=>!ModSupport.Early(t)).ToArray();
+  ModSupport.Init();
+ }
+
+ static Type[] deferredPatches=Array.Empty<Type>();
+
+ /// <summary>
+ /// The patches, applied once the game has loaded (StaticConstructorOnStartup: main thread, defs,
+ /// translations and textures ready). Patching a method on Mono can run the static constructors of the
+ /// classes it touches at once, and many patches reach other mods' code (every designator, button, letter
+ /// of every mod; the randomness rewrite of ModDeterminism). In RimCoop's own constructor that was too
+ /// early: Adaptive Storage's ContentsITab and ThingExtensions read translations and defs in their static
+ /// constructors, failed, and stayed broken for the whole session (storage tab, map generation); other
+ /// mods' icons were loaded off the main thread. Nothing of RimCoop's is needed while the game loads.
+ /// </summary>
+ internal static void ApplyDeferredPatches(){
+  var (applied,empty,failed)=PatchClasses(deferredPatches);
+  Log.Message("[RimCoop] Patch classes applied "+applied+", empty "+empty+", failed "+failed+".");
+  ModSupport.InitDeferred();
+ }
+
+ static (int applied,int empty,int failed) PatchClasses(IEnumerable<Type> types){
   var harmony=new Harmony("stickeers.rimcoop");int applied=0,empty=0,failed=0;
-  var types=typeof(CoopMod).Assembly.GetTypes().Where(t=>t.GetCustomAttributes(typeof(HarmonyPatch),true).Any()&&ModSupport.PatchApplies(t)).OrderBy(t=>t.FullName).ToArray();
   foreach(var type in types){
    try{int count=harmony.CreateClassProcessor(type).Patch().Count;if(count==0){empty++;Log.Warning("[RimCoop] Patch class "+type.Name+" resolved no target methods; RimWorld API may have changed.");}else applied++;}
    catch(Exception e){
@@ -53,8 +82,7 @@ public sealed class CoopMod : Mod {
     else{failed++;Log.Error("[RimCoop] Patch class "+type.Name+" could not be applied: "+e.GetBaseException().Message);}
    }
   }
-  Log.Message("[RimCoop] Patch classes applied "+applied+", empty "+empty+", failed "+failed+".");
-  ModSupport.Init();
+  return (applied,empty,failed);
  }
  public override string SettingsCategory()=>"RimCoop";
  public override void DoSettingsWindowContents(Rect rect){

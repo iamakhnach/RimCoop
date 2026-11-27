@@ -9,6 +9,11 @@ using Verse;
 using Verse.Sound;
 
 namespace RimCoop {
+/// <summary>A patch class applied in RimCoop's constructor rather than after loading: it must be in place
+/// before another mod's own constructor runs (Multiplayer Compatibility's loader).</summary>
+[AttributeUsage(AttributeTargets.Class)]
+internal sealed class PatchEarlyAttribute : Attribute { }
+
 /// <summary>A patch class that is applied only when the mod with this package id is active.</summary>
 [AttributeUsage(AttributeTargets.Class)]
 internal sealed class ForModAttribute : Attribute {
@@ -28,6 +33,9 @@ internal static class ModSupport {
  internal static bool Active(string packageId) =>
   LoadedModManager.RunningModsListForReading.Any(m => string.Equals(m.PackageIdPlayerFacing, packageId, StringComparison.OrdinalIgnoreCase));
 
+ /// <summary>Applied in RimCoop's constructor; every other patch class waits until the game has loaded (CoopMod.ApplyDeferredPatches).</summary>
+ internal static bool Early(Type patchClass) => patchClass.GetCustomAttributes(typeof(PatchEarlyAttribute), false).Any();
+
  internal static bool PatchApplies(Type patchClass) {
   var attribute = patchClass.GetCustomAttributes(typeof(ForModAttribute), false).OfType<ForModAttribute>().FirstOrDefault();
   return attribute == null || Active(attribute.PackageId);
@@ -38,8 +46,15 @@ internal static class ModSupport {
  static readonly Dictionary<string, Func<Intent, string?>> handlers = new Dictionary<string, Func<Intent, string?>>(StringComparer.Ordinal);
  static bool registered;
 
- /// <summary>Called once at startup, after the patches: command handlers and designator hooks of the active mods.</summary>
+ /// <summary>Called once from RimCoop's constructor: the Multiplayer API host, which other mods look for in
+ /// their own constructors and static constructors.</summary>
  internal static void Init() {
+  MpApi.MpBridge.Install();
+ }
+
+ /// <summary>After the game has loaded and the patches are in place: command handlers and designator hooks of
+ /// the active mods, the randomness rewrite, mods whose methods are synchronized whole.</summary>
+ internal static void InitDeferred() {
   if (registered) return;
   registered = true;
   try {
@@ -50,11 +65,10 @@ internal static class ModSupport {
    if (Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
    if (Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
-  // Mods that support the Multiplayer mod: RimCoop hosts its API (MpApi/MpBridge.cs).
-  MpApi.MpBridge.Install();
   // Randomness and wall-clock time in mods' code, deterministic inside the shared simulation (ModDeterminism.cs).
   ModDeterminism.Install();
  }
+
 
  /// <summary>Every frame (Root.Update).</summary>
  internal static void Update() {
@@ -148,10 +162,12 @@ static class ModQuietSoundPatch {
  static bool Prefix() => !ModSupport.Quiet;
 }
 
-/// <summary>After every mod's static constructors: reports whether each copy of the Multiplayer API found RimCoop.</summary>
+/// <summary>At startup, on the main thread with everything loaded: RimCoop's patches of other mods' code, then a
+/// report whether each copy of the Multiplayer API found RimCoop.</summary>
 [StaticConstructorOnStartup]
 static class ModSupportStartupCheck {
  static ModSupportStartupCheck() {
+  try { CoopMod.ApplyDeferredPatches(); } catch (Exception e) { Log.Error("[RimCoop] Mod support patches could not be applied: " + e); }
   try { MpApi.MpBridge.CheckEnabled(); } catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API check failed: " + e.Message); }
  }
 }

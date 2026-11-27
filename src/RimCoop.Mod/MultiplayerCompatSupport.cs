@@ -22,6 +22,7 @@ internal static class MultiplayerCompatSupport {
 }
 
 [ForMod(MultiplayerCompatSupport.PackageId)]
+[PatchEarly]
 [HarmonyPatch]
 static class MultiplayerCompatClearCachesPatch {
  static bool Prepare() => MultiplayerCompatSupport.ClearCaches != null;
