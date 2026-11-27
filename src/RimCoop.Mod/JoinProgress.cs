@@ -23,6 +23,12 @@ public static partial class Session {
  /// <summary>True while nothing has arrived from the host for a noticeable time.</summary>
  internal static bool JoinStalled;
 
+ /// <summary>The join's stage and numbers, for the loading screen (LoadingScreen.cs).</summary>
+ internal enum JoinStep { None, Connecting, Waiting, Downloading, Loading }
+ internal static JoinStep JoinStage;
+ internal static long JoinGot, JoinTotal, JoinReceivedAll;
+ internal static double JoinSpeedBps, JoinStageSeconds, JoinEtaSeconds = -1, JoinSilentSeconds;
+
  static double joinStartedAt = -1, joinConnectedAt = -1, joinDownloadAt = -1, joinLoadingAt = -1, joinLogAt;
  static double joinSampleAt, joinSpeed;
  static long joinSampleBytes, joinDownloadedBytes;
@@ -45,6 +51,7 @@ public static partial class Session {
 
  static void JoinProgressReset() {
   JoinDetail = ""; JoinFraction = -1f; JoinStalled = false;
+  JoinStage = JoinStep.None; JoinGot = JoinTotal = JoinReceivedAll = 0; JoinSpeedBps = JoinStageSeconds = JoinSilentSeconds = 0; JoinEtaSeconds = -1;
   joinStartedAt = joinConnectedAt = joinDownloadAt = joinLoadingAt = -1;
   joinSpeed = 0; joinSampleBytes = 0; joinSampleAt = 0; joinDownloadedBytes = 0; joinTimeoutRaised = false;
  }
@@ -58,6 +65,7 @@ public static partial class Session {
    if (joinStartedAt < 0) joinStartedAt = now;
    double waited = now - joinStartedAt;
    JoinDetail = F("Join.Connecting", FormatDuration(waited)) + (waited > 8 ? "\n" + F("Join.ConnectingSlow") : "");
+   JoinStage = JoinStep.Connecting; JoinStageSeconds = waited;
    JoinFraction = -1f; JoinStalled = false;
    LogJoin(now, "connecting for " + FormatDuration(waited));
    return;
@@ -73,6 +81,7 @@ public static partial class Session {
   if (!joinTimeoutRaised && joinLoadingAt < 0) { peer.SetReadTimeout(JoinReadTimeoutMs); joinTimeoutRaised = true; }
 
   double silent = peer.MsSinceLastFrame / 1000.0;
+  JoinSilentSeconds = silent; JoinReceivedAll = peer.BytesReceived;
   JoinStalled = silent >= StallWarnSeconds;
   if (JoinStalled) DiagJoinSilence(silent);
   string stall = JoinStalled ? "\n" + F("Join.Stalled", ((int)silent).ToString(CultureInfo.InvariantCulture), (peer.ReadTimeoutMs / 1000).ToString(CultureInfo.InvariantCulture)) : "";
@@ -94,6 +103,8 @@ public static partial class Session {
     ? F("Join.DownloadStats", FormatSize(joinSpeed), FormatDuration(elapsed), FormatDuration((total - got) / joinSpeed))
     : F("Join.DownloadStatsNoEta", FormatSize(joinSpeed), FormatDuration(elapsed));
    JoinDetail = line1 + "\n" + line2 + stall;
+   JoinStage = JoinStep.Downloading; JoinGot = got; JoinTotal = total; JoinSpeedBps = joinSpeed; JoinStageSeconds = elapsed;
+   JoinEtaSeconds = joinSpeed > 1 && got < total ? (total - got) / joinSpeed : -1;
    LogJoin(now, "downloading " + FormatSize(got) + " / " + FormatSize(total) + ", " + FormatSize(joinSpeed) + "/s, " + FormatDuration(elapsed) + (JoinStalled ? ", NO DATA for " + (int)silent + " s" : ""));
    return;
   }
@@ -103,6 +114,7 @@ public static partial class Session {
    double took = joinDownloadAt < 0 ? 0 : Math.Max(0.1, joinLoadingAt - joinDownloadAt);
    JoinFraction = -1f;
    JoinDetail = F("Join.Loading", FormatSize(joinDownloadedBytes), FormatDuration(took), FormatSize(joinDownloadedBytes / took), FormatDuration(now - joinLoadingAt));
+   JoinStage = JoinStep.Loading; JoinGot = JoinTotal = joinDownloadedBytes; JoinSpeedBps = joinDownloadedBytes / took; JoinStageSeconds = now - joinLoadingAt; JoinEtaSeconds = -1;
    LogJoin(now, "loading the colony for " + FormatDuration(now - joinLoadingAt));
    return;
   }
@@ -110,6 +122,7 @@ public static partial class Session {
   JoinFraction = -1f;
   string host = PauseStage.Length > 0 ? "\n" + F("Join.WaitingHost", LocalizeLines(PauseStage)) : "";
   JoinDetail = F("Join.Waiting", FormatDuration(now - joinConnectedAt)) + host + "\n" + F("Join.Total", FormatSize(peer.BytesReceived)) + stall;
+  JoinStage = JoinStep.Waiting; JoinStageSeconds = now - joinConnectedAt; JoinEtaSeconds = -1;
   LogJoin(now, "waiting for the host's colony " + FormatDuration(now - joinConnectedAt) + ", received " + FormatSize(peer.BytesReceived) + (JoinStalled ? ", NO DATA for " + (int)silent + " s" : "") + (PauseStage.Length > 0 ? ", host: " + LocalizeLines(PauseStage) : ""));
  }
 

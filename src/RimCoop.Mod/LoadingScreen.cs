@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using HarmonyLib;
 using UnityEngine;
@@ -109,38 +110,80 @@ public sealed class Window_CoopLoading : Window {
 
  public override void DoWindowContents(Rect rect) {
   windowRect = new Rect(0f, 0f, UI.screenWidth, UI.screenHeight);
-  string what = LoadingScreen.Waiting(out string title, out string detail);
+  string what = LoadingScreen.Waiting(out string title, out _);
   if (what != lastWhat) { lastWhat = what; whatSince = Time.realtimeSinceStartup; }
   if (what.Length == 0) return;
-  Widgets.DrawBoxSolid(rect, new Color(0.05f, 0.05f, 0.06f, 0.94f));
+  // Opaque: nothing of the menu behind (a Steam message box, the lobby) shows through.
+  Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.035f, 0.045f, 1f));
 
-  float w = Math.Min(720f, rect.width - 80f);
-  float x = (rect.width - w) / 2f, y = rect.height * 0.32f;
+  float w = Math.Min(680f, rect.width - 60f), h = 420f;
+  var panel = new Rect((rect.width - w) / 2f, (rect.height - h) / 2f, w, h);
+  Widgets.DrawMenuSection(panel);
+  var r = panel.ContractedBy(22f);
+  float y = r.y;
   int dots = (int)(Time.realtimeSinceStartup * 2f) % 4;
-  Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperCenter;
-  GUI.color = Accent;
-  Widgets.Label(new Rect(x, y, w, 40f), title + new string('.', dots));
-  GUI.color = Color.white;
-  y += 48f;
-  Text.Font = GameFont.Small;
-  if (Session.JoinFraction >= 0f) { Widgets.FillableBar(new Rect(x + 40f, y, w - 80f, 16f), Session.JoinFraction); y += 26f; }
-  if (detail.Length > 0) {
-   GUI.color = Session.JoinStalled ? Warn : Subtle;
-   float h = Text.CalcHeight(detail, w);
-   Widgets.Label(new Rect(x, y, w, h), detail);
-   GUI.color = Color.white;
-   y += h + 10f;
+  Text.Font = GameFont.Medium; GUI.color = Accent;
+  Widgets.Label(new Rect(r.x, y, r.width, 34f), title + new string('.', dots));
+  GUI.color = Color.white; Text.Font = GameFont.Small;
+  y += 44f;
+
+  // The steps: the host's work, the host saving the colony, the download, loading it here.
+  var stage = Session.JoinStage;
+  int current = what != "colony" && stage != Session.JoinStep.Downloading && stage != Session.JoinStep.Loading ? 0
+   : stage == Session.JoinStep.Downloading ? 2 : stage == Session.JoinStep.Loading ? 3 : 1;
+  string[] steps = { T(what == "colony" ? "Loading.StepHostDone" : "Loading.StepHost"), T("Loading.StepSave"), T("Loading.StepDownload"), T("Loading.StepLoad") };
+  float sw = r.width / steps.Length;
+  for (int i = 0; i < steps.Length; i++) {
+   var cell = new Rect(r.x + i * sw, y, sw - 6f, 30f);
+   Widgets.DrawBoxSolid(cell, i < current ? new Color(0.25f, 0.4f, 0.22f, 0.6f) : i == current ? new Color(0.45f, 0.38f, 0.2f, 0.7f) : new Color(1f, 1f, 1f, 0.05f));
+   GUI.color = i <= current ? Color.white : Subtle;
+   Text.Anchor = TextAnchor.MiddleCenter; Text.Font = GameFont.Tiny;
+   Widgets.Label(cell, (i < current ? "✓ " : "") + steps[i]);
+   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
   }
-  GUI.color = Subtle;
-  Widgets.Label(new Rect(x, y, w, 24f), T("Loading.Elapsed", Session.FormatDuration(Time.realtimeSinceStartup - whatSince)));
-  y += 26f;
-  float hh = Text.CalcHeight(T("Loading.Hint"), w);
-  Widgets.Label(new Rect(x, y, w, hh), T("Loading.Hint"));
+  y += 44f;
+
+  // The bar: the real share while downloading, a moving stripe otherwise.
+  var bar = new Rect(r.x, y, r.width, 26f);
+  Widgets.DrawBoxSolid(bar, new Color(1f, 1f, 1f, 0.06f));
+  if (stage == Session.JoinStep.Downloading && Session.JoinTotal > 0) {
+   float f = Mathf.Clamp01((float)Session.JoinGot / Session.JoinTotal);
+   Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * f, bar.height), new Color(0.38f, 0.62f, 0.32f, 0.9f));
+   Text.Anchor = TextAnchor.MiddleCenter; Widgets.Label(bar, ((int)(f * 100f)) + "%"); Text.Anchor = TextAnchor.UpperLeft;
+  } else {
+   float t = (Time.realtimeSinceStartup * 0.6f) % 1.3f - 0.3f;
+   var seg = new Rect(bar.x + bar.width * Mathf.Clamp01(t), bar.y, bar.width * 0.3f, bar.height);
+   seg.xMax = Math.Min(seg.xMax, bar.xMax);
+   Widgets.DrawBoxSolid(seg, new Color(0.85f, 0.75f, 0.55f, 0.45f));
+  }
+  y += 38f;
+
+  // The numbers.
+  string size = Session.JoinTotal > 0 ? Session.FormatSize(Session.JoinGot) + " / " + Session.FormatSize(Session.JoinTotal) : T("Loading.SizeUnknown");
+  var rows = new List<(string, string, Color)> {
+   (T("Loading.Downloaded"), size, Color.white),
+   (T("Loading.Speed"), Session.JoinSpeedBps > 1 ? Session.FormatSize(Session.JoinSpeedBps) + "/s" : "—", Color.white),
+   (T("Loading.Eta"), Session.JoinEtaSeconds >= 0 ? Session.FormatDuration(Session.JoinEtaSeconds) : "—", Color.white),
+   (T("Loading.Elapsed"), Session.FormatDuration(Time.realtimeSinceStartup - whatSince), Color.white),
+   (T("Loading.Received"), Session.FormatSize(Session.JoinReceivedAll), Color.white),
+   (T("Loading.LastData"), Session.JoinSilentSeconds < 1 ? T("Loading.Now") : Session.FormatDuration(Session.JoinSilentSeconds), Session.JoinStalled ? Warn : Color.white),
+  };
+  float cw = r.width / 2f;
+  for (int i = 0; i < rows.Count; i++) {
+   var cell = new Rect(r.x + (i % 2) * cw, y + (i / 2) * 26f, cw - 10f, 24f);
+   GUI.color = Subtle; Widgets.Label(new Rect(cell.x, cell.y, cell.width * 0.5f, 24f), rows[i].Item1);
+   GUI.color = rows[i].Item3; Widgets.Label(new Rect(cell.x + cell.width * 0.5f, cell.y, cell.width * 0.5f, 24f), rows[i].Item2);
+   GUI.color = Color.white;
+  }
+  y += 3 * 26f + 10f;
+  GUI.color = Session.JoinStalled ? Warn : Subtle;
+  string hint = Session.JoinStalled ? T("Loading.StalledHint") : T("Loading.Hint");
+  float hh = Text.CalcHeight(hint, r.width);
+  Widgets.Label(new Rect(r.x, y, r.width, hh), hint);
   GUI.color = Color.white;
-  Text.Anchor = TextAnchor.UpperLeft;
-  y += hh + 16f;
-  if (Widgets.ButtonText(new Rect(rect.width / 2f - 186f, y, 180f, 32f), T("Loading.Hide"))) LoadingScreen.Hide(what);
-  if (Widgets.ButtonText(new Rect(rect.width / 2f + 6f, y, 180f, 32f), T("Loading.Leave")))
+  float by = panel.yMax - 22f - 32f;
+  if (Widgets.ButtonText(new Rect(panel.center.x - 186f, by, 180f, 32f), T("Loading.Hide"))) LoadingScreen.Hide(what);
+  if (Widgets.ButtonText(new Rect(panel.center.x + 6f, by, 180f, 32f), T("Loading.Leave")))
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("Loading.LeaveConfirm"), Session.Stop, true));
  }
 }

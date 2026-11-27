@@ -287,12 +287,25 @@
   <RimCoop.Loading.Save>The host is loading the save "{0}"</RimCoop.Loading.Save>
   <RimCoop.Loading.SaveNoName>The host is loading a save</RimCoop.Loading.SaveNoName>
   <RimCoop.Loading.Other>The host is busy: {0}</RimCoop.Loading.Other>
-  <RimCoop.Loading.Elapsed>Elapsed: {0}</RimCoop.Loading.Elapsed>
+  <RimCoop.Loading.Elapsed>Elapsed</RimCoop.Loading.Elapsed>
   <RimCoop.Loading.Hint>This can take a few minutes. The colony appears here by itself; there is nothing to press.</RimCoop.Loading.Hint>
   <RimCoop.Loading.Hide>Hide</RimCoop.Loading.Hide>
   <RimCoop.Loading.Leave>Disconnect</RimCoop.Loading.Leave>
   <RimCoop.Loading.LeaveConfirm>Disconnect from the host? To play together you will have to join again.</RimCoop.Loading.LeaveConfirm>
   <RimCoop.SetupHostChoosesLook>Only the host chooses. Click a pawn on the left to look at it; the "i" button shows details.</RimCoop.SetupHostChoosesLook>
+  <RimCoop.Loading.StepHost>The host prepares the colony</RimCoop.Loading.StepHost>
+  <RimCoop.Loading.StepHostDone>Colony created</RimCoop.Loading.StepHostDone>
+  <RimCoop.Loading.StepSave>The host saves it for you</RimCoop.Loading.StepSave>
+  <RimCoop.Loading.StepDownload>Download</RimCoop.Loading.StepDownload>
+  <RimCoop.Loading.StepLoad>Loading here</RimCoop.Loading.StepLoad>
+  <RimCoop.Loading.SizeUnknown>known once the host has saved the colony</RimCoop.Loading.SizeUnknown>
+  <RimCoop.Loading.Downloaded>Downloaded</RimCoop.Loading.Downloaded>
+  <RimCoop.Loading.Speed>Speed</RimCoop.Loading.Speed>
+  <RimCoop.Loading.Eta>Remaining</RimCoop.Loading.Eta>
+  <RimCoop.Loading.Received>Received in all</RimCoop.Loading.Received>
+  <RimCoop.Loading.LastData>Last data</RimCoop.Loading.LastData>
+  <RimCoop.Loading.Now>just now</RimCoop.Loading.Now>
+  <RimCoop.Loading.StalledHint>Nothing has come from the host for a while. If it stays like this, check that the host's game is not minimized or frozen, or reconnect.</RimCoop.Loading.StalledHint>
   <RimCoop.SetupHostChoosesScenario>The host chose: {0}. Click scenarios to compare them — the choice stays with the host.</RimCoop.SetupHostChoosesScenario>
   <RimCoop.SetupHostChoosesIdeo>Only the host chooses. Click ideoligions and styles to look at them.</RimCoop.SetupHostChoosesIdeo>
   <RimCoop.SetupBackToHost>← Back to the host's choice</RimCoop.SetupBackToHost>

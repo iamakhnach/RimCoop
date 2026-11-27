@@ -287,12 +287,25 @@
   <RimCoop.Loading.Save>Хост загружает сохранение «{0}»</RimCoop.Loading.Save>
   <RimCoop.Loading.SaveNoName>Хост загружает сохранение</RimCoop.Loading.SaveNoName>
   <RimCoop.Loading.Other>Хост занят: {0}</RimCoop.Loading.Other>
-  <RimCoop.Loading.Elapsed>Прошло: {0}</RimCoop.Loading.Elapsed>
+  <RimCoop.Loading.Elapsed>Прошло</RimCoop.Loading.Elapsed>
   <RimCoop.Loading.Hint>Это может занять несколько минут. Колония появится у вас сама, ничего нажимать не нужно.</RimCoop.Loading.Hint>
   <RimCoop.Loading.Hide>Скрыть</RimCoop.Loading.Hide>
   <RimCoop.Loading.Leave>Отключиться</RimCoop.Loading.Leave>
   <RimCoop.Loading.LeaveConfirm>Отключиться от хоста? Чтобы играть вместе, придётся подключиться заново.</RimCoop.Loading.LeaveConfirm>
   <RimCoop.SetupHostChoosesLook>Выбирает только хост. Нажмите на пешку слева, чтобы посмотреть её; кнопка «i» открывает подробности.</RimCoop.SetupHostChoosesLook>
+  <RimCoop.Loading.StepHost>Хост готовит колонию</RimCoop.Loading.StepHost>
+  <RimCoop.Loading.StepHostDone>Колония создана</RimCoop.Loading.StepHostDone>
+  <RimCoop.Loading.StepSave>Хост сохраняет её для вас</RimCoop.Loading.StepSave>
+  <RimCoop.Loading.StepDownload>Скачивание</RimCoop.Loading.StepDownload>
+  <RimCoop.Loading.StepLoad>Загрузка у вас</RimCoop.Loading.StepLoad>
+  <RimCoop.Loading.SizeUnknown>станет известно, когда хост сохранит колонию</RimCoop.Loading.SizeUnknown>
+  <RimCoop.Loading.Downloaded>Скачано</RimCoop.Loading.Downloaded>
+  <RimCoop.Loading.Speed>Скорость</RimCoop.Loading.Speed>
+  <RimCoop.Loading.Eta>Осталось</RimCoop.Loading.Eta>
+  <RimCoop.Loading.Received>Принято всего</RimCoop.Loading.Received>
+  <RimCoop.Loading.LastData>Последние данные</RimCoop.Loading.LastData>
+  <RimCoop.Loading.Now>только что</RimCoop.Loading.Now>
+  <RimCoop.Loading.StalledHint>От хоста давно ничего не приходит. Если так останется долго, проверьте, что игра хоста не свёрнута и не зависла, или переподключитесь.</RimCoop.Loading.StalledHint>
   <RimCoop.SetupHostChoosesScenario>Хост выбрал: {0}. Нажимайте на сценарии, чтобы сравнить их — выбор останется за хостом.</RimCoop.SetupHostChoosesScenario>
   <RimCoop.SetupHostChoosesIdeo>Выбирает только хост. Нажимайте на идеологии и стили, чтобы посмотреть их.</RimCoop.SetupHostChoosesIdeo>
   <RimCoop.SetupBackToHost>← К выбору хоста</RimCoop.SetupBackToHost>
