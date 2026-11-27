@@ -311,7 +311,10 @@ static class GizmoPressPatch {
 
  [ThreadStatic] static int depth;
 
- static bool Prefix(Command __instance, Event ev, out bool __state) {
+ // The event by position: overrides in mods may name the parameter otherwise (Vehicle Framework's
+ // Command_Turret), and Harmony binds named parameters by name.
+ static bool Prefix(Command __instance, Event __0, out bool __state) {
+  var ev = __0;
   __state = false;
   if (depth > 0) return true;                       // base.ProcessInput of an override already handled
   if (!EditWatch.Active) return true;
