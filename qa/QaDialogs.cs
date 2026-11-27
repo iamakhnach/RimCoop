@@ -73,7 +73,9 @@ internal static class QaDialogs {
      // A harmless ability every peer grants to the same colonist (the storyteller does not hand them out).
      var pawn = Find.AnyPlayerHomeMap?.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).FirstOrDefault();
      if (pawn?.abilities == null) return "No colonist for the QA ability";
-     foreach (var def in DefDatabase<AbilityDef>.AllDefsListForReading.Where(d => !d.hostile && d.abilityClass == typeof(Ability) && !d.IsPsycast).OrderBy(d => d.defName)) {
+     // Abilities of the game and its DLC only: a mod's ability (Alpha Genes' sterilizing breath) may need
+     // more than a free cell next to the caster and would fail the check for reasons of its own.
+     foreach (var def in DefDatabase<AbilityDef>.AllDefsListForReading.Where(d => !d.hostile && d.abilityClass == typeof(Ability) && !d.IsPsycast && d.modContentPack?.IsOfficialMod == true).OrderBy(d => d.defName)) {
       if (pawn.abilities.GetAbility(def, true) != null) continue;
       pawn.abilities.GainAbility(def);
       var ability = pawn.abilities.GetAbility(def, false);
