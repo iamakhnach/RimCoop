@@ -154,6 +154,8 @@ public sealed class RimCoopSettings : ModSettings {
  public string lastAddress = "", lastPort = "30503";
  /// <summary>"address|port|code" to join again after a restart for the host's mods ("" none).</summary>
  public string pendingJoin = "";
+ /// <summary>Hosts this player joined, newest first: "address|port|UTC ticks" per line (at most 5).</summary>
+ public string recentHosts = "";
  public override void ExposeData() {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
@@ -162,6 +164,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref lastAddress, "lastAddress", "");
   Scribe_Values.Look(ref lastPort, "lastPort", "30503");
   Scribe_Values.Look(ref pendingJoin, "pendingJoin", "");
+  Scribe_Values.Look(ref recentHosts, "recentHosts", "");
  }
 }
 

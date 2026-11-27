@@ -33,11 +33,11 @@ public sealed class CoopMenuWindow : Window {
  public CoopMenuWindow(bool join = false, bool console = false) {
   if (join) { joinTab = true; consoleTab = false; }
   if (console) consoleTab = true;
-  doCloseX = true; doCloseButton = false; forcePause = false; absorbInputAroundWindow = true; closeOnClickedOutside = false;
+  doCloseX = true; doCloseButton = false; forcePause = false; absorbInputAroundWindow = true; closeOnClickedOutside = false; closeOnAccept = false;
  }
 
  bool InLobby => (Session.Hosting && Session.LobbyActive) || (Session.Connected && Session.Lobby != null && Session.CurrentStage == Session.Stage.Lobby);
- public override Vector2 InitialSize => new Vector2(660f, SteamTransport.Available ? 720f : 600f);
+ public override Vector2 InitialSize => new Vector2(660f, Math.Min(UI.screenHeight - 40f, SteamTransport.Available ? 860f : 720f));
  static Vector2 LobbySize => new Vector2(Math.Min(1100f, UI.screenWidth - 40f), Math.Min(720f, UI.screenHeight - 40f));
 
  static string NewRoomCode() {
@@ -95,7 +95,7 @@ public sealed class CoopMenuWindow : Window {
   y += 26f;
   var addresses = Session.LocalAddresses();
   if (addresses.Count == 0) { y += Colored(new Rect(r.x + 132f, y, r.width - 132f, 40f), T("NoAddress"), Warn) + 6f; }
-  foreach (var a in addresses.Take(3)) { CopyRow(new Rect(r.x, y, r.width, 26f), "", a); y += 28f; }
+  foreach (var a in addresses.Take(3)) { CopyRow(new Rect(r.x, y, r.width, 26f), JoinHelpers.KindText(JoinHelpers.Classify(a)), a); y += 28f; }
   y += 6f;
   if (SteamTransport.Available) y += Colored(new Rect(r.x, y, r.width, 60f), T("SteamHostHint"), Good) + 8f;
   y += Hint(new Rect(r.x, y, r.width, 80f), T("InternetHint")) + 10f;
@@ -164,20 +164,94 @@ public sealed class CoopMenuWindow : Window {
   float y = r.y;
   bool busy = Session.Busy || Session.CurrentStage == Session.Stage.Retrying || (Session.Connected && !InLobby);
   if (SteamTransport.Available) y = DrawSteamFriends(new Rect(r.x, y, r.width, 150f), busy || inGame) + 10f;
-  y += Hint(new Rect(r.x, y, r.width, 60f), T(SteamTransport.Available ? "JoinIntroSteam" : "JoinIntro")) + 16f;
+  y += Hint(new Rect(r.x, y, r.width, 60f), T(SteamTransport.Available ? "JoinIntroSteam" : "JoinIntro")) + 10f;
 
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, 150f, 24f), T("HostAddress")); GUI.color = Color.white;
-  JoinAddress = Widgets.TextField(new Rect(r.x + 152f, y, r.width - 152f, 28f), JoinAddress ?? "").Trim();
-  y += 36f;
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, 150f, 24f), T("Port")); GUI.color = Color.white;
-  JoinPort = Digits(Widgets.TextField(new Rect(r.x + 152f, y, 100f, 28f), JoinPort ?? ""), 5);
-  y += 36f;
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, 150f, 24f), T("RoomCode")); GUI.color = Color.white;
+  // An invitation copied from the host (or any message with an address and a code).
+  var paste = new Rect(r.x, y, 230f, 30f);
+  TooltipHandler.TipRegion(paste, T("JoinPasteTip"));
+  if (Widgets.ButtonText(paste, T("JoinPaste")) && !busy) PasteInvite();
+  if (pasteNote.Length > 0) Colored(new Rect(paste.xMax + 10f, y + 5f, r.width - paste.width - 10f, 24f), pasteNote.Truncate(r.width - paste.width - 10f), pasteNoteColor);
+  y += 38f;
+
+  var recent = JoinHelpers.RecentHosts();
+  if (recent.Count > 0) {
+   GUI.color = Subtle; Widgets.Label(new Rect(r.x, y, r.width, 24f), T("JoinRecent")); GUI.color = Color.white;
+   y += 24f;
+   for (int i = 0; i < recent.Count && i < 3; i++) {
+    var h = recent[i];
+    var row = new Rect(r.x, y, r.width, 26f);
+    if (i % 2 == 1) Widgets.DrawLightHighlight(row);
+    Widgets.DrawHighlightIfMouseover(row);
+    string label = h.Address + (SteamTransport.TryParseAddress(h.Address, out _) ? "" : ":" + h.Port);
+    Widgets.Label(new Rect(row.x + 6f, row.y + 3f, row.width * 0.5f, 24f), label.Truncate(row.width * 0.5f));
+    GUI.color = Subtle;
+    Widgets.Label(new Rect(row.x + row.width * 0.5f, row.y + 3f, row.width * 0.5f - 130f, 24f), (h.When == DateTime.MinValue ? "" : h.When.ToString("g")).Truncate(row.width * 0.5f - 130f));
+    GUI.color = Color.white;
+    if (Widgets.ButtonText(new Rect(row.xMax - 124f, row.y + 1f, 96f, 24f), T("JoinRecentUse")) && !busy) {
+     JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = "";
+    }
+    var remove = new Rect(row.xMax - 24f, row.y + 2f, 22f, 22f);
+    TooltipHandler.TipRegion(remove, T("JoinRecentForget"));
+    if (Widgets.ButtonImage(remove, TexButton.Delete)) JoinHelpers.Forget(h);
+    y += 28f;
+   }
+   y += 6f;
+  }
+
+  const float labelW = 150f;
+  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, labelW, 24f), T("HostAddress")); GUI.color = Color.white;
+  string typed = Widgets.TextField(new Rect(r.x + labelW + 2f, y, r.width - labelW - 2f, 28f), JoinAddress ?? "").Trim();
+  if (typed != JoinAddress) { JoinAddress = typed; JoinHelpers.ResetProbe(); }
+  y += 30f;
+  var (address, portInAddress) = JoinHelpers.SplitPort(JoinAddress ?? "");
+  var kind = JoinHelpers.Classify(address);
+  bool steam = kind == JoinHelpers.Kind.Steam;
+  if (kind != JoinHelpers.Kind.Empty) {
+   string note = JoinHelpers.KindText(kind) + (portInAddress != null ? " · " + T("JoinPortFromAddress", portInAddress) : "");
+   Text.Font = GameFont.Tiny;
+   Colored(new Rect(r.x + labelW + 4f, y, r.width - labelW - 4f, 20f), note.Truncate(r.width - labelW - 4f), JoinHelpers.KindColor(kind));
+   Text.Font = GameFont.Small;
+  }
+  y += 22f;
+  if (!steam) {
+   GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, labelW, 24f), T("Port")); GUI.color = Color.white;
+   if (portInAddress != null) { GUI.color = Subtle; Widgets.Label(new Rect(r.x + labelW + 2f, y + 3f, 100f, 24f), portInAddress); GUI.color = Color.white; }
+   else {
+    string port = Digits(Widgets.TextField(new Rect(r.x + labelW + 2f, y, 100f, 28f), JoinPort ?? ""), 5);
+    if (port != JoinPort) { JoinPort = port; JoinHelpers.ResetProbe(); }
+    if (JoinPort != JoinHelpers.DefaultPort.ToString() && Widgets.ButtonText(new Rect(r.x + labelW + 110f, y, 110f, 28f), T("JoinPortDefault", JoinHelpers.DefaultPort))) { JoinPort = JoinHelpers.DefaultPort.ToString(); JoinHelpers.ResetProbe(); }
+   }
+   y += 36f;
+  }
+  string effectivePort = portInAddress ?? JoinPort ?? "";
+  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, labelW, 24f), T("RoomCode")); GUI.color = Color.white;
   Text.Font = GameFont.Medium;
-  JoinCode = Digits(Widgets.TextField(new Rect(r.x + 152f, y, 140f, 34f), JoinCode), 6);
+  JoinCode = Digits(Widgets.TextField(new Rect(r.x + labelW + 2f, y, 140f, 34f), JoinCode), 6);
   Text.Font = GameFont.Small;
-  y += 46f;
-  y += Hint(new Rect(r.x, y, r.width, 60f), T("SameModsHint")) + 10f;
+  y += 42f;
+
+  // What is still missing, in one line; the join button works once nothing is.
+  string problem = kind == JoinHelpers.Kind.Empty ? T("NeedAddress")
+   : kind == JoinHelpers.Kind.Bad ? T("Addr.Bad")
+   : !steam && !JoinHelpers.ValidPort(effectivePort) ? T("BadPort")
+   : JoinCode.Length != 6 ? T("NeedCode") : "";
+
+  // Does the host answer at all? (Address and port only: the code and the mods are checked when joining.)
+  if (!steam) {
+   bool canProbe = kind != JoinHelpers.Kind.Empty && kind != JoinHelpers.Kind.Bad && JoinHelpers.ValidPort(effectivePort) && !busy;
+   var check = new Rect(r.x, y, 200f, 28f);
+   TooltipHandler.TipRegion(check, T("JoinCheckTip"));
+   if (Widgets.ButtonText(check, T("JoinCheck"), active: canProbe) && canProbe) JoinHelpers.StartProbe(address, int.Parse(effectivePort));
+   string target = address + ":" + effectivePort;
+   var area = new Rect(check.xMax + 10f, y, r.width - check.width - 10f, 60f);
+   switch (JoinHelpers.ProbeState) {
+    case JoinHelpers.Probe.Checking: Status(new Rect(area.x, y + 2f, area.width, 24f), T("JoinChecking", JoinHelpers.ProbeTarget), Warn); y += 34f; break;
+    case JoinHelpers.Probe.Answers when JoinHelpers.ProbeTarget == target: Status(new Rect(area.x, y + 2f, area.width, 24f), T("JoinCheckOk", target), Good); y += 34f; break;
+    case JoinHelpers.Probe.Silent when JoinHelpers.ProbeTarget == target: y += Math.Max(34f, Colored(new Rect(area.x, y + 4f, area.width, 80f), T("JoinCheckFail", target), Bad) + 8f); break;
+    default: y += 34f; break;
+   }
+  }
+  y += Hint(new Rect(r.x, y, r.width, 60f), T("SameModsHint")) + 8f;
 
   if (busy) {
    var (text, color) = StageText();
@@ -195,19 +269,43 @@ public sealed class CoopMenuWindow : Window {
    Colored(new Rect(r.x, y, r.width, bottom - y), T("JoinRefused") + "\n" + RefusalText(), Bad);
    if (fixable && Widgets.ButtonText(new Rect(r.x, bottom, Math.Min(r.width, 420f), 34f), T("ModSync.Open")))
     Find.WindowStack.Add(new Dialog_ModSync(Session.HostModList!, Session.ModDiff!));
-  }
+  } else if (problem.Length > 0 && kind != JoinHelpers.Kind.Empty) Colored(new Rect(r.x, r.yMax - ButtonHeight - 28f, r.width, 24f), problem, Subtle);
 
   var button = new Rect(r.x + r.width / 2f - 150f, r.yMax - ButtonHeight, 300f, ButtonHeight);
+  bool enter = joinOnEnter; joinOnEnter = false;
   if (inGame) { Hint(new Rect(r.x, button.y - 30f, r.width, 28f), T("JoinFromMenu")); BigButton(button, T("Join"), false); return; }
   if (busy) { if (BigButton(button, T("Cancel"))) Session.Stop(); return; }
-  if (!BigButton(button, T("Join"))) return;
-  if ((JoinAddress ?? "").Length == 0) { error = T("NeedAddress"); return; }
-  bool steam = SteamTransport.TryParseAddress(JoinAddress!, out _);
+  if (!BigButton(button, T("Join"), problem.Length == 0) && !(enter && problem.Length == 0)) return;
   int p = 0;
-  if (!steam && (!int.TryParse(JoinPort, out p) || p < 1024 || p > 65535)) { error = T("BadPort"); return; }
-  if (JoinCode.Length != 6) { error = T("NeedCode"); return; }
-  try { RimCoopSettings.Current.Write(); Session.Join(JoinAddress!, p, JoinCode); error = ""; }
+  if (!steam) p = int.Parse(effectivePort);
+  try {
+   JoinAddress = address; if (!steam) JoinPort = effectivePort;
+   RimCoopSettings.Current.Write();
+   Session.Join(address, p, JoinCode); error = ""; pasteNote = "";
+   JoinHelpers.Remember(address, steam ? "" : effectivePort);
+  }
   catch (Exception e) { error = e.Message; }
+ }
+
+ // Enter on the join tab joins (the window does not close on Enter).
+ bool joinOnEnter;
+ public override void OnAcceptKeyPressed() {
+  if (joinTab && !consoleTab && !InLobby) { joinOnEnter = true; Event.current?.Use(); }
+ }
+
+ string pasteNote = "";
+ Color pasteNoteColor = Color.white;
+
+ void PasteInvite() {
+  var invite = JoinHelpers.ParseInvite(GUIUtility.systemCopyBuffer ?? "");
+  if (invite == null) { pasteNote = T("JoinPasteNothing"); pasteNoteColor = Bad; return; }
+  JoinAddress = invite.Address;
+  if (invite.Port.Length > 0) JoinPort = invite.Port;
+  if (invite.Code.Length > 0) JoinCode = invite.Code;
+  JoinHelpers.ResetProbe(); error = "";
+  pasteNote = invite.Code.Length > 0 ? T("JoinPasted") : T("JoinPastedNoCode");
+  pasteNoteColor = invite.Code.Length > 0 ? Good : Warn;
+  Click();
  }
 
  static string RefusalText() {

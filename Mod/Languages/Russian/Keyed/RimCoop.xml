@@ -25,6 +25,30 @@
   <RimCoop.JoinFromMenu>Чтобы подключиться к другу, сначала выйдите в главное меню.</RimCoop.JoinFromMenu>
   <RimCoop.NeedAddress>Введите адрес хоста.</RimCoop.NeedAddress>
   <RimCoop.NeedCode>Код комнаты — 6 цифр.</RimCoop.NeedCode>
+  <RimCoop.JoinPaste>Вставить приглашение</RimCoop.JoinPaste>
+  <RimCoop.JoinPasteTip>Скопируйте приглашение хоста (кнопка «Скопировать приглашение» в его лобби или любое сообщение с адресом и кодом) и нажмите эту кнопку: адрес, порт и код заполнятся сами.</RimCoop.JoinPasteTip>
+  <RimCoop.JoinPasteNothing>В буфере обмена нет адреса хоста.</RimCoop.JoinPasteNothing>
+  <RimCoop.JoinPasted>Адрес, порт и код взяты из приглашения.</RimCoop.JoinPasted>
+  <RimCoop.JoinPastedNoCode>Адрес взят из приглашения, код комнаты введите сами.</RimCoop.JoinPastedNoCode>
+  <RimCoop.JoinRecent>Вы подключались раньше</RimCoop.JoinRecent>
+  <RimCoop.JoinRecentUse>Выбрать</RimCoop.JoinRecentUse>
+  <RimCoop.JoinRecentForget>Убрать из списка</RimCoop.JoinRecentForget>
+  <RimCoop.JoinPortFromAddress>порт {0} взят из адреса</RimCoop.JoinPortFromAddress>
+  <RimCoop.JoinPortDefault>Вернуть {0}</RimCoop.JoinPortDefault>
+  <RimCoop.JoinCheck>Проверить связь</RimCoop.JoinCheck>
+  <RimCoop.JoinCheckTip>Проверяет только, отвечает ли компьютер хоста на этом адресе и порту. Код комнаты и моды проверяются при подключении.</RimCoop.JoinCheckTip>
+  <RimCoop.JoinChecking>Проверяем {0}…</RimCoop.JoinChecking>
+  <RimCoop.JoinCheckOk>Хост {0} отвечает — можно подключаться.</RimCoop.JoinCheckOk>
+  <RimCoop.JoinCheckFail>Нет ответа от {0}. Проверьте: хост открыл лобби; порт тот же; вы в одной сети или в одной VPN (Radmin, ZeroTier, Tailscale); брандмауэр хоста пропускает RimWorld.</RimCoop.JoinCheckFail>
+  <RimCoop.Addr.Bad>Это не похоже на адрес (пример: 192.168.1.5)</RimCoop.Addr.Bad>
+  <RimCoop.Addr.Self>Этот же компьютер</RimCoop.Addr.Self>
+  <RimCoop.Addr.Lan>Локальная сеть</RimCoop.Addr.Lan>
+  <RimCoop.Addr.Radmin>Radmin VPN</RimCoop.Addr.Radmin>
+  <RimCoop.Addr.Hamachi>Hamachi</RimCoop.Addr.Hamachi>
+  <RimCoop.Addr.Tailscale>Tailscale</RimCoop.Addr.Tailscale>
+  <RimCoop.Addr.Name>Имя компьютера</RimCoop.Addr.Name>
+  <RimCoop.Addr.Steam>Steam</RimCoop.Addr.Steam>
+  <RimCoop.Addr.Other>Другая сеть</RimCoop.Addr.Other>
   <RimCoop.LobbyTitle>Лобби</RimCoop.LobbyTitle>
   <RimCoop.LobbyHostSubtitle>Друзья подключаются сейчас; начинайте колонию, когда все соберутся.</RimCoop.LobbyHostSubtitle>
   <RimCoop.LobbyGuestSubtitle>{0} настраивает колонию. Она загрузится у вас, когда игра начнётся.</RimCoop.LobbyGuestSubtitle>

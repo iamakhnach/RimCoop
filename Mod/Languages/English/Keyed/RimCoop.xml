@@ -25,6 +25,30 @@
   <RimCoop.JoinFromMenu>To join a friend, return to the main menu first.</RimCoop.JoinFromMenu>
   <RimCoop.NeedAddress>Type the host's address.</RimCoop.NeedAddress>
   <RimCoop.NeedCode>The room code has 6 digits.</RimCoop.NeedCode>
+  <RimCoop.JoinPaste>Paste invitation</RimCoop.JoinPaste>
+  <RimCoop.JoinPasteTip>Copy the host's invitation (the "Copy invitation" button in their lobby, or any message with the address and code) and press this button: the address, port and code are filled in.</RimCoop.JoinPasteTip>
+  <RimCoop.JoinPasteNothing>There is no host address on the clipboard.</RimCoop.JoinPasteNothing>
+  <RimCoop.JoinPasted>Address, port and code taken from the invitation.</RimCoop.JoinPasted>
+  <RimCoop.JoinPastedNoCode>Address taken from the invitation; type the room code yourself.</RimCoop.JoinPastedNoCode>
+  <RimCoop.JoinRecent>Hosts you joined before</RimCoop.JoinRecent>
+  <RimCoop.JoinRecentUse>Use</RimCoop.JoinRecentUse>
+  <RimCoop.JoinRecentForget>Remove from the list</RimCoop.JoinRecentForget>
+  <RimCoop.JoinPortFromAddress>port {0} taken from the address</RimCoop.JoinPortFromAddress>
+  <RimCoop.JoinPortDefault>Reset to {0}</RimCoop.JoinPortDefault>
+  <RimCoop.JoinCheck>Check connection</RimCoop.JoinCheck>
+  <RimCoop.JoinCheckTip>Only checks whether the host's computer answers on this address and port. The room code and mods are checked when you join.</RimCoop.JoinCheckTip>
+  <RimCoop.JoinChecking>Checking {0}…</RimCoop.JoinChecking>
+  <RimCoop.JoinCheckOk>Host {0} answers — you can join.</RimCoop.JoinCheckOk>
+  <RimCoop.JoinCheckFail>No answer from {0}. Check that the host opened the lobby, the port is the same, you are on the same network or the same VPN (Radmin, ZeroTier, Tailscale), and the host's firewall lets RimWorld through.</RimCoop.JoinCheckFail>
+  <RimCoop.Addr.Bad>This does not look like an address (example: 192.168.1.5)</RimCoop.Addr.Bad>
+  <RimCoop.Addr.Self>This same computer</RimCoop.Addr.Self>
+  <RimCoop.Addr.Lan>Local network</RimCoop.Addr.Lan>
+  <RimCoop.Addr.Radmin>Radmin VPN</RimCoop.Addr.Radmin>
+  <RimCoop.Addr.Hamachi>Hamachi</RimCoop.Addr.Hamachi>
+  <RimCoop.Addr.Tailscale>Tailscale</RimCoop.Addr.Tailscale>
+  <RimCoop.Addr.Name>Computer name</RimCoop.Addr.Name>
+  <RimCoop.Addr.Steam>Steam</RimCoop.Addr.Steam>
+  <RimCoop.Addr.Other>Other network</RimCoop.Addr.Other>
   <RimCoop.LobbyTitle>Lobby</RimCoop.LobbyTitle>
   <RimCoop.LobbyHostSubtitle>Friends join now; start the colony when everyone is here.</RimCoop.LobbyHostSubtitle>
   <RimCoop.LobbyGuestSubtitle>{0} is setting up the colony. It loads for you when the game starts.</RimCoop.LobbyGuestSubtitle>
