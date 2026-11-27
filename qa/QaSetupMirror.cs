@@ -21,6 +21,10 @@ namespace RimCoop {
 static class QaSetupMirror {
  static readonly bool host = GenCommandLine.CommandLineArgPassed("rimcoopqasetuphost");
  static readonly bool guest = GenCommandLine.CommandLineArgPassed("rimcoopqasetupguest");
+ /// <summary>-rimcoopqasetupstart: the host also presses Start on the pawns page; the guest reports how long the colony took to reach it.</summary>
+ static readonly bool start = GenCommandLine.CommandLineArgPassed("rimcoopqasetupstart");
+ static float doneAt = -1f;
+ static bool started2;
  static float next, pageSince, joinedAt = -1f, started = -1f;
  static string lastPage = "";
  static int stage;
@@ -51,6 +55,11 @@ static class QaSetupMirror {
   if (page is Page_ConfigureStartingPawns) {
    var pawns = Find.GameInitData.startingAndOptionalPawns;
    if (!randomized && now - pageSince > 12f) { randomized = true; StartingPawnUtility.RandomizePawn(0); Log.Message("[RimCoop QA SETUP HOST] randomized pawn 0"); }
+   if (start && randomized && !started2 && now - pageSince > 45f) {
+    started2 = true;
+    Log.Message("[RimCoop QA SETUP HOST] starting the colony");
+    try { AccessTools.Method(typeof(Page), "DoNext").Invoke(page, null); } catch (Exception e) { Log.Error("[RimCoop QA SETUP HOST] could not start: " + e.GetBaseException()); }
+   }
    Log.Message("[RimCoop QA SETUP HOST] page=" + type + " pawns=" + Names(pawns));
    return;
   }
@@ -89,9 +98,16 @@ static class QaSetupMirror {
   if (done || now - started > 540f) {
    Log.Message("[RimCoop QA SETUP DONE] scenario=" + B(Seen("Page_SelectScenario")) + " storyteller=" + B(Seen("Page_SelectStoryteller")) + " world=" + B(Seen("Page_CreateWorldParams"))
     + " site=" + B(Seen("Page_SelectStartingSite")) + (ModsConfig.IdeologyActive ? " ideo=" + B(Seen("Page_ChooseIdeoPreset")) : "") + " pawns=" + B(Seen("Page_ConfigureStartingPawns")) + " lastPawns=" + lastPawns);
-   next = float.MaxValue;
+   next = start ? now + 2f : float.MaxValue;
+   if (doneAt < 0) doneAt = now;
+  }
+  // -rimcoopqasetupstart: wait for the shared game after the host pressed Start.
+  if (start && doneAt >= 0) {
+   if (Session.CurrentStage == Session.Stage.Playing) { Log.Message("[RimCoop QA SETUP STARTED] seconds=" + (int)(now - doneAt) + " detail=" + Session.JoinDetail.Replace('\n', ' ')); next = float.MaxValue; start2Done = true; }
+   else Log.Message("[RimCoop QA SETUP WAIT] stage=" + Session.CurrentStage + " busy=" + (state?.Busy ?? "") + " detail=" + Session.JoinDetail.Replace('\n', ' '));
   }
  }
+ static bool start2Done;
 
  static string B(bool v) => v ? "1" : "0";
 }

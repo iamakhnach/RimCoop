@@ -433,13 +433,20 @@ main() {
 	# --setup: the host opens a lobby and walks through the new-colony pages; the guest must show each one
 	# as the game's own window (SetupMirror) and end with the host's pawns. Screenshots: setup-*.png.
 	if [[ "$mode" == "setup" ]]; then
-		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" -rimcoopqasetuphost ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
+		local startflag=""; [[ -n "${QA_SETUP_START:-}" ]] && startflag="-rimcoopqasetupstart"
+		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" -rimcoopqasetuphost $startflag ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
 		local sh=$!; PIDS+=("$sh"); disown "$sh"
 		wait_for "$run/host.log" 'autohost listening' 300 "$sh" || { echo "RESULT: FAIL (host did not open the lobby, see $run/host.log)"; exit 1; }
-		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqasetupguest -rimcoopqashot="$run/setup.png" > /dev/null 2>&1 &
+		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqasetupguest $startflag -rimcoopqashot="$run/setup.png" > /dev/null 2>&1 &
 		local sg=$!; PIDS+=("$sg"); disown "$sg"
 		wait_for "$run/guest.log" '\[RimCoop QA SETUP DONE\]' 900 "$sg"
 		local w=$?
+		# QA_SETUP_START=1: the host also starts the colony; how long until the guest is in the shared game.
+		if [[ -n "${QA_SETUP_START:-}" && $w -eq 0 ]]; then
+			wait_for "$run/guest.log" '\[RimCoop QA SETUP STARTED\]' 600 "$sg"; local ws=$?
+			grep -o '\[RimCoop QA SETUP STARTED\].*' "$run/guest.log" | tail -1
+			(( ws == 0 )) || { echo "RESULT: FAIL (the guest did not get the new colony within 10 minutes, logs in $run)"; grep -o 'SETUP WAIT\].*' "$run/guest.log" | tail -3; exit 1; }
+		fi
 		cleanup; sleep 2
 		(( w == 0 )) || { echo "RESULT: FAIL (setup walk did not finish, logs in $run)"; exit 1; }
 		local done hostpawns guestpawns
