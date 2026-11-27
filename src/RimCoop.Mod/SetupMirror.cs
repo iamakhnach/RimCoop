@@ -52,6 +52,20 @@ internal static class SetupMirror {
 
  internal static bool Supported(string type) => Pages.ContainsKey(type);
 
+ /// <summary>
+ /// Pages where the guest may click to look around: which starting pawn is shown and whether clothes
+ /// are drawn are the guest's own view. Anything else a click changes on the copy (the host's choices,
+ /// the pawns themselves) is put back right after the click, and only read-only windows (info cards,
+ /// genes) may open. Keys stay off everywhere (no typing into the host's names).
+ /// </summary>
+ static readonly HashSet<string> Interactive = new HashSet<string>(StringComparer.Ordinal) { "RimWorld.Page_ConfigureStartingPawns" };
+ static readonly HashSet<string> ViewFields = new HashSet<string>(StringComparer.Ordinal) { "curPawnIndex", "renderClothes", "renderHeadgear" };
+ /// <summary>The guest picked what to look at: the host's view fields are no longer copied onto the page.</summary>
+ static bool ownView;
+ /// <summary>While a guest's click on an interactive copy is handled.</summary>
+ internal static bool InMirrorClick;
+ internal static bool AllowedWhileLooking(Window w) => w is Dialog_InfoCard || w is ImmediateWindow || w.GetType().Name == "Dialog_ViewGenes" || w.GetType().Assembly == typeof(SetupMirror).Assembly;
+
  // =====================================================================================
  // Host
  // =====================================================================================
@@ -343,7 +357,7 @@ internal static class SetupMirror {
    catch (Exception e) { Fail(page, "preparing", e); native = false; }
   }
   if (native) {
-   try { Open(page); Apply(s); } catch (Exception e) { Fail(page, "opening", e); native = false; }
+   try { Open(page); Apply(s); KeepHostPawns(); } catch (Exception e) { Fail(page, "opening", e); native = false; }
   }
   // The host is back in the main menu: the copy of its game is not needed any more.
   if (page.Length == 0 && game != null && !building) ReleaseGame();
@@ -527,7 +541,21 @@ internal static class SetupMirror {
    possessions[doc.pawns[i]] = items;
   }
   init.startingPossessions = possessions;
+  loadedPrint = PawnPrint(init);
   return true;
+ }
+
+ static string loadedPrint = "";
+ static float pawnsCheckedAt;
+
+ /// <summary>Twice a second on an interactive copy: pawns changed here outside a click (a drag that reorders them ends after the page draws) are read again.</summary>
+ static void KeepHostPawns() {
+  if (!Interactive.Contains(mirrorType) || pawnsBad || Time.realtimeSinceStartup - pawnsCheckedAt < 0.5f) return;
+  pawnsCheckedAt = Time.realtimeSinceStartup;
+  var init = Current.Game?.InitData;
+  if (init == null || loadedPrint.Length == 0 || PawnPrint(init) == loadedPrint) return;
+  pawnsBad = !LoadPawns();
+  applied = null;
  }
 
  static IEnumerable<ILoadReferenceable> Factions() => Find.FactionManager?.AllFactionsListForReading.Cast<ILoadReferenceable>() ?? Enumerable.Empty<ILoadReferenceable>();
@@ -583,7 +611,7 @@ internal static class SetupMirror {
   if (t == null || !typeof(Page).IsAssignableFrom(t)) throw new InvalidOperationException("Unknown page " + type);
   var page = (Page)Activator.CreateInstance(t);
   page.closeOnCancel = false; page.closeOnAccept = false; page.doCloseX = false; page.doCloseButton = false;
-  mirror = page; mirrorType = type; applied = null;
+  mirror = page; mirrorType = type; applied = null; ownView = false;
   Find.WindowStack.Add(page);
   HideLobby();
   if (bar == null || !Find.WindowStack.IsOpen(bar)) { bar = new Window_SetupBar(); Find.WindowStack.Add(bar); }
@@ -625,6 +653,7 @@ internal static class SetupMirror {
    try { var v = Parse(field.FieldType, f.Value); if (v != null || !field.FieldType.IsValueType) field.SetValue(init, v); } catch { }
   }
   foreach (var data in s.UiFields) {
+   if (ownView && ViewFields.Contains(data.Name)) continue;
    try {
     var names = data.Name.Split('.');
     object? target = page;
@@ -692,6 +721,8 @@ internal static class SetupMirror {
  /// <summary>Draws the copy (instead of DoWindowContents): hover and the scroll wheel work, clicks and keys do not.</summary>
  internal static void Contents(Window window, Rect rect) {
   var ev = Event.current;
+  bool look = ev != null && Interactive.Contains(mirrorType) && (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.MouseDrag);
+  if (look) { LookAround(window, rect); return; }
   bool swallow = ev != null && IsInput(ev.type);
   if (swallow) ev!.type = EventType.Ignore;
   try { window.DoWindowContents(rect); }
@@ -700,11 +731,36 @@ internal static class SetupMirror {
   if (Event.current?.type == EventType.Repaint) HostOnlyBanner(rect);
  }
 
+ /// <summary>A guest's mouse click on an interactive copy: the page handles it, then everything but the view is put back.</summary>
+ static void LookAround(Window window, Rect rect) {
+  var init = Current.Game?.InitData;
+  string pawnsBefore = init == null ? "" : PawnPrint(init);
+  var view = ViewFields.ToDictionary(n => n, n => FieldOf(window.GetType(), n)?.GetValue(window));
+  InMirrorClick = true;
+  try { window.DoWindowContents(rect); }
+  catch (Exception e) { Fail(mirrorType, "drawing", e); return; }
+  finally { InMirrorClick = false; }
+  if (!ReferenceEquals(window, mirror)) return;
+  foreach (var e in view) if (!Equals(FieldOf(window.GetType(), e.Key)?.GetValue(window), e.Value)) ownView = true;
+  // The pawns are the host's: a click that changed them (randomize, reorder, an edit) is undone by reading them again.
+  init = Current.Game?.InitData;
+  if (init != null && PawnPrint(init) != pawnsBefore) {
+   pawnsBad = !LoadPawns();
+   if (pawnsBad) { Fail(mirrorType, "restoring the pawns", new InvalidOperationException("The host's pawns could not be read again")); return; }
+  }
+  // The host's choices on the page come back at once (the view fields stay the guest's).
+  applied = null;
+  if (Session.Lobby != null) Apply(Session.Lobby);
+  var list = Current.Game?.InitData?.startingAndOptionalPawns;
+  var index = FieldOf(window.GetType(), "curPawnIndex");
+  if (index != null && list != null && list.Count > 0 && index.GetValue(window) is int i && (i < 0 || i >= list.Count)) index.SetValue(window, 0);
+ }
+
  /// <summary>On the guest's copy only: every choice on these pages is the host's.</summary>
  static void HostOnlyBanner(Rect rect) {
   var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
   Verse.Text.Font = GameFont.Small;
-  string text = CoopUi.T("SetupHostChooses");
+  string text = CoopUi.T(Interactive.Contains(mirrorType) ? "SetupHostChoosesLook" : "SetupHostChooses");
   float w = Math.Min(rect.width - 16f, Verse.Text.CalcSize(text).x + 32f);
   var r = new Rect(rect.x + (rect.width - w) / 2f, rect.y + 2f, w, 28f);
   Widgets.DrawBoxSolid(r, new Color(0.08f, 0.08f, 0.08f, 0.9f));
@@ -847,6 +903,17 @@ static class SetupWorldRecipePatch {
 static class SetupMirrorExtraPatch {
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
   ModWindowWatch.Replace(instructions, AccessTools.Method(typeof(Window), nameof(Window.ExtraOnGUI)), AccessTools.Method(typeof(SetupMirror), nameof(SetupMirror.ExtraOnGUI)), "WindowStack.WindowStackOnGUI");
+}
+
+/// <summary>A guest's click on the copy opens only read-only windows (info card, genes); a menu or editor would change the host's choices.</summary>
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+static class SetupMirrorWindowFilterPatch {
+ [HarmonyPriority(Priority.First)]
+ static bool Prefix(Window window) {
+  if (!SetupMirror.InMirrorClick || window == null || SetupMirror.AllowedWhileLooking(window)) return true;
+  Messages.Message(CoopUi.T("SetupHostChooses"), MessageTypeDefOf.RejectInput, false);
+  return false;
+ }
 }
 
 /// <summary>The copy never moves to another page or starts a game.</summary>

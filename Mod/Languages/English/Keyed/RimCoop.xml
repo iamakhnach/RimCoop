@@ -276,6 +276,7 @@
   <RimCoop.SetupBarLobby>Lobby</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>To host's site</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Only the host makes the choices while setting up the colony — you can only watch</RimCoop.SetupHostChooses>
+  <RimCoop.SetupHostChoosesLook>Only the host chooses. Click a pawn on the left to look at it; the "i" button shows details.</RimCoop.SetupHostChoosesLook>
   <RimCoop.Refused.Code>Wrong room code. Check the six digits the host sent you; the code changes with every new lobby.</RimCoop.Refused.Code>
   <RimCoop.Refused.Protocol>The host has RimCoop {0}, you have {1}. You can only play together on the same version: update RimCoop for whoever has the older one and restart the game.</RimCoop.Refused.Protocol>
   <RimCoop.Refused.Mods>Your mods differ from the host's:</RimCoop.Refused.Mods>
