@@ -19,13 +19,16 @@ namespace RimCoop {
 ///    simulation; in co-op they land near the colony, as the mod does when the cursor is cancelled;
 ///  - Prisoner Management Panel: the automatic gene extraction ran on the map the player looks at, with
 ///    a timer that is not saved; in co-op it runs on every map on a fixed schedule;
-///  - Smarter Construction: static caches that survive loading are cleared on every game load.
+///  - Smarter Construction, The News, Ariandel Library: static state that survives loading a save is set
+///    the same way on every peer on every game load.
 /// </summary>
 internal static class ModFixes {
  internal const string BloodAnimations = "Fuu.BloodAnimations";
  internal const string ChooseWhereToLand = "kearril.ChooseWhereToLand";
  internal const string PrisonerPanel = "radio14.PrisonerManagementPanel";
  internal const string SmarterConstruction = "dhultgren.smarterconstruction";
+ internal const string TheNews = "xwe1ss.thenews";
+ internal const string AriandelLibrary = "Ariandel.AriandelLibrary";
 
  internal static IEnumerable<MethodBase> DeclaredMethods(string typeName, params string[] names) {
   var type = AccessTools.TypeByName(typeName);
@@ -184,6 +187,63 @@ static class SmarterConstructionCachesPatch {
    AccessTools.Field(frames, "currentTick")?.SetValue(null, 0);
    AccessTools.Field(frames, "thingsUpdatedThisTick")?.SetValue(null, 0);
   } catch (Exception e) { Log.Warning("[RimCoop] Could not reset Smarter Construction caches: " + e.Message); }
+ }
+}
+
+// ---- The News ----------------------------------------------------------------------------------
+
+/// <summary>
+/// The News caches the radio reception (quality, best operator, active monitors) in static fields and
+/// refreshes them when the game tick passes TN_ReceptionUtility._nextCheckTickGame. The cache feeds news
+/// generation and the pawns' atmosphere thoughts (inside the simulation). After a load a guest starts with
+/// no cache and refreshes at once, while the host may keep its old values until its next check: the news
+/// and thoughts differ. Every peer empties the cache on every game load, as the mod's static constructor
+/// leaves it (next check -1: refresh on first use).
+/// </summary>
+[ForMod(ModFixes.TheNews)]
+[HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
+static class TheNewsReceptionCachePatch {
+ static readonly Type? utility = AccessTools.TypeByName("TheNews.TN_ReceptionUtility");
+
+ static void Postfix() {
+  try {
+   AccessTools.Field(utility, "_nextCheckTickGame")?.SetValue(null, -1);
+   AccessTools.Field(utility, "_cachedHasActive")?.SetValue(null, false);
+   AccessTools.Field(utility, "_cachedQuality01")?.SetValue(null, 0f);
+   AccessTools.Field(utility, "_cachedBestOperator")?.SetValue(null, null);
+   AccessTools.Field(utility, "_cachedBestOperatorScore01")?.SetValue(null, 0f);
+   AccessTools.Field(utility, "_cachedActiveMonitorCount")?.SetValue(null, 0);
+  } catch (Exception e) { Log.Warning("[RimCoop] Could not reset The News reception cache: " + e.Message); }
+ }
+}
+
+// ---- Ariandel Library ----------------------------------------------------------------------------
+
+/// <summary>
+/// Ariandel Library (Wolfein's library) numbers its warp raids with a static counter,
+/// AriandelLibrary_MapComponent.nextRaidIdCounter, that is not saved: after a load a guest counts from 0
+/// while the host continues from its earlier session, so a new warp raid gets different numbers. On every
+/// game load every peer sets the counter past the highest number of the raids still pending in the save.
+/// </summary>
+[ForMod(ModFixes.AriandelLibrary)]
+[HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
+static class AriandelRaidCounterPatch {
+ static readonly Type? component = AccessTools.TypeByName("AriandelLibrary.AriandelLibrary_MapComponent");
+ static readonly System.Reflection.FieldInfo? counter = AccessTools.Field(component, "nextRaidIdCounter");
+ static readonly System.Reflection.FieldInfo? pending = AccessTools.Field(component, "pendingRaids");
+ static readonly System.Reflection.FieldInfo? raidId = AccessTools.Field(AccessTools.TypeByName("AriandelLibrary.PendingWarpRaid"), "raidId");
+
+ static void Postfix() {
+  if (component == null || counter == null) return;
+  try {
+   int next = 0;
+   foreach (var map in Find.Maps) {
+    var comp = map.components.FirstOrDefault(c => component.IsInstanceOfType(c));
+    if (comp == null || !(pending?.GetValue(comp) is System.Collections.IEnumerable raids) || raidId == null) continue;
+    foreach (var raid in raids) if (raid != null && raidId.GetValue(raid) is int id && id >= next) next = id + 1;
+   }
+   counter.SetValue(null, next);
+  } catch (Exception e) { Log.Warning("[RimCoop] Could not set the Ariandel raid counter: " + e.Message); }
  }
 }
 }
