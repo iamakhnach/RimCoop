@@ -276,6 +276,10 @@
   <RimCoop.SetupBarLobby>Лобби</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>К участку хоста</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>
+  <RimCoop.SetupGuestPlanet>{0}: создаёт планету у себя…</RimCoop.SetupGuestPlanet>
+  <RimCoop.SetupGuestPlanetBad>{0}: планета вышла другой — видит ваш экран</RimCoop.SetupGuestPlanetBad>
+  <RimCoop.SetupWaitGuestsPlanet>Подождите гостей ({0}): они создают планету у себя. Когда она будет готова, вы сможете вместе обсудить, где основать колонию.</RimCoop.SetupWaitGuestsPlanet>
+  <RimCoop.SetupTilePreview>Превью карты клетки</RimCoop.SetupTilePreview>
   <RimCoop.HostChoiceCopyHint>Так это выглядит у хоста. Выбирает хост — новую колонию или сохранение; когда он начнёт, вы увидите его экраны настройки.</RimCoop.HostChoiceCopyHint>
   <RimCoop.Loading.Colony>Загружаем колонию хоста</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>Хост создаёт планету</RimCoop.Loading.World>

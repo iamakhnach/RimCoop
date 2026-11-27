@@ -102,6 +102,17 @@ internal static class SetupMirror {
  };
  static readonly HashSet<string> Interactive = new HashSet<string>(InteractiveViews.Keys, StringComparer.Ordinal);
  static readonly HashSet<string> ViewFields = new HashSet<string>(InteractiveViews.Values.SelectMany(v => v), StringComparer.Ordinal);
+ static bool siteStarted;
+
+ /// <summary>Guest, every frame: whether this copy of the planet is ready, and the tile selected on the site page (for the host).</summary>
+ static void SendStatus(LobbyState s) {
+  string world = "";
+  if (Pages.TryGetValue(s.PageType, out var need) && (need == Need.World || need == Need.Pawns))
+   world = worldBad ? "bad" : worldReady && worldChecked ? "ready" : "generating";
+  int tile = mirror is Page_SelectStartingSite && Find.WorldInterface != null && Find.WorldInterface.SelectedTile.Valid ? Find.WorldInterface.SelectedTile.tileId : -1;
+  Session.SendLobbyStatus("world=" + world + "\ntile=" + tile);
+ }
+
  /// <summary>The guest picked what to look at: the host's view fields are no longer copied onto the page.</summary>
  static bool ownView;
  /// <summary>While a guest's click on an interactive copy is handled.</summary>
@@ -393,6 +404,7 @@ internal static class SetupMirror {
   if (building || LongEventHandler.AnyEventNowOrWaiting) return;
   string page = s.PageType;
   if (page != lastHostPage) { lastHostPage = page; suspended = false; }
+  try { SendStatus(s); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not send the setup status: " + e.Message, 0x52435353); }
   string key = page + "|" + s.Overlay;
   if (key != streamKey) { streamKey = key; streamDeclined = false; }
 
@@ -656,7 +668,7 @@ internal static class SetupMirror {
   if (t == null || !typeof(Page).IsAssignableFrom(t)) throw new InvalidOperationException("Unknown page " + type);
   var page = (Page)Activator.CreateInstance(t);
   page.closeOnCancel = false; page.closeOnAccept = false; page.doCloseX = false; page.doCloseButton = false;
-  mirror = page; mirrorType = type; applied = null; ownView = false;
+  mirror = page; mirrorType = type; applied = null; ownView = false; siteStarted = false;
   Find.WindowStack.Add(page);
   HideLobby();
   if (bar == null || !Find.WindowStack.IsOpen(bar)) { bar = new Window_SetupBar(); Find.WindowStack.Add(bar); }
@@ -684,7 +696,9 @@ internal static class SetupMirror {
  static void Apply(LobbyState s) {
   var page = mirror;
   if (page == null) return;
-  if (page is Page_SelectStartingSite && s.SelectedTile >= 0 && Find.World != null && s.SelectedTile < Find.WorldGrid.TilesCount) {
+  // The site page: the guest starts on the host's tile, then selects tiles freely (the host sees them as marks).
+  if (page is Page_SelectStartingSite && !siteStarted && s.SelectedTile >= 0 && Find.World != null && s.SelectedTile < Find.WorldGrid.TilesCount) {
+   siteStarted = true;
    PlanetTile selected = s.SelectedTile;
    if (Find.WorldInterface.SelectedTile != selected) Find.WorldInterface.SelectedTile = selected;
   }
@@ -951,7 +965,7 @@ internal sealed class Window_SetupBar : Window {
   layer = WindowLayer.Super; absorbInputAroundWindow = false; closeOnClickedOutside = false; closeOnCancel = false; closeOnAccept = false;
   doCloseX = false; doCloseButton = false; preventCameraMotion = false; draggable = true; drawShadow = false; forcePause = false;
  }
- public override Vector2 InitialSize => new Vector2(380f, 168f);
+ public override Vector2 InitialSize => new Vector2(380f, 198f);
  protected override float Margin => 8f;
  protected override void SetInitialSizeAndPosition() => windowRect = new Rect(UI.screenWidth - InitialSize.x - 8f, 8f, InitialSize.x, InitialSize.y);
 
@@ -982,6 +996,10 @@ internal sealed class Window_SetupBar : Window {
   if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarScreen"))) LobbyScreenView.OpenFull();
   if (Widgets.ButtonText(new Rect(rect.x + w + 4f, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
   if (SetupMirror.OnSitePage && Widgets.ButtonText(new Rect(rect.x + 2f * (w + 4f), y, w, 26f), CoopUi.T("SetupBarJump"))) SetupMirror.JumpToHostTile();
+  if (SetupMirror.OnSitePage) {
+   var tile = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
+   if (Widgets.ButtonText(new Rect(rect.x, y + 30f, rect.width, 26f), CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
+  }
  }
 }
 

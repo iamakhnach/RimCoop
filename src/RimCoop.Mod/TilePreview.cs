@@ -259,7 +259,7 @@ internal sealed class TilePreviewWindow : Window {
   float w = (inRect.width - 20f) / 3f;
   if (Widgets.ButtonText(new Rect(inRect.x, y, w, 34f), "◀ " + CoopUi.T("MapPreview.Previous"), active: shown > 0)) shown--;
   if (Widgets.ButtonText(new Rect(inRect.x + w + 10f, y, w, 34f), CoopUi.T("MapPreview.Next") + " ▶")) shown++;
-  if (Widgets.ButtonText(new Rect(inRect.x + 2f * (w + 10f), y, w, 34f), CoopUi.T("MapPreview.Pick"), active: shown != chosen && !MapReroll.HasMap(tile))) MapReroll.Send(tile, shown);
+  if (Widgets.ButtonText(new Rect(inRect.x + 2f * (w + 10f), y, w, 34f), CoopUi.T("MapPreview.Pick"), active: shown != chosen && !MapReroll.HasMap(tile) && !SetupMirror.Active)) MapReroll.Send(tile, shown);
  }
 
  public override void PostClose() { base.PostClose(); Free(); }

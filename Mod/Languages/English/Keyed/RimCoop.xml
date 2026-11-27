@@ -276,6 +276,10 @@
   <RimCoop.SetupBarLobby>Lobby</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>To host's site</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Only the host makes the choices while setting up the colony — you can only watch</RimCoop.SetupHostChooses>
+  <RimCoop.SetupGuestPlanet>{0}: generating the planet…</RimCoop.SetupGuestPlanet>
+  <RimCoop.SetupGuestPlanetBad>{0}: the planet came out differently — sees your screen</RimCoop.SetupGuestPlanetBad>
+  <RimCoop.SetupWaitGuestsPlanet>Wait for your guests ({0}): they are generating the planet on their side. Once it is ready you can discuss together where to found the colony.</RimCoop.SetupWaitGuestsPlanet>
+  <RimCoop.SetupTilePreview>Preview the tile's map</RimCoop.SetupTilePreview>
   <RimCoop.HostChoiceCopyHint>This is how the host sees it. The host chooses a new colony or a save; once they start, you will see their setup pages.</RimCoop.HostChoiceCopyHint>
   <RimCoop.Loading.Colony>Loading the host's colony</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>The host is creating the planet</RimCoop.Loading.World>

@@ -39,7 +39,7 @@ public static partial class Session {
    s.Summary=ClipLobby(string.Join("\n",details),1800);
   }else{s.Page="Lobby";s.Summary="Waiting for the host to choose new game or load a save.";}
   s.WorldFields.AddRange(worldSetupFields.Select(f=>new LobbyUiField{Name=f.Name,Type=f.Type,Value=f.Value}));
-  s.Busy=LoadingScreen.HostBusy(selectedSave);if(s.PageType.Length==0)s.Saves=SavesText();try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
+  s.Busy=LoadingScreen.HostBusy(selectedSave);s.Marks=HostMarks();if(s.PageType.Length==0)s.Saves=SavesText();try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
   s.Chat.AddRange(lobbyChat.Skip(Math.Max(0,lobbyChat.Count-64)));return s;
  }
  static string ScenarioValue(Scenario? scenario)=>scenario==null?"":scenario.name+"\t"+scenario.fileName;
@@ -54,7 +54,7 @@ public static partial class Session {
  public static void LoadLobbySave(){if(!Hosting||!lobbyActive||selectedSave.Length==0)return;if(!LobbySaves().Contains(selectedSave,StringComparer.Ordinal)){lobbyPhase="Selected save is no longer available";selectedSave="";return;}string save=selectedSave;lobbyPhase="Loading save: "+save;try{GameDataSaveLoader.LoadGame(save);}catch(Exception e){lobbyPhase="Could not load save: "+e.GetBaseException().Message;}}
  static void PumpLobby(){
   while(server!.Poll(out var peer)){if(guests.Count>=8)peer.Dispose();else{guests.Add(peer);checkpointWaiting.Add(peer);ledgers[peer]=new CommandLedger(Guid.NewGuid().ToString("N"));publishers[peer]=new MapPublisher();}}
-  foreach(var peer in guests.ToArray()){if(!peer.Connected){guests.Remove(peer);ledgers.Remove(peer);publishers.Remove(peer);continue;}try{int budget=32;while(budget-->0&&peer.Poll(out var frame)){if(frame.Kind==Kind.Ping){if(frame.Payload.Length!=0)peer.Dispose();}else if(HostHandleProfile(peer,frame)){}else if(HostHandleCursor(peer,frame)){}else if(HostHandleLobbyScreen(peer,frame)){}else if(frame.Kind==Kind.LobbyChat){string text=LobbyWire.Chat(frame.Payload);if(text.Length>0)AddLobbyLine(NameOf(peer),text);}else peer.Dispose();}}catch{peer.Dispose();}}
+  foreach(var peer in guests.ToArray()){if(!peer.Connected){guests.Remove(peer);ledgers.Remove(peer);publishers.Remove(peer);continue;}try{int budget=32;while(budget-->0&&peer.Poll(out var frame)){if(frame.Kind==Kind.Ping){if(frame.Payload.Length!=0)peer.Dispose();}else if(HostHandleProfile(peer,frame)){}else if(HostHandleCursor(peer,frame)){}else if(HostHandleLobbyScreen(peer,frame)){}else if(HostHandleLobbyStatus(peer,frame)){}else if(frame.Kind==Kind.LobbyChat){string text=LobbyWire.Chat(frame.Payload);if(text.Length>0)AddLobbyLine(NameOf(peer),text);}else peer.Dispose();}}catch{peer.Dispose();}}
   double now=Time.realtimeSinceStartup;if(now>=nextHostPing){nextHostPing=now+5;foreach(var peer in guests)peer.Send(Kind.Ping,Array.Empty<byte>());}HostSendRoster();if(now>=nextLobbyFeed){nextLobbyFeed=now+0.5;Lobby=CaptureLobby();byte[] payload=LobbyWire.Encode(Lobby);foreach(var peer in guests)peer.Send(Kind.LobbyState,payload);try{SetupMirror.HostSendBlobs(guests);}catch(Exception e){Log.ErrorOnce("[RimCoop] Could not send the setup to guests: "+e.Message,0x52435351);}}
   LobbyScreenPump();
   UpdateHostBar();
@@ -76,6 +76,7 @@ public static partial class Session {
   if(guests.Count>0){var share=new Rect(r.x,y,r.width,26);GUI.color=ShareSetupScreen?CoopUi.Good:CoopUi.Subtle;if(Widgets.ButtonText(share,CoopUi.T(ShareSetupScreen?"ScreenShared":"ScreenHidden")))ShareSetupScreen=!ShareSetupScreen;GUI.color=Color.white;TooltipHandler.TipRegion(share,CoopUi.T("ScreenShareTip"));y+=30;}
   Text.Font=GameFont.Tiny;GUI.color=CoopUi.Subtle;Widgets.Label(new Rect(r.x,y,r.width,18),CoopUi.T("OverlayInvite",(LocalAddresses().FirstOrDefault()??"?")+":"+lobbyPort,lobbyCode).Truncate(r.width));GUI.color=Color.white;Text.Font=GameFont.Small;y+=20;
   y=DrawGuestPlanets(new Rect(r.x,y,r.width,r.yMax-y));
+  if(HostOnSitePage){var tile=Find.WorldInterface?.SelectedTile??PlanetTile.Invalid;if(Widgets.ButtonText(new Rect(r.x,y+2,r.width,26),CoopUi.T("SetupTilePreview"),active:tile.Valid)&&tile.Valid)MapReroll.OpenPreview(tile);y+=30;}
   if(!lobbyExpanded)return;
   var area=new Rect(r.x,y+2,r.width,r.yMax-y-2);if(area.height<70)return;Widgets.DrawMenuSection(area);var inner=area.ContractedBy(6);
   var lines=s.Chat.Skip(Math.Max(0,s.Chat.Count-4)).ToArray();float cy=inner.y;
@@ -84,9 +85,6 @@ public static partial class Session {
   lobbyInput=Widgets.TextField(new Rect(inner.x,inner.yMax-28,inner.width-80,28),lobbyInput);
   if(Widgets.ButtonText(new Rect(inner.xMax-74,inner.yMax-28,74,28),CoopUi.T("Send"))){SendLobbyChat(lobbyInput);lobbyInput="";}
  }
- /// <summary>Host bar: guests whose copy of the planet is not ready yet (filled in by the guests' status, LobbyStatus).</summary>
- internal static int GuestPlanetLines=>0;
- internal static float DrawGuestPlanets(Rect r){return r.y;}
 }
 
 // RimWorld's normal world-parameter page expects a stitched page chain. The
@@ -111,7 +109,8 @@ internal sealed class Window_HostSetupBar : Window {
  protected override float Margin=>8f;
  protected override void SetInitialSizeAndPosition()=>windowRect=new Rect(UI.screenWidth-InitialSize.x-8f,8f,InitialSize.x,InitialSize.y);
  public override void DoWindowContents(Rect rect){
-  float want=Session.HostBarExpanded?340f:150f+Session.GuestPlanetLines*20f;
+  float want=(Session.HostBarExpanded?340f:150f)+Session.GuestPlanetLines*20f+(Session.HostOnSitePageForBar?30f:0f);
+  Session.DrawWaitForGuests();
   if(Math.Abs(windowRect.height-want)>1f)windowRect.height=want;
   Session.DrawHostBar(rect);
  }
