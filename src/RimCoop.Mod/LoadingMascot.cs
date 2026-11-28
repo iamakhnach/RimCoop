@@ -9,6 +9,7 @@ internal static class LoadingMascot {
  internal enum Scene { Signal, World, Map, Save, Transfer, Restore, Workshop, Resync }
 
  static Texture2D? sprite;
+ static Texture2D? mapSprite;
  static bool lookedUp;
  static readonly Color Dark = new Color(0.08f, 0.15f, 0.20f);
  static readonly Color Blue = new Color(0.24f, 0.52f, 0.65f);
@@ -27,6 +28,7 @@ internal static class LoadingMascot {
   if (Event.current.type != EventType.Repaint || bounds.width <= 0f || bounds.height <= 0f) return;
   if (!lookedUp) {
    sprite = ContentFinder<Texture2D>.Get("RimCoop/LoadingMascot", false);
+   mapSprite = ContentFinder<Texture2D>.Get("RimCoop/LoadingMap", false);
    lookedUp = true;
   }
   if (sprite == null) return;
@@ -46,18 +48,14 @@ internal static class LoadingMascot {
    GUI.DrawTexture(Box(4f, 6f + bob, 76f, 76f), sprite, ScaleMode.ScaleToFit, true);
    switch (scene) {
     case Scene.Map: {
-     float phase = Mathf.Repeat(time * 0.65f, 1f);
-     Tile(78f, 35f, 77f, 42f, Dark);
-     // A chart unfolds from the robot outward and the highlighted sector moves across it.
-     int columns = Mathf.Min(5, 1 + Mathf.FloorToInt(phase * 8f));
-     for (int column = 0; column < columns; column++) {
-      for (int row = 0; row < 3; row++) {
-       Color terrain = (column + row * 2) % 5 < 2 ? Blue : new Color(0.29f, 0.50f, 0.34f);
-       Tile(82f + column * 14f, 39f + row * 12f, 12f, 10f, terrain);
-      }
-     }
-     Tile(82f + (columns - 1) * 14f, 39f, 2f, 34f, Amber);
-     Tile(82f + phase * 64f, 23f + Mathf.Sin(phase * Mathf.PI) * -10f, 5f, 5f, Cyan);
+     if (mapSprite == null) break;
+
+     // The tablet hovers beside the robot's raised claw as a light scans the terrain.
+     float mapY = 34f + bob * 0.65f;
+     GUI.DrawTexture(Box(77f, mapY, 83f, 46f), mapSprite, ScaleMode.ScaleToFit, true);
+     float sweep = Mathf.PingPong(time * 32f, 52f);
+     Tile(93f + sweep, mapY + 11f, 4f, 23f, new Color(Cyan.r, Cyan.g, Cyan.b, 0.18f));
+     Tile(94f + sweep, mapY + 11f, 1f, 23f, new Color(Cyan.r, Cyan.g, Cyan.b, 0.65f));
      break;
     }
     case Scene.World: {
