@@ -252,7 +252,10 @@ internal sealed class TilePreviewWindow : Window {
   var picture = new Rect(inRect.x + (inRect.width - side) / 2f, y, side, side);
   Widgets.DrawBoxSolid(picture, new Color(0.1f, 0.1f, 0.1f));
   if (MapReroll.HasMap(tile)) Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.HasMap"));
-  else if (generatedFor != shown || result == null) Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.Making"));
+  else if (generatedFor != shown || result == null) {
+   Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.Making"));
+   LoadingMascot.Draw(new Rect(picture.x, picture.center.y - 44f, picture.width, 88f), LoadingMascot.Scene.Map);
+  }
   else if (result.Texture != null) GUI.DrawTexture(picture, result.Texture, ScaleMode.ScaleToFit);
   else Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"));
   y = picture.yMax + 8f;

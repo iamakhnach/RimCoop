@@ -31,6 +31,18 @@ public static partial class Session {
 
  internal static float PauseSeconds => pauseSince < 0f ? 0f : Time.realtimeSinceStartup - pauseSince;
 
+ internal static LoadingMascot.Scene PauseMascotScene {
+  get {
+   if (codedTitle == "@HoldResync") return LoadingMascot.Scene.Resync;
+   if (codedStage == "@StageSaving") return LoadingMascot.Scene.Save;
+   if (codedStage.StartsWith("@StageSending" + Arg, StringComparison.Ordinal)
+    || codedStage.StartsWith("@StageReloadSending" + Arg, StringComparison.Ordinal)) return LoadingMascot.Scene.Transfer;
+   if (codedStage == "@StageReloading" || codedStage.StartsWith("@StageWaitingLoad" + Arg, StringComparison.Ordinal))
+    return LoadingMascot.Scene.Restore;
+   return LoadingMascot.Scene.Signal;
+  }
+ }
+
  /// <summary>Host: remembers why the clock is about to be held (the first reason wins until it clears).</summary>
  static void HoldReason(string key) { if (lockPauseReason.Length == 0) lockPauseReason = Coded(key); }
 
@@ -213,7 +225,7 @@ public sealed class CoopPauseWindow : Window {
  public override void DoWindowContents(Rect rect) {
   if (Session.PauseTitle.Length == 0) { Close(false); return; }
   float textWidth = rect.width - 126f;
-  LoadingMascot.Draw(new Rect(rect.xMax - 114f, 10f, 114f, 70f), LoadingMascot.Scene.Resync);
+  LoadingMascot.Draw(new Rect(rect.xMax - 114f, 10f, 114f, 70f), Session.PauseMascotScene);
   Text.Font = GameFont.Medium;
   Widgets.Label(new Rect(0f, 0f, textWidth, 32f), CoopUi.T("PausedTitle"));
   Text.Font = GameFont.Small;

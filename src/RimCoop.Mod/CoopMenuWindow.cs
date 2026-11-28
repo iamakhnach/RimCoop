@@ -260,14 +260,17 @@ public sealed class CoopMenuWindow : Window {
     Session.JoinStep.Loading => LoadingMascot.Scene.Restore,
     _ => LoadingMascot.Scene.Signal,
    };
-   LoadingMascot.Draw(new Rect(r.xMax - 48f, y, 48f, 24f), scene);
-   Status(new Rect(r.x, y, r.width - 54f, 24f), text, color);
+   const float mascotWidth = 76f;
+   float statusWidth = r.width - mascotWidth - 8f;
+   float mascotHeight = Mathf.Clamp(r.yMax - ButtonHeight - y - 4f, 0f, 58f);
+   LoadingMascot.Draw(new Rect(r.xMax - mascotWidth, y, mascotWidth, mascotHeight), scene);
+   Status(new Rect(r.x, y, statusWidth, 24f), text, color);
    y += 26f;
    if (Session.JoinDetail.Length > 0 && Session.CurrentStage != Session.Stage.Retrying) {
-    if (Session.JoinFraction >= 0f) { Widgets.FillableBar(new Rect(r.x + 16f, y, r.width - 16f, 14f), Session.JoinFraction); y += 20f; }
-    y += Colored(new Rect(r.x + 16f, y, r.width - 16f, 96f), Session.JoinDetail, Session.JoinStalled ? Warn : Subtle) + 4f;
+    if (Session.JoinFraction >= 0f) { Widgets.FillableBar(new Rect(r.x + 16f, y, statusWidth - 16f, 14f), Session.JoinFraction); y += 20f; }
+    y += Colored(new Rect(r.x + 16f, y, statusWidth - 16f, 96f), Session.JoinDetail, Session.JoinStalled ? Warn : Subtle) + 4f;
    }
-   if (Session.CurrentStage == Session.Stage.Retrying && Session.Status.Length > 0) Hint(new Rect(r.x + 16f, y, r.width - 16f, 60f), Session.Localize(Session.Status));
+   if (Session.CurrentStage == Session.Stage.Retrying && Session.Status.Length > 0) Hint(new Rect(r.x + 16f, y, statusWidth - 16f, 60f), Session.Localize(Session.Status));
   } else if (error.Length > 0) Colored(new Rect(r.x, y, r.width, 44f), Session.LocalizeLines(error), Bad);
   else if (Session.JoinRefused.Length > 0) {
    bool fixable = Session.ModDiff != null && Session.HostModList != null;

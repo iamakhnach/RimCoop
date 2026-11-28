@@ -19,7 +19,12 @@ public sealed class PlanetWindow : Window {
   Widgets.Label(new Rect(0,0,r.width-500,30),"World map · independent colony view · shared host simulation");
   if(Widgets.ButtonText(new Rect(r.width-490,0,145,28),"Form caravan"))Send(WorldAction.FormCaravan);
   if(Widgets.ButtonText(new Rect(r.width-340,0,145,28),"Attach trade"))Send(WorldAction.ClaimTrade);
-  if(state==null||state.Scope!=Session.ConnectionScope){Widgets.Label(new Rect(0,42,r.width,36),"Waiting for world data from host…");Widgets.Label(new Rect(0,r.height-30,r.width,25),Session.CommandStatus);return;}
+  if (state == null || state.Scope != Session.ConnectionScope) {
+   Widgets.Label(new Rect(0, 42, r.width, 36), "Waiting for world data from host…");
+   LoadingMascot.Draw(new Rect(0, 78, r.width, Mathf.Min(88f, r.height - 108f)), LoadingMascot.Scene.Signal);
+   Widgets.Label(new Rect(0, r.height - 30, r.width, 25), Session.CommandStatus);
+   return;
+  }
   float left=Math.Min(340,r.width*0.28f),right=Math.Min(405,r.width*0.34f),middle=r.width-left-right-20;
   var mapPane=new Rect(0,38,left,r.height-78);Widgets.DrawMenuSection(mapPane);GUI.BeginGroup(mapPane);
   Widgets.Label(new Rect(8,5,left-16,26),"Colony maps");
@@ -28,7 +33,13 @@ public sealed class PlanetWindow : Window {
   Widgets.EndScrollView();GUI.EndGroup();
   var worldPane=new Rect(left+8,38,middle,r.height-78);Widgets.DrawMenuSection(worldPane);GUI.BeginGroup(worldPane);
   float globeH=Math.Min(245,worldPane.height*0.36f);var globe=new Rect(8,8,worldPane.width-16,globeH);
-  var texture=state.Texture.Length>0?Session.VisualImages.Get(state.Texture):null;if(texture!=null)GUI.DrawTexture(globe,texture,ScaleMode.ScaleToFit);else{Widgets.DrawBoxSolid(globe,new Color(0.08f,0.12f,0.17f));Widgets.Label(new Rect(globe.x+8,globe.y+8,globe.width-16,40),"Generating world atlas…");}
+  var texture = state.Texture.Length > 0 ? Session.VisualImages.Get(state.Texture) : null;
+  if (texture != null) GUI.DrawTexture(globe, texture, ScaleMode.ScaleToFit);
+  else {
+   Widgets.DrawBoxSolid(globe, new Color(0.08f, 0.12f, 0.17f));
+   Widgets.Label(new Rect(globe.x + 8, globe.y + 8, globe.width - 16, 40), "Generating world atlas…");
+   LoadingMascot.Draw(new Rect(globe.x + 8, globe.y + 48, globe.width - 16, Mathf.Min(88f, globe.height - 48f)), LoadingMascot.Scene.World);
+  }
   Widgets.Label(new Rect(8,globe.yMax+5,worldPane.width-16,25),"Caravans and world sites");
   float listY=globe.yMax+32;Widgets.BeginScrollView(new Rect(8,listY,worldPane.width-16,worldPane.height-listY-8),ref objectScroll,new Rect(0,0,worldPane.width-38,state.Objects.Count*76));
   for(int i=0;i<state.Objects.Count;i++){var o=state.Objects[i];float y=i*76;Widgets.Label(new Rect(0,y,worldPane.width-42,23),o.Label);Widgets.Label(new Rect(0,y+23,worldPane.width-42,25),o.Text);if(o.Kind==1){if(Widgets.ButtonText(new Rect(0,y+49,78,24),caravan==o.Key?"Selected":"Caravan"))caravan=o.Key;if(Widgets.ButtonText(new Rect(82,y+49,75,24),"Stop"))Send(WorldAction.CaravanStop,def:o.Key);if(!string.IsNullOrEmpty(target)&&Widgets.ButtonText(new Rect(161,y+49,85,24),"Travel")){var dest=state.Objects.FirstOrDefault(e=>e.Key==target);if(dest!=null)Send(WorldAction.CaravanMove,dest.Tile,dest.Layer,def:o.Key);}}else if(caravan.Length>0&&Widgets.ButtonText(new Rect(0,y+49,120,24),"Caravan actions"))Send(WorldAction.CaravanOptions,def:caravan,option:o.Key);if(o.Kind!=1&&Widgets.ButtonText(new Rect(worldPane.width-144,y+49,132,24),target==o.Key?"Destination":"Set destination"))target=o.Key;}
