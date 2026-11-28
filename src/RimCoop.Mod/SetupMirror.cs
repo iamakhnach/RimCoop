@@ -794,8 +794,6 @@ internal static class SetupMirror {
 
  static void ContentsInner(Window window, Rect rect) {
   var ev = Event.current;
-  // "Back to the host's choice" beside the banner, once the guest looks at something else.
-  if (ownView && ev != null && ev.type == EventType.MouseDown && BackRect(rect).Contains(ev.mousePosition)) { ownView = false; applied = null; if (Session.Lobby != null) Apply(Session.Lobby); CoopUi.Click(); ev.Use(); return; }
   bool look = ev != null && !ReferenceEquals(window, overlay) && Interactive.Contains(mirrorType) && (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.MouseDrag);
   if (look) { LookAround(window, rect); return; }
   ContentsSwallowed(window, rect, ev);
@@ -807,7 +805,6 @@ internal static class SetupMirror {
   try { window.DoWindowContents(rect); }
   catch (Exception e) { Fail(mirrorType, "drawing", e); }
   finally { if (swallow && Event.current != null) Event.current.type = EventType.Used; }
-  if (Event.current?.type == EventType.Repaint && !ReferenceEquals(window, overlay)) HostOnlyBanner(rect);
  }
 
  /// <summary>A guest's mouse click on an interactive copy: the page handles it, then everything but the view is put back.</summary>
@@ -840,7 +837,7 @@ internal static class SetupMirror {
 
  static string HostField(string name) => Session.Lobby?.UiFields.FirstOrDefault(f => f.Name == name)?.Value ?? "";
 
- static string BannerText() {
+ internal static string BannerText() {
   switch (mirrorType) {
    case "RimWorld.Page_ConfigureStartingPawns": return CoopUi.T("SetupHostChoosesLook");
    case "RimWorld.Page_SelectScenario": {
@@ -852,28 +849,56 @@ internal static class SetupMirror {
   }
  }
 
- static Rect BannerRect(Rect rect) {
-  var font = Verse.Text.Font; Verse.Text.Font = GameFont.Small;
-  float w = Math.Min(rect.width - 16f - (ownView ? 190f : 0f), Verse.Text.CalcSize(BannerText()).x + 32f);
-  Verse.Text.Font = font;
-  return new Rect(rect.x + (rect.width - w - (ownView ? 190f : 0f)) / 2f, rect.y + 2f, w, 28f);
+ const float BannerHeight = 28f;
+ const float BannerGap = 8f;
+ const float BackWidth = 184f;
+
+ static Rect BannerArea(Rect page) {
+  float y = page.yMin - BannerGap - BannerHeight;
+  if (y < BannerGap) y = page.yMax + BannerGap;
+  if (y + BannerHeight + BannerGap > UI.screenHeight) return Rect.zero;
+  var area = new Rect(BannerGap, y, UI.screenWidth - 2f * BannerGap, BannerHeight);
+  if (bar != null && area.Overlaps(bar.windowRect)) {
+   var chat = bar.windowRect;
+   if (chat.xMin - area.xMin >= area.xMax - chat.xMax) area.xMax = chat.xMin - BannerGap;
+   else area.xMin = chat.xMax + BannerGap;
+  }
+  return area.width >= 260f + (ownView ? BackWidth + BannerGap : 0f) ? area : Rect.zero;
  }
 
- static Rect BackRect(Rect rect) { var b = BannerRect(rect); return new Rect(b.xMax + 6f, b.y, 184f, 28f); }
+ internal static bool BannerInBar => mirror != null && BannerArea(mirror.windowRect).width == 0f;
+ internal static bool CanReturnToHostView => ownView;
+
+ internal static void ReturnToHostView() {
+  ownView = false;
+  applied = null;
+  if (Session.Lobby != null) Apply(Session.Lobby);
+ }
+
+ static Rect BannerRect(Rect page, Rect area) {
+  var font = Verse.Text.Font; Verse.Text.Font = GameFont.Small;
+  float buttonSpace = ownView ? BackWidth + BannerGap : 0f;
+  float width = Math.Min(area.width - buttonSpace, Verse.Text.CalcSize(BannerText()).x + 32f);
+  Verse.Text.Font = font;
+  float x = Mathf.Clamp(page.center.x - (width + buttonSpace) / 2f, area.xMin, area.xMax - width - buttonSpace);
+  return new Rect(x, area.y, width, BannerHeight);
+ }
+
+ static Rect BackRect(Rect banner) => new Rect(banner.xMax + BannerGap, banner.y, BackWidth, BannerHeight);
 
  /// <summary>On the guest's copy only: every choice on these pages is the host's.</summary>
  static void HostOnlyBanner(Rect rect) {
   var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
   Verse.Text.Font = GameFont.Small;
   string text = BannerText();
-  var r = BannerRect(rect);
+  var r = rect;
   Widgets.DrawBoxSolid(r, new Color(0.08f, 0.08f, 0.08f, 0.9f));
   GUI.color = CoopUi.Warn;
   Widgets.DrawBox(r);
   Verse.Text.Anchor = TextAnchor.MiddleCenter;
   Widgets.Label(r, text.Truncate(r.width - 8f));
   if (ownView) {
-   var b = BackRect(rect);
+   var b = BackRect(r);
    Widgets.DrawBoxSolid(b, new Color(0.12f, 0.12f, 0.12f, 0.95f));
    GUI.color = CoopUi.Accent; Widgets.DrawBox(b);
    Widgets.Label(b, CoopUi.T("SetupBackToHost"));
@@ -885,6 +910,20 @@ internal static class SetupMirror {
  internal static void ExtraOnGUI(Window window) {
   if (!IsMirror(window)) { window.ExtraOnGUI(); return; }
   var ev = Event.current;
+  if (ReferenceEquals(window, mirror) && overlay == null && ev != null) {
+   var page = window.windowRect;
+   var area = BannerArea(page);
+   if (area.width > 0f) {
+    var banner = BannerRect(page, area);
+    if (ev.type == EventType.Repaint) HostOnlyBanner(banner);
+    if (ownView && ev.type == EventType.MouseDown && ev.button == 0 && BackRect(banner).Contains(ev.mousePosition)) {
+     ReturnToHostView();
+     CoopUi.Click();
+     ev.Use();
+     return;
+    }
+   }
+  }
   bool swallow = ev != null && IsInput(ev.type);
   if (swallow) ev!.type = EventType.Ignore;
   try { window.ExtraOnGUI(); }
@@ -978,7 +1017,11 @@ internal sealed class Window_SetupBar : Window {
   Widgets.Label(new Rect(rect.x, rect.y, rect.width, 22f), CoopUi.T("SetupBarTitle", host, state.Page).Truncate(rect.width));
   GUI.color = CoopUi.Subtle;
   Text.Font = GameFont.Tiny;
-  Widgets.Label(new Rect(rect.x, rect.y + 22f, rect.width, 18f), CoopUi.T("SetupBarReadOnly").Truncate(rect.width));
+  bool bannerInBar = SetupMirror.BannerInBar;
+  string notice = bannerInBar ? SetupMirror.BannerText() : CoopUi.T("SetupBarReadOnly");
+  var noticeRect = new Rect(rect.x, rect.y + 22f, rect.width, 18f);
+  Widgets.Label(noticeRect, notice.Truncate(rect.width));
+  if (bannerInBar) TooltipHandler.TipRegion(noticeRect, notice);
   Text.Font = GameFont.Small;
   GUI.color = Color.white;
   float y = rect.y + 42f;
@@ -996,6 +1039,8 @@ internal sealed class Window_SetupBar : Window {
   if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarScreen"))) LobbyScreenView.OpenFull();
   if (Widgets.ButtonText(new Rect(rect.x + w + 4f, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
   if (SetupMirror.OnSitePage && Widgets.ButtonText(new Rect(rect.x + 2f * (w + 4f), y, w, 26f), CoopUi.T("SetupBarJump"))) SetupMirror.JumpToHostTile();
+  if (bannerInBar && SetupMirror.CanReturnToHostView &&
+      Widgets.ButtonText(new Rect(rect.x, y + 30f, 184f, 26f), CoopUi.T("SetupBackToHost"))) SetupMirror.ReturnToHostView();
   if (SetupMirror.OnSitePage) {
    var tile = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
    if (Widgets.ButtonText(new Rect(rect.x, y + 30f, rect.width, 26f), CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
