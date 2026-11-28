@@ -345,7 +345,9 @@ main() {
 	if [[ "${1:-}" == "--features" ]]; then
 		features="-rimcoopqafeatures"; QA_DLC=1
 		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
-		EXPECTED_CHECKS="$EXPECTED_CHECKS $FEATURE_CHECKS"
+		# QA_ONLY=f-trade (comma-separated): only these feature tests.
+		if [[ -n "${QA_ONLY:-}" ]]; then features="$features -rimcoopqaonly=$QA_ONLY"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_ONLY//,/ }"
+		else EXPECTED_CHECKS="$EXPECTED_CHECKS $FEATURE_CHECKS"; fi
 		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=1800
 		shift
 	fi

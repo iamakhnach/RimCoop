@@ -71,7 +71,13 @@ internal static class QaFeatures {
 
  // ---- the tests ----------------------------------------------------------------------------
  static List<Feature>? list;
- static List<Feature> All => list ??= Build();
+ static List<Feature> All => list ??= Only(Build());
+ /// <summary>-rimcoopqaonly=f-a,f-b (QA_ONLY in run.sh): run just these tests.</summary>
+ static List<Feature> Only(List<Feature> all) {
+  if (!GenCommandLine.TryGetCommandLineArg("rimcoopqaonly", out string only) || string.IsNullOrEmpty(only)) return all;
+  var names = new HashSet<string>(only.Split(','), StringComparer.Ordinal);
+  return all.Where(x => names.Contains(x.Name)).ToList();
+ }
 
  internal static IEnumerable<string> CheckNames => All.Select(f => f.Name);
 
@@ -530,6 +536,13 @@ internal static class QaFeatures {
    State = () => { var last = CoopChat.History.LastOrDefault(); return last.text == null ? "-" : last.author + ":" + last.text; },
   });
   f.Add(new Feature {
+   // A trade ship and a trade beacon with steel; the trade window opens inside the shared simulation (as
+   // when a negotiator reaches the comms console). Every peer shows it; each takes a screenshot.
+   Name = "f-trade", Setup = "trade",
+   Verify = () => (Find.WindowStack.WindowOfType<Dialog_Trade>() != null && SharedTrade.IsShared, "window=" + (Find.WindowStack.WindowOfType<Dialog_Trade>() != null) + " shared=" + SharedTrade.IsShared + " owner=" + SharedTrade.OwnerName),
+   State = () => { QaDialogs.Shot("trade"); return "window=" + (Find.WindowStack.WindowOfType<Dialog_Trade>() != null) + " shared=" + SharedTrade.IsShared; },
+  });
+  f.Add(new Feature {
    Name = "f-ping",
    Steps = new Func<string>[] { () => { var cell = FirstColonist.Position; ids["pingX"] = cell.x; ids["pingZ"] = cell.z; CoopChat.SendPing(Map, cell); return "ping at " + cell; } },
    Verify = () => (CoopChat.LastPing.EndsWith("@" + new IntVec3(ids["pingX"], 0, ids["pingZ"]), StringComparison.Ordinal), "last=" + CoopChat.LastPing),
@@ -888,6 +901,22 @@ internal static class QaFeatures {
     var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
     ids["caravanPawn"] = p.thingIDNumber;
     CaravanMaker.MakeCaravan(new List<Pawn> { p }, Faction.OfPlayer, map.Tile, true);
+    return null;
+   }
+   case "trade": {
+    var kind = DefDatabase<TraderKindDef>.AllDefsListForReading.Where(k => k.orbital).OrderBy(k => k.defName).First();
+    var ship = new TradeShip(kind);
+    map.passingShipManager.AddShip(ship);
+    ship.GenerateThings();   // as IncidentWorker_OrbitalTraderArrival does
+    var beacon = (Building_OrbitalTradeBeacon)SpawnNear(Def("OrbitalTradeBeacon"), null, near, Faction.OfPlayer);
+    // The colony's goods must lie on the beacon's trade cells.
+    var cells = beacon.TradeableCells.Where(c => c != beacon.Position && c.Standable(map) && c.GetFirstItem(map) == null && c.GetFirstPawn(map) == null).OrderBy(c => c.x * 1000 + c.z).Take(2).ToList();
+    if (cells.Count < 2) return "no free cells by the trade beacon";
+    var steel = ThingMaker.MakeThing(ThingDefOf.Steel); steel.stackCount = 75;
+    GenSpawn.Spawn(steel, cells[0], map);
+    var silver = ThingMaker.MakeThing(ThingDefOf.Silver); silver.stackCount = 500;
+    GenSpawn.Spawn(silver, cells[1], map);
+    Find.WindowStack.Add(new Dialog_Trade(FirstColonist, ship));
     return null;
    }
    case "lamp": ids["lamp"] = SpawnNear(Def("StandingLamp"), null, near, Faction.OfPlayer).thingIDNumber; return null;
