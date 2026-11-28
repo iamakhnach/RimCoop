@@ -15,8 +15,12 @@ namespace RimCoop {
 [HarmonyPatch]
 static class VisualRandIsolation {
 	static readonly string[] VisualTypes = {
-		"Verse.FleckMaker", "Verse.FleckStatic", "Verse.MoteMaker", "Verse.FleckManager",
-		"RimWorld.SubEffecter_Sprayer", "RimWorld.EffecterMaintainer",
+		// RimWorld 1.6 namespaces: FleckMaker and MoteMaker are in RimWorld, SubEffecter_Sprayer in Verse.
+		// Until 0.24.0 the wrong namespaces were listed here, nothing was found and these draws stayed in
+		// the shared stream: a bullet hit in one player's view threw dust and text, the other player's game
+		// did not, and the next Rand.Chance (blood from the wound, fire spread) came out differently.
+		"RimWorld.FleckMaker", "Verse.FleckStatic", "RimWorld.MoteMaker", "Verse.FleckManager",
+		"Verse.SubEffecter_Sprayer", "RimWorld.EffecterMaintainer",
 		"RimWorld.PawnFootprintMaker", "Verse.PawnWaterRippleMaker",
 		"Verse.LavaFXComponent", "Verse.FishShadowComponent",
 		// Sound playback picks samples, pitch and volume with Rand, and whether a sound plays at all
@@ -28,7 +32,7 @@ static class VisualRandIsolation {
 	static IEnumerable<MethodBase> TargetMethods() {
 		foreach (var name in VisualTypes) {
 			var type = AccessTools.TypeByName(name);
-			if (type == null) continue;
+			if (type == null) { Log.Warning("[RimCoop] Visual Rand isolation: type " + name + " not found; its random draws stay in the shared simulation."); continue; }
 			foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)) {
 				if (method.IsAbstract || method.ContainsGenericParameters || method.GetMethodBody() == null || PatchSafety.ReturnsStruct(method)) continue;
 				yield return method;

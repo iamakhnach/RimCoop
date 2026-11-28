@@ -42,7 +42,7 @@ internal static class ThingTrace {
 
  static readonly HashSet<string> skipTypes = new HashSet<string>(StringComparer.Ordinal) {
   "RimCoop.ThingTrace", "Verse.Thing", "Verse.ThingWithComps", "RimWorld.Filth", "Verse.GenSpawn", "Verse.GenPlace",
-  "RimWorld.Building", "Verse.Pawn", "RimWorld.Fire", "Verse.AttachableThing", "RimWorld.Plant", "Verse.Projectile",
+  "Verse.Building", "Verse.Pawn", "RimWorld.Fire", "Verse.AttachableThing", "RimWorld.Plant", "Verse.Projectile",
  };
 
  static string Caller() {
