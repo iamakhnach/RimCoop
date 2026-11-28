@@ -378,7 +378,7 @@ main() {
 	if [[ ! -d "$app" ]]; then cp -cR "$RIMWORLD_APP" "$app" 2>/dev/null || cp -R "$RIMWORLD_APP" "$app"; fi
 	local mod="$app/Mods/RimCoop"
 	rm -rf "$mod"; mkdir -p "$mod"
-	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
+	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
 	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/0Harmony.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$mod/Assemblies/"
 	qa_mods_lines; qa_mods_install "$app" || { echo "RESULT: FAIL (QA_MODS could not be installed)"; exit 1; }
 	GAME_VERSION=$(grep -o 'RimWorld [0-9][^ ]* rev[0-9]*' "$HOME/Library/Logs/Ludeon Studios/RimWorld by Ludeon Studios/Player.log" 2>/dev/null | head -1 | sed 's/RimWorld //')

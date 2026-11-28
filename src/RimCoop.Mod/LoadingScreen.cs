@@ -19,14 +19,17 @@ namespace RimCoop {
 internal static class LoadingScreen {
  static readonly System.Reflection.FieldInfo? currentEvent = AccessTools.Field(typeof(LongEventHandler), "currentEvent");
 
+ internal static string EventKey() {
+  try {
+   var ev = currentEvent?.GetValue(null);
+   return ev == null ? "" : AccessTools.Field(ev.GetType(), "eventTextKey")?.GetValue(ev) as string ?? "";
+  } catch { return ""; }
+ }
+
  /// <summary>Host, with each lobby state: what the game is busy with ("" nothing).</summary>
  internal static string HostBusy(string selectedSave) {
   if (!LongEventHandler.AnyEventNowOrWaiting) return "";
-  string key = "";
-  try {
-   var ev = currentEvent?.GetValue(null);
-   if (ev != null) key = AccessTools.Field(ev.GetType(), "eventTextKey")?.GetValue(ev) as string ?? "";
-  } catch { key = ""; }
+  string key = EventKey();
   string busy = key switch {
    "GeneratingWorld" => "world",
    "GeneratingMap" or "GeneratingMapForNewEncounter" => "map",
@@ -116,19 +119,39 @@ public sealed class Window_CoopLoading : Window {
   // Opaque: nothing of the menu behind (a Steam message box, the lobby) shows through.
   Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.035f, 0.045f, 1f));
 
-  float w = Math.Min(680f, rect.width - 60f), h = 420f;
+  float artHeight = Mathf.Clamp(rect.height - 440f, 0f, 88f);
+  if (artHeight < 38f) artHeight = 0f;
+  float w = Math.Min(680f, rect.width - 60f), h = 420f + artHeight;
   var panel = new Rect((rect.width - w) / 2f, (rect.height - h) / 2f, w, h);
   Widgets.DrawMenuSection(panel);
   var r = panel.ContractedBy(22f);
-  float y = r.y;
+  var stage = Session.JoinStage;
+  var scene = stage switch {
+   Session.JoinStep.Downloading => LoadingMascot.Scene.Transfer,
+   Session.JoinStep.Loading => LoadingMascot.Scene.Restore,
+   _ => what switch {
+    "world" => LoadingMascot.Scene.World,
+    "map" => LoadingMascot.Scene.Map,
+    "load" => LoadingMascot.Scene.Restore,
+    "colony" => LoadingMascot.Scene.Save,
+    _ => LoadingMascot.Scene.Signal,
+   },
+  };
+  float titleWidth = r.width;
+  if (artHeight > 0f) {
+   LoadingMascot.Draw(new Rect(r.center.x - 80f, r.y - 8f, 160f, artHeight), scene);
+  } else {
+   LoadingMascot.Draw(new Rect(r.xMax - 72f, r.y, 72f, 36f), scene);
+   titleWidth -= 76f;
+  }
+  float y = r.y + artHeight;
   int dots = (int)(Time.realtimeSinceStartup * 2f) % 4;
   Text.Font = GameFont.Medium; GUI.color = Accent;
-  Widgets.Label(new Rect(r.x, y, r.width, 34f), title + new string('.', dots));
+  Widgets.Label(new Rect(r.x, y, titleWidth, 34f), (title + new string('.', dots)).Truncate(titleWidth));
   GUI.color = Color.white; Text.Font = GameFont.Small;
   y += 44f;
 
   // The steps: the host's work, the host saving the colony, the download, loading it here.
-  var stage = Session.JoinStage;
   int current = what != "colony" && stage != Session.JoinStep.Downloading && stage != Session.JoinStep.Loading ? 0
    : stage == Session.JoinStep.Downloading ? 2 : stage == Session.JoinStep.Loading ? 3 : 1;
   string[] steps = { T(what == "colony" ? "Loading.StepHostDone" : "Loading.StepHost"), T("Loading.StepSave"), T("Loading.StepDownload"), T("Loading.StepLoad") };

@@ -347,8 +347,9 @@ internal sealed class Dialog_ModSync : Window {
   ulong got = 0, total = 0;
   foreach (var id in downloads) { if (SteamUGC.GetItemDownloadInfo(new PublishedFileId_t(id), out ulong d, out ulong t)) { got += d; total += t; } }
   float progress = total > 0 ? Mathf.Clamp01((float)got / total) : (downloads.Count == 0 ? 1f : (float)ready / downloads.Count);
-  Widgets.Label(new Rect(r.x, r.y, r.width, 24f), CoopUi.T("ModSync.Downloading", ready, downloads.Count));
-  Widgets.FillableBar(new Rect(r.x, r.y + 28f, r.width, 22f), progress);
+  LoadingMascot.Draw(new Rect(r.xMax - 92f, r.y, 92f, 50f), LoadingMascot.Scene.Workshop);
+  Widgets.Label(new Rect(r.x, r.y, r.width - 104f, 24f), CoopUi.T("ModSync.Downloading", ready, downloads.Count));
+  Widgets.FillableBar(new Rect(r.x, r.y + 28f, r.width - 104f, 22f), progress);
   if (ready == downloads.Count && Time.realtimeSinceStartup - downloadStarted > 1f) { phase = Phase.Done; Finish(); return; }
   if (Time.realtimeSinceStartup - downloadStarted > 600f) { phase = Phase.Review; problem = CoopUi.T("ModSync.SteamSlow"); }
   if (Widgets.ButtonText(new Rect(r.xMax - 160f, r.yMax - 30f, 160f, 30f), CoopUi.T("ModSync.Cancel"))) phase = Phase.Review;

@@ -255,7 +255,13 @@ public sealed class CoopMenuWindow : Window {
 
   if (busy) {
    var (text, color) = StageText();
-   Status(new Rect(r.x, y, r.width, 24f), text, color);
+   var scene = Session.JoinStage switch {
+    Session.JoinStep.Downloading => LoadingMascot.Scene.Transfer,
+    Session.JoinStep.Loading => LoadingMascot.Scene.Restore,
+    _ => LoadingMascot.Scene.Signal,
+   };
+   LoadingMascot.Draw(new Rect(r.xMax - 48f, y, 48f, 24f), scene);
+   Status(new Rect(r.x, y, r.width - 54f, 24f), text, color);
    y += 26f;
    if (Session.JoinDetail.Length > 0 && Session.CurrentStage != Session.Stage.Retrying) {
     if (Session.JoinFraction >= 0f) { Widgets.FillableBar(new Rect(r.x + 16f, y, r.width - 16f, 14f), Session.JoinFraction); y += 20f; }

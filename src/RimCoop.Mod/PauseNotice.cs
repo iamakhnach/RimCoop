@@ -212,13 +212,15 @@ public sealed class CoopPauseWindow : Window {
  }
  public override void DoWindowContents(Rect rect) {
   if (Session.PauseTitle.Length == 0) { Close(false); return; }
+  float textWidth = rect.width - 126f;
+  LoadingMascot.Draw(new Rect(rect.xMax - 114f, 10f, 114f, 70f), LoadingMascot.Scene.Resync);
   Text.Font = GameFont.Medium;
-  Widgets.Label(new Rect(0f, 0f, rect.width, 32f), CoopUi.T("PausedTitle"));
+  Widgets.Label(new Rect(0f, 0f, textWidth, 32f), CoopUi.T("PausedTitle"));
   Text.Font = GameFont.Small;
   GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(0f, 36f, rect.width, 24f), Session.LocalizeLines(Session.PauseTitle).Truncate(rect.width));
+  Widgets.Label(new Rect(0f, 36f, textWidth, 24f), Session.LocalizeLines(Session.PauseTitle).Truncate(textWidth));
   GUI.color = Color.white;
-  Widgets.Label(new Rect(0f, 60f, rect.width, 24f), Session.LocalizeLines(Session.PauseStage).Truncate(rect.width));
+  Widgets.Label(new Rect(0f, 60f, textWidth, 24f), Session.LocalizeLines(Session.PauseStage).Truncate(textWidth));
   if (Session.PauseProgress >= 0f) Widgets.FillableBar(new Rect(0f, 88f, rect.width, 14f), Mathf.Clamp01(Session.PauseProgress));
   if (Session.Hosting && Session.HostSendDetail.Length > 0) {
    GUI.color = CoopUi.Subtle;
