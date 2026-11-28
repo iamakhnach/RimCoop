@@ -72,10 +72,20 @@ public static partial class Session {
   float h = 30f + 4f;                              // title
   h += (1 + guests.Count(g => g.Connected)) * BarRow + 6f; // players
   if (guests.Count > 0) h += 28f;                 // share screen
-  h += 30f;                                       // invitation
+  h += 118f;                                      // invitation card
   if (HostOnSitePage) h += 32f;                   // tile preview
   if (lobbyExpanded) h += BarChat;                // chat
   return h;
+ }
+
+ /// <summary>Host bar: one line of the invitation card — a small label, the value in a large font, a copy button.</summary>
+ static void InviteRow(Rect r, string label, string value) {
+  Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
+  Widgets.Label(new Rect(r.x, r.y + 8f, 70f, 20f), label);
+  Text.Font = GameFont.Medium; GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(r.x + 72f, r.y, r.width - 72f - 30f, 32f), value.Truncate(r.width - 102f));
+  Text.Font = GameFont.Small; GUI.color = Color.white;
+  CoopUi.CopyButton(new Rect(r.xMax - 24f, r.y + 5f, 22f, 22f), value);
  }
 
  /// <summary>Host bar: title and chat toggle, players with their colour and state, sharing the screen, the invitation (copy), the tile preview, the chat.</summary>
@@ -112,13 +122,23 @@ public static partial class Session {
    TooltipHandler.TipRegion(share, CoopUi.T("ScreenShareTip"));
    y += 28f;
   }
-  // The invitation: address and room code, with a copy button.
-  string address = (LocalAddresses().FirstOrDefault() ?? "?") + ":" + lobbyPort;
-  Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
-  Widgets.Label(new Rect(r.x, y + 4f, r.width - 30f, 20f), CoopUi.T("OverlayInvite", address, lobbyCode).Truncate(r.width - 30f));
-  Text.Font = GameFont.Small; GUI.color = Color.white;
-  CoopUi.CopyButton(new Rect(r.xMax - 24f, y + 2f, 22f, 22f), CoopUi.T("InviteText", LocalAddresses().FirstOrDefault() ?? "?", lobbyPort + " · " + lobbyCode));
-  y += 30f;
+  // The invitation card: the address with its port and the room code, large, each with a copy button,
+  // and the whole invitation text to paste into a messenger.
+  string ip = LocalAddresses().FirstOrDefault() ?? "?";
+  string address = ip + ":" + lobbyPort;
+  var card = new Rect(r.x, y, r.width, 112f);
+  Widgets.DrawBoxSolid(card, new Color(0f, 0f, 0f, 0.28f));
+  GUI.color = new Color(1f, 1f, 1f, 0.12f); Widgets.DrawBox(card); GUI.color = Color.white;
+  var c = card.ContractedBy(8f);
+  InviteRow(new Rect(c.x, c.y, c.width, 30f), CoopUi.T("Address"), address);
+  InviteRow(new Rect(c.x, c.y + 34f, c.width, 30f), CoopUi.T("RoomCode"), lobbyCode);
+  var all = new Rect(c.x, c.y + 70f, c.width, 26f);
+  if (Widgets.ButtonText(all, CoopUi.T("CopyInvite"))) {
+   string invite = CoopUi.T("InviteText", ip, lobbyPort + " · " + lobbyCode);
+   GUIUtility.systemCopyBuffer = invite;
+   Messages.Message(CoopUi.T("Copied", invite), MessageTypeDefOf.SilentInput, false);
+  }
+  y += 118f;
   if (HostOnSitePage) {
    var tile = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
    if (Widgets.ButtonText(new Rect(r.x, y, r.width, 28f), CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
