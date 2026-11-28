@@ -24,6 +24,11 @@ static class QaSetupMirror {
  /// <summary>-rimcoopqasetupstart: the host also presses Start on the pawns page; the guest reports how long the colony took to reach it.</summary>
  static readonly bool start = GenCommandLine.CommandLineArgPassed("rimcoopqasetupstart");
  static float doneAt = -1f;
+ /// <summary>-rimcoopqapreview: on the site page the host opens the tile map preview and stays 60 s (a page that moves on by itself shows in the QA PAGE trace).</summary>
+ static readonly bool preview = GenCommandLine.CommandLineArgPassed("rimcoopqapreview");
+ static bool previewed;
+ /// <summary>-rimcoopqaholdsite: the host stops on the starting site page (for clicking by hand).</summary>
+ static readonly bool holdSite = GenCommandLine.CommandLineArgPassed("rimcoopqaholdsite");
  static bool started2;
  static float next, pageSince, joinedAt = -1f, started = -1f;
  static string lastPage = "";
@@ -63,10 +68,23 @@ static class QaSetupMirror {
    Log.Message("[RimCoop QA SETUP HOST] page=" + type + " pawns=" + Names(pawns));
    return;
   }
+  if (holdSite && page is Page_SelectStartingSite) { if (!Find.WorldInterface.SelectedTile.Valid) Find.WorldInterface.SelectedTile = TileFinder.RandomStartingTile(); return; }
+  if (preview && page is Page_SelectStartingSite) {
+   if (!Find.WorldInterface.SelectedTile.Valid) { Find.WorldInterface.SelectedTile = TileFinder.RandomStartingTile(); return; }
+   if (!previewed && now - pageSince > 6f) { previewed = true; Log.Message("[RimCoop QA SETUP HOST] opening the tile preview at " + now.ToString("F1")); MapReroll.OpenPreview(Find.WorldInterface.SelectedTile); }
+   if (now - pageSince < 60f) return;
+  }
   // Each page stays 14 s so the guest can look at it, then the host moves on.
   if (now - pageSince < 14f) return;
   if (page is Page_SelectStartingSite && !Find.WorldInterface.SelectedTile.Valid) { Find.WorldInterface.SelectedTile = TileFinder.RandomStartingTile(); return; }
   if (page is Page_SelectScenario && AccessTools.Field(typeof(Page_SelectScenario), "curScen").GetValue(page) == null) return;
+  // The storyteller page needs a difficulty before Next works: the default one (as a player would pick).
+  if (page is Page_SelectStoryteller && AccessTools.Field(typeof(Page_SelectStoryteller), "difficulty").GetValue(page) == null) {
+   var def = DefDatabase<DifficultyDef>.AllDefsListForReading.FirstOrDefault(d => d.defName == "Rough") ?? DefDatabase<DifficultyDef>.AllDefsListForReading.First(d => !d.isCustom);
+   AccessTools.Field(typeof(Page_SelectStoryteller), "difficulty").SetValue(page, def);
+   AccessTools.Field(typeof(Page_SelectStoryteller), "difficultyValues").SetValue(page, new Difficulty(def));
+   Log.Message("[RimCoop QA SETUP HOST] difficulty " + def.defName);
+  }
   try {
    if ((bool)AccessTools.Method(typeof(Page), "CanDoNext").Invoke(page, null)) AccessTools.Method(typeof(Page), "DoNext").Invoke(page, null);
    pageSince = now;

@@ -433,7 +433,7 @@ main() {
 	# --setup: the host opens a lobby and walks through the new-colony pages; the guest must show each one
 	# as the game's own window (SetupMirror) and end with the host's pawns. Screenshots: setup-*.png.
 	if [[ "$mode" == "setup" ]]; then
-		local startflag=""; [[ -n "${QA_SETUP_START:-}" ]] && startflag="-rimcoopqasetupstart"
+		local startflag=""; [[ -n "${QA_SETUP_START:-}" ]] && startflag="-rimcoopqasetupstart"; [[ -n "${QA_SETUP_PREVIEW:-}" ]] && startflag="$startflag -rimcoopqapreview"; [[ -n "${QA_SETUP_HOLDSITE:-}" ]] && startflag="$startflag -rimcoopqaholdsite"
 		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" -rimcoopqasetuphost $startflag ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
 		local sh=$!; PIDS+=("$sh"); disown "$sh"
 		wait_for "$run/host.log" 'autohost listening' 300 "$sh" || { echo "RESULT: FAIL (host did not open the lobby, see $run/host.log)"; exit 1; }
