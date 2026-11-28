@@ -312,6 +312,7 @@
   <RimCoop.Loading.LeaveConfirm>Disconnect from the host? To play together you will have to join again.</RimCoop.Loading.LeaveConfirm>
   <RimCoop.SetupHostChoosesLook>Only the host chooses. Click a pawn on the left to look at it; the "i" button shows details.</RimCoop.SetupHostChoosesLook>
   <RimCoop.SetupHostChoosesScenario>The host chose: {0}. Click scenarios to compare them — the choice stays with the host.</RimCoop.SetupHostChoosesScenario>
+  <RimCoop.SetupHostChoosesStoryteller>The host chose the storyteller: {0}. Click the portraits to look at the others — the choice stays with the host.</RimCoop.SetupHostChoosesStoryteller>
   <RimCoop.SetupHostChoosesIdeo>Only the host chooses. Click ideoligions and styles to look at them.</RimCoop.SetupHostChoosesIdeo>
   <RimCoop.SetupBackToHost>← Back to the host's choice</RimCoop.SetupBackToHost>
   <RimCoop.Refused.Code>Wrong room code. Check the six digits the host sent you; the code changes with every new lobby.</RimCoop.Refused.Code>

@@ -66,7 +66,8 @@ public static partial class Session {
   return CoopUi.T("StateInLobby");
  }
 
- const float BarRow = 24f, BarChat = 200f;
+ const float BarRow = 24f, BarChat = 240f;
+ static readonly LobbyChatView hostBarChat = new LobbyChatView("RimCoopHostBarChat");
 
  internal static float HostBarHeight() {
   float h = 30f + 4f;                              // title
@@ -81,8 +82,12 @@ public static partial class Session {
  static void InviteRow(Rect r, string label, string value) {
   Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
   Widgets.Label(new Rect(r.x, r.y + 8f, 70f, 20f), label);
-  Text.Font = GameFont.Medium; GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(r.x + 72f, r.y, r.width - 72f - 30f, 32f), value.Truncate(r.width - 102f));
+  // The whole address with its port: a smaller font rather than a cut-off port.
+  float room = r.width - 102f;
+  Text.Font = GameFont.Medium;
+  if (Text.CalcSize(value).x > room) Text.Font = GameFont.Small;
+  GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(r.x + 72f, r.y + (Text.Font == GameFont.Small ? 6f : 0f), r.width - 72f - 30f, 32f), value.Truncate(room));
   Text.Font = GameFont.Small; GUI.color = Color.white;
   CoopUi.CopyButton(new Rect(r.xMax - 24f, r.y + 5f, 22f, 22f), value);
  }
@@ -142,18 +147,7 @@ public static partial class Session {
   var area = new Rect(r.x, y, r.width, BarChat - 4f);
   Widgets.DrawMenuSection(area);
   var inner = area.ContractedBy(6f);
-  var lines = s?.Chat.Skip(Math.Max(0, s.Chat.Count - 4)).ToArray() ?? new LobbyLine[0];
-  float cy = inner.y;
-  if (lines.Length == 0) { GUI.color = CoopUi.Subtle; Widgets.Label(new Rect(inner.x, cy, inner.width, 40f), CoopUi.T("ChatEmpty")); GUI.color = Color.white; }
-  foreach (var line in lines) {
-   GUI.color = CoopUi.Accent; Widgets.Label(new Rect(inner.x, cy, inner.width, 20f), line.Author); GUI.color = Color.white;
-   float h = Math.Min(36f, Text.CalcHeight(line.Text, inner.width));
-   Widgets.Label(new Rect(inner.x, cy + 18f, inner.width, h), line.Text);
-   cy += h + 22f;
-   if (cy > inner.yMax - 40f) break;
-  }
-  lobbyInput = Widgets.TextField(new Rect(inner.x, inner.yMax - 28f, inner.width - 80f, 28f), lobbyInput);
-  if (Widgets.ButtonText(new Rect(inner.xMax - 74f, inner.yMax - 28f, 74f, 28f), CoopUi.T("Send"))) { SendLobbyChat(lobbyInput); lobbyInput = ""; }
+  hostBarChat.Draw(new Rect(inner.x, inner.y, inner.width, inner.height - 34f), new Rect(inner.x, inner.yMax - 28f, inner.width, 28f), (IList<LobbyLine>?)s?.Chat ?? new List<LobbyLine>(), ref lobbyInput);
  }
 
  /// <summary>Host, while the host bar draws: on the site page, a notice at the top while guests still generate the planet.</summary>

@@ -312,6 +312,7 @@
   <RimCoop.Loading.LeaveConfirm>Отключиться от хоста? Чтобы играть вместе, придётся подключиться заново.</RimCoop.Loading.LeaveConfirm>
   <RimCoop.SetupHostChoosesLook>Выбирает только хост. Нажмите на пешку слева, чтобы посмотреть её; кнопка «i» открывает подробности.</RimCoop.SetupHostChoosesLook>
   <RimCoop.SetupHostChoosesScenario>Хост выбрал: {0}. Нажимайте на сценарии, чтобы сравнить их — выбор останется за хостом.</RimCoop.SetupHostChoosesScenario>
+  <RimCoop.SetupHostChoosesStoryteller>Хост выбрал рассказчика: {0}. Нажимайте на портреты, чтобы посмотреть других, — выбор останется за хостом.</RimCoop.SetupHostChoosesStoryteller>
   <RimCoop.SetupHostChoosesIdeo>Выбирает только хост. Нажимайте на идеологии и стили, чтобы посмотреть их.</RimCoop.SetupHostChoosesIdeo>
   <RimCoop.SetupBackToHost>← К выбору хоста</RimCoop.SetupBackToHost>
   <RimCoop.Refused.Code>Неверный код комнаты. Проверьте шесть цифр, которые прислал хост, — код меняется при каждом новом лобби.</RimCoop.Refused.Code>

@@ -100,6 +100,8 @@ internal static class SetupMirror {
  static readonly Dictionary<string, string[]> InteractiveViews = new Dictionary<string, string[]>(StringComparer.Ordinal) {
   ["RimWorld.Page_ConfigureStartingPawns"] = new[] { "curPawnIndex", "renderClothes", "renderHeadgear" },
   ["RimWorld.Page_SelectScenario"] = new[] { "curScen" },
+  // Clicking a storyteller's portrait shows that storyteller; difficulty stays the host's.
+  ["RimWorld.Page_SelectStoryteller"] = new[] { "storyteller" },
   ["RimWorld.Page_ChooseIdeoPreset"] = new[] { "presetSelection", "selectedIdeo", "selectedStructure", "selectedStyles", "selectedStylesWithPriority", "classicIdeo" },
  };
  static readonly HashSet<string> Interactive = new HashSet<string>(InteractiveViews.Keys, StringComparer.Ordinal);
@@ -397,6 +399,7 @@ internal static class SetupMirror {
 
  internal static bool IsMirror(Window w) => mirror != null && (ReferenceEquals(w, mirror) || ReferenceEquals(w, overlay));
  internal static bool Active => mirror != null;
+ internal static Window? MirrorPage => mirror;
  internal static string MirrorType => mirrorType;
  internal static string StatusNote = "";
 
@@ -801,10 +804,11 @@ internal static class SetupMirror {
 
  static void ContentsSwallowed(Window window, Rect rect, Event? ev) {
   bool swallow = ev != null && IsInput(ev.type);
+  var original = ev?.type ?? EventType.Ignore;
   if (swallow) ev!.type = EventType.Ignore;
   try { window.DoWindowContents(rect); }
   catch (Exception e) { Fail(mirrorType, "drawing", e); }
-  finally { if (swallow && Event.current != null) Event.current.type = EventType.Used; }
+  finally { if (swallow && Event.current != null) Event.current.type = PassToPlanet(original) ? original : EventType.Used; }
  }
 
  /// <summary>A guest's mouse click on an interactive copy: the page handles it, then everything but the view is put back.</summary>
@@ -845,6 +849,11 @@ internal static class SetupMirror {
     return CoopUi.T("SetupHostChoosesScenario", chosen.Length > 0 ? chosen : "—");
    }
    case "RimWorld.Page_ChooseIdeoPreset": return CoopUi.T("SetupHostChoosesIdeo");
+   case "RimWorld.Page_SelectStoryteller": {
+    string chosen = HostField("storyteller");
+    var def = chosen.Length > 0 ? DefDatabase<StorytellerDef>.GetNamedSilentFail(chosen) : null;
+    return CoopUi.T("SetupHostChoosesStoryteller", def != null ? def.LabelCap.ToString() : chosen.Length > 0 ? chosen : "—");
+   }
    default: return CoopUi.T("SetupHostChooses");
   }
  }
@@ -925,10 +934,11 @@ internal static class SetupMirror {
    }
   }
   bool swallow = ev != null && IsInput(ev.type);
+  var original = ev?.type ?? EventType.Ignore;
   if (swallow) ev!.type = EventType.Ignore;
   try { window.ExtraOnGUI(); }
   catch (Exception e) { Fail(mirrorType, "drawing", e); }
-  finally { if (swallow && Event.current != null) Event.current.type = EventType.Used; }
+  finally { if (swallow && Event.current != null) Event.current.type = PassToPlanet(original) ? original : EventType.Used; }
  }
 
  internal static void JumpToHostTile() {
@@ -937,6 +947,15 @@ internal static class SetupMirror {
  }
 
  internal static bool OnSitePage => mirror is Page_SelectStartingSite;
+
+ /// <summary>
+ /// The starting site page is drawn over the planet: a guest's mouse click that the page itself did not take
+ /// goes on to the planet, so the guest selects tiles to look at (their own view; the host sees them as marks).
+ /// The page's own buttons are not drawn on the copy, and keys stay off.
+ /// </summary>
+ static bool PassToPlanet(EventType original) =>
+  OnSitePage && Event.current.type == EventType.Ignore
+  && (original == EventType.MouseDown || original == EventType.MouseUp || original == EventType.MouseDrag);
 
  // ---- ending ----
 
@@ -1000,11 +1019,12 @@ public sealed class SetupIdeos : IExposable {
 /// <summary>The guest's bar above the copied setup page: who is setting up, the chat and a return to the lobby.</summary>
 internal sealed class Window_SetupBar : Window {
  string input = "";
+ readonly LobbyChatView chat = new LobbyChatView("RimCoopSetupChat");
  public Window_SetupBar() {
   layer = WindowLayer.Super; absorbInputAroundWindow = false; closeOnClickedOutside = false; closeOnCancel = false; closeOnAccept = false;
   doCloseX = false; doCloseButton = false; preventCameraMotion = false; draggable = true; drawShadow = false; forcePause = false;
  }
- public override Vector2 InitialSize => new Vector2(380f, 198f);
+ public override Vector2 InitialSize => new Vector2(380f, 258f);
  protected override float Margin => 8f;
  protected override void SetInitialSizeAndPosition() => windowRect = new Rect(UI.screenWidth - InitialSize.x - 8f, 8f, InitialSize.x, InitialSize.y);
 
@@ -1024,16 +1044,8 @@ internal sealed class Window_SetupBar : Window {
   if (bannerInBar) TooltipHandler.TipRegion(noticeRect, notice);
   Text.Font = GameFont.Small;
   GUI.color = Color.white;
-  float y = rect.y + 42f;
-  foreach (var line in state.Chat.Skip(Math.Max(0, state.Chat.Count - 2))) {
-   Widgets.Label(new Rect(rect.x, y, rect.width, 22f), (line.Author + ": " + line.Text).Truncate(rect.width));
-   y += 20f;
-  }
-  y = rect.yMax - 60f;
-  GUI.SetNextControlName("RimCoopSetupChat");
-  input = Widgets.TextField(new Rect(rect.x, y, rect.width - 88f, 26f), input);
-  bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter) && GUI.GetNameOfFocusedControl() == "RimCoopSetupChat";
-  if (Widgets.ButtonText(new Rect(rect.xMax - 84f, y, 84f, 26f), CoopUi.T("Send")) || enter) { Session.SendLobbyChat(input); input = ""; if (enter) Event.current.Use(); }
+  float y = rect.yMax - 60f;
+  chat.Draw(new Rect(rect.x, rect.y + 42f, rect.width, y - rect.y - 46f), new Rect(rect.x, y, rect.width, 26f), state.Chat, ref input);
   y += 30f;
   float w = (rect.width - 4f) / 2f;
   if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
@@ -1104,7 +1116,65 @@ static class SetupMirrorXenotypeButtonPatch {
 /// <summary>Guest's copy: the pawn card is drawn as a card to read (no randomize, age, xenotype or name editing).</summary>
 [HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
 static class SetupMirrorCharacterCardPatch {
- static void Prefix(ref Action __2) { if (SetupMirror.DrawingMirror) __2 = null!; }
+ /// <summary>While the guest's copy draws the card: its image buttons (the edit button on the portrait) are left out.</summary>
+ internal static bool InCard;
+ static void Prefix(ref Action __2) { if (SetupMirror.DrawingMirror) { __2 = null!; InCard = true; } }
+ static void Finalizer() { InCard = false; }
+}
+
+/// <summary>Guest's copy of the starting pawns: no image buttons on the character card (they edit the host's pawn).</summary>
+[HarmonyPatch]
+static class SetupMirrorCardImageButtonsPatch {
+ static IEnumerable<MethodBase> TargetMethods() =>
+  typeof(Widgets).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name == nameof(Widgets.ButtonImage) && m.ReturnType == typeof(bool));
+ static bool Prefix(ref bool __result) {
+  if (!SetupMirrorCharacterCardPatch.InCard || !SetupMirror.DrawingMirror) return true;
+  __result = false;
+  return false;
+ }
+}
+
+/// <summary>Guest's copy of the starting pawns: no "show apparel / show headgear" switches (the host's page decides).</summary>
+[HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawApparelOptions")]
+static class SetupMirrorApparelOptionsPatch {
+ static bool Prefix(Page_ConfigureStartingPawns __instance) => !SetupMirror.IsMirror(__instance);
+}
+
+/// <summary>Guest's copy of the starting pawns: no "Drag to reorder" hint (a guest cannot reorder).</summary>
+[HarmonyPatch(typeof(Page_ConfigureStartingPawns), "DrawPawnList")]
+static class SetupMirrorReorderHintPatch {
+ static void SkipLabel(Rect rect, string label) { if (!SetupMirror.DrawingMirror) Widgets.Label(rect, label); }
+ static void SkipTagged(Rect rect, TaggedString label) { if (!SetupMirror.DrawingMirror) Widgets.Label(rect, label); }
+
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) {
+  var plain = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) });
+  var tagged = AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(TaggedString) });
+  bool armed = false; int replaced = 0;
+  foreach (var i in code) {
+   if (i.opcode == OpCodes.Ldstr && i.operand as string == "DragToReorder") armed = true;
+   else if (armed && i.Calls(plain)) { i.opcode = OpCodes.Call; i.operand = AccessTools.Method(typeof(SetupMirrorReorderHintPatch), nameof(SkipLabel)); armed = false; replaced++; }
+   else if (armed && i.Calls(tagged)) { i.opcode = OpCodes.Call; i.operand = AccessTools.Method(typeof(SetupMirrorReorderHintPatch), nameof(SkipTagged)); armed = false; replaced++; }
+   yield return i;
+  }
+  if (replaced == 0) Log.Warning("[RimCoop] The \"Drag to reorder\" hint was not found on the starting pawns page; RimWorld may have changed.");
+ }
+}
+
+/// <summary>Guest's copy of the planet page: no "Reset all" / "Reset factions" buttons (they change the host's settings).</summary>
+[HarmonyPatch]
+static class SetupMirrorResetButtonsPatch {
+ static string resetAll = "", resetFactions = "";
+ static IEnumerable<MethodBase> TargetMethods() =>
+  typeof(Widgets).GetMethods(BindingFlags.Public | BindingFlags.Static)
+   .Where(m => m.Name == nameof(Widgets.ButtonText) && m.ReturnType == typeof(bool) && m.GetParameters().Length >= 2 && m.GetParameters()[1].ParameterType == typeof(string));
+ static bool Prefix(object[] __args, ref bool __result) {
+  if (!SetupMirror.DrawingMirror || !(SetupMirror.MirrorPage is Page_CreateWorldParams)) return true;
+  if (resetAll.Length == 0) { resetAll = "ResetAll".Translate(); resetFactions = "ResetFactions".Translate(); }
+  string label = __args[1] as string ?? "";
+  if (label != resetAll && label != resetFactions) return true;
+  __result = false;
+  return false;
+ }
 }
 
 /// <summary>Guest's copy: pawns cannot be dragged between the chosen and the left-behind lists.</summary>

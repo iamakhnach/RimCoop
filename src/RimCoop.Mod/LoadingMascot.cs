@@ -13,14 +13,6 @@ internal static class LoadingMascot {
  static readonly Color Cyan = new Color(0.46f, 0.88f, 0.94f);
  static readonly Color Amber = new Color(1f, 0.68f, 0.29f);
 
- internal static Scene ForEvent(string key) => key switch {
-  "GeneratingWorld" => Scene.World,
-  "GeneratingMap" or "GeneratingMapForNewEncounter" => Scene.Map,
-  "RimCoopNativeGameCheckpoint" => Scene.Save,
-  "LoadingLongEvent" or "LoadingGame" => Scene.Restore,
-  _ => Scene.Signal,
- };
-
  internal static void Draw(Rect bounds, Scene scene) {
   if (Event.current.type != EventType.Repaint || bounds.width <= 0f || bounds.height <= 0f) return;
   if (!poses.TryGetValue(scene, out var pose)) {
@@ -123,25 +115,5 @@ internal static class LoadingMascot {
   Widgets.DrawBoxSolid(new Rect(scanX + glowWidth * 0.4f, display.y, glowWidth * 0.25f, display.height), new Color(Cyan.r, Cyan.g, Cyan.b, 0.78f));
  }
 
-}
-
-[HarmonyPatch]
-internal static class CoopLongEventMascotPatch {
- static IEnumerable<MethodBase> TargetMethods() {
-  yield return AccessTools.Method(typeof(LongEventHandler), "DrawLongEventWindow", new[] { typeof(Rect) });
-  yield return AccessTools.Method(typeof(LongEventHandler), "DrawLongEventWindowContents", new[] { typeof(Rect) });
- }
-
- static void Postfix(MethodBase __originalMethod, Rect __0) {
-  // The standard window draws its contents in a clipped group with local coordinates.
-  // Draw above it after the group has closed. The full-screen path passes a screen rect.
-  if (__originalMethod.Name == "DrawLongEventWindowContents" && __0.y <= 0f) return;
-  if (Event.current.type != EventType.Repaint || (!Session.Hosting && !Session.Connected)) return;
-  string key = LoadingScreen.EventKey();
-  if (key.Length == 0) return;
-  float height = Mathf.Min(88f, __0.y - 12f);
-  if (height < 28f) return;
-  LoadingMascot.Draw(new Rect(__0.center.x - 80f, __0.y - height - 6f, 160f, height), LoadingMascot.ForEvent(key));
- }
 }
 }

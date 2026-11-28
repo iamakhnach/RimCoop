@@ -23,8 +23,8 @@ public sealed class CoopMenuWindow : Window {
  int consoleSeen = -1;
  float copiedAt = -10f;
  string error = "";
- Vector2 saveScroll, chatScroll;
- int chatCount;
+ Vector2 saveScroll;
+ readonly LobbyChatView lobbyChat = new LobbyChatView("RimCoopChat");
 
  static string JoinAddress { get => RimCoopSettings.Current.lastAddress; set => RimCoopSettings.Current.lastAddress = value; }
  static string JoinPort { get => RimCoopSettings.Current.lastPort; set => RimCoopSettings.Current.lastPort = value; }
@@ -482,30 +482,8 @@ public sealed class CoopMenuWindow : Window {
 
  void DrawChat(Rect r, LobbyState? state) {
   var inner = Section(r, T("Chat"));
-  var lines = state?.Chat ?? new List<LobbyLine>();
-  var area = new Rect(inner.x, inner.y, inner.width, inner.height - 38f);
-  float width = area.width - 16f, total = 0f;
-  foreach (var l in lines) total += Text.CalcHeight(l.Text, width) + 22f;
-  var view = new Rect(0f, 0f, width, Math.Max(area.height, total));
-  if (lines.Count != chatCount) { chatCount = lines.Count; chatScroll.y = Math.Max(0f, total - area.height); }
-  Widgets.BeginScrollView(area, ref chatScroll, view);
-  float y = 0f;
-  if (lines.Count == 0) Hint(new Rect(0f, 0f, width, 60f), T("ChatEmpty"));
-  foreach (var l in lines) {
-   GUI.color = Accent; Widgets.Label(new Rect(0f, y, width, 22f), l.Author); GUI.color = Color.white;
-   float th = Text.CalcHeight(l.Text, width);
-   Widgets.Label(new Rect(0f, y + 20f, width, th), l.Text);
-   y += th + 22f;
-  }
-  Widgets.EndScrollView();
-  var input = new Rect(inner.x, inner.yMax - 30f, inner.width - 90f, 30f);
-  GUI.SetNextControlName("RimCoopChat");
-  string text = Widgets.TextField(input, Session.LobbyInput);
-  bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter) && GUI.GetNameOfFocusedControl() == "RimCoopChat";
-  if (Widgets.ButtonText(new Rect(inner.xMax - 84f, inner.yMax - 30f, 84f, 30f), T("Send")) || enter) {
-   Session.SendLobbyChat(text); text = "";
-   if (enter) Event.current.Use();
-  }
+  string text = Session.LobbyInput;
+  lobbyChat.Draw(new Rect(inner.x, inner.y, inner.width, inner.height - 38f), new Rect(inner.x, inner.yMax - 30f, inner.width, 30f), (IList<LobbyLine>?)state?.Chat ?? new List<LobbyLine>(), ref text);
   Session.LobbyInput = text;
  }
 }
