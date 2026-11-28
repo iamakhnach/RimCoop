@@ -29,7 +29,21 @@ static class VisualRandIsolation {
 		"Verse.Sound.SampleOneShot", "Verse.Sound.SampleSustainer"
 	};
 
+	// Single methods of gameplay types that are visual only and draw from Rand after (or depending on) a
+	// camera check: their draws differed between a player watching and one looking elsewhere.
+	static readonly (string type, string method)[] VisualMethods = {
+		("RimWorld.CompFleckEmitterLongTerm", "EmissionTick"),   // checks ShouldSpawnMotesAt between its draws
+		("Verse.SubEffecter_DrifterEmote", "MakeMote"),          // draws only when the cell is on screen
+		("RimWorld.UndercaveMapComponent", "TriggerAmbientFX"),  // cave dust and rumble: camera zoom and view rect
+		("RimWorld.UndercaveMapComponent", "ReadFxQueue"),       // spawns the effecters queued above
+	};
+
 	static IEnumerable<MethodBase> TargetMethods() {
+		foreach (var (typeName, methodName) in VisualMethods) {
+			var method = AccessTools.Method(AccessTools.TypeByName(typeName), methodName);
+			if (method == null) { Log.Warning("[RimCoop] Visual Rand isolation: " + typeName + "." + methodName + " not found."); continue; }
+			yield return method;
+		}
 		foreach (var name in VisualTypes) {
 			var type = AccessTools.TypeByName(name);
 			if (type == null) { Log.Warning("[RimCoop] Visual Rand isolation: type " + name + " not found; its random draws stay in the shared simulation."); continue; }

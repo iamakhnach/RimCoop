@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
@@ -122,6 +123,38 @@ static class SimViewRectPatch {
    if (instruction.Calls(viewRect)) { instruction.opcode = System.Reflection.Emit.OpCodes.Call; instruction.operand = simViewRect; }
    yield return instruction;
   }
+ }
+}
+
+/// <summary>
+/// Anomaly's unnatural corpse moves, appears and disappears only where the player is not looking: it reads
+/// the camera's view rect inside the simulation. Two players look at different places, so the corpse moved on
+/// one computer and stayed on the other. Inside the shared simulation the view rect is empty (nobody is
+/// looking), the same for everyone; the corpse may then move while someone watches.
+/// </summary>
+[HarmonyPatch]
+static class SimViewRect {
+ static readonly MethodInfo viewRect = AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.CurrentViewRect));
+
+ static IEnumerable<MethodBase> TargetMethods() {
+  foreach (var (type, name) in new[] {
+   ("RimWorld.AnomalyUtility", "TryGetNearbyUnseenCell"), ("Verse.UnnaturalCorpse", "IsOutsideView"), ("Verse.UnnaturalCorpseTracker", "UpdateCorpseState") }) {
+   var m = AccessTools.Method(AccessTools.TypeByName(type), name);
+   if (m == null) { Log.Warning("[RimCoop] View rect patch: " + type + "." + name + " not found."); continue; }
+   yield return m;
+  }
+ }
+
+ internal static CellRect Rect(CameraDriver driver) => Session.InSimulation ? CellRect.Empty : driver.CurrentViewRect;
+
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code, MethodBase original) {
+  var replacement = AccessTools.Method(typeof(SimViewRect), nameof(Rect));
+  int replaced = 0;
+  foreach (var i in code) {
+   if (viewRect != null && i.Calls(viewRect)) { i.opcode = OpCodes.Call; i.operand = replacement; replaced++; }
+   yield return i;
+  }
+  if (replaced == 0) Log.Warning("[RimCoop] View rect patch found no CurrentViewRect in " + original.DeclaringType?.Name + "." + original.Name + "; RimWorld may have changed.");
  }
 }
 }
