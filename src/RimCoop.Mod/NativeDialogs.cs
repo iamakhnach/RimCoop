@@ -70,7 +70,7 @@ internal static class DialogSync {
    return false;
   }
   // The trade window is shared: every player sees it, the one who started the trade accepts (SharedTrade).
-  if (window is Dialog_Trade) { SharedTrade.Opened(commanded ? Session.CurrentCommandScope : null); return true; }
+  if (window is Dialog_Trade trade) { SharedTrade.Opened(commanded ? Session.CurrentCommandScope : null, trade); return true; }
   if (commanded) return forIssuer;
   if (window is Dialog_GiveName give) { Decisions.AddPending(give, "name:" + give.GetType().FullName, NameLabel(give)); return false; }
   if (window is Dialog_NamePawn namePawn) {
@@ -123,6 +123,34 @@ internal static class DialogSync {
    }
    default: return null;
   }
+ }
+
+ /// <summary>
+ /// A copy of the window another player is answering, on this player's screen: the game's dialog (every
+ /// peer has its own, unseen) to watch, the shared trade window again, or the same letter. False when there
+ /// is nothing to show.
+ /// </summary>
+ internal static bool ShowAnswering(string key, string player) {
+  CheckGame();
+  if (key.StartsWith("sim:", StringComparison.Ordinal) && int.TryParse(key.Substring(4), out int id) && simDialogs.TryGetValue(id, out var d) && !d.Resolved) {
+   if (Find.WindowStack.IsOpen(d.Dialog)) return true;
+   foreach (var w in Find.WindowStack.Windows.OfType<Dialog_WatchDecision>().ToList()) w.Close(false);
+   Find.WindowStack.Add(new Dialog_WatchDecision(d.Dialog, key, player));
+   return true;
+  }
+  if (key.StartsWith("trade:", StringComparison.Ordinal)) {
+   var trade = SharedTrade.Window;
+   if (trade == null || !TradeSession.Active) return false;
+   if (!Find.WindowStack.IsOpen(trade)) Find.WindowStack.Add(trade);
+   return true;
+  }
+  if (key.StartsWith("letter:", StringComparison.Ordinal) && int.TryParse(key.Substring(7), out int letterId)) {
+   var letter = FindLetter(letterId);
+   if (letter == null) return false;
+   letter.OpenLetter();
+   return true;
+  }
+  return false;
  }
 
  internal static bool SimDialogOpenable(string key) =>

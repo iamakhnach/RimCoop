@@ -201,12 +201,19 @@ public sealed class CoopDecisionsWindow : Window {
    if (!Find.WindowStack.IsOpen(p.Window) && Widgets.ButtonText(new Rect(rect.width - 70f, y, 70f, Row - 4f), CoopUi.T("Open"))) Decisions.Open(p);
    y += Row;
   }
-  GUI.color = new Color(0.75f, 0.75f, 0.75f);
+  // Another player's window: the row opens a copy of it (to watch, or the shared trade window).
   foreach (var e in Decisions.Present.Where(e => !e.Value.Local && !Decisions.IsPending(e.Key)).ToList()) {
-   Widgets.Label(new Rect(0f, y + 3f, rect.width, Row), CoopUi.T("AnsweringWhat", e.Value.Player, Session.Localize(e.Value.Label)).Truncate(rect.width - 4f));
+   var row = new Rect(0f, y, rect.width, Row);
+   if (Mouse.IsOver(row)) Widgets.DrawHighlight(row);
+   GUI.color = new Color(0.75f, 0.75f, 0.75f);
+   Widgets.Label(new Rect(0f, y + 3f, rect.width - 80f, Row), CoopUi.T("AnsweringWhat", e.Value.Player, Session.Localize(e.Value.Label)).Truncate(rect.width - 84f));
+   GUI.color = Color.white;
+   TooltipHandler.TipRegion(row, CoopUi.T("DecisionWatchTip", e.Value.Player));
+   bool button = Widgets.ButtonText(new Rect(rect.width - 76f, y, 76f, Row - 4f), CoopUi.T("DecisionWatch"));
+   if ((button || Widgets.ButtonInvisible(row)) && !DialogSync.ShowAnswering(e.Key, e.Value.Player))
+    Messages.Message(CoopUi.T("DecisionWatchNone"), MessageTypeDefOf.RejectInput, false);
    y += Row;
   }
-  GUI.color = Color.white;
  }
 }
 
@@ -220,5 +227,39 @@ static class DecisionOpenedPatch {
 [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.TryRemove), new[] { typeof(Window), typeof(bool) })]
 static class DecisionClosedPatch {
  static void Postfix(Window window, bool __result) { if (__result && window != null) Decisions.OnClosed(window); }
+}
+
+/// <summary>
+/// A copy of the game's dialog that another player is answering, to watch: the same dialog this player's game
+/// holds (unseen) for that decision, drawn without taking clicks or keys. It follows the other player's
+/// choices (they reach every peer's dialog) and closes when they finish.
+/// </summary>
+internal sealed class Dialog_WatchDecision : Window {
+ const float Banner = 30f;
+ readonly Window target;
+ readonly string key, player;
+ internal Dialog_WatchDecision(Window target, string key, string player) {
+  this.target = target; this.key = key; this.player = player;
+  doCloseX = true; closeOnCancel = true; closeOnAccept = false; closeOnClickedOutside = false;
+  absorbInputAroundWindow = false; preventCameraMotion = false; forcePause = false; draggable = true;
+ }
+ public override Vector2 InitialSize { get { var size = target.InitialSize; return new Vector2(size.x, size.y + Banner); } }
+
+ public override void DoWindowContents(Rect rect) {
+  if (Decisions.PresenceOf(key) == null && !Decisions.IsPending(key)) { Close(false); return; }
+  var banner = new Rect(rect.x, rect.y, rect.width - 30f, Banner - 6f);
+  Widgets.DrawBoxSolid(banner, new Color(0.08f, 0.08f, 0.08f, 0.9f));
+  GUI.color = CoopUi.Warn; Widgets.DrawBox(banner);
+  Text.Font = GameFont.Small; Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(banner, CoopUi.T("DecisionWatching", player).Truncate(banner.width - 8f));
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  var inner = new Rect(rect.x, rect.y + Banner, rect.width, rect.height - Banner);
+  var ev = Event.current;
+  bool swallow = ev != null && (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.MouseDrag || ev.type == EventType.KeyDown || ev.type == EventType.KeyUp);
+  if (swallow) ev!.type = EventType.Ignore;
+  try { Widgets.BeginGroup(inner); target.DoWindowContents(inner.AtZero()); }
+  catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not draw the copy of " + key + ": " + e.Message, key.GetHashCode()); Close(false); }
+  finally { Widgets.EndGroup(); if (swallow && Event.current != null) Event.current.type = EventType.Used; }
+ }
 }
 }

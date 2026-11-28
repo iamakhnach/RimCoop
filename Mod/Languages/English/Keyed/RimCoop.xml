@@ -122,6 +122,10 @@
   <RimCoop.DecisionsHeld>Colony decisions · game paused until answered</RimCoop.DecisionsHeld>
   <RimCoop.IsAnswering>{0} is answering…</RimCoop.IsAnswering>
   <RimCoop.AnsweringWhat>{0} is answering: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.DecisionWatch>Watch</RimCoop.DecisionWatch>
+  <RimCoop.DecisionWatchTip>Open a copy of the window {0} is deciding in</RimCoop.DecisionWatchTip>
+  <RimCoop.DecisionWatching>{0} is deciding — you are only watching</RimCoop.DecisionWatching>
+  <RimCoop.DecisionWatchNone>This window cannot be shown: the decision is made or your game does not have it.</RimCoop.DecisionWatchNone>
   <RimCoop.Open>Open</RimCoop.Open>
   <RimCoop.PausedTitle>Game paused for everyone</RimCoop.PausedTitle>
   <RimCoop.Join.Connecting>Connecting to the host… {0}</RimCoop.Join.Connecting>

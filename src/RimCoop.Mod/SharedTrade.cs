@@ -35,7 +35,11 @@ internal static class SharedTrade {
  // ---- who owns the trade ----
 
  /// <summary>A trade window opened inside the shared simulation (on every peer at the same tick).</summary>
- internal static void Opened(string? commandScope) {
+ /// <summary>This player's trade window of the shared trade (reopened from the decisions panel after closing it).</summary>
+ internal static Dialog_Trade? Window;
+
+ internal static void Opened(string? commandScope, Dialog_Trade? window = null) {
+  Window = window;
   var negotiator = TradeSession.playerNegotiator;
   var trader = TradeSession.trader;
   string? address = trader == null ? null : TradeSync.TraderAddress(trader);
