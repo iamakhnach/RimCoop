@@ -7,6 +7,7 @@ using HarmonyLib;
 using RimCoop.Core;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace RimCoop {
@@ -19,6 +20,13 @@ namespace RimCoop {
 /// </summary>
 internal static class GravshipSync {
  internal static bool Replaying;
+
+ /// <summary>Only the host places, turns, lands or aborts the landing; guests watch the host's outline.</summary>
+ internal static bool GuestRefused() {
+  if (Session.Hosting || !Session.LockstepInputActive) return false;
+  Messages.Message(CoopUi.T("GravHostPlaces"), MessageTypeDefOf.RejectInput, false);
+  return true;
+ }
 
  internal static bool FromPlayer => !Replaying && !Session.InSimulation && Session.LockstepInputActive && NativeInputEvent.IsPlayerInput();
 
@@ -87,6 +95,7 @@ internal static class GravshipSync {
  internal static GravshipLandingMarker? Marker => markerField?.GetValue(Find.GravshipController) as GravshipLandingMarker;
 
  internal static bool CaptureMove(Designator_MoveGravship designator, IntVec3 cell) {
+  if (GuestRefused()) return true;
   var marker = moveMarker?.GetValue(designator) as GravshipLandingMarker ?? Marker;
   if (marker == null || marker.thingIDNumber <= 0) { Session.Notify("This action is not synchronized in co-op yet"); return true; }
   Submit(DialogSync.Op.GravMove, marker.Map, marker.GravshipRotation.AsInt.ToString(CultureInfo.InvariantCulture), cell.x, cell.z, marker.thingIDNumber);
@@ -109,6 +118,7 @@ internal static class GravshipSync {
  }
 
  internal static bool CaptureLand(GravshipLandingMarker marker) {
+  if (GuestRefused()) return true;
   if (marker.thingIDNumber <= 0) { Session.Notify("This action is not synchronized in co-op yet"); return true; }
   Submit(DialogSync.Op.GravLand, marker.Map, "", value2: marker.thingIDNumber);
   return true;
@@ -151,8 +161,95 @@ static class GravshipLandPatch {
 static class GravshipAbortPatch {
  static bool Prefix() {
   if (!GravshipSync.FromPlayer) return true;
-  GravshipSync.SubmitAbort();
+  if (!GravshipSync.GuestRefused()) GravshipSync.SubmitAbort();
   return false;
  }
+}
+
+/// <summary>
+/// Landing the gravship in co-op: the host alone chooses the spot. On a guest's screen the landing panel
+/// (move, land, abort) takes no clicks, a banner says the host is choosing, and the ship's outline is drawn
+/// where the host's cursor is while the host moves it, the same way the game draws it for the host.
+/// </summary>
+internal static class GravshipProjection {
+ static IntVec3? projected;
+
+ /// <summary>UI.MouseCell inside Designator_MoveGravship.SelectedUpdate: the host's cursor while it is drawn for a guest.</summary>
+ internal static IntVec3 MouseCell() => projected ?? UI.MouseCell();
+
+ static CursorInfo? HostPlacing(Map map) =>
+  Session.OtherCursors.FirstOrDefault(c => c.Color == 0 && c.PlacingGravship && !c.World && c.Map == map.uniqueID);
+
+ internal static bool GuestWatching => !Session.Hosting && Session.LockstepInputActive && Find.GravshipController != null && Find.GravshipController.LandingAreaConfirmationInProgress;
+
+ /// <summary>Every frame on a guest: the outline at the host's cursor.</summary>
+ internal static void Update() {
+  if (!GuestWatching) return;
+  var map = Find.CurrentMap;
+  var marker = GravshipSync.Marker;
+  if (map == null || marker == null || marker.Map != map) return;
+  var host = HostPlacing(map);
+  if (host == null) return;
+  var cell = new IntVec3((int)Math.Floor(host.X), 0, (int)Math.Floor(host.Z));
+  if (!cell.InBounds(map)) return;
+  var designator = Find.GravshipController.MoveDesignator();
+  if (designator == null) return;
+  projected = cell;
+  try { designator.SelectedUpdate(); }
+  catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not draw the host's gravship outline: " + e.Message, 0x47524156); }
+  finally { projected = null; }
+ }
+
+ internal static string Banner() {
+  string host = Session.Players.FirstOrDefault(p => p.Host)?.Name ?? CoopUi.T("RoleHost");
+  return CoopUi.T("GravHostChoosing", host);
+ }
+}
+
+[HarmonyPatch(typeof(Designator_MoveGravship), nameof(Designator_MoveGravship.SelectedUpdate))]
+static class GravshipProjectionCellPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) {
+  var mouse = AccessTools.Method(typeof(UI), nameof(UI.MouseCell));
+  var replacement = AccessTools.Method(typeof(GravshipProjection), nameof(GravshipProjection.MouseCell));
+  foreach (var i in code) { if (i.Calls(mouse)) i.operand = replacement; yield return i; }
+ }
+}
+
+[HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceUpdate))]
+static class GravshipProjectionDrawPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Postfix() { if (GravshipProjection.GuestWatching) GravshipProjection.Update(); }
+}
+
+/// <summary>A guest's landing panel: drawn as usual but takes no clicks or keys; a banner names who chooses.</summary>
+[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.WorldComponentOnGUI))]
+static class GravshipGuestPanelPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Prefix(out EventType? __state) {
+  __state = null;
+  var ev = Event.current;
+  if (ev == null || !GravshipProjection.GuestWatching) return;
+  if (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.KeyDown || ev.type == EventType.KeyUp) { __state = ev.type; ev.type = EventType.Ignore; }
+ }
+ static void Finalizer(EventType? __state) {
+  if (__state != null && Event.current != null && Event.current.type == EventType.Ignore) Event.current.type = __state.Value;
+  if (!GravshipProjection.GuestWatching || Event.current?.type != EventType.Repaint || Find.ScreenshotModeHandler.Active) return;
+  string text = GravshipProjection.Banner();
+  Text.Font = GameFont.Small;
+  float w = Math.Min(UI.screenWidth - 40f, Text.CalcSize(text).x + 40f);
+  var r = new Rect((UI.screenWidth - w) / 2f, 70f, w, 34f);
+  Widgets.DrawBoxSolid(r, new Color(0.08f, 0.08f, 0.08f, 0.9f));
+  GUI.color = CoopUi.Warn; Widgets.DrawBox(r);
+  Text.Anchor = TextAnchor.MiddleCenter; Widgets.Label(r, text); Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = Color.white;
+ }
+}
+
+/// <summary>A guest cannot pick the gravship placement tool (only the host places the ship).</summary>
+[HarmonyPatch(typeof(DesignatorManager), nameof(DesignatorManager.Select))]
+static class GravshipGuestDesignatorPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix(Designator des) => !(des is Designator_MoveGravship) || Session.Hosting || !Session.LockstepInputActive || !GravshipSync.GuestRefused();
 }
 }

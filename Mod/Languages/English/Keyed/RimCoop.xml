@@ -122,6 +122,8 @@
   <RimCoop.DecisionsHeld>Colony decisions · game paused until answered</RimCoop.DecisionsHeld>
   <RimCoop.IsAnswering>{0} is answering…</RimCoop.IsAnswering>
   <RimCoop.AnsweringWhat>{0} is answering: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.GravHostPlaces>The host chooses where the gravship lands.</RimCoop.GravHostPlaces>
+  <RimCoop.GravHostChoosing>{0} is choosing where the gravship lands — you see where it is placed</RimCoop.GravHostChoosing>
   <RimCoop.DecisionWatch>Watch</RimCoop.DecisionWatch>
   <RimCoop.DecisionWatchTip>Open a copy of the window {0} is deciding in</RimCoop.DecisionWatchTip>
   <RimCoop.DecisionWatching>{0} is deciding — you are only watching</RimCoop.DecisionWatching>

@@ -45,6 +45,7 @@ public static partial class Session {
     var cam = Find.CameraDriver.MapPosition;
     c.Map = map.uniqueID; c.X = mouse.x; c.Z = mouse.z; c.CamX = cam.x; c.CamZ = cam.z;
    }
+   c.PlacingGravship = Hosting && Find.DesignatorManager?.SelectedDesignator is Designator_MoveGravship;
    foreach (var o in Find.Selector.SelectedObjectsListForReading) if (o is Thing t && t.Spawned && c.Things.Count < CursorWire.MaxSelected) c.Things.Add(t.thingIDNumber);
    foreach (var o in Find.WorldSelector.SelectedObjects) if (o != null && c.WorldObjects.Count < CursorWire.MaxSelected) c.WorldObjects.Add(o.ID);
   } catch { return null; }
@@ -71,7 +72,8 @@ public static partial class Session {
  internal static void PumpCursors() {
   double now = Time.realtimeSinceStartup;
   if (now < nextCursorSend) return;
-  nextCursorSend = now + CursorInterval;
+  // Faster while the host moves the gravship's landing spot: guests follow the ship's outline.
+  nextCursorSend = now + (Hosting && Find.DesignatorManager?.SelectedDesignator is Designator_MoveGravship ? 0.05 : CursorInterval);
   if (Hosting) {
    foreach (var stale in peerCursors.Keys.Where(p => !guests.Contains(p) || !p.Connected).ToList()) peerCursors.Remove(stale);
    var connected = guests.Where(g => g.Connected).ToList();

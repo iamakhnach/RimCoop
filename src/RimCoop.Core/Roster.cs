@@ -43,6 +43,8 @@ public sealed class CursorInfo {
  public bool World; public int Tile = -1, Layer;
  /// <summary>What the player has selected: things on the map (ids) and world objects (ids).</summary>
  public List<int> Things = new List<int>(), WorldObjects = new List<int>();
+ /// <summary>The host is moving the gravship's landing spot (Odyssey): guests draw the ship at this cursor.</summary>
+ public bool PlacingGravship;
 }
 public static class CursorWire {
  public const int MaxCursors = 16;
@@ -57,11 +59,13 @@ public static class CursorWire {
  static void Extra(BinaryWriter w, CursorInfo c) {
   w.Write(c.World); w.Write(c.Tile); w.Write(c.Layer);
   Ids(w, c.Things); Ids(w, c.WorldObjects);
+  w.Write(c.PlacingGravship);
  }
  static void Ids(BinaryWriter w, List<int> ids) { int n = Math.Min(ids.Count, MaxSelected); w.Write((byte)n); for (int i = 0; i < n; i++) w.Write(ids[i]); }
  static void Extra(BinaryReader r, CursorInfo c) {
   c.World = r.ReadBoolean(); c.Tile = r.ReadInt32(); c.Layer = r.ReadInt32();
   c.Things = Ids(r); c.WorldObjects = Ids(r);
+  c.PlacingGravship = r.ReadBoolean();
  }
  static List<int> Ids(BinaryReader r) {
   int n = r.ReadByte(); if (n > MaxSelected) throw new InvalidDataException("Too many selected objects");
