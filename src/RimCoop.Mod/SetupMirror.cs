@@ -50,7 +50,7 @@ internal static class SetupMirror {
  internal static bool Supported(string type) => Pages.ContainsKey(type);
 
  /// <summary>Dialogs above a page that guests draw themselves (read-only).</summary>
- static readonly HashSet<string> Overlays = new HashSet<string>(StringComparer.Ordinal) { "RimWorld.Dialog_AnomalySettings", "RimWorld.Dialog_AdvancedGameConfig" };
+ static readonly HashSet<string> Overlays = new HashSet<string>(StringComparer.Ordinal) { "RimWorld.Dialog_AnomalySettings", "RimWorld.Dialog_AdvancedGameConfig", "RimWorld.Dialog_ChooseMemes" };
  static Window? overlay;
  static string overlayType = "";
 
@@ -62,12 +62,18 @@ internal static class SetupMirror {
    var t = GenTypes.GetTypeInAnyAssembly(s.Overlay);
    var ctor = t?.GetConstructors(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).OrderBy(c => c.GetParameters().Length).FirstOrDefault();
    if (t == null || ctor == null) return;
-   // Arguments from the page under it: the difficulty being edited, the selected tile; anything else its default.
-   var args = ctor.GetParameters().Select(p => {
+   var parameters = ctor.GetParameters();
+   // The editor needs its ideology before opening. Local callbacks are left unset on the guest.
+   var args = parameters.Select(p => {
     if (p.ParameterType == typeof(Difficulty)) return FieldOf(mirror.GetType(), "difficultyValues")?.GetValue(mirror) ?? Find.Storyteller?.difficulty;
     if (p.ParameterType == typeof(PlanetTile)) return (object)(Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid);
+    if (t == typeof(Dialog_ChooseMemes) && (p.ParameterType == typeof(Ideo) || p.ParameterType.IsEnum || p.ParameterType == typeof(bool))) {
+     var field = s.OverlayFields.FirstOrDefault(f => f.Name == p.Name && f.Type == p.ParameterType.FullName);
+     if (field != null && field.Value.Length > 0) return Parse(p.ParameterType, field.Value);
+    }
     return p.ParameterType.IsValueType ? Activator.CreateInstance(p.ParameterType) : null;
    }).ToArray();
+   if (parameters.Where((p, i) => p.ParameterType == typeof(Ideo) && args[i] == null).Any()) return;
    var w = (Window)ctor.Invoke(args);
    w.doCloseX = false; w.doCloseButton = false; w.closeOnCancel = false; w.closeOnAccept = false; w.closeOnClickedOutside = false;
    overlay = w; overlayType = s.Overlay; overlayApplied = null;
@@ -306,10 +312,18 @@ internal static class SetupMirror {
   try {
    var player = Find.FactionManager?.OfPlayer;
    if (player?.ideos != null) list.AddRange(player.ideos.AllIdeos);
-   if (page != null) foreach (var f in page.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
-    if (typeof(Ideo).IsAssignableFrom(f.FieldType) && f.GetValue(page) is Ideo i && !list.Contains(i)) list.Add(i);
+   AddIdeos(page, list);
+   var top = Find.WindowStack?.Windows.LastOrDefault(w => !IgnoredOverlay(w));
+   if (top is Dialog_ChooseMemes) AddIdeos(top, list);
   } catch { }
   return list;
+ }
+
+ static void AddIdeos(Window? window, List<Ideo> list) {
+  for (var type = window?.GetType(); type != null && type != typeof(Window); type = type.BaseType) {
+   foreach (var field in type.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
+    if (typeof(Ideo).IsAssignableFrom(field.FieldType) && field.GetValue(window) is Ideo ideo && !list.Contains(ideo)) list.Add(ideo);
+  }
  }
 
  /// <summary>A quick fingerprint of the starting pawns: what the setup page lets the host change.</summary>
@@ -448,7 +462,11 @@ internal static class SetupMirror {
   if (!worldChecked) return false;
 
   string ideoHash = Hash("ideos");
-  if (ideoHash.Length > 0 && ideoHash != ideosLoaded) { ideosLoaded = ideoHash; LoadIdeos(); }
+  if (ideoHash.Length > 0 && ideoHash != ideosLoaded) {
+   ideosLoaded = ideoHash;
+   LoadIdeos();
+   applied = overlayApplied = null;
+  }
   if (need == Need.Pawns) {
    string pawnsHash = Hash("pawns");
    if (pawnsHash.Length == 0) return false;
@@ -693,6 +711,8 @@ internal static class SetupMirror {
    try { var v = Parse(field.FieldType, f.Value); if (v != null || !field.FieldType.IsValueType) field.SetValue(init, v); } catch { }
   }
   ApplyFields(page, s.UiFields, true);
+  if (page is Page_ConfigureIdeo)
+   IdeoUIUtility.SetSelected(FieldOf(page.GetType(), "ideo")?.GetValue(page) as Ideo);
  }
 
  /// <summary>Puts the host's field values onto the guest's copy of a window ("a.b" reaches into nested objects).</summary>
