@@ -178,6 +178,14 @@ public static partial class Session {
 
  #if RIMCOOP_QA
  /// <summary>UI tour: shows (or with an empty title hides) the pause window as players see it.</summary>
+ /// <summary>UI tour: the resync window with an exact cause, as every player would see it.</summary>
+ internal static void QaShowResync() {
+  qaFakePause = true;
+  string cause = string.Join(Arg.ToString(), new[] { "@!", "+", "Filth_Blood", "host", "112,87", "8012", "0", "Pawn_HealthTracker.DropBloodFilth<Pawn.PostApplyDamage<DamageWorker_AddInjury.Apply" });
+  SetPauseNotice(Coded("HoldResync"), Coded("StageReloadSending", "#1", "64% (0.4 MB)"), 0.64f, cause);
+  if (Find.WindowStack.WindowOfType<CoopPauseWindow>() == null) Find.WindowStack.Add(new CoopPauseWindow());
+ }
+
  internal static void QaShowPause(string title, string stage, float progress) {
   qaFakePause = title.Length > 0;
   if (title.Length == 0) { ClearPauseNotice(); return; }
@@ -275,14 +283,14 @@ public sealed class CoopPauseWindow : Window {
   if (Session.PauseProgress >= 0f) Widgets.FillableBar(new Rect(0f, 88f, rect.width, 14f), Mathf.Clamp01(Session.PauseProgress));
   if (Session.Hosting && Session.HostSendDetail.Length > 0) {
    GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f - causeHeight), Session.HostSendDetail);
+   Widgets.Label(new Rect(0f, 108f + causeHeight, rect.width, rect.height - 134f - causeHeight), Session.HostSendDetail);
   } else if (!Session.Hosting && Session.JoinDetail.Length > 0) {
    GUI.color = Session.JoinStalled ? CoopUi.Warn : CoopUi.Subtle;
-   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f - causeHeight), Session.JoinDetail);
+   Widgets.Label(new Rect(0f, 108f + causeHeight, rect.width, rect.height - 134f - causeHeight), Session.JoinDetail);
   }
   if (causeHeight > 0f) {
    GUI.color = CoopUi.Warn;
-   Widgets.Label(new Rect(0f, rect.height - 26f - causeHeight, rect.width, causeHeight), Session.PauseCause);
+   Widgets.Label(new Rect(0f, 106f, rect.width, causeHeight), Session.PauseCause);
   }
   GUI.color = CoopUi.Subtle;
   Widgets.Label(new Rect(0f, rect.height - 22f, rect.width, 22f), CoopUi.T("PausedWaiting", (int)Session.PauseSeconds));

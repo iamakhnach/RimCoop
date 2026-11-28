@@ -233,6 +233,8 @@
   <RimCoop.ChatSomeone>Кто-то</RimCoop.ChatSomeone>
   <RimCoop.PingMessage>{0} отметил(а) место на карте</RimCoop.PingMessage>
   <RimCoop.ChatSend>Отправить</RimCoop.ChatSend>
+  <RimCoop.ChatNewBelow>↓ Новые сообщения</RimCoop.ChatNewBelow>
+  <RimCoop.ChatKeys>Enter — отправить, Esc — закрыть, ↑ ↓ — прошлые сообщения, Alt + клик — метка на карте</RimCoop.ChatKeys>
   <RimCoop.JumpToPlayer>Посмотреть туда, куда смотрит {0}</RimCoop.JumpToPlayer>
   <RimCoop.PlayerNotOnMap>{0} сейчас не на карте</RimCoop.PlayerNotOnMap>
   <RimCoop.HostPaused>Хост поставил игру на паузу</RimCoop.HostPaused>

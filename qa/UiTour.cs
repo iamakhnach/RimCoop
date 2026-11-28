@@ -45,8 +45,25 @@ static class UiTour {
    case 8: Shot("5-settings"); break;
    case 9: CloseAll(); Session.QaShowPause("A player is joining", "Sending the colony to 1 player: 42% (3.1 / 7.4 MB)", 0.42f); break;
    case 10: Shot("6-pause"); break;
-   case 11: CloseAll(); Session.QaShowPause("", "", -1f); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
+   case 11: CloseAll(); Session.QaShowPause("", "", -1f); Session.QaShowResync(); break;
+   case 12: Shot("7-resync-cause"); break;
+   case 13: CloseAll(); Session.QaShowPause("", "", -1f); ChatSample(); Find.WindowStack.Add(new Dialog_CoopChat()); break;
+   case 14: Shot("8-chat"); break;
+   case 15: CloseAll(); CoopChat.Clear(); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
   }
+ }
+
+ static void ChatSample() {
+  bool ru = lang.StartsWith("Russian", StringComparison.Ordinal);
+  string[] lines = ru ? new[] {
+   "Ставлю турели у северных ворот", "Ок, я тогда на кухне", "Рейд через пару часов, всем в броню",
+   "У меня опять рассинхрон был, но окно теперь пишет причину — кровь появилась только у хоста, это частицы от попаданий",
+   "Отлично, значит не моды", "Кто взял медицину?", "Я, лечу Элиота", "Метку поставил у шахты, там серебро",
+   "Иду туда", "Не забудьте разобрать завал у склада", "Готово", "Скорость на x3?" }
+   : new[] { "Placing turrets by the north gate", "Ok, I'll take the kitchen", "Raid in a couple of hours, everyone gear up",
+   "Had another desync, but the window now names the cause: blood appeared only on the host, hit particles", "Great, so not the mods",
+   "Who took medicine?", "Me, treating Elliott", "Pinged the mine, there's silver", "On my way", "Don't forget the rubble by the storage", "Done", "Speed x3?" };
+  for (int i = 0; i < lines.Length; i++) CoopChat.QaAddLine(i % 2 == 0 ? "Red Den" : "STICKEERS", lines[i], i % 2 == 0, "21:" + (10 + i * 2).ToString("D2"));
  }
 
  static void CloseAll() { foreach (var w in Find.WindowStack.Windows.ToList()) if (w.layer != WindowLayer.Super || w is CoopPauseWindow) w.Close(false); }
