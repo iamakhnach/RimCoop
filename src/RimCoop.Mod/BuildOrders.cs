@@ -8,12 +8,15 @@ using Verse;
 namespace RimCoop {
 public static class BuildOrders {
  static IEnumerable<BuildableDef> Definitions()=>DefDatabase<ThingDef>.AllDefs.Where(d=>d.category==ThingCategory.Building).Cast<BuildableDef>().Concat(DefDatabase<TerrainDef>.AllDefs);
- static bool Eligible(BuildableDef def)=>def.designationCategory!=null&&def.blueprintDef!=null&&def.IsResearchFinished&&!DebugSettings.godMode&&new Designator_Build(def).Visible;
+ static bool SharedGodMode=>Session.InSimulation&&DebugSettings.godMode;
+ static bool Eligible(BuildableDef def,bool godMode)=>def.designationCategory!=null
+  &&(godMode||def.blueprintDef!=null&&def.IsResearchFinished&&!DebugSettings.godMode)
+  &&new Designator_Build(def).Visible;
  static string Cost(BuildableDef d,ThingDef? stuff)=>string.Join(", ",d.CostListAdjusted(stuff,errorOnNullStuff:false).Select(c=>c.count+" "+c.thingDef.LabelCap));
  public static List<BuildOption> Catalogue(){
   var options=new List<BuildOption>();
   foreach(var def in Definitions().OrderBy(d=>d.label)){
-   if(!Eligible(def))continue;
+   if(!Eligible(def,false))continue;
    var o=new BuildOption{Def=def.defName,Label=def.LabelCap,Category=def.designationCategory.LabelCap,Width=def.Size.x,Height=def.Size.z,Rotatable=def is ThingDef td&&td.rotatable};
    if(def is ThingDef thing&&thing.MadeFromStuff){foreach(var stuff in DefDatabase<ThingDef>.AllDefs.Where(d=>d.IsStuff&&d.stuffProps.CanMake(thing)).OrderBy(d=>d.label))o.Materials.Add(new MaterialOption{Def=stuff.defName,Label=stuff.LabelCap,Cost=Cost(def,stuff)});if(o.Materials.Count==0)continue;}
    else o.Cost=Cost(def,null);options.Add(o);
@@ -31,7 +34,7 @@ public static class BuildOrders {
   var reason=Place(designator,c.X,c.Z,map);if(reason!=null)return reason;
   designator.Finalize(true);return null;
  }
- // A grouped drag of one building type: every acceptable cell gets a blueprint, finalized once.
+ // A grouped drag of one building type: every acceptable cell is placed, finalized once.
  public static string? ApplyMany(Intent c,Map map){
   if(map!=Find.CurrentMap)return "Host changed map; wait for its new view";
   System.Collections.Generic.List<BatchTarget> targets;try{targets=TargetList.Decode(c.Option);}catch(System.IO.InvalidDataException){return "Invalid target list";}
@@ -43,7 +46,7 @@ public static class BuildOrders {
  }
  static Designator_Build? Designator(Intent c,out string? error){
   error=null;
-  var def=Definitions().FirstOrDefault(d=>d.defName==c.Def);if(def==null||!Eligible(def)){error="Building is unavailable or research is incomplete";return null;}
+  var def=Definitions().FirstOrDefault(d=>d.defName==c.Def);if(def==null||!Eligible(def,SharedGodMode)){error="Building is unavailable or research is incomplete";return null;}
   if(c.Value<0||c.Value>3||c.Value!=0&&!(def is ThingDef td&&td.rotatable)){error="Invalid building rotation";return null;}
   ThingDef? stuff=null;
   if(def is ThingDef thing&&thing.MadeFromStuff){stuff=string.IsNullOrEmpty(c.Stuff)?GenStuff.DefaultStuffFor(thing):DefDatabase<ThingDef>.GetNamedSilentFail(c.Stuff);if(stuff==null||!stuff.IsStuff||!stuff.stuffProps.CanMake(thing)){error="Invalid building material";return null;}}
@@ -58,7 +61,7 @@ public static class BuildOrders {
   var cell=new IntVec3(x,0,z);if(!cell.InBounds(map))return "Cell is outside the map";
   var stuff=AccessTools.Field(typeof(Designator_Build),"stuffDef").GetValue(designator) as ThingDef;
   var rotation=(Rot4)AccessTools.Field(typeof(Designator_Place),"placingRot").GetValue(designator);
-  var acceptance=GenConstruct.CanPlaceBlueprintAt(designator.PlacingDef,cell,rotation,map,godMode:false,stuffDef:stuff);
+  var acceptance=GenConstruct.CanPlaceBlueprintAt(designator.PlacingDef,cell,rotation,map,godMode:SharedGodMode,stuffDef:stuff);
   if(!acceptance.Accepted)return string.IsNullOrEmpty(acceptance.Reason)?"Cannot place building here":acceptance.Reason;
   designator.DesignateSingleCell(cell);return null;
  }

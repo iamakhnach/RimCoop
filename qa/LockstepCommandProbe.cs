@@ -30,7 +30,7 @@ static partial class LockstepCommandProbe {
 	static int pausedTick, resumeTick;
 	static readonly List<int> groupedMine = new List<int>();
 	static readonly List<IntVec3> groupedWall = new List<IntVec3>();
-	static bool done;
+	static bool done, godBuildSent;
 	static ResearchProjectDef? researchTarget;
 	static ApparelPolicy? policyTarget;
 	static MedicalCareCategory medicalTarget;
@@ -169,6 +169,12 @@ static partial class LockstepCommandProbe {
 				break;
 			case 9:
 				if (Find.TickManager.TicksGame - checkTick < 120) return;
+				if (GenCommandLine.CommandLineArgPassed("rimcoopqadevexpect") && !godBuildSent) {
+					godBuildSent = true;
+					DevCheck.GuestBuild(actor, map);
+					checkTick = Find.TickManager.TicksGame;
+					return;
+				}
 				var dev = DevCheck.GuestCheck(map);
 				Check("dev-tools", dev.pass, dev.detail);
 				Check("apparel-policy", policyTarget != null && actor.outfits?.CurrentApparelPolicy == policyTarget, "policy=" + actor.outfits?.CurrentApparelPolicy?.label + " wanted=" + policyTarget?.label);

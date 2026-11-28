@@ -110,6 +110,15 @@ static class DevCheck {
 
  static IntVec3 guestSteelCell = IntVec3.Invalid;
  static int guestSteelBefore;
+ static IntVec3 guestWallCell = IntVec3.Invalid;
+
+ internal static void GuestBuild(Pawn actor, Map map) {
+  var wall = new Designator_Build(ThingDefOf.Wall);
+  wall.SetStuffDef(ThingDefOf.WoodLog);
+  guestWallCell = GenRadial.RadialCellsAround(actor.Position, 12f, true).First(c =>
+   c.InBounds(map) && !c.Fogged(map) && c.GetThingList(map).Count == 0 && wall.CanDesignateCell(c).Accepted);
+  using (NativeInputEvent.Simulate()) wall.DesignateSingleCell(guestWallCell);
+ }
 
  /// <summary>Guest: god mode on and 75 steel on a free cell next to the pawn (two shared commands).</summary>
  internal static void GuestUse(Pawn actor, Map map) {
@@ -126,9 +135,10 @@ static class DevCheck {
   int steel = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount) - guestSteelBefore;
   bool god = DebugSettings.godMode;
   bool refused = Session.NoticesShown.Any(n => n.Contains("Host has not allowed"));
-  bool pass = expect ? god && steel == 75 : !god && steel == 0 && refused;
+  bool built = guestWallCell.IsValid && guestWallCell.GetEdifice(map)?.def == ThingDefOf.Wall;
+  bool pass = expect ? god && steel == 75 && built : !god && steel == 0 && refused;
   if (god) DevTools.SetGodMode(false);
-  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " refusedNotice=" + refused);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " refusedNotice=" + refused);
  }
 }
 }
