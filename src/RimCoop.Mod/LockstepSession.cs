@@ -564,6 +564,7 @@ public static partial class Session {
 		ApplyRand(lockRand);
 		NormalizeAiLists();
 		NormalizeTransients();
+		ThingTrace.Reset();
 #if RIMCOOP_QA
 		lockRandTraceLeft = 5;
 #endif
@@ -1012,6 +1013,7 @@ public static partial class Session {
 						AlignHostTick("resume");
 						NormalizeAiLists();
 						NormalizeTransients();
+						ThingTrace.Reset();
 						foreach (var guest in guests.ToArray()) if (guest.Connected) SendRandSync(guest);
 						lockHost.Phase = LockPhase.Running;
 						LocalEditWatcher.Record();
@@ -1144,6 +1146,7 @@ public static partial class Session {
 			foreach (var fa in Find.FactionManager.AllFactionsListForReading) if (!fa.IsPlayer && !fa.Hidden) detail.Add("faction." + fa.loadID + " " + fa.def.defName + "=" + fa.PlayerGoodwill + " " + fa.PlayerRelationKind);
 		} catch (Exception e) { detail.Add("detail.error=" + e.GetType().Name); }
 		detail.AddRange(settingsDetail);
+		try { ThingTrace.Flush(tick, LockDigestInterval, detail); } catch (Exception e) { detail.Add("trace.error=" + e.GetType().Name); }
 		foreach (var part in parts) if (!part.StartsWith("map=", StringComparison.Ordinal)) { int eq = part.IndexOf('='); detail.Add("colony." + (eq < 0 ? part : part.Substring(0, eq) + "=" + part.Substring(eq + 1))); }
 		lockLastDetail = string.Join("\n", detail);
 #if RIMCOOP_QA
