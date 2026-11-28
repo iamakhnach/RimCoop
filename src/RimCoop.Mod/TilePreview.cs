@@ -226,6 +226,9 @@ internal sealed class TilePreviewWindow : Window {
 
  public override void WindowUpdate() {
   base.WindowUpdate();
+  // Opened on the starting site page: it goes when the setup moves on. Left open, the next page opened
+  // above it, and a click where its buttons had been pressed that page's Next.
+  if (Current.ProgramState == ProgramState.Entry && !(Find.WindowStack.Windows.LastOrDefault(w => w is Page) is Page_SelectStartingSite)) { Close(false); return; }
   if (generatedFor == shown || MapReroll.HasMap(tile)) return;
   // Outside any input event: none of RimCoop's input captures sees the generation as the player's action.
   Free();
