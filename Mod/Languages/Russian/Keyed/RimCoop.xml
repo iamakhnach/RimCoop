@@ -188,7 +188,6 @@
   <RimCoop.HostBar.Title>Кооп-лобби</RimCoop.HostBar.Title>
   <RimCoop.HostBar.ShowChat>Чат ▾</RimCoop.HostBar.ShowChat>
   <RimCoop.HostBar.HideChat>Чат ▴</RimCoop.HostBar.HideChat>
-  <RimCoop.HostBar.ShareScreen>Показывать гостям мой экран</RimCoop.HostBar.ShareScreen>
   <RimCoop.HostBar.GeneratingPlanet>создаёт планету…</RimCoop.HostBar.GeneratingPlanet>
   <RimCoop.HostBar.PlanetDiffers>планета другая — смотрит ваш экран</RimCoop.HostBar.PlanetDiffers>
   <RimCoop.OverlayShow>Кооп-лобби · {0} · показать чат</RimCoop.OverlayShow>
@@ -266,19 +265,9 @@
   <RimCoop.ModWatch.ReadOnly>Только просмотр: это окно мода меняет хост</RimCoop.ModWatch.ReadOnly>
   <RimCoop.ModWatch.GuestDrift>{0}: окно мода изменило игру так, что RimCoop не может это передать. Загружаю копию хоста; дальше гости могут только смотреть это окно.</RimCoop.ModWatch.GuestDrift>
   <RimCoop.ModWatch.HostResync>Окно мода изменило игру в обход синхронизации: гости загружают свежую копию игры хоста.</RimCoop.ModWatch.HostResync>
-  <RimCoop.ScreenShared>Гости видят ваш экран</RimCoop.ScreenShared>
-  <RimCoop.ScreenHidden>Экран скрыт от гостей</RimCoop.ScreenHidden>
-  <RimCoop.ScreenShareCheckbox>Показывать гостям мой экран</RimCoop.ScreenShareCheckbox>
-  <RimCoop.ScreenShareTip>Пока вы создаёте колонию, гости видят ваш экран: сценарий, рассказчика, мир, место высадки, пешек и все окна. Нажимать в нём они ничего не могут, только показывают места метками. Нажмите, чтобы скрыть или снова показать экран.</RimCoop.ScreenShareTip>
-  <RimCoop.HostScreenFull>На весь экран</RimCoop.HostScreenFull>
-  <RimCoop.HostScreenTitle>Экран хоста ({0}): {1}. Только просмотр, щелчок показывает место всем</RimCoop.HostScreenTitle>
-  <RimCoop.HostScreenWaiting>Ждём первый кадр с экрана хоста…</RimCoop.HostScreenWaiting>
-  <RimCoop.HostScreenStale>Нет новых кадров уже {0} с</RimCoop.HostScreenStale>
-  <RimCoop.HostScreenPointTip>Щёлкните, чтобы показать это место: у хоста (и на картинке у всех) появится метка с вашим именем.</RimCoop.HostScreenPointTip>
   <RimCoop.SetupMirrorOpen>Окна хоста (просмотр)</RimCoop.SetupMirrorOpen>
   <RimCoop.SetupBarTitle>Хост ({0}): {1}</RimCoop.SetupBarTitle>
   <RimCoop.SetupBarReadOnly>Выбирает только хост. Можно наводить мышь, листать и крутить планету</RimCoop.SetupBarReadOnly>
-  <RimCoop.SetupBarScreen>Экран хоста</RimCoop.SetupBarScreen>
   <RimCoop.SetupBarLobby>Лобби</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>К участку хоста</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>

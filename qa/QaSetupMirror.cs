@@ -85,6 +85,10 @@ static class QaSetupMirror {
    AccessTools.Field(typeof(Page_SelectStoryteller), "difficultyValues").SetValue(page, new Difficulty(def));
    Log.Message("[RimCoop QA SETUP HOST] difficulty " + def.defName);
   }
+  if (page is Page_SelectStoryteller && !Find.GameInitData.permadeathChosen) {
+   Find.GameInitData.permadeath = false;
+   Find.GameInitData.permadeathChosen = true;
+  }
   try {
    if ((bool)AccessTools.Method(typeof(Page), "CanDoNext").Invoke(page, null)) AccessTools.Method(typeof(Page), "DoNext").Invoke(page, null);
    pageSince = now;

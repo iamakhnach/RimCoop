@@ -23,11 +23,8 @@ namespace RimCoop {
 /// parameters, the same planet (the guest generates it from the host's recipe and checks it is the
 /// same), the ideoligion pages and the starting pawns (sent as save data). The guest can hover for
 /// tooltips, scroll, and move the planet camera freely; clicks and keys in these windows do nothing.
-/// A small bar above them has the chat and buttons for the host's screen and the lobby.
-///
-/// The host's screen (LobbyScreen.cs) remains for everything that is not rebuilt: a dialog the host has
-/// open above the page, a mod's own setup page, a planet that came out differently, or any page that
-/// failed to draw here.
+/// A small bar above them has the chat and a button to return to the lobby. For a page the guest
+/// cannot rebuild, the lobby shows the current setup step and its summary.
 ///
 /// Host: <see cref="CaptureHost"/> adds to the lobby state what the guest needs every half second (the
 /// window above the page, the selected tile, a fingerprint of the planet, the factions' ids, the game
@@ -52,11 +49,10 @@ internal static class SetupMirror {
 
  internal static bool Supported(string type) => Pages.ContainsKey(type);
 
- /// <summary>Dialogs above a page that guests draw themselves (read-only) instead of watching the host's screen.</summary>
+ /// <summary>Dialogs above a page that guests draw themselves (read-only).</summary>
  static readonly HashSet<string> Overlays = new HashSet<string>(StringComparer.Ordinal) { "RimWorld.Dialog_AnomalySettings", "RimWorld.Dialog_AdvancedGameConfig" };
  static Window? overlay;
  static string overlayType = "";
- static bool OverlayCovered(LobbyState s) => s.Overlay.Length == 0 || Overlays.Contains(s.Overlay);
 
  /// <summary>The host's dialog above the page, as the guest's own read-only copy.</summary>
  static void SyncOverlay(LobbyState s) {
@@ -374,8 +370,8 @@ internal static class SetupMirror {
  static string? Text(string key) { if (!blobs.TryGetValue(key, out var b)) return null; try { return Unzip(b.data); } catch (Exception e) { Log.Warning("[RimCoop] Bad setup piece " + key + ": " + e.Message); return null; } }
 
  static Game? game;
- static string gameScenario = "", worldRecipe = "", pawnsLoaded = "", ideosLoaded = "", lastHostPage = "", streamKey = "";
- static bool building, worldReady, worldBad, worldChecked, suspended, lobbyHidden, streamAuto, streamDeclined, pawnsBad;
+ static string gameScenario = "", worldRecipe = "", pawnsLoaded = "", ideosLoaded = "", lastHostPage = "";
+ static bool building, worldReady, worldBad, worldChecked, suspended, lobbyHidden, pawnsBad;
  static LobbyState? applied;
  static string localSignature = "";
  static Scenario? loadedScenario;
@@ -391,23 +387,19 @@ internal static class SetupMirror {
  internal static string StatusNote = "";
 
  /// <summary>The lobby's button: the guest may open the copy (after "Lobby", or once a page failed and was cleared).</summary>
- internal static bool CanShow(LobbyState state) => !Disabled && !Session.Hosting && mirror == null && Supported(state.PageType) && OverlayCovered(state);
- internal static void Resume() { suspended = false; failed.Remove(Session.Lobby?.PageType ?? ""); streamDeclined = false; }
+ internal static bool CanShow(LobbyState state) => !Disabled && !Session.Hosting && mirror == null && Supported(state.PageType);
+ internal static void Resume() { suspended = false; failed.Remove(Session.Lobby?.PageType ?? ""); }
  internal static void Suspend() { suspended = true; CloseMirror(); ShowLobby(); }
 
  /// <summary>Every frame (Root.Update).</summary>
  internal static void Update() {
   if (Session.Hosting) return;
-  Session.FlushScreenAck();
   var s = Session.Lobby;
   if (s == null || !Session.Connected || Current.ProgramState != ProgramState.Entry) { if (mirror != null) CloseMirror(); return; }
   if (building || LongEventHandler.AnyEventNowOrWaiting) return;
   string page = s.PageType;
   if (page != lastHostPage) { lastHostPage = page; suspended = false; }
   try { SendStatus(s); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not send the setup status: " + e.Message, 0x52435353); }
-  string key = page + "|" + s.Overlay;
-  if (key != streamKey) { streamKey = key; streamDeclined = false; }
-
   bool native = false;
   if (!Disabled && !suspended && page.Length > 0 && Supported(page) && !failed.Contains(page)) {
    try { native = Prepare(s, page); }
@@ -420,22 +412,10 @@ internal static class SetupMirror {
   if (page.Length == 0 && game != null && !building) ReleaseGame();
   if (!native && mirror != null) CloseMirror();
   if (mirror == null && lobbyHidden) ShowLobby();
-
-  // The host's screen while the host is somewhere the copy does not cover (a dialog above the page, a mod's page…).
-  bool wantStream = page.Length > 0 && !suspended && (!native || !OverlayCovered(s)) && LobbyScreenView.HasImage && !building;
-  bool open = Find.WindowStack.IsOpen<Dialog_HostScreen>();
-  if (wantStream && !open && !streamDeclined) {
-   if (streamAuto) streamDeclined = true;   // the guest closed it: not again until the host moves on
-   else { Find.WindowStack.Add(new Dialog_HostScreen()); streamAuto = true; }
-  } else if (!wantStream && streamAuto) {
-   if (open) Find.WindowStack.TryRemove(typeof(Dialog_HostScreen), false);
-   streamAuto = false;
-  }
-  if (!open && !wantStream) streamAuto = false;
  }
 
  static void Fail(string page, string what, Exception e) {
-  if (failed.Add(page)) Log.Warning("[RimCoop] The copy of the host's " + page + " is not available here (" + what + "): " + e.GetBaseException().Message + "\n" + e.StackTrace + "\nShowing the host's screen instead.");
+  if (failed.Add(page)) Log.Warning("[RimCoop] The copy of the host's " + page + " is not available here (" + what + "): " + e.GetBaseException().Message + "\n" + e.StackTrace + "\nReturning to the lobby.");
   CloseMirror();
  }
 
@@ -461,7 +441,7 @@ internal static class SetupMirror {
    worldChecked = true;
    if (s.WorldSignature != localSignature) {
     worldBad = true;
-    Log.Warning("[RimCoop] The planet generated here differs from the host's (" + localSignature + " vs " + s.WorldSignature + "): a mod's world generation is not repeatable. Showing the host's screen for the planet, ideoligion and pawn pages.");
+    Log.Warning("[RimCoop] The planet generated here differs from the host's (" + localSignature + " vs " + s.WorldSignature + "): a mod's world generation is not repeatable. The guest will see setup status in the lobby for planet-dependent pages.");
     return false;
    }
   }
@@ -945,8 +925,8 @@ internal static class SetupMirror {
   if (building) { var stale = game; game = null; pendingDiscard = stale; }
   else ReleaseGame();
   blobs.Clear(); failed.Clear(); ideos.Clear();
-  gameScenario = worldRecipe = pawnsLoaded = ideosLoaded = lastHostPage = streamKey = localSignature = "";
-  worldReady = worldBad = worldChecked = suspended = streamAuto = streamDeclined = pawnsBad = false;
+  gameScenario = worldRecipe = pawnsLoaded = ideosLoaded = lastHostPage = localSignature = "";
+  worldReady = worldBad = worldChecked = suspended = pawnsBad = false;
   applied = null;
   loadedScenario = null;
   lobbyHidden = false;
@@ -997,7 +977,7 @@ public sealed class SetupIdeos : IExposable {
  }
 }
 
-/// <summary>The guest's bar above the copied setup page: who is setting up, the chat, the host's screen, the lobby.</summary>
+/// <summary>The guest's bar above the copied setup page: who is setting up, the chat and a return to the lobby.</summary>
 internal sealed class Window_SetupBar : Window {
  string input = "";
  public Window_SetupBar() {
@@ -1035,10 +1015,9 @@ internal sealed class Window_SetupBar : Window {
   bool enter = Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter) && GUI.GetNameOfFocusedControl() == "RimCoopSetupChat";
   if (Widgets.ButtonText(new Rect(rect.xMax - 84f, y, 84f, 26f), CoopUi.T("Send")) || enter) { Session.SendLobbyChat(input); input = ""; if (enter) Event.current.Use(); }
   y += 30f;
-  float w = (rect.width - 8f) / 3f;
-  if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarScreen"))) LobbyScreenView.OpenFull();
-  if (Widgets.ButtonText(new Rect(rect.x + w + 4f, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
-  if (SetupMirror.OnSitePage && Widgets.ButtonText(new Rect(rect.x + 2f * (w + 4f), y, w, 26f), CoopUi.T("SetupBarJump"))) SetupMirror.JumpToHostTile();
+  float w = (rect.width - 4f) / 2f;
+  if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
+  if (SetupMirror.OnSitePage && Widgets.ButtonText(new Rect(rect.x + w + 4f, y, w, 26f), CoopUi.T("SetupBarJump"))) SetupMirror.JumpToHostTile();
   if (bannerInBar && SetupMirror.CanReturnToHostView &&
       Widgets.ButtonText(new Rect(rect.x, y + 30f, 184f, 26f), CoopUi.T("SetupBackToHost"))) SetupMirror.ReturnToHostView();
   if (SetupMirror.OnSitePage) {

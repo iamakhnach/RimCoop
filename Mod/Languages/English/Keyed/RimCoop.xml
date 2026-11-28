@@ -188,7 +188,6 @@
   <RimCoop.HostBar.Title>Co-op lobby</RimCoop.HostBar.Title>
   <RimCoop.HostBar.ShowChat>Chat ▾</RimCoop.HostBar.ShowChat>
   <RimCoop.HostBar.HideChat>Chat ▴</RimCoop.HostBar.HideChat>
-  <RimCoop.HostBar.ShareScreen>Show my screen to guests</RimCoop.HostBar.ShareScreen>
   <RimCoop.HostBar.GeneratingPlanet>generating the planet…</RimCoop.HostBar.GeneratingPlanet>
   <RimCoop.HostBar.PlanetDiffers>planet differs — watches your screen</RimCoop.HostBar.PlanetDiffers>
   <RimCoop.OverlayShow>Co-op lobby · {0} · show chat</RimCoop.OverlayShow>
@@ -266,19 +265,9 @@
   <RimCoop.ModWatch.ReadOnly>View only: the host changes this mod window</RimCoop.ModWatch.ReadOnly>
   <RimCoop.ModWatch.GuestDrift>{0}: a mod window changed the game in a way RimCoop cannot send. Loading the host's copy; from now on guests can only look at this window.</RimCoop.ModWatch.GuestDrift>
   <RimCoop.ModWatch.HostResync>A mod window changed the game outside the synchronization: guests are loading a fresh copy of the host's game.</RimCoop.ModWatch.HostResync>
-  <RimCoop.ScreenShared>Guests see your screen</RimCoop.ScreenShared>
-  <RimCoop.ScreenHidden>Screen hidden from guests</RimCoop.ScreenHidden>
-  <RimCoop.ScreenShareCheckbox>Show my screen to guests</RimCoop.ScreenShareCheckbox>
-  <RimCoop.ScreenShareTip>While you set up the colony, guests see your screen: scenario, storyteller, world, landing site, pawns and every window. They cannot click anything in it, only point at places with markers. Click to hide or show the screen again.</RimCoop.ScreenShareTip>
-  <RimCoop.HostScreenFull>Full screen</RimCoop.HostScreenFull>
-  <RimCoop.HostScreenTitle>Host's screen ({0}): {1}. View only, a click points at a place for everyone</RimCoop.HostScreenTitle>
-  <RimCoop.HostScreenWaiting>Waiting for the first picture of the host's screen…</RimCoop.HostScreenWaiting>
-  <RimCoop.HostScreenStale>No new picture for {0} s</RimCoop.HostScreenStale>
-  <RimCoop.HostScreenPointTip>Click to point at this place: the host (and everyone's picture) shows a marker with your name.</RimCoop.HostScreenPointTip>
   <RimCoop.SetupMirrorOpen>Host's windows (view)</RimCoop.SetupMirrorOpen>
   <RimCoop.SetupBarTitle>Host ({0}): {1}</RimCoop.SetupBarTitle>
   <RimCoop.SetupBarReadOnly>Only the host chooses. You can hover, scroll and turn the planet</RimCoop.SetupBarReadOnly>
-  <RimCoop.SetupBarScreen>Host's screen</RimCoop.SetupBarScreen>
   <RimCoop.SetupBarLobby>Lobby</RimCoop.SetupBarLobby>
   <RimCoop.SetupBarJump>To host's site</RimCoop.SetupBarJump>
   <RimCoop.SetupHostChooses>Only the host makes the choices while setting up the colony — you can only watch</RimCoop.SetupHostChooses>

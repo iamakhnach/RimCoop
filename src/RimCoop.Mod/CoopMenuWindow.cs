@@ -358,9 +358,6 @@ public sealed class CoopMenuWindow : Window {
   Title(rect, T("LobbyTitle"), T("LobbyHostSubtitle"));
   if (Widgets.ButtonText(new Rect(rect.xMax - 160f, rect.y, 150f, 32f), T("CloseLobby")))
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("CloseLobbyConfirm"), Session.Stop, true));
-  var shareRect = new Rect(rect.xMax - 460f, rect.y + 4f, 290f, 24f);
-  Widgets.CheckboxLabeled(shareRect, T("ScreenShareCheckbox"), ref Session.ShareSetupScreen);
-  TooltipHandler.TipRegion(shareRect, T("ScreenShareTip"));
   float top = rect.y + 70f, h = rect.height - 70f, left = 340f;
 
   // Invite and players.
@@ -418,12 +415,9 @@ public sealed class CoopMenuWindow : Window {
   float mw = rect.width - side - 16f;
   string what = !string.IsNullOrEmpty(state.Save) ? T("HostPickedSave", state.Save) : state.PageType.Length > 0 && state.Page.Length > 0 ? T("HostIsOn", state.Page) : T("HostChoosing");
   var page = Section(new Rect(rect.x, top, mw, h), what);
-  float bx = page.xMax;
-  if (LobbyScreenView.HasImage && state.PageType.Length > 0) { bx -= 170f; if (Widgets.ButtonText(new Rect(bx, top - 4f, 170f, 26f), T("HostScreenFull"))) LobbyScreenView.OpenFull(); }
-  if (SetupMirror.CanShow(state)) { bx -= 206f; if (Widgets.ButtonText(new Rect(bx, top - 4f, 200f, 26f), T("SetupMirrorOpen"))) SetupMirror.Resume(); }
-  // The host is in its lobby (no setup page): the guest sees its own copy of the host's choice, not a picture.
+  if (SetupMirror.CanShow(state) && Widgets.ButtonText(new Rect(page.xMax - 200f, top - 4f, 200f, 26f), T("SetupMirrorOpen"))) SetupMirror.Resume();
   if (state.PageType.Length == 0) DrawHostChoiceCopy(page, state);
-  else if (!LobbyScreenView.Draw(page)) {
+  else {
    float y = page.y + 8f;
    y += Hint(new Rect(page.x + 8f, y, page.width - 16f, 60f), T("HostSetsUp")) + 12f;
    if (state.Summary.Length > 0) Widgets.Label(new Rect(page.x + 8f, y, page.width - 16f, page.yMax - y), Session.LocalizeLines(state.Summary));

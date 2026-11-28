@@ -71,7 +71,6 @@ public static partial class Session {
  internal static float HostBarHeight() {
   float h = 30f + 4f;                              // title
   h += (1 + guests.Count(g => g.Connected)) * BarRow + 6f; // players
-  if (guests.Count > 0) h += 28f;                 // share screen
   h += 118f;                                      // invitation card
   if (HostOnSitePage) h += 32f;                   // tile preview
   if (lobbyExpanded) h += BarChat;                // chat
@@ -116,12 +115,6 @@ public static partial class Session {
    y += BarRow;
   }
   y += 6f;
-  if (guests.Count > 0) {
-   var share = new Rect(r.x, y, r.width, 24f);
-   Widgets.CheckboxLabeled(share, CoopUi.T("HostBar.ShareScreen"), ref ShareSetupScreen);
-   TooltipHandler.TipRegion(share, CoopUi.T("ScreenShareTip"));
-   y += 28f;
-  }
   // The invitation card: the address with its port and the room code, large, each with a copy button,
   // and the whole invitation text to paste into a messenger.
   string ip = LocalAddresses().FirstOrDefault() ?? "?";
