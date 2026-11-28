@@ -9,7 +9,7 @@ internal static class LoadingMascot {
  internal enum Scene { Signal, World, Map, Save, Transfer, Restore, Workshop, Resync }
 
  static Texture2D? sprite;
- static Texture2D? mapSprite;
+ static Texture2D? holdingMapSprite;
  static bool lookedUp;
  static readonly Color Dark = new Color(0.08f, 0.15f, 0.20f);
  static readonly Color Blue = new Color(0.24f, 0.52f, 0.65f);
@@ -28,7 +28,7 @@ internal static class LoadingMascot {
   if (Event.current.type != EventType.Repaint || bounds.width <= 0f || bounds.height <= 0f) return;
   if (!lookedUp) {
    sprite = ContentFinder<Texture2D>.Get("RimCoop/LoadingMascot", false);
-   mapSprite = ContentFinder<Texture2D>.Get("RimCoop/LoadingMap", false);
+   holdingMapSprite = ContentFinder<Texture2D>.Get("RimCoop/LoadingMascotWithMap", false);
    lookedUp = true;
   }
   if (sprite == null) return;
@@ -41,23 +41,18 @@ internal static class LoadingMascot {
   void Tile(float left, float top, float w, float h, Color color) => Widgets.DrawBoxSolid(Box(left, top, w, h), color);
 
   float time = Time.realtimeSinceStartup;
-  float bob = Mathf.Sin(time * (scene == Scene.Map ? 4.8f : 3.2f)) * 3f;
+  float bob = Mathf.Sin(time * 3.2f) * 3f;
   Color previous = GUI.color;
   GUI.color = Color.white;
   try {
+   if (scene == Scene.Map) {
+    if (holdingMapSprite != null) DrawHoldingMap(Box(0f, 3f + bob, width, 82f), holdingMapSprite, time);
+    else GUI.DrawTexture(Box(42f, 6f + bob, 76f, 76f), sprite, ScaleMode.ScaleToFit, true);
+    return;
+   }
+
    GUI.DrawTexture(Box(4f, 6f + bob, 76f, 76f), sprite, ScaleMode.ScaleToFit, true);
    switch (scene) {
-    case Scene.Map: {
-     if (mapSprite == null) break;
-
-     // The tablet hovers beside the robot's raised claw as a light scans the terrain.
-     float mapY = 34f + bob * 0.65f;
-     GUI.DrawTexture(Box(77f, mapY, 83f, 46f), mapSprite, ScaleMode.ScaleToFit, true);
-     float sweep = Mathf.PingPong(time * 32f, 52f);
-     Tile(93f + sweep, mapY + 11f, 4f, 23f, new Color(Cyan.r, Cyan.g, Cyan.b, 0.18f));
-     Tile(94f + sweep, mapY + 11f, 1f, 23f, new Color(Cyan.r, Cyan.g, Cyan.b, 0.65f));
-     break;
-    }
     case Scene.World: {
      Tile(95f, 16f, 42f, 54f, Dark);
      Tile(89f, 24f, 54f, 38f, Dark);
@@ -105,6 +100,26 @@ internal static class LoadingMascot {
    GUI.color = previous;
   }
  }
+
+ static void DrawHoldingMap(Rect bounds, Texture2D pose, float time) {
+  float width = Mathf.Min(bounds.width, bounds.height * pose.width / pose.height);
+  float height = width * pose.height / pose.width;
+  var image = new Rect(bounds.center.x - width / 2f, bounds.center.y - height / 2f, width, height);
+  Matrix4x4 matrix = GUI.matrix;
+  try {
+   GUIUtility.RotateAroundPivot(Mathf.Sin(time * 2.1f) * 2.5f, image.center);
+   GUI.DrawTexture(image, pose, ScaleMode.StretchToFill, true);
+   // Tablet display bounds within the holding pose, in normalized sprite coordinates.
+   var display = new Rect(image.x + width * 0.34f, image.y + height * 0.612f, width * 0.32f, height * 0.19f);
+   float glowWidth = width * 0.025f;
+   float scanX = display.x + (display.width - glowWidth) * Mathf.PingPong(time * 0.8f, 1f);
+   Widgets.DrawBoxSolid(new Rect(scanX, display.y, glowWidth, display.height), new Color(Cyan.r, Cyan.g, Cyan.b, 0.20f));
+   Widgets.DrawBoxSolid(new Rect(scanX + glowWidth * 0.4f, display.y, glowWidth * 0.25f, display.height), new Color(Cyan.r, Cyan.g, Cyan.b, 0.78f));
+  } finally {
+   GUI.matrix = matrix;
+  }
+ }
+
 }
 
 [HarmonyPatch]
