@@ -1193,6 +1193,8 @@ public static partial class Session {
 			if (guest.Length > 0 && lockDigestDetails.TryGetValue(tick, out string? hostDetail)) {
 				var diff = DesyncDetail.Diff(hostDetail, guest);
 				Log.Warning("[RimCoop] Desync differences at tick " + tick + (diff.Count == 0 ? ": none in the breakdown (only the hashed settings or pawn fields differ)" : ":\n  " + string.Join("\n  ", diff)));
+				var cause = DesyncCause.Find(hostDetail, guest);
+				if (cause != null) { Log.Warning("[RimCoop] Desync cause at tick " + tick + ": " + cause); NoteDesyncCause(cause); }
 			} else Log.Warning("[RimCoop] No desync breakdown for tick " + tick + ".");
 		} catch (Exception e) { Log.Warning("[RimCoop] Desync breakdown failed: " + e.Message); }
 		LockstepScheduleResync("digest mismatch at tick " + tick);

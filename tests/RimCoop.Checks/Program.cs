@@ -241,6 +241,18 @@ Check("cursor frames round-trip and reject broken numbers",()=>{var own=CursorWi
 Check("cursor frames carry the world map and the selection",()=>{var c=new CursorInfo{World=true,Tile=1234,Layer=1};c.Things.AddRange(new[]{5,6,7});c.WorldObjects.Add(42);var own=CursorWire.Own(CursorWire.Own(c));Assert(own.World&&own.Tile==1234&&own.Layer==1&&own.Things.Count==3&&own.Things[2]==7&&own.WorldObjects[0]==42);var list=CursorWire.Decode(CursorWire.Encode(new[]{c}));Assert(list[0].World&&list[0].Things.Count==3);var big=new CursorInfo();for(int i=0;i<200;i++)big.Things.Add(i);Assert(CursorWire.Own(CursorWire.Own(big)).Things.Count==CursorWire.MaxSelected);});
 Check("desync report carries a packed breakdown and stays readable without one",()=>{var d=new string('A',64);var packed=DesyncDetail.Pack("map0.pawn.5=1,2 Goto\ncolony.research=X:3");LockstepWire.Desync(LockstepWire.Desync(60,d,packed),out int t,out string g,out byte[] det);Assert(t==60&&g==d&&DesyncDetail.Unpack(det).Contains("pawn.5"));LockstepWire.Desync(LockstepWire.Desync(120,d),out t,out g,out det);Assert(t==120&&det.Length==0);});
 Check("desync breakdown names only the differing entries",()=>{var diff=DesyncDetail.Diff("a=1\nb=2\nc=3","a=1\nb=5\nd=4");Assert(diff.Count==3&&diff[0]=="b: host 2 | guest 5"&&diff.Any(x=>x.StartsWith("c: host 3 | guest (none)"))&&diff.Any(x=>x.StartsWith("d: host (none)")));});
+Check("desync cause names the first object event that happened on one side only",()=>{
+ string common="colony.ids=X\nmap0.trace.00000100.000=+Filth_Blood@5,6 x1 via Pawn_HealthTracker.DropBloodFilth\n";
+ var c=DesyncCause.Find(common+"map0.trace.00000110.000=+Filth_Blood@7,8 x1 via Pawn_HealthTracker.DropBloodFilth<Pawn.PostApplyDamage",common);
+ Assert(c!=null&&c.Op=='+'&&c.Def=="Filth_Blood"&&c.X==7&&c.Z==8&&c.Tick==110&&c.Side=="host"&&!c.OutsideSim&&c.Via.StartsWith("Pawn_HealthTracker"));
+ c=DesyncCause.Find(common,common+"map1.trace.00000105.000=-Fire@1,2 Vanish OUTSIDE-SIM via Dialog.Close");
+ Assert(c!=null&&c.Side=="guest"&&c.OutsideSim&&c.Map=="1"&&c.Op=='-');
+ c=DesyncCause.Find(common+"map0.trace.00000120.000=+Spark@1,1 via A",common+"map0.trace.00000120.000=+Fire@1,1 via B");
+ Assert(c!=null&&c.Side=="both"&&c.Def=="Spark");
+ Assert(DesyncCause.Find(common,common)==null);
+ Assert(DesyncCause.Find(common+"map0.trace.00000125.000=+Fire@1,1 via A",common+"map0.trace.00000125.000=+Fire@1,1 via B")==null);
+ Assert(DesyncCause.Find(common+"trace.full=400 events",common+"map0.trace.00000130.000=+Fire@1,1 via B")==null);
+});
 Check("xml line endings and byte-order mark do not change the fingerprint",()=>HashCase(r=>{var x=Path.Combine(r,"a","Defs.xml");File.WriteAllText(x,"<Defs>\n<A/>\n</Defs>");var before=Hash(r);File.WriteAllBytes(x,new byte[]{0xEF,0xBB,0xBF}.Concat(System.Text.Encoding.UTF8.GetBytes("<Defs>\r\n<A/>\r\n</Defs>")).ToArray());Assert(before==Hash(r));File.WriteAllText(x,"<Defs>\n<B/>\n</Defs>");Assert(before!=Hash(r));}));
 Check("report names each file of a small mod",()=>HashCase(r=>{var report=new List<string>();CompatibilityHash.Compute(Path.Combine(r,"game.dll"),new[]{new ContentPack{Id="a",Root=Path.Combine(r,"a")}},Path.Combine(r,"settings"),"v",report);Assert(report.Any(l=>l.StartsWith("file a/",StringComparison.Ordinal)));}));
 Check("content fingerprint rejects missing content pack",()=>HashCase(r=>Reject(()=>CompatibilityHash.Compute(Path.Combine(r,"game.dll"),new[]{new ContentPack{Id="missing",Root=Path.Combine(r,"missing")}},Path.Combine(r,"settings")))));

@@ -16,6 +16,9 @@ namespace RimCoop {
 public static partial class Session {
  /// <summary>Why the game is held ("" when it is not), the current stage and its progress (0..1, or -1).</summary>
  internal static string PauseTitle = "", PauseStage = "";
+ /// <summary>The exact cause of the desync behind this resync, in the player's language ("" when none was found).</summary>
+ internal static string PauseCause = "";
+ static string lockPauseCause = "", codedCause = "";
  internal static float PauseProgress = -1f;
  static float pauseSince = -1f;
  static string lockPauseReason = "";
@@ -119,7 +122,30 @@ public static partial class Session {
  static string PlayersText(int count) => CoopUi.T("PlayersCount", count);
 
  static string EncodePause(string title, string stage, float progress) =>
-  title + "\n" + stage + "\n" + progress.ToString("R", CultureInfo.InvariantCulture);
+  title + "\n" + stage + "\n" + progress.ToString("R", CultureInfo.InvariantCulture) + "\n" + (title == Coded("HoldResync") ? lockPauseCause : "");
+
+ /// <summary>Host: a desync whose first differing event is known; shown in the resync window to everyone.</summary>
+ static void NoteDesyncCause(DesyncCause c) {
+  lockPauseCause = string.Join(Arg.ToString(), new[] { "@!", c.Op.ToString(), c.Def, c.Side, c.X + "," + c.Z, c.Tick.ToString(CultureInfo.InvariantCulture), c.OutsideSim ? "1" : "0", c.Via.Replace('\n', ' ') });
+  CoopConsole.Advise("resyncCause", DescribeCause(lockPauseCause), 5);
+ }
+
+ /// <summary>The coded cause in this player's language: object label from its def, action, side, game code.</summary>
+ internal static string DescribeCause(string coded) {
+  if (string.IsNullOrEmpty(coded) || !coded.StartsWith("@!", StringComparison.Ordinal)) return "";
+  try {
+   var p = coded.Split(Arg);
+   if (p.Length < 8) return "";
+   var def = DefDatabase<ThingDef>.GetNamedSilentFail(p[2]);
+   string label = def?.LabelCap.ToString() is string l && l.Length > 0 ? l + " (" + p[2] + ")" : p[2];
+   string op = p[1] == "+" ? "OpAppeared" : p[1] == "-" ? "OpDisappeared" : p[1] == "^" ? "OpThickened" : "OpThinned";
+   string side = p[3] == "host" ? "SideHost" : p[3] == "guest" ? "SideGuest" : "SideBoth";
+   string text = ("RimCoop.Desync.Cause").Translate(label, CoopUi.T("Desync." + op), CoopUi.T("Desync." + side), p[4], p[5]);
+   if (p[6] == "1") text += " " + CoopUi.T("Desync.CauseOutside");
+   if (p[7].Length > 0) text += "\n" + CoopUi.T("Desync.CauseVia", p[7]);
+   return text;
+  } catch { return ""; }
+ }
 
  /// <summary>Guest: a LockState from the host. Paused carries "title\nstage\nprogress".</summary>
  static void ReceivePauseNotice(LockPhase phase, string reason) {
@@ -127,16 +153,19 @@ public static partial class Session {
   var parts = reason.Split('\n');
   SetPauseNotice(parts[0].Length > 0 ? parts[0] : Coded("HostPaused"),
    parts.Length > 1 ? parts[1] : "",
-   parts.Length > 2 && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float p) ? p : -1f);
+   parts.Length > 2 && float.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out float p) ? p : -1f,
+   parts.Length > 3 ? parts[3] : "");
  }
 
- static void SetPauseNotice(string title, string stage, float progress) {
+ static void SetPauseNotice(string title, string stage, float progress, string cause = "") {
   if (pauseSince < 0f) pauseSince = Time.realtimeSinceStartup;
 #if RIMCOOP_QA
   if (title != codedTitle && Decoded(title).StartsWith(CoopUi.T("HoldResync"), StringComparison.Ordinal)) QaResyncs++;
 #endif
   codedTitle = title; codedStage = stage;
   PauseTitle = Decoded(title); PauseStage = Decoded(stage); PauseProgress = progress;
+  if (cause != codedCause) { codedCause = cause; PauseCause = DescribeCause(cause); if (PauseCause.Length > 0) Log.Message("[RimCoop] Desync cause shown to players: " + PauseCause.Replace("\n", " "));
+  }
   string key = PauseTitle + " | " + (progress >= 0f ? PauseStage.Split(':')[0] : PauseStage);
   if (key != lastLoggedPause) {
    lastLoggedPause = key;
@@ -160,6 +189,7 @@ public static partial class Session {
  static void ClearPauseNotice() {
   if (PauseTitle.Length > 0) Log.Message("[RimCoop] Game no longer held after " + PauseSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s.");
   PauseTitle = ""; PauseStage = ""; codedTitle = ""; codedStage = ""; PauseProgress = -1f; pauseSince = -1f; lastLoggedPause = "";
+  PauseCause = ""; codedCause = "";
  }
 
  /// <summary>Every frame, before anything else: host works out and broadcasts the notice; everyone keeps the window open while it applies.</summary>
@@ -168,7 +198,8 @@ public static partial class Session {
    if (HostHolding()) {
     HostPauseStage(out string stage, out float progress);
     bool onlySlow = lockPauseReason.Length == 0 && lockWaiting.Count == 0 && checkpointWaiting.Count == 0 && checkpointSenders.Count == 0 && !checkpointCaptureQueued && !lockHostReloadPending;
-    SetPauseNotice(lockPauseReason.Length > 0 ? lockPauseReason : onlySlow ? Coded("HoldSlowGuest") : Coded("HoldJoining"), stage, progress);
+    string title = lockPauseReason.Length > 0 ? lockPauseReason : onlySlow ? Coded("HoldSlowGuest") : Coded("HoldJoining");
+    SetPauseNotice(title, stage, progress, title == Coded("HoldResync") ? lockPauseCause : "");
     HostSendTick();
     float now = Time.realtimeSinceStartup;
     if (now >= nextPauseBroadcast) {
@@ -186,7 +217,7 @@ public static partial class Session {
      QaHostPauseCheck();
 #endif
     }
-    lockPauseReason = "";
+    lockPauseReason = ""; lockPauseCause = "";
     sendDone = sendTotal = -1; HostSendTick();
     if (PauseTitle.Length > 0) ClearPauseNotice();
    }
@@ -224,6 +255,14 @@ public sealed class CoopPauseWindow : Window {
  }
  public override void DoWindowContents(Rect rect) {
   if (Session.PauseTitle.Length == 0) { Close(false); return; }
+  // An exact desync cause takes a block of its own under the progress; the window grows for it.
+  float causeHeight = 0f;
+  if (Session.PauseCause.Length > 0) {
+   Text.Font = GameFont.Small;
+   causeHeight = Text.CalcHeight(Session.PauseCause, rect.width) + 8f;
+   float wanted = 232f + causeHeight;
+   if (Math.Abs(windowRect.height - wanted) > 1f) windowRect.height = wanted;
+  } else if (windowRect.height > 233f) windowRect.height = 232f;
   float textWidth = rect.width - 126f;
   LoadingMascot.Draw(new Rect(rect.xMax - 114f, 10f, 114f, 70f), Session.PauseMascotScene);
   Text.Font = GameFont.Medium;
@@ -236,10 +275,14 @@ public sealed class CoopPauseWindow : Window {
   if (Session.PauseProgress >= 0f) Widgets.FillableBar(new Rect(0f, 88f, rect.width, 14f), Mathf.Clamp01(Session.PauseProgress));
   if (Session.Hosting && Session.HostSendDetail.Length > 0) {
    GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f), Session.HostSendDetail);
+   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f - causeHeight), Session.HostSendDetail);
   } else if (!Session.Hosting && Session.JoinDetail.Length > 0) {
    GUI.color = Session.JoinStalled ? CoopUi.Warn : CoopUi.Subtle;
-   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f), Session.JoinDetail);
+   Widgets.Label(new Rect(0f, 108f, rect.width, rect.height - 134f - causeHeight), Session.JoinDetail);
+  }
+  if (causeHeight > 0f) {
+   GUI.color = CoopUi.Warn;
+   Widgets.Label(new Rect(0f, rect.height - 26f - causeHeight, rect.width, causeHeight), Session.PauseCause);
   }
   GUI.color = CoopUi.Subtle;
   Widgets.Label(new Rect(0f, rect.height - 22f, rect.width, 22f), CoopUi.T("PausedWaiting", (int)Session.PauseSeconds));

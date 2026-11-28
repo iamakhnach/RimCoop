@@ -148,6 +148,16 @@
   <RimCoop.Diag.ResyncWindow>Окно или действие мода изменило игру только у одного игрока, поэтому игру пришлось синхронизировать заново ({1}).</RimCoop.Diag.ResyncWindow>
   <RimCoop.Diag.ResyncInternal>Внутренняя ошибка хоста при выпуске ходов, игра синхронизируется заново. Если повторяется, пришлите журнал RimCoop.</RimCoop.Diag.ResyncInternal>
   <RimCoop.Diag.ResyncOther>Игра синхронизируется заново: {1}.</RimCoop.Diag.ResyncOther>
+  <RimCoop.Desync.Cause>Причина найдена: «{0}» {1} {2} (клетка {3}, тик {4}).</RimCoop.Desync.Cause>
+  <RimCoop.Desync.CauseVia>Код игры: {0}</RimCoop.Desync.CauseVia>
+  <RimCoop.Desync.CauseOutside>Это случилось вне общего расчёта: игру изменили окно, интерфейс или отрисовка в обход синхронизации.</RimCoop.Desync.CauseOutside>
+  <RimCoop.Desync.OpAppeared>появился</RimCoop.Desync.OpAppeared>
+  <RimCoop.Desync.OpDisappeared>исчез</RimCoop.Desync.OpDisappeared>
+  <RimCoop.Desync.OpThickened>стал гуще</RimCoop.Desync.OpThickened>
+  <RimCoop.Desync.OpThinned>стал тоньше</RimCoop.Desync.OpThinned>
+  <RimCoop.Desync.SideHost>только у хоста</RimCoop.Desync.SideHost>
+  <RimCoop.Desync.SideGuest>только у гостя</RimCoop.Desync.SideGuest>
+  <RimCoop.Desync.SideBoth>у хоста и гостя по-разному</RimCoop.Desync.SideBoth>
   <RimCoop.Diag.Often>Пересинхронизация уже {0} раз(а) за {1} мин.</RimCoop.Diag.Often>
   <RimCoop.Diag.OftenNet>Скорее всего, у кого-то из игроков плохое соединение: слабый или нестабильный интернет, высокий пинг, Wi-Fi вместо кабеля, занятый канал. Попробуйте кабель, закройте загрузки и стримы, перезапустите роутер.</RimCoop.Diag.OftenNet>
   <RimCoop.Diag.OftenOther>Скорее всего, дело не в интернете, а в различиях между играми: проверьте моды и их настройки у всех игроков.</RimCoop.Diag.OftenOther>
