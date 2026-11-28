@@ -96,6 +96,11 @@
   <RimCoop.StageOffline>Не подключено</RimCoop.StageOffline>
   <RimCoop.HudButton>Кооп · {0}</RimCoop.HudButton>
   <RimCoop.SessionTitle>Кооп-сессия</RimCoop.SessionTitle>
+  <RimCoop.SessionYouHost>Вы хост: гости подключаются к вашей игре.</RimCoop.SessionYouHost>
+  <RimCoop.SessionYouGuest>Вы в гостях у игрока {0}.</RimCoop.SessionYouGuest>
+  <RimCoop.SessionTips>Подсказки</RimCoop.SessionTips>
+  <RimCoop.SessionTipKeys>Enter — чат · Alt + клик — метка на карте для всех</RimCoop.SessionTipKeys>
+  <RimCoop.ChatOpen>Открыть чат</RimCoop.ChatOpen>
   <RimCoop.GuestsMay>Что можно гостям</RimCoop.GuestsMay>
   <RimCoop.AllowSpeed>Ставить паузу и менять скорость</RimCoop.AllowSpeed>
   <RimCoop.AllowSpeedTip>Гости могут пользоваться кнопками времени; скорость меняется у всех.</RimCoop.AllowSpeedTip>

@@ -533,7 +533,7 @@ internal static class QaFeatures {
    Name = "f-chat",
    Steps = new Func<string>[] { () => { CoopChat.Send("qa hello " + Find.TickManager.TicksGame); return "chat sent"; } },
    Verify = () => { var last = CoopChat.History.LastOrDefault(); return (last.text != null && last.text.StartsWith("qa hello", StringComparison.Ordinal), "last=" + last.author + ": " + last.text); },
-   State = () => { var last = CoopChat.History.LastOrDefault(); return last.text == null ? "-" : last.author + ":" + last.text; },
+   State = () => { QaDialogs.Shot("session"); var last = CoopChat.History.LastOrDefault(); return last.text == null ? "-" : last.author + ":" + last.text; },
   });
   f.Add(new Feature {
    // A trade ship and a trade beacon with steel; the trade window opens inside the shared simulation (as

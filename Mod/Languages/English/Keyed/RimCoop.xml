@@ -96,6 +96,11 @@
   <RimCoop.StageOffline>Not connected</RimCoop.StageOffline>
   <RimCoop.HudButton>Co-op · {0}</RimCoop.HudButton>
   <RimCoop.SessionTitle>Co-op session</RimCoop.SessionTitle>
+  <RimCoop.SessionYouHost>You are the host: guests connect to your game.</RimCoop.SessionYouHost>
+  <RimCoop.SessionYouGuest>You are a guest of {0}.</RimCoop.SessionYouGuest>
+  <RimCoop.SessionTips>Tips</RimCoop.SessionTips>
+  <RimCoop.SessionTipKeys>Enter — chat · Alt + click — a mark on the map for everyone</RimCoop.SessionTipKeys>
+  <RimCoop.ChatOpen>Open chat</RimCoop.ChatOpen>
   <RimCoop.GuestsMay>What guests may do</RimCoop.GuestsMay>
   <RimCoop.AllowSpeed>Pause and change game speed</RimCoop.AllowSpeed>
   <RimCoop.AllowSpeedTip>Guests can use the time controls; the speed changes for everyone.</RimCoop.AllowSpeedTip>

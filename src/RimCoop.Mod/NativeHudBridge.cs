@@ -28,7 +28,21 @@ public sealed class MainButtonWorker_Coop : MainButtonWorker_ToggleTab {
 
 /// <summary>The co-op tab: who is playing, the invitation, what guests may do, and leaving.</summary>
 public sealed class MainTabWindow_Coop : MainTabWindow {
- public override Vector2 RequestedTabSize => new Vector2(480f, Session.Hosting ? 668f : 424f);
+ const float PlayerRowH = 30f, SectionHead = 24f;
+ Vector2 scroll;
+
+ static float PlayersHeight => SectionHead + 2f * Gap + Math.Max(1, Session.Players.Count) * PlayerRowH;
+ static float InviteHeight => SectionHead + 2f * Gap + 34f + 30f + 6f + 28f;
+ static float RightsHeight => SectionHead + 2f * Gap + 5 * 30f;
+ static float TipsHeight => SectionHead + 2f * Gap + 108f;
+ static float ButtonsHeight => ButtonHeight * 2f + 8f;
+
+ public override Vector2 RequestedTabSize {
+  get {
+   float h = 2f * Margin + 40f + 24f + PlayersHeight + 12f + (Session.Hosting ? InviteHeight + 12f + RightsHeight : TipsHeight) + 16f + ButtonsHeight;
+   return new Vector2(480f, Math.Min(h, UI.screenHeight - 35f - 40f));
+  }
+ }
  public override MainTabWindowAnchor Anchor => MainTabWindowAnchor.Right;
 
  internal static MainButtonDef? Def => DefDatabase<MainButtonDef>.GetNamedSilentFail("RimCoop_Coop");
@@ -37,28 +51,48 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
 
  public override void DoWindowContents(Rect rect) {
   if (!Session.Hosting && !Session.Connected) { Close(); return; }
-  float y = Title(rect, T("SessionTitle"));
+  float y = rect.y;
+  // Title on the left, the state as a badge on the right.
+  Text.Font = GameFont.Medium;
+  string title = T("SessionTitle");
+  float titleW = Text.CalcSize(title).x + 12f;
+  Widgets.Label(new Rect(rect.x, y, titleW, 34f), title);
+  Text.Font = GameFont.Small;
   var (text, color) = StageText();
-  Status(new Rect(rect.x, rect.y + y, rect.width, 24f), text, color);
-  y += 32f;
+  StatusBadge(new Rect(rect.x + titleW, y + 4f, rect.width - titleW, 26f), text, color);
+  y += 40f;
+  GUI.color = Subtle;
+  Text.Font = GameFont.Tiny;
+  string who = Session.Hosting ? T("SessionYouHost") : T("SessionYouGuest", Session.Players.FirstOrDefault(p => p.Host)?.Name ?? T("RoleHost"));
+  Widgets.Label(new Rect(rect.x, y, rect.width, 18f), who.Truncate(rect.width));
+  Text.Font = GameFont.Small; GUI.color = Color.white;
+  y += 24f;
 
+  // The sections scroll when the screen is too low for all of them.
+  float by = rect.yMax - ButtonsHeight;
+  var area = new Rect(rect.x, y, rect.width, by - 10f - y);
+  float contentH = PlayersHeight + 12f + (Session.Hosting ? InviteHeight + 12f + RightsHeight : TipsHeight);
+  bool scrolls = contentH > area.height;
+  float x0 = area.x, w0 = area.width;
+  if (scrolls) { Widgets.BeginScrollView(area, ref scroll, new Rect(0f, 0f, area.width - 16f, contentH)); x0 = 0f; w0 = area.width - 16f; y = 0f; }
   var players = Session.Players;
-  float listH = 24f + 20f + Math.Max(1, players.Count) * 28f;
-  var list = Section(new Rect(rect.x, rect.y + y, rect.width, listH), T("Players", players.Count));
-  for (int i = 0; i < players.Count; i++) PlayerRow(new Rect(list.x, list.y + i * 28f, list.width, 28f), players[i], i % 2 == 1);
-  y += listH + 10f;
+  var list = Section(new Rect(x0, y, w0, PlayersHeight), T("Players", players.Count));
+  for (int i = 0; i < players.Count; i++) Player(new Rect(list.x, list.y + i * PlayerRowH, list.width, PlayerRowH), players[i], i);
+  y += PlayersHeight + 12f;
 
   if (Session.Hosting) {
-   float inviteH = 24f + 20f + 3 * 28f;
-   var invite = Section(new Rect(rect.x, rect.y + y, rect.width, inviteH), T("InviteFriends"));
-   var addresses = Session.LocalAddresses();
-   CopyRow(new Rect(invite.x, invite.y, invite.width, 26f), T("Address"), addresses.FirstOrDefault() ?? "—");
-   CopyRow(new Rect(invite.x, invite.y + 28f, invite.width, 26f), T("Port"), Session.HostPort.ToString());
-   CopyRow(new Rect(invite.x, invite.y + 56f, invite.width, 26f), T("RoomCode"), Session.HostCode);
-   y += inviteH + 10f;
+   var invite = Section(new Rect(x0, y, w0, InviteHeight), T("InviteFriends"));
+   string ip = Session.LocalAddresses().FirstOrDefault() ?? "—";
+   CopyRow(new Rect(invite.x, invite.y, invite.width, 34f), T("Address"), ip + ":" + Session.HostPort, big: true);
+   CopyRow(new Rect(invite.x, invite.y + 36f, invite.width, 30f), T("RoomCode"), Session.HostCode, big: true);
+   if (Widgets.ButtonText(new Rect(invite.x, invite.yMax - 28f, invite.width, 28f), T("CopyInvite"))) {
+    string inviteText = T("InviteText", ip, Session.HostPort + " · " + Session.HostCode);
+    GUIUtility.systemCopyBuffer = inviteText;
+    Messages.Message(T("Copied", inviteText), MessageTypeDefOf.SilentInput, false);
+   }
+   y += InviteHeight + 12f;
 
-   float rightsH = 24f + 20f + 5 * 30f;
-   var rights = Section(new Rect(rect.x, rect.y + y, rect.width, rightsH), T("GuestsMay"));
+   var rights = Section(new Rect(x0, y, w0, RightsHeight), T("GuestsMay"));
    var l = new Listing_Standard();
    l.Begin(rights);
    l.CheckboxLabeled(T("AllowSpeed"), ref Session.AllowControl, T("AllowSpeedTip"));
@@ -76,20 +110,73 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    TooltipHandler.TipRegion(devRow, T("Dev.AccessTip"));
    l.End();
   } else {
-   Hint(new Rect(rect.x, rect.y + y, rect.width, 60f), T("GuestHint"));
+   var tips = Section(new Rect(x0, y, w0, TipsHeight), T("SessionTips"));
+   float th = Hint(new Rect(tips.x, tips.y, tips.width, 60f), T("GuestHint"));
+   GUI.color = Subtle;
+   Widgets.Label(new Rect(tips.x, tips.y + th + 6f, tips.width, 24f), T("SessionTipKeys").Truncate(tips.width));
+   GUI.color = Color.white;
+   if (Widgets.ButtonText(new Rect(tips.x, tips.yMax - 28f, tips.width, 28f), T("ChatOpen")) && Find.WindowStack.WindowOfType<Dialog_CoopChat>() == null)
+    Find.WindowStack.Add(new Dialog_CoopChat());
   }
+  if (scrolls) Widgets.EndScrollView();
 
-  var devButton = new Rect(rect.x, rect.yMax - ButtonHeight * 3f - 16f, rect.width, ButtonHeight);
-  if (DevTools.CanUse && Widgets.ButtonText(devButton, T("Dev.Open"))) Find.WindowStack.Add(new DevToolsWindow());
-  var console = new Rect(rect.x, rect.yMax - ButtonHeight * 2f - 8f, rect.width, ButtonHeight);
+  // Bottom: the tools side by side, leaving on a row of its own in red.
+  bool dev = DevTools.CanUse;
+  float half = (rect.width - 8f) / 2f;
+  var console = dev ? new Rect(rect.x + half + 8f, by, half, ButtonHeight) : new Rect(rect.x, by, rect.width, ButtonHeight);
+  if (dev && Widgets.ButtonText(new Rect(rect.x, by, half, ButtonHeight), T("Dev.Open"))) Find.WindowStack.Add(new DevToolsWindow());
   if (Widgets.ButtonText(console, T("Console.Open"))) Find.WindowStack.Add(new CoopMenuWindow(false, true));
   var leave = new Rect(rect.x, rect.yMax - ButtonHeight, rect.width, ButtonHeight);
-  if (Session.Hosting) {
-   if (Widgets.ButtonText(leave, T("StopHosting")))
-    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("StopHostingConfirm"), () => { Session.Stop(); Close(); }, true));
-  } else if (Widgets.ButtonText(leave, T("LeaveSession"))) {
+  bool clicked = Widgets.ButtonText(leave, Session.Hosting ? T("StopHosting") : T("LeaveSession"), true, true, Bad);
+  if (clicked && Session.Hosting)
+   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("StopHostingConfirm"), () => { Session.Stop(); Close(); }, true));
+  else if (clicked)
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("LeaveSessionConfirm"), () => { Session.Stop(); Close(); GenScene.GoToMainMenu(); }, true));
+ }
+
+ /// <summary>The session state as a framed badge with a coloured dot, right-aligned.</summary>
+ static void StatusBadge(Rect area, string text, Color color) {
+  float w = Math.Min(area.width, Text.CalcSize(text).x + 30f);
+  var r = new Rect(area.xMax - w, area.y, w, area.height);
+  Widgets.DrawBoxSolid(r, new Color(color.r, color.g, color.b, 0.10f));
+  GUI.color = new Color(color.r, color.g, color.b, 0.6f); Widgets.DrawBox(r);
+  GUI.color = color;
+  GUI.DrawTexture(new Rect(r.x + 9f, r.center.y - 4f, 8f, 8f), BaseContent.WhiteTex);
+  Text.Anchor = TextAnchor.MiddleLeft;
+  Widgets.Label(new Rect(r.x + 22f, r.y, r.width - 26f, r.height), text.Truncate(r.width - 26f));
+  Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = Color.white;
+ }
+
+ /// <summary>A player: the colour of their cursor on the map, name, role with the ping coloured by quality, state.</summary>
+ static void Player(Rect r, RosterEntry p, int index) {
+  if (p.You) Widgets.DrawBoxSolid(r, new Color(1f, 1f, 1f, 0.05f));
+  else if (index % 2 == 1) Widgets.DrawLightHighlight(r);
+  GUI.color = Session.CursorColor((byte)index);
+  GUI.DrawTexture(new Rect(r.x + 6f, r.center.y - 5f, 10f, 10f), BaseContent.WhiteTex);
+  GUI.color = Color.white;
+  Text.Anchor = TextAnchor.MiddleLeft;
+  string name = p.Name + (p.You ? " " + T("You") : "");
+  Widgets.Label(new Rect(r.x + 24f, r.y, r.width * 0.46f - 24f, r.height), name.Truncate(r.width * 0.46f - 24f));
+  GUI.color = Subtle;
+  Widgets.Label(new Rect(r.x + r.width * 0.47f, r.y, r.width * 0.16f, r.height), p.Host ? T("RoleHost") : T("RoleGuest"));
+  if (!p.Host && p.PingMs > 0) {
+   GUI.color = p.PingMs < 150 ? Good : p.PingMs < 300 ? Warn : Bad;
+   var ping = new Rect(r.x + r.width * 0.63f, r.y, r.width * 0.15f, r.height);
+   Widgets.Label(ping, T("PingMs", p.PingMs));
+   TooltipHandler.TipRegion(ping, T("PingTip", p.PingMs));
   }
+  var (state, color) = p.State switch {
+   RosterState.Playing => (T("StatePlaying"), Good),
+   RosterState.Loading => (T("StateLoading"), Warn),
+   RosterState.InLobby => (T("StateInLobby"), Good),
+   _ => (T("StateConnecting"), Warn),
+  };
+  GUI.color = color;
+  Text.Anchor = TextAnchor.MiddleRight;
+  Widgets.Label(new Rect(r.x + r.width * 0.76f, r.y, r.width * 0.24f - 6f, r.height), state);
+  Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = Color.white;
  }
 }
 
