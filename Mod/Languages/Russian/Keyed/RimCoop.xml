@@ -414,7 +414,7 @@
   <RimCoop.Dev.Tab.General>Обзор</RimCoop.Dev.Tab.General>
   <RimCoop.Dev.Tab.Things>Вещи</RimCoop.Dev.Tab.Things>
   <RimCoop.Dev.Tab.Pawns>Пешки</RimCoop.Dev.Tab.Pawns>
-  <RimCoop.Dev.Tab.Map>Инструменты карты</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Map>Карта</RimCoop.Dev.Tab.Map>
   <RimCoop.Dev.Tab.Events>События</RimCoop.Dev.Tab.Events>
   <RimCoop.Dev.GodMode>Режим бога</RimCoop.Dev.GodMode>
   <RimCoop.Dev.GodModeTip>Стройка сразу и без ресурсов, мгновенные работы. Включается и выключается у всех игроков одновременно.</RimCoop.Dev.GodModeTip>
@@ -449,8 +449,6 @@
   <RimCoop.Dev.RoleGuest>Гость</RimCoop.Dev.RoleGuest>
   <RimCoop.Dev.RoleSolo>Одиночная игра</RimCoop.Dev.RoleSolo>
   <RimCoop.Dev.HostControls>Доступ задаёт хост</RimCoop.Dev.HostControls>
-  <RimCoop.Dev.Enable>Включить</RimCoop.Dev.Enable>
-  <RimCoop.Dev.Disable>Выключить</RimCoop.Dev.Disable>
   <RimCoop.Dev.ResearchHint>Найдите и завершите проект по названию.</RimCoop.Dev.ResearchHint>
   <RimCoop.Dev.DiagnosticsHint>Осмотрите объект и скопируйте сведения о сессии.</RimCoop.Dev.DiagnosticsHint>
   <RimCoop.Dev.All>Все</RimCoop.Dev.All>

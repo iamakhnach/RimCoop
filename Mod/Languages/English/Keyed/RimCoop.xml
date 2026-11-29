@@ -414,7 +414,7 @@
   <RimCoop.Dev.Tab.General>Overview</RimCoop.Dev.Tab.General>
   <RimCoop.Dev.Tab.Things>Things</RimCoop.Dev.Tab.Things>
   <RimCoop.Dev.Tab.Pawns>Pawns</RimCoop.Dev.Tab.Pawns>
-  <RimCoop.Dev.Tab.Map>Map tools</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Map>Map</RimCoop.Dev.Tab.Map>
   <RimCoop.Dev.Tab.Events>Events</RimCoop.Dev.Tab.Events>
   <RimCoop.Dev.GodMode>God mode</RimCoop.Dev.GodMode>
   <RimCoop.Dev.GodModeTip>Instant building without resources, instant work. Switched on and off for every player at once.</RimCoop.Dev.GodModeTip>
@@ -449,8 +449,6 @@
   <RimCoop.Dev.RoleGuest>Guest</RimCoop.Dev.RoleGuest>
   <RimCoop.Dev.RoleSolo>Single player</RimCoop.Dev.RoleSolo>
   <RimCoop.Dev.HostControls>Access set by host</RimCoop.Dev.HostControls>
-  <RimCoop.Dev.Enable>Enable</RimCoop.Dev.Enable>
-  <RimCoop.Dev.Disable>Disable</RimCoop.Dev.Disable>
   <RimCoop.Dev.ResearchHint>Find and complete a project by name.</RimCoop.Dev.ResearchHint>
   <RimCoop.Dev.DiagnosticsHint>Inspect an object and copy session details.</RimCoop.Dev.DiagnosticsHint>
   <RimCoop.Dev.All>All</RimCoop.Dev.All>

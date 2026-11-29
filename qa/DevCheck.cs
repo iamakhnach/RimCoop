@@ -33,16 +33,25 @@ static class DevCheck {
   done = true;
   try { Run(Find.CurrentMap); } catch (Exception e) { ok = false; Log.Error("[RimCoop QA DEV] exception " + e); }
   Log.Message("[RimCoop QA DEV DONE] " + (ok ? "PASS" : "FAIL"));
+  Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
   Find.WindowStack.Add(new DevToolsWindow());
  }
 
  static int shotFrames;
- /// <summary>The window, captured two seconds after it opened (save data folder, dev-window.png).</summary>
+ static int shotPage;
+ static readonly string[] ShotNames = { "overview", "things", "pawns", "map", "events", "research", "diagnostics" };
+
  static void Shot() {
-  if (++shotFrames != 120) return;
-  var path = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "dev-window.png");
-  Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")?.GetMethod("CaptureScreenshot", new[] { typeof(string) })?.Invoke(null, new object[] { path });
+  if (shotPage >= ShotNames.Length || Find.WindowStack.WindowOfType<DevToolsWindow>() is not DevToolsWindow window) return;
+  if (++shotFrames == 1 && !window.QaSelectPage(shotPage)) throw new InvalidOperationException("Missing developer tools page");
+  if (shotFrames < 30) return;
+  var folder = System.IO.Path.Combine(GenFilePaths.SaveDataFolderPath, "dev-screenshots");
+  System.IO.Directory.CreateDirectory(folder);
+  var path = System.IO.Path.Combine(folder, $"{shotPage + 1:00}-{ShotNames[shotPage]}.png");
+  UnityEngine.ScreenCapture.CaptureScreenshot(path);
   Log.Message("[RimCoop QA DEV] screenshot " + path);
+  shotFrames = 0;
+  shotPage++;
  }
 
  static IntVec3 FreeCell(Map map, IntVec3 near) =>

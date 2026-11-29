@@ -14,15 +14,8 @@ internal sealed class DevToolsWindow : Window {
  static readonly Page[] Pages = (Page[])Enum.GetValues(typeof(Page));
  static readonly string[] Factions = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
  static readonly ThingCategory[] Categories = { ThingCategory.Item, ThingCategory.Building, ThingCategory.Plant };
- static readonly Color Surface = new Color(0.086f, 0.115f, 0.135f);
- static readonly Color Panel = new Color(0.115f, 0.153f, 0.179f);
- static readonly Color Control = new Color(0.163f, 0.219f, 0.251f);
- static readonly Color Line = new Color(0.208f, 0.280f, 0.313f);
- static readonly Color Selected = new Color(0.120f, 0.286f, 0.285f);
- static readonly Color Accent = new Color(0.44f, 0.88f, 0.77f);
- static readonly Color Muted = new Color(0.65f, 0.73f, 0.76f);
-
  const float RowHeight = 45f;
+ readonly List<TabRecord> tabs;
  readonly string[] queries = new string[Pages.Length];
  Page page;
  string countText = "1";
@@ -48,6 +41,7 @@ internal sealed class DevToolsWindow : Window {
  }
 
  internal DevToolsWindow() {
+  tabs = Pages.Select(p => new TabRecord(PageLabel(p), () => SelectPage(p), () => page == p)).ToList();
   doCloseX = true;
   draggable = true;
   closeOnClickedOutside = false;
@@ -79,22 +73,19 @@ internal sealed class DevToolsWindow : Window {
    Text.Anchor = TextAnchor.MiddleLeft;
    Text.WordWrap = false;
    GUI.color = Color.white;
-   Widgets.DrawBoxSolid(r, Surface);
-   Widgets.DrawBoxSolid(new Rect(r.x, r.y, r.width, 2f), Accent);
    if (expanded.HasValue) {
-    Label(new Rect(12f, 5f, r.width - 45f, r.height - 10f), targetingHint, Accent);
+    Label(new Rect(0f, 0f, r.width - 20f, r.height), targetingHint, Color.white);
     return;
    }
 
-   Header(new Rect(r.x + 16f, r.y + 8f, r.width - 32f, 62f));
-   float navWidth = Mathf.Clamp(r.width * 0.24f, 126f, 184f);
-   var nav = new Rect(r.x + 10f, r.y + 76f, navWidth, r.height - 86f);
-   var body = new Rect(nav.xMax + 12f, nav.y, r.xMax - nav.xMax - 24f, nav.height);
-   Navigation(nav);
-   Label(new Rect(body.x, body.y + 1f, body.width, 32f), PageLabel(page), Color.white, GameFont.Medium);
-   Widgets.DrawBoxSolid(new Rect(body.x, body.y + 39f, body.width, 1f), Line);
-   body.yMin += 50f;
-   DrawPage(body);
+   Header(r);
+   int rows = r.width < 700f ? 2 : 1;
+   float tabHeight = TabDrawer.TabHeight + (rows - 1) * (TabDrawer.TabHeight - 1f);
+   var panel = Below(r, 57f + tabHeight);
+   Widgets.DrawMenuSection(panel);
+   TabDrawer.DrawTabs(panel, tabs, rows, null);
+   Text.Anchor = TextAnchor.MiddleLeft;
+   DrawPage(panel.ContractedBy(12f));
   } finally {
    Text.Font = oldFont;
    Text.Anchor = oldAnchor;
@@ -111,31 +102,30 @@ internal sealed class DevToolsWindow : Window {
  static bool CanRun => DevTools.CanUse && (!Session.LockstepIsGuest || Session.LockstepInputActive);
 
  static void Header(Rect r) {
-  Label(new Rect(r.x, r.y, r.width - 24f, 33f), T("Dev.Title"), Color.white, GameFont.Medium);
+  Label(new Rect(r.x, r.y, r.width - 24f, 31f), T("Dev.Title"), Color.white, GameFont.Medium);
   string status = Session.InCoopSession ? Role + "  ·  " + Access : Role;
-  Label(new Rect(r.x, r.y + 35f, r.width, 22f), status, Accent);
+  Label(new Rect(r.x, r.y + 31f, r.width, 20f), status, Widgets.SeparatorLabelColor, GameFont.Tiny);
  }
 
- void Navigation(Rect r) {
-  Widgets.DrawBoxSolid(r, Panel);
-  float height = Mathf.Min(40f, (r.height - 14f) / Pages.Length);
-  for (int i = 0; i < Pages.Length; i++) {
-   var item = new Rect(r.x + 7f, r.y + 7f + i * height, r.width - 14f, height - 3f);
-   if (Button(item, PageLabel(Pages[i]), page == Pages[i], left: true)) OpenPage(Pages[i]);
-  }
- }
-
- void OpenPage(Page next) {
+ void SelectPage(Page next, bool clearFocus = true) {
   if (next == page) return;
   page = next;
   scroll = Vector2.zero;
   copied = false;
-  GUI.FocusControl(null);
+  if (clearFocus) GUI.FocusControl(null);
  }
+
+#if RIMCOOP_QA
+ internal bool QaSelectPage(int index) {
+  if (index >= Pages.Length) return false;
+  SelectPage(Pages[index], clearFocus: false);
+  return true;
+ }
+#endif
 
  void DrawPage(Rect r) {
   switch (page) {
-   case Page.General: ScrollPage(r, 410f, Overview); break;
+   case Page.General: ScrollPage(r, 335f, Overview); break;
    case Page.Things:
     CategoriesBar(r);
     Catalog(Below(r, 39f), DevTools.Things, PickThing, _ => T("Dev.Place"), VisibleMap != null && CanRun, true);
@@ -166,29 +156,25 @@ internal sealed class DevToolsWindow : Window {
  }
 
  void Overview(Rect r) {
-  var god = new Rect(r.x, r.y, r.width, 96f);
-  Widgets.DrawBoxSolid(god, Panel);
-  var body = god.ContractedBy(12f);
-  float actionWidth = Mathf.Min(158f, body.width * 0.34f);
-  Label(new Rect(body.x, body.y, body.width - actionWidth - 10f, 31f), T("Dev.GodMode"), Color.white);
-  bool on = DebugSettings.godMode;
-  if (Button(new Rect(body.xMax - actionWidth, body.y, actionWidth, 31f), T(on ? "Dev.Disable" : "Dev.Enable"), on, CanRun))
-   DevTools.SetGodMode(!on);
-  Hint(new Rect(body.x, body.y + 35f, body.width, 40f), T("Dev.GodModeTip"));
+  bool godMode = DebugSettings.godMode;
+  Text.Font = GameFont.Small;
+  var toggle = new Rect(r.x, r.y, r.width, 30f);
+  Widgets.CheckboxLabeled(toggle, T("Dev.GodMode"), ref godMode, disabled: !CanRun, placeCheckboxNearText: true);
+  if (godMode != DebugSettings.godMode) DevTools.SetGodMode(godMode);
+  Hint(new Rect(r.x, r.y + 33f, r.width, 32f), T("Dev.GodModeTip"));
+  Separator(r, 72f);
 
-  Shortcut(new Rect(r.x, r.y + 108f, r.width, 66f), Page.Things, T("Dev.ThingsHint"));
-  Shortcut(new Rect(r.x, r.y + 182f, r.width, 66f), Page.Map, T("Dev.MapShortcutHint"));
-  Shortcut(new Rect(r.x, r.y + 256f, r.width, 66f), Page.Research, T("Dev.ResearchHint"));
-  Shortcut(new Rect(r.x, r.y + 330f, r.width, 66f), Page.Diagnostics, T("Dev.DiagnosticsHint"));
+  Shortcut(new Rect(r.x, r.y + 86f, r.width, 49f), Page.Things, T("Dev.ThingsHint"));
+  Shortcut(new Rect(r.x, r.y + 139f, r.width, 49f), Page.Map, T("Dev.MapShortcutHint"));
+  Shortcut(new Rect(r.x, r.y + 192f, r.width, 49f), Page.Research, T("Dev.ResearchHint"));
+  Shortcut(new Rect(r.x, r.y + 245f, r.width, 49f), Page.Diagnostics, T("Dev.DiagnosticsHint"));
  }
 
  void Shortcut(Rect r, Page destination, string hint) {
-  Widgets.DrawBoxSolid(r, Panel);
-  Widgets.DrawHighlightIfMouseover(r);
-  Label(new Rect(r.x + 12f, r.y + 5f, r.width - 42f, 26f), PageLabel(destination), Accent);
-  Label(new Rect(r.x + 12f, r.y + 32f, r.width - 42f, 24f), hint, Muted, GameFont.Tiny);
-  Label(new Rect(r.xMax - 24f, r.y + 20f, 20f, 24f), "›", Accent, GameFont.Medium);
-  if (Widgets.ButtonInvisible(r)) OpenPage(destination);
+  float width = Mathf.Min(184f, r.width * 0.4f);
+  var button = new Rect(r.x, r.y + 7f, width, 34f);
+  if (Button(button, PageLabel(destination))) SelectPage(destination);
+  Hint(new Rect(button.xMax + 12f, r.y, r.width - width - 12f, r.height), hint);
  }
 
  void ResearchBar(Rect r) {
@@ -223,7 +209,7 @@ internal sealed class DevToolsWindow : Window {
   var searchRect = new Rect(r.x, r.y, r.width - 34f, 30f);
   Text.Font = GameFont.Small;
   string query = Widgets.TextField(searchRect, queries[index] ?? "", 120);
-  if (query.Length == 0) Label(searchRect.ContractedBy(7f, 0f), T("Dev.Search"), Muted);
+  if (query.Length == 0) Label(searchRect.ContractedBy(7f, 0f), T("Dev.Search"), Widgets.SeparatorLabelColor);
   if (Button(new Rect(searchRect.xMax + 4f, r.y, 30f, 30f), "×", enabled: query.Length > 0)) query = "";
   queries[index] = query;
 
@@ -249,11 +235,11 @@ internal sealed class DevToolsWindow : Window {
   bool mapRequired = page == Page.Things || page == Page.Pawns || page == Page.Events;
   string status = mapRequired && VisibleMap == null ? T("Dev.NeedVisibleMap")
    : !CanRun ? T("Dev.Unavailable") : CoopUi.T("Dev.Results", filtered.Count);
-  Label(new Rect(r.x, r.y, r.width, 23f), status, Muted, GameFont.Tiny);
+  Label(new Rect(r.x, r.y, r.width, 23f), status, Widgets.SeparatorLabelColor, GameFont.Tiny);
   r.yMin += 26f;
   if (filtered.Count == 0) {
    if (!mapRequired || VisibleMap != null)
-    Label(new Rect(r.x, r.y + 8f, r.width, 32f), T("Dev.Empty"), Muted);
+    Label(new Rect(r.x, r.y + 8f, r.width, 32f), T("Dev.Empty"), Widgets.SeparatorLabelColor);
    return;
   }
 
@@ -265,12 +251,23 @@ internal sealed class DevToolsWindow : Window {
   for (int i = first; i < last; i++) {
    var def = filtered[i];
    var row = new Rect(0f, i * RowHeight, view.width, RowHeight - 3f);
-   if (i % 2 == 0) Widgets.DrawBoxSolid(row, Panel);
+   if (i % 2 == 0) Widgets.DrawAltRect(row);
    Widgets.DrawHighlightIfMouseover(row);
    float width = Mathf.Min(126f, row.width * 0.38f);
-   Label(new Rect(9f, row.y + 2f, row.width - width - 24f, 22f), def.LabelCap, Color.white);
-   Label(new Rect(9f, row.y + 23f, row.width - width - 24f, 16f), def.defName, Muted, GameFont.Tiny);
-   TooltipHandler.TipRegion(new Rect(0f, row.y, row.width - width - 12f, row.height), def.LabelCap + "\n" + def.defName);
+   float labelX = 9f;
+   if (def is ThingDef || def is PawnKindDef) {
+    Widgets.DefIcon(new Rect(6f, row.y + 3f, 36f, 36f), def);
+    labelX = 49f;
+   }
+   float labelWidth = row.width - labelX - width - 15f;
+   string name = def.LabelCap;
+   if (string.IsNullOrWhiteSpace(name) || name == def.defName) {
+    Label(new Rect(labelX, row.y, labelWidth, row.height), def.defName, Color.white);
+   } else {
+    Label(new Rect(labelX, row.y + 2f, labelWidth, 22f), name, Color.white);
+    Label(new Rect(labelX, row.y + 23f, labelWidth, 16f), def.defName, Widgets.SeparatorLabelColor, GameFont.Tiny);
+   }
+   TooltipHandler.TipRegion(new Rect(0f, row.y, row.width - width - 12f, row.height), def.defName);
    if (Button(new Rect(row.xMax - width - 7f, row.y + 6f, width, 30f), action(def),
     enabled: enabled && (available == null || available(def)))) pick(def);
   }
@@ -278,9 +275,11 @@ internal sealed class DevToolsWindow : Window {
  }
 
  void QuantityBar(Rect r) {
-  Label(new Rect(r.x, r.y, r.width - 199f, 28f), T("Dev.Count"), Muted);
-  Text.Font = GameFont.Small;
   var input = new Rect(r.xMax - 196f, r.y, 58f, 28f);
+  string countLabel = T("Dev.Count");
+  Text.Font = GameFont.Small;
+  float labelWidth = Text.CalcSize(countLabel).x + 2f;
+  Label(new Rect(input.x - labelWidth - 8f, r.y, labelWidth, 28f), countLabel, Widgets.SeparatorLabelColor);
   countText = Widgets.TextField(input, countText, 5);
   TooltipHandler.TipRegion(input, T("Dev.CountTip"));
   int[] presets = { 1, 75, 300 };
@@ -316,6 +315,7 @@ internal sealed class DevToolsWindow : Window {
       if (map == destination && pawn.MapHeld == destination) DevTools.Teleport(pawn, to.Cell);
      });
    }));
+  Separator(r, 260f);
   var kill = new Rect(r.x, r.y + 270f, (r.width - 8f) / 2f, 35f);
   if (Button(kill, T("Dev.Kill"), enabled: enabled, danger: true)) TargetThing("kill", true, true);
   if (Button(new Rect(kill.xMax + 8f, kill.y, kill.width, kill.height), T("Dev.Destroy"), enabled: enabled, danger: true))
@@ -374,7 +374,7 @@ internal sealed class DevToolsWindow : Window {
     + "  ·  " + T("Dev.MapId") + " " + (inspected.MapHeld?.uniqueID.ToString() ?? "—")
    : null;
   var details = new Rect(r.x, r.y + 216f, r.width, 24f);
-  Label(details, objectInfo ?? T("Dev.InspectHint"), Muted, GameFont.Tiny);
+  Label(details, objectInfo ?? T("Dev.InspectHint"), Widgets.SeparatorLabelColor, GameFont.Tiny);
   if (objectInfo != null) TooltipHandler.TipRegion(details, objectInfo);
 
   if (Button(new Rect(r.x, r.y + 253f, r.width, 36f), T(copied ? "Dev.ReportCopied" : "Dev.CopyReport"))) {
@@ -396,14 +396,14 @@ internal sealed class DevToolsWindow : Window {
  }
 
  static void Metric(Rect r, string key, string value) {
-  Widgets.DrawBoxSolid(r, Panel);
-  Label(new Rect(r.x + 9f, r.y, r.width * 0.46f - 10f, r.height), key, Muted);
-  Label(new Rect(r.x + r.width * 0.46f, r.y, r.width * 0.54f - 10f, r.height), value, Accent);
+  Widgets.DrawAltRect(r);
+  Label(new Rect(r.x + 9f, r.y, r.width * 0.46f - 10f, r.height), key, Widgets.SeparatorLabelColor);
+  Label(new Rect(r.x + r.width * 0.46f, r.y, r.width * 0.54f - 10f, r.height), value, Color.white);
  }
 
  static void Tool(Rect r, float y, string title, string tip, bool enabled, Action action) {
   var row = new Rect(r.x, r.y + y, r.width, 35f);
-  if (Button(row, T(title), enabled: enabled, left: true)) action();
+  if (Button(row, T(title), enabled: enabled)) action();
   TooltipHandler.TipRegion(row, T(tip));
  }
 
@@ -412,10 +412,13 @@ internal sealed class DevToolsWindow : Window {
 
  static Rect Below(Rect r, float height) { r.yMin += height; return r; }
 
+ static void Separator(Rect r, float y) =>
+  Widgets.DrawLine(new Vector2(r.x, r.y + y), new Vector2(r.xMax, r.y + y), Widgets.SeparatorLineColor, 1f);
+
  static void Hint(Rect r, string value) {
   Text.WordWrap = true;
   Text.Font = GameFont.Tiny;
-  GUI.color = Muted;
+  GUI.color = Widgets.SeparatorLabelColor;
   Widgets.Label(r, value);
   GUI.color = Color.white;
   Text.WordWrap = false;
@@ -428,15 +431,19 @@ internal sealed class DevToolsWindow : Window {
   GUI.color = Color.white;
  }
 
- static bool Button(Rect r, string text, bool selected = false, bool enabled = true, bool left = false, bool danger = false) {
-  bool hover = enabled && Mouse.IsOver(r);
-  Widgets.DrawBoxSolid(r, !enabled ? Panel : selected ? Selected : hover ? Line : left ? Panel : Control);
-  if (selected) Widgets.DrawBoxSolid(new Rect(r.x, r.y, 2f, r.height), Accent);
-  Text.Anchor = left ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter;
-  Label(r.ContractedBy(8f, 0f), text, !enabled ? Muted : danger ? CoopUi.Bad : selected ? Accent : Color.white);
-  Text.Anchor = TextAnchor.MiddleLeft;
+ static bool Button(Rect r, string text, bool selected = false, bool enabled = true, bool danger = false) {
+  Text.Font = GameFont.Small;
   if (Text.CalcSize(text).x > r.width - 16f) TooltipHandler.TipRegion(r, text);
-  return enabled && Widgets.ButtonInvisible(r, doMouseoverSound: true);
+  if (danger) {
+   GUI.color = enabled ? CoopUi.Bad : Widgets.SeparatorLabelColor;
+   Widgets.DrawButtonGraphic(r);
+  }
+  GUI.color = enabled ? Color.white : Widgets.SeparatorLabelColor;
+  bool clicked = Widgets.ButtonText(r, text.Truncate(r.width - 16f), drawBackground: !danger,
+   active: enabled, overrideTextAnchor: TextAnchor.MiddleCenter);
+  GUI.color = Color.white;
+  if (selected) Widgets.DrawHighlightSelected(r.ContractedBy(3f));
+  return clicked;
  }
 }
 }
