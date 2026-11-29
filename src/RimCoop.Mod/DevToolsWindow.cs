@@ -284,13 +284,13 @@ internal sealed partial class DevToolsWindow : Window {
  }
 
  void QuantityBar(Rect r) {
-  var input = new Rect(r.xMax - 196f, r.y, 58f, 28f);
+  var input = new Rect(r.xMax - 210f, r.y, 72f, 28f);
   string limit = DevTools.MaxSpawnCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
   string countLabel = CoopUi.T("Dev.Count", limit);
   Text.Font = GameFont.Small;
   float labelWidth = Text.CalcSize(countLabel).x + 2f;
   Label(new Rect(input.x - labelWidth - 8f, r.y, labelWidth, 28f), countLabel, Widgets.SeparatorLabelColor);
-  countText = Widgets.TextField(input, countText, 5);
+  countText = Widgets.TextField(input, countText, 7);
   TooltipHandler.TipRegion(input, T("Dev.CountTip"));
   int[] presets = { 1, 75, 300 };
   for (int i = 0; i < presets.Length; i++) {

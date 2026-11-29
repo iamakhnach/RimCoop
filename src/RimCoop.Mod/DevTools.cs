@@ -22,7 +22,7 @@ namespace RimCoop {
 /// </summary>
 internal static partial class DevTools {
  internal const int Off = 0, HostOnly = 1, Everyone = 2;
- internal const int MaxSpawnCount = 30000;
+ internal const int MaxSpawnCount = 1000000;
  const string Prefix = "dev.";
 
  internal static void Register() {
