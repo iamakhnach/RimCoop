@@ -30,6 +30,9 @@ internal static class CallSync {
   ("RimWorld.Precept_Role", "Unassign", new[] { typeof(Pawn), typeof(bool) }),
   ("RimWorld.ChoiceLetter_GrowthMoment", "MakeChoices", null),
   ("RimWorld.Building_GeneAssembler", "Start", null),
+  // IRBM's assembly dialog changes these fields directly. Both work givers read them.
+  ("IRBM.CompMissileAssembler", "StartAssembly", null),
+  ("IRBM.CompMissileAssembler", "Clear", new[] { typeof(bool) }),
   // Operations from the health tab (and implanting an embryo or a xenogerm).
   ("RimWorld.HealthCardUtility", "CreateSurgeryBill", null),
   ("RimWorld.Xenogerm", "SetTargetPawn", null),

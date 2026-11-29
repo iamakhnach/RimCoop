@@ -556,6 +556,22 @@ internal static class QaFeatures {
    VerifyFor = 45f,
   });
 
+  if (ModSupport.Active("kazepsi.irbm")) f.Add(new Feature {
+   Name = "f-irbm-assembly", Setup = "irbm-assembly",
+   Steps = new Func<string>[] { () => {
+    var assembler = MissileAssembler() ?? throw new Exception("no IRBM assembler");
+    var method = AccessTools.Method(assembler.GetType(), "StartAssembly");
+    var parameters = method.GetParameters();
+    var body = GenDefDatabase.GetDefSilentFail(parameters[0].ParameterType, "IRBM_LGM_25C");
+    var warhead = GenDefDatabase.GetDefSilentFail(parameters[1].ParameterType, "IRBM_Warhead_Strategic_Standard");
+    if (body == null || warhead == null) throw new Exception("IRBM recipe missing");
+    AsPlayer(() => method.Invoke(assembler, new object[] { body, warhead, 1 }));
+    if (MissileAssemblyState() != "-") throw new Exception("assembly started locally before the batch");
+    return "queued IRBM assembly";
+   } },
+   Verify = () => (MissileAssemblyState() != "-", MissileAssemblyState()),
+   State = MissileAssemblyState,
+  });
 
   // Group C (protocol 42) -----------------------------------------------------------------------
   f.Add(new Feature {
@@ -763,6 +779,16 @@ internal static class QaFeatures {
  static int BillId(Bill b) => (int)AccessTools.Field(typeof(Bill), "loadID").GetValue(b);
  static string Bills(Building_WorkTable? t) => t == null ? "-" : string.Join(",", t.billStack.Bills.Select(b => b.recipe.defName + "#" + BillId(b) + (b is Bill_Production bp ? ":" + bp.targetCount + ":" + bp.ingredientSearchRadius.ToString("R", CultureInfo.InvariantCulture) : "")));
  static string MedicalBills() => string.Join(";", Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).Select(p => Id(p) + "=" + string.Join(",", p.BillStack.Bills.Select(b => b.recipe.defName + "@" + ((b as Bill_Medical)?.Part == null ? "-" : p.RaceProps.body.AllParts.IndexOf(((Bill_Medical)b).Part).ToString(CultureInfo.InvariantCulture))))));
+ static ThingComp? MissileAssembler() => (T("irbmSilo") as ThingWithComps)?.AllComps
+  .FirstOrDefault(comp => comp.GetType().FullName == "IRBM.CompMissileAssembler");
+
+ static string MissileAssemblyState() {
+  var assembler = MissileAssembler();
+  if (assembler == null) return "-";
+  var body = AccessTools.Field(assembler.GetType(), "assemblingBody").GetValue(assembler) as Def;
+  return body == null ? "-" : body.defName + "/" + AccessTools.Field(assembler.GetType(), "batchCount").GetValue(assembler);
+ }
+
  static string ShuttleTrip() {
   var caravan = Find.WorldObjects.Caravans.FirstOrDefault(candidate =>
    candidate.PawnsListForReading.Any(pawn => pawn.thingIDNumber == ids["shuttlePassenger"]));
@@ -946,6 +972,9 @@ internal static class QaFeatures {
     CaravanMaker.MakeCaravan(new List<Pawn> { p }, Faction.OfPlayer, map.Tile, true);
     return null;
    }
+   case "irbm-assembly":
+    ids["irbmSilo"] = SpawnNear(Def("IRBM_MissileSilo_Medium"), null, near, Faction.OfPlayer).thingIDNumber;
+    return null;
    case "shuttle-launch":
    case "caravan-camp": {
     var neighbors = new List<PlanetTile>();
