@@ -134,7 +134,7 @@ internal sealed class DevToolsWindow : Window {
     FactionBar(r);
     Catalog(Below(r, 39f), DevTools.Kinds, PickPawn, _ => T("Dev.Place"), VisibleMap != null && CanRun);
     break;
-   case Page.Map: ScrollPage(r, 324f, MapTools); break;
+   case Page.Map: ScrollPage(r, 405f, MapTools); break;
    case Page.Events:
     var map = VisibleMap;
     if (eventsMap != map) {
@@ -302,33 +302,92 @@ internal sealed class DevToolsWindow : Window {
  }
 
  void MapTools(Rect r) {
-  bool enabled = VisibleMap != null && CanRun;
-  Hint(new Rect(r.x, r.y, r.width, 43f), T(VisibleMap == null ? "Dev.NeedVisibleMap" : "Dev.MapHint"));
-  Tool(r, 47f, "Dev.RestoreNeeds", "Dev.NeedsTip", enabled, () => TargetThing("needs", true));
-  Tool(r, 89f, "Dev.Heal", "Dev.PickPawn", enabled, () => TargetThing("heal", true));
-  Tool(r, 131f, "Dev.Repair", "Dev.PickThing", enabled, () => TargetThing("repair", false));
-  Tool(r, 173f, "Dev.Extinguish", "Dev.FireTip", enabled, () =>
-   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.Extinguish(t.Cell, map)));
-  Tool(r, 215f, "Dev.Teleport", "Dev.PickPawn", enabled, () =>
-   Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (t, map) => {
-    if (t.Thing is Pawn pawn)
-     Aim(TargetingParameters.ForCell(), "Dev.PickCell", (to, destination) => {
-      if (map == destination && pawn.MapHeld == destination) DevTools.Teleport(pawn, to.Cell);
-     });
-   }));
-  Separator(r, 260f);
-  var kill = new Rect(r.x, r.y + 270f, (r.width - 8f) / 2f, 35f);
-  if (Button(kill, T("Dev.Kill"), enabled: enabled, danger: true)) TargetThing("kill", true, true);
-  if (Button(new Rect(kill.xMax + 8f, kill.y, kill.width, kill.height), T("Dev.Destroy"), enabled: enabled, danger: true))
+  var map = VisibleMap;
+  bool enabled = map != null && CanRun;
+  Hint(new Rect(r.x, r.y, r.width, 36f), T(map == null ? "Dev.NeedVisibleMap" : "Dev.MapHint"));
+  const float gap = 12f;
+  float width = (r.width - gap) / 2f;
+  var pawns = new Rect(r.x, r.y + 38f, width, r.height - 38f);
+  var world = new Rect(pawns.xMax + gap, pawns.y, width, pawns.height);
+  SectionLabel(pawns, "Dev.Tab.Pawns");
+  SectionLabel(world, "Dev.Tab.Map");
+
+  Tool(pawns, 33f, "Dev.Heal", "Dev.PickPawn", enabled, () => TargetThing("heal", true));
+  Tool(pawns, 75f, "Dev.TendBleeding", "Dev.TendBleedingTip", enabled, () => TargetThing("tend", true));
+  Tool(pawns, 117f, "Dev.RestoreNeeds", "Dev.NeedsTip", enabled, () => TargetThing("needs", true));
+  Tool(pawns, 159f, "Dev.Wound", "Dev.WoundTip", enabled, ChooseWound);
+  Tool(pawns, 201f, "Dev.Disease", "Dev.DiseaseTip", enabled && DevTools.Diseases.Count > 0, ChooseDisease);
+  Tool(pawns, 243f, "Dev.Resurrect", "Dev.PickCorpse", enabled, PickCorpse);
+
+  Tool(world, 33f, "Dev.Repair", "Dev.PickThing", enabled, () => TargetThing("repair", false));
+  Tool(world, 75f, "Dev.Teleport", "Dev.PickPawn", enabled, PickTeleport);
+  Tool(world, 117f, "Dev.Ignite", "Dev.IgniteTip", enabled, () =>
+   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Ignite(t.Cell, currentMap)));
+  Tool(world, 159f, "Dev.Extinguish", "Dev.FireTip", enabled, () =>
+   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Extinguish(t.Cell, currentMap)));
+  Tool(world, 201f, "Dev.GrowPlants", "Dev.GrowPlantsTip", enabled, () =>
+   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.GrowPlants(t.Cell, currentMap)));
+  Tool(world, 243f, "Dev.Weather", "Dev.WeatherTip", enabled, () => ChooseWeather(map!));
+
+  Separator(r, 334f);
+  if (Button(new Rect(pawns.x, r.y + 346f, width, 35f), T("Dev.Kill"), enabled: enabled, danger: true))
+   TargetThing("kill", true, true);
+  if (Button(new Rect(world.x, r.y + 346f, width, 35f), T("Dev.Destroy"), enabled: enabled, danger: true))
    TargetThing("destroy", false, true);
  }
+
+ static void SectionLabel(Rect r, string key) {
+  Label(new Rect(r.x, r.y, r.width, 22f), T(key), Widgets.SeparatorLabelColor);
+  Separator(r, 24f);
+ }
+
+ void ChooseWound() {
+  var choices = new[] { 5, 15, 30 }.Select(amount =>
+   new FloatMenuOption(CoopUi.T("Dev.DamageAmount", amount), () =>
+    Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (target, _) => {
+     if (target.Thing is Pawn pawn) DevTools.OnTarget("wound", pawn, amount);
+    })));
+  Find.WindowStack.Add(new FloatMenu(choices.ToList()));
+ }
+
+ void ChooseDisease() {
+  var choices = DevTools.Diseases.Select(disease => new FloatMenuOption(disease.LabelCap, () =>
+   Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (target, _) => {
+    if (target.Thing is Pawn pawn) DevTools.GiveDisease(disease, pawn);
+   })));
+  Find.WindowStack.Add(new FloatMenu(choices.ToList()));
+ }
+
+ static void ChooseWeather(Map map) {
+  var choices = DefDatabase<WeatherDef>.AllDefs.OrderBy(d => d.label ?? d.defName)
+   .Select(weather => new FloatMenuOption(weather.LabelCap, () => DevTools.SetWeather(weather, map)));
+  Find.WindowStack.Add(new FloatMenu(choices.ToList()));
+ }
+
+ void PickCorpse() {
+  var parms = new TargetingParameters {
+   canTargetItems = true, mapObjectTargetsMustBeAutoAttackable = false,
+   validator = target => target.Thing is Corpse
+  };
+  Aim(parms, "Dev.PickCorpse", (t, _) => {
+   if (t.Thing is Corpse corpse) DevTools.OnTarget("resurrect", corpse);
+  });
+ }
+
+ void PickTeleport() =>
+  Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (t, map) => {
+   if (t.Thing is Pawn pawn)
+    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (to, destination) => {
+     if (map == destination && pawn.MapHeld == destination) DevTools.Teleport(pawn, to.Cell);
+    });
+  });
 
  void TargetThing(string action, bool pawn, bool confirm = false) {
   var parms = pawn ? TargetingParameters.ForPawns() : new TargetingParameters {
    canTargetPawns = action == "destroy", canTargetBuildings = true, canTargetItems = true, canTargetPlants = true,
    mapObjectTargetsMustBeAutoAttackable = false
   };
-  Aim(parms, pawn ? "Dev.PickPawn" : "Dev.PickThing", (t, map) => {
+  Aim(parms, pawn ? "Dev.PickPawn" : "Dev.PickThing", (t, _) => {
    if (t.Thing is not Thing thing) return;
    if (confirm) Confirm(thing.LabelCap, () => DevTools.OnTarget(action, thing), action == "kill" ? "Dev.ConfirmKill" : "Dev.ConfirmDestroy");
    else DevTools.OnTarget(action, thing);

@@ -34,6 +34,10 @@ internal static class DevTools {
   ModSupport.Register(Prefix + "teleport", ApplyTeleport);
   ModSupport.Register(Prefix + "incident", ApplyIncident);
   ModSupport.Register(Prefix + "extinguish", ApplyExtinguish);
+  ModSupport.Register(Prefix + "ignite", ApplyIgnite);
+  ModSupport.Register(Prefix + "grow", ApplyGrowth);
+  ModSupport.Register(Prefix + "disease", ApplyDisease);
+  ModSupport.Register(Prefix + "weather", ApplyWeather);
  }
 
  /// <summary>Host: may this guest command run? Only dev commands are limited, and only by the host's setting.</summary>
@@ -71,10 +75,15 @@ internal static class DevTools {
  internal static void SetGodMode(bool on) => Send("god", Find.CurrentMap, "", z: on ? 1 : 0);
  internal static void FinishResearch(bool all) => Send("research", Find.CurrentMap, all ? "all" : "current");
  internal static void FinishResearch(ResearchProjectDef project) => Send("research", Find.CurrentMap, "project|" + project.defName);
- internal static void Extinguish(IntVec3 cell, Map map) => Send("extinguish", map, cell.x + "|" + cell.z);
+ internal static void Extinguish(IntVec3 cell, Map map) => SendAtCell("extinguish", map, cell);
+ internal static void Ignite(IntVec3 cell, Map map) => SendAtCell("ignite", map, cell);
+ internal static void GrowPlants(IntVec3 cell, Map map) => SendAtCell("grow", map, cell);
+ internal static void GiveDisease(HediffDef disease, Pawn pawn) => Send("disease", pawn.MapHeld, disease.defName, target: pawn.thingIDNumber);
+ internal static void SetWeather(WeatherDef weather, Map map) => Send("weather", map, weather.defName);
+ static void SendAtCell(string kind, Map map, IntVec3 cell) => Send(kind, map, cell.x + "|" + cell.z);
  internal static void SpawnThing(ThingDef def, int count, IntVec3 cell, Map map) => Send("thing", map, def.defName + "|" + cell.x + "|" + cell.z, z: count);
  internal static void SpawnPawn(PawnKindDef kind, int faction, IntVec3 cell, Map map) => Send("pawn", map, kind.defName + "|" + cell.x + "|" + cell.z, z: faction);
- internal static void OnTarget(string action, Thing thing) => Send("target", thing.MapHeld, action, target: thing.thingIDNumber);
+ internal static void OnTarget(string action, Thing thing, int amount = 0) => Send("target", thing.MapHeld, action, target: thing.thingIDNumber, z: amount);
  internal static void Teleport(Pawn pawn, IntVec3 cell) => Send("teleport", pawn.MapHeld, cell.x + "|" + cell.z, target: pawn.thingIDNumber);
  internal static void RunIncident(IncidentDef def, Map map) => Send("incident", map, def.defName);
 
@@ -86,6 +95,13 @@ internal static class DevTools {
   if (c.Scope.Length > 0 && !Session.IsLocalScope(c.Scope)) return;
   string text = second.arg != null ? CoopUi.T(key, arg, second) : arg.arg != null ? CoopUi.T(key, arg) : CoopUi.T(key);
   Messages.Message(text, MessageTypeDefOf.SilentInput, false);
+ }
+
+ static bool TryCommandCell(Intent c, out Map map, out IntVec3 cell) {
+  map = MapOf(c)!;
+  cell = IntVec3.Invalid;
+  var coordinates = c.Option.Split('|');
+  return map != null && coordinates.Length == 2 && TryCell(coordinates[0], coordinates[1], map, out cell);
  }
 
  static bool TryCell(string x, string z, Map map, out IntVec3 cell) {
@@ -170,6 +186,20 @@ internal static class DevTools {
     if (!(thing is Pawn patient) || patient.Dead) return "Not a living pawn";
     for (int i = 0; i < 200 && HealthUtility.TryGetWorstHealthCondition(patient, out _, out _); i++) HealthUtility.FixWorstHealthCondition(patient);
     break;
+   case "wound":
+    if (!(thing is Pawn wounded) || wounded.Dead) return CoopUi.T("Dev.NotLivingPawn");
+    wounded.TakeDamage(new DamageInfo(DamageDefOf.Cut, Math.Max(1, Math.Min(c.Z, 30))));
+    break;
+   case "tend":
+    if (!(thing is Pawn bleeding) || bleeding.Dead) return CoopUi.T("Dev.NotLivingPawn");
+    foreach (var injury in bleeding.health.hediffSet.hediffs.Where(h => h.Bleeding && h.TendableNow()).ToList())
+     injury.Tended(1f, 1f);
+    break;
+   case "resurrect":
+    if (!(thing is Corpse corpse) || corpse.InnerPawn == null || !corpse.InnerPawn.Dead)
+     return CoopUi.T("Dev.NeedCorpse");
+    if (!ResurrectionUtility.TryResurrect(corpse.InnerPawn)) return CoopUi.T("Dev.ResurrectFailed");
+    break;
    case "repair":
     if (!thing.def.useHitPoints || thing is Pawn) return CoopUi.T("Dev.CannotRepair");
     thing.HitPoints = thing.MaxHitPoints;
@@ -198,15 +228,55 @@ internal static class DevTools {
  internal const float ExtinguishRadius = 5f;
 
  static string? ApplyExtinguish(Intent c) {
-  var map = MapOf(c);
-  var parts = c.Option.Split('|');
-  if (map == null || parts.Length != 2 || !TryCell(parts[0], parts[1], map, out var cell)) return "Invalid cell";
+  if (!TryCommandCell(c, out var map, out var cell)) return "Invalid cell";
   var fires = map.listerThings.ThingsOfDef(ThingDefOf.Fire)
    .Where(fire => fire.PositionHeld.InHorDistOf(cell, ExtinguishRadius))
    .OrderBy(fire => fire.thingIDNumber).ToList();
   foreach (var fire in fires)
    if (!fire.Destroyed) fire.Destroy(DestroyMode.Vanish);
   Tell(c, "Dev.FiresOut", fires.Count);
+  return null;
+ }
+
+ static string? ApplyIgnite(Intent c) {
+  if (!TryCommandCell(c, out var map, out var cell)) return "Invalid cell";
+  if (!FireUtility.TryStartFireIn(cell, map, 1f, null)) return CoopUi.T("Dev.CannotIgnite");
+  Tell(c, "Dev.FireStarted");
+  return null;
+ }
+
+ static string? ApplyGrowth(Intent c) {
+  if (!TryCommandCell(c, out var map, out var cell)) return "Invalid cell";
+  int grown = 0;
+  foreach (var position in GenRadial.RadialCellsAround(cell, 5f, useCenter: true)) {
+   if (!position.InBounds(map)) continue;
+   var plant = position.GetPlant(map);
+   if (plant == null || plant.Growth >= 1f) continue;
+   plant.Growth = 1f;
+   map.mapDrawer.MapMeshDirty(position, MapMeshFlagDefOf.Things);
+   grown++;
+  }
+  Tell(c, "Dev.PlantsGrown", grown);
+  return null;
+ }
+
+ static string? ApplyDisease(Intent c) {
+  if (!(EditAddress.FindThing(c.Target) is Pawn pawn) || pawn.Dead || !pawn.RaceProps.IsFlesh)
+   return CoopUi.T("Dev.NeedOrganicPawn");
+  var disease = DefDatabase<HediffDef>.GetNamedSilentFail(c.Option);
+  if (disease == null || !Diseases.Contains(disease)) return "Unknown disease";
+  if (pawn.health.hediffSet.HasHediff(disease)) return CoopUi.T("Dev.AlreadySick");
+  pawn.health.AddHediff(disease).PostDebugAdd();
+  Tell(c, "Dev.DiseaseAdded", disease.LabelCap, pawn.LabelCap);
+  return null;
+ }
+
+ static string? ApplyWeather(Intent c) {
+  var map = MapOf(c);
+  var weather = DefDatabase<WeatherDef>.GetNamedSilentFail(c.Option);
+  if (map == null || weather == null) return "Invalid command";
+  map.weatherManager.TransitionTo(weather);
+  Tell(c, "Dev.WeatherChanged", weather.LabelCap);
   return null;
  }
 
@@ -239,6 +309,14 @@ internal static class DevTools {
  static List<PawnKindDef>? kinds;
  static List<IncidentDef>? incidents;
  static List<ResearchProjectDef>? research;
+ static List<HediffDef>? diseases;
+ // These core diseases are valid as whole-body hediffs and do not require a body-part picker.
+ static readonly string[] DiseaseNames = {
+  "Flu", "Plague", "Malaria", "SleepingSickness", "GutWorms", "MuscleParasites",
+  "FibrousMechanites", "SensoryMechanites", "FoodPoisoning"
+ };
+ internal static IReadOnlyList<HediffDef> Diseases => diseases ??= DiseaseNames
+  .Select(DefDatabase<HediffDef>.GetNamedSilentFail).OfType<HediffDef>().OrderBy(d => d.label ?? d.defName).ToList();
  internal static List<ThingDef> Things => things ??= DefDatabase<ThingDef>.AllDefs.Where(Spawnable).OrderBy(d => d.label ?? d.defName).ToList();
  internal static List<PawnKindDef> Kinds => kinds ??= DefDatabase<PawnKindDef>.AllDefs.Where(k => k.race != null).OrderBy(k => k.label ?? k.defName).ToList();
  internal static List<IncidentDef> IncidentsFor(Map map) =>

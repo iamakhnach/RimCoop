@@ -493,4 +493,29 @@
   <RimCoop.Dev.MapShortcutHint>Heal, repair, move and extinguish fires.</RimCoop.Dev.MapShortcutHint>
   <RimCoop.Dev.SpawnedCount>Placed {1} × {0}.</RimCoop.Dev.SpawnedCount>
   <RimCoop.Dev.SpawnedPartial>Placed {0} of {1}. There is no more room near the selected cell.</RimCoop.Dev.SpawnedPartial>
+  <RimCoop.Dev.TendBleeding>Stop bleeding</RimCoop.Dev.TendBleeding>
+  <RimCoop.Dev.TendBleedingTip>Tends bleeding wounds without consuming medicine.</RimCoop.Dev.TendBleedingTip>
+  <RimCoop.Dev.Wound>Wound pawn…</RimCoop.Dev.Wound>
+  <RimCoop.Dev.WoundTip>Choose the amount of cut damage and pick a pawn.</RimCoop.Dev.WoundTip>
+  <RimCoop.Dev.DamageAmount>Cut damage: {0}</RimCoop.Dev.DamageAmount>
+  <RimCoop.Dev.Disease>Give disease…</RimCoop.Dev.Disease>
+  <RimCoop.Dev.DiseaseTip>Choose a disease and apply it to a living organic pawn.</RimCoop.Dev.DiseaseTip>
+  <RimCoop.Dev.DiseaseAdded>Applied to {1}: {0}.</RimCoop.Dev.DiseaseAdded>
+  <RimCoop.Dev.AlreadySick>The pawn already has this disease.</RimCoop.Dev.AlreadySick>
+  <RimCoop.Dev.NeedOrganicPawn>Pick a living organic pawn.</RimCoop.Dev.NeedOrganicPawn>
+  <RimCoop.Dev.NotLivingPawn>The target is not a living pawn.</RimCoop.Dev.NotLivingPawn>
+  <RimCoop.Dev.Resurrect>Resurrect pawn</RimCoop.Dev.Resurrect>
+  <RimCoop.Dev.PickCorpse>Pick a corpse · Right click to cancel</RimCoop.Dev.PickCorpse>
+  <RimCoop.Dev.NeedCorpse>Pick the corpse of a dead pawn.</RimCoop.Dev.NeedCorpse>
+  <RimCoop.Dev.ResurrectFailed>The pawn could not be resurrected.</RimCoop.Dev.ResurrectFailed>
+  <RimCoop.Dev.Ignite>Ignite cell</RimCoop.Dev.Ignite>
+  <RimCoop.Dev.IgniteTip>Starts a fire on a flammable cell.</RimCoop.Dev.IgniteTip>
+  <RimCoop.Dev.CannotIgnite>A fire cannot start on this cell.</RimCoop.Dev.CannotIgnite>
+  <RimCoop.Dev.FireStarted>Fire started.</RimCoop.Dev.FireStarted>
+  <RimCoop.Dev.GrowPlants>Grow plants in an area</RimCoop.Dev.GrowPlants>
+  <RimCoop.Dev.GrowPlantsTip>Grows plants within 5 cells of the selected cell to maturity.</RimCoop.Dev.GrowPlantsTip>
+  <RimCoop.Dev.PlantsGrown>Plants grown to maturity: {0}.</RimCoop.Dev.PlantsGrown>
+  <RimCoop.Dev.Weather>Change weather…</RimCoop.Dev.Weather>
+  <RimCoop.Dev.WeatherTip>Choose the weather on the current map.</RimCoop.Dev.WeatherTip>
+  <RimCoop.Dev.WeatherChanged>Weather changed: {0}.</RimCoop.Dev.WeatherChanged>
 </LanguageData>

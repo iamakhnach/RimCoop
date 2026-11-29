@@ -493,4 +493,29 @@
   <RimCoop.Dev.MapShortcutHint>Лечение, ремонт, телепорт и тушение огня.</RimCoop.Dev.MapShortcutHint>
   <RimCoop.Dev.SpawnedCount>Размещено: {0} × {1}.</RimCoop.Dev.SpawnedCount>
   <RimCoop.Dev.SpawnedPartial>Размещено {0} из {1}. Рядом с выбранной клеткой больше нет места.</RimCoop.Dev.SpawnedPartial>
+  <RimCoop.Dev.TendBleeding>Остановить кровотечение</RimCoop.Dev.TendBleeding>
+  <RimCoop.Dev.TendBleedingTip>Перевязывает кровоточащие раны без расхода лекарств.</RimCoop.Dev.TendBleedingTip>
+  <RimCoop.Dev.Wound>Ранить пешку…</RimCoop.Dev.Wound>
+  <RimCoop.Dev.WoundTip>Выберите силу пореза, затем пешку.</RimCoop.Dev.WoundTip>
+  <RimCoop.Dev.DamageAmount>Урон порезом: {0}</RimCoop.Dev.DamageAmount>
+  <RimCoop.Dev.Disease>Дать болезнь…</RimCoop.Dev.Disease>
+  <RimCoop.Dev.DiseaseTip>Выберите болезнь и живую органическую пешку.</RimCoop.Dev.DiseaseTip>
+  <RimCoop.Dev.DiseaseAdded>Болезнь «{0}» добавлена пешке {1}.</RimCoop.Dev.DiseaseAdded>
+  <RimCoop.Dev.AlreadySick>У пешки уже есть эта болезнь.</RimCoop.Dev.AlreadySick>
+  <RimCoop.Dev.NeedOrganicPawn>Выберите живую органическую пешку.</RimCoop.Dev.NeedOrganicPawn>
+  <RimCoop.Dev.NotLivingPawn>Цель должна быть живой пешкой.</RimCoop.Dev.NotLivingPawn>
+  <RimCoop.Dev.Resurrect>Воскресить пешку</RimCoop.Dev.Resurrect>
+  <RimCoop.Dev.PickCorpse>Выберите тело · ПКМ для отмены</RimCoop.Dev.PickCorpse>
+  <RimCoop.Dev.NeedCorpse>Выберите тело погибшей пешки.</RimCoop.Dev.NeedCorpse>
+  <RimCoop.Dev.ResurrectFailed>Воскресить пешку не удалось.</RimCoop.Dev.ResurrectFailed>
+  <RimCoop.Dev.Ignite>Поджечь клетку</RimCoop.Dev.Ignite>
+  <RimCoop.Dev.IgniteTip>Разжигает огонь на клетке, которая может загореться.</RimCoop.Dev.IgniteTip>
+  <RimCoop.Dev.CannotIgnite>Эта клетка не может загореться.</RimCoop.Dev.CannotIgnite>
+  <RimCoop.Dev.FireStarted>Огонь разожжён.</RimCoop.Dev.FireStarted>
+  <RimCoop.Dev.GrowPlants>Вырастить растения в области</RimCoop.Dev.GrowPlants>
+  <RimCoop.Dev.GrowPlantsTip>Доводит растения в радиусе 5 клеток до зрелости.</RimCoop.Dev.GrowPlantsTip>
+  <RimCoop.Dev.PlantsGrown>Растений доведено до зрелости: {0}.</RimCoop.Dev.PlantsGrown>
+  <RimCoop.Dev.Weather>Сменить погоду…</RimCoop.Dev.Weather>
+  <RimCoop.Dev.WeatherTip>Выберите погоду на текущей карте.</RimCoop.Dev.WeatherTip>
+  <RimCoop.Dev.WeatherChanged>Установлена погода: {0}.</RimCoop.Dev.WeatherChanged>
 </LanguageData>

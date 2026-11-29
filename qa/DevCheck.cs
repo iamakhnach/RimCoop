@@ -97,14 +97,29 @@ static class DevCheck {
   DevTools.SpawnPawn(muffaloKind, DevTools.FactionColony, FreeCell(map, home), map);
   var muffalo = map.mapPawns.AllPawnsSpawned.FirstOrDefault(p => p.kindDef == muffaloKind && !animalsBefore.Contains(p.thingIDNumber));
   Check("spawn-pawn", muffalo != null && muffalo.Faction == Faction.OfPlayer, "muffalo=" + muffalo + " faction=" + muffalo?.Faction);
-  if (muffalo != null) { DevTools.OnTarget("kill", muffalo); Check("kill", muffalo.Dead, "dead=" + muffalo.Dead); }
+  if (muffalo != null) {
+   DevTools.OnTarget("kill", muffalo);
+   Check("kill", muffalo.Dead, "dead=" + muffalo.Dead);
+   if (muffalo.Corpse is Corpse corpse) DevTools.OnTarget("resurrect", corpse);
+   Check("resurrect", !muffalo.Dead && muffalo.Spawned, "dead=" + muffalo.Dead + " spawned=" + muffalo.Spawned);
+  }
 
   // A wound, then heal.
-  colonist.TakeDamage(new DamageInfo(DamageDefOf.Cut, 8f));
+  DevTools.OnTarget("wound", colonist, 8);
   bool hurt = colonist.health.hediffSet.hediffs.Any(h => h is Hediff_Injury);
+  Check("wound", hurt, "injury=" + hurt);
+  bool bleeding = colonist.health.hediffSet.hediffs.Any(h => h.Bleeding);
+  DevTools.OnTarget("tend", colonist);
+  Check("tend", bleeding && !colonist.health.hediffSet.hediffs.Any(h => h.Bleeding), "wound bleeding controlled");
   DevTools.OnTarget("heal", colonist);
   bool healed = !colonist.health.hediffSet.hediffs.Any(h => h is Hediff_Injury);
   Check("heal", hurt && healed, "hurt=" + hurt + " healed=" + healed);
+
+  var flu = DevTools.Diseases.Single(d => d.defName == "Flu");
+  DevTools.GiveDisease(flu, colonist);
+  Check("disease", colonist.health.hediffSet.HasHediff(flu), "flu applied");
+  var fluHediff = colonist.health.hediffSet.GetFirstHediffOfDef(flu);
+  if (fluHediff != null) colonist.health.RemoveHediff(fluHediff);
 
   // Fill the selected needs without changing the pawn's health.
   colonist.needs.food.CurLevelPercentage = 0.25f;
@@ -112,6 +127,21 @@ static class DevCheck {
   DevTools.OnTarget("needs", colonist);
   Check("needs", colonist.needs.food.CurLevelPercentage == 1f && colonist.needs.rest.CurLevelPercentage == 1f,
    "food=" + colonist.needs.food.CurLevelPercentage + " rest=" + colonist.needs.rest.CurLevelPercentage);
+
+  DevTools.Ignite(wallCell, map);
+  Check("ignite", wallCell.GetThingList(map).Any(t => t is Fire), "wooden wall cell ignited");
+  DevTools.Extinguish(wallCell, map);
+
+  var rice = (Plant)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Plant_Rice"), FreeCell(map, home), map);
+  rice.Growth = 0.2f;
+  DevTools.GrowPlants(rice.Position, map);
+  Check("grow", rice.Growth == 1f, "rice growth=" + rice.Growth);
+
+  var oldWeather = map.weatherManager.curWeather;
+  var testWeather = DefDatabase<WeatherDef>.GetNamed(oldWeather.defName == "Rain" ? "Clear" : "Rain");
+  DevTools.SetWeather(testWeather, map);
+  Check("weather", map.weatherManager.curWeather == testWeather, "weather=" + map.weatherManager.curWeather.defName);
+  DevTools.SetWeather(oldWeather, map);
 
   // Extinguish locally, leaving a fire outside the radius alone.
   var fireNear = GenSpawn.Spawn(ThingDefOf.Fire, FreeCell(map, home), map);
@@ -151,6 +181,8 @@ static class DevCheck {
  static int guestSteelBefore;
  static IntVec3 guestWallCell = IntVec3.Invalid;
  static ResearchProjectDef? guestResearch;
+ static WeatherDef? weatherBefore;
+ static WeatherDef? guestWeather;
 
  internal static void GuestBuild(Pawn actor, Map map) {
   var wall = new Designator_Build(ThingDefOf.Wall);
@@ -160,7 +192,7 @@ static class DevCheck {
   using (NativeInputEvent.Simulate()) wall.DesignateSingleCell(guestWallCell);
  }
 
- /// <summary>Guest: enable god mode, spawn 75 steel and complete a named research project.</summary>
+ /// <summary>Guest: enable god mode, spawn steel, complete a project and change the weather.</summary>
  internal static void GuestUse(Pawn actor, Map map) {
   guestSteelCell = FreeCell(map, actor.Position);
   guestSteelBefore = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);
@@ -169,6 +201,9 @@ static class DevCheck {
   guestResearch = DefDatabase<ResearchProjectDef>.AllDefs.Where(d => !d.IsFinished && d != Find.ResearchManager.GetProject())
    .OrderBy(d => d.defName).First();
   DevTools.FinishResearch(guestResearch);
+  weatherBefore = map.weatherManager.curWeather;
+  guestWeather = DefDatabase<WeatherDef>.GetNamed(weatherBefore.defName == "Rain" ? "Clear" : "Rain");
+  DevTools.SetWeather(guestWeather, map);
   Log.Message("[RimCoop QA CMD] dev tools: god mode on, 75 steel at " + guestSteelCell + " at tick " + Find.TickManager.TicksGame);
  }
 
@@ -180,9 +215,12 @@ static class DevCheck {
   bool refused = Session.NoticesShown.Any(n => n.Contains("Host has not allowed"));
   bool built = guestWallCell.IsValid && guestWallCell.GetEdifice(map)?.def == ThingDefOf.Wall;
   bool researchFinished = guestResearch?.IsFinished == true;
-  bool pass = expect ? god && steel == 75 && built && researchFinished : !god && steel == 0 && refused && !researchFinished;
+  bool weatherChanged = map.weatherManager.curWeather == guestWeather;
+  bool pass = expect ? god && steel == 75 && built && researchFinished && weatherChanged
+   : !god && steel == 0 && refused && !researchFinished && !weatherChanged;
+  if (weatherChanged && weatherBefore != null) DevTools.SetWeather(weatherBefore, map);
   if (god) DevTools.SetGodMode(false);
-  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " refusedNotice=" + refused);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " refusedNotice=" + refused);
  }
 }
 }
