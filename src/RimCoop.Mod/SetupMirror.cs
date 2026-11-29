@@ -895,12 +895,15 @@ internal static class SetupMirror {
 
  /// <summary>
  /// The page the banner sits next to. The starting site page has no size of its own (its rect is a point in the
- /// middle of the screen), so there the banner goes at the bottom, where the host's buttons would be.
+ /// middle of the screen), so there the banner goes at the top, just under the page title, off the planet.
  /// </summary>
  static Rect BannerAnchor(Window window) =>
   window is Page_SelectStartingSite
-   ? new Rect(0f, UI.screenHeight - BannerGap, UI.screenWidth, BannerGap)
+   ? new Rect(0f, 0f, UI.screenWidth, SiteTitleHeight)
    : window.windowRect;
+
+ /// <summary>The starting site page draws its title (medium font) from y = 5.</summary>
+ const float SiteTitleHeight = 38f;
 
  static Rect BackRect(Rect banner) => new Rect(banner.xMax + BannerGap, banner.y, BackWidth, BannerHeight);
 
