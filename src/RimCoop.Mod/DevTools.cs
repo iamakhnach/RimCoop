@@ -22,6 +22,7 @@ namespace RimCoop {
 /// </summary>
 internal static class DevTools {
  internal const int Off = 0, HostOnly = 1, Everyone = 2;
+ internal const int MaxSpawnCount = 30000;
  const string Prefix = "dev.";
 
  internal static void Register() {
@@ -81,9 +82,10 @@ internal static class DevTools {
 
  static Map? MapOf(Intent c) => Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == c.Map);
 
- static void Tell(Intent c, string key, NamedArgument arg = default) {
+ static void Tell(Intent c, string key, NamedArgument arg = default, NamedArgument second = default) {
   if (c.Scope.Length > 0 && !Session.IsLocalScope(c.Scope)) return;
-  Messages.Message(arg.arg == null ? CoopUi.T(key) : CoopUi.T(key, arg), MessageTypeDefOf.SilentInput, false);
+  string text = second.arg != null ? CoopUi.T(key, arg, second) : arg.arg != null ? CoopUi.T(key, arg) : CoopUi.T(key);
+  Messages.Message(text, MessageTypeDefOf.SilentInput, false);
  }
 
  static bool TryCell(string x, string z, Map map, out IntVec3 cell) {
@@ -113,18 +115,25 @@ internal static class DevTools {
   var def = DefDatabase<ThingDef>.GetNamedSilentFail(p[0]);
   if (def == null || !Spawnable(def)) return "Unknown thing";
   if (def.category == ThingCategory.Item) {
-   int left = Math.Max(1, Math.Min(c.Z, 10000));
-   while (left > 0) {
-    var thing = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
-    thing.stackCount = Math.Min(left, Math.Max(1, def.stackLimit));
-    left -= thing.stackCount;
-    GenPlace.TryPlaceThing(thing, cell, map, ThingPlaceMode.Near);
+   int requested = Math.Max(1, Math.Min(c.Z, MaxSpawnCount));
+   int placed = 0;
+   var stuff = GenStuff.DefaultStuffFor(def);
+   Action<Thing, int> countPlacement = (_, count) => placed += count;
+   while (placed < requested) {
+    var stack = ThingMaker.MakeThing(def, stuff);
+    stack.stackCount = Math.Min(requested - placed, Math.Max(1, def.stackLimit));
+    if (!GenPlace.TryPlaceThing(stack, cell, map, ThingPlaceMode.Near, countPlacement)) {
+     if (!stack.Destroyed && !stack.Spawned) stack.Destroy();
+     break;
+    }
    }
-  } else {
-   var thing = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
-   if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
-   GenSpawn.Spawn(thing, cell, map, Rot4.North, WipeMode.Vanish);
+   if (placed == requested) Tell(c, "Dev.SpawnedCount", def.LabelCap, placed);
+   else Tell(c, "Dev.SpawnedPartial", placed, requested);
+   return null;
   }
+  var thing = ThingMaker.MakeThing(def, GenStuff.DefaultStuffFor(def));
+  if (thing.def.CanHaveFaction) thing.SetFaction(Faction.OfPlayer);
+  GenSpawn.Spawn(thing, cell, map, Rot4.North, WipeMode.Vanish);
   Tell(c, "Dev.Spawned", def.LabelCap);
   return null;
  }

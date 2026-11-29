@@ -429,7 +429,7 @@
   <RimCoop.Dev.Teleport>Teleport pawn</RimCoop.Dev.Teleport>
   <RimCoop.Dev.MapHint>After pressing, pick the target on the map. Right click cancels.</RimCoop.Dev.MapHint>
   <RimCoop.Dev.Search>Search…</RimCoop.Dev.Search>
-  <RimCoop.Dev.Count>Count</RimCoop.Dev.Count>
+  <RimCoop.Dev.Count>Count (max. {0})</RimCoop.Dev.Count>
   <RimCoop.Dev.Access>Developer commands</RimCoop.Dev.Access>
   <RimCoop.Dev.AccessTip>Who may use RimCoop's developer tools (god mode, spawning things and pawns, events). Click to change.</RimCoop.Dev.AccessTip>
   <RimCoop.Dev.AccessOff>off</RimCoop.Dev.AccessOff>
@@ -465,7 +465,7 @@
   <RimCoop.Dev.Trigger>Start</RimCoop.Dev.Trigger>
   <RimCoop.Dev.Complete>Complete</RimCoop.Dev.Complete>
   <RimCoop.Dev.Finished>Completed</RimCoop.Dev.Finished>
-  <RimCoop.Dev.CountTip>Items per placement, from 1 to 10,000. Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.CountTip>Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Pick a cell · Right click to cancel</RimCoop.Dev.PickCell>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>
   <RimCoop.Dev.PickThing>Pick an object · Right click to cancel</RimCoop.Dev.PickThing>
@@ -491,4 +491,6 @@
   <RimCoop.Dev.Protocol>protocol</RimCoop.Dev.Protocol>
   <RimCoop.Dev.ThingsHint>Find and place items, buildings and plants.</RimCoop.Dev.ThingsHint>
   <RimCoop.Dev.MapShortcutHint>Heal, repair, move and extinguish fires.</RimCoop.Dev.MapShortcutHint>
+  <RimCoop.Dev.SpawnedCount>Placed {1} × {0}.</RimCoop.Dev.SpawnedCount>
+  <RimCoop.Dev.SpawnedPartial>Placed {0} of {1}. There is no more room near the selected cell.</RimCoop.Dev.SpawnedPartial>
 </LanguageData>

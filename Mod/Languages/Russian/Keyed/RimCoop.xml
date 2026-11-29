@@ -429,7 +429,7 @@
   <RimCoop.Dev.Teleport>Телепортировать пешку</RimCoop.Dev.Teleport>
   <RimCoop.Dev.MapHint>После нажатия выберите цель на карте. Правая кнопка мыши — отмена.</RimCoop.Dev.MapHint>
   <RimCoop.Dev.Search>Поиск…</RimCoop.Dev.Search>
-  <RimCoop.Dev.Count>Кол-во</RimCoop.Dev.Count>
+  <RimCoop.Dev.Count>Кол-во (макс. {0})</RimCoop.Dev.Count>
   <RimCoop.Dev.Access>Команды разработчика</RimCoop.Dev.Access>
   <RimCoop.Dev.AccessTip>Кто может пользоваться инструментами разработчика RimCoop (режим бога, создание вещей и пешек, события). Нажмите, чтобы сменить.</RimCoop.Dev.AccessTip>
   <RimCoop.Dev.AccessOff>выключены</RimCoop.Dev.AccessOff>
@@ -465,7 +465,7 @@
   <RimCoop.Dev.Trigger>Запустить</RimCoop.Dev.Trigger>
   <RimCoop.Dev.Complete>Завершить</RimCoop.Dev.Complete>
   <RimCoop.Dev.Finished>Завершено</RimCoop.Dev.Finished>
-  <RimCoop.Dev.CountTip>От 1 до 10 000 предметов за раз. Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.CountTip>Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Выберите клетку · ПКМ для отмены</RimCoop.Dev.PickCell>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>
   <RimCoop.Dev.PickThing>Выберите объект · ПКМ для отмены</RimCoop.Dev.PickThing>
@@ -491,4 +491,6 @@
   <RimCoop.Dev.Protocol>протокол</RimCoop.Dev.Protocol>
   <RimCoop.Dev.ThingsHint>Найдите и разместите предметы, постройки и растения.</RimCoop.Dev.ThingsHint>
   <RimCoop.Dev.MapShortcutHint>Лечение, ремонт, телепорт и тушение огня.</RimCoop.Dev.MapShortcutHint>
+  <RimCoop.Dev.SpawnedCount>Размещено: {0} × {1}.</RimCoop.Dev.SpawnedCount>
+  <RimCoop.Dev.SpawnedPartial>Размещено {0} из {1}. Рядом с выбранной клеткой больше нет места.</RimCoop.Dev.SpawnedPartial>
 </LanguageData>

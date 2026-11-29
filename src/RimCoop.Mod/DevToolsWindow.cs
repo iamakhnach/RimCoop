@@ -276,7 +276,8 @@ internal sealed class DevToolsWindow : Window {
 
  void QuantityBar(Rect r) {
   var input = new Rect(r.xMax - 196f, r.y, 58f, 28f);
-  string countLabel = T("Dev.Count");
+  string limit = DevTools.MaxSpawnCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
+  string countLabel = CoopUi.T("Dev.Count", limit);
   Text.Font = GameFont.Small;
   float labelWidth = Text.CalcSize(countLabel).x + 2f;
   Label(new Rect(input.x - labelWidth - 8f, r.y, labelWidth, 28f), countLabel, Widgets.SeparatorLabelColor);
@@ -290,7 +291,7 @@ internal sealed class DevToolsWindow : Window {
  }
 
  void PickThing(Def def) {
-  int count = int.TryParse(countText, out int quantity) ? Mathf.Clamp(quantity, 1, 10000) : 1;
+  int count = int.TryParse(countText, out int quantity) ? Mathf.Clamp(quantity, 1, DevTools.MaxSpawnCount) : 1;
   countText = count.ToString();
   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.SpawnThing((ThingDef)def, count, t.Cell, map));
  }

@@ -85,6 +85,12 @@ static class DevCheck {
   int after = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);
   Check("spawn-thing", after - before == 150, "steel " + before + " -> " + after);
 
+  // A high-limit resource must reach the new cap without accepting extra items.
+  int silverBefore = map.listerThings.ThingsOfDef(ThingDefOf.Silver).Sum(t => t.stackCount);
+  DevTools.SpawnThing(ThingDefOf.Silver, DevTools.MaxSpawnCount + 1, FreeCell(map, home), map);
+  int silverPlaced = map.listerThings.ThingsOfDef(ThingDefOf.Silver).Sum(t => t.stackCount) - silverBefore;
+  Check("spawn-limit", silverPlaced == DevTools.MaxSpawnCount, "silver placed=" + silverPlaced);
+
   // A muffalo of the colony, then killed.
   var muffaloKind = DefDatabase<PawnKindDef>.GetNamed("Muffalo");
   var animalsBefore = map.mapPawns.AllPawnsSpawned.Where(p => p.kindDef == muffaloKind).Select(p => p.thingIDNumber).ToList();
