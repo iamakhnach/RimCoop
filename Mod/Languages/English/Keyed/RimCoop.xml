@@ -526,6 +526,8 @@
   <RimCoop.Dev.Area.Clean>Clear filth</RimCoop.Dev.Area.Clean>
   <RimCoop.Dev.AreaFirst>Pick the first corner · Right click to cancel</RimCoop.Dev.AreaFirst>
   <RimCoop.Dev.AreaSecond>Pick the opposite corner · Right click to cancel</RimCoop.Dev.AreaSecond>
+  <RimCoop.Dev.AreaSize>Area {0} × {1} = {2} of {3} cells</RimCoop.Dev.AreaSize>
+  <RimCoop.Dev.AreaSizeTooLarge>Too large: {0} × {1} = {2} cells, limit {3}</RimCoop.Dev.AreaSizeTooLarge>
   <RimCoop.Dev.AreaInvalid>Select up to {0} cells on the same map.</RimCoop.Dev.AreaInvalid>
   <RimCoop.Dev.AreaEmpty>There are no matching targets in the selected area.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Targets in the preview: {1}.</RimCoop.Dev.AreaConfirm>

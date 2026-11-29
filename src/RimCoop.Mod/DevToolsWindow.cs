@@ -30,6 +30,8 @@ internal sealed partial class DevToolsWindow : Window {
  Map? eventsMap;
  Rect? expanded;
  string targetingHint = "";
+ string targetingDetail = "";
+ Color targetingDetailColor = Color.white;
  Thing? inspected;
  bool copied;
 
@@ -74,7 +76,13 @@ internal sealed partial class DevToolsWindow : Window {
    Text.WordWrap = false;
    GUI.color = Color.white;
    if (expanded.HasValue) {
-    Label(new Rect(0f, 0f, r.width - 20f, r.height), targetingHint, Color.white);
+    if (targetingDetail.Length == 0) {
+     Label(new Rect(0f, 0f, r.width - 20f, r.height), targetingHint, Color.white);
+     return;
+    }
+    float half = r.height / 2f;
+    Label(new Rect(0f, 0f, r.width - 20f, half), targetingHint, Color.white);
+    Label(new Rect(0f, half, r.width - 20f, half), targetingDetail, targetingDetailColor);
     return;
    }
 
@@ -349,6 +357,7 @@ internal sealed partial class DevToolsWindow : Window {
  void PickAreaEnd(DevTools.AreaAction action, Map map, IntVec3 first) {
   IntVec3 lastPreviewCell = IntVec3.Invalid;
   var previewCells = new List<IntVec3>();
+  bool tooLarge = false;
   Aim(TargetingParameters.ForCell(), "Dev.AreaSecond", (target, currentMap) => {
    if (currentMap != map || !DevTools.TryArea(map, first, target.Cell, out var area)) {
     Messages.Message(CoopUi.T("Dev.AreaInvalid", DevTools.MaxAreaCells), MessageTypeDefOf.RejectInput, false);
@@ -362,13 +371,17 @@ internal sealed partial class DevToolsWindow : Window {
    string confirmation = CoopUi.T("Dev.AreaConfirm", DevTools.AreaLabel(action), count);
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(confirmation, () => DevTools.RunArea(action, map, area), true));
   }, target => {
-   if (VisibleMap != map || !target.IsValid) return;
+   if (VisibleMap != map || !target.IsValid || !target.Cell.InBounds(map)) return;
    if (target.Cell != lastPreviewCell) {
     lastPreviewCell = target.Cell;
     previewCells.Clear();
-    if (DevTools.TryArea(map, first, target.Cell, out var area)) previewCells.AddRange(area.Cells);
+    var rect = CellRect.FromLimits(first, target.Cell);
+    previewCells.AddRange(rect.Cells);
+    tooLarge = !DevTools.TryArea(map, first, target.Cell, out _);
+    targetingDetail = CoopUi.T(tooLarge ? "Dev.AreaSizeTooLarge" : "Dev.AreaSize", rect.Width, rect.Height, rect.Area, DevTools.MaxAreaCells);
+    targetingDetailColor = tooLarge ? ColorLibrary.RedReadable : Color.white;
    }
-   if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells);
+   if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells, tooLarge ? Color.red : Color.white);
   });
  }
 
@@ -435,6 +448,7 @@ internal sealed partial class DevToolsWindow : Window {
   if (map == null) return;
   expanded ??= windowRect;
   targetingHint = T(hint);
+  targetingDetail = "";
   closeOnCancel = false;
   windowRect = new Rect(12f, 46f, Mathf.Min(510f, UI.screenWidth - 24f), 78f);
   Action<LocalTargetInfo> apply = t => {

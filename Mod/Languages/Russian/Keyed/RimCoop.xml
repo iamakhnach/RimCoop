@@ -526,6 +526,8 @@
   <RimCoop.Dev.Area.Clean>Убрать грязь</RimCoop.Dev.Area.Clean>
   <RimCoop.Dev.AreaFirst>Выберите первый угол · ПКМ для отмены</RimCoop.Dev.AreaFirst>
   <RimCoop.Dev.AreaSecond>Выберите противоположный угол · ПКМ для отмены</RimCoop.Dev.AreaSecond>
+  <RimCoop.Dev.AreaSize>Область {0} × {1} = {2} из {3} клеток</RimCoop.Dev.AreaSize>
+  <RimCoop.Dev.AreaSizeTooLarge>Слишком большая область: {0} × {1} = {2} клеток, предел {3}</RimCoop.Dev.AreaSizeTooLarge>
   <RimCoop.Dev.AreaInvalid>Выберите до {0} клеток на одной карте.</RimCoop.Dev.AreaInvalid>
   <RimCoop.Dev.AreaEmpty>В выбранной области нет подходящих целей.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Целей в выбранной области: {1}.</RimCoop.Dev.AreaConfirm>
