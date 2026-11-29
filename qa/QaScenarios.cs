@@ -449,9 +449,21 @@ internal static class QaScenarios {
    }
    case "buildings": {
     var td = (ThingDef)def;
-    var thing = Building(td, null);
-    var cell = FreeCell(near, td.size.x, td.size.z, 10f, 50f);
-    var spawned = GenSpawn.Spawn(thing, cell, map, Rot4.North);
+    var stuff = td.MadeFromStuff ? GenStuff.DefaultStuffFor(td) : null;
+    // Only where a player could build it (terrain, substructure, place workers): a gravship part put on
+    // bare ground broke the power net and then the map's loading for both players.
+    IntVec3? spot = null;
+    foreach (var c in GenRadial.RadialCellsAround(near, GenRadial.MaxRadialPatternRadius - 1f, true)) {
+     if (c.DistanceTo(near) < 10f) continue;
+     var rect = GenAdj.OccupiedRect(c, Rot4.North, td.size);
+     if (!rect.Cells.All(x => Free(x, map))) continue;
+     if (!GenConstruct.CanPlaceBlueprintAt(td, c, Rot4.North, map, false, null, null, stuff).Accepted) continue;
+     spot = c;
+     break;
+    }
+    if (spot == null) return "no legal place";
+    var thing = Building(td, stuff);
+    var spawned = GenSpawn.Spawn(thing, spot.Value, map, Rot4.North);
     spawnedBuildings.Add(spawned.thingIDNumber);
     return "built";
    }
