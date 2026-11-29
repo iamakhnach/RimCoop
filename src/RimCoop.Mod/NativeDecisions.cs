@@ -156,10 +156,12 @@ public sealed class RimCoopSettings : ModSettings {
  public string pendingJoin = "";
  /// <summary>Hosts this player joined, newest first: "address|port|UTC ticks" per line (at most 5).</summary>
  public string recentHosts = "";
+ internal int devToolsPage;
  public override void ExposeData() {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
   Scribe_Values.Look(ref devTools, "devTools", DevTools.HostOnly);
+  Scribe_Values.Look(ref devToolsPage, "devToolsPage", 0);
   Scribe_Values.Look(ref playerName, "playerName", "");
   Scribe_Values.Look(ref lastAddress, "lastAddress", "");
   Scribe_Values.Look(ref lastPort, "lastPort", "30503");

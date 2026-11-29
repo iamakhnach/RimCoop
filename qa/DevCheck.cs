@@ -87,6 +87,13 @@ static class DevCheck {
   DevTools.SetGodMode(false);
   Check("god-off", !DebugSettings.godMode, "godMode=" + DebugSettings.godMode);
 
+  DevToolsWindow.OpenPage(DevToolsWindow.Page.Diagnostics);
+  Find.WindowStack.WindowOfType<DevToolsWindow>()?.Close(false);
+  DevToolsWindow.Open();
+  var reopened = Find.WindowStack.WindowOfType<DevToolsWindow>();
+  Check("last-tab", reopened?.QaPage == DevToolsWindow.Page.Diagnostics, "reopened=" + reopened?.QaPage);
+  reopened?.Close(false);
+
   // Steel: 150 = two stacks near the cell.
   var steelCell = FreeCell(map, home);
   int before = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);

@@ -9,7 +9,7 @@ using Verse;
 
 namespace RimCoop {
 internal sealed partial class DevToolsWindow : Window {
- enum Page { General, Things, Pawns, Map, Events, Research, Diagnostics, Journal }
+ internal enum Page { General, Things, Pawns, Map, Events, Research, Diagnostics, Journal }
 
  static readonly Page[] Pages = (Page[])Enum.GetValues(typeof(Page));
  static readonly string[] Factions = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
@@ -37,12 +37,21 @@ internal sealed partial class DevToolsWindow : Window {
 
  public override Vector2 InitialSize => new Vector2(Mathf.Min(900f, UI.screenWidth - 24f), Mathf.Min(660f, UI.screenHeight - 44f));
 
- internal static void Open() {
-  if (DevTools.CanUse && Find.WindowStack.WindowOfType<DevToolsWindow>() == null)
-   Find.WindowStack.Add(new DevToolsWindow());
+ internal static void Open() => OpenPage(null);
+
+ internal static void OpenPage(Page? target) {
+  if (!DevTools.CanUse) return;
+  var window = Find.WindowStack.WindowOfType<DevToolsWindow>();
+  if (window == null) {
+   window = new DevToolsWindow();
+   Find.WindowStack.Add(window);
+  }
+  if (target.HasValue) window.SelectPage(target.Value);
  }
 
  internal DevToolsWindow() {
+  int savedPage = RimCoopSettings.Current.devToolsPage;
+  page = savedPage >= 0 && savedPage < Pages.Length ? Pages[savedPage] : Page.General;
   tabs = Pages.Select(p => new TabRecord(PageLabel(p), () => SelectPage(p), () => page == p)).ToList();
   doCloseX = true;
   draggable = true;
@@ -118,12 +127,18 @@ internal sealed partial class DevToolsWindow : Window {
  void SelectPage(Page next, bool clearFocus = true) {
   if (next == page) return;
   page = next;
+  if (clearFocus) {
+   RimCoopSettings.Current.devToolsPage = (int)next;
+   LoadedModManager.GetMod<CoopMod>().WriteSettings();
+  }
   scroll = Vector2.zero;
   copied = false;
-  if (clearFocus) GUI.FocusControl(null);
+  if (clearFocus && Event.current != null) GUI.FocusControl(null);
  }
 
 #if RIMCOOP_QA
+ internal Page QaPage => page;
+
  internal bool QaSelectPage(int index) {
   if (index >= Pages.Length) return false;
   SelectPage(Pages[index], clearFocus: false);
