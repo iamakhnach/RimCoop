@@ -137,6 +137,18 @@ static class DevCheck {
   DevTools.GrowPlants(rice.Position, map);
   Check("grow", rice.Growth == 1f, "rice growth=" + rice.Growth);
 
+  // A selected rectangle grows matching plants and does not affect a plant outside it.
+  var otherRice = (Plant)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Plant_Rice"),
+   FreeCell(map, home + new IntVec3(22, 0, 22)), map);
+  rice.Growth = otherRice.Growth = 0.2f;
+  bool selected = DevTools.TryArea(map, rice.Position, rice.Position, out var riceArea);
+  int plants = DevTools.CountArea(DevTools.AreaAction.Grow, map, riceArea);
+  DevTools.RunArea(DevTools.AreaAction.Grow, map, riceArea);
+  Check("area-grow", selected && plants == 1 && rice.Growth == 1f && otherRice.Growth == 0.2f,
+   "inside=" + rice.Growth + " outside=" + otherRice.Growth);
+  Check("area-limit", !DevTools.TryArea(map, new IntVec3(0, 0, 0), new IntVec3(30, 0, 30), out _),
+   "31 x 31 exceeds the permitted area");
+
   var oldWeather = map.weatherManager.curWeather;
   var testWeather = DefDatabase<WeatherDef>.GetNamed(oldWeather.defName == "Rain" ? "Clear" : "Rain");
   DevTools.SetWeather(testWeather, map);
@@ -183,6 +195,7 @@ static class DevCheck {
  static ResearchProjectDef? guestResearch;
  static WeatherDef? weatherBefore;
  static WeatherDef? guestWeather;
+ static Plant? guestPlant;
 
  internal static void GuestBuild(Pawn actor, Map map) {
   var wall = new Designator_Build(ThingDefOf.Wall);
@@ -204,6 +217,10 @@ static class DevCheck {
   weatherBefore = map.weatherManager.curWeather;
   guestWeather = DefDatabase<WeatherDef>.GetNamed(weatherBefore.defName == "Rain" ? "Clear" : "Rain");
   DevTools.SetWeather(guestWeather, map);
+  guestPlant = map.listerThings.ThingsInGroup(ThingRequestGroup.Plant).OfType<Plant>()
+   .FirstOrDefault(plant => plant.Growth < 0.5f);
+  if (guestPlant != null && DevTools.TryArea(map, guestPlant.Position, guestPlant.Position, out var plantArea))
+   DevTools.RunArea(DevTools.AreaAction.Grow, map, plantArea);
   Log.Message("[RimCoop QA CMD] dev tools: god mode on, 75 steel at " + guestSteelCell + " at tick " + Find.TickManager.TicksGame);
  }
 
@@ -216,11 +233,12 @@ static class DevCheck {
   bool built = guestWallCell.IsValid && guestWallCell.GetEdifice(map)?.def == ThingDefOf.Wall;
   bool researchFinished = guestResearch?.IsFinished == true;
   bool weatherChanged = map.weatherManager.curWeather == guestWeather;
-  bool pass = expect ? god && steel == 75 && built && researchFinished && weatherChanged
-   : !god && steel == 0 && refused && !researchFinished && !weatherChanged;
+  bool grewPlant = guestPlant?.Growth >= 1f;
+  bool pass = guestPlant != null && (expect ? god && steel == 75 && built && researchFinished && weatherChanged && grewPlant
+   : !god && steel == 0 && refused && !researchFinished && !weatherChanged && !grewPlant);
   if (weatherChanged && weatherBefore != null) DevTools.SetWeather(weatherBefore, map);
   if (god) DevTools.SetGodMode(false);
-  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " refusedNotice=" + refused);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " areaGrowth=" + grewPlant + " refusedNotice=" + refused);
  }
 }
 }

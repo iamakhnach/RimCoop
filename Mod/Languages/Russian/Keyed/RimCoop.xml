@@ -518,4 +518,16 @@
   <RimCoop.Dev.Weather>Сменить погоду…</RimCoop.Dev.Weather>
   <RimCoop.Dev.WeatherTip>Выберите погоду на текущей карте.</RimCoop.Dev.WeatherTip>
   <RimCoop.Dev.WeatherChanged>Установлена погода: {0}.</RimCoop.Dev.WeatherChanged>
+  <RimCoop.Dev.AreaOpen>Команды по области…</RimCoop.Dev.AreaOpen>
+  <RimCoop.Dev.Area.Heal>Вылечить пешек</RimCoop.Dev.Area.Heal>
+  <RimCoop.Dev.Area.Repair>Починить постройки</RimCoop.Dev.Area.Repair>
+  <RimCoop.Dev.Area.Grow>Вырастить растения</RimCoop.Dev.Area.Grow>
+  <RimCoop.Dev.Area.Extinguish>Потушить пожары</RimCoop.Dev.Area.Extinguish>
+  <RimCoop.Dev.Area.Clean>Убрать грязь</RimCoop.Dev.Area.Clean>
+  <RimCoop.Dev.AreaFirst>Выберите первый угол · ПКМ для отмены</RimCoop.Dev.AreaFirst>
+  <RimCoop.Dev.AreaSecond>Выберите противоположный угол · ПКМ для отмены</RimCoop.Dev.AreaSecond>
+  <RimCoop.Dev.AreaInvalid>Выберите до {0} клеток на одной карте.</RimCoop.Dev.AreaInvalid>
+  <RimCoop.Dev.AreaEmpty>В выбранной области нет подходящих целей.</RimCoop.Dev.AreaEmpty>
+  <RimCoop.Dev.AreaConfirm>{0}? Целей в выбранной области: {1}.</RimCoop.Dev.AreaConfirm>
+  <RimCoop.Dev.AreaDone>{0}. Обработано целей: {1}.</RimCoop.Dev.AreaDone>
 </LanguageData>

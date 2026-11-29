@@ -518,4 +518,16 @@
   <RimCoop.Dev.Weather>Change weather…</RimCoop.Dev.Weather>
   <RimCoop.Dev.WeatherTip>Choose the weather on the current map.</RimCoop.Dev.WeatherTip>
   <RimCoop.Dev.WeatherChanged>Weather changed: {0}.</RimCoop.Dev.WeatherChanged>
+  <RimCoop.Dev.AreaOpen>Area tools…</RimCoop.Dev.AreaOpen>
+  <RimCoop.Dev.Area.Heal>Heal pawns</RimCoop.Dev.Area.Heal>
+  <RimCoop.Dev.Area.Repair>Repair buildings</RimCoop.Dev.Area.Repair>
+  <RimCoop.Dev.Area.Grow>Grow plants</RimCoop.Dev.Area.Grow>
+  <RimCoop.Dev.Area.Extinguish>Extinguish fires</RimCoop.Dev.Area.Extinguish>
+  <RimCoop.Dev.Area.Clean>Clear filth</RimCoop.Dev.Area.Clean>
+  <RimCoop.Dev.AreaFirst>Pick the first corner · Right click to cancel</RimCoop.Dev.AreaFirst>
+  <RimCoop.Dev.AreaSecond>Pick the opposite corner · Right click to cancel</RimCoop.Dev.AreaSecond>
+  <RimCoop.Dev.AreaInvalid>Select up to {0} cells on the same map.</RimCoop.Dev.AreaInvalid>
+  <RimCoop.Dev.AreaEmpty>There are no matching targets in the selected area.</RimCoop.Dev.AreaEmpty>
+  <RimCoop.Dev.AreaConfirm>{0}? Targets in the preview: {1}.</RimCoop.Dev.AreaConfirm>
+  <RimCoop.Dev.AreaDone>{0}. Targets affected: {1}.</RimCoop.Dev.AreaDone>
 </LanguageData>

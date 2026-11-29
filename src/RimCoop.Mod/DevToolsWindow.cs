@@ -134,7 +134,7 @@ internal sealed class DevToolsWindow : Window {
     FactionBar(r);
     Catalog(Below(r, 39f), DevTools.Kinds, PickPawn, _ => T("Dev.Place"), VisibleMap != null && CanRun);
     break;
-   case Page.Map: ScrollPage(r, 405f, MapTools); break;
+   case Page.Map: ScrollPage(r, 445f, MapTools); break;
    case Page.Events:
     var map = VisibleMap;
     if (eventsMap != map) {
@@ -329,11 +329,46 @@ internal sealed class DevToolsWindow : Window {
    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.GrowPlants(t.Cell, currentMap)));
   Tool(world, 243f, "Dev.Weather", "Dev.WeatherTip", enabled, () => ChooseWeather(map!));
 
-  Separator(r, 334f);
-  if (Button(new Rect(pawns.x, r.y + 346f, width, 35f), T("Dev.Kill"), enabled: enabled, danger: true))
+  if (Button(new Rect(r.x, r.y + 331f, r.width, 35f), T("Dev.AreaOpen"), enabled: enabled))
+   ChooseAreaAction();
+  Separator(r, 377f);
+  if (Button(new Rect(pawns.x, r.y + 389f, width, 35f), T("Dev.Kill"), enabled: enabled, danger: true))
    TargetThing("kill", true, true);
-  if (Button(new Rect(world.x, r.y + 346f, width, 35f), T("Dev.Destroy"), enabled: enabled, danger: true))
+  if (Button(new Rect(world.x, r.y + 389f, width, 35f), T("Dev.Destroy"), enabled: enabled, danger: true))
    TargetThing("destroy", false, true);
+ }
+
+ void ChooseAreaAction() {
+  var choices = ((DevTools.AreaAction[])Enum.GetValues(typeof(DevTools.AreaAction)))
+   .Select(action => new FloatMenuOption(DevTools.AreaLabel(action), () =>
+    Aim(TargetingParameters.ForCell(), "Dev.AreaFirst", (target, map) => PickAreaEnd(action, map, target.Cell)))).ToList();
+  Find.WindowStack.Add(new FloatMenu(choices));
+ }
+
+ void PickAreaEnd(DevTools.AreaAction action, Map map, IntVec3 first) {
+  IntVec3 lastPreviewCell = IntVec3.Invalid;
+  var previewCells = new List<IntVec3>();
+  Aim(TargetingParameters.ForCell(), "Dev.AreaSecond", (target, currentMap) => {
+   if (currentMap != map || !DevTools.TryArea(map, first, target.Cell, out var area)) {
+    Messages.Message(CoopUi.T("Dev.AreaInvalid", DevTools.MaxAreaCells), MessageTypeDefOf.RejectInput, false);
+    return;
+   }
+   int count = DevTools.CountArea(action, map, area);
+   if (count == 0) {
+    Messages.Message(T("Dev.AreaEmpty"), MessageTypeDefOf.RejectInput, false);
+    return;
+   }
+   string confirmation = CoopUi.T("Dev.AreaConfirm", DevTools.AreaLabel(action), count);
+   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(confirmation, () => DevTools.RunArea(action, map, area), true));
+  }, target => {
+   if (VisibleMap != map || !target.IsValid) return;
+   if (target.Cell != lastPreviewCell) {
+    lastPreviewCell = target.Cell;
+    previewCells.Clear();
+    if (DevTools.TryArea(map, first, target.Cell, out var area)) previewCells.AddRange(area.Cells);
+   }
+   if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells);
+  });
  }
 
  static void SectionLabel(Rect r, string key) {
@@ -394,16 +429,18 @@ internal sealed class DevToolsWindow : Window {
   });
  }
 
- void Aim(TargetingParameters parms, string hint, Action<LocalTargetInfo, Map> picked) {
+ void Aim(TargetingParameters parms, string hint, Action<LocalTargetInfo, Map> picked, Action<LocalTargetInfo>? highlight = null) {
   var map = VisibleMap;
   if (map == null) return;
   expanded ??= windowRect;
   targetingHint = T(hint);
   closeOnCancel = false;
   windowRect = new Rect(12f, 46f, Mathf.Min(510f, UI.screenWidth - 24f), 78f);
-  Find.Targeter.BeginTargeting(parms, t => {
+  Action<LocalTargetInfo> apply = t => {
    if (VisibleMap == map && t.Cell.InBounds(map)) picked(t, map);
-  });
+  };
+  if (highlight == null) Find.Targeter.BeginTargeting(parms, apply);
+  else Find.Targeter.BeginTargeting(parms, apply, highlight, targetValidator: null);
  }
 
  void Diagnostics(Rect r) {

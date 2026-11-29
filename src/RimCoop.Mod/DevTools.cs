@@ -20,7 +20,7 @@ namespace RimCoop {
 /// God mode (<see cref="DebugSettings.godMode"/>) is one flag for the whole game: it is switched by a
 /// command (everyone at the same tick) and is off at the start of every session.
 /// </summary>
-internal static class DevTools {
+internal static partial class DevTools {
  internal const int Off = 0, HostOnly = 1, Everyone = 2;
  internal const int MaxSpawnCount = 30000;
  const string Prefix = "dev.";
@@ -38,6 +38,7 @@ internal static class DevTools {
   ModSupport.Register(Prefix + "grow", ApplyGrowth);
   ModSupport.Register(Prefix + "disease", ApplyDisease);
   ModSupport.Register(Prefix + "weather", ApplyWeather);
+  ModSupport.Register(Prefix + "area", ApplyArea);
  }
 
  /// <summary>Host: may this guest command run? Only dev commands are limited, and only by the host's setting.</summary>
@@ -184,7 +185,7 @@ internal static class DevTools {
     break;
    case "heal":
     if (!(thing is Pawn patient) || patient.Dead) return "Not a living pawn";
-    for (int i = 0; i < 200 && HealthUtility.TryGetWorstHealthCondition(patient, out _, out _); i++) HealthUtility.FixWorstHealthCondition(patient);
+    HealPawn(patient);
     break;
    case "wound":
     if (!(thing is Pawn wounded) || wounded.Dead) return CoopUi.T("Dev.NotLivingPawn");
@@ -252,8 +253,7 @@ internal static class DevTools {
    if (!position.InBounds(map)) continue;
    var plant = position.GetPlant(map);
    if (plant == null || plant.Growth >= 1f) continue;
-   plant.Growth = 1f;
-   map.mapDrawer.MapMeshDirty(position, MapMeshFlagDefOf.Things);
+   GrowPlant(plant, map);
    grown++;
   }
   Tell(c, "Dev.PlantsGrown", grown);
