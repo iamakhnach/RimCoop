@@ -540,7 +540,8 @@ internal static class QaScenarios {
  static void LogState(string step) {
   var map = Map;
   var sb = new StringBuilder();
-  var things = map.listerThings.AllThings.Where(t => !t.Destroyed).OrderBy(t => t.thingIDNumber).ToList();
+  // Motes (floating text, smoke) are pictures that each player makes for what their own camera shows.
+  var things = map.listerThings.AllThings.Where(t => !t.Destroyed && t.def.category != ThingCategory.Mote).OrderBy(t => t.thingIDNumber).ToList();
   foreach (var t in things) sb.Append(Describe(t)).Append(';');
   string thingHash = Hash(sb.ToString());
   sb.Clear();
