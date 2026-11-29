@@ -431,4 +431,29 @@ static class GravshipCutsceneSavePatch {
   return false;
  }
 }
+
+/// <summary>
+/// Odyssey's "pursuing mechanoids" scenario part keeps a timer per map and never forgets a map when the game ends.
+/// In the lobby the host saves the scenario to show it to a joining player, and the part still held the
+/// previous game's maps, whose info is gone: Map.Parent threw while saving and the guest's copy of the setup
+/// pages could not be read. Maps that no longer exist are dropped before the part saves.
+/// </summary>
+[HarmonyPatch(typeof(ScenPart_PursuingMechanoids), nameof(ScenPart_PursuingMechanoids.ExposeData))]
+static class PursuingMechanoidsStaleMapsPatch {
+ static readonly AccessTools.FieldRef<ScenPart_PursuingMechanoids, Dictionary<Map, int>>? warning = Field("mapWarningTimers");
+ static readonly AccessTools.FieldRef<ScenPart_PursuingMechanoids, Dictionary<Map, int>>? raid = Field("mapRaidTimers");
+ static AccessTools.FieldRef<ScenPart_PursuingMechanoids, Dictionary<Map, int>>? Field(string name) =>
+  AccessTools.Field(typeof(ScenPart_PursuingMechanoids), name) == null ? null : AccessTools.FieldRefAccess<ScenPart_PursuingMechanoids, Dictionary<Map, int>>(name);
+ static bool Prepare() => ModsConfig.OdysseyActive && warning != null && raid != null;
+ static void Prefix(ScenPart_PursuingMechanoids __instance) {
+  if (Scribe.mode != LoadSaveMode.Saving) return;
+  Prune(warning!(__instance));
+  Prune(raid!(__instance));
+ }
+ static void Prune(Dictionary<Map, int>? timers) {
+  if (timers == null) return;
+  var maps = Current.Game?.Maps;
+  foreach (var map in timers.Keys.ToList()) if (map == null || map.info == null || maps == null || !maps.Contains(map)) timers.Remove(map);
+ }
+}
 }
