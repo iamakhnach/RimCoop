@@ -9,7 +9,7 @@
 #   qa/run.sh --score DIR  score host.log/guest.log already in DIR
 #   qa/run.sh --features   the same scenario plus the feature tour: every co-op feature (rituals, permits,
 #                          bills, orders, world map...) used once through the game's own code, with all DLC
-#   qa/run.sh --manual     for testing by hand: two games with every DLC in the player's language, the host
+#   qa/run.sh --manual     for testing by hand: two games with every DLC in Russian, the host
 #                          opens a lobby, the guest joins it; both stay open after the script ends
 #   qa/run.sh --scenarios  the same scenario plus desync scenarios with every DLC (qa/QaScenarios.cs): fire, blood,
 #                          filth, explosions, a raid, predators, illness, mental breaks, lightning, crops, taming,
@@ -368,6 +368,14 @@ $DLC_MODS    <li>stickeers.rimcoop</li>
 $POST_MODS  </activeMods>
 </ModsConfigData>
 EOF
+	# Every test game runs in Russian with the adaptive tutor (learning helper) off.
+	cat > "$1/Config/Prefs.xml" <<EOF
+<?xml version="1.0" encoding="utf-8"?>
+<PrefsData>
+  <langFolderName>Russian (Русский)</langFolderName>
+  <adaptiveTrainingEnabled>False</adaptiveTrainingEnabled>
+</PrefsData>
+EOF
 }
 
 main() {
@@ -440,15 +448,12 @@ main() {
 	[[ -n "$bin" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
 	local window=(-screen-fullscreen 0 -screen-width 1024 -screen-height 720)
 
-	# --ui: one game in English, then one in Russian, open every RimCoop window in the main menu and
-	# save screenshots (tour-en-*.png, tour-ru-*.png) into the run folder.
+	# --ui: one game in Russian, open every RimCoop window in the main menu and save screenshots
+	# (tour-ru-*.png) into the run folder.
 	if [[ "$mode" == "ui" ]]; then
 		local lang dir pid w
-		for lang in en ru; do
+		for lang in ru; do
 			dir="$QA_ROOT/ui-$lang"; rm -rf "$dir"; profile "$dir"
-			if [[ "$lang" == "ru" ]]; then
-				printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<PrefsData>' '  <langFolderName>Russian (Русский)</langFolderName>' '</PrefsData>' > "$dir/Config/Prefs.xml"
-			fi
 			"$bin" "${window[@]}" -savedatafolder="$dir" -logFile "$run/ui-$lang.log" -rimcoopuitour > /dev/null 2>&1 &
 			pid=$!; PIDS+=("$pid"); disown "$pid"
 			wait_for "$run/ui-$lang.log" '\[RimCoop QA UITOUR DONE\]' 240 "$pid"
@@ -464,11 +469,7 @@ main() {
 
 	# --manual: two games for testing by hand. They are not stopped when this script ends.
 	if [[ "$mode" == "manual" ]]; then
-		local lang dir mh mg
-		lang=$(grep -o '<langFolderName>[^<]*' "$HOME/Library/Application Support/RimWorld/Config/Prefs.xml" 2>/dev/null | sed 's/<langFolderName>//')
-		for dir in "$QA_ROOT/host" "$QA_ROOT/guest"; do
-			[[ -n "$lang" ]] && printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<PrefsData>' "  <langFolderName>$lang</langFolderName>" '</PrefsData>' > "$dir/Config/Prefs.xml"
-		done
+		local mh mg
 		local big=(-screen-fullscreen 0 -screen-width 1280 -screen-height 800)
 		"$bin" "${big[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" -rimcoopqalobbyhost > /dev/null 2>&1 &
 		mh=$!; disown "$mh"
