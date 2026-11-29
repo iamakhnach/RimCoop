@@ -132,7 +132,7 @@ internal static class CoopCursorsUi {
    Vector2 screen = new Vector3(c.X, 0f, c.Z).MapToUIPosition();
    Dot(screen, color, c.Name);
   }
-  Strip(cursors);
+  Strip(cursors, UI.screenHeight - 100f);
  }
 
  /// <summary>On the world map: other players' cursors (the tile they point at) and their selected world objects.</summary>
@@ -157,7 +157,11 @@ internal static class CoopCursorsUi {
    if (WorldRendererUtility.HiddenBehindTerrainNow(center)) continue;
    Dot(GenWorldUI.WorldToUIPosition(center), color, c.Name);
   }
-  Strip(cursors);
+  // Keep the player strip above the world inspector and its variable-height gizmo grid.
+  var inspector = Find.WindowStack.WindowOfType<WorldInspectPane>();
+  float hudTop = UI.screenHeight - Mathf.Max(104f, GizmoGridDrawer.HeightDrawnRecently + 45f);
+  if (inspector?.AnythingSelected == true) hudTop = Mathf.Min(hudTop, inspector.PaneTopY - TabDrawer.TabHeight);
+  Strip(cursors, hudTop - 30f);
  }
 
  static void Dot(Vector2 screen, Color color, string name) {
@@ -181,8 +185,8 @@ internal static class CoopCursorsUi {
  }
 
  // Player strip (bottom left, above the chat): click a name to look where that player looks.
- static void Strip(IReadOnlyList<CursorInfo> cursors) {
-  float x = 12f, y = UI.screenHeight - 100f;
+ static void Strip(IReadOnlyList<CursorInfo> cursors, float y) {
+  float x = 12f;
   Text.Font = GameFont.Small;
   foreach (var c in cursors) {
    float w = Text.CalcSize(c.Name).x + 22f;
