@@ -45,9 +45,11 @@ static partial class LockstepCommandProbe {
 		if (!full && !GenCommandLine.CommandLineArgPassed("rimcoopautodraft")) return;
 		if (done) return;
 		if (stage == 20) { Soak(); return; }
-		if (stage >= 40 && stage < 60) { if (DialogStages(Time.realtimeSinceStartup)) { if (QaFeatures.Enabled) stage = 70; else AfterDialogs(Time.realtimeSinceStartup); } return; }
+		if (stage >= 40 && stage < 60) { if (DialogStages(Time.realtimeSinceStartup)) { if (QaFeatures.Enabled) stage = 70; else if (QaScenarios.Enabled) stage = 80; else AfterDialogs(Time.realtimeSinceStartup); } return; }
 		// -rimcoopqafeatures: the feature tour (QaFeatures.cs) between the dialog tests and the leave checks.
-		if (stage == 70) { if (QaFeatures.Step(Time.realtimeSinceStartup, Check)) { stage = 71; AfterDialogs(Time.realtimeSinceStartup); } return; }
+		if (stage == 70) { if (QaFeatures.Step(Time.realtimeSinceStartup, Check)) { if (QaScenarios.Enabled) stage = 80; else { stage = 71; AfterDialogs(Time.realtimeSinceStartup); } } return; }
+		// -rimcoopqascenarios: desync scenarios and the DLC sweep (QaScenarios.cs).
+		if (stage == 80) { if (QaScenarios.Step(Time.realtimeSinceStartup, Check)) { stage = 81; AfterDialogs(Time.realtimeSinceStartup); } return; }
 		if (stage == 14) { ReconnectCheck(); return; }
 		if (stage == 30) { EditsCheck(Time.realtimeSinceStartup); return; }
 		if (stage >= 15) { LeaveCheck(); return; }

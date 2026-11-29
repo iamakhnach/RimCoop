@@ -11,6 +11,12 @@
 #                          bills, orders, world map...) used once through the game's own code, with all DLC
 #   qa/run.sh --manual     for testing by hand: two games with every DLC in the player's language, the host
 #                          opens a lobby, the guest joins it; both stay open after the script ends
+#   qa/run.sh --scenarios  the same scenario plus desync scenarios with every DLC (qa/QaScenarios.cs): fire, blood,
+#                          filth, explosions, a raid, predators, illness, mental breaks, lightning, crops, taming,
+#                          mechanitor, babies, slaves, and a sweep over every incident, game condition, creature,
+#                          building, usable item or drug and ability of the base game and each DLC. Each step must
+#                          pass without a resync and leave the same map on host and guest.
+#                          QA_SCENARIOS=s-fire,s-biotech-items runs just those scenarios.
 #   qa/run.sh --soak [N]   the same scenario plus N ticks (default 12000) at x3 without commands, which
 #                          must pass without a single resync (raids, weather, illness, traders play out)
 #
@@ -45,6 +51,9 @@ CODE=654321
 EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
 # --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
 FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action"
+# --scenarios: desync scenarios (qa/QaScenarios.cs). Sweeps are named s-<pack>-<what>.
+SCENARIO_CHECKS="s-fire s-explosion s-blood s-filth s-raid s-predator s-disease s-mental s-lightning s-crops s-tame-hunt s-mechanitor s-babies s-slaves"
+for _pack in core royalty ideology biotech anomaly odyssey; do for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
 EXPECTED_HOST_CHECKS="host-autosave join-pause-notice dialog-host-pending dialog-host-presence dialog-host-resolved dialog-host-name"
 
@@ -101,6 +110,18 @@ score() {
 		[[ -z "$dmiss" ]] || reasons+=("digest differs: ${dmiss//$'\n'/ | }")
 		# Feature tour: every peer describes each result ("QA FSTATE"); the host's description must be identical.
 		local hf gf fmiss
+		# Scenarios: every peer describes the map after each step ("QA SCENSTATE"); the host's line must be identical.
+		local hs smiss
+		hs=$(grep -o 'QA SCENSTATE\] .*' "$host" | sort)
+		smiss=$(grep -o 'QA SCENSTATE\] .*' "$guest" | grep -vxFf <(printf '%s\n' "$hs") | sed 's/QA SCENSTATE\] //' | head -2)
+		if [[ -n "$smiss" ]]; then
+			# The first things that differ in that step (id:def@x,z x stack hp ...), host first.
+			local sstep="${smiss%% *}" sdiff
+			sdiff=$(diff <(grep -o "QA SCENDETAIL\] $sstep .*" "$host" | head -1 | cut -d' ' -f3- | tr ';' '\n') \
+				<(grep -o "QA SCENDETAIL\] $sstep .*" "$guest" | head -1 | cut -d' ' -f3- | tr ';' '\n') | grep '^[<>]' | head -6 | tr '\n' ' ')
+			reasons+=("scenario $sstep: things differ (host <, guest >): ${sdiff:-no detail}")
+		fi
+		[[ -z "$smiss" ]] || reasons+=("scenario state differs on the host (first: ${smiss//$'\n'/ | }; host had: $(grep -o "QA SCENSTATE\] ${smiss%% *} .*" "$host" | head -1 | sed 's/QA SCENSTATE\] //'))")
 		hf=$(grep -o 'QA FSTATE\] .*' "$host" | sort)
 		gf=$(grep -o 'QA FSTATE\] .*' "$guest" | sort)
 		if [[ -n "$gf" ]]; then
@@ -283,6 +304,7 @@ selftest() {
 	bad "host check gone"  'sed -i.bak "/HOSTCHECK/d" "$d/h.log"'
 	bad "map reroll differs" 'sed -i.bak "s/hash=0badf00d/hash=12345678/" "$d/g.log"'
 	bad "feature state"    'echo "[RimCoop QA FSTATE] f-x guest-only" >> "$d/g.log"; echo "[RimCoop QA FSTATE] f-x host" >> "$d/h.log"'
+	bad "scenario state"   'echo "[RimCoop QA SCENSTATE] s-x guest-only" >> "$d/g.log"; echo "[RimCoop QA SCENSTATE] s-x host" >> "$d/h.log"'
 	bad "save not repeated" 'echo "[RimCoop QA AUTOSAVE] queued at tick 900" >> "$d/h.log"'
 	rm -rf "$d"
 	if (( ok )); then echo "RESULT: PASS (scorer selftest)"; return 0; fi
@@ -364,6 +386,14 @@ main() {
 		if [[ -n "${QA_ONLY:-}" ]]; then features="$features -rimcoopqaonly=$QA_ONLY"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_ONLY//,/ }"
 		else EXPECTED_CHECKS="$EXPECTED_CHECKS $FEATURE_CHECKS"; fi
 		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=1800
+		shift
+	fi
+	if [[ "${1:-}" == "--scenarios" ]]; then
+		features="$features -rimcoopqascenarios"; QA_DLC=1
+		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+		if [[ -n "${QA_SCENARIOS:-}" ]]; then features="$features -rimcoopqascenarioonly=$QA_SCENARIOS"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_SCENARIOS//,/ }"
+		else EXPECTED_CHECKS="$EXPECTED_CHECKS $SCENARIO_CHECKS"; fi
+		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=7200
 		shift
 	fi
 	if [[ "${1:-}" == "--soak" ]]; then

@@ -70,7 +70,7 @@ internal static partial class DevTools {
   return null;
  }
 
- static void HealPawn(Pawn pawn) {
+ internal static void HealPawn(Pawn pawn) {
   for (int i = 0; i < 200 && HealthUtility.TryGetWorstHealthCondition(pawn, out _, out _); i++)
    HealthUtility.FixWorstHealthCondition(pawn);
  }
