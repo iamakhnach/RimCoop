@@ -1157,6 +1157,22 @@ public static partial class Session {
 		}
 	}
 
+	/// <summary>
+	/// Diagnosis for the breakdown: the pawn's carried mass summed the way the game sums it, before RimCoop's
+	/// rounding (CrossPlatformMass), as the exact bits of the float. When two computers' bits differ here, their
+	/// float arithmetic disagrees (e.g. Windows x64 against a Mac on ARM).
+	/// </summary>
+	static string RawMassBits(Pawn pawn) {
+		try {
+			if (pawn.inventory == null || pawn.Faction != Faction.OfPlayer) return "";
+			float sum = 0f;
+			if (pawn.apparel != null) foreach (var a in pawn.apparel.WornApparel) sum += a.GetStatValue(StatDefOf.Mass, true, 1);
+			if (pawn.equipment != null) foreach (var e in pawn.equipment.AllEquipmentListForReading) sum += e.GetStatValue(StatDefOf.Mass, true, 1);
+			for (int i = 0; i < pawn.inventory.innerContainer.Count; i++) { var t = pawn.inventory.innerContainer[i]; sum += t.stackCount * t.GetStatValue(StatDefOf.Mass); }
+			return " mass" + BitConverter.ToInt32(BitConverter.GetBytes(sum), 0).ToString("X8");
+		} catch { return ""; }
+	}
+
 	// Covers every map (players may look at different maps; the current map is per player) plus
 	// colony-wide state that commands change without moving pawns.
 	static string LockstepDigest(int tick) {
@@ -1166,8 +1182,10 @@ public static partial class Session {
 		foreach (var map in Find.Maps) {
 			var view = Capture(map);
 			string m = "map" + map.uniqueID + ".";
+			var byId = new Dictionary<int, Pawn>();
+			foreach (var pawn in map.mapPawns.AllPawnsSpawned) byId[pawn.thingIDNumber] = pawn;
 			foreach (var p in view.Pawns.OrderBy(p => p.Id))
-				detail.Add(m + "pawn." + p.Id + "=" + p.X + "," + p.Z + " " + p.Job + " hp" + (int)Math.Round(p.Health * 1000f) + (p.Drafted ? " drafted" : "") + (p.Downed ? " downed" : "") + (p.Dead ? " dead" : "") + " r" + p.Relation);
+				detail.Add(m + "pawn." + p.Id + "=" + p.X + "," + p.Z + " " + p.Job + " hp" + (int)Math.Round(p.Health * 1000f) + (p.Drafted ? " drafted" : "") + (p.Downed ? " downed" : "") + (p.Dead ? " dead" : "") + " r" + p.Relation + (byId.TryGetValue(p.Id, out var live) ? RawMassBits(live) : ""));
 			// Motes are pictures (floating text, smoke): many appear only where a player's camera looks
 			// (MoteMaker checks ShouldSpawnMotesAt), so they are left out of the comparison.
 			foreach (var g in map.listerThings.AllThings.Where(t => !t.Destroyed && t.def.category != ThingCategory.Mote).GroupBy(t => t.def.defName).OrderBy(g => g.Key, StringComparer.Ordinal))
