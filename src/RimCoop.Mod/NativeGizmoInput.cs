@@ -100,6 +100,7 @@ internal static class GizmoInput {
    var type = called.DeclaringType;
    string typeName = type?.FullName ?? "";
    if (UiTypes.Contains(typeName) || typeof(Window).IsAssignableFrom(type) && called.IsConstructor) { ui = true; return; }
+   if (type == typeof(CompLaunchable) && called.Name == "StartChoosingDestination") { ui = true; return; }
    if (typeName == "RimWorld.Selector") { if (SelectionReads.Contains(called.Name)) selection = true; else { ui = true; return; } }
    // Follow the button's own helpers and lambdas one or two levels deep.
    if (depth < 2 && type != null && !called.IsAbstract && (type == method.DeclaringType || type.IsNested && type.DeclaringType == method.DeclaringType || type.Name.Contains("<") || type.Assembly == method.DeclaringType?.Assembly && type.Namespace == method.DeclaringType?.Namespace && depth == 0))
@@ -456,6 +457,7 @@ static class GizmoWorldTargeterPatch {
   AccessTools.GetDeclaredMethods(typeof(RimWorld.WorldTargeter)).Where(m => m.Name == nameof(RimWorld.WorldTargeter.BeginTargeting) && m.GetParameters().Any(p => p.ParameterType == typeof(Func<RimWorld.Planet.GlobalTargetInfo, bool>) && p.Name == "action"));
 
  static bool Prefix(ref Func<RimWorld.Planet.GlobalTargetInfo, bool> action) {
+  if (TransportDestinationPatch.Depth > 0 && !Session.InSimulation) return true;
   var replay = GizmoInput.Replaying;
   if (replay != null) {
    if (replay.WorldTarget is RimWorld.Planet.GlobalTargetInfo target && action != null) { replay.Used = true; action(target); }

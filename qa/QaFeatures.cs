@@ -528,6 +528,35 @@ internal static class QaFeatures {
    State = () => { var a = Caravan()?.pather.ArrivalAction as QaArrivalAction; return a == null ? "-" : a.Number + "/" + a.Text + "/" + a.Target?.ID; },
   });
 
+  f.Add(new Feature {
+   Name = "f-shuttle-launch", Need = "Odyssey", Setup = "shuttle-launch",
+   Steps = new Func<string>[] { () => {
+    var shuttle = (Building_PassengerShuttle)(T("shuttleLaunch") ?? throw new Exception("no shuttle"));
+    var tile = new PlanetTile(ids["shuttleTile"], Map.Tile.Layer);
+    var ready = shuttle.LaunchableComp.CanLaunch(null);
+    if (!ready.Accepted) throw new Exception("shuttle cannot launch: " + ready.Reason);
+    shuttle.LaunchableComp.TryLaunch(tile, new TransportersArrivalAction_FormCaravan("MessageShuttleArrived"));
+    return "ordered launch to " + tile + ", shuttle still local=" + shuttle.Spawned;
+   } },
+   Verify = () => (ShuttleTrip() != "-", ShuttleTrip()),
+   State = ShuttleTrip,
+   VerifyFor = 35f,
+  });
+  f.Add(new Feature {
+   Name = "f-caravan-camp", Need = "Odyssey", Setup = "caravan-camp",
+   Steps = new Func<string>[] { () => {
+    var caravan = Caravan() ?? throw new Exception("no caravan");
+    var button = (Command_Action)SettleInEmptyTileUtility.SetupCamp(caravan);
+    if (button.Disabled) throw new Exception(button.disabledReason);
+    button.action();
+    return "requested camp at " + caravan.Tile;
+   } },
+   Verify = () => (CampState() != "-", CampState()),
+   State = CampState,
+   VerifyFor = 45f,
+  });
+
+
   // Group C (protocol 42) -----------------------------------------------------------------------
   f.Add(new Feature {
    Name = "f-chat",
@@ -734,6 +763,18 @@ internal static class QaFeatures {
  static int BillId(Bill b) => (int)AccessTools.Field(typeof(Bill), "loadID").GetValue(b);
  static string Bills(Building_WorkTable? t) => t == null ? "-" : string.Join(",", t.billStack.Bills.Select(b => b.recipe.defName + "#" + BillId(b) + (b is Bill_Production bp ? ":" + bp.targetCount + ":" + bp.ingredientSearchRadius.ToString("R", CultureInfo.InvariantCulture) : "")));
  static string MedicalBills() => string.Join(";", Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).Select(p => Id(p) + "=" + string.Join(",", p.BillStack.Bills.Select(b => b.recipe.defName + "@" + ((b as Bill_Medical)?.Part == null ? "-" : p.RaceProps.body.AllParts.IndexOf(((Bill_Medical)b).Part).ToString(CultureInfo.InvariantCulture))))));
+ static string ShuttleTrip() {
+  var caravan = Find.WorldObjects.Caravans.FirstOrDefault(candidate =>
+   candidate.PawnsListForReading.Any(pawn => pawn.thingIDNumber == ids["shuttlePassenger"]));
+  return caravan == null ? "-" : caravan.ID + "@" + caravan.Tile;
+ }
+
+ static string CampState() {
+  var camp = Find.Maps.FirstOrDefault(map => map.Tile.tileId == ids["campTile"] && map.Parent.def == WorldObjectDefOf.Camp);
+  if (camp == null || camp.mapPawns.FreeColonistsSpawned.Count == 0 || Caravan() != null) return "-";
+  return camp.uniqueID + "@" + camp.Tile + " pawns=" + camp.mapPawns.FreeColonistsSpawned.Count;
+ }
+
  static Caravan? Caravan() { var p = P("caravanPawn"); return p == null ? null : Find.WorldObjects.Caravans.FirstOrDefault(c => c.PawnsListForReading.Contains(p)); }
 
  static IntVec3 FreeCell(IntVec3 near, int w, int h, float radius, float minDistance) {
@@ -785,6 +826,8 @@ internal static class QaFeatures {
   var cell = FreeCell(near, size.x, size.z, 20f, 2f);
   return GenSpawn.Spawn(thing, cell, Map, Rot4.North);
  }
+
+ static bool CanPilot(Pawn pawn) => !StatDefOf.PilotingAbility.Worker.IsDisabledFor(pawn) && pawn.GetStatValue(StatDefOf.PilotingAbility) > 0.1f;
 
  static Pawn NewPawn(PawnKindDef kind, Faction faction, float? age = null, DevelopmentalStage stage = DevelopmentalStage.Adult) {
   var request = new PawnGenerationRequest(kind, faction, PawnGenerationContext.NonPlayer, forceGenerateNewPawn: true, fixedBiologicalAge: age, fixedChronologicalAge: age, developmentalStages: stage);
@@ -903,6 +946,37 @@ internal static class QaFeatures {
     CaravanMaker.MakeCaravan(new List<Pawn> { p }, Faction.OfPlayer, map.Tile, true);
     return null;
    }
+   case "shuttle-launch":
+   case "caravan-camp": {
+    var neighbors = new List<PlanetTile>();
+    Find.WorldGrid.GetTileNeighbors(map.Tile, neighbors);
+    var destination = neighbors.Where(t => !Find.World.Impassable(t) && !Find.WorldObjects.AnyWorldObjectAt(t) &&
+     SettleInEmptyTileUtility.CanCreateMapAt(t)).OrderBy(t => t.tileId).ToList();
+    if (destination.Count == 0) return "no neighboring tile for the trip";
+    var tile = destination[0];
+    // The game launches a passenger shuttle only with a pilot aboard (CompShuttle.HasPilot).
+    Pawn passenger = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    for (int attempt = 0; what == "shuttle-launch" && !CanPilot(passenger); attempt++) {
+     if (attempt == 10) return "no generated colonist can pilot the shuttle";
+     passenger.Discard();
+     passenger = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    }
+    if (what == "caravan-camp") {
+     ids["campTile"] = tile.tileId;
+     ids["caravanPawn"] = passenger.thingIDNumber;
+     CaravanMaker.MakeCaravan(new List<Pawn> { passenger }, Faction.OfPlayer, tile, true);
+     return null;
+    }
+    var shuttle = (Building_PassengerShuttle)SpawnNear(Def("PassengerShuttle"), null, near, Faction.OfPlayer);
+    ids["shuttleTile"] = tile.tileId;
+    ids["shuttlePassenger"] = passenger.thingIDNumber;
+    ids["shuttleLaunch"] = shuttle.thingIDNumber;
+    foreach (var cell in shuttle.OccupiedRect()) map.roofGrid.SetRoof(cell, null);
+    shuttle.RefuelableComp.Refuel(shuttle.MaxFuelLevel);
+    shuttle.TransporterComp.innerContainer.TryAdd(passenger);
+    TransporterUtility.InitiateLoading(new[] { shuttle.TransporterComp });
+    return null;
+   }
    case "trade": {
     var kind = DefDatabase<TraderKindDef>.AllDefsListForReading.Where(k => k.orbital).OrderBy(k => k.defName).First();
     var ship = new TradeShip(kind);
@@ -983,7 +1057,7 @@ internal static class QaFeatures {
     // Like interface code: whatever it takes from the shared ID counters is given back (UiIdCounters).
     var counters = UiIdCounters.Take();
     try { Log.Message("[RimCoop QA CMD] " + f.Name + " step " + (step + 1) + ": " + f.Steps[step]()); }
-    catch (Exception e) { check(f.Name, false, "step " + (step + 1) + " failed: " + (e.InnerException ?? e).Message); Next(now); return false; }
+    catch (Exception e) { Log.Warning("[RimCoop QA] Feature step failed: " + e); check(f.Name, false, "step " + (step + 1) + " failed: " + (e.InnerException ?? e).Message); Next(now); return false; }
     finally { UiIdCounters.Restore(counters); }
     step++; at = now;
     return false;

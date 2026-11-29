@@ -23,7 +23,7 @@ namespace RimCoop {
 /// (incident offers, naming) become entries of the decisions panel on every peer (NativeDecisions.cs).
 /// </summary>
 internal static class DialogSync {
- internal enum Op { LetterChoice = 0, TreeChoice = 1, LetterRemove = 2, QuestAccept = 3, Name = 4, PawnName = 5, Trade = 6, QuestDismiss = 7, Presence = 8, LoadTransporters = 9, FormCaravan = 10, CaravanPath = 11, SplitCaravan = 12, Call = 13, Ritual = 14, PsychicRitual = 15, Permit = 16, Bill = 17, Job = 18, PawnPolicy = 19, WorldOption = 20, Blob = 21, EnterPortal = 22, Chat = 23, Ping = 24, GravLaunch = 25, GravMove = 26, GravLand = 27, GravAbort = 28, Mod = 29, TradeCounts = 30, TradeClose = 31, GravDone = 32, Qa = 99 }
+ internal enum Op { LetterChoice = 0, TreeChoice = 1, LetterRemove = 2, QuestAccept = 3, Name = 4, PawnName = 5, Trade = 6, QuestDismiss = 7, Presence = 8, LoadTransporters = 9, FormCaravan = 10, CaravanPath = 11, SplitCaravan = 12, Call = 13, Ritual = 14, PsychicRitual = 15, Permit = 16, Bill = 17, Job = 18, PawnPolicy = 19, WorldOption = 20, Blob = 21, EnterPortal = 22, Chat = 23, Ping = 24, GravLaunch = 25, GravMove = 26, GravLand = 27, GravAbort = 28, Mod = 29, TradeCounts = 30, TradeClose = 31, GravDone = 32, LaunchTransporters = 33, CaravanCamp = 34, Qa = 99 }
 
  sealed class RefEq<T> : IEqualityComparer<T> where T : class { public bool Equals(T a, T b) => ReferenceEquals(a, b); public int GetHashCode(T o) => RuntimeHelpers.GetHashCode(o); }
 
@@ -252,6 +252,8 @@ internal static class DialogSync {
    }
    case Op.Presence: return Decisions.ApplyPresence(c);
    case Op.LoadTransporters: return TransferSync.ApplyLoad(c);
+   case Op.LaunchTransporters: return TravelOrders.ApplyLaunch(c);
+   case Op.CaravanCamp: return TravelOrders.ApplyCamp(c);
    case Op.FormCaravan: return TransferSync.ApplyCaravan(c);
    case Op.CaravanPath: return CaravanOrders.Apply(c);
    case Op.SplitCaravan: return SplitCaravanSync.Apply(c);
