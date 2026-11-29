@@ -181,7 +181,7 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
 }
 
 /// <summary>
-/// "Co-op" in the main menu's own button list, just above "Quit to OS". The menu builds its list
+/// "Co-op" in the main menu's own button list, right after "Load game" (high in the list) and framed in green. The menu builds its list
 /// every frame and draws it with OptionListingUtility.DrawOptionListing; the first such call inside
 /// MainMenuDrawer.DoMainMenuControls is that list (the second one holds the web links).
 /// </summary>
@@ -198,10 +198,26 @@ static class MainMenuCoopOption {
   if (!MainMenuScope.Inside || MainMenuScope.Added || optList == null || optList.Count == 0 || optList.Any(o => o is ListableOption_WebLink)) return;
   MainMenuScope.Added = true;
   string label = Session.Hosting && Session.LobbyActive ? T("MainMenuLobby", Session.Players.Count) : Session.Connected ? T("MainMenuConnected") : T("MainMenuButton");
-  var option = new ListableOption(label, () => { if (Find.WindowStack.WindowOfType<CoopMenuWindow>() == null) Find.WindowStack.Add(new CoopMenuWindow()); }, null);
-  optList.Insert(Math.Max(0, optList.Count - 1), option);
+  var option = new ListableOption_Coop(label, () => { if (Find.WindowStack.WindowOfType<CoopMenuWindow>() == null) Find.WindowStack.Add(new CoopMenuWindow()); });
+  string load = "LoadGame".Translate();
+  int at = optList.FindIndex(o => o.label == load);
+  optList.Insert(at >= 0 ? at + 1 : Math.Min(2, optList.Count), option);
   if (Current.ProgramState == ProgramState.Playing && !Session.InCoopSession && Prefs.DevMode && DevTools.CanUse)
    optList.Insert(Math.Max(0, optList.Count - 1), new ListableOption(T("Dev.Open"), DevToolsWindow.Open, null));
+ }
+}
+
+/// <summary>The co-op button of the main menu: the game's own button with a green frame.</summary>
+sealed class ListableOption_Coop : ListableOption {
+ internal ListableOption_Coop(string label, Action action) : base(label, action, null) { }
+ public override float DrawOption(Vector2 pos, float width) {
+  float height = Mathf.Max(Text.CalcHeight(label, width), minHeight);
+  float result = base.DrawOption(pos, width);
+  var color = GUI.color;
+  GUI.color = Good;
+  Widgets.DrawBox(new Rect(pos.x, pos.y, width, height), 2);
+  GUI.color = color;
+  return result;
  }
 }
 }
