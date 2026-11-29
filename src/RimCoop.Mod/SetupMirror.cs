@@ -875,7 +875,7 @@ internal static class SetupMirror {
   return area.width >= 260f + (ownView ? BackWidth + BannerGap : 0f) ? area : Rect.zero;
  }
 
- internal static bool BannerInBar => mirror != null && BannerArea(mirror.windowRect).width == 0f;
+ internal static bool BannerInBar => mirror != null && BannerArea(BannerAnchor(mirror)).width == 0f;
  internal static bool CanReturnToHostView => ownView;
 
  internal static void ReturnToHostView() {
@@ -892,6 +892,15 @@ internal static class SetupMirror {
   float x = Mathf.Clamp(page.center.x - (width + buttonSpace) / 2f, area.xMin, area.xMax - width - buttonSpace);
   return new Rect(x, area.y, width, BannerHeight);
  }
+
+ /// <summary>
+ /// The page the banner sits next to. The starting site page has no size of its own (its rect is a point in the
+ /// middle of the screen), so there the banner goes at the bottom, where the host's buttons would be.
+ /// </summary>
+ static Rect BannerAnchor(Window window) =>
+  window is Page_SelectStartingSite
+   ? new Rect(0f, UI.screenHeight - BannerGap, UI.screenWidth, BannerGap)
+   : window.windowRect;
 
  static Rect BackRect(Rect banner) => new Rect(banner.xMax + BannerGap, banner.y, BackWidth, BannerHeight);
 
@@ -920,7 +929,7 @@ internal static class SetupMirror {
   if (!IsMirror(window)) { window.ExtraOnGUI(); return; }
   var ev = Event.current;
   if (ReferenceEquals(window, mirror) && overlay == null && ev != null) {
-   var page = window.windowRect;
+   var page = BannerAnchor(window);
    var area = BannerArea(page);
    if (area.width > 0f) {
     var banner = BannerRect(page, area);
