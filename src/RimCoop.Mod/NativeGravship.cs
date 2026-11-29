@@ -117,9 +117,13 @@ internal static class GravshipSync {
   var cell = new IntVec3(c.X, 0, c.Z);
   var map = marker.MapHeld ?? controller.landingMap ?? marker.Map;
   if (map == null || !cell.InBounds(map)) return "Cell is outside the map";
+  // DesignateSingleCell ends with DesignatorManager.Deselect(): right for the host, who holds the tool, but on a
+  // guest it dropped whatever the guest was building at that moment.
+  var guestTool = Session.Hosting ? null : Find.DesignatorManager.SelectedDesignator;
   Replaying = true;
   try { designator.DesignateSingleCell(cell); }
   finally { Replaying = false; }
+  if (guestTool != null && !(guestTool is Designator_MoveGravship) && Find.DesignatorManager.SelectedDesignator == null) Find.DesignatorManager.Select(guestTool);
   return null;
  }
 
@@ -229,18 +233,15 @@ static class GravshipProjectionDrawPatch {
  static void Postfix() { if (GravshipProjection.GuestWatching) GravshipProjection.Update(); }
 }
 
-/// <summary>A guest's landing panel: drawn as usual but takes no clicks or keys; a banner names who chooses.</summary>
+/// <summary>
+/// Guests have no landing panel at all (move, land, abort belong to the host): only a banner naming who chooses,
+/// while they watch the host's outline. The banner also says when the game waits for others' cutscene.
+/// </summary>
 [HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.WorldComponentOnGUI))]
 static class GravshipGuestPanelPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
- static void Prefix(out EventType? __state) {
-  __state = null;
-  var ev = Event.current;
-  if (ev == null || !GravshipProjection.GuestWatching) return;
-  if (ev.type == EventType.MouseDown || ev.type == EventType.MouseUp || ev.type == EventType.KeyDown || ev.type == EventType.KeyUp) { __state = ev.type; ev.type = EventType.Ignore; }
- }
- static void Finalizer(EventType? __state) {
-  if (__state != null && Event.current != null && Event.current.type == EventType.Ignore) Event.current.type = __state.Value;
+ static bool Prefix() => !GravshipProjection.GuestWatching;
+ static void Finalizer() {
   if (Event.current?.type != EventType.Repaint || Find.ScreenshotModeHandler.Active) return;
   string text;
   if (GravshipCutscene.WaitingForOthers) text = CoopUi.T("GravWaitingCutscene");
@@ -427,6 +428,21 @@ static class GravshipCutsceneSavePatch {
  static bool Prefix() {
   if (!Session.InCoopSession || !GravshipCutscene.Running) return true;
   Messages.Message(CoopUi.T("GravSaveAfterCutscene"), MessageTypeDefOf.RejectInput, false);
+  return false;
+ }
+}
+
+/// <summary>
+/// Only the host chooses where the gravship flies: when the launch ritual ends, the destination picker opens on
+/// the host's screen alone and guests get a message. Viewing the range from the console still works for everyone.
+/// </summary>
+[HarmonyPatch(typeof(CompPilotConsole), nameof(CompPilotConsole.StartChoosingDestination_NewTemp))]
+static class GravshipGuestDestinationPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix(bool launching) {
+  if (!launching || Session.Hosting || !Session.LockstepInputActive) return true;
+  string host = Session.Players.FirstOrDefault(p => p.Host)?.Name ?? CoopUi.T("RoleHost");
+  Messages.Message(CoopUi.T("GravHostChoosingDestination", host), MessageTypeDefOf.NeutralEvent, false);
   return false;
  }
 }
