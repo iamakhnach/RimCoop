@@ -107,7 +107,9 @@ internal static class QaScenarios {
    "conditions" => DefDatabase<GameConditionDef>.AllDefsListForReading.Where(d => InPack(d, pack) && d.conditionClass != null && !d.conditionClass.IsAbstract),
    "creatures" => DefDatabase<PawnKindDef>.AllDefsListForReading.Where(d => InPack(d, pack) && d.race?.race != null && !d.RaceProps.Humanlike),
    "buildings" => DefDatabase<ThingDef>.AllDefsListForReading.Where(d => InPack(d, pack) && d.category == ThingCategory.Building && d.designationCategory != null
-    && !d.IsFrame && !d.IsBlueprint && d.size.x <= 6 && d.size.z <= 6 && !d.defName.StartsWith("Ship", StringComparison.Ordinal)),
+    && !d.IsFrame && !d.IsBlueprint && d.size.x <= 6 && d.size.z <= 6 && !d.defName.StartsWith("Ship", StringComparison.Ordinal)
+    // Pawn spawners (hives, mech assemblers) belong to the creature and incident sweeps.
+    && !(d.comps?.Any(c => c.compClass != null && typeof(CompSpawnerPawn).IsAssignableFrom(c.compClass)) ?? false)),
    "items" => DefDatabase<ThingDef>.AllDefsListForReading.Where(d => InPack(d, pack) && d.category == ThingCategory.Item
     && (d.IsDrug || d.HasComp(typeof(CompUsable))) && !d.HasComp(typeof(CompTargetable)) && !d.IsCorpse),
    "abilities" => DefDatabase<AbilityDef>.AllDefsListForReading.Where(d => InPack(d, pack) && d.abilityClass != null),
@@ -150,7 +152,7 @@ internal static class QaScenarios {
  static PawnKindDef? Kind(params string[] names) => names.Select(n => DefDatabase<PawnKindDef>.GetNamedSilentFail(n)).FirstOrDefault(k => k != null);
 
  static bool Free(IntVec3 c, Map map) =>
-  c.InBounds(map) && c.Standable(map) && !c.Fogged(map) && c.GetEdifice(map) == null && c.GetFirstItem(map) == null
+  c.InBounds(map) && !c.CloseToEdge(map, 12) && c.Standable(map) && !c.Fogged(map) && c.GetEdifice(map) == null && c.GetFirstItem(map) == null
   && c.GetFirstPawn(map) == null && !c.GetTerrain(map).IsWater && !c.GetThingList(map).Any(t => t is Blueprint || t is RimWorld.Frame);
 
  static IntVec3 FreeCell(IntVec3 near, int w, int h, float minDistance, float maxDistance) {
@@ -405,6 +407,8 @@ internal static class QaScenarios {
   var results = new List<string>();
   foreach (var def in defs) {
    string result;
+   // Written before the attempt, so a crash inside it still names the def.
+   Log.Message("[RimCoop QA SCEN] " + arg + " trying " + def.defName);
    try { result = SweepOne(sweep, def); }
    catch (Exception e) { result = "error " + (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message; }
    results.Add(def.defName + "=" + result);
@@ -499,6 +503,10 @@ internal static class QaScenarios {
  /// <summary>Removes what a step left, so the next one starts from a quiet colony.</summary>
  static void Cleanup() {
   var map = Map;
+  // First every pawn that stays drops what it is doing: a job aimed at a pawn or thing that the cleanup
+  // removes would otherwise look up the removed target's cell (a tend job then crashed the game in PathGrid).
+  foreach (var p in map.mapPawns.AllPawnsSpawned.OrderBy(x => x.thingIDNumber).ToList())
+   try { p.jobs?.StopAll(); p.pather?.StopDead(); } catch (Exception e) { Log.Warning("[RimCoop QA SCEN] stopping jobs of " + p + ": " + e.Message); }
   foreach (var cond in map.gameConditionManager.ActiveConditions.ToList()) cond.End();
   foreach (var cond in Find.World.gameConditionManager.ActiveConditions.ToList()) cond.End();
   map.weatherManager.TransitionTo(WeatherDefOf.Clear);
@@ -525,6 +533,7 @@ internal static class QaScenarios {
    if (p.needs?.rest != null) p.needs.rest.CurLevel = p.needs.rest.MaxLevel;
   }
   for (int i = Colonists.Count; i < 3; i++) Colonist();
+  foreach (var p in map.mapPawns.AllPawnsSpawned.OrderBy(x => x.thingIDNumber).ToList()) try { p.jobs?.StopAll(); } catch { }
   Log.Message("[RimCoop QA SCEN] cleanup at tick " + Find.TickManager.TicksGame + ", colonists " + Colonists.Count);
  }
 
