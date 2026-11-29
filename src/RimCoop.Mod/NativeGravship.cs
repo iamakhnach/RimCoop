@@ -431,19 +431,4 @@ static class GravshipCutsceneSavePatch {
   return false;
  }
 }
-
-/// <summary>
-/// Only the host chooses where the gravship flies: when the launch ritual ends, the destination picker opens on
-/// the host's screen alone and guests get a message. Viewing the range from the console still works for everyone.
-/// </summary>
-[HarmonyPatch(typeof(CompPilotConsole), nameof(CompPilotConsole.StartChoosingDestination_NewTemp))]
-static class GravshipGuestDestinationPatch {
- static bool Prepare() => ModsConfig.OdysseyActive;
- static bool Prefix(bool launching) {
-  if (!launching || Session.Hosting || !Session.LockstepInputActive) return true;
-  string host = Session.Players.FirstOrDefault(p => p.Host)?.Name ?? CoopUi.T("RoleHost");
-  Messages.Message(CoopUi.T("GravHostChoosingDestination", host), MessageTypeDefOf.NeutralEvent, false);
-  return false;
- }
-}
 }
