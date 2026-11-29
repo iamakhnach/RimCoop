@@ -26,7 +26,7 @@ internal static partial class DevTools {
  const string Prefix = "dev.";
 
  internal static void Register() {
-  RegisterCommand("god", c => { DebugSettings.godMode = c.Z == 1; Tell(c, c.Z == 1 ? "Dev.GodOn" : "Dev.GodOff"); return null; });
+  RegisterCommand("god", c => { ApplyGodMode(c.Z == 1); Tell(c, c.Z == 1 ? "Dev.GodOn" : "Dev.GodOff"); return null; });
   RegisterCommand("research", ApplyResearch);
   RegisterCommand("thing", ApplySpawnThing);
   RegisterCommand("pawn", ApplySpawnPawn);
@@ -58,13 +58,21 @@ internal static partial class DevTools {
  internal static string AccessLabel(int value) => CoopUi.T(value == Off ? "Dev.AccessOff" : value == Everyone ? "Dev.AccessEveryone" : "Dev.AccessHost");
 
  /// <summary>At the start of a session (host or guest): god mode off for everyone, so every copy starts the same.</summary>
- internal static void ResetForSession() => DebugSettings.godMode = false;
+ internal static void ResetForSession() => ApplyGodMode(false);
+
+ // Vanilla resets its local debug state when a checkpoint is loaded.
+ internal static bool SharedGodMode { get; private set; }
+
+ internal static void ApplyGodMode(bool enabled) {
+  SharedGodMode = enabled;
+  DebugSettings.godMode = enabled;
+ }
 
  // ---- sending ----
 
  static void Send(string kind, Map? map, string option, int target = 0, int z = 0) {
   if (Current.ProgramState != ProgramState.Playing) return;
-  if (!CanUse || (Session.LockstepIsGuest && !Session.LockstepInputActive)) {
+  if (!CanUse || (Session.LockstepControllingClock && !Session.LockstepInputActive)) {
    Messages.Message(CoopUi.T("Dev.Unavailable"), MessageTypeDefOf.RejectInput, false);
    return;
   }

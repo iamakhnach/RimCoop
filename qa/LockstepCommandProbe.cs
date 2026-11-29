@@ -51,6 +51,11 @@ static partial class LockstepCommandProbe {
 		// -rimcoopqascenarios: desync scenarios and the DLC sweep (QaScenarios.cs).
 		if (stage == 80) { if (QaScenarios.Step(Time.realtimeSinceStartup, Check)) { stage = 81; AfterDialogs(Time.realtimeSinceStartup); } return; }
 		if (stage == 14) { ReconnectCheck(); return; }
+		if (stage == 31) {
+			float now = Time.realtimeSinceStartup;
+			if (DebugSettings.godMode || now - stageAt > 12f) DropConnection(now);
+			return;
+		}
 		if (stage == 30) { EditsCheck(Time.realtimeSinceStartup); return; }
 		if (stage >= 15) { LeaveCheck(); return; }
 		if (!Session.NativeClientLoaded || Current.Game == null || Find.CurrentMap == null) return;
@@ -282,6 +287,13 @@ static partial class LockstepCommandProbe {
 
 	static void AfterUiChecks(float now) {
 		if (!GenCommandLine.CommandLineArgPassed("rimcoopqastopcheck")) { Finish(); return; }
+		if (GenCommandLine.CommandLineArgPassed("rimcoopqadevexpect")) {
+			DevTools.SetGodMode(true);
+			stage = 31; stageAt = now;
+		} else DropConnection(now);
+	}
+
+	static void DropConnection(float now) {
 		// Network failure: the guest must return to the same session on its own.
 		Session.QaDropConnection();
 		dropAt = now;
@@ -349,7 +361,9 @@ static partial class LockstepCommandProbe {
 			return;
 		}
 		if (waited < 2f) return;
-		Check("guest-reconnect", waited <= 60f, "back in the session after " + waited.ToString("F1") + " s at tick " + Find.TickManager.TicksGame);
+		bool expectGodMode = GenCommandLine.CommandLineArgPassed("rimcoopqadevexpect");
+		Check("guest-reconnect", waited <= 60f && (!expectGodMode || DebugSettings.godMode),
+			"back in the session after " + waited.ToString("F1") + " s at tick " + Find.TickManager.TicksGame + ", godMode=" + DebugSettings.godMode);
 		Check("guest-pause-notice", Session.QaPauseNotices > 0, Session.QaPauseNotices + " pause notice(s) received from the host while joining");
 		Session.Stop();
 		Find.TickManager.CurTimeSpeed = TimeSpeed.Normal;

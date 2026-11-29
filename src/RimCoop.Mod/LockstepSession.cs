@@ -434,6 +434,7 @@ public static partial class Session {
 	}
 
 	static void LockstepOnHostReloaded() {
+		DevTools.ApplyGodMode(DevTools.SharedGodMode);
 		lockHostReloadPending = false;
 		lockHostLoadStarted = false;
 		lockLoadedCheckpoint = true;
@@ -484,7 +485,7 @@ public static partial class Session {
 	// before the clock resumes and the client adopts the fresh value before its first batch.
 	static void SendRandSync(Peer peer) {
 		if (lockHost == null) return;
-		var state = new RandState { Seed = CurrentRandSeed(), Iterations = CurrentRandIterations(), Tick = lockHost.Tick };
+		var state = new RandState { Seed = CurrentRandSeed(), Iterations = CurrentRandIterations(), Tick = lockHost.Tick, GodMode = DevTools.SharedGodMode };
 		try { peer.Send(Kind.RandSync, LockstepWire.EncodeRand(state)); }
 		catch (Exception e) { Log.Warning("[RimCoop] Rand sync failed: " + e.Message); }
 	}
@@ -597,6 +598,7 @@ public static partial class Session {
 		if (lockPatherPayload != null) { try { ApplyPatherSync(lockPatherPayload); } catch (Exception e) { Log.Error("[RimCoop] Pather reconcile failed: " + e); } lockPatherPayload = null; }
 		if (lockFilthPayload != null) { try { ApplyFilthSync(lockFilthPayload); } catch (Exception e) { Log.Error("[RimCoop] Filth reconcile failed: " + e); } lockFilthPayload = null; }
 		ApplyRand(lockRand);
+		DevTools.ApplyGodMode(lockRand.GodMode);
 		NormalizeAiLists();
 		NormalizeTransients();
 		ThingTrace.Reset();
@@ -1014,7 +1016,7 @@ public static partial class Session {
 		if (client == null) return;
 		lockRand = LockstepWire.Rand(payload);
 		lockRandReady = true;
-		if (lockClient != null) { ApplyRand(lockRand); return; }
+		if (lockClient != null) { ApplyRand(lockRand); DevTools.ApplyGodMode(lockRand.GodMode); return; }
 		if (lockClient == null && lockLoadCompleted) LockstepOnClientLoaded();
 	}
 
@@ -1209,6 +1211,7 @@ public static partial class Session {
 		var research = Find.ResearchManager.GetProject();
 		parts.Add("research=" + (research?.defName ?? "-") + ":" + (research == null ? 0 : (int)Find.ResearchManager.GetProgress(research)));
 		parts.Add("caravans=" + string.Join(",", Find.WorldObjects.Caravans.OrderBy(c => c.ID).Select(c => c.ID + "@" + c.Tile)));
+		parts.Add("godMode=" + DebugSettings.godMode);
 		parts.Add("policies=" + PawnPolicyOrders.All().Count());
 		// Storage, bill and policy settings that native windows edit (D-06): a missed local edit shows up here.
 		var settingsDetail = new List<string>();
