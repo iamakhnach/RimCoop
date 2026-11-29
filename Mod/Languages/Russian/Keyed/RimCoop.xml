@@ -530,4 +530,13 @@
   <RimCoop.Dev.AreaEmpty>В выбранной области нет подходящих целей.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Целей в выбранной области: {1}.</RimCoop.Dev.AreaConfirm>
   <RimCoop.Dev.AreaDone>{0}. Обработано целей: {1}.</RimCoop.Dev.AreaDone>
+  <RimCoop.Dev.Tab.Journal>Журнал</RimCoop.Dev.Tab.Journal>
+  <RimCoop.Dev.JournalFailures>Отказы</RimCoop.Dev.JournalFailures>
+  <RimCoop.Dev.JournalCopy>Скопировать журнал</RimCoop.Dev.JournalCopy>
+  <RimCoop.Dev.JournalApplied>Выполнено</RimCoop.Dev.JournalApplied>
+  <RimCoop.Dev.JournalFailed>Отклонено</RimCoop.Dev.JournalFailed>
+  <RimCoop.Dev.JournalEmpty>Здесь пока нет команд разработчика.</RimCoop.Dev.JournalEmpty>
+  <RimCoop.Dev.JournalDesync>Последнее расхождение на тике {0}. Первое отличие в отчёте: {1}</RimCoop.Dev.JournalDesync>
+  <RimCoop.Dev.JournalDesyncNoDetails>Последнее расхождение на тике {0}. Подробности недоступны.</RimCoop.Dev.JournalDesyncNoDetails>
+  <RimCoop.Dev.JournalCopied>Журнал скопирован</RimCoop.Dev.JournalCopied>
 </LanguageData>

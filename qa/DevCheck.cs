@@ -39,7 +39,7 @@ static class DevCheck {
 
  static int shotFrames;
  static int shotPage;
- static readonly string[] ShotNames = { "overview", "things", "pawns", "map", "events", "research", "diagnostics" };
+ static readonly string[] ShotNames = { "overview", "things", "pawns", "map", "events", "research", "diagnostics", "journal" };
 
  static void Shot() {
   if (shotPage >= ShotNames.Length || Find.WindowStack.WindowOfType<DevToolsWindow>() is not DevToolsWindow window) return;
@@ -56,6 +56,15 @@ static class DevCheck {
 
  static IntVec3 FreeCell(Map map, IntVec3 near) =>
   CellFinder.TryFindRandomCellNear(near, map, 12, c => c.Standable(map) && c.GetFirstItem(map) == null && c.GetEdifice(map) == null && !c.Fogged(map), out var cell) ? cell : near;
+
+ static Plant SpawnRice(Map map, IntVec3 near) {
+  if (!CellFinder.TryFindRandomCellNear(near, map, 12,
+   c => c.Standable(map) && c.GetEdifice(map) == null && c.GetPlant(map) == null && !c.Fogged(map), out var cell))
+   throw new InvalidOperationException("No free cell for the rice fixture");
+  var rice = (Plant)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Plant_Rice"), cell, map);
+  rice.Growth = 0.2f;
+  return rice;
+ }
 
  static void Run(Map map) {
   var colonist = map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).First();
@@ -132,22 +141,27 @@ static class DevCheck {
   Check("ignite", wallCell.GetThingList(map).Any(t => t is Fire), "wooden wall cell ignited");
   DevTools.Extinguish(wallCell, map);
 
-  var rice = (Plant)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Plant_Rice"), FreeCell(map, home), map);
-  rice.Growth = 0.2f;
+  var rice = SpawnRice(map, home);
   DevTools.GrowPlants(rice.Position, map);
   Check("grow", rice.Growth == 1f, "rice growth=" + rice.Growth);
 
   // A selected rectangle grows matching plants and does not affect a plant outside it.
-  var otherRice = (Plant)GenSpawn.Spawn(DefDatabase<ThingDef>.GetNamed("Plant_Rice"),
-   FreeCell(map, home + new IntVec3(22, 0, 22)), map);
-  rice.Growth = otherRice.Growth = 0.2f;
-  bool selected = DevTools.TryArea(map, rice.Position, rice.Position, out var riceArea);
+  var secondRice = SpawnRice(map, rice.Position);
+  var outsideRice = SpawnRice(map, rice.Position + new IntVec3(26, 0, 26));
+  rice.Growth = 0.2f;
+  bool selected = DevTools.TryArea(map, secondRice.Position, rice.Position, out var riceArea);
   int plants = DevTools.CountArea(DevTools.AreaAction.Grow, map, riceArea);
   DevTools.RunArea(DevTools.AreaAction.Grow, map, riceArea);
-  Check("area-grow", selected && plants == 1 && rice.Growth == 1f && otherRice.Growth == 0.2f,
-   "inside=" + rice.Growth + " outside=" + otherRice.Growth);
+  Check("area-grow", selected && plants >= 2 && rice.Growth == 1f && secondRice.Growth == 1f && outsideRice.Growth == 0.2f,
+   "targets=" + plants + " inside=" + rice.Growth + "," + secondRice.Growth + " outside=" + outsideRice.Growth);
   Check("area-limit", !DevTools.TryArea(map, new IntVec3(0, 0, 0), new IntVec3(30, 0, 30), out _),
    "31 x 31 exceeds the permitted area");
+  var areaSuccess = DevJournal.Entries.FirstOrDefault();
+  DevTools.RunArea(DevTools.AreaAction.Grow, map, new CellRect(0, 0, 31, 31));
+  var areaRefusal = DevJournal.Entries.FirstOrDefault();
+  Check("journal-area", areaSuccess?.Command == "dev.area" && !areaSuccess.Failed &&
+   areaRefusal?.Command == "dev.area" && areaRefusal.Failed && areaSuccess.Tick == Find.TickManager.TicksGame &&
+   areaSuccess.Actor == Session.PlayerName, "applied and refused entries recorded");
 
   var oldWeather = map.weatherManager.curWeather;
   var testWeather = DefDatabase<WeatherDef>.GetNamed(oldWeather.defName == "Rain" ? "Clear" : "Rain");
@@ -234,11 +248,13 @@ static class DevCheck {
   bool researchFinished = guestResearch?.IsFinished == true;
   bool weatherChanged = map.weatherManager.curWeather == guestWeather;
   bool grewPlant = guestPlant?.Growth >= 1f;
-  bool pass = guestPlant != null && (expect ? god && steel == 75 && built && researchFinished && weatherChanged && grewPlant
+  bool areaJournal = DevJournal.Entries.Any(entry => entry.Command == "dev.area" && entry.Failed == !expect &&
+   entry.Actor == Session.PlayerName && entry.Tick >= 0);
+  bool pass = guestPlant != null && areaJournal && (expect ? god && steel == 75 && built && researchFinished && weatherChanged && grewPlant
    : !god && steel == 0 && refused && !researchFinished && !weatherChanged && !grewPlant);
   if (weatherChanged && weatherBefore != null) DevTools.SetWeather(weatherBefore, map);
   if (god) DevTools.SetGodMode(false);
-  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " areaGrowth=" + grewPlant + " refusedNotice=" + refused);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " areaGrowth=" + grewPlant + " areaJournal=" + areaJournal + " refusedNotice=" + refused);
  }
 }
 }

@@ -147,6 +147,7 @@ internal static class CoopLog {
  // ---- sessions ----
 
  internal static void SessionStarted(string role, string detail) {
+  DevJournal.Reset();
   lock (gate) { orders = failedOrders = refusals = warnings = errors = desyncs = resyncs = 0; }
   sessionStart = DateTime.Now; sessionRole = role;
   Raw(new string('=', 100));

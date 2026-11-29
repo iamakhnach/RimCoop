@@ -8,8 +8,8 @@ using UnityEngine;
 using Verse;
 
 namespace RimCoop {
-internal sealed class DevToolsWindow : Window {
- enum Page { General, Things, Pawns, Map, Events, Research, Diagnostics }
+internal sealed partial class DevToolsWindow : Window {
+ enum Page { General, Things, Pawns, Map, Events, Research, Diagnostics, Journal }
 
  static readonly Page[] Pages = (Page[])Enum.GetValues(typeof(Page));
  static readonly string[] Factions = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
@@ -79,7 +79,7 @@ internal sealed class DevToolsWindow : Window {
    }
 
    Header(r);
-   int rows = r.width < 700f ? 2 : 1;
+   int rows = r.width < 780f ? 2 : 1;
    float tabHeight = TabDrawer.TabHeight + (rows - 1) * (TabDrawer.TabHeight - 1f);
    var panel = Below(r, 57f + tabHeight);
    Widgets.DrawMenuSection(panel);
@@ -152,6 +152,7 @@ internal sealed class DevToolsWindow : Window {
      CanRun, available: def => !((ResearchProjectDef)def).IsFinished);
     break;
    case Page.Diagnostics: ScrollPage(r, 310f, Diagnostics); break;
+   case Page.Journal: Journal(r); break;
   }
  }
 

@@ -290,7 +290,7 @@ public static partial class Session {
   if(lockHost!=null&&Current.ProgramState==ProgramState.Playing){LockstepSubmitLocal(LockstepLocalIntent(action,pawn,x,z,value,def,stuff,target,mapId.Length>0?mapId:LockstepMapId(),x2,z2,option));return;}
   if(!Connected||remoteBusy||View==null||View.Scope.Length!=32){CommandStatus="Wait for connection state";return;}
   LastOutcome=null;lastCommand=new Intent{Scope=View.Scope,Id=++commandId,Action=action,Map=mapId.Length>0?mapId:View.Map,Pawn=pawn,X=x,Z=z,Value=value,Def=def,Stuff=stuff,Target=target,X2=x2,Z2=z2,Option=option};
-  client!.Send(Kind.Command,IntentWire.Encode(lastCommand));CommandStatus="Command "+lastCommand.Id+" sent";
+  client!.Send(Kind.Command,IntentWire.Encode(lastCommand));DevJournal.TrackAdmission(lastCommand);CommandStatus="Command "+lastCommand.Id+" sent";
  }
  public static void RetryLast(){if(Connected&&lastCommand!=null&&View?.Scope==lastCommand.Scope){LastOutcome=null;client!.Send(Kind.Command,IntentWire.Encode(lastCommand));CommandStatus="Retrying command "+lastCommand.Id;}}
  public static void Update(){CoopLog.Frame();LockstepFrameStart();
@@ -354,6 +354,7 @@ public static partial class Session {
       bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent);
       ClearReplies();
       var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
+      DevJournal.HostAdmission(intent,outcome,ledgers[p].Scope);
       p.Send(Kind.CommandResult,IntentWire.Encode(outcome));
       if(outcome.Accepted&&!outcome.Replayed&&intent.Action==ActionKind.World&&intent.Value==(int)WorldAction.SelectMap)CommitMap(p,intent.Option);
       if(outcome.Accepted&&!outcome.Replayed)SendReplies(p);
@@ -412,7 +413,7 @@ public static partial class Session {
 #if RIMCOOP_QA
       QaResults.Add(result);
 #endif
-      if(result.Scope!=ConnectionScope)continue;LastOutcome=result;if(!result.Accepted&&!result.Replayed)Notify(result.Reason);else CommandStatus="Command "+result.Id+": "+result.Reason+(result.Replayed?" (cached)":"");}
+      if(result.Scope!=ConnectionScope)continue;DevJournal.GuestAdmission(result);LastOutcome=result;if(!result.Accepted&&!result.Replayed)Notify(result.Reason);else CommandStatus="Command "+result.Id+": "+result.Reason+(result.Replayed?" (cached)":"");}
      else throw new InvalidDataException("Unexpected server message");
     }
    }

@@ -530,4 +530,13 @@
   <RimCoop.Dev.AreaEmpty>There are no matching targets in the selected area.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Targets in the preview: {1}.</RimCoop.Dev.AreaConfirm>
   <RimCoop.Dev.AreaDone>{0}. Targets affected: {1}.</RimCoop.Dev.AreaDone>
+  <RimCoop.Dev.Tab.Journal>Journal</RimCoop.Dev.Tab.Journal>
+  <RimCoop.Dev.JournalFailures>Refusals</RimCoop.Dev.JournalFailures>
+  <RimCoop.Dev.JournalCopy>Copy journal</RimCoop.Dev.JournalCopy>
+  <RimCoop.Dev.JournalApplied>Applied</RimCoop.Dev.JournalApplied>
+  <RimCoop.Dev.JournalFailed>Refused</RimCoop.Dev.JournalFailed>
+  <RimCoop.Dev.JournalEmpty>No developer commands match this view.</RimCoop.Dev.JournalEmpty>
+  <RimCoop.Dev.JournalDesync>Latest desync at tick {0}. First reported difference: {1}</RimCoop.Dev.JournalDesync>
+  <RimCoop.Dev.JournalDesyncNoDetails>Latest desync at tick {0}. A breakdown is unavailable.</RimCoop.Dev.JournalDesyncNoDetails>
+  <RimCoop.Dev.JournalCopied>Journal copied</RimCoop.Dev.JournalCopied>
 </LanguageData>

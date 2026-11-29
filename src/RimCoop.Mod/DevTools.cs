@@ -26,24 +26,29 @@ internal static partial class DevTools {
  const string Prefix = "dev.";
 
  internal static void Register() {
-  ModSupport.Register(Prefix + "god", c => { DebugSettings.godMode = c.Z == 1; Tell(c, c.Z == 1 ? "Dev.GodOn" : "Dev.GodOff"); return null; });
-  ModSupport.Register(Prefix + "research", ApplyResearch);
-  ModSupport.Register(Prefix + "thing", ApplySpawnThing);
-  ModSupport.Register(Prefix + "pawn", ApplySpawnPawn);
-  ModSupport.Register(Prefix + "target", ApplyTarget);
-  ModSupport.Register(Prefix + "teleport", ApplyTeleport);
-  ModSupport.Register(Prefix + "incident", ApplyIncident);
-  ModSupport.Register(Prefix + "extinguish", ApplyExtinguish);
-  ModSupport.Register(Prefix + "ignite", ApplyIgnite);
-  ModSupport.Register(Prefix + "grow", ApplyGrowth);
-  ModSupport.Register(Prefix + "disease", ApplyDisease);
-  ModSupport.Register(Prefix + "weather", ApplyWeather);
-  ModSupport.Register(Prefix + "area", ApplyArea);
+  RegisterCommand("god", c => { DebugSettings.godMode = c.Z == 1; Tell(c, c.Z == 1 ? "Dev.GodOn" : "Dev.GodOff"); return null; });
+  RegisterCommand("research", ApplyResearch);
+  RegisterCommand("thing", ApplySpawnThing);
+  RegisterCommand("pawn", ApplySpawnPawn);
+  RegisterCommand("target", ApplyTarget);
+  RegisterCommand("teleport", ApplyTeleport);
+  RegisterCommand("incident", ApplyIncident);
+  RegisterCommand("extinguish", ApplyExtinguish);
+  RegisterCommand("ignite", ApplyIgnite);
+  RegisterCommand("grow", ApplyGrowth);
+  RegisterCommand("disease", ApplyDisease);
+  RegisterCommand("weather", ApplyWeather);
+  RegisterCommand("area", ApplyArea);
  }
 
- /// <summary>Host: may this guest command run? Only dev commands are limited, and only by the host's setting.</summary>
- internal static bool GuestMay(Intent c) =>
-  c.Action != ActionKind.Dialog || c.Value != (int)DialogSync.Op.Mod || !c.Def.StartsWith(Prefix, StringComparison.Ordinal) || RimCoopSettings.Current.devTools == Everyone;
+ static void RegisterCommand(string kind, Func<Intent, string?> apply) =>
+  ModSupport.Register(Prefix + kind, c => DevJournal.Apply(c, apply));
+
+ internal static bool IsDevCommand(Intent c) =>
+  c.Action == ActionKind.Dialog && c.Value == (int)DialogSync.Op.Mod && c.Def.StartsWith(Prefix, StringComparison.Ordinal);
+
+ /// <summary>Host: may this guest command run?</summary>
+ internal static bool GuestMay(Intent c) => !IsDevCommand(c) || RimCoopSettings.Current.devTools == Everyone;
 
  /// <summary>May this player open the tools? Host and single player: the host's setting is not "off". Guests
  /// may always open them; the host refuses the commands unless it allows everyone.</summary>
@@ -93,9 +98,9 @@ internal static partial class DevTools {
  static Map? MapOf(Intent c) => Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == c.Map);
 
  static void Tell(Intent c, string key, NamedArgument arg = default, NamedArgument second = default) {
-  if (c.Scope.Length > 0 && !Session.IsLocalScope(c.Scope)) return;
   string text = second.arg != null ? CoopUi.T(key, arg, second) : arg.arg != null ? CoopUi.T(key, arg) : CoopUi.T(key);
-  Messages.Message(text, MessageTypeDefOf.SilentInput, false);
+  DevJournal.Summary(text);
+  if (c.Scope.Length == 0 || Session.IsLocalScope(c.Scope)) Messages.Message(text, MessageTypeDefOf.SilentInput, false);
  }
 
  static bool TryCommandCell(Intent c, out Map map, out IntVec3 cell) {
