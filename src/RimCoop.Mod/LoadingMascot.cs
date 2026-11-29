@@ -5,6 +5,7 @@ using UnityEngine;
 using Verse;
 
 namespace RimCoop {
+[StaticConstructorOnStartup]
 internal static class LoadingMascot {
  internal enum Scene { Signal, World, Map, Save, Transfer, Restore, Workshop, Resync }
 

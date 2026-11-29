@@ -10,6 +10,7 @@ using RimWorld.Planet;
 using Verse;
 using UnityEngine;
 namespace RimCoop {
+[StaticConstructorOnStartup]
 internal static class WorldOrders {
  sealed class Draft {public string Scope="",Map="";public Window Window=null!;public TradeDeal? Deal;}
  sealed class Offer {public string Scope="",Label="";public Game Game=null!;public Func<bool> Valid=null!;public Action Action=null!;public float Until;}

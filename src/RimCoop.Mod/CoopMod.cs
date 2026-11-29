@@ -70,10 +70,12 @@ public sealed class CoopMod : Mod {
   ModSupport.InitDeferred();
  }
 
+ /// <summary>The class's own Prepare() said no (its DLC or mod is not active): nothing to warn about.</summary>
+ static bool DeclinedByPrepare(Type type){var m=AccessTools.Method(type,"Prepare");if(m==null||!m.IsStatic||m.GetParameters().Length>0)return false;try{return m.Invoke(null,null) is bool b&&!b;}catch{return false;}}
  static (int applied,int empty,int failed) PatchClasses(IEnumerable<Type> types){
   var harmony=new Harmony("stickeers.rimcoop");int applied=0,empty=0,failed=0;
   foreach(var type in types){
-   try{int count=harmony.CreateClassProcessor(type).Patch().Count;if(count==0){empty++;Log.Warning("[RimCoop] Patch class "+type.Name+" resolved no target methods; RimWorld API may have changed.");}else applied++;}
+   try{int count=harmony.CreateClassProcessor(type).Patch().Count;if(count==0){if(DeclinedByPrepare(type))continue;empty++;Log.Warning("[RimCoop] Patch class "+type.Name+" resolved no target methods; RimWorld API may have changed.");}else applied++;}
    catch(Exception e){
     // One bad target (often a method of another mod that Harmony cannot read) must not cost the whole class:
     // the designator bridge patches every designator of every mod, and without it every order desyncs.
@@ -216,7 +218,14 @@ public static partial class Session {
   catch(Exception e){Log.Warning("[RimCoop] Could not save a copy of the colony: "+e.Message);return "";}
  }
  static void ClearClientWorld(bool resetIds=true){SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;View=null;maps.Reset();mapFailures=0;remoteBusy=false;ConnectionScope="";if(resetIds)commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();}
- static void ScheduleRetry(string reason,bool neverConnected=false){DiagConnectionLost(reason,neverConnected);ClearClientWorld();retryAt=Time.realtimeSinceStartup+retryDelay;Status=(neverConnected?"Cannot reach the host — retrying in ":"Connection lost — retrying in ")+retryDelay+"s: "+(neverConnected?ExplainConnectFailure(reason):reason);retryDelay=Math.Min(10,retryDelay*2);CoopLog.Write("NET",Status);}
+ /// <summary>When the attempts to reach the host started (-1: connected or not retrying).</summary>
+ static double retryingSince=-1;
+ const double RetryGiveUpSeconds=300;
+ static void ScheduleRetry(string reason,bool neverConnected=false){
+  // The host has been unreachable for minutes (it quit the game or stopped hosting): stop knocking.
+  double now=Time.realtimeSinceStartup;if(retryingSince<0)retryingSince=now;
+  if(now-retryingSince>RetryGiveUpSeconds){CoopLog.Write("NET","No answer from the host for "+(int)(RetryGiveUpSeconds/60)+" min; stopped reconnecting: "+reason);retryingSince=-1;retryDelay=1;joinTarget=null;ClearClientWorld();JoinRefused=CoopUi.T("Connect.GaveUp",(int)(RetryGiveUpSeconds/60));Status="Offline";return;}
+  DiagConnectionLost(reason,neverConnected);ClearClientWorld();retryAt=Time.realtimeSinceStartup+retryDelay;Status=(neverConnected?"Cannot reach the host — retrying in ":"Connection lost — retrying in ")+retryDelay+"s: "+(neverConnected?ExplainConnectFailure(reason):reason);retryDelay=Math.Min(10,retryDelay*2);CoopLog.Write("NET",Status);}
  /// <summary>What a failed first connection usually means, in words a player can act on.</summary>
  static string ExplainConnectFailure(string reason){
   var r=reason??"";
@@ -257,7 +266,7 @@ public static partial class Session {
  internal static IEnumerable<string> ConnectedGuestScopes(){foreach(var p in guests)if(p.Connected&&ledgers.TryGetValue(p,out var l))yield return l.Scope;}
  static void ResumeWorld(){worldBusy=false;hostedGame=Current.Game;foreach(var p in checkpointAfterBarrier)if(p.Connected&&guests.Contains(p))checkpointWaiting.Add(p);checkpointAfterBarrier.Clear();nextMap=nextSnapshot=nextBuildMenu=0;foreach(var p in guests)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=false}));LockstepHostStarted();Status="Hosting — world resumed";}
  public static void Stop(){CoopLog.SessionEnded("left the session");
-  SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;ResearchOrders.Reset();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();lobbyActive=false;lobbyExpanded=false;lobbyPhase="Lobby open";selectedSave="";lobbyAddress=lobbyCode="";lobbyPort=0;lobbyChat.Clear();PolicyEditorOrders.Reply=null;joinTarget=null;retryAt=0;retryDelay=1;hostedGame=null;worldBusy=false;remoteBusy=false;ConnectionScope="";nextHostPing=0;
+  SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;ResearchOrders.Reset();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();lobbyActive=false;lobbyExpanded=false;lobbyPhase="Lobby open";selectedSave="";lobbyAddress=lobbyCode="";lobbyPort=0;lobbyChat.Clear();PolicyEditorOrders.Reply=null;joinTarget=null;retryAt=0;retryDelay=1;retryingSince=-1;hostedGame=null;worldBusy=false;remoteBusy=false;ConnectionScope="";nextHostPing=0;
   if(server!=null)SteamTransport.StopHosting();server?.Dispose();server=null;client?.Dispose();client=null;
   foreach(var p in guests)p.Dispose();guests.Clear();selectedMaps.Clear();ledgers.Clear();checkpointWaiting.Clear();checkpointAfterBarrier.Clear();checkpointSenders.Clear();checkpointReceiver.Reset();checkpointCaptureQueued=false;lockHostCheckpoint=null;lockHostReloadPending=false;lockHostLoadStarted=false;lockLoadedCheckpoint=false;lockSuppressWorldBarrier=false;LockstepReset();ClearNotices();ClearPauseNotice();ClearRoster();hostPauseAnnounced=false;lockPauseReason="";nativeClientLoaded=false;returningToMenu=false;commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";transfers.Clear();publishers.Clear();mapFailures=0;ClientMapRecoveries=ClientDeltaCommits=0;maps.Reset();hostMap=null;nextMap=0;
   var pending=connecting;connecting=null;
@@ -298,7 +307,7 @@ public static partial class Session {
    if(connecting!=null&&connecting.IsCompleted){var done=connecting;connecting=null;if(done.IsFaulted){var failure=done.Exception!.GetBaseException();var why=failure.Message;Log.Message("[RimCoop] Could not connect to "+joinTarget?.Address+":"+joinTarget?.Port+": "+why);
     // The host answered and refused (other game or mods, wrong code): retrying cannot help.
     if(failure is System.IO.InvalidDataException||failure is JoinRefusedException||failure is ProtocolMismatchException){var refusal=failure as JoinRefusedException??(failure is ProtocolMismatchException pm?new JoinRefusedException(Wire.RefuseProtocol,pm.Remote+"||",Array.Empty<byte>()):new JoinRefusedException("",why,Array.Empty<byte>()));JoinRefused=ExplainRefusal(refusal);joinTarget=null;Status="Offline";Log.Message("[RimCoop] Join refused ("+refusal.Code+"): "+JoinRefused);}
-    else ScheduleRetry(why,neverConnected:true);}else{client=done.Result;SendProfile(client);retryDelay=1;Status="Connected; waiting for host snapshot";CoopLog.Write("NET","Connected to the host; waiting for the colony");nextPing=0;}}
+    else ScheduleRetry(why,neverConnected:true);}else{client=done.Result;SendProfile(client);retryDelay=1;retryingSince=-1;Status="Connected; waiting for host snapshot";CoopLog.Write("NET","Connected to the host; waiting for the colony");nextPing=0;}}
    if(client==null&&connecting==null&&joinTarget!=null&&Time.realtimeSinceStartup>=retryAt){if(Current.ProgramState!=ProgramState.Entry){if(!returningToMenu)Stop();return;}returningToMenu=false;StartConnecting();}
    RejoinAfterRestart();
    JoinProgressTick();

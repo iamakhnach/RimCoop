@@ -22,6 +22,7 @@ namespace RimCoop {
 /// there later is the same everywhere. Without a co-op session it applies at once.
 /// Pocket maps (Anomaly) and tiles that already have a map are left alone.
 /// </summary>
+[StaticConstructorOnStartup]
 internal static class MapReroll {
  const string Kind = "coop.mapreroll";
  static Texture2D? icon;   // loaded on first draw (main thread); Adjust may run on a preview thread

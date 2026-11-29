@@ -338,6 +338,7 @@
   <RimCoop.HostRefused.Protocol>A player could not join: they have another RimCoop version.</RimCoop.HostRefused.Protocol>
   <RimCoop.HostRefused.Other>A player's connection could not be accepted.</RimCoop.HostRefused.Other>
   <RimCoop.Connect.Timeout>The host does not answer. Check the address, and allow RimWorld in the host's firewall (private network).</RimCoop.Connect.Timeout>
+  <RimCoop.Connect.GaveUp>The host has not answered for {0} min, so reconnecting stopped. Join again when the host is back.</RimCoop.Connect.GaveUp>
   <RimCoop.Connect.Refused>Nobody is waiting for players at this address. Is the host's lobby open, and is the port the same?</RimCoop.Connect.Refused>
   <RimCoop.Connect.Unreachable>This address cannot be reached. Are you on the same network as the host? Over the internet, joining through Steam is easier.</RimCoop.Connect.Unreachable>
   <RimCoop.Connect.Closed>The host closed the connection right away. This usually means different RimCoop versions: update the mod for both players.</RimCoop.Connect.Closed>

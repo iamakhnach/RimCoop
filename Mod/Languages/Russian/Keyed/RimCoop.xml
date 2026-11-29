@@ -338,6 +338,7 @@
   <RimCoop.HostRefused.Protocol>Игрок не смог подключиться: у него другая версия RimCoop.</RimCoop.HostRefused.Protocol>
   <RimCoop.HostRefused.Other>Не удалось принять подключение игрока.</RimCoop.HostRefused.Other>
   <RimCoop.Connect.Timeout>Хост не отвечает. Проверьте адрес и разрешите RimWorld в брандмауэре хоста (для частной сети).</RimCoop.Connect.Timeout>
+  <RimCoop.Connect.GaveUp>Хост не отвечает уже {0} мин, переподключение остановлено. Подключитесь снова, когда хост вернётся.</RimCoop.Connect.GaveUp>
   <RimCoop.Connect.Refused>По этому адресу никто не ждёт игроков. Открыто ли лобби у хоста и совпадает ли порт?</RimCoop.Connect.Refused>
   <RimCoop.Connect.Unreachable>До этого адреса не достучаться. Вы в одной сети с хостом? Через интернет удобнее подключаться через Steam.</RimCoop.Connect.Unreachable>
   <RimCoop.Connect.Closed>Хост сразу закрыл соединение. Обычно это значит, что у вас разные версии RimCoop — обновите мод у обоих игроков.</RimCoop.Connect.Closed>
