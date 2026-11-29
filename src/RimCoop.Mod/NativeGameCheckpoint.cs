@@ -46,4 +46,21 @@ internal static class NativeGameCheckpoint {
   try{File.Delete(path);}catch(Exception e){Log.Warning("[RimCoop] Could not remove client checkpoint: "+e.Message);}
  }
 }
+
+/// <summary>
+/// Loading the shared colony draws random numbers: things that come back onto the map pick some of their state
+/// from Rand while spawning (a fire's next spread, for one, is not saved). Each computer's Rand was wherever its
+/// own game had left it, so after loading the very same save the host's and a guest's fires spread on different
+/// ticks: 74 ticks after a guest rejoined, a fire appeared only on the host. A co-op checkpoint now loads with
+/// the same seed on every computer.
+/// </summary>
+[HarmonyLib.HarmonyPatch(typeof(Game), nameof(Game.LoadGame))]
+static class CheckpointLoadSeedPatch {
+ const int Seed = 0x52434F50;
+ static void Prefix(out bool __state) {
+  __state = Session.InCoopSession && NativeGameCheckpoint.PendingPath != null;
+  if (__state) Rand.PushState(Seed);
+ }
+ static void Finalizer(bool __state) { if (__state) Rand.PopState(); }
+}
 }

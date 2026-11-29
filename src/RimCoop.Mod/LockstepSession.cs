@@ -331,11 +331,22 @@ public static partial class Session {
 	static readonly FieldInfo? haulGroupCycleField = AccessTools.Field(typeof(ListerHaulables), "groupCycleIndex");
 	static readonly FieldInfo? haulCellCyclesField = AccessTools.Field(typeof(ListerHaulables), "cellCycleIndices");
 
+	static readonly FieldInfo? fireSpreadField = AccessTools.Field(typeof(Fire), "ticksSinceSpread");
+
 	static void NormalizeTransients(Map map) {
 		try {
 			if (steadyCycleField != null && map.steadyEnvironmentEffects != null) steadyCycleField.SetValue(map.steadyEnvironmentEffects, 0);
 		} catch (Exception e) { Log.Warning("[RimCoop] Steady-effect cursor reset failed: " + e.Message); }
-		int geysers = 0;
+		int geysers = 0, fires = 0;
+		// A fire's countdown to its next spread is not saved: RimWorld rolls it again when the fire comes back
+		// after a load. Every computer sets it from the fire's ID instead, so fires spread on the same ticks.
+		if (fireSpreadField != null) foreach (var thing in map.listerThings.ThingsOfDef(ThingDefOf.Fire)) {
+			if (thing is not Fire fire) continue;
+			float interval = Math.Max(75f, 150f - (fire.fireSize - 1f) * 40f);
+			uint hash = unchecked((uint)Gen.HashCombineInt(fire.thingIDNumber, 0x46495245));
+			fireSpreadField.SetValue(fire, (int)(interval * (hash % 1000u) / 1000f));
+			fires++;
+		}
 		foreach (var thing in map.listerThings.AllThings) {
 			if (thing is not Building_SteamGeyser geyser) continue;
 			if (steamSprayerField?.GetValue(geyser) is not IntermittentSteamSprayer sprayer) continue;
@@ -344,7 +355,7 @@ public static partial class Session {
 			sprayTicksLeftField?.SetValue(sprayer, 0);
 			geysers++;
 		}
-		Log.Message("[RimCoop] Normalized transient tick state on map " + map.uniqueID + ": steady cycle 0, geysers " + geysers + ".");
+		Log.Message("[RimCoop] Normalized transient tick state on map " + map.uniqueID + ": steady cycle 0, geysers " + geysers + ", fires " + fires + ".");
 #if RIMCOOP_QA
 		// Temperature is derived from rooms, which are rebuilt on load; the host keeps live values.
 		// A checksum shows whether both peers start the resumed clock with the same thermal state.
