@@ -250,6 +250,97 @@ static class GravshipGuestPanelPatch {
 [HarmonyPatch(typeof(DesignatorManager), nameof(DesignatorManager.Select))]
 static class GravshipGuestDesignatorPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
- static bool Prefix(Designator des) => !(des is Designator_MoveGravship) || Session.Hosting || !Session.LockstepInputActive || !GravshipSync.GuestRefused();
+ static bool Prefix(Designator des) {
+  if (!(des is Designator_MoveGravship) || Session.Hosting || !Session.LockstepInputActive) return true;
+  // The game itself selects the tool when the ship reaches an existing map (inside the shared tick): no message then.
+  if (Session.InSimulation) return false;
+  return !GravshipSync.GuestRefused();
+ }
+}
+
+/// <summary>
+/// Takeoff and landing in co-op. Vanilla runs them from frames, not ticks: a render of the ship, a camera pan,
+/// half a second of real time, a long event that lifts the ship off the map (or places it on the new one), a
+/// 10-second cutscene, and only then the map is abandoned and the ship starts its flight (or the landing outcome
+/// is rolled). Each player's computer got there at a different tick while the shared clock kept running: in one
+/// log the host's ship was already flying at tick 9960 while the guest's colony was still on the old map, and a
+/// resync in the middle of the cutscene broke both games. In a co-op session the same steps run at once, inside
+/// the shared tick where the launch or landing command is applied, so every player's copy changes at the same
+/// tick; the cutscene is skipped.
+/// </summary>
+internal static class GravshipCoopFlight {
+ static readonly FieldInfo? mapField = AccessTools.Field(typeof(WorldComponent_GravshipController), "map");
+ static readonly FieldInfo? gravshipField = AccessTools.Field(typeof(WorldComponent_GravshipController), "gravship");
+ static readonly FieldInfo? takeoffTileField = AccessTools.Field(typeof(WorldComponent_GravshipController), "takeoffTile");
+ static readonly FieldInfo? landingTileField = AccessTools.Field(typeof(WorldComponent_GravshipController), "landingTile");
+ static readonly FieldInfo? anchorField = AccessTools.Field(typeof(WorldComponent_GravshipController), "mapHasGravAnchor");
+ static readonly FieldInfo? markerField = AccessTools.Field(typeof(WorldComponent_GravshipController), "landingMarker");
+ static readonly MethodInfo? resetCutscene = AccessTools.Method(typeof(WorldComponent_GravshipController), "ResetCutscene");
+ static readonly MethodInfo? placeGravship = AccessTools.Method(typeof(WorldComponent_GravshipController), "PlaceGravship");
+ static readonly MethodInfo? landingEnded = AccessTools.Method(typeof(WorldComponent_GravshipController), "LandingEnded");
+
+ /// <summary>The takeoff and landing below need every private member they touch; otherwise vanilla runs (and may desync).</summary>
+ internal static bool Ready => mapField != null && gravshipField != null && takeoffTileField != null && landingTileField != null && anchorField != null
+  && markerField != null && resetCutscene != null && placeGravship != null && landingEnded != null;
+
+ internal static bool Active => Ready && Session.InSimulation && Session.LockstepActive;
+
+ /// <summary>InitiateTakeoff + the "GeneratingGravship" long event + TakeoffEnded, without the render and the cutscene.</summary>
+ internal static void Takeoff(WorldComponent_GravshipController controller, Building_GravEngine engine, PlanetTile targetTile) {
+  var map = engine.Map;
+  bool anchor = map.listerThings.AnyThingWithDef(ThingDefOf.GravAnchor);
+  mapField!.SetValue(controller, map);
+  takeoffTileField!.SetValue(controller, map.Tile);
+  landingTileField!.SetValue(controller, targetTile);
+  anchorField!.SetValue(controller, anchor);
+  var gravship = GravshipUtility.GenerateGravship(engine);
+  if (gravship == null) { mapField.SetValue(controller, null); CoopLog.Write("WARN", "The gravship could not take off: the engine is not on a map."); return; }
+  gravshipField!.SetValue(controller, gravship);
+  if (anchor) map.GetComponent<VacuumComponent>()?.RebuildData();
+  // TakeoffEnded, minus its camera shake, sound and game speed (speed belongs to the host's clock).
+  if (!anchor) GravshipUtility.AbandonMap(map);
+  else GravshipUtility.UpdateBillDestinations(map);
+  GravshipUtility.TravelTo(gravship, map.Tile, targetTile);
+  mapField.SetValue(controller, null);
+  resetCutscene!.Invoke(controller, null);
+  CoopLog.Write("MOD", "Gravship took off inside the shared clock at tick " + Find.TickManager.TicksGame + " (cutscene skipped in co-op).");
+ }
+
+ /// <summary>InitiateLanding + the "PreparingForLanding" long event + LandingEnded, without the renders and the cutscene.</summary>
+ internal static void Land(WorldComponent_GravshipController controller, Gravship gravship, Map map, IntVec3 landingPos) {
+  mapField!.SetValue(controller, map);
+  gravshipField!.SetValue(controller, null);
+  if (markerField!.GetValue(controller) is GravshipLandingMarker marker) {
+   var bounds = CellRect.FromCellList(marker.GravshipCells).ExpandedBy(15).MovedBy(landingPos.x, landingPos.z);
+   foreach (var pawn in map.mapPawns.AllPawnsSpawned.ToList()) if (bounds.Contains(pawn.Position)) pawn.pather?.ResetToCurrentPosition();
+   WorldComponent_GravshipController.DestroyTreesAroundSubstructure(map, new HashSet<IntVec3>(marker.GravshipCells.Select(c => c + landingPos)));
+  }
+  placeGravship!.Invoke(controller, new object[] { gravship, landingPos, map });
+  gravshipField.SetValue(controller, gravship);
+  var speed = Find.TickManager.CurTimeSpeed;
+  try { landingEnded!.Invoke(controller, null); }
+  finally { Find.TickManager.CurTimeSpeed = speed; }
+  CoopLog.Write("MOD", "Gravship landed inside the shared clock at tick " + Find.TickManager.TicksGame + " (cutscene skipped in co-op).");
+ }
+}
+
+[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.InitiateTakeoff))]
+static class GravshipCoopTakeoffPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix(WorldComponent_GravshipController __instance, Building_GravEngine engine, PlanetTile targetTile) {
+  if (!GravshipCoopFlight.Active || engine?.Map == null) return true;
+  GravshipCoopFlight.Takeoff(__instance, engine, targetTile);
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.InitiateLanding))]
+static class GravshipCoopLandingPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix(WorldComponent_GravshipController __instance, Gravship gravship, Map map, IntVec3 landingPos) {
+  if (!GravshipCoopFlight.Active || gravship == null || map == null) return true;
+  GravshipCoopFlight.Land(__instance, gravship, map, landingPos);
+  return false;
+ }
 }
 }

@@ -222,10 +222,18 @@ public static partial class Session {
 		LocalEditWatcher.Clear();
 	}
 
+	/// <summary>
+	/// The loaded game is ready to run: the current map is set, or there is no map at all (a gravship in flight
+	/// after its old map was abandoned). Waiting for a current map with no maps froze the guest on "loading the
+	/// colony" and the host's checkpoint reload until its timeout.
+	/// </summary>
+	static bool MapsReady() => Find.CurrentMap != null || Find.Maps.Count == 0;
+
 	internal static void LockstepHostStarted() {
 		if (Current.ProgramState != ProgramState.Playing) return;
 		int tick = Find.TickManager.TicksGame;
 		if (lockHost != null && lockHost.Tick == tick) return;
+		bool replaced = lockHost != null;
 		lockHost = new LockstepHost(tick) { Phase = guests.Count == 0 ? LockPhase.Running : LockPhase.Paused, Window = LockWindow };
 		lockAnnouncedSpeed = -1;
 		lockClient = null;
@@ -243,6 +251,22 @@ public static partial class Session {
 		lockAccumulator = 0;
 		lockStallSince = 0;
 		Log.Message("[RimCoop] Lockstep host at tick " + tick + " with " + guests.Count + " peer(s).");
+		// The clock restarted while guests were playing on the old one (the host's tick moved outside the shared
+		// clock): the new clock is paused for them, but nobody was waiting to join, so the game stayed paused for
+		// good. They get a fresh checkpoint instead, as after a resync.
+		if (replaced) {
+			int rejoining = 0;
+			foreach (var guest in guests.ToArray()) {
+				if (!guest.Connected || lockWaiting.Contains(guest)) continue;
+				lockWaiting.Add(guest);
+				checkpointWaiting.Add(guest);
+				rejoining++;
+			}
+			if (rejoining > 0) {
+				HoldReason("HoldResync");
+				Log.Warning("[RimCoop] The host's clock restarted at tick " + tick + " while " + rejoining + " guest(s) were playing; they get a fresh checkpoint.");
+			}
+		}
 	}
 
 	internal static void LockstepPeerJoined(Peer peer) {
@@ -375,7 +399,7 @@ public static partial class Session {
 			catch (Exception e) { LockstepFailHostReload(e); }
 			return;
 		}
-		if (Current.ProgramState != ProgramState.Playing || Current.Game == null || Find.CurrentMap == null) return;
+		if (Current.ProgramState != ProgramState.Playing || Current.Game == null || !MapsReady()) return;
 		if (LongEventHandler.AnyEventNowOrWaiting || Scribe.mode != LoadSaveMode.Inactive) return;
 		if (ReferenceEquals(Current.Game, hostedGame)) {
 			if (Time.realtimeSinceStartup > lockHostLoadDeadline) LockstepFailHostReload(new TimeoutException("Checkpoint load did not replace the game"));
@@ -533,7 +557,7 @@ public static partial class Session {
 	/// <summary>RimWorld loads the Play scene asynchronously; finish the handshake once the map exists.</summary>
 	internal static void LockstepPollClientLoad() {
 		if (!lockClientPending || lockLoadCompleted || client == null) return;
-		if (Current.ProgramState != ProgramState.Playing || Current.Game == null || Find.CurrentMap == null) return;
+		if (Current.ProgramState != ProgramState.Playing || Current.Game == null || !MapsReady()) return;
 		if (LongEventHandler.AnyEventNowOrWaiting || Scribe.mode != LoadSaveMode.Inactive) return;
 		LockstepOnClientLoaded();
 	}
@@ -1301,10 +1325,19 @@ static class SimulationMapEventPatch {
 [HarmonyLib.HarmonyPatch(typeof(TickManager), nameof(TickManager.DoSingleTick))]
 [HarmonyLib.HarmonyPriority(HarmonyLib.Priority.First)]
 static class StrayTickGuardPatch {
- static bool Prefix() {
-  if (Session.InSimulation || !Session.InCoopSession) return true;
-  Session.NoteStrayTick();
-  return false;
+ // A tick started from inside a running tick. RimWorld does this when a gravship reaches a new map and the
+ // player's own "pause on load" option is on (GravshipUtility.ArriveNewMap): one player's game ran an extra
+ // tick, the clocks split by one and the session froze (host at 1244, guest at 1243).
+ static int depth;
+ static bool Prefix(out bool __state) {
+  __state = false;
+  if (!Session.InCoopSession) return true;
+  if (!Session.InSimulation) { Session.NoteStrayTick(); return false; }
+  if (depth > 0) { Session.NoteStrayTick(); return false; }
+  depth++;
+  __state = true;
+  return true;
  }
+ static void Finalizer(bool __state) { if (__state) depth--; }
 }
 }
