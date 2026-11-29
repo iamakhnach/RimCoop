@@ -621,12 +621,15 @@ public static partial class Session {
 		AnnounceHostSpeed();
 		// Up to 60x: speed mods (Smart Speed) raise the multipliers; the frame budget below still slows a heavy colony down.
 		float rate = Math.Min(60f, Find.TickManager.TickRateMultiplier);
-		if (rate <= 0f || Find.TickManager.CurTimeSpeed == TimeSpeed.Paused || HostForcePaused() || Decisions.HoldsClock) {
+		if (rate <= 0f || Find.TickManager.CurTimeSpeed == TimeSpeed.Paused || HostForcePaused() || Decisions.HoldsClock || GravshipCutscene.HoldsClock) {
 			lockAccumulator = 0;
 			lockStallSince = 0;
 			// Orders given while paused run at once on every peer in a zero-tick batch.
 			if (lockQueue.Count > 0 && host.CanIssueCommandsOnly) {
-				var paused = host.Issue(TakeLockCommands(), 0);
+				// During a gravship cutscene only orders that never touch the world go out; the rest wait.
+				var pausedCommands = GravshipCutscene.HoldsClock ? TakeLockCommands(GravshipCutscene.AllowedWhileHeld) : TakeLockCommands();
+				if (pausedCommands.Count == 0) return;
+				var paused = host.Issue(pausedCommands, 0);
 				if (paused != null) {
 					paused.RandSeed = CurrentRandSeed();
 					paused.RandIterations = CurrentRandIterations();
@@ -664,7 +667,7 @@ public static partial class Session {
 				if (commands.Count > 0) RandCallTrace.BeginIfIdle();
 #endif
 				foreach (var command in commands) ApplyLockCommand(command);
-				while (ran < cap && lockAccumulator > 0 && (ran == 0 || clock.Elapsed.TotalMilliseconds <= FrameTickBudgetMs)) {
+				while (ran < cap && lockAccumulator > 0 && !GravshipCutscene.HoldsClock && (ran == 0 || clock.Elapsed.TotalMilliseconds <= FrameTickBudgetMs)) {
 					RunSharedTick();
 					ran++;
 					lockAccumulator -= 1;
@@ -699,6 +702,30 @@ public static partial class Session {
 				LockstepScheduleResync("peer acknowledgement timeout (" + LockAckTimeout + "s)");
 			}
 		}
+	}
+
+	static List<Intent> TakeLockCommands(Func<Intent, bool> allowed) {
+		var taken = new List<Intent>();
+		for (int i = 0; i < lockQueue.Count && taken.Count < LockstepWire.MaxCommands;) {
+			if (allowed(lockQueue[i])) { taken.Add(lockQueue[i]); lockQueue.RemoveAt(i); } else i++;
+		}
+		return taken;
+	}
+
+	/// <summary>
+	/// A step of the shared simulation that the game runs from a frame, not a tick (the gravship cutscene): the
+	/// clock is held, the step runs inside the simulation context with a seed equal on every computer.
+	/// </summary>
+	internal static void EnterOutsideTick(int seed) {
+		lockSimDepth++; SimEpoch++;
+		Rand.PushState(seed);
+		ModDeterminism.BeginBatch();
+	}
+
+	internal static void ExitOutsideTick() {
+		Rand.PopState();
+		lockSimDepth--;
+		LocalEditWatcher.Record();
 	}
 
 	static List<Intent> TakeLockCommands() {
@@ -928,7 +955,9 @@ public static partial class Session {
 			case LockRoute.HostOnly: return ApplyRemote(peer, c);
 			case LockRoute.Reject: return reason;
 		}
-		if (c.Action != ActionKind.Speed) {
+		// Colony-wide notes (chat, presence, gravship cutscene) carry no map while the ship is in flight.
+		bool mapless = c.Action == ActionKind.Dialog && string.IsNullOrEmpty(c.Map);
+		if (c.Action != ActionKind.Speed && !mapless) {
 			if (Current.Game == null || !Find.Maps.Any(m => m.uniqueID.ToString() == c.Map)) return "Map no longer exists";
 		}
 		if (lockQueue.Count >= LockQueueLimit) return "Order queue is full; retry next tick";

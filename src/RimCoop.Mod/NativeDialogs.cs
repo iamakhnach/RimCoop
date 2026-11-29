@@ -23,7 +23,7 @@ namespace RimCoop {
 /// (incident offers, naming) become entries of the decisions panel on every peer (NativeDecisions.cs).
 /// </summary>
 internal static class DialogSync {
- internal enum Op { LetterChoice = 0, TreeChoice = 1, LetterRemove = 2, QuestAccept = 3, Name = 4, PawnName = 5, Trade = 6, QuestDismiss = 7, Presence = 8, LoadTransporters = 9, FormCaravan = 10, CaravanPath = 11, SplitCaravan = 12, Call = 13, Ritual = 14, PsychicRitual = 15, Permit = 16, Bill = 17, Job = 18, PawnPolicy = 19, WorldOption = 20, Blob = 21, EnterPortal = 22, Chat = 23, Ping = 24, GravLaunch = 25, GravMove = 26, GravLand = 27, GravAbort = 28, Mod = 29, TradeCounts = 30, TradeClose = 31, Qa = 99 }
+ internal enum Op { LetterChoice = 0, TreeChoice = 1, LetterRemove = 2, QuestAccept = 3, Name = 4, PawnName = 5, Trade = 6, QuestDismiss = 7, Presence = 8, LoadTransporters = 9, FormCaravan = 10, CaravanPath = 11, SplitCaravan = 12, Call = 13, Ritual = 14, PsychicRitual = 15, Permit = 16, Bill = 17, Job = 18, PawnPolicy = 19, WorldOption = 20, Blob = 21, EnterPortal = 22, Chat = 23, Ping = 24, GravLaunch = 25, GravMove = 26, GravLand = 27, GravAbort = 28, Mod = 29, TradeCounts = 30, TradeClose = 31, GravDone = 32, Qa = 99 }
 
  sealed class RefEq<T> : IEqualityComparer<T> where T : class { public bool Equals(T a, T b) => ReferenceEquals(a, b); public int GetHashCode(T o) => RuntimeHelpers.GetHashCode(o); }
 
@@ -157,6 +157,8 @@ internal static class DialogSync {
   int.TryParse(key.Substring(4), out int id) && simDialogs.TryGetValue(id, out var d) && !d.Resolved;
 
  internal static void SubmitPresence(string text) => Submit(Op.Presence, 0, text, def: Decisions.PlayerName);
+ /// <summary>This player's gravship cutscene has ended (GravshipCutscene).</summary>
+ internal static void SubmitGravDone(int startTick) => Submit(Op.GravDone, 0, startTick.ToString(System.Globalization.CultureInfo.InvariantCulture), def: Decisions.PlayerName);
 #if RIMCOOP_QA
  internal static void SubmitQa(string what) => Submit(Op.Qa, 0, what, def: Decisions.PlayerName);
 #endif
@@ -269,6 +271,7 @@ internal static class DialogSync {
    case Op.GravMove: return GravshipSync.ApplyMove(c);
    case Op.GravLand: return GravshipSync.ApplyLand(c);
    case Op.GravAbort: return GravshipSync.ApplyAbort(c);
+   case Op.GravDone: return GravshipCutscene.ApplyDone(c);
    case Op.Mod: return ModSupport.Apply(c);
 #if RIMCOOP_QA
    case Op.Qa: return QaDialogs.Apply(c);
