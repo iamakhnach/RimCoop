@@ -18,7 +18,12 @@ namespace RimCoop {
 ///    a later drop then thickened filth on one side and spawned new filth on the other: a resync;
 ///  - the same holds for CellFinder.TryFindRandomAdjacentCell (a random adjacent cell),
 ///    Toils_Ingest.TryFindAdjacentIngestionPlaceSpot (where a pawn puts food down to eat) and
-///    CellFinder.TryFindRandomEdgeCellWith (map edge cells where visitors and raiders arrive).
+///    CellFinder.TryFindRandomEdgeCellWith (map edge cells where visitors and raiders arrive);
+///  - PawnBioAndNameGenerator.TryGetRandomUnusedSolidName shuffles the game's whole list of ready-made
+///    names (PawnNameDatabaseSolid) in place and takes the first unused one. Every pawn the host or the
+///    guest had generated before (in their own games, before the session) moved that order, so new
+///    pawns got different names on each peer, and with them different relatives, backstories, traits
+///    and gear (QA scenario s-royalty-abilities: thing IDs and pawn masses went apart).
 /// While the shared simulation runs, each list is put back into the game's original order right before
 /// the method shuffles it, so the result depends on the shared Rand only. A shuffle of a fixed order is
 /// as random as the vanilla one; single player is not touched.
@@ -38,6 +43,7 @@ static class StaticShuffleDeterminism {
   foreach (var m in AccessTools.GetDeclaredMethods(typeof(CellFinder)))
    if (m.Name == nameof(CellFinder.TryFindRandomAdjacentCell) || m.Name == nameof(CellFinder.TryFindRandomEdgeCellWith)) yield return m;
   yield return AccessTools.Method(typeof(Toils_Ingest), nameof(Toils_Ingest.TryFindAdjacentIngestionPlaceSpot));
+  yield return AccessTools.Method(typeof(PawnBioAndNameGenerator), "TryGetRandomUnusedSolidName");
  }
 
  static void Prefix(MethodBase __originalMethod) {
@@ -55,10 +61,32 @@ static class StaticShuffleDeterminism {
     mapEdgeCells.SetValue(null, null);
     mapSingleEdgeCellsSize.SetValue(null, IntVec3.Invalid);
     break;
+   case "TryGetRandomUnusedSolidName":
+    ResetSolidNames();
+    break;
    case nameof(Toils_Ingest.TryFindAdjacentIngestionPlaceSpot):
     Reset(ingestCardinals, GenAdj.CardinalDirections);
     Reset(ingestDiagonals, GenAdj.DiagonalDirections);
     break;
+  }
+ }
+
+ static readonly FieldInfo solidNames = AccessTools.Field(typeof(PawnNameDatabaseSolid), "solidNames");
+ static readonly Dictionary<GenderPossibility, NameTriple[]> solidOrder = new Dictionary<GenderPossibility, NameTriple[]>();
+
+ /// <summary>Each list of ready-made names in one fixed order: by first name, nickname and last name.</summary>
+ static void ResetSolidNames() {
+  if (solidNames.GetValue(null) is not Dictionary<GenderPossibility, List<NameTriple>> lists) return;
+  foreach (var pair in lists) {
+   var list = pair.Value;
+   if (list == null) continue;
+   if (!solidOrder.TryGetValue(pair.Key, out var order) || order.Length != list.Count) {
+    order = list.OrderBy(n => n.First, System.StringComparer.Ordinal).ThenBy(n => n.Nick, System.StringComparer.Ordinal)
+     .ThenBy(n => n.Last, System.StringComparer.Ordinal).ToArray();
+    solidOrder[pair.Key] = order;
+   }
+   list.Clear();
+   list.AddRange(order);
   }
  }
 
