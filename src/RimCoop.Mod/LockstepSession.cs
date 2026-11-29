@@ -676,6 +676,7 @@ public static partial class Session {
 			try {
 				UiCacheGuard.ForgetUiAnswers(commands.Count);
 				ModDeterminism.BeginBatch();
+				DevTools.EnforceSharedGodMode();
 #if RIMCOOP_QA
 				if (commands.Count > 0) RandCallTrace.BeginIfIdle();
 #endif
@@ -763,7 +764,7 @@ public static partial class Session {
 
 	static void ApplyLockBatch(StepBatch batch) {
 		lockSimDepth++; SimEpoch++;
-		try { ModDeterminism.BeginBatch(); ApplyLockBatchInner(batch); }
+		try { ModDeterminism.BeginBatch(); DevTools.EnforceSharedGodMode(); ApplyLockBatchInner(batch); }
 		finally { lockSimDepth--; }
 		LocalEditWatcher.Record();
 	}

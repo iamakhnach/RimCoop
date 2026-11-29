@@ -68,6 +68,17 @@ internal static partial class DevTools {
   DebugSettings.godMode = enabled;
  }
 
+ /// <summary>
+ /// God mode changes the result of shared orders (instant building), so it is part of the shared state and
+ /// changes only through the shared "god" command. A local switch (the game's own debug settings, a mod) is
+ /// put back before each batch of the shared simulation, so every copy simulates with the same value.
+ /// </summary>
+ internal static void EnforceSharedGodMode() {
+  if (DebugSettings.godMode == SharedGodMode) return;
+  DebugSettings.godMode = SharedGodMode;
+  CoopLog.Write("DEV", "Local god mode switch undone: the shared value is " + (SharedGodMode ? "on" : "off") + ".");
+ }
+
  // ---- sending ----
 
  static void Send(string kind, Map? map, string option, int target = 0, int z = 0) {
