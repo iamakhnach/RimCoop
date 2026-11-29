@@ -124,6 +124,8 @@
   <RimCoop.AnsweringWhat>{0} is answering: {1}</RimCoop.AnsweringWhat>
   <RimCoop.GravHostPlaces>The host chooses where the gravship lands.</RimCoop.GravHostPlaces>
   <RimCoop.GravHostChoosing>{0} is choosing where the gravship lands — you see where it is placed</RimCoop.GravHostChoosing>
+  <RimCoop.GravWaitingCutscene>Waiting for the gravship cutscene to finish for the other players</RimCoop.GravWaitingCutscene>
+  <RimCoop.GravSaveAfterCutscene>You can save once the gravship cutscene is over</RimCoop.GravSaveAfterCutscene>
   <RimCoop.DecisionWatch>Watch</RimCoop.DecisionWatch>
   <RimCoop.DecisionWatchTip>Open a copy of the window {0} is deciding in</RimCoop.DecisionWatchTip>
   <RimCoop.DecisionWatching>{0} is deciding — you are only watching</RimCoop.DecisionWatching>

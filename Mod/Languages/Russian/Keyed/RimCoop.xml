@@ -124,6 +124,8 @@
   <RimCoop.AnsweringWhat>{0} отвечает: {1}</RimCoop.AnsweringWhat>
   <RimCoop.GravHostPlaces>Место посадки корабля выбирает хост.</RimCoop.GravHostPlaces>
   <RimCoop.GravHostChoosing>{0} выбирает место посадки корабля — вы видите, куда он его ставит</RimCoop.GravHostChoosing>
+  <RimCoop.GravWaitingCutscene>Ждём, пока заставка корабля закончится у остальных игроков</RimCoop.GravWaitingCutscene>
+  <RimCoop.GravSaveAfterCutscene>Сохранить можно после заставки корабля</RimCoop.GravSaveAfterCutscene>
   <RimCoop.DecisionWatch>Смотреть</RimCoop.DecisionWatch>
   <RimCoop.DecisionWatchTip>Открыть копию окна, в котором сейчас решает {0}</RimCoop.DecisionWatchTip>
   <RimCoop.DecisionWatching>Решает {0} — вы только смотрите</RimCoop.DecisionWatching>

@@ -8,6 +8,8 @@ public static partial class Session {
  static void QueueNativeCheckpoint(){
   checkpointWaiting.RemoveWhere(p=>!p.Connected);
   if(checkpointCaptureQueued||checkpointWaiting.Count==0||server==null||worldBusy||Current.ProgramState!=ProgramState.Playing)return;
+  // Not in the middle of a gravship cutscene: such a save holds a half-done takeoff or landing (it broke both games once).
+  if(GravshipCutscene.Running)return;
   // Snapshot the waiters now: the capture runs in a LongEvent and its world barrier must not
   // re-arm the same peers (that caused an endless capture loop).
   var targets=checkpointWaiting.Where(p=>guests.Contains(p)).ToArray();
