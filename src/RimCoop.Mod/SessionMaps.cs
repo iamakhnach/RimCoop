@@ -34,6 +34,10 @@ public static partial class Session {
    var snapshot=Capture(group.Key);
    foreach(var entry in group){snapshot.Scope=ledgers[entry.Peer].Scope;entry.Peer.Send(Kind.Snapshot,Wire.Snapshot(snapshot));}
   }
+  // A guest with no map to look at (it joined while the gravship was flying and the colony has no map) still
+  // needs a snapshot: it carries the scope the guest's orders are sent with (chat, presence, the cutscene).
+  ColonyView? mapless=null;
+  foreach(var peer in guests.Where(p=>p.Connected&&GuestMap(p)==null)){mapless??=Capture(mapless:true);mapless.Scope=ledgers[peer].Scope;peer.Send(Kind.Snapshot,Wire.Snapshot(mapless));}
  }
  static void HostFeeds(double now){
   if(lockHost!=null&&!LegacyFeeds()){LockstepFeeds(now);return;}

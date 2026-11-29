@@ -412,8 +412,8 @@ public static partial class Session {
  // Window replies produced by the last executed command (inspect panels, policy editor, care, ...).
  static void ClearReplies(){PawnCareOrders.Reply=null;PolicyEditorOrders.Reply=null;BuildingOrders.Reply=null;ColonyInfoOrders.Reply=null;WorldOrders.Reply=null;}
  static void SendReplies(Peer p){if(WorldOrders.Reply is NativePanel native)p.Send(Kind.NativePanel,PlanetWire.Encode(native));if(ColonyInfoOrders.Reply is ObjectInfo detail)p.Send(Kind.ObjectInfo,InfoWire.Encode(detail));if(BuildingOrders.Reply is BuildingState building)p.Send(Kind.BuildingState,BuildingWire.Encode(building));if(PawnCareOrders.Reply is PawnCareState care)p.Send(Kind.PawnCareState,PawnCareWire.Encode(care));if(PolicyEditorOrders.Reply is PolicyEditorState editor)p.Send(Kind.PolicyEditorState,PolicyEditorWire.Encode(editor));ClearReplies();}
- static ColonyView Capture(Map? selectedMap=null){
-  var map=selectedMap??Find.CurrentMap;
+ static ColonyView Capture(Map? selectedMap=null,bool mapless=false){
+  var map=mapless?null:selectedMap??Find.CurrentMap;
   var v=new ColonyView{Tick=Find.TickManager.TicksGame,Speed=Math.Min(3,(int)Find.TickManager.CurTimeSpeed),CanControl=AllowControl,CanOrder=AllowOrders,CanBuild=AllowBuild,ForcedPause=Find.TickManager.ForcePaused,PauseReason=Find.TickManager.ForcePaused?(Find.WindowStack.WindowsForcePause?"Host dialog pauses simulation":"Host world action pauses simulation"):""};
   if(map==null){v.PawnDigest=SyncDigest.Pawns(v.Pawns);return v;}v.Map=map.uniqueID.ToString();v.Width=map.Size.x;v.Height=map.Size.z;
   foreach(var p in map.mapPawns.AllPawnsSpawned.OrderBy(p=>p.thingIDNumber)){
