@@ -273,6 +273,7 @@
   <RimCoop.ModCompat.Self>This is RimCoop itself.</RimCoop.ModCompat.Self>
   <RimCoop.ModCompat.Official>Base game or official expansion.</RimCoop.ModCompat.Official>
   <RimCoop.ModCompat.Listed>Verdict from RimCoop's list of checked mods.</RimCoop.ModCompat.Listed>
+  <RimCoop.ModCompat.TranslationOnlyNote>This package contains only localization files and package metadata.</RimCoop.ModCompat.TranslationOnlyNote>
   <RimCoop.ModCompat.XmlOnlyNote>The mod has no assemblies (.dll), only defs, XML patches and textures. Such mods almost always work when every player has the same files.</RimCoop.ModCompat.XmlOnlyNote>
   <RimCoop.ModCompat.CodeNote>The mod has code that has not been checked for RimCoop yet. It may work, or it may cause desyncs.</RimCoop.ModCompat.CodeNote>
   <RimCoop.ModCompat.Inactive>A detailed code check appears once the mod is enabled and the game restarted.</RimCoop.ModCompat.Inactive>

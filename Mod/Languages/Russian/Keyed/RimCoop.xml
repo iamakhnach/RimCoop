@@ -273,6 +273,7 @@
   <RimCoop.ModCompat.Self>Это сам RimCoop.</RimCoop.ModCompat.Self>
   <RimCoop.ModCompat.Official>Основная игра или официальное дополнение.</RimCoop.ModCompat.Official>
   <RimCoop.ModCompat.Listed>Оценка из списка проверенных модов RimCoop.</RimCoop.ModCompat.Listed>
+  <RimCoop.ModCompat.TranslationOnlyNote>Пакет содержит только файлы локализации и метаданные мода.</RimCoop.ModCompat.TranslationOnlyNote>
   <RimCoop.ModCompat.XmlOnlyNote>В моде нет сборок (.dll) — только дефы, XML-патчи и текстуры. Такие моды почти всегда работают, если у всех игроков одинаковые файлы.</RimCoop.ModCompat.XmlOnlyNote>
   <RimCoop.ModCompat.CodeNote>В моде есть код, и на совместимость с RimCoop его ещё не проверяли. Мод может работать, а может вызывать рассинхрон.</RimCoop.ModCompat.CodeNote>
   <RimCoop.ModCompat.Inactive>Подробная проверка кода появится, когда мод будет включён и игра перезапущена.</RimCoop.ModCompat.Inactive>

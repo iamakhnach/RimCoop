@@ -152,6 +152,33 @@ public static class ModCompatRules {
   return scan != null && scan.UsesMpApi ? ModCompatStatus.MpApi : ModCompatStatus.Unchecked;
  }
 
+ /// <summary>Only files RimWorld loads as translations, plus package metadata and documentation.</summary>
+ public static bool IsTranslationOnly(IEnumerable<string> relativeFiles) {
+  bool hasTranslation = false;
+  foreach (var file in relativeFiles) {
+   string[] parts = file.Replace('\\', '/').Split('/');
+   string name = parts[parts.Length - 1].ToLowerInvariant();
+   string extension = Path.GetExtension(name);
+   if (name == ".ds_store" || parts.Length == 1 && (name == "loadfolders.xml" ||
+       (extension == ".md" || extension == ".txt" || extension == "") &&
+       (name.StartsWith("readme", StringComparison.Ordinal) || name.StartsWith("license", StringComparison.Ordinal) ||
+        name.StartsWith("changelog", StringComparison.Ordinal)))) continue;
+   if (parts.Length == 2 && parts[0].Equals("About", StringComparison.OrdinalIgnoreCase) &&
+       (extension == ".png" || extension == ".jpg" || name == "about.xml" ||
+        name == "publishedfileid.txt" || name == "manifest.xml")) continue;
+
+   int languageFolder = Array.FindIndex(parts, p => p.Equals("Languages", StringComparison.OrdinalIgnoreCase));
+   if (languageFolder < 0 || parts.Length < languageFolder + 3) return false;
+   if (parts.Length == languageFolder + 3 && name == "languageinfo.xml") continue;
+   if (parts.Length <= languageFolder + 3) return false;
+   string kind = parts[languageFolder + 2].ToLowerInvariant();
+   if (!((kind == "keyed" || kind == "definjected") && extension == ".xml" ||
+         kind == "strings" && extension == ".txt")) return false;
+   hasTranslation = true;
+  }
+  return hasTranslation;
+ }
+
  /// <summary>Randomness and clocks are rewritten by RimCoop in every mod (deterministic inside the simulation); threads are not.</summary>
  public static bool AutoFixed(string api) =>
   api == "UnityEngine.Random" || api == "System.Random" || FixedTime.Contains(api)

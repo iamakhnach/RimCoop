@@ -14,7 +14,7 @@ namespace RimCoop {
 /// <summary>
 /// Co-op compatibility of every mod, shown in the game's mod list: a short coloured tag at the end of
 /// each row and a tooltip with the explanation. Mods RimCoop has checked come from
-/// Mod/Compat/ModCompat.xml; for the others the verdict is automatic: no assemblies → XmlOnly; an
+/// Mod/Compat/ModCompat.xml; for the others the verdict is automatic: translation-only packs → Native, other packs without assemblies → XmlOnly; an
 /// active mod's assemblies are scanned (Harmony patches, own windows, calls that desynchronize inside
 /// the simulation — randomness outside Verse.Rand, wall-clock time, threads).
 /// </summary>
@@ -39,7 +39,7 @@ internal static class ModCompatBook {
 
  sealed class Info {
   public ModCompatEntry? Entry;
-  public bool Official, Self, HasCode, Active, Scanned;
+  public bool Official, Self, HasCode, TranslationOnly, Active, Scanned;
   public ModScanResult? Scan;
   public ModCompatStatus Status;
  }
@@ -52,6 +52,7 @@ internal static class ModCompatBook {
    if (!info.Official && !info.Self) {
     info.Entry = Table.Find(mod.PackageIdNonUnique, SteamId(mod));
     info.HasCode = info.Entry == null && HasAssemblies(mod);
+    info.TranslationOnly = info.Entry == null && !info.HasCode && IsTranslationOnly(mod);
    }
    infos[mod] = info;
   }
@@ -63,7 +64,7 @@ internal static class ModCompatBook {
    info.Scanned = true;
    try { info.Scan = ModScanner.Scan(pack); } catch (Exception e) { Log.Warning("[RimCoop] Could not scan " + mod.PackageIdNonUnique + ": " + e.Message); }
   }
-  info.Status = info.Self ? ModCompatStatus.Native : ModCompatRules.Evaluate(info.Entry, info.Official, info.HasCode, info.Scan);
+  info.Status = info.Self || info.TranslationOnly ? ModCompatStatus.Native : ModCompatRules.Evaluate(info.Entry, info.Official, info.HasCode, info.Scan);
   return info;
  }
 
@@ -84,6 +85,16 @@ internal static class ModCompatBook {
    }
   } catch { }
   return false;
+ }
+
+ static bool IsTranslationOnly(ModMetaData mod) {
+  var root = mod.RootDir?.FullName;
+  if (root == null) return false;
+  try {
+   return ModCompatRules.IsTranslationOnly(Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)
+    .Select(file => file.Substring(root.Length).TrimStart('/', '\\')));
+  } catch (IOException) { return false; }
+  catch (UnauthorizedAccessException) { return false; }
  }
 
  static ModContentPack? Loaded(ModMetaData mod) =>
@@ -130,6 +141,8 @@ internal static class ModCompatBook {
    string note = info.Entry.Note(LanguageDatabase.activeLanguage?.folderName ?? "English");
    if (note.Length > 0) sb.Append("\n\n").Append(note);
    sb.Append("\n\n").Append(CoopUi.T("ModCompat.Listed").Colorize(CoopUi.Subtle));
+  } else if (info.TranslationOnly) {
+   sb.Append("\n\n").Append(CoopUi.T("ModCompat.TranslationOnlyNote"));
   } else if (!info.HasCode) {
    sb.Append("\n\n").Append(CoopUi.T("ModCompat.XmlOnlyNote"));
   } else {

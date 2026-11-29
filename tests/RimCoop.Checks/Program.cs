@@ -321,6 +321,14 @@ const string CompatSample="<ModCompat><mod packageId=\"Author.Mod\" steamId=\"12
 Check("mod compatibility list parses entries, notes and paragraphs",()=>{var t=ModCompatTable.Parse(CompatSample);Assert(t.Entries.Count==2);var e=t.Find("Author.Mod",null)!;Assert(e.Status==ModCompatStatus.NeedsWork&&e.Name=="Mod"&&e.Note("Russian")=="Строка продолжение\nабзац"&&e.Note("German")=="Line");});
 Check("mod compatibility lookup ignores case, duplicate suffixes and falls back to the Workshop id",()=>{var t=ModCompatTable.Parse(CompatSample);Assert(t.Find("author.mod_steam","")!=null&&t.Find("AUTHOR.MOD_copy",null)!=null&&t.Find("renamed.id","123")!.PackageId=="Author.Mod"&&t.Find("other",null)==null&&t.Find("other","0")==null);});
 Check("mod compatibility list rejects unknown status, automatic status, duplicates and wrong root",()=>{Reject(()=>ModCompatTable.Parse("<ModCompat><mod packageId=\"a\" status=\"Maybe\"/></ModCompat>"));Reject(()=>ModCompatTable.Parse("<ModCompat><mod packageId=\"a\" status=\"XmlOnly\"/></ModCompat>"));Reject(()=>ModCompatTable.Parse("<ModCompat><mod packageId=\"a\" status=\"Native\"/><mod packageId=\"A\" status=\"Native\"/></ModCompat>"));Reject(()=>ModCompatTable.Parse("<Mods/>"));Reject(()=>ModCompatTable.Parse("<ModCompat><mod status=\"Native\"/></ModCompat>"));Reject(()=>ModCompatTable.Parse("not xml"));});
+Check("only translation packages get automatic OK", ()=>{
+ var localization = new[] { "About/About.xml", "About/Preview.png", "LoadFolders.xml", "1.6/Languages/Russian/Keyed/Text.xml",
+  "Common/Languages/Russian/DefInjected/ThingDef/Labels.xml", "Languages/Russian/Strings/Names/Names.txt" };
+ Assert(ModCompatRules.IsTranslationOnly(localization));
+ Assert(!ModCompatRules.IsTranslationOnly(new[] { "About/About.xml" }));
+ foreach (var gameplayFile in new[] { "1.6/Patches/Balance.xml", "Defs/Game.xml", "Assemblies/Mod.dll", "Textures/Things/Thing.png" })
+  Assert(!ModCompatRules.IsTranslationOnly(localization.Append(gameplayFile)));
+});
 Check("mod compatibility verdict: official, listed, no code, scanned",()=>{var listed=new ModCompatEntry{Status=ModCompatStatus.Limited};var risky=new ModScanResult();risky.Risky.Add("A.B -> UnityEngine.Random");
  Assert(ModCompatRules.Evaluate(null,true,true,risky)==ModCompatStatus.Native&&ModCompatRules.Evaluate(listed,false,true,risky)==ModCompatStatus.Limited&&ModCompatRules.Evaluate(null,false,false,null)==ModCompatStatus.XmlOnly
   &&ModCompatRules.Evaluate(null,false,true,null)==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,new ModScanResult())==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,risky)==ModCompatStatus.Suspicious);
