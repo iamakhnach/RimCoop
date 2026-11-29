@@ -528,6 +528,8 @@
   <RimCoop.Dev.Area.Grow>Grow plants</RimCoop.Dev.Area.Grow>
   <RimCoop.Dev.Area.Extinguish>Extinguish fires</RimCoop.Dev.Area.Extinguish>
   <RimCoop.Dev.Area.Clean>Clear filth</RimCoop.Dev.Area.Clean>
+  <RimCoop.Dev.Area.Kill>Kill pawns</RimCoop.Dev.Area.Kill>
+  <RimCoop.Dev.Area.Destroy>Delete objects</RimCoop.Dev.Area.Destroy>
   <RimCoop.Dev.AreaFirst>Pick the first corner · Right click to cancel</RimCoop.Dev.AreaFirst>
   <RimCoop.Dev.AreaSecond>Pick the opposite corner · Right click to cancel</RimCoop.Dev.AreaSecond>
   <RimCoop.Dev.AreaSize>Area {0} × {1} = {2} of {3} cells</RimCoop.Dev.AreaSize>

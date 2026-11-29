@@ -7,7 +7,7 @@ using Verse;
 
 namespace RimCoop {
 internal static partial class DevTools {
- internal enum AreaAction { Heal, Repair, Grow, Extinguish, Clean }
+ internal enum AreaAction { Heal, Repair, Grow, Extinguish, Clean, Kill, Destroy }
  internal const int MaxAreaCells = 900;
 
  internal static string AreaLabel(AreaAction action) => CoopUi.T("Dev.Area." + action);
@@ -31,6 +31,8 @@ internal static partial class DevTools {
    AreaAction.Grow => thing is Plant plant && plant.Growth < 1f,
    AreaAction.Extinguish => thing.def == ThingDefOf.Fire,
    AreaAction.Clean => thing is Filth,
+   AreaAction.Kill => thing is Pawn victim && !victim.Dead,
+   AreaAction.Destroy => thing.def.destroyable && thing.def.category != ThingCategory.Mote,
    _ => false
   });
 
@@ -60,6 +62,14 @@ internal static partial class DevTools {
      break;
     case AreaAction.Extinguish:
     case AreaAction.Clean:
+     thing.Destroy(DestroyMode.Vanish);
+     break;
+    case AreaAction.Kill:
+     var victim = (Pawn)thing;
+     if (victim.Dead) continue;
+     victim.Kill(null);
+     break;
+    case AreaAction.Destroy:
      thing.Destroy(DestroyMode.Vanish);
      break;
    }

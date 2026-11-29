@@ -528,6 +528,8 @@
   <RimCoop.Dev.Area.Grow>Вырастить растения</RimCoop.Dev.Area.Grow>
   <RimCoop.Dev.Area.Extinguish>Потушить пожары</RimCoop.Dev.Area.Extinguish>
   <RimCoop.Dev.Area.Clean>Убрать грязь</RimCoop.Dev.Area.Clean>
+  <RimCoop.Dev.Area.Kill>Убить пешек</RimCoop.Dev.Area.Kill>
+  <RimCoop.Dev.Area.Destroy>Удалить объекты</RimCoop.Dev.Area.Destroy>
   <RimCoop.Dev.AreaFirst>Выберите первый угол · ПКМ для отмены</RimCoop.Dev.AreaFirst>
   <RimCoop.Dev.AreaSecond>Выберите противоположный угол · ПКМ для отмены</RimCoop.Dev.AreaSecond>
   <RimCoop.Dev.AreaSize>Область {0} × {1} = {2} из {3} клеток</RimCoop.Dev.AreaSize>
