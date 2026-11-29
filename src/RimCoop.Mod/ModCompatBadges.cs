@@ -106,6 +106,7 @@ internal static class ModCompatBook {
 
  internal static Color ColorOf(ModCompatStatus s) => s switch {
   ModCompatStatus.Native => CoopUi.Good,
+  ModCompatStatus.ScanOk => CoopUi.Good,
   ModCompatStatus.Limited => new Color(0.8f, 0.85f, 0.45f),
   ModCompatStatus.XmlOnly => new Color(0.6f, 0.75f, 0.55f),
   ModCompatStatus.Unchecked => CoopUi.Subtle,
@@ -146,14 +147,15 @@ internal static class ModCompatBook {
   } else if (!info.HasCode) {
    sb.Append("\n\n").Append(CoopUi.T("ModCompat.XmlOnlyNote"));
   } else {
-   sb.Append("\n\n").Append(CoopUi.T("ModCompat.CodeNote"));
+   if (info.Status != ModCompatStatus.ScanOk) sb.Append("\n\n").Append(CoopUi.T("ModCompat.CodeNote"));
    if (info.Scan == null) sb.Append("\n\n").Append(CoopUi.T(info.Scanned ? "ModCompat.ScanFailed" : "ModCompat.Inactive").Colorize(CoopUi.Subtle));
    else {
     var scan = info.Scan;
-    sb.Append("\n\n").Append(CoopUi.T("ModCompat.ScanSummary", scan.Patches, scan.Windows));
+    sb.Append("\n\n").Append(CoopUi.T("ModCompat.ScanSummary", scan.Roots, scan.Reached, scan.Patches, scan.Windows));
     if (scan.Windows > 0) sb.Append(' ').Append(CoopUi.T("ModCompat.ScanWindows"));
     if (scan.UsesMpApi) sb.Append("\n").Append(CoopUi.T("ModCompat.MpApiNote"));
     if (scan.Fixed.Count > 0) sb.Append("\n").Append(CoopUi.T("ModCompat.ScanFixed", scan.Fixed.Count));
+    if (!scan.Complete) sb.Append("\n").Append(CoopUi.T("ModCompat.ScanIncomplete"));
     if (scan.Risky.Count == 0) sb.Append("\n").Append(CoopUi.T("ModCompat.ScanClean"));
     else {
      sb.Append("\n").Append(CoopUi.T("ModCompat.ScanRisky"));
@@ -162,6 +164,7 @@ internal static class ModCompatBook {
     }
    }
   }
+  if (info.Scan != null) sb.Append("\n\n").Append(CoopUi.T("ModCompat.ScanLimit").Colorize(CoopUi.Subtle));
   sb.Append("\n\n").Append(CoopUi.T("ModCompat.SameFiles").Colorize(CoopUi.Subtle));
   return sb.ToString();
  }
@@ -169,49 +172,248 @@ internal static class ModCompatBook {
 }
 
 /// <summary>Static look at a loaded mod's code: its Harmony patches, its windows and its risky calls.</summary>
+/// <summary>
+/// The automatic check of a loaded mod's code. It does not look at every method alike: interface code (windows,
+/// tabs, drawing, tooltips) runs only on the computer of the player using it, and RimCoop's window watch
+/// (ModWindowWatch) already sends what mod windows change. A desync comes from code that runs in the shared
+/// simulation on every computer and gives different results there. So the scan
+///  1. finds the mod's entry points into the simulation: overrides of the game's methods that run during play
+///     (ticks, jobs, work givers, incidents, comps, hediffs, map/world/game components, designations), the
+///     actions of its buttons and menu options (RimCoop replays them on every computer), and its Harmony
+///     patches of game logic;
+///  2. follows every call from there through the mod's own code (including lambdas, iterators, overrides in the
+///     mod and interface implementations);
+///  3. on that path, reports calls that read one player's own state (the map on screen, selection, camera,
+///     open windows, preferences, input, frame counter, files), run work on another thread, a coroutine or a
+///     later frame, use reference hashes, or draw randomness or time that RimCoop does not make identical.
+/// Nothing found and every method readable: OK. Randomness through System.Random/UnityEngine.Random and
+/// clocks are made identical by RimCoop itself (ModDeterminism) and are only counted.
+/// </summary>
 internal static class ModScanner {
+ static readonly Assembly gameAssembly = typeof(Thing).Assembly;
+ const BindingFlags All = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+
+ /// <summary>Game types whose code is interface only (their buttons' actions are handled separately).</summary>
+ static readonly Type[] InterfaceTypes = new[] {
+  typeof(Window), typeof(ITab), typeof(Gizmo), typeof(Mod), typeof(ModSettings), typeof(MainButtonWorker), typeof(Alert),
+  typeof(PawnColumnWorker), typeof(Graphic), typeof(SectionLayer), typeof(Listing), typeof(Designator),
+  AccessTools.TypeByName("Verse.PawnRenderNode"), AccessTools.TypeByName("Verse.PawnRenderNodeWorker"),
+  AccessTools.TypeByName("Verse.PawnRenderSubWorker"), typeof(Def), typeof(MainTabsRoot), typeof(UIRoot), typeof(LanguageDatabase),
+  typeof(LoadedModManager), typeof(PlayDataLoader), typeof(Root), typeof(MainMenuDrawer),
+ }.Where(t => t != null).ToArray()!;
+
+ // Harmony's patch list, read once for all mods of one look at the mod list (it takes most of a scan).
+ static List<(MethodBase original, Patches info)>? patchCache;
+ static float patchCacheAt = -100f;
+
+ static List<(MethodBase original, Patches info)> AllPatches() {
+  if (patchCache == null || UnityEngine.Time.realtimeSinceStartup - patchCacheAt > 30f) {
+   patchCache = new List<(MethodBase, Patches)>();
+   foreach (var original in Harmony.GetAllPatchedMethods().ToList()) {
+    var info = Harmony.GetPatchInfo(original);
+    if (info != null) patchCache.Add((original, info));
+   }
+   patchCacheAt = UnityEngine.Time.realtimeSinceStartup;
+  }
+  return patchCache;
+ }
+
  internal static ModScanResult Scan(ModContentPack pack) {
   var result = new ModScanResult();
   var assemblies = new HashSet<Assembly>(pack.assemblies.loadedAssemblies.Where(a => !IsHarmony(a)));
   if (assemblies.Count == 0) return result;
-  foreach (var original in Harmony.GetAllPatchedMethods().ToList()) {
-   var info = Harmony.GetPatchInfo(original);
-   if (info == null) continue;
-   foreach (var patch in info.Prefixes.Concat(info.Postfixes).Concat(info.Transpilers).Concat(info.Finalizers))
-    if (patch.PatchMethod?.DeclaringType != null && assemblies.Contains(patch.PatchMethod.DeclaringType.Assembly)) result.Patches++;
-  }
-  var seen = new HashSet<string>(StringComparer.Ordinal);
   result.UsesMpApi = assemblies.Any(a => { try { return a.GetReferencedAssemblies().Any(r => r.Name == "0MultiplayerAPI"); } catch { return false; } });
-  foreach (var assembly in assemblies) {
-   foreach (var type in TypesOf(assembly)) {
+
+  // Every method of the mod, the overrides of each virtual method and the implementations of each interface method.
+  var methods = new List<MethodBase>();
+  var overrides = new Dictionary<MethodBase, List<MethodBase>>();
+  var byType = new Dictionary<Type, List<MethodBase>>();
+  foreach (var assembly in assemblies)
+   foreach (var type in TypesOf(assembly, result)) {
     if (typeof(Window).IsAssignableFrom(type) && !type.IsAbstract) result.Windows++;
-    MethodBase[] methods;
-    try { methods = type.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly).Cast<MethodBase>().Concat(type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)).ToArray(); } catch { continue; }
-    foreach (var method in methods) {
-     if (method.IsAbstract || method.ContainsGenericParameters) continue;
-     result.Methods++;
-     foreach (var called in IlCalls.Of(method)) {
-      var api = ModCompatRules.RiskOf(called.DeclaringType?.FullName ?? "", called.Name);
-      if (api == null) continue;
-      string line = Readable(type) + "." + method.Name + " -> " + api;
-      if (seen.Add(line)) (ModCompatRules.AutoFixed(api) ? result.Fixed : result.Risky).Add(line);
+    MethodBase[] declared;
+    try { declared = type.GetMethods(All).Cast<MethodBase>().Concat(type.GetConstructors(All)).ToArray(); } catch { result.Complete = false; continue; }
+    byType[type] = declared.ToList();
+    foreach (var method in declared) {
+     if (!HasCode(method)) continue;
+     methods.Add(method);
+     if (method is MethodInfo mi && mi.IsVirtual) {
+      var root = mi.GetBaseDefinition();
+      if (!overrides.TryGetValue(root, out var list)) overrides[root] = list = new List<MethodBase>();
+      list.Add(method);
      }
     }
+    if (type.IsInterface) continue;
+    Type[] interfaces;
+    try { interfaces = type.GetInterfaces(); } catch { continue; }
+    foreach (var face in interfaces) {
+     if (!assemblies.Contains(face.Assembly)) continue;
+     try {
+      var map = type.GetInterfaceMap(face);
+      for (int i = 0; i < map.InterfaceMethods.Length; i++) {
+       var key = Definition(map.InterfaceMethods[i]);
+       if (!overrides.TryGetValue(key, out var list)) overrides[key] = list = new List<MethodBase>();
+       list.Add(map.TargetMethods[i]);
+      }
+     } catch { }
+    }
+   }
+  result.Methods = methods.Count;
+
+  // Two walks: from ticks and other game logic, and from the actions RimCoop replays (buttons, menu options,
+  // designations), during which it sets the order's map and selection itself.
+  var tickRoots = new List<MethodBase>();
+  var actionRoots = new List<MethodBase>();
+  foreach (var method in methods) {
+   var kind = EntryKind(method);
+   if (kind == 1) tickRoots.Add(method); else if (kind == 2) actionRoots.Add(method);
+  }
+
+  foreach (var (original, info) in AllPatches()) {
+   bool gameLogic = !IsInterface(original);
+   foreach (var patch in info.Prefixes.Concat(info.Postfixes).Concat(info.Finalizers)) {
+    var pm = patch.PatchMethod;
+    if (pm?.DeclaringType == null || !assemblies.Contains(pm.DeclaringType.Assembly)) continue;
+    result.Patches++;
+    if (gameLogic) tickRoots.Add(pm);
+   }
+   foreach (var patch in info.Transpilers) {
+    var pm = patch.PatchMethod;
+    if (pm?.DeclaringType == null || !assemblies.Contains(pm.DeclaringType.Assembly)) continue;
+    result.Patches++;
+    // What a transpiler inserts into game code is not visible here: its class's other static methods
+    // are taken as called from the patched game method.
+    if (gameLogic && byType.TryGetValue(pm.DeclaringType, out var helpers))
+     foreach (var helper in helpers) if (helper.IsStatic && helper != pm && helper is MethodInfo) tickRoots.Add(helper);
    }
   }
+
+  var seen = new HashSet<string>(StringComparer.Ordinal);
+  var reached = new HashSet<MethodBase>();
+  Walk(tickRoots, false);
+  Walk(actionRoots, true);
+  result.Reached = reached.Count;
   return result;
+
+  void Walk(List<MethodBase> roots, bool replayed) {
+  var queue = new Queue<MethodBase>();
+  var seenMethods = new HashSet<MethodBase>();
+  void Enqueue(MethodBase m) { m = Definition(m); if (HasCode(m) && seenMethods.Add(m)) queue.Enqueue(m); }
+  foreach (var root in roots) Enqueue(root);
+  result.Roots += queue.Count;
+  while (queue.Count > 0) {
+   var method = queue.Dequeue();
+   reached.Add(method);
+   bool readable = false;
+   foreach (var called in IlCalls.Of(method)) {
+    readable = true;
+    var declaring = called.DeclaringType;
+    if (declaring == null) continue;
+    if (assemblies.Contains(declaring.Assembly)) {
+     Enqueue(called);
+     if (overrides.TryGetValue(Definition(called), out var more)) foreach (var m in more) Enqueue(m);
+     // A lambda's display class or an iterator: its other methods (MoveNext) run as part of this one.
+     if (IsCompilerMade(declaring) && byType.TryGetValue(declaring.IsGenericType ? declaring.GetGenericTypeDefinition() : declaring, out var parts))
+      foreach (var m in parts) Enqueue(m);
+     continue;
+    }
+    string declaringName = declaring.FullName ?? declaring.Name;
+    string? api = ModCompatRules.LocalStateOf(declaringName, called.Name) ?? ModCompatRules.RiskOf(declaringName, called.Name);
+    if (api == null || replayed && ModCompatRules.SetDuringReplay(api)) continue;
+    string line = Readable(method.DeclaringType) + "." + UserName(method) + " -> " + api;
+    if (seen.Add(line)) (ModCompatRules.AutoFixed(api) ? result.Fixed : result.Risky).Add(line);
+   }
+   if (!readable && HasBody(method) == false) result.Complete = false;
+  }
+  }
  }
+
+ /// <summary>A method with IL of its own (not abstract, extern, a delegate's runtime method or an internal call).</summary>
+ static bool HasCode(MethodBase m) {
+  if (m.IsAbstract) return false;
+  try {
+   var flags = m.GetMethodImplementationFlags();
+   if ((flags & (MethodImplAttributes.Runtime | MethodImplAttributes.InternalCall)) != 0) return false;
+  } catch { return false; }
+  return (m.Attributes & MethodAttributes.PinvokeImpl) == 0;
+ }
+
+ /// <summary>
+ /// How the shared simulation reaches a method of the mod: 1 the game calls it during play (an override of a game
+ /// method), 2 RimCoop replays it on every computer (a button, a menu option, a designation), 0 neither.
+ /// </summary>
+ static int EntryKind(MethodBase method) {
+  var type = method.DeclaringType;
+  if (type == null) return 0;
+  if (IsCompilerMade(type) || method.Name.IndexOf('<') >= 0) {
+   var outer = type;
+   while (outer.DeclaringType != null && IsCompilerMade(outer)) outer = outer.DeclaringType;
+   bool ownWindow = typeof(Window).IsAssignableFrom(outer) || typeof(ITab).IsAssignableFrom(outer);
+   return !ownWindow && ModCompatRules.IsActionLambda(method.Name) ? 2 : 0;
+  }
+  if (!(method is MethodInfo mi) || !mi.IsVirtual) return 0;
+  var root = mi.GetBaseDefinition();
+  if (root == mi || root.DeclaringType?.Assembly != gameAssembly) return 0;
+  // Buttons and designators are interface, but what they do is replayed on every computer.
+  if (typeof(Command).IsAssignableFrom(type) && mi.Name == nameof(Command.ProcessInput)) return 2;
+  if (typeof(Designator).IsAssignableFrom(type)) return mi.Name.StartsWith("Designate", StringComparison.Ordinal) ? 2 : 0;
+  if (InterfaceTypes.Any(t => t.IsAssignableFrom(type))) return 0;
+  return ModCompatRules.IsInterfaceName(mi.Name) ? 0 : 1;
+ }
+
+ /// <summary>A game method that only the interface calls (a patch of it is not simulation code).</summary>
+ static bool IsInterface(MethodBase original) {
+  var type = original.DeclaringType;
+  if (type == null) return false;
+  if (typeof(Command).IsAssignableFrom(type) && original.Name == nameof(Command.ProcessInput)) return false;
+  if (typeof(Designator).IsAssignableFrom(type) && original.Name.StartsWith("Designate", StringComparison.Ordinal)) return false;
+  return InterfaceTypes.Any(t => t.IsAssignableFrom(type)) || ModCompatRules.IsInterfaceName(original.Name)
+   || type.Namespace == "UnityEngine" || type.FullName == "Verse.Widgets" || type.FullName == "Verse.Text";
+ }
+
+ static MethodBase Definition(MethodBase m) {
+  try {
+   if (m is MethodInfo mi && mi.IsGenericMethod && !mi.IsGenericMethodDefinition) m = mi.GetGenericMethodDefinition();
+   var type = m.DeclaringType;
+   if (type != null && type.IsGenericType && !type.IsGenericTypeDefinition) {
+    var open = type.GetGenericTypeDefinition();
+    foreach (var candidate in open.GetMethods(All).Cast<MethodBase>().Concat(open.GetConstructors(All)))
+     if (candidate.MetadataToken == m.MetadataToken) return candidate;
+   }
+  } catch { }
+  return m;
+ }
+
+ static bool? HasBody(MethodBase method) {
+  try { return method.GetMethodBody() != null; } catch { return false; }
+ }
+
+ static bool IsCompilerMade(Type type) => type.Name.IndexOf('<') >= 0 || type.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false);
 
  static bool IsHarmony(Assembly a) => a.GetName().Name == "0Harmony" || a.GetName().Name == "HarmonyLib";
 
- static IEnumerable<Type> TypesOf(Assembly assembly) {
-  try { return assembly.GetTypes(); } catch (ReflectionTypeLoadException e) { return e.Types.Where(t => t != null)!; } catch { return Array.Empty<Type>(); }
+ static IEnumerable<Type> TypesOf(Assembly assembly, ModScanResult result) {
+  try { return assembly.GetTypes(); }
+  catch (ReflectionTypeLoadException e) { result.Complete = false; return e.Types.Where(t => t != null)!; }
+  catch { result.Complete = false; return Array.Empty<Type>(); }
  }
 
  /// <summary>A compiler-generated lambda or iterator class is named by the type that wrote it.</summary>
- static string Readable(Type type) {
+ static string Readable(Type? type) {
+  if (type == null) return "?";
   while (type.DeclaringType != null && type.Name.Contains("<")) type = type.DeclaringType;
   return type.Name;
+ }
+
+ /// <summary>"&lt;CompGetGizmosExtra&gt;b__3_0" reads as "CompGetGizmosExtra (action)".</summary>
+ static string UserName(MethodBase method) {
+  string name = method.Name;
+  string owner = method.DeclaringType?.Name ?? "";
+  string source = name.IndexOf('<') >= 0 ? name : owner.IndexOf('<') >= 0 ? owner : "";
+  if (source.Length == 0) return name;
+  int open = source.IndexOf('<'), close = source.IndexOf('>');
+  string inner = close > open ? source.Substring(open + 1, close - open - 1) : name;
+  return ModCompatRules.IsActionLambda(name) ? inner + " (action)" : inner;
  }
 }
 

@@ -27,6 +27,11 @@ public enum ModCompatStatus {
  Suspicious = 6,
  /// <summary>Not in the list; the mod supports the Multiplayer mod's API, which RimCoop hosts (MpApi/MpBridge.cs).</summary>
  MpApi = 7,
+ /// <summary>
+ /// Not in the list; the automatic scan followed every path of the mod's code that runs in the shared
+ /// simulation and found nothing that gives different results on different computers.
+ /// </summary>
+ ScanOk = 8,
 }
 
 /// <summary>One mod of the compatibility list.</summary>
@@ -130,9 +135,13 @@ public sealed class ModCompatTable {
 /// <summary>What the automatic scan of a loaded mod's assemblies found.</summary>
 public sealed class ModScanResult {
  public int Patches, Windows, Methods;
+ /// <summary>Entry points of the shared simulation in the mod (ticks, jobs, incidents, patches of game logic, button actions) and the methods reachable from them.</summary>
+ public int Roots, Reached;
+ /// <summary>False when some method of the mod could not be read: then the scan cannot say "OK".</summary>
+ public bool Complete = true;
  /// <summary>The mod's code references the Multiplayer API (0MultiplayerAPI.dll).</summary>
  public bool UsesMpApi;
- /// <summary>"Type.Method -> API" for every suspicious call RimCoop cannot fix, in scan order, without duplicates.</summary>
+ /// <summary>"Type.Method -> API" for every call on a simulation path that RimCoop cannot fix, in scan order, without duplicates.</summary>
  public readonly List<string> Risky = new List<string>();
  /// <summary>The same for calls RimCoop makes deterministic by itself (randomness, clocks: ModDeterminism).</summary>
  public readonly List<string> Fixed = new List<string>();
@@ -148,8 +157,84 @@ public static class ModCompatRules {
   if (official) return ModCompatStatus.Native;
   if (entry != null) return entry.Status;
   if (!hasCode) return ModCompatStatus.XmlOnly;
-  if (scan != null && scan.Risky.Count > 0) return ModCompatStatus.Suspicious;
-  return scan != null && scan.UsesMpApi ? ModCompatStatus.MpApi : ModCompatStatus.Unchecked;
+  if (scan == null) return ModCompatStatus.Unchecked;
+  if (scan.Risky.Count > 0) return ModCompatStatus.Suspicious;
+  if (scan.UsesMpApi) return ModCompatStatus.MpApi;
+  return scan.Complete ? ModCompatStatus.ScanOk : ModCompatStatus.Unchecked;
+ }
+
+ /// <summary>
+ /// The name of what a called method reads or starts when that is local to one player's game: the map
+ /// this player looks at, the selection, the camera, open windows, preferences, input, frame counters,
+ /// files on this computer, work on another thread or on a later frame, a reference hash. Harmless in the
+ /// interface, a desync when the shared simulation depends on it. Null when the call is not such a read.
+ /// </summary>
+ public static string? LocalStateOf(string declaringType, string member) {
+  string name = member.StartsWith("get_", StringComparison.Ordinal) ? member.Substring(4) : member;
+  switch (declaringType) {
+   case "Verse.Find": return FindLocal.Contains(name) ? "Find." + name : null;
+   case "Verse.Current": return null;
+   case "Verse.Game": return name == "CurrentMap" ? "Game.CurrentMap" : null;
+   case "Verse.Prefs": return member.StartsWith("get_", StringComparison.Ordinal) && name != "DevMode" ? "Prefs." + name : null;
+   case "Verse.RealTime": case "Verse.UI": case "UnityEngine.Input": case "UnityEngine.Camera": case "UnityEngine.Screen":
+    return declaringType.Substring(declaringType.LastIndexOf('.') + 1) + "." + name;
+   case "UnityEngine.Event": return name == "current" ? "Event.current" : null;
+   case "UnityEngine.Time": return name == "frameCount" || name == "renderedFrameCount" ? "UnityEngine.Time." + name : null;
+   case "Verse.KeyBindingDef": return name == "IsDown" || name == "KeyDownEvent" || name == "JustPressed" ? "KeyBindingDef." + name : null;
+   case "RimWorld.Planet.WorldRendererUtility": return name.StartsWith("WorldRendered", StringComparison.Ordinal) || name == "WorldSelected" ? "WorldRendererUtility." + name : null;
+   case "UnityEngine.MonoBehaviour": return name.StartsWith("StartCoroutine", StringComparison.Ordinal) ? "Coroutine" : null;
+   // ExecuteWhenFinished runs at once during play; a queued long event runs on a later frame.
+   case "Verse.LongEventHandler": return name == "QueueLongEvent" ? "LongEventHandler." + name : null;
+   case "System.IO.File": case "System.IO.Directory":
+    return name.StartsWith("Read", StringComparison.Ordinal) || name.StartsWith("Open", StringComparison.Ordinal) || name == "Exists" || name.StartsWith("Get", StringComparison.Ordinal) || name.StartsWith("Enumerate", StringComparison.Ordinal) ? "File system" : null;
+   case "System.IO.StreamReader": case "System.IO.FileStream": return member == ".ctor" ? "File system" : null;
+   case "System.Runtime.CompilerServices.RuntimeHelpers": return name == "GetHashCode" ? "RuntimeHelpers.GetHashCode" : null;
+   default: return null;
+  }
+ }
+
+ static readonly HashSet<string> FindLocal = new HashSet<string>(StringComparer.Ordinal) {
+  // What this player sees and has chosen. Opening windows, tabs, the targeting cursor or moving the camera
+  // only changes this player's screen and is not listed.
+  "CurrentMap", "Selector", "DesignatorManager", "PlaySettings", "WorldSelector",
+ };
+
+ /// <summary>
+ /// Local state that RimCoop itself sets right when it replays a button, menu option or designation on every
+ /// computer (the map of the order, the selection it was given for): harmless in those actions, not in ticks.
+ /// </summary>
+ public static bool SetDuringReplay(string api) =>
+  api == "Find.CurrentMap" || api == "Game.CurrentMap" || api == "Find.Selector" || api == "Find.DesignatorManager" || api == "Find.WorldSelector";
+
+ /// <summary>
+ /// Interface code by its name: drawing, labels, tooltips, inspect strings, gizmo and menu lists, settings
+ /// screens, and what runs once at startup. A game method with such a name is not an entry point of the
+ /// shared simulation (the actions of buttons and menu options are, and are found separately).
+ /// </summary>
+ public static bool IsInterfaceName(string name) {
+  foreach (var part in InterfaceNameParts)
+   if (name.IndexOf(part, StringComparison.Ordinal) >= 0) return true;
+  return InterfaceNames.Contains(name);
+ }
+
+ static readonly string[] InterfaceNameParts = {
+  "Draw", "GUI", "Gizmo", "Inspect", "Tip", "Label", "Desc", "Explanation", "Print", "Render", "FloatMenu", "Graphic", "Mesh",
+  "Overlay", "ExtraSelection", "Icon", "Settings", "Update",
+ };
+ static readonly HashSet<string> InterfaceNames = new HashSet<string>(StringComparer.Ordinal) {
+  "SpecialDisplayStats", "ResolveReferences", "PostLoad", "ConfigErrors", "ToString", "GetHashCode", "Equals", "SelectedUpdate",
+  "ExposeData", "PostExposeData", "CompExposeData", "FinalizeInit", "LoadedGame", "StartedNewGame", "FinalizeWorldInit", "LoadGame", "InitNewGame",
+ };
+
+ /// <summary>A lambda written inside a gizmo or menu list (a button's or option's action): it runs in the shared simulation.</summary>
+ public static bool IsActionLambda(string compilerName) {
+  if (compilerName.IndexOf(">b__", StringComparison.Ordinal) < 0) return false;
+  int open = compilerName.IndexOf('<'), close = compilerName.IndexOf('>');
+  if (open < 0 || close <= open) return false;
+  string owner = compilerName.Substring(open + 1, close - open - 1);
+  // The lists the game asks for (GetGizmos, CompGetWornGizmosExtra, GetFloatMenuOptions, ...), not menus a
+  // mod's own window opens (DrawFloatMenu): those are interface, watched with the window.
+  return owner.IndexOf("Gizmos", StringComparison.Ordinal) >= 0 || owner.IndexOf("FloatMenuOption", StringComparison.Ordinal) >= 0;
  }
 
  /// <summary>Only files RimWorld loads as translations, plus package metadata and documentation.</summary>

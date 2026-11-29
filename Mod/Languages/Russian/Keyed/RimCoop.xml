@@ -278,15 +278,19 @@
   <RimCoop.ModCompat.CodeNote>В моде есть код, и на совместимость с RimCoop его ещё не проверяли. Мод может работать, а может вызывать рассинхрон.</RimCoop.ModCompat.CodeNote>
   <RimCoop.ModCompat.Inactive>Подробная проверка кода появится, когда мод будет включён и игра перезапущена.</RimCoop.ModCompat.Inactive>
   <RimCoop.ModCompat.ScanFailed>Автопроверка кода не удалась (подробности в журнале игры).</RimCoop.ModCompat.ScanFailed>
-  <RimCoop.ModCompat.ScanSummary>Автопроверка: патчей Harmony — {0}, собственных окон — {1}.</RimCoop.ModCompat.ScanSummary>
-  <RimCoop.ModCompat.ScanWindows>Действия в собственных окнах мода не синхронизируются, если RimCoop их не знает.</RimCoop.ModCompat.ScanWindows>
-  <RimCoop.ModCompat.ScanClean>Опасных вызовов не найдено: случайности не через Rand, реального времени, потоков.</RimCoop.ModCompat.ScanClean>
-  <RimCoop.ModCompat.ScanRisky>Найдены вызовы, которые дают рассинхрон, если выполняются во время игры (а не только в интерфейсе):</RimCoop.ModCompat.ScanRisky>
+  <RimCoop.ModCompat.ScanSummary>Автопроверка: точек входа в общую симуляцию — {0}, проверено методов на их пути — {1}, патчей Harmony — {2}, собственных окон — {3}.</RimCoop.ModCompat.ScanSummary>
+  <RimCoop.ModCompat.ScanWindows>Окна мода RimCoop синхронизирует сам: изменения отправляются всем, а если окно меняет игру иначе, у гостей оно становится только для чтения.</RimCoop.ModCompat.ScanWindows>
+  <RimCoop.ModCompat.ScanClean>На путях симуляции нет ничего, что даёт разный результат у разных игроков: ни своего состояния игрока (карта на экране, выделение, камера, настройки, ввод), ни потоков, ни файлов, ни случайности и времени мимо RimCoop.</RimCoop.ModCompat.ScanClean>
+  <RimCoop.ModCompat.ScanRisky>На путях симуляции найдены вызовы, которые у разных игроков дают разный результат:</RimCoop.ModCompat.ScanRisky>
   <RimCoop.ModCompat.ScanMore>…и ещё {0}</RimCoop.ModCompat.ScanMore>
   <RimCoop.ModCompat.Tag.MpApi>MP</RimCoop.ModCompat.Tag.MpApi>
   <RimCoop.ModCompat.Status.MpApi>Не проверен, но поддерживает Multiplayer API: синхронизируется через RimCoop</RimCoop.ModCompat.Status.MpApi>
   <RimCoop.ModCompat.MpApiNote>Мод поддерживает API мода Multiplayer: RimCoop выполняет его объявления синхронизации сам.</RimCoop.ModCompat.MpApiNote>
   <RimCoop.ModCompat.ScanFixed>Вызовов случайности и времени, которые RimCoop сам делает одинаковыми у всех: {0}.</RimCoop.ModCompat.ScanFixed>
+  <RimCoop.ModCompat.Tag.ScanOk>OK</RimCoop.ModCompat.Tag.ScanOk>
+  <RimCoop.ModCompat.Status.ScanOk>Работает в кооперативе: автопроверка не нашла причин рассинхрона</RimCoop.ModCompat.Status.ScanOk>
+  <RimCoop.ModCompat.ScanIncomplete>Часть кода мода прочитать не удалось, поэтому оценка «OK» не ставится.</RimCoop.ModCompat.ScanIncomplete>
+  <RimCoop.ModCompat.ScanLimit>Автопроверка ищет известные причины рассинхрона в коде мода. Логику, зависящую от данных сохранения, она не моделирует: если рассинхрон всё же случится, журнал RimCoop покажет место.</RimCoop.ModCompat.ScanLimit>
   <RimCoop.ModCompat.SameFiles>В любом случае у всех игроков должны быть одинаковые версии модов и их настроек, иначе подключиться не получится.</RimCoop.ModCompat.SameFiles>
   <RimCoop.ModWatch.ReadOnly>Только просмотр: это окно мода меняет хост</RimCoop.ModWatch.ReadOnly>
   <RimCoop.ModWatch.GuestDrift>{0}: окно мода изменило игру так, что RimCoop не может это передать. Загружаю копию хоста; дальше гости могут только смотреть это окно.</RimCoop.ModWatch.GuestDrift>

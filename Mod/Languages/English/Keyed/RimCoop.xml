@@ -278,15 +278,19 @@
   <RimCoop.ModCompat.CodeNote>The mod has code that has not been checked for RimCoop yet. It may work, or it may cause desyncs.</RimCoop.ModCompat.CodeNote>
   <RimCoop.ModCompat.Inactive>A detailed code check appears once the mod is enabled and the game restarted.</RimCoop.ModCompat.Inactive>
   <RimCoop.ModCompat.ScanFailed>The automatic code check failed (details in the game log).</RimCoop.ModCompat.ScanFailed>
-  <RimCoop.ModCompat.ScanSummary>Automatic check: {0} Harmony patches, {1} own windows.</RimCoop.ModCompat.ScanSummary>
-  <RimCoop.ModCompat.ScanWindows>Actions in the mod's own windows are not synchronized unless RimCoop knows them.</RimCoop.ModCompat.ScanWindows>
-  <RimCoop.ModCompat.ScanClean>No risky calls found: no randomness outside Rand, no wall-clock time, no threads.</RimCoop.ModCompat.ScanClean>
-  <RimCoop.ModCompat.ScanRisky>Calls found that desync when they run during play (not just in the interface):</RimCoop.ModCompat.ScanRisky>
+  <RimCoop.ModCompat.ScanSummary>Automatic check: {0} entry points into the shared simulation, {1} methods checked on their paths, {2} Harmony patches, {3} own windows.</RimCoop.ModCompat.ScanSummary>
+  <RimCoop.ModCompat.ScanWindows>RimCoop synchronizes the mod's windows itself: changes are sent to everyone, and a window that changes the game in another way becomes read-only for guests.</RimCoop.ModCompat.ScanWindows>
+  <RimCoop.ModCompat.ScanClean>Nothing on the simulation paths gives different results for different players: no player-local state (map on screen, selection, camera, preferences, input), no threads, no files, no randomness or time bypassing RimCoop.</RimCoop.ModCompat.ScanClean>
+  <RimCoop.ModCompat.ScanRisky>Calls on the simulation paths that give different results for different players:</RimCoop.ModCompat.ScanRisky>
   <RimCoop.ModCompat.ScanMore>…and {0} more</RimCoop.ModCompat.ScanMore>
   <RimCoop.ModCompat.Tag.MpApi>MP</RimCoop.ModCompat.Tag.MpApi>
   <RimCoop.ModCompat.Status.MpApi>Not checked, but supports the Multiplayer API: synchronized through RimCoop</RimCoop.ModCompat.Status.MpApi>
   <RimCoop.ModCompat.MpApiNote>The mod supports the Multiplayer mod's API: RimCoop carries out its sync declarations itself.</RimCoop.ModCompat.MpApiNote>
   <RimCoop.ModCompat.ScanFixed>Randomness and clock calls RimCoop makes identical for everyone by itself: {0}.</RimCoop.ModCompat.ScanFixed>
+  <RimCoop.ModCompat.Tag.ScanOk>OK</RimCoop.ModCompat.Tag.ScanOk>
+  <RimCoop.ModCompat.Status.ScanOk>Works in co-op: the automatic check found no cause of desync</RimCoop.ModCompat.Status.ScanOk>
+  <RimCoop.ModCompat.ScanIncomplete>Part of the mod's code could not be read, so it is not marked OK.</RimCoop.ModCompat.ScanIncomplete>
+  <RimCoop.ModCompat.ScanLimit>The automatic check looks for known causes of desync in the mod's code. It does not model logic that depends on save data: if a desync still happens, the RimCoop log shows where.</RimCoop.ModCompat.ScanLimit>
   <RimCoop.ModCompat.SameFiles>Either way, every player needs the same mod versions and mod settings, or joining is refused.</RimCoop.ModCompat.SameFiles>
   <RimCoop.ModWatch.ReadOnly>View only: the host changes this mod window</RimCoop.ModWatch.ReadOnly>
   <RimCoop.ModWatch.GuestDrift>{0}: a mod window changed the game in a way RimCoop cannot send. Loading the host's copy; from now on guests can only look at this window.</RimCoop.ModWatch.GuestDrift>

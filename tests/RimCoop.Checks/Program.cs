@@ -331,7 +331,7 @@ Check("only translation packages get automatic OK", ()=>{
 });
 Check("mod compatibility verdict: official, listed, no code, scanned",()=>{var listed=new ModCompatEntry{Status=ModCompatStatus.Limited};var risky=new ModScanResult();risky.Risky.Add("A.B -> UnityEngine.Random");
  Assert(ModCompatRules.Evaluate(null,true,true,risky)==ModCompatStatus.Native&&ModCompatRules.Evaluate(listed,false,true,risky)==ModCompatStatus.Limited&&ModCompatRules.Evaluate(null,false,false,null)==ModCompatStatus.XmlOnly
-  &&ModCompatRules.Evaluate(null,false,true,null)==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,new ModScanResult())==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,risky)==ModCompatStatus.Suspicious);
+  &&ModCompatRules.Evaluate(null,false,true,null)==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,new ModScanResult())==ModCompatStatus.ScanOk&&ModCompatRules.Evaluate(null,false,true,new ModScanResult{Complete=false})==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,risky)==ModCompatStatus.Suspicious);
  var mp=new ModScanResult{UsesMpApi=true};mp.Fixed.Add("A.B -> System.Random");Assert(ModCompatRules.Evaluate(null,false,true,mp)==ModCompatStatus.MpApi);mp.Risky.Add("A.C -> Thread");Assert(ModCompatRules.Evaluate(null,false,true,mp)==ModCompatStatus.Suspicious);
  Assert(ModCompatRules.AutoFixed("UnityEngine.Random")&&ModCompatRules.AutoFixed("UnityEngine.Time.realtimeSinceStartup")&&ModCompatRules.AutoFixed("DateTime.Now")&&!ModCompatRules.AutoFixed("Thread")&&!ModCompatRules.AutoFixed("Task.Run")&&!ModCompatRules.AutoFixed("UnityEngine.Time.fixedTime"));
  Assert(ModCompatRules.RiskOf("UnityEngine.Random","Range")=="UnityEngine.Random"&&ModCompatRules.RiskOf("UnityEngine.Random","get_rotation")=="UnityEngine.Random.rotation"&&!ModCompatRules.AutoFixed("UnityEngine.Random.rotation"));});
@@ -382,6 +382,18 @@ Check("lobby screen frames, acknowledgements and pointers roundtrip and are boun
  bad=false;try{LobbyScreenWire.Decode(LobbyScreenWire.Encode(new LobbyScreen{Message=0}));}catch(InvalidDataException){bad=true;}Assert(bad);
  bad=false;try{LobbyScreenWire.Encode(new LobbyScreen{Message=1,Jpeg=new byte[LobbyScreenWire.MaxImage+1]});}catch(InvalidDataException){bad=true;}Assert(bad);
  Assert(Enum.IsDefined(typeof(Kind),(byte)43)&&Kind.LobbyScreen==(Kind)43&&(byte)Kind.LobbyScreenAck==59&&(byte)Kind.LobbyPoint==60);});
+Check("mod scan finds player-local state and knows interface code by name",()=>{
+ Assert(ModCompatRules.LocalStateOf("Verse.Find","get_CurrentMap")=="Find.CurrentMap"&&ModCompatRules.LocalStateOf("Verse.Find","get_Selector")=="Find.Selector"
+  &&ModCompatRules.LocalStateOf("Verse.Find","get_Maps")==null&&ModCompatRules.LocalStateOf("Verse.Find","get_TickManager")==null
+  &&ModCompatRules.LocalStateOf("Verse.Prefs","get_DevMode")==null&&ModCompatRules.LocalStateOf("Verse.Prefs","get_PauseOnLoad")=="Prefs.PauseOnLoad"
+  &&ModCompatRules.LocalStateOf("UnityEngine.Time","get_frameCount")=="UnityEngine.Time.frameCount"&&ModCompatRules.LocalStateOf("UnityEngine.Event","get_current")=="Event.current"
+  &&ModCompatRules.LocalStateOf("System.IO.File","ReadAllText")=="File system"&&ModCompatRules.LocalStateOf("System.IO.File","WriteAllText")==null
+  &&ModCompatRules.LocalStateOf("Verse.LongEventHandler","QueueLongEvent")=="LongEventHandler.QueueLongEvent"&&ModCompatRules.LocalStateOf("Verse.Rand","Range")==null);
+ Assert(ModCompatRules.IsInterfaceName("DrawAt")&&ModCompatRules.IsInterfaceName("CompGetGizmosExtra")&&ModCompatRules.IsInterfaceName("GetInspectString")&&ModCompatRules.IsInterfaceName("MapComponentUpdate")
+  &&!ModCompatRules.IsInterfaceName("CompTick")&&!ModCompatRules.IsInterfaceName("TryExecuteWorker")&&!ModCompatRules.IsInterfaceName("MakeNewToils")&&!ModCompatRules.IsInterfaceName("TryGiveJob"));
+ Assert(ModCompatRules.IsActionLambda("<CompGetGizmosExtra>b__3_0")&&ModCompatRules.IsActionLambda("<GetFloatMenuOptions>b__0")&&!ModCompatRules.IsActionLambda("<CompTick>b__1")&&!ModCompatRules.IsActionLambda("MoveNext")&&!ModCompatRules.IsActionLambda("<DrawFloatMenu>b__0"));
+ Assert(ModCompatRules.LocalStateOf("Verse.Find","get_WindowStack")==null&&ModCompatRules.LocalStateOf("Verse.Find","get_CameraDriver")==null&&ModCompatRules.LocalStateOf("Verse.LongEventHandler","ExecuteWhenFinished")==null
+  &&ModCompatRules.SetDuringReplay("Find.CurrentMap")&&ModCompatRules.SetDuringReplay("Find.Selector")&&!ModCompatRules.SetDuringReplay("Prefs.PauseOnLoad")&&ModCompatRules.IsInterfaceName("FinalizeInit"));});
 Check("mod scan flags randomness outside Rand, wall-clock time and threads only",()=>{Assert(ModCompatRules.RiskOf("UnityEngine.Random","Range")=="UnityEngine.Random"&&ModCompatRules.RiskOf("System.Random",".ctor")=="System.Random"&&ModCompatRules.RiskOf("System.Random","NextDouble")=="System.Random"
  &&ModCompatRules.RiskOf("UnityEngine.Time","get_realtimeSinceStartup")=="UnityEngine.Time.realtimeSinceStartup"&&ModCompatRules.RiskOf("System.DateTime","get_Now")=="DateTime.Now"&&ModCompatRules.RiskOf("System.Threading.Tasks.Task","Run")=="Task.Run"
  &&ModCompatRules.RiskOf("Verse.Rand","Range")==null&&ModCompatRules.RiskOf("UnityEngine.Time","get_frameCount")==null&&ModCompatRules.RiskOf("System.Random","Equals")==null&&ModCompatRules.RiskOf("System.DateTime","get_Ticks")==null);});
