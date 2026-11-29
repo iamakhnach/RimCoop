@@ -16,7 +16,13 @@
 #
 # Never touches your game install, saves or settings: the game is cloned with APFS copy-on-write
 # (cp -c) into $QA_ROOT, and both instances use their own -savedatafolder profiles there.
-# Environment: RIMWORLD_APP (default: Steam install), QA_ROOT (default: ~/RimCoopQA),
+# Everything a run writes stays in one folder, QA/ next to the project's Оригинал folder:
+#   QA/RimWorldMac.app   the cloned game        QA/host, QA/guest   game profiles of the last run
+#   QA/runs/<time>/      logs, screenshots and result.txt of every run
+#   QA/history.txt       one line per run: when, how it was started, the verdict
+#   QA/build.log         the last QA build
+# Environment: RIMWORLD_APP (default: Steam install), QA_ROOT (default: the QA folder above; do not
+#              point it anywhere else, so that results are always found in the same place),
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
 #              QA_HOST_ARGS extra host flags, e.g. "-rimcooplegacyfeeds" to measure the old observer feeds.
 #              QA_GUEST_ARGS extra guest flags, e.g. "-rimcoopqadevexpect" (with QA_HOST_ARGS="-rimcoopqadeveveryone").
@@ -29,7 +35,9 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RIMWORLD_APP="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app}"
-QA_ROOT="${QA_ROOT:-$HOME/RimCoopQA}"
+QA_ROOT="${QA_ROOT:-$(cd "$ROOT/../.." && pwd)/QA}"
+QA_ARGS="$*"
+CURRENT_RUN=""
 QA_TIMEOUT_SET="${QA_TIMEOUT:-}"
 QA_TIMEOUT="${QA_TIMEOUT:-900}"
 PORT=30513
@@ -284,7 +292,14 @@ selftest() {
 # ---- runner -------------------------------------------------------------------------------------
 PIDS=()
 cleanup() { local p; for p in "${PIDS[@]:-}"; do [[ -n "$p" ]] && kill "$p" 2>/dev/null; done; }
-trap cleanup EXIT
+# Every run leaves one line in QA/history.txt, whatever the verdict.
+record() {
+	cleanup
+	[[ -n "$CURRENT_RUN" && -f "$CURRENT_RUN/result.txt" ]] || return 0
+	local verdict; verdict=$(grep -o 'RESULT: .*' "$CURRENT_RUN/result.txt" | tail -1)
+	printf '%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M')" "${QA_ARGS:-(default)}" "${verdict:-RESULT: none (stopped)}" "$CURRENT_RUN" >> "$QA_ROOT/history.txt"
+}
+trap record EXIT
 
 wait_for() { # file pattern seconds pid
 	local file="$1" pattern="$2" limit="$3" pid="$4" t=0
@@ -368,9 +383,10 @@ main() {
 	esac
 	selftest > /dev/null || { echo "RESULT: FAIL (scorer selftest)"; exit 1; }
 	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
+	mkdir -p "$QA_ROOT"
 	if [[ "${1:-}" != "--no-build" ]]; then
-		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true -v q --nologo > "$QA_ROOT.build.log" 2>&1 \
-			|| { echo "RESULT: FAIL (QA build failed, see $QA_ROOT.build.log)"; exit 1; }
+		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true -v q --nologo > "$QA_ROOT/build.log" 2>&1 \
+			|| { echo "RESULT: FAIL (QA build failed, see $QA_ROOT/build.log)"; exit 1; }
 	fi
 	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net472"
 	[[ -f "$qa/RimCoop.dll" ]] || { echo "RESULT: FAIL (no QA build in $qa)"; exit 1; }
@@ -385,7 +401,10 @@ main() {
 	qa_mods_lines; qa_mods_install "$app" || { echo "RESULT: FAIL (QA_MODS could not be installed)"; exit 1; }
 	GAME_VERSION=$(grep -o 'RimWorld [0-9][^ ]* rev[0-9]*' "$HOME/Library/Logs/Ludeon Studios/RimWorld by Ludeon Studios/Player.log" 2>/dev/null | head -1 | sed 's/RimWorld //')
 	GAME_VERSION="${GAME_VERSION:-1.6.4871 rev597}"
-	local run; run="$QA_ROOT/runs/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$run"; LOG_DIR="$run"
+	local run; run="$QA_ROOT/runs/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$run"; LOG_DIR="$run"; CURRENT_RUN="$run"
+	# Everything this script prints from here on is also kept with the run.
+	exec > >(tee -a "$run/result.txt") 2>&1
+	cp "$QA_ROOT/build.log" "$run/build.log" 2>/dev/null
 	rm -rf "$QA_ROOT/host" "$QA_ROOT/guest"; profile "$QA_ROOT/host"; profile "$QA_ROOT/guest"
 	local bin; bin=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -1)
 	[[ -n "$bin" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
