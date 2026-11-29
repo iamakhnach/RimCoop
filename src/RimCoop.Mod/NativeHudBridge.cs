@@ -124,7 +124,7 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   bool dev = DevTools.CanUse;
   float half = (rect.width - 8f) / 2f;
   var console = dev ? new Rect(rect.x + half + 8f, by, half, ButtonHeight) : new Rect(rect.x, by, rect.width, ButtonHeight);
-  if (dev && Widgets.ButtonText(new Rect(rect.x, by, half, ButtonHeight), T("Dev.Open"))) Find.WindowStack.Add(new DevToolsWindow());
+  if (dev && Widgets.ButtonText(new Rect(rect.x, by, half, ButtonHeight), T("Dev.Open"))) DevToolsWindow.Open();
   if (Widgets.ButtonText(console, T("Console.Open"))) Find.WindowStack.Add(new CoopMenuWindow(false, true));
   var leave = new Rect(rect.x, rect.yMax - ButtonHeight, rect.width, ButtonHeight);
   bool clicked = Widgets.ButtonText(leave, Session.Hosting ? T("StopHosting") : T("LeaveSession"), true, true, Bad);
@@ -200,6 +200,8 @@ static class MainMenuCoopOption {
   string label = Session.Hosting && Session.LobbyActive ? T("MainMenuLobby", Session.Players.Count) : Session.Connected ? T("MainMenuConnected") : T("MainMenuButton");
   var option = new ListableOption(label, () => { if (Find.WindowStack.WindowOfType<CoopMenuWindow>() == null) Find.WindowStack.Add(new CoopMenuWindow()); }, null);
   optList.Insert(Math.Max(0, optList.Count - 1), option);
+  if (Current.ProgramState == ProgramState.Playing && !Session.InCoopSession && Prefs.DevMode && DevTools.CanUse)
+   optList.Insert(Math.Max(0, optList.Count - 1), new ListableOption(T("Dev.Open"), DevToolsWindow.Open, null));
  }
 }
 }

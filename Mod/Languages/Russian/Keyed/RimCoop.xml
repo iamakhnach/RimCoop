@@ -411,27 +411,23 @@
   <RimCoop.MapPreview.ButtonVariant>Карта тайла (вар. {0})</RimCoop.MapPreview.ButtonVariant>
   <RimCoop.Dev.Open>Инструменты разработчика</RimCoop.Dev.Open>
   <RimCoop.Dev.Title>Инструменты разработчика</RimCoop.Dev.Title>
-  <RimCoop.Dev.Subtitle>Каждое действие — общая команда: у всех игроков происходит одно и то же.</RimCoop.Dev.Subtitle>
-  <RimCoop.Dev.SubtitleGuest>Каждое действие — общая команда. Хост может запретить их гостям — тогда действие не выполнится.</RimCoop.Dev.SubtitleGuest>
-  <RimCoop.Dev.Tab.General>Общее</RimCoop.Dev.Tab.General>
+  <RimCoop.Dev.Tab.General>Обзор</RimCoop.Dev.Tab.General>
   <RimCoop.Dev.Tab.Things>Вещи</RimCoop.Dev.Tab.Things>
   <RimCoop.Dev.Tab.Pawns>Пешки</RimCoop.Dev.Tab.Pawns>
-  <RimCoop.Dev.Tab.Map>На карте</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Map>Инструменты карты</RimCoop.Dev.Tab.Map>
   <RimCoop.Dev.Tab.Events>События</RimCoop.Dev.Tab.Events>
-  <RimCoop.Dev.GodMode>Режим бога (у всех)</RimCoop.Dev.GodMode>
+  <RimCoop.Dev.GodMode>Режим бога</RimCoop.Dev.GodMode>
   <RimCoop.Dev.GodModeTip>Стройка сразу и без ресурсов, мгновенные работы. Включается и выключается у всех игроков одновременно.</RimCoop.Dev.GodModeTip>
-  <RimCoop.Dev.FinishResearch>Завершить текущее исследование</RimCoop.Dev.FinishResearch>
+  <RimCoop.Dev.FinishResearch>Завершить текущий проект</RimCoop.Dev.FinishResearch>
   <RimCoop.Dev.AllResearch>Изучить всё</RimCoop.Dev.AllResearch>
-  <RimCoop.Dev.GeneralHint>Режим разработчика самой игры в кооперативе выключен; здесь — команды, которые работают у всех.</RimCoop.Dev.GeneralHint>
   <RimCoop.Dev.FactionColony>Колония</RimCoop.Dev.FactionColony>
   <RimCoop.Dev.FactionHostile>Враги</RimCoop.Dev.FactionHostile>
   <RimCoop.Dev.FactionNone>Без фракции</RimCoop.Dev.FactionNone>
-  <RimCoop.Dev.Destroy>Удалить (выберите вещь или пешку)</RimCoop.Dev.Destroy>
-  <RimCoop.Dev.Kill>Убить (выберите пешку)</RimCoop.Dev.Kill>
-  <RimCoop.Dev.Heal>Вылечить полностью (выберите пешку)</RimCoop.Dev.Heal>
-  <RimCoop.Dev.Teleport>Телепорт (выберите пешку, затем клетку)</RimCoop.Dev.Teleport>
+  <RimCoop.Dev.Destroy>Удалить объект</RimCoop.Dev.Destroy>
+  <RimCoop.Dev.Kill>Убить пешку</RimCoop.Dev.Kill>
+  <RimCoop.Dev.Heal>Вылечить пешку</RimCoop.Dev.Heal>
+  <RimCoop.Dev.Teleport>Телепортировать пешку</RimCoop.Dev.Teleport>
   <RimCoop.Dev.MapHint>После нажатия выберите цель на карте. Правая кнопка мыши — отмена.</RimCoop.Dev.MapHint>
-  <RimCoop.Dev.NeedMap>Откройте карту колонии, чтобы выбрать цель.</RimCoop.Dev.NeedMap>
   <RimCoop.Dev.Search>Поиск…</RimCoop.Dev.Search>
   <RimCoop.Dev.Count>Кол-во</RimCoop.Dev.Count>
   <RimCoop.Dev.Access>Команды разработчика</RimCoop.Dev.Access>
@@ -447,4 +443,54 @@
   <RimCoop.Dev.Done>Готово: {0}.</RimCoop.Dev.Done>
   <RimCoop.Dev.IncidentDone>Событие запущено: {0}.</RimCoop.Dev.IncidentDone>
   <RimCoop.Dev.IncidentFailed>Событие не смогло начаться: {0}.</RimCoop.Dev.IncidentFailed>
+  <RimCoop.Dev.Tab.Research>Исследования</RimCoop.Dev.Tab.Research>
+  <RimCoop.Dev.Tab.Diagnostics>Диагностика</RimCoop.Dev.Tab.Diagnostics>
+  <RimCoop.Dev.RoleHost>Хост</RimCoop.Dev.RoleHost>
+  <RimCoop.Dev.RoleGuest>Гость</RimCoop.Dev.RoleGuest>
+  <RimCoop.Dev.RoleSolo>Одиночная игра</RimCoop.Dev.RoleSolo>
+  <RimCoop.Dev.HostControls>Доступ задаёт хост</RimCoop.Dev.HostControls>
+  <RimCoop.Dev.Enable>Включить</RimCoop.Dev.Enable>
+  <RimCoop.Dev.Disable>Выключить</RimCoop.Dev.Disable>
+  <RimCoop.Dev.ResearchHint>Найдите и завершите проект по названию.</RimCoop.Dev.ResearchHint>
+  <RimCoop.Dev.DiagnosticsHint>Осмотрите объект и скопируйте сведения о сессии.</RimCoop.Dev.DiagnosticsHint>
+  <RimCoop.Dev.All>Все</RimCoop.Dev.All>
+  <RimCoop.Dev.Category.Item>Предметы</RimCoop.Dev.Category.Item>
+  <RimCoop.Dev.Category.Building>Постройки</RimCoop.Dev.Category.Building>
+  <RimCoop.Dev.Category.Plant>Растения</RimCoop.Dev.Category.Plant>
+  <RimCoop.Dev.Results>Найдено: {0}</RimCoop.Dev.Results>
+  <RimCoop.Dev.Empty>Ничего не найдено. Измените запрос или фильтр.</RimCoop.Dev.Empty>
+  <RimCoop.Dev.NeedVisibleMap>Откройте локальную карту для этих инструментов.</RimCoop.Dev.NeedVisibleMap>
+  <RimCoop.Dev.Unavailable>Команды разработчика недоступны.</RimCoop.Dev.Unavailable>
+  <RimCoop.Dev.NoResearch>Исследовательский проект не найден.</RimCoop.Dev.NoResearch>
+  <RimCoop.Dev.AlreadyFinished>Этот проект уже завершён.</RimCoop.Dev.AlreadyFinished>
+  <RimCoop.Dev.Place>Разместить</RimCoop.Dev.Place>
+  <RimCoop.Dev.Trigger>Запустить</RimCoop.Dev.Trigger>
+  <RimCoop.Dev.Complete>Завершить</RimCoop.Dev.Complete>
+  <RimCoop.Dev.Finished>Завершено</RimCoop.Dev.Finished>
+  <RimCoop.Dev.CountTip>От 1 до 10 000 предметов за раз. Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.PickCell>Выберите клетку · ПКМ для отмены</RimCoop.Dev.PickCell>
+  <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>
+  <RimCoop.Dev.PickThing>Выберите объект · ПКМ для отмены</RimCoop.Dev.PickThing>
+  <RimCoop.Dev.RestoreNeeds>Восполнить потребности</RimCoop.Dev.RestoreNeeds>
+  <RimCoop.Dev.NeedsTip>Восполняет сытость, отдых, развлечения и комфорт, если у пешки есть эти потребности.</RimCoop.Dev.NeedsTip>
+  <RimCoop.Dev.Repair>Починить объект</RimCoop.Dev.Repair>
+  <RimCoop.Dev.CannotRepair>Этот объект нельзя починить.</RimCoop.Dev.CannotRepair>
+  <RimCoop.Dev.Extinguish>Потушить огонь в области</RimCoop.Dev.Extinguish>
+  <RimCoop.Dev.FireTip>Тушит огонь в радиусе 5 клеток от выбранной точки.</RimCoop.Dev.FireTip>
+  <RimCoop.Dev.FiresOut>Потушено очагов: {0}.</RimCoop.Dev.FiresOut>
+  <RimCoop.Dev.Confirm>Выполнить действие?\n{0}</RimCoop.Dev.Confirm>
+  <RimCoop.Dev.ConfirmKill>Убить эту пешку?\n{0}</RimCoop.Dev.ConfirmKill>
+  <RimCoop.Dev.ConfirmDestroy>Удалить этот объект?\n{0}</RimCoop.Dev.ConfirmDestroy>
+  <RimCoop.Dev.Tick>Тик игры</RimCoop.Dev.Tick>
+  <RimCoop.Dev.MapId>ID карты</RimCoop.Dev.MapId>
+  <RimCoop.Dev.Mods>Активные моды</RimCoop.Dev.Mods>
+  <RimCoop.Dev.Inspect>Осмотреть объект на карте</RimCoop.Dev.Inspect>
+  <RimCoop.Dev.InspectHint>Здесь появятся ID объекта, его тип и координаты.</RimCoop.Dev.InspectHint>
+  <RimCoop.Dev.CopyReport>Скопировать диагностику</RimCoop.Dev.CopyReport>
+  <RimCoop.Dev.ReportCopied>Диагностика скопирована</RimCoop.Dev.ReportCopied>
+  <RimCoop.Dev.Sync>Синхронизация</RimCoop.Dev.Sync>
+  <RimCoop.Dev.SyncCounts>{0} сбоев / {1} восстановлений</RimCoop.Dev.SyncCounts>
+  <RimCoop.Dev.Protocol>протокол</RimCoop.Dev.Protocol>
+  <RimCoop.Dev.ThingsHint>Найдите и разместите предметы, постройки и растения.</RimCoop.Dev.ThingsHint>
+  <RimCoop.Dev.MapShortcutHint>Лечение, ремонт, телепорт и тушение огня.</RimCoop.Dev.MapShortcutHint>
 </LanguageData>

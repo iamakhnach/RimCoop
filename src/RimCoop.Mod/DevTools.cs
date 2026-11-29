@@ -4,7 +4,6 @@ using System.Linq;
 using RimCoop.Core;
 using RimWorld;
 using RimWorld.Planet;
-using UnityEngine;
 using Verse;
 
 namespace RimCoop {
@@ -33,6 +32,7 @@ internal static class DevTools {
   ModSupport.Register(Prefix + "target", ApplyTarget);
   ModSupport.Register(Prefix + "teleport", ApplyTeleport);
   ModSupport.Register(Prefix + "incident", ApplyIncident);
+  ModSupport.Register(Prefix + "extinguish", ApplyExtinguish);
  }
 
  /// <summary>Host: may this guest command run? Only dev commands are limited, and only by the host's setting.</summary>
@@ -53,6 +53,10 @@ internal static class DevTools {
 
  static void Send(string kind, Map? map, string option, int target = 0, int z = 0) {
   if (Current.ProgramState != ProgramState.Playing) return;
+  if (!CanUse || (Session.LockstepIsGuest && !Session.LockstepInputActive)) {
+   Messages.Message(CoopUi.T("Dev.Unavailable"), MessageTypeDefOf.RejectInput, false);
+   return;
+  }
   if (!Session.LockstepInputActive) {
    // Single player: run at once, as the same command would.
    var intent = new Intent { Scope = "", Action = ActionKind.Dialog, Value = (int)DialogSync.Op.Mod, Def = Prefix + kind, Option = option, Target = target, Z = z, Map = map?.uniqueID.ToString() ?? "" };
@@ -65,6 +69,8 @@ internal static class DevTools {
 
  internal static void SetGodMode(bool on) => Send("god", Find.CurrentMap, "", z: on ? 1 : 0);
  internal static void FinishResearch(bool all) => Send("research", Find.CurrentMap, all ? "all" : "current");
+ internal static void FinishResearch(ResearchProjectDef project) => Send("research", Find.CurrentMap, "project|" + project.defName);
+ internal static void Extinguish(IntVec3 cell, Map map) => Send("extinguish", map, cell.x + "|" + cell.z);
  internal static void SpawnThing(ThingDef def, int count, IntVec3 cell, Map map) => Send("thing", map, def.defName + "|" + cell.x + "|" + cell.z, z: count);
  internal static void SpawnPawn(PawnKindDef kind, int faction, IntVec3 cell, Map map) => Send("pawn", map, kind.defName + "|" + cell.x + "|" + cell.z, z: faction);
  internal static void OnTarget(string action, Thing thing) => Send("target", thing.MapHeld, action, target: thing.thingIDNumber);
@@ -90,8 +96,11 @@ internal static class DevTools {
  static string? ApplyResearch(Intent c) {
   var manager = Find.ResearchManager;
   if (c.Option == "all") { manager.DebugSetAllProjectsFinished(); Tell(c, "Dev.ResearchAll"); return null; }
-  var project = manager.GetProject();
-  if (project == null) return "No research project is selected";
+  var project = c.Option == "current" ? manager.GetProject()
+   : c.Option.StartsWith("project|", StringComparison.Ordinal)
+    ? DefDatabase<ResearchProjectDef>.GetNamedSilentFail(c.Option.Substring("project|".Length)) : null;
+  if (project == null) return CoopUi.T("Dev.NoResearch");
+  if (project.IsFinished) return CoopUi.T("Dev.AlreadyFinished");
   manager.FinishProject(project, false, null, false);
   Tell(c, "Dev.ResearchDone", project.LabelCap);
   return null;
@@ -152,6 +161,15 @@ internal static class DevTools {
     if (!(thing is Pawn patient) || patient.Dead) return "Not a living pawn";
     for (int i = 0; i < 200 && HealthUtility.TryGetWorstHealthCondition(patient, out _, out _); i++) HealthUtility.FixWorstHealthCondition(patient);
     break;
+   case "repair":
+    if (!thing.def.useHitPoints || thing is Pawn) return CoopUi.T("Dev.CannotRepair");
+    thing.HitPoints = thing.MaxHitPoints;
+    break;
+   case "needs":
+    if (!(thing is Pawn restored) || restored.Dead || restored.needs == null) return "Not a living pawn";
+    foreach (var need in new Need?[] { restored.needs.food, restored.needs.rest, restored.needs.joy, restored.needs.comfort })
+     if (need != null) need.CurLevelPercentage = 1f;
+    break;
    default: return "Invalid command";
   }
   Tell(c, "Dev.Done", label);
@@ -168,10 +186,25 @@ internal static class DevTools {
   return null;
  }
 
+ internal const float ExtinguishRadius = 5f;
+
+ static string? ApplyExtinguish(Intent c) {
+  var map = MapOf(c);
+  var parts = c.Option.Split('|');
+  if (map == null || parts.Length != 2 || !TryCell(parts[0], parts[1], map, out var cell)) return "Invalid cell";
+  var fires = map.listerThings.ThingsOfDef(ThingDefOf.Fire)
+   .Where(fire => fire.PositionHeld.InHorDistOf(cell, ExtinguishRadius))
+   .OrderBy(fire => fire.thingIDNumber).ToList();
+  foreach (var fire in fires)
+   if (!fire.Destroyed) fire.Destroy(DestroyMode.Vanish);
+  Tell(c, "Dev.FiresOut", fires.Count);
+  return null;
+ }
+
  static string? ApplyIncident(Intent c) {
   var map = MapOf(c);
   var def = DefDatabase<IncidentDef>.GetNamedSilentFail(c.Option);
-  if (map == null || def == null) return "Invalid command";
+  if (map == null || def == null || !Offerable(def, map)) return "Invalid command";
   var parms = StorytellerUtility.DefaultParmsNow(def.category, map);
   parms.forced = true;
   bool ok;
@@ -184,7 +217,7 @@ internal static class DevTools {
  }
 
  /// <summary>Events that need what only the game-over screen sets up (Find.GameInitData) are not offered.</summary>
- static bool Offerable(IncidentDef d) => d.Worker != null && !(d.Worker is IncidentWorker_GameEndedWanderersJoin) && d.TargetAllowed(Find.CurrentMap ?? Find.AnyPlayerHomeMap);
+ static bool Offerable(IncidentDef d, Map map) => d.Worker != null && !(d.Worker is IncidentWorker_GameEndedWanderersJoin) && d.TargetAllowed(map);
 
  // ---- lists ----
 
@@ -196,127 +229,12 @@ internal static class DevTools {
  static List<ThingDef>? things;
  static List<PawnKindDef>? kinds;
  static List<IncidentDef>? incidents;
+ static List<ResearchProjectDef>? research;
  internal static List<ThingDef> Things => things ??= DefDatabase<ThingDef>.AllDefs.Where(Spawnable).OrderBy(d => d.label ?? d.defName).ToList();
  internal static List<PawnKindDef> Kinds => kinds ??= DefDatabase<PawnKindDef>.AllDefs.Where(k => k.race != null).OrderBy(k => k.label ?? k.defName).ToList();
- internal static List<IncidentDef> Incidents => incidents ??= DefDatabase<IncidentDef>.AllDefs.Where(Offerable).OrderBy(i => i.label ?? i.defName).ToList();
+ internal static List<IncidentDef> IncidentsFor(Map map) =>
+  (incidents ??= DefDatabase<IncidentDef>.AllDefs.OrderBy(i => i.label ?? i.defName).ToList()).Where(d => Offerable(d, map)).ToList();
+ internal static List<ResearchProjectDef> Research => research ??= DefDatabase<ResearchProjectDef>.AllDefs.OrderBy(d => d.label ?? d.defName).ToList();
 }
 
-/// <summary>The developer tools window: a curated set of debug actions, each a shared command.</summary>
-internal sealed class DevToolsWindow : Window {
- enum Tab { General, Things, Pawns, Map, Events }
- Tab tab = Tab.General;
- string search = "";
- string countText = "1";
- int faction = DevTools.FactionColony;
- Vector2 scroll;
-
- public override Vector2 InitialSize => new Vector2(520f, 640f);
-
- internal DevToolsWindow() {
-  doCloseX = true; draggable = true; closeOnClickedOutside = false; absorbInputAroundWindow = false; forcePause = false; preventCameraMotion = false;
- }
-
- public override void DoWindowContents(Rect inRect) {
-  float y = inRect.y;
-  Text.Font = GameFont.Medium;
-  Widgets.Label(new Rect(inRect.x, y, inRect.width - 30f, 32f), CoopUi.T("Dev.Title"));
-  Text.Font = GameFont.Small;
-  y += 34f;
-  y += CoopUi.Hint(new Rect(inRect.x, y, inRect.width, 40f), CoopUi.T(Session.LockstepIsGuest ? "Dev.SubtitleGuest" : "Dev.Subtitle")) + 6f;
-  var tabs = new List<TabRecord>();
-  foreach (Tab t in Enum.GetValues(typeof(Tab))) { var local = t; tabs.Add(new TabRecord(CoopUi.T("Dev.Tab." + t), () => { tab = local; search = ""; scroll = Vector2.zero; }, tab == t)); }
-  var body = new Rect(inRect.x, y + 32f, inRect.width, inRect.yMax - y - 32f);
-  Widgets.DrawMenuSection(body);
-  TabDrawer.DrawTabs(body, tabs);
-  body = body.ContractedBy(10f);
-  switch (tab) {
-   case Tab.General: General(body); break;
-   case Tab.Things: List(body, DevTools.Things, d => d.LabelCap, d => d.defName, ThingRow, true); break;
-   case Tab.Pawns: Pawns(body); break;
-   case Tab.Map: MapTools(body); break;
-   case Tab.Events: List(body, DevTools.Incidents, d => d.LabelCap, d => d.defName, d => { if (Find.CurrentMap != null) DevTools.RunIncident(d, Find.CurrentMap); }, false); break;
-  }
- }
-
- void General(Rect r) {
-  var l = new Listing_Standard();
-  l.Begin(r);
-  bool god = DebugSettings.godMode;
-  bool want = god;
-  l.CheckboxLabeled(CoopUi.T("Dev.GodMode"), ref want, CoopUi.T("Dev.GodModeTip"));
-  if (want != god) DevTools.SetGodMode(want);
-  l.Gap();
-  if (l.ButtonText(CoopUi.T("Dev.FinishResearch"))) DevTools.FinishResearch(false);
-  if (l.ButtonText(CoopUi.T("Dev.AllResearch"))) DevTools.FinishResearch(true);
-  l.Gap();
-  l.Label(CoopUi.T("Dev.GeneralHint").Colorize(CoopUi.Subtle));
-  l.End();
- }
-
- void ThingRow(ThingDef def) {
-  if (!int.TryParse(countText, out int count) || count < 1) count = 1;
-  Target(TargetingParameters.ForCell(), t => { if (t.Cell.IsValid && Find.CurrentMap != null) DevTools.SpawnThing(def, count, t.Cell, Find.CurrentMap); });
- }
-
- void Pawns(Rect r) {
-  float w = (r.width - 20f) / 3f;
-  string[] labels = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
-  for (int i = 0; i < 3; i++) {
-   var b = new Rect(r.x + i * (w + 10f), r.y, w, 28f);
-   if (Widgets.ButtonText(b, (faction == i ? "• " : "") + CoopUi.T(labels[i]))) faction = i;
-  }
-  var rest = new Rect(r.x, r.y + 36f, r.width, r.height - 36f);
-  List(rest, DevTools.Kinds, k => k.LabelCap, k => k.defName, k => {
-   int f = faction;
-   Target(TargetingParameters.ForCell(), t => { if (t.Cell.IsValid && Find.CurrentMap != null) DevTools.SpawnPawn(k, f, t.Cell, Find.CurrentMap); });
-  }, false);
- }
-
- void MapTools(Rect r) {
-  var l = new Listing_Standard();
-  l.Begin(r);
-  if (l.ButtonText(CoopUi.T("Dev.Destroy"))) Target(new TargetingParameters { canTargetPawns = true, canTargetBuildings = true, canTargetItems = true, canTargetPlants = true, mapObjectTargetsMustBeAutoAttackable = false }, t => { if (t.Thing != null) DevTools.OnTarget("destroy", t.Thing); });
-  if (l.ButtonText(CoopUi.T("Dev.Kill"))) Target(TargetingParameters.ForPawns(), t => { if (t.Thing != null) DevTools.OnTarget("kill", t.Thing); });
-  if (l.ButtonText(CoopUi.T("Dev.Heal"))) Target(TargetingParameters.ForPawns(), t => { if (t.Thing != null) DevTools.OnTarget("heal", t.Thing); });
-  if (l.ButtonText(CoopUi.T("Dev.Teleport")))
-   Target(TargetingParameters.ForPawns(), t => {
-    if (!(t.Thing is Pawn pawn)) return;
-    Target(TargetingParameters.ForCell(), c => { if (c.Cell.IsValid) DevTools.Teleport(pawn, c.Cell); });
-   });
-  l.Gap();
-  l.Label(CoopUi.T("Dev.MapHint").Colorize(CoopUi.Subtle));
-  l.End();
- }
-
- /// <summary>A map cursor (this player's own); the pick becomes the command.</summary>
- static void Target(TargetingParameters parms, Action<LocalTargetInfo> picked) {
-  if (Find.CurrentMap == null || WorldRendererUtility.WorldRendered) { Messages.Message(CoopUi.T("Dev.NeedMap"), MessageTypeDefOf.RejectInput, false); return; }
-  Find.Targeter.BeginTargeting(parms, picked);
- }
-
- void List<T>(Rect r, List<T> items, Func<T, string> label, Func<T, string> key, Action<T> pick, bool count) {
-  float top = r.y;
-  search = Widgets.TextField(new Rect(r.x, top, count ? r.width - 130f : r.width, 28f), search);
-  if (search.Length == 0) Widgets.Label(new Rect(r.x + 6f, top + 4f, 200f, 24f), CoopUi.T("Dev.Search").Colorize(CoopUi.Subtle));
-  if (count) {
-   Widgets.Label(new Rect(r.xMax - 122f, top + 4f, 60f, 24f), CoopUi.T("Dev.Count"));
-   countText = Widgets.TextField(new Rect(r.xMax - 60f, top, 60f, 28f), countText);
-  }
-  top += 34f;
-  var shown = search.Length == 0 ? items : items.Where(i => label(i).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0 || key(i).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0).ToList();
-  var outer = new Rect(r.x, top, r.width, r.yMax - top);
-  var view = new Rect(0f, 0f, outer.width - 16f, shown.Count * 28f);
-  Widgets.BeginScrollView(outer, ref scroll, view);
-  int first = Mathf.Max(0, (int)(scroll.y / 28f)), last = Mathf.Min(shown.Count, first + (int)(outer.height / 28f) + 2);
-  for (int i = first; i < last; i++) {
-   var row = new Rect(0f, i * 28f, view.width, 26f);
-   if (i % 2 == 0) Widgets.DrawLightHighlight(row);
-   Widgets.DrawHighlightIfMouseover(row);
-   Widgets.Label(row.ContractedBy(4f, 2f), label(shown[i]));
-   TooltipHandler.TipRegion(row, key(shown[i]));
-   if (Widgets.ButtonInvisible(row)) pick(shown[i]);
-  }
-  Widgets.EndScrollView();
- }
-}
 }

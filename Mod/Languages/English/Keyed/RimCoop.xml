@@ -411,27 +411,23 @@
   <RimCoop.MapPreview.ButtonVariant>Tile map (var. {0})</RimCoop.MapPreview.ButtonVariant>
   <RimCoop.Dev.Open>Developer tools</RimCoop.Dev.Open>
   <RimCoop.Dev.Title>Developer tools</RimCoop.Dev.Title>
-  <RimCoop.Dev.Subtitle>Every action is a shared command: the same thing happens for every player.</RimCoop.Dev.Subtitle>
-  <RimCoop.Dev.SubtitleGuest>Every action is a shared command. The host may not allow them for guests; then the action does not run.</RimCoop.Dev.SubtitleGuest>
-  <RimCoop.Dev.Tab.General>General</RimCoop.Dev.Tab.General>
+  <RimCoop.Dev.Tab.General>Overview</RimCoop.Dev.Tab.General>
   <RimCoop.Dev.Tab.Things>Things</RimCoop.Dev.Tab.Things>
   <RimCoop.Dev.Tab.Pawns>Pawns</RimCoop.Dev.Tab.Pawns>
-  <RimCoop.Dev.Tab.Map>On the map</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Map>Map tools</RimCoop.Dev.Tab.Map>
   <RimCoop.Dev.Tab.Events>Events</RimCoop.Dev.Tab.Events>
-  <RimCoop.Dev.GodMode>God mode (for everyone)</RimCoop.Dev.GodMode>
+  <RimCoop.Dev.GodMode>God mode</RimCoop.Dev.GodMode>
   <RimCoop.Dev.GodModeTip>Instant building without resources, instant work. Switched on and off for every player at once.</RimCoop.Dev.GodModeTip>
-  <RimCoop.Dev.FinishResearch>Finish the current research</RimCoop.Dev.FinishResearch>
+  <RimCoop.Dev.FinishResearch>Finish current project</RimCoop.Dev.FinishResearch>
   <RimCoop.Dev.AllResearch>Finish all research</RimCoop.Dev.AllResearch>
-  <RimCoop.Dev.GeneralHint>The game's own developer mode is off in co-op; these commands work for everyone.</RimCoop.Dev.GeneralHint>
   <RimCoop.Dev.FactionColony>Colony</RimCoop.Dev.FactionColony>
   <RimCoop.Dev.FactionHostile>Hostile</RimCoop.Dev.FactionHostile>
   <RimCoop.Dev.FactionNone>No faction</RimCoop.Dev.FactionNone>
-  <RimCoop.Dev.Destroy>Destroy (pick a thing or pawn)</RimCoop.Dev.Destroy>
-  <RimCoop.Dev.Kill>Kill (pick a pawn)</RimCoop.Dev.Kill>
-  <RimCoop.Dev.Heal>Heal fully (pick a pawn)</RimCoop.Dev.Heal>
-  <RimCoop.Dev.Teleport>Teleport (pick a pawn, then a cell)</RimCoop.Dev.Teleport>
+  <RimCoop.Dev.Destroy>Destroy object</RimCoop.Dev.Destroy>
+  <RimCoop.Dev.Kill>Kill pawn</RimCoop.Dev.Kill>
+  <RimCoop.Dev.Heal>Heal pawn</RimCoop.Dev.Heal>
+  <RimCoop.Dev.Teleport>Teleport pawn</RimCoop.Dev.Teleport>
   <RimCoop.Dev.MapHint>After pressing, pick the target on the map. Right click cancels.</RimCoop.Dev.MapHint>
-  <RimCoop.Dev.NeedMap>Open a colony map to pick a target.</RimCoop.Dev.NeedMap>
   <RimCoop.Dev.Search>Search…</RimCoop.Dev.Search>
   <RimCoop.Dev.Count>Count</RimCoop.Dev.Count>
   <RimCoop.Dev.Access>Developer commands</RimCoop.Dev.Access>
@@ -447,4 +443,54 @@
   <RimCoop.Dev.Done>Done: {0}.</RimCoop.Dev.Done>
   <RimCoop.Dev.IncidentDone>Event started: {0}.</RimCoop.Dev.IncidentDone>
   <RimCoop.Dev.IncidentFailed>The event could not start: {0}.</RimCoop.Dev.IncidentFailed>
+  <RimCoop.Dev.Tab.Research>Research</RimCoop.Dev.Tab.Research>
+  <RimCoop.Dev.Tab.Diagnostics>Diagnostics</RimCoop.Dev.Tab.Diagnostics>
+  <RimCoop.Dev.RoleHost>Host</RimCoop.Dev.RoleHost>
+  <RimCoop.Dev.RoleGuest>Guest</RimCoop.Dev.RoleGuest>
+  <RimCoop.Dev.RoleSolo>Single player</RimCoop.Dev.RoleSolo>
+  <RimCoop.Dev.HostControls>Access set by host</RimCoop.Dev.HostControls>
+  <RimCoop.Dev.Enable>Enable</RimCoop.Dev.Enable>
+  <RimCoop.Dev.Disable>Disable</RimCoop.Dev.Disable>
+  <RimCoop.Dev.ResearchHint>Find and complete a project by name.</RimCoop.Dev.ResearchHint>
+  <RimCoop.Dev.DiagnosticsHint>Inspect an object and copy session details.</RimCoop.Dev.DiagnosticsHint>
+  <RimCoop.Dev.All>All</RimCoop.Dev.All>
+  <RimCoop.Dev.Category.Item>Items</RimCoop.Dev.Category.Item>
+  <RimCoop.Dev.Category.Building>Buildings</RimCoop.Dev.Category.Building>
+  <RimCoop.Dev.Category.Plant>Plants</RimCoop.Dev.Category.Plant>
+  <RimCoop.Dev.Results>Results: {0}</RimCoop.Dev.Results>
+  <RimCoop.Dev.Empty>No results. Try a different search or filter.</RimCoop.Dev.Empty>
+  <RimCoop.Dev.NeedVisibleMap>Open a local map to use these tools.</RimCoop.Dev.NeedVisibleMap>
+  <RimCoop.Dev.Unavailable>Developer commands are unavailable.</RimCoop.Dev.Unavailable>
+  <RimCoop.Dev.NoResearch>Research project not found.</RimCoop.Dev.NoResearch>
+  <RimCoop.Dev.AlreadyFinished>The project is already complete.</RimCoop.Dev.AlreadyFinished>
+  <RimCoop.Dev.Place>Place</RimCoop.Dev.Place>
+  <RimCoop.Dev.Trigger>Start</RimCoop.Dev.Trigger>
+  <RimCoop.Dev.Complete>Complete</RimCoop.Dev.Complete>
+  <RimCoop.Dev.Finished>Completed</RimCoop.Dev.Finished>
+  <RimCoop.Dev.CountTip>Items per placement, from 1 to 10,000. Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.PickCell>Pick a cell · Right click to cancel</RimCoop.Dev.PickCell>
+  <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>
+  <RimCoop.Dev.PickThing>Pick an object · Right click to cancel</RimCoop.Dev.PickThing>
+  <RimCoop.Dev.RestoreNeeds>Restore pawn needs</RimCoop.Dev.RestoreNeeds>
+  <RimCoop.Dev.NeedsTip>Fills food, rest, recreation and comfort when the pawn has those needs.</RimCoop.Dev.NeedsTip>
+  <RimCoop.Dev.Repair>Repair object</RimCoop.Dev.Repair>
+  <RimCoop.Dev.CannotRepair>This object cannot be repaired.</RimCoop.Dev.CannotRepair>
+  <RimCoop.Dev.Extinguish>Extinguish fires in an area</RimCoop.Dev.Extinguish>
+  <RimCoop.Dev.FireTip>Extinguishes fires within 5 cells of the selected cell.</RimCoop.Dev.FireTip>
+  <RimCoop.Dev.FiresOut>Fires extinguished: {0}.</RimCoop.Dev.FiresOut>
+  <RimCoop.Dev.Confirm>Run this action?\n{0}</RimCoop.Dev.Confirm>
+  <RimCoop.Dev.ConfirmKill>Kill this pawn?\n{0}</RimCoop.Dev.ConfirmKill>
+  <RimCoop.Dev.ConfirmDestroy>Destroy this object?\n{0}</RimCoop.Dev.ConfirmDestroy>
+  <RimCoop.Dev.Tick>Game tick</RimCoop.Dev.Tick>
+  <RimCoop.Dev.MapId>Map ID</RimCoop.Dev.MapId>
+  <RimCoop.Dev.Mods>Active mods</RimCoop.Dev.Mods>
+  <RimCoop.Dev.Inspect>Inspect an object on the map</RimCoop.Dev.Inspect>
+  <RimCoop.Dev.InspectHint>Object ID, definition and coordinates appear here.</RimCoop.Dev.InspectHint>
+  <RimCoop.Dev.CopyReport>Copy diagnostic report</RimCoop.Dev.CopyReport>
+  <RimCoop.Dev.ReportCopied>Report copied</RimCoop.Dev.ReportCopied>
+  <RimCoop.Dev.Sync>Sync incidents</RimCoop.Dev.Sync>
+  <RimCoop.Dev.SyncCounts>{0} desyncs / {1} resyncs</RimCoop.Dev.SyncCounts>
+  <RimCoop.Dev.Protocol>protocol</RimCoop.Dev.Protocol>
+  <RimCoop.Dev.ThingsHint>Find and place items, buildings and plants.</RimCoop.Dev.ThingsHint>
+  <RimCoop.Dev.MapShortcutHint>Heal, repair, move and extinguish fires.</RimCoop.Dev.MapShortcutHint>
 </LanguageData>

@@ -44,6 +44,7 @@ internal static class CoopLog {
 
  internal static string Folder => folder;
  internal static string FilePath => path;
+ internal static (int desyncs, int resyncs) SyncCounts { get { lock (gate) return (desyncs, resyncs); } }
 
  internal static void Init() {
   try {

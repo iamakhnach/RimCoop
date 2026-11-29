@@ -61,6 +61,11 @@ static class DevCheck {
   designator.DesignateSingleCell(wallCell);
   var edifice = wallCell.GetEdifice(map);
   Check("god-build", edifice?.def == ThingDefOf.Wall, "edifice=" + edifice?.def?.defName);
+  if (edifice != null) {
+   edifice.HitPoints = edifice.MaxHitPoints - 20;
+   DevTools.OnTarget("repair", edifice);
+   Check("repair", edifice.HitPoints == edifice.MaxHitPoints, "hp=" + edifice.HitPoints);
+  }
   DevTools.SetGodMode(false);
   Check("god-off", !DebugSettings.godMode, "godMode=" + DebugSettings.godMode);
 
@@ -86,6 +91,20 @@ static class DevCheck {
   bool healed = !colonist.health.hediffSet.hediffs.Any(h => h is Hediff_Injury);
   Check("heal", hurt && healed, "hurt=" + hurt + " healed=" + healed);
 
+  // Fill the selected needs without changing the pawn's health.
+  colonist.needs.food.CurLevelPercentage = 0.25f;
+  colonist.needs.rest.CurLevelPercentage = 0.25f;
+  DevTools.OnTarget("needs", colonist);
+  Check("needs", colonist.needs.food.CurLevelPercentage == 1f && colonist.needs.rest.CurLevelPercentage == 1f,
+   "food=" + colonist.needs.food.CurLevelPercentage + " rest=" + colonist.needs.rest.CurLevelPercentage);
+
+  // Extinguish locally, leaving a fire outside the radius alone.
+  var fireNear = GenSpawn.Spawn(ThingDefOf.Fire, FreeCell(map, home), map);
+  var fireFar = GenSpawn.Spawn(ThingDefOf.Fire, FreeCell(map, home + new IntVec3(22, 0, 22)), map);
+  DevTools.Extinguish(fireNear.Position, map);
+  Check("extinguish", fireNear.Destroyed && !fireFar.Destroyed, "near=" + fireNear.Destroyed + " far=" + fireFar.Destroyed);
+  fireFar.Destroy(DestroyMode.Vanish);
+
   // Teleport.
   var to = FreeCell(map, home + new IntVec3(6, 0, 6));
   DevTools.Teleport(colonist, to);
@@ -100,6 +119,11 @@ static class DevCheck {
   var project = DefDatabase<ResearchProjectDef>.AllDefs.Where(d => d.CanStartNow && !d.IsFinished).OrderBy(d => d.defName).FirstOrDefault();
   if (project != null) { Find.ResearchManager.SetCurrentProject(project); DevTools.FinishResearch(false); Check("research", project.IsFinished, project.defName + " finished=" + project.IsFinished); }
 
+  var specific = DefDatabase<ResearchProjectDef>.AllDefs.Where(d => !d.IsFinished)
+   .OrderBy(d => d.defName).First();
+  DevTools.FinishResearch(specific);
+  Check("research-specific", specific.IsFinished, specific.defName + " finished=" + specific.IsFinished);
+
   // An event.
   var incident = DefDatabase<IncidentDef>.GetNamedSilentFail("ResourcePodCrash");
   int letters = Find.LetterStack.LettersListForReading.Count;
@@ -111,6 +135,7 @@ static class DevCheck {
  static IntVec3 guestSteelCell = IntVec3.Invalid;
  static int guestSteelBefore;
  static IntVec3 guestWallCell = IntVec3.Invalid;
+ static ResearchProjectDef? guestResearch;
 
  internal static void GuestBuild(Pawn actor, Map map) {
   var wall = new Designator_Build(ThingDefOf.Wall);
@@ -120,25 +145,29 @@ static class DevCheck {
   using (NativeInputEvent.Simulate()) wall.DesignateSingleCell(guestWallCell);
  }
 
- /// <summary>Guest: god mode on and 75 steel on a free cell next to the pawn (two shared commands).</summary>
+ /// <summary>Guest: enable god mode, spawn 75 steel and complete a named research project.</summary>
  internal static void GuestUse(Pawn actor, Map map) {
   guestSteelCell = FreeCell(map, actor.Position);
   guestSteelBefore = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount);
   DevTools.SetGodMode(true);
   DevTools.SpawnThing(ThingDefOf.Steel, 75, guestSteelCell, map);
+  guestResearch = DefDatabase<ResearchProjectDef>.AllDefs.Where(d => !d.IsFinished && d != Find.ResearchManager.GetProject())
+   .OrderBy(d => d.defName).First();
+  DevTools.FinishResearch(guestResearch);
   Log.Message("[RimCoop QA CMD] dev tools: god mode on, 75 steel at " + guestSteelCell + " at tick " + Find.TickManager.TicksGame);
  }
 
- /// <summary>Guest, a while later: with the host's permission both took effect, without it neither did.</summary>
+ /// <summary>Guest, a while later: with the host's permission the commands took effect, otherwise they were refused.</summary>
  internal static (bool pass, string detail) GuestCheck(Map map) {
   bool expect = GenCommandLine.CommandLineArgPassed("rimcoopqadevexpect");
   int steel = map.listerThings.ThingsOfDef(ThingDefOf.Steel).Sum(t => t.stackCount) - guestSteelBefore;
   bool god = DebugSettings.godMode;
   bool refused = Session.NoticesShown.Any(n => n.Contains("Host has not allowed"));
   bool built = guestWallCell.IsValid && guestWallCell.GetEdifice(map)?.def == ThingDefOf.Wall;
-  bool pass = expect ? god && steel == 75 && built : !god && steel == 0 && refused;
+  bool researchFinished = guestResearch?.IsFinished == true;
+  bool pass = expect ? god && steel == 75 && built && researchFinished : !god && steel == 0 && refused && !researchFinished;
   if (god) DevTools.SetGodMode(false);
-  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " refusedNotice=" + refused);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " refusedNotice=" + refused);
  }
 }
 }
