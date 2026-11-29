@@ -174,10 +174,17 @@ internal static class DevTools {
   if (map == null || def == null) return "Invalid command";
   var parms = StorytellerUtility.DefaultParmsNow(def.category, map);
   parms.forced = true;
-  bool ok = def.Worker.TryExecute(parms);
+  bool ok;
+  // Some events only work in the situation they were made for and throw anywhere else (the same way on every
+  // computer): the player is told it did not happen instead of the order being refused with an error.
+  try { ok = def.Worker.TryExecute(parms); }
+  catch (Exception e) { ok = false; Log.Warning("[RimCoop] Developer event " + def.defName + " failed: " + e.GetBaseException().Message); }
   Tell(c, ok ? "Dev.IncidentDone" : "Dev.IncidentFailed", def.LabelCap);
   return null;
  }
+
+ /// <summary>Events that need what only the game-over screen sets up (Find.GameInitData) are not offered.</summary>
+ static bool Offerable(IncidentDef d) => d.Worker != null && !(d.Worker is IncidentWorker_GameEndedWanderersJoin) && d.TargetAllowed(Find.CurrentMap ?? Find.AnyPlayerHomeMap);
 
  // ---- lists ----
 
@@ -191,7 +198,7 @@ internal static class DevTools {
  static List<IncidentDef>? incidents;
  internal static List<ThingDef> Things => things ??= DefDatabase<ThingDef>.AllDefs.Where(Spawnable).OrderBy(d => d.label ?? d.defName).ToList();
  internal static List<PawnKindDef> Kinds => kinds ??= DefDatabase<PawnKindDef>.AllDefs.Where(k => k.race != null).OrderBy(k => k.label ?? k.defName).ToList();
- internal static List<IncidentDef> Incidents => incidents ??= DefDatabase<IncidentDef>.AllDefs.Where(i => i.Worker != null && i.TargetAllowed(Find.CurrentMap ?? Find.AnyPlayerHomeMap)).OrderBy(i => i.label ?? i.defName).ToList();
+ internal static List<IncidentDef> Incidents => incidents ??= DefDatabase<IncidentDef>.AllDefs.Where(Offerable).OrderBy(i => i.label ?? i.defName).ToList();
 }
 
 /// <summary>The developer tools window: a curated set of debug actions, each a shared command.</summary>
