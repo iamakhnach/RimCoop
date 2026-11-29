@@ -34,6 +34,7 @@ static class DevCheck {
   try { Run(Find.CurrentMap); } catch (Exception e) { ok = false; Log.Error("[RimCoop QA DEV] exception " + e); }
   Log.Message("[RimCoop QA DEV DONE] " + (ok ? "PASS" : "FAIL"));
   Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
+  DevTools.SetGodMode(true);
   Find.WindowStack.Add(new DevToolsWindow());
  }
 

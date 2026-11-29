@@ -538,6 +538,7 @@
   <RimCoop.Dev.AreaEmpty>There are no matching targets in the selected area.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Targets in the preview: {1}.</RimCoop.Dev.AreaConfirm>
   <RimCoop.Dev.AreaDone>{0}. Targets affected: {1}.</RimCoop.Dev.AreaDone>
+  <RimCoop.Dev.GameLog>Game log</RimCoop.Dev.GameLog>
   <RimCoop.Dev.Tab.Journal>Journal</RimCoop.Dev.Tab.Journal>
   <RimCoop.Dev.JournalFailures>Refusals</RimCoop.Dev.JournalFailures>
   <RimCoop.Dev.JournalCopy>Copy journal</RimCoop.Dev.JournalCopy>
