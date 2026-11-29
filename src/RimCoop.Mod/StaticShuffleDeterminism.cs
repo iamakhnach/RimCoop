@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// A few RimWorld helpers pick "a random neighbour" by shuffling a static list in place and reading it
+/// in the new order. The shuffle uses the shared Rand, but it starts from whatever order the list was
+/// left in by the previous call — and every game process has its own history of calls: the host's and
+/// the guest's own games before the session, map previews, filth made by visual effects. So the same
+/// Rand draws gave a different order on each peer. Rand stayed identical (QA could not see it), yet:
+///  - blood, rubble and blast marks spilled onto different neighbour cells (FilthMaker →
+///    GenAdj.AdjacentCells8WayRandomized), found by QA scenarios s-explosion, s-royalty-abilities,
+///    s-anomaly-incidents and s-anomaly-abilities, and in the creature sweep as silent differences;
+///    a later drop then thickened filth on one side and spawned new filth on the other: a resync;
+///  - the same holds for CellFinder.TryFindRandomAdjacentCell (a random adjacent cell),
+///    Toils_Ingest.TryFindAdjacentIngestionPlaceSpot (where a pawn puts food down to eat) and
+///    CellFinder.TryFindRandomEdgeCellWith (map edge cells where visitors and raiders arrive).
+/// While the shared simulation runs, each list is put back into the game's original order right before
+/// the method shuffles it, so the result depends on the shared Rand only. A shuffle of a fixed order is
+/// as random as the vanilla one; single player is not touched.
+/// </summary>
+[HarmonyPatch]
+static class StaticShuffleDeterminism {
+ static readonly FieldInfo adjRandomOrder = AccessTools.Field(typeof(GenAdj), "adjRandomOrderList");
+ static readonly FieldInfo cardinalIndices = AccessTools.Field(typeof(CellFinder), "cardinalIndices");
+ static readonly FieldInfo adjacentIndices = AccessTools.Field(typeof(CellFinder), "adjacentIndices");
+ static readonly FieldInfo mapEdgeCells = AccessTools.Field(typeof(CellFinder), "mapEdgeCells");
+ static readonly FieldInfo mapSingleEdgeCellsSize = AccessTools.Field(typeof(CellFinder), "mapSingleEdgeCellsSize");
+ static readonly FieldInfo ingestCardinals = AccessTools.Field(typeof(Toils_Ingest), "cardinals");
+ static readonly FieldInfo ingestDiagonals = AccessTools.Field(typeof(Toils_Ingest), "diagonals");
+
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(GenAdj), nameof(GenAdj.AdjacentCells8WayRandomized));
+  foreach (var m in AccessTools.GetDeclaredMethods(typeof(CellFinder)))
+   if (m.Name == nameof(CellFinder.TryFindRandomAdjacentCell) || m.Name == nameof(CellFinder.TryFindRandomEdgeCellWith)) yield return m;
+  yield return AccessTools.Method(typeof(Toils_Ingest), nameof(Toils_Ingest.TryFindAdjacentIngestionPlaceSpot));
+ }
+
+ static void Prefix(MethodBase __originalMethod) {
+  if (!Session.InSimulation) return;
+  switch (__originalMethod.Name) {
+   case nameof(GenAdj.AdjacentCells8WayRandomized):
+    Reset(adjRandomOrder, GenAdj.AdjacentCells);
+    break;
+   case nameof(CellFinder.TryFindRandomAdjacentCell):
+    Reset(cardinalIndices, new[] { 0, 1, 2, 3 });
+    Reset(adjacentIndices, new[] { 0, 1, 2, 3, 4, 5, 6, 7 });
+    break;
+   case nameof(CellFinder.TryFindRandomEdgeCellWith):
+    // Both caches are rebuilt from CellRect.EdgeCells (a fixed order) when they look stale.
+    mapEdgeCells.SetValue(null, null);
+    mapSingleEdgeCellsSize.SetValue(null, IntVec3.Invalid);
+    break;
+   case nameof(Toils_Ingest.TryFindAdjacentIngestionPlaceSpot):
+    Reset(ingestCardinals, GenAdj.CardinalDirections);
+    Reset(ingestDiagonals, GenAdj.DiagonalDirections);
+    break;
+  }
+ }
+
+ static void Reset<T>(FieldInfo field, T[] canonical) {
+  if (field.GetValue(null) is not List<T> list) return;   // not made yet: the game fills it in order
+  list.Clear();
+  list.AddRange(canonical);
+ }
+}
+}
