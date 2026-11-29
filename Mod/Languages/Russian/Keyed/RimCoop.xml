@@ -298,6 +298,8 @@
   <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>
   <RimCoop.SetupWaitGuestsPlanet>Подождите гостей ({0}): они создают планету у себя. Когда она будет готова, вы сможете вместе обсудить, где основать колонию.</RimCoop.SetupWaitGuestsPlanet>
   <RimCoop.SetupTilePreview>Превью карты клетки</RimCoop.SetupTilePreview>
+  <RimCoop.SetupTilePreviewGuestTip>Превью собирается на вашем компьютере и ничего не меняет у хоста и других игроков.</RimCoop.SetupTilePreviewGuestTip>
+  <RimCoop.SetupTilePreviewNoTile>Сначала выберите клетку на планете.</RimCoop.SetupTilePreviewNoTile>
   <RimCoop.HostChoiceCopyHint>Так это выглядит у хоста. Выбирает хост — новую колонию или сохранение; когда он начнёт, вы увидите его экраны настройки.</RimCoop.HostChoiceCopyHint>
   <RimCoop.Loading.Colony>Загружаем колонию хоста</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>Хост создаёт планету</RimCoop.Loading.World>
@@ -407,6 +409,8 @@
   <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>
+  <RimCoop.MapPreview.GuestLooks>вы смотрите, вариант выбирает хост</RimCoop.MapPreview.GuestLooks>
+  <RimCoop.MapPreview.GuestPickTip>Вариант карты выбирает хост: превью гостя только для просмотра.</RimCoop.MapPreview.GuestPickTip>
   <RimCoop.MapPreview.Button>Карта тайла</RimCoop.MapPreview.Button>
   <RimCoop.MapPreview.ButtonVariant>Карта тайла (вар. {0})</RimCoop.MapPreview.ButtonVariant>
   <RimCoop.Dev.Open>Инструменты разработчика</RimCoop.Dev.Open>

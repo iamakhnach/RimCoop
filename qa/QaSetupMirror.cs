@@ -113,6 +113,7 @@ static class QaSetupMirror {
   if (hostPage.Length > 0) { seen.TryGetValue(hostPage, out bool was); seen[hostPage] = was || native; }
   if (native && shot.Add(hostPage) && GenCommandLine.TryGetCommandLineArg("rimcoopqashot", out string path))
    ScreenCapture.CaptureScreenshot(path.Replace(".png", "-" + hostPage.Replace("RimWorld.", "") + ".png"));
+  if (preview && native && hostPage == "RimWorld.Page_SelectStartingSite") GuestPreview(now);
   // The pawns page: after the host has randomized a pawn (12 s in), the guest's names must be the host's (run.sh compares them).
   if (pawns.Length > 0) { lastPawns = pawns; if (pawnsSince < 0) pawnsSince = now; }
   bool Seen(string t) => seen.TryGetValue("RimWorld." + t, out bool v) && v;
@@ -130,6 +131,41 @@ static class QaSetupMirror {
   }
  }
  static bool start2Done;
+
+ // -rimcoopqapreview on the guest: on the copied site page it selects a tile of its own, presses the bar's
+ // "Preview the tile's map" (as a player would), and takes screenshots of the bar and of the preview window.
+ static float siteSince = -1f;
+ static int previewStep;
+ static void GuestPreview(float now) {
+  if (siteSince < 0) siteSince = now;
+  string shotPath = GenCommandLine.TryGetCommandLineArg("rimcoopqashot", out string p) ? p : "";
+  void Shot(string name) { if (shotPath.Length > 0) ScreenCapture.CaptureScreenshot(shotPath.Replace(".png", "-" + name + ".png")); }
+  if (previewStep == 0 && now - siteSince > 6f) {
+   previewStep = 1;
+   // A land tile next to the host's (the guest's copy of the planet is the host's), else any settleable one.
+   var grid = Find.WorldGrid;
+   var near = new List<PlanetTile>();
+   int hostTile = Session.Lobby?.SelectedTile ?? -1;
+   if (hostTile >= 0 && hostTile < grid.TilesCount) grid.GetTileNeighbors((PlanetTile)hostTile, near);
+   bool Land(PlanetTile t) => grid[t] != null && !grid[t].WaterCovered && grid[t].hilliness != Hilliness.Impassable;
+   var pick = PlanetTile.Invalid;
+   foreach (var t in near) if (!pick.Valid && Land(t)) pick = t;
+   if (!pick.Valid) for (int i = 0; i < grid.TilesCount && !pick.Valid; i += 97) if (Land((PlanetTile)i)) pick = (PlanetTile)i;
+   Find.WorldInterface.SelectedTile = pick;
+   Find.WorldCameraDriver.JumpTo(Find.WorldInterface.SelectedTile);
+   Log.Message("[RimCoop QA SETUP GUEST] selected tile " + Find.WorldInterface.SelectedTile + " for the preview");
+  } else if (previewStep == 1 && now - siteSince > 10f) {
+   previewStep = 2;
+   Shot("guest-bar");
+   var tile = Find.WorldInterface.SelectedTile;
+   MapReroll.OpenPreview(tile);
+   Log.Message("[RimCoop QA SETUP GUEST] preview opened=" + Find.WindowStack.IsOpen<TilePreviewWindow>() + " tile=" + tile);
+  } else if (previewStep == 2 && now - siteSince > 20f) {
+   previewStep = 3;
+   Shot("guest-preview");
+   Log.Message("[RimCoop QA SETUP GUEST PREVIEW] window=" + (Find.WindowStack.IsOpen<TilePreviewWindow>() ? "open" : "closed"));
+  }
+ }
 
  static string B(bool v) => v ? "1" : "0";
 }

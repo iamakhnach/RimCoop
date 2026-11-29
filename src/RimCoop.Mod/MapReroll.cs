@@ -67,6 +67,7 @@ internal static class MapReroll {
 
  /// <summary>Opens the preview window (only this player's interface: RimCoop's gizmo capture presses window-only buttons locally).</summary>
  internal static void OpenPreview(PlanetTile tile) {
+  if (!tile.Valid || Find.WorldGrid == null || tile.tileId >= Find.WorldGrid.TilesCount) return;
   Find.WindowStack.TryRemove(typeof(TilePreviewWindow), doCloseSound: false);
   Find.WindowStack.Add(new TilePreviewWindow(tile));
  }

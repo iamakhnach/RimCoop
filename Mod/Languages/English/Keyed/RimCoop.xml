@@ -298,6 +298,8 @@
   <RimCoop.SetupHostChooses>Only the host makes the choices while setting up the colony — you can only watch</RimCoop.SetupHostChooses>
   <RimCoop.SetupWaitGuestsPlanet>Wait for your guests ({0}): they are generating the planet on their side. Once it is ready you can discuss together where to found the colony.</RimCoop.SetupWaitGuestsPlanet>
   <RimCoop.SetupTilePreview>Preview the tile's map</RimCoop.SetupTilePreview>
+  <RimCoop.SetupTilePreviewGuestTip>The preview is made on your computer and changes nothing for the host or other players.</RimCoop.SetupTilePreviewGuestTip>
+  <RimCoop.SetupTilePreviewNoTile>Select a tile on the planet first.</RimCoop.SetupTilePreviewNoTile>
   <RimCoop.HostChoiceCopyHint>This is how the host sees it. The host chooses a new colony or a save; once they start, you will see their setup pages.</RimCoop.HostChoiceCopyHint>
   <RimCoop.Loading.Colony>Loading the host's colony</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>The host is creating the planet</RimCoop.Loading.World>
@@ -407,6 +409,8 @@
   <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
+  <RimCoop.MapPreview.GuestLooks>you are looking, the host picks the variant</RimCoop.MapPreview.GuestLooks>
+  <RimCoop.MapPreview.GuestPickTip>The host picks the map variant: a guest's preview is for looking only.</RimCoop.MapPreview.GuestPickTip>
   <RimCoop.MapPreview.Button>Tile map</RimCoop.MapPreview.Button>
   <RimCoop.MapPreview.ButtonVariant>Tile map (var. {0})</RimCoop.MapPreview.ButtonVariant>
   <RimCoop.Dev.Open>Developer tools</RimCoop.Dev.Open>

@@ -245,7 +245,8 @@ internal sealed class TilePreviewWindow : Window {
   Text.Font = GameFont.Small;
   y += 34f;
   string variant = shown == 0 ? CoopUi.T("MapPreview.Original") : CoopUi.T("MapPreview.Variant", shown);
-  string state = shown == chosen ? CoopUi.T("MapPreview.Chosen") : CoopUi.T("MapPreview.NotChosen");
+  // A guest on the copied starting site page only looks: the variant is the host's to pick.
+  string state = SetupMirror.Active ? CoopUi.T("MapPreview.GuestLooks") : shown == chosen ? CoopUi.T("MapPreview.Chosen") : CoopUi.T("MapPreview.NotChosen");
   Widgets.Label(new Rect(inRect.x, y, inRect.width, 24f), variant + " · " + state);
   y += 28f;
   float side = Mathf.Min(inRect.width, inRect.height - (y - inRect.y) - 80f);
@@ -265,7 +266,9 @@ internal sealed class TilePreviewWindow : Window {
   float w = (inRect.width - 20f) / 3f;
   if (Widgets.ButtonText(new Rect(inRect.x, y, w, 34f), "◀ " + CoopUi.T("MapPreview.Previous"), active: shown > 0)) shown--;
   if (Widgets.ButtonText(new Rect(inRect.x + w + 10f, y, w, 34f), CoopUi.T("MapPreview.Next") + " ▶")) shown++;
-  if (Widgets.ButtonText(new Rect(inRect.x + 2f * (w + 10f), y, w, 34f), CoopUi.T("MapPreview.Pick"), active: shown != chosen && !MapReroll.HasMap(tile) && !SetupMirror.Active)) MapReroll.Send(tile, shown);
+  var pick = new Rect(inRect.x + 2f * (w + 10f), y, w, 34f);
+  if (Widgets.ButtonText(pick, CoopUi.T("MapPreview.Pick"), active: shown != chosen && !MapReroll.HasMap(tile) && !SetupMirror.Active)) MapReroll.Send(tile, shown);
+  if (SetupMirror.Active) TooltipHandler.TipRegion(pick, CoopUi.T("MapPreview.GuestPickTip"));
  }
 
  public override void PostClose() { base.PostClose(); Free(); }

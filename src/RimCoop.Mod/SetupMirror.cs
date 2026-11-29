@@ -1038,6 +1038,13 @@ internal sealed class Window_SetupBar : Window {
  }
  public override Vector2 InitialSize => new Vector2(380f, 258f);
  protected override float Margin => 8f;
+ /// <summary>The extra row under the chat (the tile preview, the return to the host's choice) makes the bar taller.</summary>
+ static bool ExtraRow => SetupMirror.OnSitePage || (SetupMirror.BannerInBar && SetupMirror.CanReturnToHostView);
+ public override void WindowUpdate() {
+  base.WindowUpdate();
+  float h = InitialSize.y + (ExtraRow ? 30f : 0f);
+  if (windowRect.height != h) windowRect.height = h;
+ }
  protected override void SetInitialSizeAndPosition() => windowRect = new Rect(UI.screenWidth - InitialSize.x - 8f, 8f, InitialSize.x, InitialSize.y);
 
  public override void DoWindowContents(Rect rect) {
@@ -1056,17 +1063,25 @@ internal sealed class Window_SetupBar : Window {
   if (bannerInBar) TooltipHandler.TipRegion(noticeRect, notice);
   Text.Font = GameFont.Small;
   GUI.color = Color.white;
-  float y = rect.yMax - 60f;
+  float y = rect.yMax - 60f - (ExtraRow ? 30f : 0f);
   chat.Draw(new Rect(rect.x, rect.y + 42f, rect.width, y - rect.y - 46f), new Rect(rect.x, y, rect.width, 26f), state.Chat, ref input);
   y += 30f;
   float w = (rect.width - 4f) / 2f;
   if (Widgets.ButtonText(new Rect(rect.x, y, w, 26f), CoopUi.T("SetupBarLobby"))) SetupMirror.Suspend();
   if (SetupMirror.OnSitePage && Widgets.ButtonText(new Rect(rect.x + w + 4f, y, w, 26f), CoopUi.T("SetupBarJump"))) SetupMirror.JumpToHostTile();
-  if (bannerInBar && SetupMirror.CanReturnToHostView &&
-      Widgets.ButtonText(new Rect(rect.x, y + 30f, 184f, 26f), CoopUi.T("SetupBackToHost"))) SetupMirror.ReturnToHostView();
+  // The extra row (the bar is taller while it is there): the return to the host's choice and, on the
+  // starting site page, the map preview of the tile this guest selected (made on this computer only).
+  bool back = bannerInBar && SetupMirror.CanReturnToHostView;
+  float px = rect.x, pw = rect.width;
+  if (back) {
+   if (Widgets.ButtonText(new Rect(rect.x, y + 30f, SetupMirror.OnSitePage ? w : rect.width, 26f), CoopUi.T("SetupBackToHost"))) SetupMirror.ReturnToHostView();
+   px = rect.x + w + 4f; pw = w;
+  }
   if (SetupMirror.OnSitePage) {
    var tile = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
-   if (Widgets.ButtonText(new Rect(rect.x, y + 30f, rect.width, 26f), CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
+   var r = new Rect(px, y + 30f, pw, 26f);
+   if (Widgets.ButtonText(r, CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
+   TooltipHandler.TipRegion(r, CoopUi.T(tile.Valid ? "SetupTilePreviewGuestTip" : "SetupTilePreviewNoTile"));
   }
  }
 }
