@@ -63,14 +63,23 @@ internal static class SteamTransport {
 
  // ---- hosting ----
 
- internal static void StartHosting(Listener listener) {
+ /// <summary>Who sees the session in Steam: friends join at once (the code is in the presence), friends see it but
+ /// the host lets each one in, or nobody sees it and only invited friends can join.</summary>
+ internal const int VisibleJoin = 0, VisibleAsk = 1, InviteOnly = 2;
+
+ internal static void StartHosting(Listener listener, int visibility = VisibleJoin) {
   if (!Available) return;
   EnsureStarted();
   hostListener = listener;
-  SteamFriends.SetRichPresence(PresenceKey, MyId.ToString(CultureInfo.InvariantCulture) + "|" + listener.Token);
-  SteamFriends.SetRichPresence("connect", "+rimcoop " + MyId.ToString(CultureInfo.InvariantCulture) + " " + listener.Token);
-  SteamFriends.SetRichPresence("status", "RimCoop: hosting a co-op colony");
-  Log.Message("[RimCoop] Steam: friends can join this session (" + MyName + ").");
+  try { SteamFriends.ClearRichPresence(); } catch { }
+  string me = MyId.ToString(CultureInfo.InvariantCulture);
+  if (visibility != InviteOnly) {
+   string code = visibility == VisibleJoin ? listener.Token : "";
+   SteamFriends.SetRichPresence(PresenceKey, me + "|" + code);
+   SteamFriends.SetRichPresence("connect", "+rimcoop " + me + (code.Length > 0 ? " " + code : ""));
+   SteamFriends.SetRichPresence("status", "RimCoop: hosting a co-op colony");
+  }
+  Log.Message("[RimCoop] Steam: hosting (" + MyName + "), " + (visibility == VisibleJoin ? "friends can join" : visibility == VisibleAsk ? "friends see the session, the host lets them in" : "invited friends only") + ".");
  }
 
  internal static void StopHosting() {
@@ -111,6 +120,11 @@ internal static class SteamTransport {
    stream.ReadTimeout = 20000;   // the first route through Steam's relays can take several seconds
    Wire.Write(stream, new Frame { Kind = Kind.Hello, Sequence = 1, Payload = Wire.Hello(token, fingerprint) });
    var reply = Wire.Read(stream);
+   if (reply.Kind == Kind.Pending && reply.Sequence == 1) {
+    Listener.AwaitingApproval = true;
+    try { stream.ReadTimeout = Listener.ApprovalWaitMs; reply = Wire.Read(stream); }
+    finally { Listener.AwaitingApproval = false; stream.ReadTimeout = 20000; }
+   }
    if (reply.Kind == Kind.Error && reply.Sequence == 1) throw Wire.ReadRefusal(reply.Payload);
    if (reply.Kind != Kind.Welcome || reply.Sequence != 1) throw new JoinRefusedException(Wire.RefuseHandshake, "", Array.Empty<byte>());
    return new Peer(stream, () => Close(host));
@@ -132,8 +146,9 @@ internal static class SteamTransport {
   if (string.IsNullOrEmpty(text)) return false;
   var parts = text!.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
   int at = Array.IndexOf(parts, "+rimcoop");
-  if (at < 0 || at + 2 >= parts.Length || !ulong.TryParse(parts[at + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong host)) return false;
-  PendingJoin = (host, parts[at + 2]);
+  if (at < 0 || at + 1 >= parts.Length || !ulong.TryParse(parts[at + 1], NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong host)) return false;
+  // Without a code (the host lets friends in by hand) the host is asked when this player knocks.
+  PendingJoin = (host, at + 2 < parts.Length ? parts[at + 2] : "");
   return true;
  }
 
@@ -222,7 +237,7 @@ internal static class SteamTransport {
  static void Handshake(SteamStream stream, Listener listener) {
   try {
    stream.ReadTimeout = 10000;
-   if (!listener.Admit(stream)) {
+   if (!listener.Admit(stream, "Steam", stream.Remote)) {
     Thread.Sleep(1500);   // let the reason reach the other player
     Close(stream.Remote);
     return;

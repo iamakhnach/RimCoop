@@ -157,6 +157,20 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>Hosts this player joined, newest first: "address|port|UTC ticks" per line (at most 5).</summary>
  public string recentHosts = "";
  internal int devToolsPage;
+ /// <summary>Host: friends can join through Steam / by IP address (at least one stays on).</summary>
+ public bool allowSteam = true, allowIp = true;
+ /// <summary>Host: who sees the session in Steam (SteamTransport.VisibleJoin, VisibleAsk, InviteOnly).</summary>
+ public int steamVisibility = SteamTransport.VisibleJoin;
+ /// <summary>Host: an address typed by the host for invitations (external IP, a domain, a virtual LAN), "" none.</summary>
+ public string customAddress = "";
+ /// <summary>Host: players let in before enter without the room code; the host is asked before a new player enters.</summary>
+ public bool autoAdmitKnown = true, askNewGuests = true;
+ /// <summary>Host: players let in before, "key|name|UTC ticks" per line, newest first.</summary>
+ public string knownGuests = "";
+ /// <summary>This player's permanent key, made once: the hosts that let this player in recognize it by it.</summary>
+ public string guestKey = "";
+ /// <summary>Guest: hosts joined by address are remembered for one-click joining.</summary>
+ public bool rememberHosts = true;
  public override void ExposeData() {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
@@ -167,6 +181,15 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref lastPort, "lastPort", "30503");
   Scribe_Values.Look(ref pendingJoin, "pendingJoin", "");
   Scribe_Values.Look(ref recentHosts, "recentHosts", "");
+  Scribe_Values.Look(ref allowSteam, "allowSteam", true);
+  Scribe_Values.Look(ref allowIp, "allowIp", true);
+  Scribe_Values.Look(ref steamVisibility, "steamVisibility", SteamTransport.VisibleJoin);
+  Scribe_Values.Look(ref customAddress, "customAddress", "");
+  Scribe_Values.Look(ref autoAdmitKnown, "autoAdmitKnown", true);
+  Scribe_Values.Look(ref askNewGuests, "askNewGuests", true);
+  Scribe_Values.Look(ref knownGuests, "knownGuests", "");
+  Scribe_Values.Look(ref guestKey, "guestKey", "");
+  Scribe_Values.Look(ref rememberHosts, "rememberHosts", true);
  }
 }
 

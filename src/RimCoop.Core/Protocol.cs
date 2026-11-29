@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 
 namespace RimCoop.Core {
-public enum Kind : byte { Hello=1, Welcome=2, Snapshot=3, Speed=4, Result=5, Error=6, Ping=7, MapBegin=8, MapCells=9, MapEntities=10, MapEnd=11, Command=12, CommandResult=13, DeltaBegin=14, DeltaCells=15, DeltaEntities=16, DeltaRemoves=17, DeltaEnd=18, MapAck=19, MapRequest=20, BuildMenu=21, MapZones=22, DeltaZones=23, ZoneMenu=24, WorldState=25, WorkState=26, ResearchState=27,ProductionState=28,AreaState=29,PawnPolicyState=30,PawnCareState=31,PolicyEditorState=32,BuildingState=33,ColonyInfo=34,ObjectInfo=35,VisualState=36,VisualAsset=37,VisualRequest=38,PlanetState=39,NativePanel=40,LobbyState=41,LobbyChat=42,LobbyScreen=43,GameStateBegin=44,GameStateChunk=45,GameStateEnd=46,Step=47,StepReady=48,RandSync=49,Desync=50,LockState=51,FilthSync=52,PatherSync=53,ResyncRequest=54, Profile=55, Roster=56, Cursor=57, Cursors=58, LobbyScreenAck=59, LobbyPoint=60, LobbyBlob=61, LobbyStatus=62 }
+public enum Kind : byte { Hello=1, Welcome=2, Snapshot=3, Speed=4, Result=5, Error=6, Ping=7, MapBegin=8, MapCells=9, MapEntities=10, MapEnd=11, Command=12, CommandResult=13, DeltaBegin=14, DeltaCells=15, DeltaEntities=16, DeltaRemoves=17, DeltaEnd=18, MapAck=19, MapRequest=20, BuildMenu=21, MapZones=22, DeltaZones=23, ZoneMenu=24, WorldState=25, WorkState=26, ResearchState=27,ProductionState=28,AreaState=29,PawnPolicyState=30,PawnCareState=31,PolicyEditorState=32,BuildingState=33,ColonyInfo=34,ObjectInfo=35,VisualState=36,VisualAsset=37,VisualRequest=38,PlanetState=39,NativePanel=40,LobbyState=41,LobbyChat=42,LobbyScreen=43,GameStateBegin=44,GameStateChunk=45,GameStateEnd=46,Step=47,StepReady=48,RandSync=49,Desync=50,LockState=51,FilthSync=52,PatherSync=53,ResyncRequest=54, Profile=55, Roster=56, Cursor=57, Cursors=58, LobbyScreenAck=59, LobbyPoint=60, LobbyBlob=61, LobbyStatus=62, Pending=63 }
 /// <summary>The other side runs another RimCoop protocol: its frames cannot be read, except the handshake refusal.</summary>
 public sealed class ProtocolMismatchException : IOException { public readonly int Remote; public ProtocolMismatchException(int remote) : base("Protocol mismatch") { Remote = remote; } }
 /// <summary>The host refused the join; <see cref="Code"/> says why (see <see cref="Wire.RefuseCode"/>), <see cref="Extra"/> carries details (the host's mod list).</summary>
@@ -21,7 +21,7 @@ public sealed class ColonyView {
  public List<PawnView> Pawns = new List<PawnView>();
 }
 public static class Wire {
- public const int Version=52, MaxFrame=1024*1024, MaxPawns=4096;
+ public const int Version=53, MaxFrame=1024*1024, MaxPawns=4096;
  const int Magic=0x52434F50;
  public static byte[] Payload(Action<BinaryWriter> write) {
   using(var s=new MemoryStream()) { using(var w=new BinaryWriter(s,Encoding.UTF8,true)) write(w); return s.ToArray(); }
@@ -61,17 +61,41 @@ public static class Wire {
  }
  /// <summary>This player's mod list (ModListWire), sent with the handshake so a host that refuses can say what differs.</summary>
  public static byte[] LocalModList=Array.Empty<byte>();
- public static byte[] Hello(string token,string fingerprint)=>Payload(w=>{Text(w,token);Text(w,fingerprint);var m=LocalModList.Length<=MaxFrame/2?LocalModList:Array.Empty<byte>();w.Write(m.Length);w.Write(m);});
+ /// <summary>This player's permanent key (a random secret made once per installation): a host that let it in before knows it.</summary>
+ public static string LocalGuestKey="";
+ /// <summary>This player's name as set in RimCoop (or the Steam name), shown to the host when it asks whether to let the player in.</summary>
+ public static string LocalGuestName="";
+ public static byte[] Hello(string token,string fingerprint)=>Payload(w=>{Text(w,token);Text(w,fingerprint);var m=LocalModList.Length<=MaxFrame/2?LocalModList:Array.Empty<byte>();w.Write(m.Length);w.Write(m);Text(w,Clip(LocalGuestKey,64));Text(w,Clip(LocalGuestName,40));});
+ static string Clip(string s,int n)=>(s??"").Length<=n?(s??""):s.Substring(0,n);
+ /// <summary>What a guest's handshake says: room code, build fingerprint, mod list, permanent key and name (the last two empty from older guests).</summary>
+ public sealed class HelloInfo { public string Token="", Fingerprint="", Key="", Name=""; public byte[] Mods=Array.Empty<byte>(); }
+ public static HelloInfo ParseHello(Frame f) {
+  if(f.Kind!=Kind.Hello||f.Sequence!=1) throw new JoinRefusedException(RefuseHandshake,"",Array.Empty<byte>());
+  return Decode(f.Payload,r=>{var h=new HelloInfo{Token=Text(r),Fingerprint=Text(r)};
+   if(r.BaseStream.Position+4<=r.BaseStream.Length){int n=r.ReadInt32();if(n<0||n>MaxFrame)throw new InvalidDataException("Invalid mod list");h.Mods=r.ReadBytes(n);}
+   if(r.BaseStream.Position<r.BaseStream.Length){h.Key=Clip(Text(r),64);h.Name=Clip(Text(r),40);}
+   return h;});
+ }
  /// <summary>Checks a guest's handshake; a "mods" refusal carries the guest's mod list as its Extra.</summary>
  public static void CheckHello(Frame f,string token,string fingerprint) {
-  if(f.Kind!=Kind.Hello||f.Sequence!=1) throw new JoinRefusedException(RefuseHandshake,"",Array.Empty<byte>());
-  Decode(f.Payload,r=>{string t=Text(r), p=Text(r);
-   byte[] mods=Array.Empty<byte>();
-   if(r.BaseStream.Position+4<=r.BaseStream.Length){int n=r.ReadInt32();if(n<0||n>MaxFrame)throw new InvalidDataException("Invalid mod list");mods=r.ReadBytes(n);}
-   if(t!=token) throw new JoinRefusedException(RefuseCode,"",Array.Empty<byte>()); if(p!=fingerprint) throw new JoinRefusedException(RefuseMods,"",mods); return true;});
+  var h=ParseHello(f);
+  if(h.Token!=token) throw new JoinRefusedException(RefuseCode,"",Array.Empty<byte>()); if(h.Fingerprint!=fingerprint) throw new JoinRefusedException(RefuseMods,"",h.Mods);
+ }
+ /// <summary>What the host does with a guest whose mods match.</summary>
+ public enum Admission { Accept, Ask, Refuse }
+ /// <summary>
+ /// A known player (the host let it in before) enters without the code when the host allows that; with the
+ /// right code a player enters, a new one only after the host says yes when the host wants to be asked;
+ /// without a code a new player can only be let in by the host's answer; a wrong code is refused.
+ /// </summary>
+ public static Admission Decide(bool codeOk,bool codeGiven,bool known,bool autoAdmitKnown,bool askNew) {
+  if(known&&autoAdmitKnown) return Admission.Accept;
+  if(codeOk) return askNew&&!known?Admission.Ask:Admission.Accept;
+  if(!codeGiven&&askNew) return Admission.Ask;
+  return Admission.Refuse;
  }
  /// <summary>Why a host refuses a join. The guest shows each in its own words (and language).</summary>
- public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full";
+ public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full", RefuseDeclined="declined";
  const string RefusalMark="RIMCOOP-REFUSED";
  /// <summary>A refusal: a code, a detail (for "protocol": the host's protocol and RimCoop version) and extra data (for "mods": the host's mod list).</summary>
  public static byte[] Refusal(string code,string detail,byte[]? extra=null)=>Payload(w=>{Text(w,RefusalMark+"\t"+code+"\t"+detail);var x=extra??Array.Empty<byte>();w.Write(x.Length);w.Write(x);});

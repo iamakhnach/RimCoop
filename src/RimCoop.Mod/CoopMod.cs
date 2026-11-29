@@ -200,7 +200,7 @@ public static partial class Session {
   DevTools.ResetForSession();
   if(Current.ProgramState!=ProgramState.Playing&&Current.ProgramState!=ProgramState.Entry)throw new InvalidOperationException("Open a lobby from the main menu or a loaded colony");
   var otherMultiplayer=ConflictingMultiplayerMod();if(otherMultiplayer!=null)throw new InvalidOperationException("Disable other multiplayer mods first ("+otherMultiplayer+")");
-  bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;server=new Listener(address,port,token,Fingerprint()){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),RimCoopVersion=OwnVersion()};SteamTransport.StartHosting(server);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
+  bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;var cfg=RimCoopSettings.Current;bool viaSteam=cfg.allowSteam&&SteamTransport.Available;if(!cfg.allowIp&&!viaSteam)throw new InvalidOperationException(CoopUi.T("Host.NoWay"));server=new Listener(address,port,token,Fingerprint(),tcp:cfg.allowIp){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),RimCoopVersion=OwnVersion()};HostAdmission.Attach(server);if(viaSteam)SteamTransport.StartHosting(server,cfg.steamVisibility);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
   CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+", room code "+token+(SteamTransport.Available?", Steam on":""));
  }
  public static void Join(string address,int port,string token){
@@ -210,7 +210,7 @@ public static partial class Session {
   Stop();Refusal=null;HostModList=null;ModDiff=null;NoteJoin(address,port,token);joinTarget=new JoinTarget{Address=address,Port=port,Token=token};StartConnecting();
   CoopLog.SessionStarted("GUEST","joining "+address+(SteamTransport.TryParseAddress(address,out _)?"":":"+port));
  }
- static void StartConnecting(){var target=joinTarget!;string hash=Fingerprint();Status="Connecting…";CoopLog.Write("NET","Connecting to "+target.Address+(SteamTransport.TryParseAddress(target.Address,out _)?" (Steam)":":"+target.Port));connecting=SteamTransport.TryParseAddress(target.Address,out ulong steamHost)?Task.Run(()=>SteamTransport.Connect(steamHost,target.Token,hash)):Task.Run(()=>Listener.Connect(target.Address,target.Port,target.Token,hash));}
+ static void StartConnecting(){var target=joinTarget!;string hash=Fingerprint();Status="Connecting…";CoopLog.Write("NET","Connecting to "+target.Address+(SteamTransport.TryParseAddress(target.Address,out _)?" (Steam)":":"+target.Port));HostAdmission.PrepareHello();connecting=SteamTransport.TryParseAddress(target.Address,out ulong steamHost)?Task.Run(()=>SteamTransport.Connect(steamHost,target.Token,hash)):Task.Run(()=>Listener.Connect(target.Address,target.Port,target.Token,hash));}
  /// <summary>The connection to the host was lost during a shared game: this player's copy (complete up to the
  /// last step) is saved, so the colony can be continued — for example by hosting it.</summary>
  static string SaveGuestBackup(){
@@ -314,7 +314,7 @@ public static partial class Session {
    LoadingScreen.Update();
    CheckOwnDuplicates();
    if(server!=null){
-    ReportRefusals();
+    ReportRefusals();HostAdmission.Tick(server);
     if(lobbyActive&&Current.ProgramState==ProgramState.Playing){lobbyActive=false;hostedGame=Current.Game;nextMap=nextSnapshot=nextBuildMenu=0;foreach(var peer in guests)checkpointWaiting.Add(peer);LockstepHostStarted();foreach(var peer in guests)LockstepPeerJoined(peer);Status="Hosting — world created or loaded";}
     if(lobbyActive){PumpLobby();return;}
     NoteColonyNotSent();

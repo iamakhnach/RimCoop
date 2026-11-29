@@ -7,7 +7,7 @@
   <RimCoop.HostIntro>Open a lobby, then start a new colony or load a save. Friends join with your address and the room code while you set things up.</RimCoop.HostIntro>
   <RimCoop.HostIntroInGame>Open this colony to friends. They join with your address and the room code and play the same colony with you.</RimCoop.HostIntroInGame>
   <RimCoop.RoomCode>Room code</RimCoop.RoomCode>
-  <RimCoop.RoomCodeHint>Friends need this code to join. Make a new one if a stranger saw it.</RimCoop.RoomCodeHint>
+  <RimCoop.RoomCodeHint>A new player enters with this code (or you let them in yourself). If a stranger saw it, make a new one.</RimCoop.RoomCodeHint>
   <RimCoop.NewCode>New code</RimCoop.NewCode>
   <RimCoop.Port>Port</RimCoop.Port>
   <RimCoop.PortHint>Usually 30503. Friends type the same port.</RimCoop.PortHint>
@@ -553,4 +553,46 @@
   <RimCoop.Dev.JournalDesync>Latest desync at tick {0}. First reported difference: {1}</RimCoop.Dev.JournalDesync>
   <RimCoop.Dev.JournalDesyncNoDetails>Latest desync at tick {0}. A breakdown is unavailable.</RimCoop.Dev.JournalDesyncNoDetails>
   <RimCoop.Dev.JournalCopied>Journal copied</RimCoop.Dev.JournalCopied>
+  <RimCoop.Host.Ways>How friends connect</RimCoop.Host.Ways>
+  <RimCoop.Host.ViaSteam>Through Steam</RimCoop.Host.ViaSteam>
+  <RimCoop.Host.SteamOff>Steam is not running</RimCoop.Host.SteamOff>
+  <RimCoop.Host.SteamJoin>Friends see the game and join at once</RimCoop.Host.SteamJoin>
+  <RimCoop.Host.SteamAsk>Friends see the game, I let them in</RimCoop.Host.SteamAsk>
+  <RimCoop.Host.SteamInvite>Invited friends only</RimCoop.Host.SteamInvite>
+  <RimCoop.Host.SteamJoinHint>Steam friends see your game in their co-op window and in Steam and join with one button, without an address or code.</RimCoop.Host.SteamJoinHint>
+  <RimCoop.Host.SteamAskHint>Friends see your game but not the room code: when a friend presses Join, you decide whether to let them in.</RimCoop.Host.SteamAskHint>
+  <RimCoop.Host.SteamInviteHint>Nobody sees the game in Steam. Friends join through an invitation from the lobby ("Invite a Steam friend") or with the code.</RimCoop.Host.SteamInviteHint>
+  <RimCoop.Host.ViaIp>By IP address</RimCoop.Host.ViaIp>
+  <RimCoop.Host.OwnAddress>Your own address:</RimCoop.Host.OwnAddress>
+  <RimCoop.Host.OwnAddressHint>Type the address friends should enter if it is not in the list: your public IP, a domain, or a Radmin VPN, ZeroTier or Tailscale address. It goes into the invitation. A public IP needs the port opened on your router; a virtual network or Steam is more reliable.</RimCoop.Host.OwnAddressHint>
+  <RimCoop.Host.NoWay>Turn on at least one way to connect: through Steam or by IP address.</RimCoop.Host.NoWay>
+  <RimCoop.Host.IpOffNote>Joining by IP address is off: friends join through Steam.</RimCoop.Host.IpOffNote>
+  <RimCoop.Host.Admission>Who enters</RimCoop.Host.Admission>
+  <RimCoop.Host.AutoKnown>Known players enter without the code</RimCoop.Host.AutoKnown>
+  <RimCoop.Host.KnownCount>Known players: {0}. Everyone you let in becomes known; next time they join with one button.</RimCoop.Host.KnownCount>
+  <RimCoop.Host.ForgetKnown>Forget all</RimCoop.Host.ForgetKnown>
+  <RimCoop.Host.ForgetKnownConfirm>Forget the known players ({0})? Next time they will need the room code or your permission.</RimCoop.Host.ForgetKnownConfirm>
+  <RimCoop.Host.AskNew>Ask me before a new player enters</RimCoop.Host.AskNew>
+  <RimCoop.Host.AskNewHint>When a new player connects, a window with their name asks whether to let them in. A new player without the code can knock too; you decide.</RimCoop.Host.AskNewHint>
+  <RimCoop.Host.NoAskHint>New players enter at once with the right room code. Without the code they cannot enter.</RimCoop.Host.NoAskHint>
+  <RimCoop.Host.AskNeeded>The Steam mode "I let them in" works only while asking about new players is on.</RimCoop.Host.AskNeeded>
+  <RimCoop.Admit.Title>A player wants to join</RimCoop.Admit.Title>
+  <RimCoop.Admit.Text>{0} wants to join {1}.</RimCoop.Admit.Text>
+  <RimCoop.Admit.ViaSteam>through Steam</RimCoop.Admit.ViaSteam>
+  <RimCoop.Admit.ViaIp>from {0}</RimCoop.Admit.ViaIp>
+  <RimCoop.Admit.WithCode>The room code is right.</RimCoop.Admit.WithCode>
+  <RimCoop.Admit.NoCode>The player has no room code.</RimCoop.Admit.NoCode>
+  <RimCoop.Admit.Countdown>The player waits {0} s more, then the connection is cancelled.</RimCoop.Admit.Countdown>
+  <RimCoop.Admit.Allow>Let in</RimCoop.Admit.Allow>
+  <RimCoop.Admit.Deny>Don't let in</RimCoop.Admit.Deny>
+  <RimCoop.Admit.NoName>Unnamed player</RimCoop.Admit.NoName>
+  <RimCoop.Refused.NeedCode>The host does not know you yet: enter the room code the host sent you.</RimCoop.Refused.NeedCode>
+  <RimCoop.Refused.Declined>The host did not let you in, or did not answer in time.</RimCoop.Refused.Declined>
+  <RimCoop.HostRefused.Declined>A player did not enter: you did not let them in or did not answer in time.</RimCoop.HostRefused.Declined>
+  <RimCoop.Join.AwaitingHost>The host is deciding whether to let you in… {0}</RimCoop.Join.AwaitingHost>
+  <RimCoop.JoinRecentFill>Put the address and port into the fields below.</RimCoop.JoinRecentFill>
+  <RimCoop.JoinRecentGoTip>Connect now. If the host has let you in before, no code is needed; otherwise the host can let you in.</RimCoop.JoinRecentGoTip>
+  <RimCoop.JoinCodeOptional>May stay empty if the host knows you or lets you in.</RimCoop.JoinCodeOptional>
+  <RimCoop.JoinRememberHosts>Remember hosts for quick joining</RimCoop.JoinRememberHosts>
+  <RimCoop.JoinRememberHostsTip>A host you joined appears in the list above. If the host lets known players in without the code, next time just press Join.</RimCoop.JoinRememberHostsTip>
 </LanguageData>

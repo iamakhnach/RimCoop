@@ -64,7 +64,8 @@ public static partial class Session {
  static string ExplainRefusal(JoinRefusedException e) {
   Refusal = e; HostModList = null; ModDiff = null;
   switch (e.Code) {
-   case Wire.RefuseCode: return CoopUi.T("Refused.Code");
+   case Wire.RefuseCode: return CoopUi.T(string.IsNullOrEmpty(joinTarget?.Token) ? "Refused.NeedCode" : "Refused.Code");
+   case Wire.RefuseDeclined: return CoopUi.T("Refused.Declined");
    case Wire.RefuseProtocol: {
     var p = e.Detail.Split('|');
     string host = p.Length > 1 && p[1].Length > 0 ? p[1] : (p.Length > 0 ? "#" + p[0] : "?");
@@ -112,6 +113,7 @@ public static partial class Session {
     Wire.RefuseCode => CoopUi.T("HostRefused.Code"),
     Wire.RefuseMods => CoopUi.T("HostRefused.Mods"),
     Wire.RefuseProtocol => CoopUi.T("HostRefused.Protocol"),
+    Wire.RefuseDeclined => CoopUi.T("HostRefused.Declined"),
     _ => CoopUi.T("HostRefused.Other"),
    };
    string why = "";

@@ -64,7 +64,8 @@ public static partial class Session {
    if (connecting == null) { if (JoinDetail.Length > 0 || joinStartedAt >= 0) JoinProgressReset(); return; }
    if (joinStartedAt < 0) joinStartedAt = now;
    double waited = now - joinStartedAt;
-   JoinDetail = F("Join.Connecting", FormatDuration(waited)) + (waited > 8 ? "\n" + F("Join.ConnectingSlow") : "");
+   JoinDetail = Listener.AwaitingApproval ? F("Join.AwaitingHost", FormatDuration(waited))
+    : F("Join.Connecting", FormatDuration(waited)) + (waited > 8 ? "\n" + F("Join.ConnectingSlow") : "");
    JoinStage = JoinStep.Connecting; JoinStageSeconds = waited;
    JoinFraction = -1f; JoinStalled = false;
    LogJoin(now, "connecting for " + FormatDuration(waited));

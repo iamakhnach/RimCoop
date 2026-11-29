@@ -60,20 +60,55 @@ public sealed class Peer : IDisposable {
  void Fail(string reason){Error=reason;Dispose();}
  public void Dispose(){if(Interlocked.Exchange(ref closed,1)!=0)return;try{close();}catch{}signal.Set();incomingSpace.Set();}
 }
+/// <summary>A player waiting at the door while the host decides whether to let it in.</summary>
+public sealed class JoinRequest {
+ public string Name="", Key="", Where="";
+ /// <summary>The Steam id of a player knocking through Steam (0 over TCP): the host shows its Steam name.</summary>
+ public ulong SteamId;
+ /// <summary>The player typed the right room code (else it knocked without a code).</summary>
+ public bool CodeOk;
+ public readonly DateTime Asked=DateTime.UtcNow;
+ readonly ManualResetEventSlim answered=new ManualResetEventSlim(false);
+ volatile bool allowed;
+ public bool Answered=>answered.IsSet;
+ public void Answer(bool yes){allowed=yes;answered.Set();}
+ internal bool Wait(int ms){answered.Wait(ms);return answered.IsSet&&allowed;}
+}
+
 public sealed class Listener : IDisposable {
- readonly System.Net.Sockets.TcpListener listener;
+ readonly System.Net.Sockets.TcpListener? listener;
  readonly ConcurrentQueue<Peer> accepted=new ConcurrentQueue<Peer>();
  readonly string token,fingerprint; int closed;
- public Listener(string address,int port,string token,string fingerprint) {
+ /// <param name="tcp">False: no TCP port is opened (joining by IP is off); guests come through <see cref="Adopt"/> only.</param>
+ public Listener(string address,int port,string token,string fingerprint,bool tcp=true) {
   this.token=token;this.fingerprint=fingerprint;
+  if(!tcp)return;
   listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Parse(address),port);listener.Start(8);
   new Thread(AcceptLoop){IsBackground=true,Name="RimCoop accept"}.Start();
  }
+ public bool AcceptsTcp=>listener!=null;
+ // Each connection is admitted on its own thread: a player waiting for the host's answer does not hold up the others.
  void AcceptLoop(){while(Volatile.Read(ref closed)==0){TcpClient? c=null;try{
-  c=listener.AcceptTcpClient();c.ReceiveTimeout=5000;c.SendTimeout=5000;var s=c.GetStream();
-  if(!Admit(s)){Thread.Sleep(500);c.Close();c=null;continue;}
-  var p=new Peer(c);c=null;if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
+  c=listener!.AcceptTcpClient();c.ReceiveTimeout=5000;c.SendTimeout=5000;var client=c;c=null;
+  new Thread(()=>Serve(client)){IsBackground=true,Name="RimCoop admit"}.Start();
  }catch{c?.Close();}}}
+ void Serve(TcpClient c){try{
+  string where=(c.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString()??"";
+  if(!Admit(c.GetStream(),where)){Thread.Sleep(500);c.Close();return;}
+  var p=new Peer(c);if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
+ }catch{c.Close();}}
+ /// <summary>Known players enter without the room code (the host's setting; read on every join).</summary>
+ public volatile bool AutoAdmitKnown=true;
+ /// <summary>The host is asked before a new player enters (and may let in a player without the code).</summary>
+ public volatile bool AskNew;
+ /// <summary>Whether a player's permanent key belongs to a player the host let in before (called on an admitting thread).</summary>
+ public Func<string,bool>? IsKnown;
+ /// <summary>How long a player waits at the door for the host's answer.</summary>
+ public int AskTimeoutMs=60000;
+ /// <summary>Players waiting for the host's answer, for the host's window.</summary>
+ public readonly ConcurrentQueue<JoinRequest> Requests=new ConcurrentQueue<JoinRequest>();
+ /// <summary>Players let in (key, name), so the host remembers them.</summary>
+ public readonly ConcurrentQueue<(string key,string name)> Admitted=new ConcurrentQueue<(string,string)>();
  public bool Poll(out Peer p)=>accepted.TryDequeue(out p!);
  /// <summary>A guest that passed the same handshake over another transport (Steam).</summary>
  public bool Adopt(Peer p){if(Volatile.Read(ref closed)!=0||accepted.Count>=8){p.Dispose();return false;}accepted.Enqueue(p);return true;}
@@ -91,11 +126,29 @@ public sealed class Listener : IDisposable {
  /// mod list match, else a refusal the guest can explain (with the host's mod list, or its RimCoop version).
  /// Also used for Steam connections.
  /// </summary>
- public bool Admit(Stream s){
+ public bool Admit(Stream s,string where="",ulong steamId=0){
   string code;string detail="";byte[]? extra=null;
-  try{var hello=Wire.Read(s);Wire.CheckHello(hello,token,fingerprint);Wire.Write(s,new Frame{Kind=Kind.Welcome,Sequence=1,Payload=Wire.Payload(w=>Wire.Text(w,"Accepted"))});return true;}
+  try{
+   var h=Wire.ParseHello(Wire.Read(s));
+   if(h.Fingerprint!=fingerprint) throw new JoinRefusedException(Wire.RefuseMods,"",h.Mods);
+   bool known=h.Key.Length>0&&IsKnown?.Invoke(h.Key)==true;
+   switch(Wire.Decide(h.Token==token,h.Token.Length>0,known,AutoAdmitKnown,AskNew)){
+    case Wire.Admission.Refuse: throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
+    case Wire.Admission.Ask:
+     // The guest is told to wait (it waits longer than the usual handshake), the host's window asks.
+     Wire.Write(s,new Frame{Kind=Kind.Pending,Sequence=1,Payload=Array.Empty<byte>()});
+     var request=new JoinRequest{Name=h.Name,Key=h.Key,Where=where,SteamId=steamId,CodeOk=h.Token==token};
+     Requests.Enqueue(request);
+     if(!request.Wait(AskTimeoutMs)||Volatile.Read(ref closed)!=0){request.Answer(false);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
+     break;
+   }
+   Wire.Write(s,new Frame{Kind=Kind.Welcome,Sequence=1,Payload=Wire.Payload(w=>Wire.Text(w,"Accepted"))});
+   if(h.Key.Length>0)Admitted.Enqueue((h.Key,h.Name));
+   return true;
+  }
   catch(ProtocolMismatchException e){code=Wire.RefuseProtocol;detail=Wire.Version+"|"+RimCoopVersion+"|"+e.Remote;}
   catch(JoinRefusedException e){code=e.Code;if(code==Wire.RefuseMods){extra=ModList;RefusedModLists.Enqueue(e.Extra);}}
+  catch(Exception){code=Wire.RefuseHandshake;}
   Refused.Enqueue(code);
   try{Wire.Write(s,new Frame{Kind=Kind.Error,Sequence=1,Payload=Wire.Refusal(code,detail,extra)});}catch{}
   return false;
@@ -105,9 +158,15 @@ public sealed class Listener : IDisposable {
    var task=c.ConnectAsync(address,port);if(!task.Wait(5000))throw new IOException("Connection timeout");
    c.ReceiveTimeout=5000;c.SendTimeout=5000;var s=c.GetStream();
    Wire.Write(s,new Frame{Kind=Kind.Hello,Sequence=1,Payload=Wire.Hello(token,fingerprint)});
-   var reply=Wire.Read(s);if(reply.Kind==Kind.Error&&reply.Sequence==1)throw Wire.ReadRefusal(reply.Payload);if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c);
+   var reply=Wire.Read(s);
+   if(reply.Kind==Kind.Pending&&reply.Sequence==1){AwaitingApproval=true;try{c.ReceiveTimeout=ApprovalWaitMs;reply=Wire.Read(s);}finally{AwaitingApproval=false;c.ReceiveTimeout=5000;}}
+   if(reply.Kind==Kind.Error&&reply.Sequence==1)throw Wire.ReadRefusal(reply.Payload);if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c);
   }catch{c.Close();throw;}
  }
- public void Dispose(){if(Interlocked.Exchange(ref closed,1)!=0)return;listener.Stop();while(accepted.TryDequeue(out var p))p.Dispose();}
+ /// <summary>Guest: the host is deciding whether to let this player in.</summary>
+ public static volatile bool AwaitingApproval;
+ /// <summary>Guest: how long to wait for the host's answer (a little longer than the host waits).</summary>
+ public const int ApprovalWaitMs=75000;
+ public void Dispose(){if(Interlocked.Exchange(ref closed,1)!=0)return;listener?.Stop();while(accepted.TryDequeue(out var p))p.Dispose();while(Requests.TryDequeue(out var r))r.Answer(false);}
 }
 }

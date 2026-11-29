@@ -37,7 +37,7 @@ public sealed class CoopMenuWindow : Window {
  }
 
  bool InLobby => (Session.Hosting && Session.LobbyActive) || (Session.Connected && Session.Lobby != null && Session.CurrentStage == Session.Stage.Lobby);
- public override Vector2 InitialSize => new Vector2(660f, Math.Min(UI.screenHeight - 40f, SteamTransport.Available ? 860f : 720f));
+ public override Vector2 InitialSize => new Vector2(680f, Math.Min(UI.screenHeight - 40f, 900f));
  static Vector2 LobbySize => new Vector2(Math.Min(1100f, UI.screenWidth - 40f), Math.Min(720f, UI.screenHeight - 40f));
 
  static string NewRoomCode() {
@@ -76,33 +76,103 @@ public sealed class CoopMenuWindow : Window {
 
  // ---- host ----
 
+ Vector2 hostScroll;
+ float hostHeight = 800f;
+
+ /// <summary>The address friends type for joining by IP: the host's own one if typed, else the first one found.</summary>
+ internal static string InviteAddress() {
+  string own = (RimCoopSettings.Current.customAddress ?? "").Trim();
+  return own.Length > 0 ? own : Session.LocalAddresses().FirstOrDefault() ?? "";
+ }
+
+ static string VisibilityLabel(int v) => T(v == SteamTransport.VisibleJoin ? "Host.SteamJoin" : v == SteamTransport.VisibleAsk ? "Host.SteamAsk" : "Host.SteamInvite");
+
  void DrawHost(Rect r) {
+  var cfg = RimCoopSettings.Current;
   bool inGame = Current.ProgramState == ProgramState.Playing;
-  float y = r.y;
-  y += Hint(new Rect(r.x, y, r.width, 60f), inGame ? T("HostIntroInGame") : T("HostIntro")) + 14f;
+  bool steamUp = SteamTransport.Available;
+  var outer = new Rect(r.x, r.y, r.width, r.height - ButtonHeight - 58f);
+  var view = new Rect(0f, 0f, outer.width - 16f, Math.Max(outer.height, hostHeight));
+  Widgets.BeginScrollView(outer, ref hostScroll, view);
+  float w = view.width, y = 0f;
+  bool before = cfg.allowSteam, beforeIp = cfg.allowIp, beforeAuto = cfg.autoAdmitKnown, beforeAsk = cfg.askNewGuests;
+  int beforeVis = cfg.steamVisibility; string beforeAddr = cfg.customAddress;
 
-  CopyRow(new Rect(r.x, y, r.width - 110f, 36f), T("RoomCode"), code, big: true);
-  if (Widgets.ButtonText(new Rect(r.xMax - 100f, y + 3f, 100f, 30f), T("NewCode"))) code = NewRoomCode();
+  y += Hint(new Rect(0f, y, w, 60f), inGame ? T("HostIntroInGame") : T("HostIntro")) + 12f;
+  CopyRow(new Rect(0f, y, w - 110f, 36f), T("RoomCode"), code, big: true);
+  if (Widgets.ButtonText(new Rect(w - 100f, y + 3f, 100f, 30f), T("NewCode"))) code = NewRoomCode();
   y += 40f;
-  y += Hint(new Rect(r.x + 132f, y, r.width - 132f, 40f), T("RoomCodeHint")) + 12f;
+  y += Hint(new Rect(132f, y, w - 132f, 40f), T("RoomCodeHint")) + 12f;
 
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, 130f, 24f), T("Port")); GUI.color = Color.white;
-  port = Digits(Widgets.TextField(new Rect(r.x + 132f, y, 100f, 28f), port), 5);
-  Hint(new Rect(r.x + 244f, y + 3f, r.width - 244f, 40f), T("PortHint"));
-  y += 40f;
+  // How friends connect.
+  GUI.color = Accent; Widgets.Label(new Rect(0f, y, w, 24f), T("Host.Ways")); GUI.color = Color.white; y += 26f;
+  var steamRow = new Rect(0f, y, 260f, 28f);
+  bool steamOn = cfg.allowSteam && steamUp;
+  Widgets.CheckboxLabeled(steamRow, T("Host.ViaSteam"), ref steamOn, disabled: !steamUp, placeCheckboxNearText: true);
+  if (steamUp) cfg.allowSteam = steamOn;
+  if (!steamUp) Colored(new Rect(270f, y + 3f, w - 270f, 24f), T("Host.SteamOff"), Subtle);
+  else if (cfg.allowSteam) {
+   if (Widgets.ButtonText(new Rect(270f, y, w - 270f, 28f), VisibilityLabel(cfg.steamVisibility))) {
+    var options = new List<FloatMenuOption>();
+    foreach (int v in new[] { SteamTransport.VisibleJoin, SteamTransport.VisibleAsk, SteamTransport.InviteOnly }) {
+     int chosen = v;
+     options.Add(new FloatMenuOption(VisibilityLabel(v), () => { cfg.steamVisibility = chosen; if (chosen == SteamTransport.VisibleAsk) cfg.askNewGuests = true; }));
+    }
+    Find.WindowStack.Add(new FloatMenu(options));
+   }
+  }
+  y += 30f;
+  if (steamUp && cfg.allowSteam) y += Hint(new Rect(24f, y, w - 24f, 60f), T(cfg.steamVisibility == SteamTransport.VisibleJoin ? "Host.SteamJoinHint" : cfg.steamVisibility == SteamTransport.VisibleAsk ? "Host.SteamAskHint" : "Host.SteamInviteHint")) + 8f;
 
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y, r.width, 24f), T("YourAddress")); GUI.color = Color.white;
-  y += 26f;
-  var addresses = Session.LocalAddresses();
-  if (addresses.Count == 0) { y += Colored(new Rect(r.x + 132f, y, r.width - 132f, 40f), T("NoAddress"), Warn) + 6f; }
-  foreach (var a in addresses.Take(3)) { CopyRow(new Rect(r.x, y, r.width, 26f), JoinHelpers.KindText(JoinHelpers.Classify(a)), a); y += 28f; }
+  Widgets.CheckboxLabeled(new Rect(0f, y, 260f, 28f), T("Host.ViaIp"), ref cfg.allowIp, placeCheckboxNearText: true);
+  y += 32f;
+  if (cfg.allowIp) {
+   float x = 24f, iw = w - 24f;
+   GUI.color = Subtle; Widgets.Label(new Rect(x, y + 3f, 106f, 24f), T("Port")); GUI.color = Color.white;
+   port = Digits(Widgets.TextField(new Rect(x + 108f, y, 100f, 28f), port), 5);
+   Hint(new Rect(x + 220f, y + 3f, iw - 220f, 40f), T("PortHint"));
+   y += 36f;
+   GUI.color = Subtle; Widgets.Label(new Rect(x, y, iw, 24f), T("YourAddress")); GUI.color = Color.white;
+   y += 26f;
+   var addresses = Session.LocalAddresses();
+   if (addresses.Count == 0) y += Colored(new Rect(x + 108f, y, iw - 108f, 40f), T("NoAddress"), Warn) + 6f;
+   foreach (var a in addresses.Take(3)) { CopyRow(new Rect(x, y, iw, 26f), JoinHelpers.KindText(JoinHelpers.Classify(a)), a); y += 28f; }
+   GUI.color = Subtle; Widgets.Label(new Rect(x, y + 3f, 130f, 24f), T("Host.OwnAddress")); GUI.color = Color.white;
+   string typed = Widgets.TextField(new Rect(x + 132f, y, iw - 132f - 30f, 28f), cfg.customAddress ?? "").Trim();
+   if (typed.Length <= 120) cfg.customAddress = typed;
+   if (cfg.customAddress.Length > 0) CopyButton(new Rect(x + iw - 24f, y + 3f, 22f, 22f), cfg.customAddress);
+   y += 30f;
+   var kind = JoinHelpers.Classify(JoinHelpers.SplitPort(cfg.customAddress).Item1);
+   if (kind != JoinHelpers.Kind.Empty) { Text.Font = GameFont.Tiny; Colored(new Rect(x + 132f, y, iw - 132f, 20f), JoinHelpers.KindText(kind), JoinHelpers.KindColor(kind)); Text.Font = GameFont.Small; y += 20f; }
+   y += Hint(new Rect(x, y, iw, 80f), T("Host.OwnAddressHint")) + 8f;
+  }
+  if (!cfg.allowIp && !(cfg.allowSteam && steamUp)) y += Colored(new Rect(0f, y, w, 40f), T("Host.NoWay"), Bad) + 8f;
   y += 6f;
-  if (SteamTransport.Available) y += Colored(new Rect(r.x, y, r.width, 60f), T("SteamHostHint"), Good) + 8f;
-  y += Hint(new Rect(r.x, y, r.width, 80f), T("InternetHint")) + 10f;
 
+  // Who enters.
+  GUI.color = Accent; Widgets.Label(new Rect(0f, y, w, 24f), T("Host.Admission")); GUI.color = Color.white; y += 26f;
+  Widgets.CheckboxLabeled(new Rect(0f, y, w, 28f), T("Host.AutoKnown"), ref cfg.autoAdmitKnown, placeCheckboxNearText: true);
+  y += 28f;
+  int knownCount = HostAdmission.KnownCount;
+  float kh = Hint(new Rect(24f, y + 2f, w - 24f - 150f, 40f), T("Host.KnownCount", knownCount));
+  if (knownCount > 0 && Widgets.ButtonText(new Rect(w - 140f, y, 140f, 26f), T("Host.ForgetKnown")))
+   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("Host.ForgetKnownConfirm", knownCount), HostAdmission.ForgetAll, true));
+  y += Math.Max(28f, kh + 4f);
+  Widgets.CheckboxLabeled(new Rect(0f, y, w, 28f), T("Host.AskNew"), ref cfg.askNewGuests, placeCheckboxNearText: true);
+  y += 28f;
+  y += Hint(new Rect(24f, y, w - 24f, 60f), T(cfg.askNewGuests ? "Host.AskNewHint" : "Host.NoAskHint")) + 8f;
+  if (cfg.steamVisibility == SteamTransport.VisibleAsk && cfg.allowSteam && steamUp && !cfg.askNewGuests) y += Colored(new Rect(0f, y, w, 40f), T("Host.AskNeeded"), Warn) + 6f;
+  hostHeight = y + 10f;
+  Widgets.EndScrollView();
+
+  if (before != cfg.allowSteam || beforeIp != cfg.allowIp || beforeAuto != cfg.autoAdmitKnown || beforeAsk != cfg.askNewGuests || beforeVis != cfg.steamVisibility || beforeAddr != cfg.customAddress)
+   try { cfg.Write(); } catch { }
+
+  bool canHost = cfg.allowIp || (cfg.allowSteam && steamUp);
   if (error.Length > 0) Colored(new Rect(r.x, r.yMax - ButtonHeight - 50f, r.width, 44f), Session.LocalizeLines(error), Bad);
-  if (BigButton(new Rect(r.x + r.width / 2f - 150f, r.yMax - ButtonHeight, 300f, ButtonHeight), inGame ? T("HostColony") : T("OpenLobby"))) {
-   if (!int.TryParse(port, out int p) || p < 1024 || p > 65535) { error = T("BadPort"); return; }
+  if (BigButton(new Rect(r.x + r.width / 2f - 150f, r.yMax - ButtonHeight, 300f, ButtonHeight), inGame ? T("HostColony") : T("OpenLobby"), canHost)) {
+   int p = DefaultPort;
+   if (cfg.allowIp && (!int.TryParse(port, out p) || p < 1024 || p > 65535)) { error = T("BadPort"); return; }
    try { Session.Host("0.0.0.0", p, code); error = ""; }
    catch (Exception e) { error = e.Message; }
    if (inGame && Session.Hosting) { Close(); MainTabWindow_Coop.Open(); }
@@ -187,8 +257,21 @@ public sealed class CoopMenuWindow : Window {
     GUI.color = Subtle;
     Widgets.Label(new Rect(row.x + row.width * 0.5f, row.y + 3f, row.width * 0.5f - 130f, 24f), (h.When == DateTime.MinValue ? "" : h.When.ToString("g")).Truncate(row.width * 0.5f - 130f));
     GUI.color = Color.white;
-    if (Widgets.ButtonText(new Rect(row.xMax - 124f, row.y + 1f, 96f, 24f), T("JoinRecentUse")) && !busy) {
+    // A click on the row fills the fields; "Join" goes in at once: a host that knows this player lets it in
+    // without the code (or asks its player), the code typed below is sent too.
+    var fill = new Rect(row.x, row.y, row.width - 130f, row.height);
+    TooltipHandler.TipRegion(fill, T("JoinRecentFill"));
+    if (Widgets.ButtonInvisible(fill) && !busy) { JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = ""; }
+    var go = new Rect(row.xMax - 124f, row.y + 1f, 96f, 24f);
+    TooltipHandler.TipRegion(go, T("JoinRecentGoTip"));
+    if (Widgets.ButtonText(go, T("Join"), active: !busy && !inGame) && !busy && !inGame) {
      JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = "";
+     bool viaSteam = SteamTransport.TryParseAddress(h.Address, out _);
+     try {
+      RimCoopSettings.Current.Write();
+      Session.Join(h.Address, viaSteam || !int.TryParse(h.Port, out int hp) ? 0 : hp, JoinCode);
+      if (RimCoopSettings.Current.rememberHosts) JoinHelpers.Remember(h.Address, h.Port);
+     } catch (Exception e) { error = e.Message; }
     }
     var remove = new Rect(row.xMax - 24f, row.y + 2f, 22f, 22f);
     TooltipHandler.TipRegion(remove, T("JoinRecentForget"));
@@ -228,13 +311,18 @@ public sealed class CoopMenuWindow : Window {
   Text.Font = GameFont.Medium;
   JoinCode = Digits(Widgets.TextField(new Rect(r.x + labelW + 2f, y, 140f, 34f), JoinCode), 6);
   Text.Font = GameFont.Small;
+  Hint(new Rect(r.x + labelW + 152f, y, r.width - labelW - 152f, 40f), T("JoinCodeOptional"));
   y += 42f;
+  var remember = new Rect(r.x, y, r.width, 26f);
+  Widgets.CheckboxLabeled(remember, T("JoinRememberHosts"), ref RimCoopSettings.Current.rememberHosts, placeCheckboxNearText: true);
+  TooltipHandler.TipRegion(remember, T("JoinRememberHostsTip"));
+  y += 30f;
 
   // What is still missing, in one line; the join button works once nothing is.
   string problem = kind == JoinHelpers.Kind.Empty ? T("NeedAddress")
    : kind == JoinHelpers.Kind.Bad ? T("Addr.Bad")
    : !steam && !JoinHelpers.ValidPort(effectivePort) ? T("BadPort")
-   : JoinCode.Length != 6 ? T("NeedCode") : "";
+   : JoinCode.Length != 0 && JoinCode.Length != 6 ? T("NeedCode") : "";
 
   // Does the host answer at all? (Address and port only: the code and the mods are checked when joining.)
   if (!steam) {
@@ -291,7 +379,7 @@ public sealed class CoopMenuWindow : Window {
    JoinAddress = address; if (!steam) JoinPort = effectivePort;
    RimCoopSettings.Current.Write();
    Session.Join(address, p, JoinCode); error = ""; pasteNote = "";
-   JoinHelpers.Remember(address, steam ? "" : effectivePort);
+   if (RimCoopSettings.Current.rememberHosts) JoinHelpers.Remember(address, steam ? "" : effectivePort);
   }
   catch (Exception e) { error = e.Message; }
  }
@@ -374,12 +462,14 @@ public sealed class CoopMenuWindow : Window {
   var invite = Section(new Rect(rect.x, top, left, inviteHeight), T("InviteFriends"));
   float y = invite.y;
   CopyRow(new Rect(invite.x, y, invite.width, 36f), T("RoomCode"), state?.Code ?? code, big: true); y += 40f;
-  var addresses = Session.LocalAddresses();
-  CopyRow(new Rect(invite.x, y, invite.width, 26f), T("Address"), addresses.FirstOrDefault() ?? "—"); y += 28f;
-  CopyRow(new Rect(invite.x, y, invite.width, 26f), T("Port"), (state?.Port ?? 0).ToString()); y += 30f;
-  string inviteText = T("InviteText", addresses.FirstOrDefault() ?? "?", (state?.Port ?? 0) + " · " + (state?.Code ?? ""));
-  if (Widgets.ButtonText(new Rect(invite.x, y, invite.width, 28f), T("CopyInvite"))) { GUIUtility.systemCopyBuffer = inviteText; Messages.Message(T("Copied", inviteText), MessageTypeDefOf.SilentInput, false); }
-  if (SteamTransport.Available && Widgets.ButtonText(new Rect(invite.x, y + 34f, invite.width, 28f), T("SteamInvite"))) InviteSteamFriend();
+  string address = InviteAddress();
+  if (RimCoopSettings.Current.allowIp) {
+   CopyRow(new Rect(invite.x, y, invite.width, 26f), T("Address"), address.Length > 0 ? address : "—"); y += 28f;
+   CopyRow(new Rect(invite.x, y, invite.width, 26f), T("Port"), (state?.Port ?? 0).ToString()); y += 30f;
+   string inviteText = T("InviteText", address.Length > 0 ? address : "?", (state?.Port ?? 0) + " · " + (state?.Code ?? ""));
+   if (Widgets.ButtonText(new Rect(invite.x, y, invite.width, 28f), T("CopyInvite"))) { GUIUtility.systemCopyBuffer = inviteText; Messages.Message(T("Copied", inviteText), MessageTypeDefOf.SilentInput, false); }
+  } else { Hint(new Rect(invite.x, y, invite.width, 56f), T("Host.IpOffNote")); y += 58f; }
+  if (SteamTransport.Available && RimCoopSettings.Current.allowSteam && Widgets.ButtonText(new Rect(invite.x, y + 34f, invite.width, 28f), T("SteamInvite"))) InviteSteamFriend();
   DrawPlayers(new Rect(rect.x, top + inviteHeight + 10f, left, h - inviteHeight - 10f));
 
   // The colony to play.

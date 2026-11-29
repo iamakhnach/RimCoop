@@ -41,6 +41,42 @@ Check("loopback handshake, snapshot, command, reconnect",()=>{
   }
  }
 });
+Check("admission rule: known players, right code, no code, wrong code",()=>{
+ Assert(Wire.Decide(false,false,true,true,true)==Wire.Admission.Accept&&Wire.Decide(false,true,true,true,false)==Wire.Admission.Accept);
+ Assert(Wire.Decide(true,true,false,true,true)==Wire.Admission.Ask&&Wire.Decide(true,true,false,true,false)==Wire.Admission.Accept&&Wire.Decide(true,true,true,false,true)==Wire.Admission.Accept);
+ Assert(Wire.Decide(false,false,false,true,true)==Wire.Admission.Ask&&Wire.Decide(false,false,false,true,false)==Wire.Admission.Refuse);
+ Assert(Wire.Decide(false,true,false,true,true)==Wire.Admission.Refuse&&Wire.Decide(false,false,true,false,false)==Wire.Admission.Refuse);});
+Check("hello carries the player's key and name; an older hello reads without them",()=>{var sk=Wire.LocalGuestKey;var sn=Wire.LocalGuestName;try{
+ Wire.LocalGuestKey="abc123";Wire.LocalGuestName="Иван";var h=Wire.ParseHello(F(Kind.Hello,Wire.Hello("111111","fp")));Assert(h.Token=="111111"&&h.Fingerprint=="fp"&&h.Key=="abc123"&&h.Name=="Иван");
+ var old=Wire.ParseHello(F(Kind.Hello,Wire.Payload(w=>{Wire.Text(w,"222222");Wire.Text(w,"fp");w.Write(0);})));Assert(old.Token=="222222"&&old.Key==""&&old.Name=="");
+ }finally{Wire.LocalGuestKey=sk;Wire.LocalGuestName=sn;}});
+Check("host decides at the door: waiting, let in, known without code, refused",()=>{var sk=Wire.LocalGuestKey;var sn=Wire.LocalGuestName;try{
+ var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
+ using var listener=new Listener("127.0.0.1",port,"123456","build"){AskNew=true,AutoAdmitKnown=true,AskTimeoutMs=4000};
+ var known=new HashSet<string>();listener.IsKnown=k=>{lock(known)return known.Contains(k);};
+ Wire.LocalGuestKey="guest-key";Wire.LocalGuestName="Гость";
+ // A new player with the right code waits until the host lets it in.
+ var join=System.Threading.Tasks.Task.Run(()=>Listener.Connect("127.0.0.1",port,"123456","build"));
+ JoinRequest? asked=null;Assert(SpinWait.SpinUntil(()=>listener.Requests.TryDequeue(out asked!),3000));Assert(asked!.Name=="Гость"&&asked.Key=="guest-key"&&asked.CodeOk&&asked.Where=="127.0.0.1");
+ Assert(SpinWait.SpinUntil(()=>Listener.AwaitingApproval,2000));Assert(!join.IsCompleted);
+ asked.Answer(true);Assert(join.Wait(3000));
+ (string key,string name) admitted=default;Assert(SpinWait.SpinUntil(()=>listener.Admitted.TryDequeue(out admitted),2000)&&admitted.key=="guest-key");
+ Peer? p1=null;Assert(SpinWait.SpinUntil(()=>listener.Poll(out p1!),3000));p1!.Dispose();join.Result.Dispose();
+ // Known now: enters without the code and without a question.
+ lock(known)known.Add("guest-key");
+ using(var again=Listener.Connect("127.0.0.1",port,"","build")){Assert(listener.Requests.IsEmpty);
+  Peer? p2=null;Assert(SpinWait.SpinUntil(()=>listener.Poll(out p2!),3000));p2!.Dispose();}
+ // A stranger without the code: the host says no.
+ Wire.LocalGuestKey="stranger";
+ var knock=System.Threading.Tasks.Task.Run(()=>Listener.Connect("127.0.0.1",port,"","build"));
+ JoinRequest? second=null;Assert(SpinWait.SpinUntil(()=>listener.Requests.TryDequeue(out second!),3000));Assert(!second!.CodeOk);second.Answer(false);
+ try{knock.Wait(3000);Assert(false);}catch(AggregateException e){Assert(e.InnerException is JoinRefusedException r&&r.Code==Wire.RefuseDeclined);}
+ // A wrong code is refused at once.
+ try{Listener.Connect("127.0.0.1",port,"999999","build").Dispose();Assert(false);}catch(JoinRefusedException e){Assert(e.Code==Wire.RefuseCode);}
+ }finally{Wire.LocalGuestKey=sk;Wire.LocalGuestName=sn;}});
+Check("a listener without TCP opens no port",()=>{var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
+ using var listener=new Listener("127.0.0.1",port,"123456","build",tcp:false);Assert(!listener.AcceptsTcp);
+ try{Listener.Connect("127.0.0.1",port,"123456","build").Dispose();Assert(false);}catch(JoinRefusedException){Assert(false);}catch(Exception){}});
 Check("network duplicate sequence disconnects sender",()=>{
  var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();using var raw=new TcpClient();raw.Connect(IPAddress.Loopback,((IPEndPoint)listener.LocalEndpoint).Port);using var peer=new Peer(listener.AcceptTcpClient());listener.Stop();
  Wire.Write(raw.GetStream(),new Frame{Kind=Kind.Ping,Sequence=2});Wire.Write(raw.GetStream(),new Frame{Kind=Kind.Ping,Sequence=2});Assert(SpinWait.SpinUntil(()=>!peer.Connected,3000));Assert(peer.Error.Contains("duplicate"));

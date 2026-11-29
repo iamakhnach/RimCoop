@@ -7,7 +7,7 @@
   <RimCoop.HostIntro>Откройте лобби, затем начните новую колонию или загрузите сохранение. Друзья подключаются по вашему адресу и коду комнаты, пока вы всё настраиваете.</RimCoop.HostIntro>
   <RimCoop.HostIntroInGame>Откройте эту колонию для друзей. Они подключатся по вашему адресу и коду комнаты и будут играть в ней вместе с вами.</RimCoop.HostIntroInGame>
   <RimCoop.RoomCode>Код комнаты</RimCoop.RoomCode>
-  <RimCoop.RoomCodeHint>Без этого кода подключиться нельзя. Если его увидел посторонний — сделайте новый.</RimCoop.RoomCodeHint>
+  <RimCoop.RoomCodeHint>С этим кодом новый игрок входит в игру (или вы впускаете его сами). Если код увидел посторонний, сделайте новый.</RimCoop.RoomCodeHint>
   <RimCoop.NewCode>Новый код</RimCoop.NewCode>
   <RimCoop.Port>Порт</RimCoop.Port>
   <RimCoop.PortHint>Обычно 30503. Друзья вводят такой же.</RimCoop.PortHint>
@@ -553,4 +553,46 @@
   <RimCoop.Dev.JournalDesync>Последнее расхождение на тике {0}. Первое отличие в отчёте: {1}</RimCoop.Dev.JournalDesync>
   <RimCoop.Dev.JournalDesyncNoDetails>Последнее расхождение на тике {0}. Подробности недоступны.</RimCoop.Dev.JournalDesyncNoDetails>
   <RimCoop.Dev.JournalCopied>Журнал скопирован</RimCoop.Dev.JournalCopied>
+  <RimCoop.Host.Ways>Как друзья подключаются</RimCoop.Host.Ways>
+  <RimCoop.Host.ViaSteam>Через Steam</RimCoop.Host.ViaSteam>
+  <RimCoop.Host.SteamOff>Steam не запущен</RimCoop.Host.SteamOff>
+  <RimCoop.Host.SteamJoin>Друзья видят игру и входят сразу</RimCoop.Host.SteamJoin>
+  <RimCoop.Host.SteamAsk>Друзья видят игру, вход с моего разрешения</RimCoop.Host.SteamAsk>
+  <RimCoop.Host.SteamInvite>Только по приглашению</RimCoop.Host.SteamInvite>
+  <RimCoop.Host.SteamJoinHint>Друзья из Steam видят вашу игру в окне кооператива и в Steam и входят одной кнопкой, без адреса и кода.</RimCoop.Host.SteamJoinHint>
+  <RimCoop.Host.SteamAskHint>Друзья видят вашу игру, но код комнаты им не виден: когда друг нажимает «Подключиться», вы решаете, впустить ли его.</RimCoop.Host.SteamAskHint>
+  <RimCoop.Host.SteamInviteHint>Игру в Steam никто не видит. Войти можно по приглашению из лобби («Пригласить друга из Steam») или по коду.</RimCoop.Host.SteamInviteHint>
+  <RimCoop.Host.ViaIp>По IP-адресу</RimCoop.Host.ViaIp>
+  <RimCoop.Host.OwnAddress>Свой адрес:</RimCoop.Host.OwnAddress>
+  <RimCoop.Host.OwnAddressHint>Впишите сюда адрес, который должны вводить друзья, если его нет в списке: внешний («белый») IP, домен или адрес Radmin VPN, ZeroTier, Tailscale. Он попадёт в приглашение. Для внешнего IP откройте порт на роутере; без этого надёжнее виртуальная сеть или Steam.</RimCoop.Host.OwnAddressHint>
+  <RimCoop.Host.NoWay>Включите хотя бы один способ подключения: через Steam или по IP-адресу.</RimCoop.Host.NoWay>
+  <RimCoop.Host.IpOffNote>Подключение по IP-адресу выключено: друзья входят через Steam.</RimCoop.Host.IpOffNote>
+  <RimCoop.Host.Admission>Вход игроков</RimCoop.Host.Admission>
+  <RimCoop.Host.AutoKnown>Знакомые игроки входят без кода</RimCoop.Host.AutoKnown>
+  <RimCoop.Host.KnownCount>Знакомых игроков: {0}. Знакомым становится каждый, кого вы впустили; в следующий раз он входит одной кнопкой.</RimCoop.Host.KnownCount>
+  <RimCoop.Host.ForgetKnown>Забыть всех</RimCoop.Host.ForgetKnown>
+  <RimCoop.Host.ForgetKnownConfirm>Забыть знакомых игроков ({0})? В следующий раз им понадобится код комнаты или ваше разрешение.</RimCoop.Host.ForgetKnownConfirm>
+  <RimCoop.Host.AskNew>Спрашивать меня, впускать ли нового игрока</RimCoop.Host.AskNew>
+  <RimCoop.Host.AskNewHint>Когда подключается новый игрок, появится окно с его именем: впустить или нет. Новичок без кода тоже может постучаться, решаете вы.</RimCoop.Host.AskNewHint>
+  <RimCoop.Host.NoAskHint>Новые игроки входят сразу, если ввели верный код комнаты. Без кода войти нельзя.</RimCoop.Host.NoAskHint>
+  <RimCoop.Host.AskNeeded>Режим «вход с моего разрешения» в Steam работает, только когда включён вопрос о новых игроках.</RimCoop.Host.AskNeeded>
+  <RimCoop.Admit.Title>Игрок хочет подключиться</RimCoop.Admit.Title>
+  <RimCoop.Admit.Text>{0} хочет подключиться {1}.</RimCoop.Admit.Text>
+  <RimCoop.Admit.ViaSteam>через Steam</RimCoop.Admit.ViaSteam>
+  <RimCoop.Admit.ViaIp>с адреса {0}</RimCoop.Admit.ViaIp>
+  <RimCoop.Admit.WithCode>Код комнаты введён верно.</RimCoop.Admit.WithCode>
+  <RimCoop.Admit.NoCode>Кода комнаты у игрока нет.</RimCoop.Admit.NoCode>
+  <RimCoop.Admit.Countdown>Игрок ждёт ещё {0} с, затем подключение отменится.</RimCoop.Admit.Countdown>
+  <RimCoop.Admit.Allow>Впустить</RimCoop.Admit.Allow>
+  <RimCoop.Admit.Deny>Не впускать</RimCoop.Admit.Deny>
+  <RimCoop.Admit.NoName>Игрок без имени</RimCoop.Admit.NoName>
+  <RimCoop.Refused.NeedCode>Хост вас ещё не знает: введите код комнаты, который прислал хост.</RimCoop.Refused.NeedCode>
+  <RimCoop.Refused.Declined>Хост не впустил вас или не ответил вовремя.</RimCoop.Refused.Declined>
+  <RimCoop.HostRefused.Declined>Игрок не вошёл: вы не впустили его или не ответили вовремя.</RimCoop.HostRefused.Declined>
+  <RimCoop.Join.AwaitingHost>Хост решает, впустить ли вас… {0}</RimCoop.Join.AwaitingHost>
+  <RimCoop.JoinRecentFill>Подставить адрес и порт в поля ниже.</RimCoop.JoinRecentFill>
+  <RimCoop.JoinRecentGoTip>Подключиться сразу. Если хост вас уже впускал, код не нужен; иначе хост может впустить вас сам.</RimCoop.JoinRecentGoTip>
+  <RimCoop.JoinCodeOptional>Можно не вводить, если хост вас уже знает или впустит сам.</RimCoop.JoinCodeOptional>
+  <RimCoop.JoinRememberHosts>Запоминать хосты для быстрого входа</RimCoop.JoinRememberHosts>
+  <RimCoop.JoinRememberHostsTip>Хост, к которому вы подключились, появится в списке выше. Если хост разрешает знакомым входить без кода, в следующий раз достаточно нажать «Подключиться».</RimCoop.JoinRememberHostsTip>
 </LanguageData>
