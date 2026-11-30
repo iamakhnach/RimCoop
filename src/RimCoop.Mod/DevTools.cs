@@ -48,7 +48,7 @@ internal static partial class DevTools {
   c.Action == ActionKind.Dialog && c.Value == (int)DialogSync.Op.Mod && c.Def.StartsWith(Prefix, StringComparison.Ordinal);
 
  /// <summary>Host: may this guest command run?</summary>
- internal static bool GuestMay(Intent c) => !IsDevCommand(c) || RimCoopSettings.Current.cheats && RimCoopSettings.Current.devTools == Everyone;
+ internal static bool GuestMay(Intent c) => GuestAccess == Everyone || !IsDevCommand(c) && !DevGizmos.PressesDevButton(c);
 
  /// <summary>May this player open the tools? Own "cheat mode" on, and: host and single player, access not "off";
  /// a guest, the host has cheat mode on with access "every player" (sent with the player list).</summary>
