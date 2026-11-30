@@ -138,8 +138,12 @@ internal static class GravshipSync {
   if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return "The gravship is already taking off or landing";
   if (!(EditAddress.FindThing(c.Pawn) is GravshipLandingMarker marker) || !marker.Spawned) return "The target no longer exists";
   var controller = Find.GravshipController;
+  if (controller == null || markerField == null) return "The target no longer exists";
+  // The host's landing button can clear the controller field before the queued command runs.
+  // InitiateLanding reads the field to calculate the landing footprint, even with a valid marker argument.
+  markerField.SetValue(controller, marker);
   Replaying = true;
-  try { marker.BeginLanding(controller); markerField?.SetValue(controller, null); }
+  try { marker.BeginLanding(controller); markerField.SetValue(controller, null); }
   finally { Replaying = false; }
   return null;
  }
