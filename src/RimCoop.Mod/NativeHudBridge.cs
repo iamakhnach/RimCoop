@@ -103,7 +103,8 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    if (pause != RimCoopSettings.Current.pauseForDecisions) { RimCoopSettings.Current.pauseForDecisions = pause; RimCoopSettings.Current.Write(); }
    var devRow = l.GetRect(28f);
    Widgets.Label(devRow.LeftHalf(), T("Dev.Access"));
-   if (Widgets.ButtonText(devRow.RightHalf(), DevTools.AccessLabel(RimCoopSettings.Current.devTools))) {
+   if (!RimCoopSettings.Current.cheats) { GUI.color = Subtle; Widgets.Label(devRow.RightHalf(), T("CheatsOffShort")); GUI.color = Color.white; }
+   else if (Widgets.ButtonText(devRow.RightHalf(), DevTools.AccessLabel(RimCoopSettings.Current.devTools))) {
     RimCoopSettings.Current.devTools = (RimCoopSettings.Current.devTools + 1) % 3;
     RimCoopSettings.Current.Write();
    }

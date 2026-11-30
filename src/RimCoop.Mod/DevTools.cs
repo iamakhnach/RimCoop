@@ -48,11 +48,23 @@ internal static partial class DevTools {
   c.Action == ActionKind.Dialog && c.Value == (int)DialogSync.Op.Mod && c.Def.StartsWith(Prefix, StringComparison.Ordinal);
 
  /// <summary>Host: may this guest command run?</summary>
- internal static bool GuestMay(Intent c) => !IsDevCommand(c) || RimCoopSettings.Current.devTools == Everyone;
+ internal static bool GuestMay(Intent c) => !IsDevCommand(c) || RimCoopSettings.Current.cheats && RimCoopSettings.Current.devTools == Everyone;
 
  /// <summary>May this player open the tools? Host and single player: the host's setting is not "off". Guests
  /// may always open them; the host refuses the commands unless it allows everyone.</summary>
- internal static bool CanUse => Session.LockstepIsGuest || RimCoopSettings.Current.devTools != Off;
+ internal static bool CanUse => RimCoopSettings.Current.cheats && (Session.LockstepIsGuest || RimCoopSettings.Current.devTools != Off);
+
+ /// <summary>
+ /// The "cheats" switch of the mod settings. Turning it off while god mode is on switches god mode off first
+ /// (a shared command, so every player's game changes at the same tick); a guest cannot do that, the host decides.
+ /// </summary>
+ internal static void SetCheats(bool on) {
+  var settings = RimCoopSettings.Current;
+  if (settings.cheats == on) return;
+  if (!on && Current.ProgramState == ProgramState.Playing && DebugSettings.godMode && CanUse && !Session.LockstepIsGuest) SetGodMode(false);
+  settings.cheats = on;
+  settings.Write();
+ }
 
  /// <summary>The access setting as the player reads it.</summary>
  internal static string AccessLabel(int value) => CoopUi.T(value == Off ? "Dev.AccessOff" : value == Everyone ? "Dev.AccessEveryone" : "Dev.AccessHost");

@@ -148,6 +148,9 @@ public sealed class RimCoopSettings : ModSettings {
  public bool saveForEveryone;
  /// <summary>Host: who may use RimCoop's developer tools (DevTools: 0 off, 1 the host only, 2 every player).</summary>
  public int devTools = DevTools.HostOnly;
+ /// <summary>Cheats (RimCoop's developer tools and god mode) for this player. Off: the tools are hidden and,
+ /// on the host, every player's cheat commands are refused, whatever <see cref="devTools"/> says.</summary>
+ public bool cheats = true;
  /// <summary>The name other players see ("" uses the Steam name).</summary>
  public string playerName = "";
  /// <summary>The last host this player joined.</summary>
@@ -175,6 +178,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
   Scribe_Values.Look(ref devTools, "devTools", DevTools.HostOnly);
+  Scribe_Values.Look(ref cheats, "cheats", true);
   Scribe_Values.Look(ref devToolsPage, "devToolsPage", 0);
   Scribe_Values.Look(ref playerName, "playerName", "");
   Scribe_Values.Look(ref lastAddress, "lastAddress", "");

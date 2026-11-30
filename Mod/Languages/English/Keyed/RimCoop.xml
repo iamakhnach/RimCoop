@@ -112,6 +112,9 @@
   <RimCoop.PauseForDecisionsTip>Off: the game goes on while someone reads a letter or answers an event; whoever answers first decides. On: the game stops for everyone until the decision is answered.</RimCoop.PauseForDecisionsTip>
   <RimCoop.SaveForEveryone>Save the game for every player</RimCoop.SaveForEveryone>
   <RimCoop.SaveForEveryoneTip>For the host. Off: the game is saved only on the host. On: when the host saves (autosave or from the menu), every guest gets the same save at the same moment, as their own autosave, rotated by their own autosave count.</RimCoop.SaveForEveryoneTip>
+  <RimCoop.Cheats>Cheat mode</RimCoop.Cheats>
+  <RimCoop.CheatsTip>RimCoop's developer tools: god mode, spawning things and pawns, incidents, instant research. Off: the cheat buttons and window are hidden and, if you are the host, every player's cheat commands are refused, whoever has access. Switching it off during a game turns god mode off for everyone. God mode turned on by the host still applies to guests with cheats off: it is part of the shared game.</RimCoop.CheatsTip>
+  <RimCoop.CheatsOffShort>off in the mod settings</RimCoop.CheatsOffShort>
   <RimCoop.SavedForEveryone>The host's save was written on your computer too: {0}</RimCoop.SavedForEveryone>
   <RimCoop.GuestHint>Play as usual: your orders reach everyone at the same moment. The host decides what guests may do.</RimCoop.GuestHint>
   <RimCoop.StopHosting>Stop hosting</RimCoop.StopHosting>
