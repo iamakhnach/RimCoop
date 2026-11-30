@@ -151,7 +151,7 @@
   <RimCoop.Console.Problems>Problems</RimCoop.Console.Problems>
   <RimCoop.Console.Copy>Copy</RimCoop.Console.Copy>
   <RimCoop.Console.Clear>Clear</RimCoop.Console.Clear>
-  <RimCoop.Console.Empty>Nothing yet. RimCoop's messages, errors and advice on what to do appear here.</RimCoop.Console.Empty>
+  <RimCoop.Console.AllGood>All good: RimCoop is running without errors or warnings.</RimCoop.Console.AllGood>
   <RimCoop.Console.Copied>Copied to the clipboard</RimCoop.Console.Copied>
   <RimCoop.Console.LogFile>Full log: {0}</RimCoop.Console.LogFile>
   <RimCoop.Console.Open>RimCoop console</RimCoop.Console.Open>

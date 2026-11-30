@@ -206,7 +206,8 @@ public sealed class CoopMenuWindow : Window {
   if (consoleSeen != CoopConsole.Version) { if (atBottom || consoleSeen < 0) consoleScroll.y = float.MaxValue; consoleSeen = CoopConsole.Version; }
   Widgets.BeginScrollView(outer, ref consoleScroll, view);
   float y = 0f;
-  if (list.Count == 0) { GUI.color = Subtle; Widgets.Label(new Rect(8f, 4f, view.width - 16f, 40f), T("Console.Empty")); GUI.color = Color.white; }
+  // Nothing to show here (no RimCoop problems on the "Problems" tab, or no lines at all): say plainly that all is well.
+  if (list.Count == 0) { GUI.color = Good; Widgets.Label(new Rect(8f, 4f, view.width - 16f, 40f), "✓ " + T("Console.AllGood")); GUI.color = Color.white; }
   for (int i = 0; i < list.Count; i++) {
    var e = list[i];
    GUI.color = Subtle;

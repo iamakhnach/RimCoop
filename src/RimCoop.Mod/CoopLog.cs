@@ -81,7 +81,9 @@ internal static class CoopLog {
  }
 
  /// <summary>Writes one line (or a block: further lines are indented under the first).</summary>
- internal static void Write(string category, string text) {
+ internal static void Write(string category, string text) => Write(category, text, true);
+
+ static void Write(string category, string text, bool toConsole) {
   if (writer == null || string.IsNullOrEmpty(text)) return;
   lock (gate) {
    string body = text.TrimEnd();
@@ -92,7 +94,7 @@ internal static class CoopLog {
    string head = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) + " | " + t.PadLeft(8) + " | " + role.PadRight(5) + " | " + category.PadRight(8) + " | ";
    var lines = body.Replace("\r", "").Split('\n');
    Raw(head + lines[0]);
-   CoopConsole.Add(category, body);
+   if (toConsole) CoopConsole.Add(category, body);
    string indent = new string(' ', head.Length);
    for (int i = 1; i < lines.Length; i++) Raw(indent + lines[i]);
   }
@@ -120,7 +122,21 @@ internal static class CoopLog {
    sb.Append("\nin shared simulation: ").Append(Session.InSimulation ? "yes" : "no");
   }
   bool desync = ours && (text.StartsWith("DESYNC", StringComparison.Ordinal) || text.StartsWith("Desync", StringComparison.Ordinal) || text.StartsWith("Resync", StringComparison.Ordinal) || text.StartsWith("No desync", StringComparison.Ordinal));
-  Write(desync ? "DESYNC" : error ? "ERROR" : "WARN", sb.ToString());
+  // The file keeps everything; the console tab shows only what RimCoop itself said or threw, so other
+  // mods' and the game's own warnings (translations, missing attributes…) do not look like RimCoop problems.
+  Write(desync ? "DESYNC" : error ? "ERROR" : "WARN", sb.ToString(), ours || ThrownByRimCoop(stack));
+ }
+
+ /// <summary>True when the first real frame of the stack (past the logging calls) is RimCoop code.</summary>
+ static bool ThrownByRimCoop(string stack) {
+  if (string.IsNullOrEmpty(stack)) return false;
+  foreach (var raw in stack.Replace("\r", "").Split('\n')) {
+   string l = raw.Trim();
+   if (l.Length == 0 || l.StartsWith("UnityEngine.", StringComparison.Ordinal) || l.StartsWith("Verse.Log", StringComparison.Ordinal) || l.StartsWith("System.Environment", StringComparison.Ordinal) || l.StartsWith("RimCoop.CoopLog", StringComparison.Ordinal)) continue;
+   if (l.StartsWith("at ", StringComparison.Ordinal)) l = l.Substring(3);
+   return l.StartsWith("RimCoop.", StringComparison.Ordinal) || l.StartsWith("Multiplayer.", StringComparison.Ordinal);
+  }
+  return false;
  }
 
  static string Category(string text) {

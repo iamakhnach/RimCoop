@@ -151,7 +151,7 @@
   <RimCoop.Console.Problems>Проблемы</RimCoop.Console.Problems>
   <RimCoop.Console.Copy>Копировать</RimCoop.Console.Copy>
   <RimCoop.Console.Clear>Очистить</RimCoop.Console.Clear>
-  <RimCoop.Console.Empty>Пока пусто. Здесь будут сообщения RimCoop, ошибки и подсказки, что делать.</RimCoop.Console.Empty>
+  <RimCoop.Console.AllGood>Всё в порядке: RimCoop работает без ошибок и предупреждений.</RimCoop.Console.AllGood>
   <RimCoop.Console.Copied>Скопировано в буфер обмена</RimCoop.Console.Copied>
   <RimCoop.Console.LogFile>Полный журнал: {0}</RimCoop.Console.LogFile>
   <RimCoop.Console.Open>Консоль RimCoop</RimCoop.Console.Open>
