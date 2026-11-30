@@ -73,7 +73,7 @@ public static partial class Session {
   double now = Time.realtimeSinceStartup;
   if (started || now >= slowGuestLoggedAt) {
    slowGuestLoggedAt = now + 10;
-   CoopLog.Write("PAUSE", "Waiting for \"" + slowGuestName + "\": no answer for " + slowGuestSeconds + " s" + (slowest != null ? " (round trip " + PeerDelayMs(slowest) + " ms, waiting to send " + slowest.OutgoingCount + ")" : "") + ".");
+   CoopLog.Write("PAUSE", "Waiting for \"" + slowGuestName + "\": no answer for " + slowGuestSeconds + " s" + (slowest != null ? " (step acknowledgement delay " + PeerDelayMs(slowest) + " ms, waiting to send " + slowest.OutgoingCount + ")" : "") + ".");
   }
  }
 

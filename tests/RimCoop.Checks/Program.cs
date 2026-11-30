@@ -351,6 +351,19 @@ Check("bill invalid advanced ranges rejected",()=>{var o=new BillOptionsView{Pro
 Check("bill invalid worker group rejected",()=>Reject(()=>BillOptionsWire.Validate(new BillOptionsView{WorkerMode=5})));
 Check("duplicate special ingredient filters rejected",()=>{var o=new BillOptionsView();var f=new SpecialFilterView{Def="Fresh",Label="Fresh"};o.Special.Add(f);o.Special.Add(f);Reject(()=>BillOptionsWire.Validate(o));});
 Check("command option participates in retry identity",()=>{var c=Order();c.Action=ActionKind.Bill;c.Option=new string('s',32);var l=new CommandLedger(scope);int n=0;l.Execute(c,true,1,_=>{n++;return null;});c.Option=new string('c',32);Assert(!l.Execute(c,true,2,_=>{n++;return null;}).Accepted&&n==1);});
+Check("transport RTT works while neither game polls frames", () => {
+ var listener = new TcpListener(IPAddress.Loopback, 0);
+ listener.Start();
+ try {
+  using var clientSocket = new TcpClient();
+  clientSocket.Connect(IPAddress.Loopback, ((IPEndPoint)listener.LocalEndpoint).Port);
+  using var clientPeer = new Peer(clientSocket);
+  using var hostPeer = new Peer(listener.AcceptTcpClient());
+  Assert(SpinWait.SpinUntil(() => clientPeer.TransportRttMs > 0 && hostPeer.TransportRttMs > 0, 8000));
+  while (clientPeer.Poll(out var fromHost)) Assert(fromHost.Kind == Kind.Ping && fromHost.Payload.Length == 0);
+  while (hostPeer.Poll(out var fromClient)) Assert(fromClient.Kind == Kind.Ping && fromClient.Payload.Length == 0);
+ } finally { listener.Stop(); }
+});
 Check("burst of 600 commands does not disconnect the sender",()=>{var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();using var listener=new Listener("127.0.0.1",port,"room","build");using var c=Listener.Connect("127.0.0.1",port,"room","build");Peer? host=null;Assert(SpinWait.SpinUntil(()=>listener.Poll(out host!),3000));using(host!){var payload=IntentWire.Encode(Order());for(int i=0;i<600;i++)c.Send(Kind.Command,payload);int got=0;Assert(SpinWait.SpinUntil(()=>{while(host!.Poll(out _))got++;return got==600;},10000));Assert(c.Connected&&host!.Connected);}});
 Check("grouped designation targets fit one command envelope",()=>{var c=Order();c.Action=ActionKind.DesignateMany;var list=new List<BatchTarget>();for(int i=0;i<TargetList.MaxEntries;i++)list.Add(new BatchTarget{X=i%250,Z=i/250});c.Option=TargetList.Encode(list);var copy=IntentWire.Decode(IntentWire.Encode(c));Assert(TargetList.Decode(copy.Option).Count==TargetList.MaxEntries);Assert(AuthorityPolicy.Allows(copy,false,false,true)&&!AuthorityPolicy.Allows(copy,true,true,false));});
 // ---- mod compatibility list (Mod/Compat/ModCompat.xml, shown in the game's mod list) ----

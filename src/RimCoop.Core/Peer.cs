@@ -37,12 +37,48 @@ public sealed class Peer : IDisposable {
   var stalled=Stopwatch.StartNew();
   while(Connected&&incoming.Count>=128){if(stalled.ElapsedMilliseconds>=30000)throw new IOException("Incoming queue stalled");incomingSpace.WaitOne(250);}
   if(!Connected)break;
-  var f=Wire.Read(stream);Interlocked.Add(ref bytesReceived,f.Payload.Length+16);Interlocked.Exchange(ref lastFrameTick,Stopwatch.GetTimestamp());if(f.Sequence!=received+1)throw new InvalidDataException("Out-of-order or duplicate message");received=f.Sequence;incoming.Enqueue(f);
+  var f=Wire.Read(stream);Interlocked.Add(ref bytesReceived,f.Payload.Length+16);Interlocked.Exchange(ref lastFrameTick,Stopwatch.GetTimestamp());if(f.Sequence!=received+1)throw new InvalidDataException("Out-of-order or duplicate message");received=f.Sequence;
+  if (!HandleProbe(f)) incoming.Enqueue(f);
  }}catch(Exception e){Fail(e.Message);}}
- // Keepalive from the writer thread itself: the game's main thread stops for whole seconds while a
- // colony is saved or loaded, and the other side's 30 s receive timeout must not read that as a broken
- // connection. Both sides already accept and ignore empty Ping frames.
+ // The transport heartbeat runs independently of the simulation and also keeps idle connections alive.
  public static int KeepAliveMs=4000;
+ const byte ProbeRequest = 1, ProbeReply = 2;
+ long pendingProbe, lastProbeReply;
+ int probeRoundTripMs;
+ public int TransportRttMs {
+  get {
+   long receivedAt = Interlocked.Read(ref lastProbeReply);
+   return receivedAt != 0 && ElapsedMs(receivedAt) <= 15000 ? Volatile.Read(ref probeRoundTripMs) : 0;
+  }
+ }
+
+ static long ElapsedMs(long timestamp) => (Stopwatch.GetTimestamp() - timestamp) * 1000 / Stopwatch.Frequency;
+
+ bool HandleProbe(Frame frame) {
+  if (frame.Kind != Kind.Ping || frame.Payload.Length == 0) return false;
+  byte[] data = frame.Payload;
+  if (data.Length != 9) throw new InvalidDataException("Invalid transport probe");
+  long stamp = BitConverter.ToInt64(data, 1);
+  if (data[0] == ProbeRequest) {
+   data[0] = ProbeReply;
+   Send(Kind.Ping, data);
+  } else if (data[0] == ProbeReply) {
+   if (stamp != 0 && Interlocked.CompareExchange(ref pendingProbe, 0, stamp) == stamp) {
+    long elapsed = ElapsedMs(stamp);
+    if (elapsed <= 15000) {
+     Volatile.Write(ref probeRoundTripMs, (int)Math.Max(1, elapsed));
+     Interlocked.Exchange(ref lastProbeReply, Stopwatch.GetTimestamp());
+    }
+   }
+  } else throw new InvalidDataException("Invalid transport probe");
+  return true;
+ }
+
+ void QueueProbe() {
+  long pending = Interlocked.Read(ref pendingProbe);
+  if (pending != 0 && ElapsedMs(pending) < 15000) return;
+  Send(Kind.Ping, new byte[9] { ProbeRequest, 0, 0, 0, 0, 0, 0, 0, 0 });
+ }
  public long BytesSent=>Interlocked.Read(ref bytesSent);
  /// <summary>Milliseconds since the reader last got a whole frame (a heartbeat counts), measured on the reader's own thread so a busy game thread does not hide it.</summary>
  public long MsSinceLastFrame=>(Stopwatch.GetTimestamp()-Interlocked.Read(ref lastFrameTick))*1000/Stopwatch.Frequency;
@@ -52,11 +88,27 @@ public sealed class Peer : IDisposable {
  public void SetReadTimeout(int ms){ReadTimeoutMs=ms;if(stream.CanTimeout){try{stream.ReadTimeout=ms;}catch(InvalidOperationException){}}}
  public long BytesReceived=>Interlocked.Read(ref bytesReceived);
  long bytesSent,bytesReceived;
- void WriteLoop(){try{var idle=Stopwatch.StartNew();while(Connected){
-  while(outgoing.TryDequeue(out var f)){Wire.Write(stream,f);Interlocked.Add(ref bytesSent,f.Payload.Length+16);idle.Restart();}
-  if(idle.ElapsedMilliseconds>=KeepAliveMs){idle.Restart();Send(Kind.Ping,Array.Empty<byte>());continue;}
-  signal.WaitOne(Math.Min(1000,KeepAliveMs));
- }}catch(Exception e){Fail(e.Message);}}
+ void WriteLoop() {
+  try {
+   var probeTimer = Stopwatch.StartNew();
+   var idle = Stopwatch.StartNew();
+   while (Connected) {
+    if (probeTimer.ElapsedMilliseconds >= KeepAliveMs) { QueueProbe(); probeTimer.Restart(); }
+    if (idle.ElapsedMilliseconds >= KeepAliveMs) Send(Kind.Ping, Array.Empty<byte>());
+    while (outgoing.TryDequeue(out var frame)) {
+     if (frame.Kind == Kind.Ping && frame.Payload.Length == 9 && frame.Payload[0] == ProbeRequest) {
+      long stamp = Stopwatch.GetTimestamp();
+      Buffer.BlockCopy(BitConverter.GetBytes(stamp), 0, frame.Payload, 1, 8);
+      Interlocked.Exchange(ref pendingProbe, stamp);
+     }
+     Wire.Write(stream, frame);
+     Interlocked.Add(ref bytesSent, frame.Payload.Length + 16);
+     if (frame.Kind != Kind.Ping || frame.Payload.Length == 0) idle.Restart();
+    }
+    signal.WaitOne(Math.Min(1000, KeepAliveMs));
+   }
+  } catch (Exception e) { Fail(e.Message); }
+ }
  void Fail(string reason){Error=reason;Dispose();}
  public void Dispose(){if(Interlocked.Exchange(ref closed,1)!=0)return;try{close();}catch{}signal.Set();incomingSpace.Set();}
 }

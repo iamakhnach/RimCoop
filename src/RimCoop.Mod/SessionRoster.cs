@@ -42,7 +42,7 @@ public static partial class Session {
   foreach (var p in guests.Where(g => g.Connected)) {
    var state = lobbyActive ? RosterState.InLobby
     : checkpointWaiting.Contains(p) || checkpointSenders.ContainsKey(p) || lockWaiting.Contains(p) ? RosterState.Loading : RosterState.Playing;
-   list.Add(new RosterEntry { Name = NameOf(p), State = state, PingMs = PeerDelayMs(p) });
+   list.Add(new RosterEntry { Name = NameOf(p), State = state, PingMs = p.TransportRttMs });
   }
   if (list.Count > RosterWire.MaxPlayers) list.RemoveRange(RosterWire.MaxPlayers, list.Count - RosterWire.MaxPlayers);
   return list;
@@ -95,7 +95,7 @@ public static partial class Session {
   if (Hosting) {
    var live = guests.Where(g => g.Connected).ToList();
    if (live.Count == 0) return "";
-   return "players connected: " + live.Count + speed + "\n" + string.Join("\n", live.Select(g => "\"" + NameOf(g) + "\": sent " + MB(g.BytesSent) + ", received " + MB(g.BytesReceived) + ", waiting to send " + g.OutgoingCount + (PeerDelayMs(g) > 0 ? ", step round trip " + PeerDelayMs(g) + " ms" : "")));
+   return "players connected: " + live.Count + speed + "\n" + string.Join("\n", live.Select(g => "\"" + NameOf(g) + "\": sent " + MB(g.BytesSent) + ", received " + MB(g.BytesReceived) + ", waiting to send " + g.OutgoingCount + (g.TransportRttMs > 0 ? ", transport RTT " + g.TransportRttMs + " ms" : "") + (PeerDelayMs(g) > 0 ? ", step round trip " + PeerDelayMs(g) + " ms" : "")));
   }
   if (client != null && client.Connected) return "to host: sent " + MB(client.BytesSent) + ", received " + MB(client.BytesReceived) + ", waiting to send " + client.OutgoingCount + speed;
   return "";
