@@ -98,13 +98,30 @@ internal static class CoopUi {
   CopyButton(new Rect(r.xMax - 24f, r.y + (big ? 6f : 2f), 22f, 22f), value);
  }
 
+ internal static bool ShowLink(RosterEntry player) => !Session.Hosting || !player.Host;
+
+ internal static string LinkRate(LinkStats link) =>
+  T("Net.Rate", (link.SendBytesPerSecond / 1024d).ToString("0.0"), (link.ReceiveBytesPerSecond / 1024d).ToString("0.0"));
+
+ internal static string LinkDetails(LinkStats link) {
+  string Ms(int value) => value > 0 ? T("PingMs", value) : "—";
+  int completed = link.ProbesAnswered + link.ProbesTimedOut;
+  string timeouts = completed == 0 ? "—" : (100d * link.ProbesTimedOut / completed).ToString("0.#") + "% (" + link.ProbesTimedOut + "/" + completed + ")";
+  string jitter = link.ProbesAnswered > 1 ? T("PingMs", link.JitterMs) : "—";
+  return T("Net.Rtt", Ms(link.PingMs)) + "\n" + T("Net.Jitter", jitter) + "\n"
+   + T("Net.Ack", Ms(link.StepAckMs), link.TickBacklog) + "\n"
+   + LinkRate(link) + "\n"
+   + T("Net.Queue", link.OutgoingFrames, link.IncomingFrames) + "\n"
+   + T("Net.Timeouts", timeouts) + "\n" + T("Net.LossUnavailable");
+ }
+
  /// <summary>A player row: name, role and what they are doing.</summary>
  internal static void PlayerRow(Rect r, RosterEntry p, bool alt) {
   if (alt) Widgets.DrawLightHighlight(r);
   string name = p.Name + (p.You ? " " + T("You") : "");
   Widgets.Label(new Rect(r.x + 6f, r.y + 3f, r.width * 0.48f, 24f), name.Truncate(r.width * 0.48f));
   string role = p.Host ? T("RoleHost") : T("RoleGuest");
-  if (!p.Host && p.PingMs > 0) role += " · " + T("PingMs", p.PingMs);
+  if (ShowLink(p) && p.PingMs > 0) role += " · " + T("PingMs", p.PingMs);
   var (state, color) = p.State switch {
    RosterState.Playing => (T("StatePlaying"), Good),
    RosterState.Loading => (T("StateLoading"), Warn),

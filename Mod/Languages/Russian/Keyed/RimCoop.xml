@@ -79,6 +79,13 @@
   <RimCoop.RoleHost>Хост</RimCoop.RoleHost>
   <RimCoop.RoleGuest>Гость</RimCoop.RoleGuest>
   <RimCoop.PingMs>{0} мс</RimCoop.PingMs>
+  <RimCoop.Net.Rtt>Пинг (RTT): {0}</RimCoop.Net.Rtt>
+  <RimCoop.Net.Jitter>Колебание пинга: {0}</RimCoop.Net.Jitter>
+  <RimCoop.Net.Ack>Подтверждение тиков: {0}. Отставание: {1} тик.</RimCoop.Net.Ack>
+  <RimCoop.Net.Rate>Отправка / приём: {0} / {1} КиБ/с</RimCoop.Net.Rate>
+  <RimCoop.Net.Queue>Кадры в очереди, исходящие / входящие: {0} / {1}</RimCoop.Net.Queue>
+  <RimCoop.Net.Timeouts>Пробы без ответа: {0}</RimCoop.Net.Timeouts>
+  <RimCoop.Net.LossUnavailable>Доля потерянных пакетов недоступна на уровне надёжного транспорта TCP и Steam.</RimCoop.Net.LossUnavailable>
   <RimCoop.PingTip>Время обмена данными с этим игроком туда и обратно: {0} мс.</RimCoop.PingTip>
   <RimCoop.StatePlaying>В игре</RimCoop.StatePlaying>
   <RimCoop.StateLoading>Загружается…</RimCoop.StateLoading>

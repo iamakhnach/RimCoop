@@ -37,18 +37,22 @@ public sealed class Peer : IDisposable {
   var stalled=Stopwatch.StartNew();
   while(Connected&&incoming.Count>=128){if(stalled.ElapsedMilliseconds>=30000)throw new IOException("Incoming queue stalled");incomingSpace.WaitOne(250);}
   if(!Connected)break;
-  var f=Wire.Read(stream);Interlocked.Add(ref bytesReceived,f.Payload.Length+16);Interlocked.Exchange(ref lastFrameTick,Stopwatch.GetTimestamp());if(f.Sequence!=received+1)throw new InvalidDataException("Out-of-order or duplicate message");received=f.Sequence;
+  var f=Wire.Read(stream);Interlocked.Add(ref bytesReceived,f.Payload.Length+21);Interlocked.Exchange(ref lastFrameTick,Stopwatch.GetTimestamp());if(f.Sequence!=received+1)throw new InvalidDataException("Out-of-order or duplicate message");received=f.Sequence;
   if (!HandleProbe(f)) incoming.Enqueue(f);
  }}catch(Exception e){Fail(e.Message);}}
  // The transport heartbeat runs independently of the simulation and also keeps idle connections alive.
  public static int KeepAliveMs=4000;
  const byte ProbeRequest = 1, ProbeReply = 2;
+ const int ProbeTimeoutMs = 15000;
  long pendingProbe, lastProbeReply;
- int probeRoundTripMs;
+ int probeRoundTripMs, jitterMs, probesAnswered, probesTimedOut;
+ long lastRateSample = Stopwatch.GetTimestamp(), previousSentBytes, previousReceivedBytes;
+ int sendBytesPerSecond, receiveBytesPerSecond;
+ public int IncomingCount => incoming.Count;
  public int TransportRttMs {
   get {
    long receivedAt = Interlocked.Read(ref lastProbeReply);
-   return receivedAt != 0 && ElapsedMs(receivedAt) <= 15000 ? Volatile.Read(ref probeRoundTripMs) : 0;
+   return receivedAt != 0 && ElapsedMs(receivedAt) <= ProbeTimeoutMs ? Volatile.Read(ref probeRoundTripMs) : 0;
   }
  }
 
@@ -65,10 +69,14 @@ public sealed class Peer : IDisposable {
   } else if (data[0] == ProbeReply) {
    if (stamp != 0 && Interlocked.CompareExchange(ref pendingProbe, 0, stamp) == stamp) {
     long elapsed = ElapsedMs(stamp);
-    if (elapsed <= 15000) {
-     Volatile.Write(ref probeRoundTripMs, (int)Math.Max(1, elapsed));
+    if (elapsed <= ProbeTimeoutMs) {
+     int sample = (int)Math.Max(1, elapsed);
+     int previous = Volatile.Read(ref probeRoundTripMs);
+     if (previous > 0) Volatile.Write(ref jitterMs, (3 * jitterMs + Math.Abs(sample - previous) + 2) / 4);
+     Volatile.Write(ref probeRoundTripMs, sample);
      Interlocked.Exchange(ref lastProbeReply, Stopwatch.GetTimestamp());
-    }
+     Interlocked.Increment(ref probesAnswered);
+    } else Interlocked.Increment(ref probesTimedOut);
    }
   } else throw new InvalidDataException("Invalid transport probe");
   return true;
@@ -76,9 +84,36 @@ public sealed class Peer : IDisposable {
 
  void QueueProbe() {
   long pending = Interlocked.Read(ref pendingProbe);
-  if (pending != 0 && ElapsedMs(pending) < 15000) return;
+  if (pending != 0) {
+   if (ElapsedMs(pending) <= ProbeTimeoutMs) return;
+   if (Interlocked.CompareExchange(ref pendingProbe, 0, pending) == pending) Interlocked.Increment(ref probesTimedOut);
+  }
   Send(Kind.Ping, new byte[9] { ProbeRequest, 0, 0, 0, 0, 0, 0, 0, 0 });
  }
+ public LinkStats MeasureLink(int stepAckMs = 0, int tickBacklog = 0) => new LinkStats {
+  PingMs = TransportRttMs,
+  JitterMs = Volatile.Read(ref jitterMs),
+  StepAckMs = stepAckMs,
+  TickBacklog = tickBacklog,
+  SendBytesPerSecond = Volatile.Read(ref sendBytesPerSecond),
+  ReceiveBytesPerSecond = Volatile.Read(ref receiveBytesPerSecond),
+  ProbesAnswered = Volatile.Read(ref probesAnswered),
+  ProbesTimedOut = Volatile.Read(ref probesTimedOut),
+  OutgoingFrames = OutgoingCount,
+  IncomingFrames = IncomingCount,
+ };
+
+ void SampleTransferRate() {
+  long elapsed = ElapsedMs(lastRateSample);
+  if (elapsed < 1000) return;
+  long tx = BytesSent, rx = BytesReceived;
+  Volatile.Write(ref sendBytesPerSecond, (int)Math.Min(int.MaxValue, (tx - previousSentBytes) * 1000 / elapsed));
+  Volatile.Write(ref receiveBytesPerSecond, (int)Math.Min(int.MaxValue, (rx - previousReceivedBytes) * 1000 / elapsed));
+  previousSentBytes = tx;
+  previousReceivedBytes = rx;
+  lastRateSample = Stopwatch.GetTimestamp();
+ }
+
  public long BytesSent=>Interlocked.Read(ref bytesSent);
  /// <summary>Milliseconds since the reader last got a whole frame (a heartbeat counts), measured on the reader's own thread so a busy game thread does not hide it.</summary>
  public long MsSinceLastFrame=>(Stopwatch.GetTimestamp()-Interlocked.Read(ref lastFrameTick))*1000/Stopwatch.Frequency;
@@ -102,9 +137,10 @@ public sealed class Peer : IDisposable {
       Interlocked.Exchange(ref pendingProbe, stamp);
      }
      Wire.Write(stream, frame);
-     Interlocked.Add(ref bytesSent, frame.Payload.Length + 16);
+     Interlocked.Add(ref bytesSent, frame.Payload.Length + 21);
      if (frame.Kind != Kind.Ping || frame.Payload.Length == 0) idle.Restart();
     }
+    SampleTransferRate();
     signal.WaitOne(Math.Min(1000, KeepAliveMs));
    }
   } catch (Exception e) { Fail(e.Message); }

@@ -28,7 +28,7 @@ public sealed class MainButtonWorker_Coop : MainButtonWorker_ToggleTab {
 
 /// <summary>The co-op tab: who is playing, the invitation, what guests may do, and leaving.</summary>
 public sealed class MainTabWindow_Coop : MainTabWindow {
- const float PlayerRowH = 30f, SectionHead = 24f;
+ const float PlayerRowH = 47f, SectionHead = 24f;
  Vector2 scroll;
 
  static float PlayersHeight => SectionHead + 2f * Gap + Math.Max(1, Session.Players.Count) * PlayerRowH;
@@ -151,21 +151,27 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
 
  /// <summary>A player: the colour of their cursor on the map, name, role with the ping coloured by quality, state.</summary>
  static void Player(Rect r, RosterEntry p, int index) {
+  const float firstLine = 27f;
   if (p.You) Widgets.DrawBoxSolid(r, new Color(1f, 1f, 1f, 0.05f));
   else if (index % 2 == 1) Widgets.DrawLightHighlight(r);
   GUI.color = Session.CursorColor((byte)index);
-  GUI.DrawTexture(new Rect(r.x + 6f, r.center.y - 5f, 10f, 10f), BaseContent.WhiteTex);
+  GUI.DrawTexture(new Rect(r.x + 6f, r.y + firstLine / 2f - 5f, 10f, 10f), BaseContent.WhiteTex);
   GUI.color = Color.white;
   Text.Anchor = TextAnchor.MiddleLeft;
   string name = p.Name + (p.You ? " " + T("You") : "");
-  Widgets.Label(new Rect(r.x + 24f, r.y, r.width * 0.46f - 24f, r.height), name.Truncate(r.width * 0.46f - 24f));
+  Widgets.Label(new Rect(r.x + 24f, r.y, r.width * 0.46f - 24f, firstLine), name.Truncate(r.width * 0.46f - 24f));
   GUI.color = Subtle;
-  Widgets.Label(new Rect(r.x + r.width * 0.47f, r.y, r.width * 0.16f, r.height), p.Host ? T("RoleHost") : T("RoleGuest"));
-  if (!p.Host && p.PingMs > 0) {
-   GUI.color = p.PingMs < 150 ? Good : p.PingMs < 300 ? Warn : Bad;
-   var ping = new Rect(r.x + r.width * 0.63f, r.y, r.width * 0.15f, r.height);
-   Widgets.Label(ping, T("PingMs", p.PingMs));
-   TooltipHandler.TipRegion(ping, T("PingTip", p.PingMs));
+  Widgets.Label(new Rect(r.x + r.width * 0.47f, r.y, r.width * 0.16f, firstLine), p.Host ? T("RoleHost") : T("RoleGuest"));
+  if (ShowLink(p)) {
+   GUI.color = p.PingMs == 0 ? Subtle : p.PingMs < 150 ? Good : p.PingMs < 300 ? Warn : Bad;
+   var ping = new Rect(r.x + r.width * 0.59f, r.y, r.width * 0.19f, firstLine);
+   Widgets.Label(ping, p.PingMs > 0 ? T("PingMs", p.PingMs) : "—");
+   TooltipHandler.TipRegion(r, LinkDetails(p.Link));
+   GUI.color = Subtle;
+   Text.Font = GameFont.Tiny;
+   string rate = LinkRate(p.Link);
+   Widgets.Label(new Rect(r.x + 24f, r.y + firstLine, r.width - 30f, r.height - firstLine), rate.Truncate(r.width - 30f));
+   Text.Font = GameFont.Small;
   }
   var (state, color) = p.State switch {
    RosterState.Playing => (T("StatePlaying"), Good),
@@ -175,7 +181,7 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   };
   GUI.color = color;
   Text.Anchor = TextAnchor.MiddleRight;
-  Widgets.Label(new Rect(r.x + r.width * 0.76f, r.y, r.width * 0.24f - 6f, r.height), state);
+  Widgets.Label(new Rect(r.x + r.width * 0.76f, r.y, r.width * 0.24f - 6f, firstLine), state);
   Text.Anchor = TextAnchor.UpperLeft;
   GUI.color = Color.white;
  }

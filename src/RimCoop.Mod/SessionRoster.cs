@@ -23,7 +23,14 @@ public static partial class Session {
  internal static int HostGuestCheats;
 
  /// <summary>Players in the session, the host first. Empty when not in a session.</summary>
- public static IReadOnlyList<RosterEntry> Players => Hosting ? HostRoster(-1) : Connected ? (IReadOnlyList<RosterEntry>)roster : Array.Empty<RosterEntry>();
+ public static IReadOnlyList<RosterEntry> Players {
+  get {
+   if (Hosting) return HostRoster(-1);
+   if (client == null || !client.Connected) return Array.Empty<RosterEntry>();
+   if (roster.Count > 0) roster[0].Link = client.MeasureLink();
+   return roster;
+  }
+ }
 
  /// <summary>This player's name: the mod setting, else the Steam name, else "Player".</summary>
  public static string PlayerName {
@@ -42,10 +49,16 @@ public static partial class Session {
   foreach (var p in guests.Where(g => g.Connected)) {
    var state = lobbyActive ? RosterState.InLobby
     : checkpointWaiting.Contains(p) || checkpointSenders.ContainsKey(p) || lockWaiting.Contains(p) ? RosterState.Loading : RosterState.Playing;
-   list.Add(new RosterEntry { Name = NameOf(p), State = state, PingMs = p.TransportRttMs });
+   list.Add(new RosterEntry { Name = NameOf(p), State = state, Link = GuestLink(p) });
   }
   if (list.Count > RosterWire.MaxPlayers) list.RemoveRange(RosterWire.MaxPlayers, list.Count - RosterWire.MaxPlayers);
   return list;
+ }
+
+ static LinkStats GuestLink(Peer peer) {
+  int backlog = lockHost != null && peerAckTick.TryGetValue(peer, out int ack)
+   ? Math.Max(0, lockHost.Tick - ack) : 0;
+  return peer.MeasureLink(PeerDelayMs(peer), backlog);
  }
 
  /// <summary>Host: a guest's Profile frame.</summary>
@@ -90,14 +103,18 @@ public static partial class Session {
 
  /// <summary>One line for the RimCoop log: traffic and send queues of each connection, game speed.</summary>
  internal static string NetStats() {
+  string LinkLine(LinkStats link) =>
+   ", RTT " + link.PingMs + " ms, jitter " + link.JitterMs + " ms, step acknowledgement " + link.StepAckMs + " ms, ticks behind " + link.TickBacklog
+   + ", up/down " + link.SendBytesPerSecond + "/" + link.ReceiveBytesPerSecond + " B/s, queued out/in "
+   + link.OutgoingFrames + "/" + link.IncomingFrames + ", probe timeouts/answers " + link.ProbesTimedOut + "/" + link.ProbesAnswered;
   string MB(long b) => (b / 1048576.0).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " MB";
   string speed = Current.ProgramState == ProgramState.Playing && Find.TickManager != null ? ", speed " + Find.TickManager.CurTimeSpeed : "";
   if (Hosting) {
    var live = guests.Where(g => g.Connected).ToList();
    if (live.Count == 0) return "";
-   return "players connected: " + live.Count + speed + "\n" + string.Join("\n", live.Select(g => "\"" + NameOf(g) + "\": sent " + MB(g.BytesSent) + ", received " + MB(g.BytesReceived) + ", waiting to send " + g.OutgoingCount + (g.TransportRttMs > 0 ? ", transport RTT " + g.TransportRttMs + " ms" : "") + (PeerDelayMs(g) > 0 ? ", step round trip " + PeerDelayMs(g) + " ms" : "")));
+   return "players connected: " + live.Count + speed + "\n" + string.Join("\n", live.Select(g => "\"" + NameOf(g) + "\": sent " + MB(g.BytesSent) + ", received " + MB(g.BytesReceived) + LinkLine(GuestLink(g))));
   }
-  if (client != null && client.Connected) return "to host: sent " + MB(client.BytesSent) + ", received " + MB(client.BytesReceived) + ", waiting to send " + client.OutgoingCount + speed;
+  if (client != null && client.Connected) return "to host: sent " + MB(client.BytesSent) + ", received " + MB(client.BytesReceived) + LinkLine(client.MeasureLink()) + speed;
   return "";
  }
 

@@ -79,6 +79,13 @@
   <RimCoop.RoleHost>Host</RimCoop.RoleHost>
   <RimCoop.RoleGuest>Guest</RimCoop.RoleGuest>
   <RimCoop.PingMs>{0} ms</RimCoop.PingMs>
+  <RimCoop.Net.Rtt>RTT: {0}</RimCoop.Net.Rtt>
+  <RimCoop.Net.Jitter>Jitter: {0}</RimCoop.Net.Jitter>
+  <RimCoop.Net.Ack>Tick acknowledgement: {0}. Backlog: {1} ticks</RimCoop.Net.Ack>
+  <RimCoop.Net.Rate>Up / down: {0} / {1} KiB/s</RimCoop.Net.Rate>
+  <RimCoop.Net.Queue>Frames queued, outgoing / incoming: {0} / {1}</RimCoop.Net.Queue>
+  <RimCoop.Net.Timeouts>Probe timeouts: {0}</RimCoop.Net.Timeouts>
+  <RimCoop.Net.LossUnavailable>TCP and Steam reliable transport do not expose raw packet loss here.</RimCoop.Net.LossUnavailable>
   <RimCoop.PingTip>Connection round-trip time to this player: {0} ms.</RimCoop.PingTip>
   <RimCoop.StatePlaying>Playing</RimCoop.StatePlaying>
   <RimCoop.StateLoading>Loading…</RimCoop.StateLoading>

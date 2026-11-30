@@ -3,8 +3,34 @@ using System.Collections.Generic;
 using System.IO;
 namespace RimCoop.Core {
 /// <summary>A player in the session as everyone sees it.</summary>
-public sealed class RosterEntry { public string Name = ""; public bool Host, You; public RosterState State; /// <summary>Round trip of the shared clock's steps to this player, ms (0: host or not measured).</summary>
- public int PingMs; }
+public sealed class RosterEntry {
+ public string Name = "";
+ public bool Host, You;
+ public RosterState State;
+ public LinkStats Link;
+ public int PingMs { get => Link.PingMs; set => Link.PingMs = value; }
+}
+
+/// <summary>Observed traffic and latency on an ordered, reliable connection.</summary>
+public struct LinkStats {
+ public int PingMs, JitterMs, StepAckMs, TickBacklog;
+ public int SendBytesPerSecond, ReceiveBytesPerSecond;
+ public int ProbesAnswered, ProbesTimedOut, OutgoingFrames, IncomingFrames;
+
+ internal void Write(BinaryWriter writer) {
+  writer.Write(PingMs); writer.Write(JitterMs); writer.Write(StepAckMs); writer.Write(TickBacklog);
+  writer.Write(SendBytesPerSecond); writer.Write(ReceiveBytesPerSecond);
+  writer.Write(ProbesAnswered); writer.Write(ProbesTimedOut);
+  writer.Write(OutgoingFrames); writer.Write(IncomingFrames);
+ }
+
+ internal static LinkStats Read(BinaryReader reader) => new LinkStats {
+  PingMs = reader.ReadInt32(), JitterMs = reader.ReadInt32(), StepAckMs = reader.ReadInt32(), TickBacklog = reader.ReadInt32(),
+  SendBytesPerSecond = reader.ReadInt32(), ReceiveBytesPerSecond = reader.ReadInt32(),
+  ProbesAnswered = reader.ReadInt32(), ProbesTimedOut = reader.ReadInt32(),
+  OutgoingFrames = reader.ReadInt32(), IncomingFrames = reader.ReadInt32(),
+ };
+}
 public enum RosterState : byte { Connecting = 0, Loading = 1, Playing = 2, InLobby = 3 }
 
 /// <summary>Player names: a guest sends its name (Profile), the host sends the list of players (Roster).</summary>
@@ -22,7 +48,7 @@ public static class RosterWire {
  public static byte[] Encode(IList<RosterEntry> players, int you, byte guestCheats = 0) => Wire.Payload(w => {
   if (players.Count > MaxPlayers) throw new InvalidDataException("Too many players");
   w.Write((byte)players.Count);
-  for (int i = 0; i < players.Count; i++) { Wire.Text(w, CleanName(players[i].Name)); w.Write(players[i].Host); w.Write((byte)players[i].State); w.Write(i == you); w.Write((ushort)Math.Max(0, Math.Min(ushort.MaxValue, players[i].PingMs))); }
+  for (int i = 0; i < players.Count; i++) { Wire.Text(w, CleanName(players[i].Name)); w.Write(players[i].Host); w.Write((byte)players[i].State); w.Write(i == you); players[i].Link.Write(w); }
   w.Write(guestCheats);
  });
  public static List<RosterEntry> Decode(byte[] bytes) => Decode(bytes, out _);
@@ -34,7 +60,7 @@ public static class RosterWire {
   for (int i = 0; i < n; i++) {
    var e = new RosterEntry { Name = CleanName(Wire.Text(r)), Host = r.ReadBoolean() };
    byte state = r.ReadByte(); if (!Enum.IsDefined(typeof(RosterState), state)) throw new InvalidDataException("Invalid player state");
-   e.State = (RosterState)state; e.You = r.ReadBoolean(); e.PingMs = r.ReadUInt16();
+   e.State = (RosterState)state; e.You = r.ReadBoolean(); e.Link = LinkStats.Read(r);
    list.Add(e);
   }
   cheats = r.ReadByte(); if (cheats > 2) throw new InvalidDataException("Invalid cheat access");
