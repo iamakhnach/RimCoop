@@ -11,13 +11,8 @@ using UnityEngine;
 using Verse;
 
 namespace RimCoop {
-/// <summary>
-/// The gravship (Odyssey) in co-op. The launch ritual is a ritual command (RitualSync, with the window's
-/// three boarding options). When the ritual ends, every peer's game opens the destination picker; the
-/// first player to pick a tile sends it, and every peer takes off to that tile at the same tick (the
-/// other players' pickers close). On arrival the landing spot is placed, rotated, confirmed or aborted
-/// by commands, so every copy lands the same ship at the same place.
-/// </summary>
+/// <summary>Odyssey gravship travel in co-op. The host confirms takeoff, picks the
+/// destination and places the landing marker. Each peer applies the same shared commands.</summary>
 internal static class GravshipSync {
  internal static bool Replaying;
 
@@ -27,6 +22,8 @@ internal static class GravshipSync {
   Messages.Message(CoopUi.T("GravHostPlaces"), MessageTypeDefOf.RejectInput, false);
   return true;
  }
+
+ internal static bool GuestInLockstep => !Session.Hosting && Session.LockstepInputActive;
 
  internal static bool FromPlayer => !Replaying && !Session.InSimulation && Session.LockstepInputActive && NativeInputEvent.IsPlayerInput();
 
@@ -53,6 +50,7 @@ internal static class GravshipSync {
  static FieldInfo? OuterField(Type closure) => closure.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(f => f.FieldType.DeclaringType == typeof(CompPilotConsole) && f.FieldType != closure);
 
  internal static bool CaptureLaunch(object closure) {
+  if (GuestInLockstep) return true;
   var type = closure.GetType();
   var outerField = OuterField(type);
   var outer = outerField?.GetValue(closure);
@@ -65,7 +63,7 @@ internal static class GravshipSync {
  }
 
  internal static string? ApplyLaunch(Intent c) {
-  // Two players picked a destination at once: the first launch wins, the second finds the ship already leaving.
+  if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostLaunches");
   if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return "The gravship is already taking off or landing";
   var console = EditAddress.FindThing(c.Pawn)?.TryGetComp<CompPilotConsole>();
   if (console?.parent?.Map == null) return "The target no longer exists";
@@ -87,8 +85,8 @@ internal static class GravshipSync {
   try { go.Invoke(closure, null); }
   catch (TargetInvocationException e) { Log.Warning("[RimCoop] Gravship launch failed: " + e.InnerException); return "The gravship could not take off"; }
   finally { Replaying = false; }
-  // Every player's picker opened when the ritual ended; one choice ends them all.
-  try { if (Find.TilePicker != null && Find.TilePicker.Active) AccessTools.Method(typeof(TilePicker), "StopTargeting")?.Invoke(Find.TilePicker, null); } catch { }
+  // Only the host opened the destination picker. Keep any unrelated guest picker open.
+  try { if (Session.Hosting && Find.TilePicker != null && Find.TilePicker.Active) AccessTools.Method(typeof(TilePicker), "StopTargeting")?.Invoke(Find.TilePicker, null); } catch { }
   return null;
  }
 
@@ -105,6 +103,7 @@ internal static class GravshipSync {
  }
 
  internal static string? ApplyMove(Intent c) {
+  if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostPlaces");
   var controller = Find.GravshipController;
   // On a map that already exists (GravshipUtility.ArriveExistingMap) the marker is not on the map until it is
   // placed the first time, so it is not found among the map's things: it is the controller's own marker.
@@ -135,6 +134,7 @@ internal static class GravshipSync {
  }
 
  internal static string? ApplyLand(Intent c) {
+  if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostPlaces");
   if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return "The gravship is already taking off or landing";
   if (!(EditAddress.FindThing(c.Pawn) is GravshipLandingMarker marker) || !marker.Spawned) return "The target no longer exists";
   var controller = Find.GravshipController;
@@ -149,6 +149,7 @@ internal static class GravshipSync {
  }
 
  internal static string? ApplyAbort(Intent c) {
+  if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostPlaces");
   var controller = Find.GravshipController;
   if (controller == null || !controller.LandingAreaConfirmationInProgress) return "The landing is no longer waiting";
   Replaying = true;
@@ -158,6 +159,31 @@ internal static class GravshipSync {
  }
 
  internal static void SubmitAbort() => Submit(DialogSync.Op.GravAbort, Marker?.Map, "");
+}
+
+[HarmonyPatch(typeof(GravshipUtility), "PreLaunchConfirmation")]
+static class GravshipHostConfirmationPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix() => !GravshipSync.GuestInLockstep;
+}
+
+[HarmonyPatch(typeof(CompPilotConsole), "StartChoosingDestination_NewTemp")]
+static class GravshipHostDestinationPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix(out bool __state) {
+  __state = false;
+  if (GravshipSync.GuestInLockstep) return false;
+  // Vanilla can bypass the picker and start takeoff directly with this local debug flag.
+  if (Session.LockstepInputActive && DebugSettings.skipGravshipTileSelection) {
+   __state = true;
+   DebugSettings.skipGravshipTileSelection = false;
+  }
+  return true;
+ }
+
+ static void Finalizer(bool __state) {
+  if (__state) DebugSettings.skipGravshipTileSelection = true;
+ }
 }
 
 [HarmonyPatch]

@@ -132,6 +132,7 @@
   <RimCoop.DecisionsHeld>Colony decisions · game paused until answered</RimCoop.DecisionsHeld>
   <RimCoop.IsAnswering>{0} is answering…</RimCoop.IsAnswering>
   <RimCoop.AnsweringWhat>{0} is answering: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.GravHostLaunches>Only the host can confirm takeoff and choose the gravship destination.</RimCoop.GravHostLaunches>
   <RimCoop.GravHostPlaces>The host chooses where the gravship lands.</RimCoop.GravHostPlaces>
   <RimCoop.GravHostChoosing>{0} is choosing where the gravship lands — you see where it is placed</RimCoop.GravHostChoosing>
   <RimCoop.GravWaitingCutscene>Waiting for the gravship cutscene to finish for the other players</RimCoop.GravWaitingCutscene>
