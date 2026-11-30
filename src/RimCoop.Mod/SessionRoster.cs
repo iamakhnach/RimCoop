@@ -19,6 +19,8 @@ public static partial class Session {
  static List<RosterEntry> roster = new List<RosterEntry>();
  static double nextRoster;
  static string lastRosterKey = "";
+ /// <summary>Guest: what the host allows guests (DevTools.Off, HostOnly, Everyone), from the last player list.</summary>
+ internal static int HostGuestCheats;
 
  /// <summary>Players in the session, the host first. Empty when not in a session.</summary>
  public static IReadOnlyList<RosterEntry> Players => Hosting ? HostRoster(-1) : Connected ? (IReadOnlyList<RosterEntry>)roster : Array.Empty<RosterEntry>();
@@ -61,19 +63,21 @@ public static partial class Session {
   foreach (var stale in peerNames.Keys.Where(p => !guests.Contains(p)).ToList()) peerNames.Remove(stale);
   double now = Time.realtimeSinceStartup;
   var list = HostRoster(-1);
-  string key = string.Join("|", list.Select(e => e.Name + ":" + e.State + ":" + e.PingMs / 50));
+  byte cheats = (byte)DevTools.GuestAccess;
+  string key = cheats + "#" + string.Join("|", list.Select(e => e.Name + ":" + e.State + ":" + e.PingMs / 50));
   if (key == lastRosterKey && now < nextRoster) return;
   lastRosterKey = key; nextRoster = now + 2;
   var connected = guests.Where(g => g.Connected).ToList();
   for (int i = 0; i < connected.Count; i++) {
-   try { connected[i].Send(Kind.Roster, RosterWire.Encode(list, i + 1)); } catch (Exception e) { Log.Warning("[RimCoop] Player list send failed: " + e.Message); }
+   try { connected[i].Send(Kind.Roster, RosterWire.Encode(list, i + 1, cheats)); } catch (Exception e) { Log.Warning("[RimCoop] Player list send failed: " + e.Message); }
   }
  }
 
  /// <summary>Guest: the Roster frame.</summary>
  internal static bool ClientHandleRoster(Frame frame) {
   if (frame.Kind != Kind.Roster) return false;
-  roster = RosterWire.Decode(frame.Payload);
+  roster = RosterWire.Decode(frame.Payload, out var cheats);
+  HostGuestCheats = cheats;
   return true;
  }
 
@@ -97,7 +101,7 @@ public static partial class Session {
   return "";
  }
 
- static void ClearRoster() { ClearCursors(); peerNames.Clear(); roster = new List<RosterEntry>(); lastRosterKey = ""; nextRoster = 0; }
+ static void ClearRoster() { ClearCursors(); peerNames.Clear(); roster = new List<RosterEntry>(); lastRosterKey = ""; nextRoster = 0; HostGuestCheats = DevTools.Off; }
 
  /// <summary>This computer's addresses on the local network (what friends type to join).</summary>
  public static List<string> LocalAddresses() {

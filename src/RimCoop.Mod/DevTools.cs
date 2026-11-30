@@ -50,9 +50,12 @@ internal static partial class DevTools {
  /// <summary>Host: may this guest command run?</summary>
  internal static bool GuestMay(Intent c) => !IsDevCommand(c) || RimCoopSettings.Current.cheats && RimCoopSettings.Current.devTools == Everyone;
 
- /// <summary>May this player open the tools? Host and single player: the host's setting is not "off". Guests
- /// may always open them; the host refuses the commands unless it allows everyone.</summary>
- internal static bool CanUse => RimCoopSettings.Current.cheats && (Session.LockstepIsGuest || RimCoopSettings.Current.devTools != Off);
+ /// <summary>May this player open the tools? Own "cheat mode" on, and: host and single player, access not "off";
+ /// a guest, the host has cheat mode on with access "every player" (sent with the player list).</summary>
+ internal static bool CanUse => RimCoopSettings.Current.cheats && (Session.LockstepIsGuest ? Session.HostGuestCheats == Everyone : RimCoopSettings.Current.devTools != Off);
+
+ /// <summary>Host: the access sent to guests (cheat mode off counts as "off").</summary>
+ internal static int GuestAccess => RimCoopSettings.Current.cheats ? RimCoopSettings.Current.devTools : Off;
 
  /// <summary>
  /// The "cheats" switch of the mod settings. Turning it off while god mode is on switches god mode off first

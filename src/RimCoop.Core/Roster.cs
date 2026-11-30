@@ -18,12 +18,17 @@ public static class RosterWire {
  public static byte[] Profile(string name) => Wire.Payload(w => Wire.Text(w, CleanName(name)));
  public static string Profile(byte[] bytes) => Wire.Decode(bytes, r => { var n = Wire.Text(r); if (n.Length > MaxName * 2) throw new InvalidDataException("Name too long"); return CleanName(n); });
  /// <param name="you">Index of the receiving player in the list (-1 for none).</param>
- public static byte[] Encode(IList<RosterEntry> players, int you) => Wire.Payload(w => {
+ /// <param name="guestCheats">What the host allows guests: 0 no cheats, 1 the host only, 2 every player.</param>
+ public static byte[] Encode(IList<RosterEntry> players, int you, byte guestCheats = 0) => Wire.Payload(w => {
   if (players.Count > MaxPlayers) throw new InvalidDataException("Too many players");
   w.Write((byte)players.Count);
   for (int i = 0; i < players.Count; i++) { Wire.Text(w, CleanName(players[i].Name)); w.Write(players[i].Host); w.Write((byte)players[i].State); w.Write(i == you); w.Write((ushort)Math.Max(0, Math.Min(ushort.MaxValue, players[i].PingMs))); }
+  w.Write(guestCheats);
  });
- public static List<RosterEntry> Decode(byte[] bytes) => Wire.Decode(bytes, r => {
+ public static List<RosterEntry> Decode(byte[] bytes) => Decode(bytes, out _);
+ public static List<RosterEntry> Decode(byte[] bytes, out byte guestCheats) {
+  byte cheats = 0;
+  var list = Wire.Decode(bytes, r => {
   int n = r.ReadByte(); if (n > MaxPlayers) throw new InvalidDataException("Too many players");
   var list = new List<RosterEntry>();
   for (int i = 0; i < n; i++) {
@@ -32,8 +37,12 @@ public static class RosterWire {
    e.State = (RosterState)state; e.You = r.ReadBoolean(); e.PingMs = r.ReadUInt16();
    list.Add(e);
   }
+  cheats = r.ReadByte(); if (cheats > 2) throw new InvalidDataException("Invalid cheat access");
   return list;
  });
+  guestCheats = cheats;
+  return list;
+ }
 }
 
 /// <summary>Where a player's mouse and camera are on the map (shown to the other players).</summary>
