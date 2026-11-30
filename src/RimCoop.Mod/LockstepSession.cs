@@ -434,7 +434,7 @@ public static partial class Session {
 	}
 
 	static void LockstepOnHostReloaded() {
-		DevTools.ApplyGodMode(DevTools.SharedGodMode);
+		DevTools.RestoreLocal();
 		lockHostReloadPending = false;
 		lockHostLoadStarted = false;
 		lockLoadedCheckpoint = true;
@@ -485,7 +485,7 @@ public static partial class Session {
 	// before the clock resumes and the client adopts the fresh value before its first batch.
 	static void SendRandSync(Peer peer) {
 		if (lockHost == null) return;
-		var state = new RandState { Seed = CurrentRandSeed(), Iterations = CurrentRandIterations(), Tick = lockHost.Tick, GodMode = DevTools.SharedGodMode };
+		var state = new RandState { Seed = CurrentRandSeed(), Iterations = CurrentRandIterations(), Tick = lockHost.Tick, GodScopes = DevTools.GodScopesText };
 		try { peer.Send(Kind.RandSync, LockstepWire.EncodeRand(state)); }
 		catch (Exception e) { Log.Warning("[RimCoop] Rand sync failed: " + e.Message); }
 	}
@@ -598,7 +598,7 @@ public static partial class Session {
 		if (lockPatherPayload != null) { try { ApplyPatherSync(lockPatherPayload); } catch (Exception e) { Log.Error("[RimCoop] Pather reconcile failed: " + e); } lockPatherPayload = null; }
 		if (lockFilthPayload != null) { try { ApplyFilthSync(lockFilthPayload); } catch (Exception e) { Log.Error("[RimCoop] Filth reconcile failed: " + e); } lockFilthPayload = null; }
 		ApplyRand(lockRand);
-		DevTools.ApplyGodMode(lockRand.GodMode);
+		DevTools.LoadGodScopes(lockRand.GodScopes);
 		NormalizeAiLists();
 		NormalizeTransients();
 		ThingTrace.Reset();
@@ -668,6 +668,7 @@ public static partial class Session {
 		if (lockAccumulator > 0 && cap >= 1 && host.CanIssue) {
 			// The host runs the ticks first and then announces exactly how many it ran; the batch carries
 			// the Rand state from before its commands, as every guest starts from it.
+			DevTools.HostUpdate();
 			var commands = TakeLockCommands();
 			uint seed = CurrentRandSeed(), iterations = CurrentRandIterations();
 			int ran = 0;
@@ -676,7 +677,7 @@ public static partial class Session {
 			try {
 				UiCacheGuard.ForgetUiAnswers(commands.Count);
 				ModDeterminism.BeginBatch();
-				DevTools.EnforceSharedGodMode();
+				DevTools.BeginSimulation();
 #if RIMCOOP_QA
 				if (commands.Count > 0) RandCallTrace.BeginIfIdle();
 #endif
@@ -686,7 +687,7 @@ public static partial class Session {
 					ran++;
 					lockAccumulator -= 1;
 				}
-			} finally { lockSimDepth--; }
+			} finally { lockSimDepth--; DevTools.RestoreLocal(); }
 			LocalEditWatcher.Record();
 			var batch = host.Issue(commands, ran);
 			if (batch == null) {
@@ -764,8 +765,8 @@ public static partial class Session {
 
 	static void ApplyLockBatch(StepBatch batch) {
 		lockSimDepth++; SimEpoch++;
-		try { ModDeterminism.BeginBatch(); DevTools.EnforceSharedGodMode(); ApplyLockBatchInner(batch); }
-		finally { lockSimDepth--; }
+		try { ModDeterminism.BeginBatch(); DevTools.BeginSimulation(); ApplyLockBatchInner(batch); }
+		finally { lockSimDepth--; DevTools.RestoreLocal(); }
 		LocalEditWatcher.Record();
 	}
 
@@ -897,7 +898,9 @@ public static partial class Session {
 		return Decisions.NameOf(scope, "another player");
 	}
 
-	internal static bool IsLocalScope(string scope) => scope == (lockHost != null ? HostScope : ConnectionScope);
+	internal static bool IsLocalScope(string scope) => scope == LocalScope;
+	/// <summary>This player's command scope in the session.</summary>
+	internal static string LocalScope => lockHost != null ? HostScope : ConnectionScope;
 	internal static bool IsLocalCommander(Pawn? pawn) => pawn != null && commanders.TryGetValue(pawn.thingIDNumber, out var scope) ? IsLocalScope(scope) : Hosting;
 	/// <summary>The player who last ordered this pawn; the host when nobody has.</summary>
 	internal static string CommanderScope(Pawn? pawn) => pawn != null && commanders.TryGetValue(pawn.thingIDNumber, out var scope) ? scope : HostScope;
@@ -938,11 +941,12 @@ public static partial class Session {
 			var map = Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == c.Map);
 			NoteCommander(c);
 			CurrentCommandScope = c.Scope;
+			DevTools.ForCommand(c.Scope);
 			try {
 				bool colonyWide = c.Action == ActionKind.Research || c.Action == ActionKind.PolicyEdit || c.Action == ActionKind.Edit || c.Action == ActionKind.Dialog;
 				if (map == null) outcome = colonyWide ? HostOrders.Apply(c) : "Map no longer exists";
 				else outcome = MapContext.Run(map, () => HostOrders.Apply(c));
-			} finally { CurrentCommandScope = null; }
+			} finally { CurrentCommandScope = null; DevTools.BeginSimulation(); }
 #if RIMCOOP_QA
 			if (GenCommandLine.CommandLineArgPassed("rimcoopcmdtrace")) {
 				Log.Message("[RimCoop QA CMDRESULT " + (lockHost != null ? "HOST" : "CLIENT") + "] tick=" + Find.TickManager.TicksGame
@@ -1017,7 +1021,7 @@ public static partial class Session {
 		if (client == null) return;
 		lockRand = LockstepWire.Rand(payload);
 		lockRandReady = true;
-		if (lockClient != null) { ApplyRand(lockRand); DevTools.ApplyGodMode(lockRand.GodMode); return; }
+		if (lockClient != null) { ApplyRand(lockRand); DevTools.LoadGodScopes(lockRand.GodScopes); return; }
 		if (lockClient == null && lockLoadCompleted) LockstepOnClientLoaded();
 	}
 

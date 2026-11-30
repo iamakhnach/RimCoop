@@ -29,7 +29,8 @@ public struct RandState {
  public uint Seed;
  public uint Iterations;
  public int Tick;
- public bool GodMode;
+ /// <summary>Players with god mode on (their command scopes, sorted, joined by '|'; "" none).</summary>
+ public string GodScopes;
 }
 
 /// <summary>Wire codecs for the lockstep control messages.</summary>
@@ -95,12 +96,13 @@ public static class LockstepWire {
 
  public static byte[] EncodeRand(RandState state) {
   if (state.Tick < 0) throw new ArgumentOutOfRangeException(nameof(state));
-  return Wire.Payload(w => { w.Write(state.Seed); w.Write(state.Iterations); w.Write(state.Tick); w.Write(state.GodMode); });
+  return Wire.Payload(w => { w.Write(state.Seed); w.Write(state.Iterations); w.Write(state.Tick); Wire.Text(w, state.GodScopes ?? ""); });
  }
 
  public static RandState Rand(byte[] data) => Wire.Decode(data, r => {
-  var state = new RandState { Seed = r.ReadUInt32(), Iterations = r.ReadUInt32(), Tick = r.ReadInt32(), GodMode = r.ReadBoolean() };
+  var state = new RandState { Seed = r.ReadUInt32(), Iterations = r.ReadUInt32(), Tick = r.ReadInt32(), GodScopes = Wire.Text(r) };
   if (state.Tick < 0) throw new InvalidDataException("Invalid rand tick");
+  if (state.GodScopes.Length > 16 * 64) throw new InvalidDataException("Too many god mode players");
   return state;
  });
 

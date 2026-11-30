@@ -17,8 +17,11 @@ namespace RimCoop {
 /// (<see cref="GuestMay"/>, checked where guest commands arrive). Without a session the tools work in
 /// single player too.
 ///
-/// God mode (<see cref="DebugSettings.godMode"/>) is one flag for the whole game: it is switched by a
-/// command (everyone at the same tick) and is off at the start of every session.
+/// God mode is each player's own: the "god" command (everyone at the same tick) adds or removes its sender
+/// in the shared list of players with god mode on (<see cref="godScopes"/>). The shared simulation runs each
+/// command with the god mode of the player who sent it and the ticks without it; outside the simulation
+/// <see cref="DebugSettings.godMode"/> is this player's own value (building menu, DEV buttons, toolbar).
+/// Everyone starts a session with it off.
 /// </summary>
 internal static partial class DevTools {
  internal const int Off = 0, HostOnly = 1, Everyone = 2;
@@ -26,7 +29,7 @@ internal static partial class DevTools {
  const string Prefix = "dev.";
 
  internal static void Register() {
-  RegisterCommand("god", c => { ApplyGodMode(c.Z == 1); Tell(c, c.Z == 1 ? "Dev.GodOn" : "Dev.GodOff"); return null; });
+  RegisterCommand("god", ApplyGod);
   RegisterCommand("research", ApplyResearch);
   RegisterCommand("thing", ApplySpawnThing);
   RegisterCommand("pawn", ApplySpawnPawn);
@@ -64,7 +67,7 @@ internal static partial class DevTools {
  internal static void SetCheats(bool on) {
   var settings = RimCoopSettings.Current;
   if (settings.cheats == on) return;
-  if (!on && Current.ProgramState == ProgramState.Playing && DebugSettings.godMode && CanUse && !Session.LockstepIsGuest) SetGodMode(false);
+  if (!on && Current.ProgramState == ProgramState.Playing && LocalGodMode && CanUse) SetGodMode(false);
   settings.cheats = on;
   settings.Write();
  }
@@ -73,25 +76,62 @@ internal static partial class DevTools {
  internal static string AccessLabel(int value) => CoopUi.T(value == Off ? "Dev.AccessOff" : value == Everyone ? "Dev.AccessEveryone" : "Dev.AccessHost");
 
  /// <summary>At the start of a session (host or guest): god mode off for everyone, so every copy starts the same.</summary>
- internal static void ResetForSession() => ApplyGodMode(false);
+ internal static void ResetForSession() { godScopes.Clear(); DebugSettings.godMode = false; }
 
- // Vanilla resets its local debug state when a checkpoint is loaded.
- internal static bool SharedGodMode { get; private set; }
+ /// <summary>Shared state: the command scopes of the players with god mode on.</summary>
+ static readonly SortedSet<string> godScopes = new SortedSet<string>(StringComparer.Ordinal);
 
- internal static void ApplyGodMode(bool enabled) {
-  SharedGodMode = enabled;
-  DebugSettings.godMode = enabled;
+ /// <summary>This player's own god mode (single player: the game's flag).</summary>
+ internal static bool LocalGodMode => Session.LockstepControllingClock ? godScopes.Contains(Session.LocalScope) : DebugSettings.godMode;
+
+ /// <summary>God mode of the player who sent a command ("" is single player).</summary>
+ internal static bool GodOf(string scope) => scope.Length == 0 ? DebugSettings.godMode : godScopes.Contains(scope);
+
+ internal static string GodScopesText => string.Join("|", godScopes);
+
+ /// <summary>A checkpoint or rand sync from the host: its list replaces ours.</summary>
+ internal static void LoadGodScopes(string? text) {
+  godScopes.Clear();
+  foreach (var s in (text ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)) godScopes.Add(s);
+  RestoreLocal();
  }
 
- /// <summary>
- /// God mode changes the result of shared orders (instant building), so it is part of the shared state and
- /// changes only through the shared "god" command. A local switch (the game's own debug settings, a mod) is
- /// put back before each batch of the shared simulation, so every copy simulates with the same value.
- /// </summary>
- internal static void EnforceSharedGodMode() {
-  if (DebugSettings.godMode == SharedGodMode) return;
-  DebugSettings.godMode = SharedGodMode;
-  CoopLog.Write("DEV", "Local god mode switch undone: the shared value is " + (SharedGodMode ? "on" : "off") + ".");
+ /// <summary>Shared simulation, before a batch and after each command: no one's god mode (ticks run without it).</summary>
+ internal static void BeginSimulation() => DebugSettings.godMode = false;
+
+ /// <summary>Shared simulation: the command runs with its sender's god mode.</summary>
+ internal static void ForCommand(string scope) => DebugSettings.godMode = godScopes.Contains(scope);
+
+ /// <summary>Outside the shared simulation: this player's own value (a local switch by the game or a mod is undone).</summary>
+ internal static void RestoreLocal() {
+  if (!Session.LockstepControllingClock) return;
+  DebugSettings.godMode = godScopes.Contains(Session.LocalScope);
+ }
+
+ static string? ApplyGod(Intent c) {
+  bool on = c.Z == 1;
+  if (c.Scope.Length == 0) { DebugSettings.godMode = on; Tell(c, on ? "Dev.GodOn" : "Dev.GodOff"); return null; }   // single player
+  if (c.Option == GuestsOff) {
+   if (!Session.IsHostScope(c.Scope)) return "Only the host can switch guests' god mode off";
+   int removed = godScopes.RemoveWhere(s => !Session.IsHostScope(s));
+   if (removed > 0) DevJournal.Summary(CoopUi.T("Dev.GodGuestsOff"));
+   return null;
+  }
+  if (on) godScopes.Add(c.Scope); else godScopes.Remove(c.Scope);
+  Tell(c, on ? "Dev.GodOn" : "Dev.GodOff");
+  return null;
+ }
+
+ const string GuestsOff = "guests-off";
+ static double nextGuestsOff;
+
+ /// <summary>Host, every frame: guests lost the right to cheats (cheat mode off, access not "every player") → their god mode goes off.</summary>
+ internal static void HostUpdate() {
+  if (!Session.Hosting || !Session.LockstepInputActive || GuestAccess == Everyone || !godScopes.Any(s => !Session.IsHostScope(s))) return;
+  double now = UnityEngine.Time.realtimeSinceStartupAsDouble;
+  if (now < nextGuestsOff) return;
+  nextGuestsOff = now + 2;
+  ModSupport.Submit(Prefix + "god", Find.CurrentMap ?? Find.AnyPlayerHomeMap, GuestsOff);
  }
 
  // ---- sending ----

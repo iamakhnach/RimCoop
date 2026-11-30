@@ -429,7 +429,7 @@
   <RimCoop.Dev.Tab.Map>Карта</RimCoop.Dev.Tab.Map>
   <RimCoop.Dev.Tab.Events>События</RimCoop.Dev.Tab.Events>
   <RimCoop.Dev.GodMode>Режим бога</RimCoop.Dev.GodMode>
-  <RimCoop.Dev.GodModeTip>Стройка сразу и без ресурсов, мгновенные работы. Включается и выключается у всех игроков одновременно.</RimCoop.Dev.GodModeTip>
+  <RimCoop.Dev.GodModeTip>Стройка сразу и без ресурсов, мгновенные работы, кнопки «DEV: …» на объектах. У каждого игрока свой: включение у вас не включает его у других.</RimCoop.Dev.GodModeTip>
   <RimCoop.Dev.FinishResearch>Завершить текущий проект</RimCoop.Dev.FinishResearch>
   <RimCoop.Dev.AllResearch>Изучить всё</RimCoop.Dev.AllResearch>
   <RimCoop.Dev.FactionColony>Колония</RimCoop.Dev.FactionColony>
@@ -447,8 +447,9 @@
   <RimCoop.Dev.AccessOff>выключены</RimCoop.Dev.AccessOff>
   <RimCoop.Dev.AccessHost>только хост</RimCoop.Dev.AccessHost>
   <RimCoop.Dev.AccessEveryone>все игроки</RimCoop.Dev.AccessEveryone>
-  <RimCoop.Dev.GodOn>Режим бога включён у всех.</RimCoop.Dev.GodOn>
-  <RimCoop.Dev.GodOff>Режим бога выключен у всех.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.GodOn>Режим бога включён (только у вас).</RimCoop.Dev.GodOn>
+  <RimCoop.Dev.GodOff>Режим бога выключен.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.GodGuestsOff>Хост запретил читы гостям: режим бога у гостей выключен.</RimCoop.Dev.GodGuestsOff>
   <RimCoop.Dev.ResearchAll>Все исследования завершены.</RimCoop.Dev.ResearchAll>
   <RimCoop.Dev.ResearchDone>Исследование завершено: {0}.</RimCoop.Dev.ResearchDone>
   <RimCoop.Dev.Spawned>Создано: {0}.</RimCoop.Dev.Spawned>

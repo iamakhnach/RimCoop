@@ -258,11 +258,15 @@ static class DevCheck {
   bool grewPlant = guestPlant?.Growth >= 1f;
   bool areaJournal = DevJournal.Entries.Any(entry => entry.Command == "dev.area" && entry.Failed == !expect &&
    entry.Actor == Session.PlayerName && entry.Tick >= 0);
-  bool pass = guestPlant != null && areaJournal && (expect ? god && steel == 75 && built && researchFinished && weatherChanged && grewPlant
-   : !god && steel == 0 && refused && !researchFinished && !weatherChanged && !grewPlant);
+  // Allowed: god mode is on for this guest only (the shared list holds just its scope). Refused: the host
+  // did not allow guests cheats, so the tools are closed here and nothing was sent.
+  bool onlyMine = DevTools.GodScopesText == Session.LocalScope;
+  bool closed = !DevTools.CanUse;
+  bool pass = guestPlant != null && (expect ? areaJournal && god && onlyMine && steel == 75 && built && researchFinished && weatherChanged && grewPlant
+   : closed && !god && steel == 0 && !researchFinished && !weatherChanged && !grewPlant);
   if (weatherChanged && weatherBefore != null) DevTools.SetWeather(weatherBefore, map);
   if (god) DevTools.SetGodMode(false);
-  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " areaGrowth=" + grewPlant + " areaJournal=" + areaJournal + " refusedNotice=" + refused);
+  return (pass, "expected " + (expect ? "allowed" : "refused") + ": god=" + god + " steel+" + steel + " finishedWall=" + built + " research=" + researchFinished + " weather=" + weatherChanged + " areaGrowth=" + grewPlant + " areaJournal=" + areaJournal + " refusedNotice=" + refused + " godOnlyMine=" + onlyMine + " toolsClosed=" + closed + " godScopes=" + DevTools.GodScopesText.Length / 32);
  }
 }
 }

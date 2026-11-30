@@ -134,8 +134,8 @@ internal static class Program
 	{
 		Check(LockstepWire.Ready(LockstepWire.Ready(1234)) == 1234, "ready changed");
 		Check(LockstepWire.ReadyFull(LockstepWire.Ready(77, 9)) == (77, 9L), "ready checkpoint revision changed");
-		var rand = LockstepWire.Rand(LockstepWire.EncodeRand(new RandState { Seed = 0xDEADBEEF, Iterations = 99, Tick = 55, GodMode = true }));
-		Check(rand.Seed == 0xDEADBEEF && rand.Iterations == 99 && rand.Tick == 55 && rand.GodMode, "rand state changed");
+		var rand = LockstepWire.Rand(LockstepWire.EncodeRand(new RandState { Seed = 0xDEADBEEF, Iterations = 99, Tick = 55, GodScopes = "aaa|bbb" }));
+		Check(rand.Seed == 0xDEADBEEF && rand.Iterations == 99 && rand.Tick == 55 && rand.GodScopes == "aaa|bbb", "rand state changed");
 		var digest = SyncDigest.Combine("tick=5", "pawns=abc");
 		LockstepWire.Desync(LockstepWire.Desync(77, digest), out int tick, out string read);
 		Check(tick == 77 && read == digest, "desync changed");

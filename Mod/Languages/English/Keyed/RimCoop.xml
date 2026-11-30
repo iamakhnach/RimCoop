@@ -429,7 +429,7 @@
   <RimCoop.Dev.Tab.Map>Map</RimCoop.Dev.Tab.Map>
   <RimCoop.Dev.Tab.Events>Events</RimCoop.Dev.Tab.Events>
   <RimCoop.Dev.GodMode>God mode</RimCoop.Dev.GodMode>
-  <RimCoop.Dev.GodModeTip>Instant building without resources, instant work. Switched on and off for every player at once.</RimCoop.Dev.GodModeTip>
+  <RimCoop.Dev.GodModeTip>Instant building without resources, instant work, "DEV: …" buttons on objects. Each player has their own: turning it on for you does not turn it on for others.</RimCoop.Dev.GodModeTip>
   <RimCoop.Dev.FinishResearch>Finish current project</RimCoop.Dev.FinishResearch>
   <RimCoop.Dev.AllResearch>Finish all research</RimCoop.Dev.AllResearch>
   <RimCoop.Dev.FactionColony>Colony</RimCoop.Dev.FactionColony>
@@ -447,8 +447,9 @@
   <RimCoop.Dev.AccessOff>off</RimCoop.Dev.AccessOff>
   <RimCoop.Dev.AccessHost>host only</RimCoop.Dev.AccessHost>
   <RimCoop.Dev.AccessEveryone>every player</RimCoop.Dev.AccessEveryone>
-  <RimCoop.Dev.GodOn>God mode is on for everyone.</RimCoop.Dev.GodOn>
-  <RimCoop.Dev.GodOff>God mode is off for everyone.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.GodOn>God mode is on (for you only).</RimCoop.Dev.GodOn>
+  <RimCoop.Dev.GodOff>God mode is off.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.GodGuestsOff>The host no longer allows guests cheats: god mode is off for the guests.</RimCoop.Dev.GodGuestsOff>
   <RimCoop.Dev.ResearchAll>All research is finished.</RimCoop.Dev.ResearchAll>
   <RimCoop.Dev.ResearchDone>Research finished: {0}.</RimCoop.Dev.ResearchDone>
   <RimCoop.Dev.Spawned>Spawned: {0}.</RimCoop.Dev.Spawned>
