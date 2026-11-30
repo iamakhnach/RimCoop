@@ -608,4 +608,10 @@
   <RimCoop.JoinCodeOptional>May stay empty if the host knows you or lets you in.</RimCoop.JoinCodeOptional>
   <RimCoop.JoinRememberHosts>Remember hosts for quick joining</RimCoop.JoinRememberHosts>
   <RimCoop.JoinRememberHostsTip>A host you joined appears in the list above. If the host lets known players in without the code, next time just press Join.</RimCoop.JoinRememberHostsTip>
+  <RimCoop.SteamPresence.HostLobby>RimCoop — Hosting a lobby</RimCoop.SteamPresence.HostLobby>
+  <RimCoop.SteamPresence.HostColony>RimCoop — Hosting a co-op colony</RimCoop.SteamPresence.HostColony>
+  <RimCoop.SteamPresence.GuestLobby>RimCoop — In a co-op lobby</RimCoop.SteamPresence.GuestLobby>
+  <RimCoop.SteamPresence.GuestColony>RimCoop — Playing a co-op colony</RimCoop.SteamPresence.GuestColony>
+  <RimCoop.SteamPresence.Solo>RimCoop — Playing solo</RimCoop.SteamPresence.Solo>
+  <RimCoop.SteamPresence.GuestLoading>RimCoop — Loading a co-op colony</RimCoop.SteamPresence.GuestLoading>
 </LanguageData>

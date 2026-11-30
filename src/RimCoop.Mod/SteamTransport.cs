@@ -31,6 +31,9 @@ internal static class SteamTransport {
 
  static readonly ConcurrentDictionary<ulong, SteamStream> streams = new ConcurrentDictionary<ulong, SteamStream>();
  static volatile Listener? hostListener;
+ static bool hostAdvertised;
+ static string? publishedStatus;
+ static float nextPresenceUpdate;
  static ulong connectingTo;
  static Thread? pump;
  static int pumpRunning;
@@ -71,22 +74,61 @@ internal static class SteamTransport {
   if (!Available) return;
   EnsureStarted();
   hostListener = listener;
-  try { SteamFriends.ClearRichPresence(); } catch { }
+  hostAdvertised = visibility != InviteOnly;
   string me = MyId.ToString(CultureInfo.InvariantCulture);
-  if (visibility != InviteOnly) {
+  if (hostAdvertised) {
    string code = visibility == VisibleJoin ? listener.Token : "";
    SteamFriends.SetRichPresence(PresenceKey, me + "|" + code);
    SteamFriends.SetRichPresence("connect", "+rimcoop " + me + (code.Length > 0 ? " " + code : ""));
-   SteamFriends.SetRichPresence("status", "RimCoop: hosting a co-op colony");
   }
   Log.Message("[RimCoop] Steam: hosting (" + MyName + "), " + (visibility == VisibleJoin ? "friends can join" : visibility == VisibleAsk ? "friends see the session, the host lets them in" : "invited friends only") + ".");
  }
 
  internal static void StopHosting() {
   hostListener = null;
-  if (!Available) return;
-  try { SteamFriends.ClearRichPresence(); } catch { }
+  if (hostAdvertised && Available) {
+   try {
+    SteamFriends.SetRichPresence(PresenceKey, "");
+    SteamFriends.SetRichPresence("connect", "");
+   } catch { }
+  }
+  hostAdvertised = false;
   foreach (var s in streams.Values.ToList()) if (s.Incoming) s.Fail("Host stopped");
+ }
+
+ // The status key is shown in Steam's game info. Friend-list text via steam_display
+ // requires a localization token registered by the owner of the RimWorld App ID.
+ internal static void UpdatePresence() {
+  float now = UnityEngine.Time.realtimeSinceStartup;
+  if (stopping || now < nextPresenceUpdate) return;
+  nextPresenceUpdate = now + 1f;
+  if (!Available) {
+   publishedStatus = null;
+   return;
+  }
+
+  string? key = null;
+  if (RimCoopSettings.Current.allowSteam) {
+   if (Session.Hosting) {
+    if (hostAdvertised) key = Session.LobbyActive ? "SteamPresence.HostLobby" : "SteamPresence.HostColony";
+   } else if (Session.Connected) {
+    switch (Session.CurrentStage) {
+     case Session.Stage.Lobby: key = "SteamPresence.GuestLobby"; break;
+     case Session.Stage.Loading: key = "SteamPresence.GuestLoading"; break;
+     case Session.Stage.Playing: key = "SteamPresence.GuestColony"; break;
+    }
+   } else if (Session.CurrentStage == Session.Stage.Offline && Current.ProgramState == ProgramState.Playing) {
+    key = "SteamPresence.Solo";
+   }
+  }
+
+  string? status = key == null ? null : CoopUi.T(key);
+  if (status == publishedStatus) return;
+  try {
+   if (SteamFriends.SetRichPresence("status", status ?? "")) publishedStatus = status;
+  } catch (Exception e) {
+   Log.WarningOnce("[RimCoop] Steam rich presence: " + e.Message, 0x52435354);
+  }
  }
 
  /// <summary>Invites a friend through Steam (a message with a "Join" button).</summary>
@@ -325,6 +367,7 @@ internal static class SteamJoins {
   try {
    // Callbacks are made on the game thread, and the packet pump runs whenever Steam does.
    if (SteamTransport.Available) SteamTransport.EnsureStarted();
+   SteamTransport.UpdatePresence();
    if (!commandLineRead) {
     commandLineRead = true;
     SteamTransport.JoinFromConnectString(string.Join(" ", Environment.GetCommandLineArgs()));
