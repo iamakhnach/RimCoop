@@ -258,4 +258,31 @@ static class LoadedSeedsPatch {
   } catch (Exception e) { Log.Warning("[RimCoop] Could not reset load-time seeds: " + e.Message); }
  }
 }
+// The lister is rebuilt on load. Its HashSet enumerates buildings in an order
+// that can differ even when both players have the same buildings on the map.
+[HarmonyPatch(typeof(SteadyEnvironmentEffects), "RollForRainFire")]
+static class RainFireOrderPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+  var replacement = AccessTools.Method(typeof(RainFireOrderPatch), nameof(PickBuilding));
+  bool replaced = false;
+  foreach (var instruction in instructions) {
+   if (instruction.operand is MethodInfo method && method.DeclaringType == typeof(GenCollection)
+       && method.Name == nameof(GenCollection.RandomElement) && method.ReturnType == typeof(Building)
+       && method.GetParameters().Length == 1 && method.GetParameters()[0].ParameterType == typeof(HashSet<Building>)) {
+    instruction.operand = replacement;
+    replaced = true;
+   }
+   yield return instruction;
+  }
+  if (!replaced) Log.Warning("[RimCoop] Could not identify the rain fire building selection.");
+ }
+
+ static Building PickBuilding(HashSet<Building> buildings) {
+  if (!Session.InSimulation) return buildings.RandomElement();
+  var ordered = new List<Building>(buildings);
+  ordered.Sort((a, b) => a.thingIDNumber.CompareTo(b.thingIDNumber));
+  return ordered.RandomElement();
+ }
+}
+
 }
