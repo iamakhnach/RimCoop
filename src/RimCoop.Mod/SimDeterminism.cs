@@ -285,4 +285,59 @@ static class RainFireOrderPatch {
  }
 }
 
+// These are local debug flags. Vanilla runs 2,000 ecology passes when either is enabled.
+[HarmonyPatch(typeof(WildPlantSpawner), nameof(WildPlantSpawner.WildPlantSpawnerTick))]
+static class SharedEcologyRatePatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+  var fast = AccessTools.Field(typeof(DebugSettings), "fastEcology");
+  var regrow = AccessTools.Field(typeof(DebugSettings), "fastEcologyRegrowRateOnly");
+  var allowed = AccessTools.Method(typeof(SharedEcologyRatePatch), nameof(AllowFastEcology));
+  foreach (var instruction in instructions) {
+   yield return instruction;
+   if (instruction.LoadsField(fast) || instruction.LoadsField(regrow))
+    yield return new CodeInstruction(OpCodes.Call, allowed);
+  }
+ }
+
+ static bool AllowFastEcology(bool enabled) => enabled && !Session.InSimulation;
+}
+
+// Steady effects traverse the live cell list backwards. Its insertion order can
+// differ after moving or loading things. Give each filth its own rain roll.
+[HarmonyPatch(typeof(SteadyEnvironmentEffects), "DoCellSteadyEffects")]
+static class FilthRainRollPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+  var code = new List<CodeInstruction>(instructions);
+  var rainRate = AccessTools.Field(typeof(SteadyEnvironmentEffects), "rainRate");
+  var chance = AccessTools.Method(typeof(Rand), nameof(Rand.Chance));
+  var thin = AccessTools.Method(typeof(Filth), nameof(Filth.ThinFilth));
+  var replacement = AccessTools.Method(typeof(FilthRainRollPatch), nameof(RainChance));
+
+  for (int index = 1; index + 3 < code.Count; index++) {
+   if (!code[index - 1].LoadsField(rainRate) || !code[index].Calls(chance)
+       || code[index + 1].opcode.FlowControl != FlowControl.Cond_Branch || !code[index + 2].IsLdloc()
+       || !code[index + 3].Calls(thin)) continue;
+   var original = code[index];
+   var loadFilth = new CodeInstruction(code[index + 2].opcode, code[index + 2].operand)
+    .WithLabels(original.labels).WithBlocks(original.blocks);
+   original.labels.Clear();
+   original.blocks.Clear();
+   original.operand = replacement;
+   code.Insert(index, loadFilth);
+   return code;
+  }
+
+  Log.Warning("[RimCoop] Could not identify the rain wash roll for filth.");
+  return code;
+ }
+
+ static bool RainChance(float chance, Filth filth) {
+  if (!Session.InSimulation) return Rand.Chance(chance);
+  if (chance <= 0f) return false;
+  if (chance >= 1f) return true;
+  int seed = Gen.HashCombineInt(Find.TickManager.TicksGame, filth.thingIDNumber);
+  return Rand.ChanceSeeded(chance, seed);
+ }
+}
+
 }
