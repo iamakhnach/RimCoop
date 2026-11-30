@@ -48,7 +48,7 @@ public static partial class Session {
   foreach (var s in settingsFiles) {
    if (!settingHashes.TryGetValue(s.Key, out var hash)) continue;
    string content = "";
-   try { var fi = new FileInfo(s.Value); if (fi.Exists && fi.Length <= ModListWire.MaxSettingsText) content = File.ReadAllText(s.Value); } catch { }
+   try { var fi = new FileInfo(s.Value); if (fi.Exists && fi.Length <= ModListWire.MaxSettingsText / 4 * 3) content = Convert.ToBase64String(File.ReadAllBytes(s.Value)); } catch { }
    info.Settings.Add(new ModSettingsFile { Key = s.Key, Hash = hash, Content = content });
   }
   info.Values.AddRange(values);
@@ -194,7 +194,8 @@ internal sealed class Dialog_ModSync : Window {
  readonly ModListInfo host;
  readonly ModListReport diff;
  Vector2 scroll;
- bool takeSettings = true;
+ bool takeSettings;
+ bool settingsConfirmed;
  // Syncing: Workshop items to download, then the list and settings, then a restart.
  enum Phase { Review, Downloading, Done }
  Phase phase = Phase.Review;
@@ -204,6 +205,7 @@ internal sealed class Dialog_ModSync : Window {
 
  public Dialog_ModSync(ModListInfo host, ModListReport diff) {
   this.host = host; this.diff = diff;
+  takeSettings = SettingsOnly && SettingsAvailable;
   doCloseX = true; doCloseButton = false; forcePause = true; absorbInputAroundWindow = true; closeOnClickedOutside = false;
  }
  public override Vector2 InitialSize => new Vector2(Math.Min(820f, UI.screenWidth - 40f), Math.Min(760f, UI.screenHeight - 40f));
@@ -224,6 +226,14 @@ internal sealed class Dialog_ModSync : Window {
   return e.Workshop != 0 && Steam ? Fix.Download : Fix.Manual;
  }
 
+ bool SettingsOnly => !diff.GameDiffers && !diff.RimCoopDiffers && !diff.OrderDiffers
+  && diff.Missing.Count == 0 && diff.Extra.Count == 0 && diff.Different.Count == 0;
+
+ bool SettingsAvailable => diff.Settings.Any(key => HostSettings(key) != null);
+
+ ModSettingsFile? HostSettings(string key) =>
+  host.Settings.FirstOrDefault(s => Same(s.Key, key) && !string.IsNullOrEmpty(s.Content));
+
  bool Blocked => diff.GameDiffers || diff.Missing.Any(e => FixFor(e) == Fix.Dlc);
 
  public override void DoWindowContents(Rect rect) {
@@ -243,13 +253,13 @@ internal sealed class Dialog_ModSync : Window {
 
   float by = rect.yMax - 84f;
   if (phase == Phase.Downloading) { DrawDownloads(new Rect(rect.x, by, rect.width, 84f)); return; }
-  if (diff.Settings.Count > 0) Widgets.CheckboxLabeled(new Rect(rect.x, by, Math.Min(rect.width, 520f), 26f), CoopUi.T("ModSync.TakeSettings"), ref takeSettings);
+  if (SettingsAvailable) Widgets.CheckboxLabeled(new Rect(rect.x, by, Math.Min(rect.width, 520f), 26f), CoopUi.T("ModSync.TakeSettings"), ref takeSettings);
   if (problem.Length > 0) { GUI.color = CoopUi.Bad; Widgets.Label(new Rect(rect.x, by + 26f, rect.width, 24f), problem); GUI.color = Color.white; }
   var button = new Rect(rect.xMax - 330f, rect.yMax - 40f, 330f, 40f);
   if (Blocked) {
    GUI.color = CoopUi.Warn; Widgets.Label(new Rect(rect.x, rect.yMax - 36f, rect.width - 340f, 36f), CoopUi.T("ModSync.Blocked")); GUI.color = Color.white;
    Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: false);
-  } else if (Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"))) Start();
+  } else if (Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: !SettingsOnly || (takeSettings && SettingsAvailable))) ConfirmApply();
   if (Widgets.ButtonText(new Rect(button.x - 170f, button.y, 160f, 40f), CoopUi.T("ModSync.Close"))) Close();
  }
 
@@ -299,7 +309,7 @@ internal sealed class Dialog_ModSync : Window {
   if (diff.OrderDiffers) { Header(CoopUi.T("ModSync.OrderHeader"), CoopUi.Subtle); Line(CoopUi.T("ModSync.OrderLine"), ""); }
   if (diff.Settings.Count > 0) {
    Header(CoopUi.T("ModSync.SettingsHeader", diff.Settings.Count), CoopUi.Subtle);
-   foreach (var key in diff.Settings) Line(SettingsName(key), host.Settings.Any(s => Same(s.Key, key) && s.Content.Length > 0) ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.SettingsManual"));
+   foreach (var key in diff.Settings) Line(SettingsName(key), HostSettings(key) != null ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.SettingsManual"));
   }
   if (diff.Values.Count > 0) {
    Header(CoopUi.T("ModSync.ValuesHeader", diff.Values.Count), CoopUi.Subtle);
@@ -319,6 +329,18 @@ internal sealed class Dialog_ModSync : Window {
  }
 
  // ---- syncing ----
+
+ void ConfirmApply() {
+  settingsConfirmed = false;
+  if (!takeSettings || !SettingsAvailable) { Start(); return; }
+  int count = diff.Settings.Count(key => HostSettings(key) != null);
+  Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.SettingsConfirmFirst", count), () => {
+   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.SettingsConfirmFinal"), () => {
+    settingsConfirmed = true;
+    Start();
+   }, true));
+  }, true));
+ }
 
  void Start() {
   problem = "";
@@ -369,9 +391,11 @@ internal sealed class Dialog_ModSync : Window {
     if (mod == null) { missing.Add(Label(e)); continue; }
     ids.Add(mod.PackageId);
    }
-   if (takeSettings) WriteSettings();
-   ModsConfig.SetActiveToList(ids);
-   ModsConfig.Save();
+   if (settingsConfirmed) WriteSettings();
+   if (!SettingsOnly) {
+    ModsConfig.SetActiveToList(ids);
+    ModsConfig.Save();
+   }
    Session.RememberLastJoin();
    if (missing.Count > 0) Log.Warning("[RimCoop] Still missing after the sync: " + string.Join(", ", missing));
    Log.Message("[RimCoop] Mod list set like the host's (" + ids.Count + " mods); restarting.");
@@ -386,15 +410,27 @@ internal sealed class Dialog_ModSync : Window {
  /// <summary>The host's saved settings, written where this computer's game reads them ("Mod_&lt;folder&gt;_&lt;class&gt;.xml").</summary>
  void WriteSettings() {
   foreach (var key in diff.Settings) {
-   var s = host.Settings.FirstOrDefault(x => Same(x.Key, key));
-   if (s == null || s.Content.Length == 0) continue;
+   var s = HostSettings(key);
+   if (s == null) continue;
    int slash = s.Key.IndexOf('/');
    if (slash < 0) continue;
    var mod = Installed(new ModEntry { Id = s.Key.Substring(0, slash), Workshop = host.Mods.FirstOrDefault(m => ModListDiff.Normalize(m.Id) == ModListDiff.Normalize(s.Key.Substring(0, slash)))?.Workshop ?? 0 });
    if (mod == null) continue;
    string file = Path.Combine(GenFilePaths.ConfigFolderPath, GenText.SanitizeFilename("Mod_" + mod.FolderName + "_" + s.Key.Substring(slash + 1) + ".xml"));
-   try { File.WriteAllText(file, s.Content); }
-   catch (Exception e) { Log.Warning("[RimCoop] Could not write the host's settings for " + s.Key + ": " + e.Message); }
+   string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
+   try {
+    byte[] bytes = Convert.FromBase64String(s.Content);
+    using (var sha = System.Security.Cryptography.SHA256.Create()) {
+     string hash = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
+     if (!hash.StartsWith(s.Hash, StringComparison.OrdinalIgnoreCase) || s.Hash.Length != 12)
+      throw new InvalidDataException("Host settings checksum mismatch for " + s.Key);
+    }
+    File.WriteAllBytes(temp, bytes);
+    if (File.Exists(file)) File.Replace(temp, file, null);
+    else File.Move(temp, file);
+   } finally {
+    if (File.Exists(temp)) File.Delete(temp);
+   }
   }
  }
 }

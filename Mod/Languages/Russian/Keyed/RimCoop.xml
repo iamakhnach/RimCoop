@@ -388,10 +388,12 @@
   <RimCoop.ModSync.OrderHeader>Порядок модов</RimCoop.ModSync.OrderHeader>
   <RimCoop.ModSync.OrderLine>Моды стоят в другом порядке — он будет как у хоста.</RimCoop.ModSync.OrderLine>
   <RimCoop.ModSync.SettingsHeader>Настройки модов ({0})</RimCoop.ModSync.SettingsHeader>
-  <RimCoop.ModSync.SettingsTake>Будут взяты у хоста.</RimCoop.ModSync.SettingsTake>
+  <RimCoop.ModSync.SettingsTake>Можно скопировать настройки из файла хоста.</RimCoop.ModSync.SettingsTake>
   <RimCoop.ModSync.SettingsManual>Откройте настройки этого мода и выставьте их как у хоста.</RimCoop.ModSync.SettingsManual>
   <RimCoop.ModSync.ValuesHeader>Отдельные настройки ({0})</RimCoop.ModSync.ValuesHeader>
   <RimCoop.ModSync.ValueHost>У хоста: {0}. Измените в настройках мода.</RimCoop.ModSync.ValueHost>
+  <RimCoop.ModSync.SettingsConfirmFirst>Заменить настройки модов настройками хоста? Будут записаны файлы хоста для {0} отличающихся настроек. Ваши предыдущие настройки в этих файлах будут удалены при замене.</RimCoop.ModSync.SettingsConfirmFirst>
+  <RimCoop.ModSync.SettingsConfirmFinal>Последнее подтверждение. Прежние настройки в заменяемых файлах восстановить через RimCoop будет нельзя. После синхронизации игра перезапустится и попробует подключиться снова. Продолжить?</RimCoop.ModSync.SettingsConfirmFinal>
   <RimCoop.ModSync.TakeSettings>Взять у хоста и настройки модов</RimCoop.ModSync.TakeSettings>
   <RimCoop.ModSync.Apply>Сделать как у хоста и перезапустить</RimCoop.ModSync.Apply>
   <RimCoop.ModSync.Close>Закрыть</RimCoop.ModSync.Close>

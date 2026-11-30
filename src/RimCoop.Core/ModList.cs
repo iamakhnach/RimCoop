@@ -14,7 +14,7 @@ public sealed class ModEntry {
  public bool Official;
 }
 
-/// <summary>A saved settings file of a mod ("packageid/SettingsClass"), with its contents when small enough to send.</summary>
+/// <summary>A saved settings file of a mod ("packageid/SettingsClass"), with its Base64-encoded contents when small enough to send.</summary>
 public sealed class ModSettingsFile { public string Key = "", Hash = "", Content = ""; }
 
 /// <summary>
