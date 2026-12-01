@@ -288,9 +288,8 @@ public static partial class Session {
  internal static void ApplyNativeSnapshot(ColonyView view){if(!nativeClientLoaded||Current.Game==null||lockClient!=null||lockClientPending)return;applyingNativeSnapshot=true;try{Find.TickManager.CurTimeSpeed=(TimeSpeed)(view.ForcedPause?0:view.Speed);var map=Current.Game.Maps.FirstOrDefault(m=>m.uniqueID.ToString()==view.Map);if(map!=null){foreach(var state in view.Pawns){var pawn=map.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.thingIDNumber==state.Id);if(pawn?.drafter!=null&&pawn.drafter.Drafted!=state.Drafted)pawn.drafter.Drafted=state.Drafted;}var local=Capture(map);if(SyncDigest.Pawns(local.Pawns)!=view.PawnDigest){syncMismatchCount++;syncMatchCount=0;if(syncMismatchCount>=3)SyncWarning="Local simulation differs from host pawn state ("+syncMismatchCount+" snapshots)";}else{syncMismatchCount=0;if(++syncMatchCount>=3)SyncWarning="";}}}finally{applyingNativeSnapshot=false;}}
  public static void SendOrder(ActionKind action,int pawn,int x=0,int z=0,int value=0,string def="",string stuff="",int target=0,string mapId="",int x2=0,int z2=0,string option=""){
   if(lockHost!=null&&Current.ProgramState==ProgramState.Playing){LockstepSubmitLocal(LockstepLocalIntent(action,pawn,x,z,value,def,stuff,target,mapId.Length>0?mapId:LockstepMapId(),x2,z2,option));return;}
-  bool gravDone=action==ActionKind.Dialog&&value==(int)DialogSync.Op.GravDone;
-  if(!Connected||(!gravDone&&remoteBusy)||View==null||View.Scope.Length!=32){CommandStatus="Wait for connection state";return;}
-  LastOutcome=null;lastCommand=new Intent{Scope=View.Scope,Id=++commandId,Action=action,Map=gravDone?"":mapId.Length>0?mapId:View.Map,Pawn=pawn,X=x,Z=z,Value=value,Def=def,Stuff=stuff,Target=target,X2=x2,Z2=z2,Option=option};
+  if(!Connected||remoteBusy||View==null||View.Scope.Length!=32){CommandStatus="Wait for connection state";return;}
+  LastOutcome=null;lastCommand=new Intent{Scope=View.Scope,Id=++commandId,Action=action,Map=mapId.Length>0?mapId:View.Map,Pawn=pawn,X=x,Z=z,Value=value,Def=def,Stuff=stuff,Target=target,X2=x2,Z2=z2,Option=option};
   client!.Send(Kind.Command,IntentWire.Encode(lastCommand));DevJournal.TrackAdmission(lastCommand);CommandStatus="Command "+lastCommand.Id+" sent";
  }
  public static void RetryLast(){if(Connected&&lastCommand!=null&&View?.Scope==lastCommand.Scope){LastOutcome=null;client!.Send(Kind.Command,IntentWire.Encode(lastCommand));CommandStatus="Retrying command "+lastCommand.Id;}}
@@ -354,10 +353,9 @@ public static partial class Session {
       if(frame.Kind==Kind.MapRequest){if(frame.Payload.Length!=0)throw new InvalidDataException("Invalid map request");publishers[p].Recover();transfers.Remove(p);continue;}
       if(frame.Kind!=Kind.Command){p.Dispose();break;}
       var intent=IntentWire.Decode(frame.Payload);
-      bool gravDone=intent.Action==ActionKind.Dialog&&intent.Value==(int)DialogSync.Op.GravDone;
-      bool allowed=gravDone||(AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent));
+      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent);
       ClearReplies();
-      var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy&&!gravDone?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
+      var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
       DevJournal.HostAdmission(intent,outcome,ledgers[p].Scope);
       p.Send(Kind.CommandResult,IntentWire.Encode(outcome));
       if(outcome.Accepted&&!outcome.Replayed&&intent.Action==ActionKind.World&&intent.Value==(int)WorldAction.SelectMap)CommitMap(p,intent.Option);

@@ -397,24 +397,21 @@ internal static class GravshipCutscene {
   if (!Running || localDone || localFailed) return;
   localDone = true;
   CoopLog.Write("MOD", "Gravship cutscene finished here after " + (Time.realtimeSinceStartup - startedAt).ToString("F1") + " s.");
-  if (!Session.Hosting) DialogSync.SubmitGravDone(startTick, failed: false);
+  if (!Session.Hosting) Session.SendGravshipReceipt(startTick, failed: false);
  }
 
  internal static void Fail(Exception error) {
   if (!Running || localFailed) return;
   localFailed = true;
   Log.Error("[RimCoop] Gravship transition failed at tick " + startTick + ": " + error);
-  if (!Session.Hosting) DialogSync.SubmitGravDone(startTick, failed: true);
+  if (!Session.Hosting) Session.SendGravshipReceipt(startTick, failed: true);
  }
 
- // The sender's scope comes from the host's command ledger. Waiting for a step batch here
- // would make checkpoint admission depend on the very clock this acknowledgement releases.
- internal static string? ApplyDone(Peer peer, Intent c) {
-  if (Session.Hosting && Running && c.Option == startTick.ToString(CultureInfo.InvariantCulture) && required.Remove(peer)) {
-   peerFailed |= c.X == 1;
-   CoopLog.Write("MOD", "Gravship transition " + (c.X == 1 ? "failed for " : "finished for ") + Session.ScopeName(c.Scope) + ".");
-  }
-  return null;
+ // This is a receipt from an established peer, independent of its view and command queue.
+ internal static void ApplyReceipt(Peer peer, int tick, bool failed) {
+  if (!Session.Hosting || !Running || tick != startTick || !required.Remove(peer)) return;
+  peerFailed |= failed;
+  CoopLog.Write("MOD", "Gravship transition " + (failed ? "failed for " : "finished for ") + Session.NameOf(peer) + ".");
  }
 
  internal static bool AdvanceHost(out bool recoverGuests) {

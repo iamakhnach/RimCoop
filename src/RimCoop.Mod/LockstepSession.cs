@@ -627,6 +627,12 @@ public static partial class Session {
 		try { client.Send(Kind.StepReady, LockstepWire.Ready(lockClient.Tick, checkpointReceiver.LastRevision)); } catch (Exception e) { Log.Warning("[RimCoop] Ready failed: " + e.Message); }
 	}
 
+	internal static void SendGravshipReceipt(int tick, bool failed) {
+		if (client == null || !client.Connected) return;
+		try { client.Send(Kind.GravshipReceipt, Wire.Payload(w => { w.Write(tick); w.Write(failed); })); }
+		catch (Exception e) { Log.Warning("[RimCoop] Could not acknowledge the gravship transition: " + e.Message); }
+	}
+
 	// ---- host ------------------------------------------------------------------------
 
 	internal static void LockstepPumpHost() {
@@ -996,7 +1002,6 @@ public static partial class Session {
 
 	/// <summary>Host: queues a validated remote intent for the next batch.</summary>
 	internal static string? LockstepEnqueueRemote(Peer peer, Intent c) {
-		if (c.Action == ActionKind.Dialog && c.Value == (int)DialogSync.Op.GravDone) return GravshipCutscene.ApplyDone(peer, c);
 		if (!LockstepActive) return ApplyRemote(peer, c);
 		switch (LockstepRouting.Route(c, out string reason)) {
 			case LockRoute.HostOnly: return ApplyRemote(peer, c);
@@ -1097,6 +1102,10 @@ public static partial class Session {
 
 	internal static bool LockstepHandleHostFrame(Peer peer, Frame frame) {
 		switch (frame.Kind) {
+			case Kind.GravshipReceipt:
+				var receipt = Wire.Decode(frame.Payload, r => (Tick: r.ReadInt32(), Failed: r.ReadBoolean()));
+				GravshipCutscene.ApplyReceipt(peer, receipt.Tick, receipt.Failed);
+				return true;
 			case Kind.StepReady:
 				if (lockHost == null) return true;
 				var (tick, loaded) = LockstepWire.ReadyFull(frame.Payload);
