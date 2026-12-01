@@ -9,6 +9,7 @@ using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace RimCoop {
 /// <summary>Odyssey gravship travel in co-op. The host confirms takeoff, picks the
@@ -37,128 +38,127 @@ internal static class GravshipSync {
 
  // ---- launch: the destination tile ----
 
- /// <summary>The picker's "go" closure (it holds the tile and the console): found by what it calls.</summary>
- internal static MethodInfo? LaunchClosure() {
-  foreach (var nested in typeof(CompPilotConsole).GetNestedTypes(BindingFlags.NonPublic | BindingFlags.Public)) {
-   if (AccessTools.Field(nested, "tile")?.FieldType != typeof(PlanetTile)) continue;
-   foreach (var m in nested.GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.DeclaredOnly))
-    if (m.GetParameters().Length == 0 && IlCalls.Of(m).Any(c => c.Name == nameof(WorldComponent_GravshipController.InitiateTakeoff))) return m;
-  }
-  return null;
- }
-
- static FieldInfo? OuterField(Type closure) => closure.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).FirstOrDefault(f => f.FieldType.DeclaringType == typeof(CompPilotConsole) && f.FieldType != closure);
-
- internal static bool CaptureLaunch(object closure) {
-  if (GuestInLockstep) return true;
-  var type = closure.GetType();
-  var outerField = OuterField(type);
-  var outer = outerField?.GetValue(closure);
-  var tile = (PlanetTile)AccessTools.Field(type, "tile").GetValue(closure);
-  var console = outer == null ? null : AccessTools.Field(outer.GetType(), "<>4__this")?.GetValue(outer) as CompPilotConsole;
-  bool launching = outer != null && AccessTools.Field(outer.GetType(), "launching")?.GetValue(outer) is bool b && b;
-  if (console?.parent == null || console.parent.thingIDNumber <= 0 || !tile.Valid) { Session.Notify("This action is not synchronized in co-op yet"); return true; }
-  Submit(DialogSync.Op.GravLaunch, console.parent.Map, WorldTargets.Encode(new GlobalTargetInfo(tile)), value2: console.parent.thingIDNumber, x: launching ? 1 : 0);
-  return true;
+ // The vanilla confirmation callback consumes fuel and clears trees before InitiateTakeoff.
+ // Replace that callback at the confirmation API so these changes run only in the shared command.
+ internal static void CaptureLaunch(Building_GravEngine engine, PlanetTile tile) {
+  if (!Session.Hosting || !engine.Spawned || !tile.Valid) return;
+  Submit(DialogSync.Op.GravLaunch, engine.Map, WorldTargets.Encode(new GlobalTargetInfo(tile)), value2: engine.thingIDNumber);
  }
 
  internal static string? ApplyLaunch(Intent c) {
   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostLaunches");
-  if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return "The gravship is already taking off or landing";
-  var console = EditAddress.FindThing(c.Pawn)?.TryGetComp<CompPilotConsole>();
-  if (console?.parent?.Map == null) return "The target no longer exists";
-  if (!WorldTargets.TryDecode(c.Option ?? "", out var target) || !target.Tile.Valid) return "The target no longer exists";
-  var go = LaunchClosure();
-  if (go == null) return "This action is not synchronized in co-op yet";
-  var closureType = go.DeclaringType!;
-  var outerField = OuterField(closureType);
-  if (outerField == null) return "This action is not synchronized in co-op yet";
-  var outer = Activator.CreateInstance(outerField.FieldType, true);
-  AccessTools.Field(outer.GetType(), "<>4__this")?.SetValue(outer, console);
-  AccessTools.Field(outer.GetType(), "launching")?.SetValue(outer, c.X == 1);
-  AccessTools.Field(outer.GetType(), "curTile")?.SetValue(outer, console.parent.Map.Tile);
-  AccessTools.Field(outer.GetType(), "curLayer")?.SetValue(outer, console.parent.Map.Tile.Layer);
-  var closure = Activator.CreateInstance(closureType, true);
-  AccessTools.Field(closureType, "tile").SetValue(closure, target.Tile);
-  outerField.SetValue(closure, outer);
-  Replaying = true;
-  try { go.Invoke(closure, null); }
-  catch (TargetInvocationException e) { Log.Warning("[RimCoop] Gravship launch failed: " + e.InnerException); return "The gravship could not take off"; }
-  finally { Replaying = false; }
-  // Only the host opened the destination picker. Keep any unrelated guest picker open.
-  try { if (Session.Hosting && Find.TilePicker != null && Find.TilePicker.Active) AccessTools.Method(typeof(TilePicker), "StopTargeting")?.Invoke(Find.TilePicker, null); } catch { }
+  if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return CoopUi.T("GravBusy");
+  if (EditAddress.FindThing(c.Pawn) is not Building_GravEngine engine || !engine.Spawned
+      || engine.Map.uniqueID.ToString() != c.Map || !WorldTargets.TryDecode(c.Option ?? "", out var target) || !target.Tile.Valid)
+   return "The target no longer exists";
+  if (engine.launchInfo == null || engine.ValidSubstructure.Count == 0 || engine.cooldownCompleteTick > GenTicks.TicksGame
+      || engine.Map.generatorDef?.pocketMapProperties?.canLaunchGravship == false
+      || !GravshipUtility.TryGetPathFuelCost(engine.Map.Tile, target.Tile, out float cost, out int distance, 10f, engine.FuelUseageFactor)
+      || cost > engine.TotalFuel || distance > engine.MaxLaunchDistance / target.Tile.Layer.Def.rangeDistanceFactor
+      || (!engine.HasSignalJammer && Find.WorldObjects.MapParentAt(target.Tile)?.RequiresSignalJammerToReach == true)
+      || (target.Tile == engine.Map.Tile && !engine.Map.listerThings.AnyThingWithDef(ThingDefOf.GravAnchor))
+      || (Find.WorldObjects.MapParentAt(target.Tile)?.HasMap != true &&
+          !TileFinder.IsValidTileForNewSettlement(target.Tile, new System.Text.StringBuilder(), forGravship: true)))
+   return CoopUi.T("GravDestinationInvalid");
+
+  GravshipCutscene.Start("takeoff");
+  try {
+   WorldComponent_GravshipController.DestroyTreesAroundSubstructure(engine.Map, engine.ValidSubstructure);
+   engine.ConsumeFuel(target.Tile);
+   Find.GravshipController.InitiateTakeoff(engine, target.Tile);
+  } catch (Exception e) {
+   GravshipCutscene.Fail(e);
+   return CoopUi.T("GravCutsceneFailed");
+  }
+  SoundDefOf.Gravship_Launch.PlayOneShotOnCamera();
   return null;
  }
 
  // ---- landing: place, rotate, confirm, abort ----
 
- internal static GravshipLandingMarker? Marker => markerField?.GetValue(Find.GravshipController) as GravshipLandingMarker;
+ internal static GravshipLandingMarker? Marker => Find.GravshipController is { } controller
+  ? markerField?.GetValue(controller) as GravshipLandingMarker : null;
+
+ internal static Map? LandingMap => Marker?.MapHeld ?? Find.GravshipController?.landingMap;
 
  internal static bool CaptureMove(Designator_MoveGravship designator, IntVec3 cell) {
   if (GuestRefused()) return true;
   var marker = moveMarker?.GetValue(designator) as GravshipLandingMarker ?? Marker;
   if (marker == null || marker.thingIDNumber <= 0) { Session.Notify("This action is not synchronized in co-op yet"); return true; }
-  Submit(DialogSync.Op.GravMove, marker.Map, marker.GravshipRotation.AsInt.ToString(CultureInfo.InvariantCulture), cell.x, cell.z, marker.thingIDNumber);
+  Submit(DialogSync.Op.GravMove, LandingMap, marker.GravshipRotation.AsInt.ToString(CultureInfo.InvariantCulture), cell.x, cell.z, marker.thingIDNumber);
   return true;
  }
 
  internal static string? ApplyMove(Intent c) {
   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostPlaces");
-  var controller = Find.GravshipController;
-  // On a map that already exists (GravshipUtility.ArriveExistingMap) the marker is not on the map until it is
-  // placed the first time, so it is not found among the map's things: it is the controller's own marker.
-  var marker = EditAddress.FindThing(c.Pawn) as GravshipLandingMarker;
-  if (marker == null && Marker is GravshipLandingMarker own && own.thingIDNumber == c.Pawn) marker = own;
-  if (marker == null) return "The target no longer exists";
-  var designator = controller?.MoveDesignator();
-  if (designator == null) return "The target no longer exists";
-  if (int.TryParse(c.Option, NumberStyles.Integer, CultureInfo.InvariantCulture, out int rot)) marker.GravshipRotation = new Rot4(rot);
+  var marker = Marker;
+  var map = LandingMap;
+  if (marker == null || marker.thingIDNumber != c.Pawn || map == null || map.uniqueID.ToString() != c.Map)
+   return "The target no longer exists";
   var cell = new IntVec3(c.X, 0, c.Z);
-  var map = marker.MapHeld ?? controller.landingMap ?? marker.Map;
-  if (map == null || !cell.InBounds(map)) return "Cell is outside the map";
-  // DesignateSingleCell ends with DesignatorManager.Deselect(): right for the host, who holds the tool, but on a
-  // guest it dropped whatever the guest was building at that moment.
-  var guestTool = Session.Hosting ? null : Find.DesignatorManager.SelectedDesignator;
-  Replaying = true;
-  try { designator.DesignateSingleCell(cell); }
-  finally { Replaying = false; }
-  if (guestTool != null && !(guestTool is Designator_MoveGravship) && Find.DesignatorManager.SelectedDesignator == null) Find.DesignatorManager.Select(guestTool);
+  if (!cell.InBounds(map) || !int.TryParse(c.Option, NumberStyles.Integer, CultureInfo.InvariantCulture, out int rot) || rot < 0 || rot > 3)
+   return "Cell is outside the map";
+  var previousRotation = marker.GravshipRotation;
+  marker.GravshipRotation = new Rot4(rot);
+  var designator = new Designator_MoveGravship(map, marker);
+  if (!MapContext.Run(map, () => designator.CanDesignateCell(cell)).Accepted) {
+   marker.GravshipRotation = previousRotation;
+   return CoopUi.T("GravDestinationInvalid");
+  }
+  // The actual placement is the native operation. Only the host's local landing tool is deselected.
+  var previousTool = Find.DesignatorManager.SelectedDesignator;
+  designator.DesignateSingleCell(cell);
+  marker.GravshipRotation = new Rot4(rot);
+  if (previousTool != null && previousTool is not Designator_MoveGravship)
+   Find.DesignatorManager.Select(previousTool);
   return null;
  }
 
  internal static bool CaptureLand(GravshipLandingMarker marker) {
   if (GuestRefused()) return true;
   if (marker.thingIDNumber <= 0) { Session.Notify("This action is not synchronized in co-op yet"); return true; }
+  pendingLand = marker;
   Submit(DialogSync.Op.GravLand, marker.Map, "", value2: marker.thingIDNumber);
   return true;
  }
 
+ static GravshipLandingMarker? pendingLand;
+
+ internal static void RestoreQueuedMarker(WorldComponent_GravshipController controller) {
+  var marker = pendingLand;
+  pendingLand = null;
+  if (marker?.Spawned == true && Marker == null) markerField?.SetValue(controller, marker);
+ }
+
  internal static string? ApplyLand(Intent c) {
   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostPlaces");
-  if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return "The gravship is already taking off or landing";
-  if (!(EditAddress.FindThing(c.Pawn) is GravshipLandingMarker marker) || !marker.Spawned) return "The target no longer exists";
+  if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return CoopUi.T("GravBusy");
+  if (Marker is not GravshipLandingMarker marker || marker.thingIDNumber != c.Pawn || !marker.Spawned || marker.Map.uniqueID.ToString() != c.Map) return "The target no longer exists";
   var controller = Find.GravshipController;
   if (controller == null || markerField == null) return "The target no longer exists";
-  // The host's landing button can clear the controller field before the queued command runs.
-  // InitiateLanding reads the field to calculate the landing footprint, even with a valid marker argument.
-  markerField.SetValue(controller, marker);
+  GravshipCutscene.Start("landing");
   Replaying = true;
-  try { marker.BeginLanding(controller); markerField.SetValue(controller, null); }
-  finally { Replaying = false; }
+  try {
+   marker.BeginLanding(controller);
+   markerField.SetValue(controller, null);
+  } catch (Exception e) {
+   GravshipCutscene.Fail(e);
+   return CoopUi.T("GravCutsceneFailed");
+  } finally { Replaying = false; }
   return null;
  }
 
  internal static string? ApplyAbort(Intent c) {
   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostPlaces");
   var controller = Find.GravshipController;
-  if (controller == null || !controller.LandingAreaConfirmationInProgress) return "The landing is no longer waiting";
+  if (controller == null || controller.landingMap == null || Marker == null || Find.CurrentGravship == null) return "The landing is no longer waiting";
   Replaying = true;
   try { AccessTools.Method(typeof(WorldComponent_GravshipController), "AbortLanding").Invoke(controller, null); }
   finally { Replaying = false; }
   return null;
  }
 
- internal static void SubmitAbort() => Submit(DialogSync.Op.GravAbort, Marker?.Map, "");
+ internal static void SubmitAbort() => Submit(DialogSync.Op.GravAbort, LandingMap, "");
 }
 
 [HarmonyPatch(typeof(GravshipUtility), "PreLaunchConfirmation")]
@@ -186,11 +186,13 @@ static class GravshipHostDestinationPatch {
  }
 }
 
-[HarmonyPatch]
-static class GravshipLaunchTilePatch {
- static bool Prepare() => ModsConfig.OdysseyActive && GravshipSync.LaunchClosure() != null;
- static MethodBase TargetMethod() => GravshipSync.LaunchClosure()!;
- static bool Prefix(object __instance) => !GravshipSync.FromPlayer || !GravshipSync.CaptureLaunch(__instance);
+[HarmonyPatch(typeof(SettlementProximityGoodwillUtility), nameof(SettlementProximityGoodwillUtility.CheckConfirmSettle))]
+static class GravshipLaunchConfirmationPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Prefix(PlanetTile tile, ref Action settleAction, Building_GravEngine gravEngine) {
+  if (gravEngine != null && Session.LockstepInputActive && !Session.InSimulation)
+   settleAction = () => GravshipSync.CaptureLaunch(gravEngine, tile);
+ }
 }
 
 [HarmonyPatch(typeof(GravshipLandingMarker), nameof(GravshipLandingMarker.BeginLanding))]
@@ -214,6 +216,10 @@ static class GravshipAbortPatch {
 /// </summary>
 internal static class GravshipProjection {
  static IntVec3? projected;
+ static GravshipLandingMarker? viewedMarker;
+ static Designator_MoveGravship? previewDesignator;
+ static readonly List<IntVec3> placedCells = new List<IntVec3>();
+ static readonly List<IntVec3> placedThrusterCells = new List<IntVec3>();
 
  /// <summary>UI.MouseCell inside Designator_MoveGravship.SelectedUpdate: the host's cursor while it is drawn for a guest.</summary>
  internal static IntVec3 MouseCell() => projected ?? UI.MouseCell();
@@ -223,22 +229,50 @@ internal static class GravshipProjection {
 
  internal static bool GuestWatching => !Session.Hosting && Session.LockstepInputActive && Find.GravshipController != null && Find.GravshipController.LandingAreaConfirmationInProgress;
 
+ internal static void FollowArrival() {
+  var marker = GuestWatching ? GravshipSync.Marker : null;
+  if (marker == viewedMarker) return;
+  viewedMarker = marker;
+  previewDesignator = null;
+  if (marker == null || GravshipSync.LandingMap is not Map map) return;
+  if (Find.CurrentMap != map || WorldRendererUtility.WorldSelected)
+   CameraJumper.TryJump(marker.Spawned ? marker.Position : map.Center, map, CameraJumper.MovementMode.Cut);
+ }
+
  /// <summary>Every frame on a guest: the outline at the host's cursor.</summary>
  internal static void Update() {
   if (!GuestWatching) return;
   var map = Find.CurrentMap;
   var marker = GravshipSync.Marker;
-  if (map == null || marker == null || marker.Map != map) return;
+  if (map == null || marker == null || GravshipSync.LandingMap != map || !WorldRendererUtility.DrawingMap) return;
+  if (marker.Spawned) DrawPlaced(marker);
   var host = HostPlacing(map);
   if (host == null) return;
   var cell = new IntVec3((int)Math.Floor(host.X), 0, (int)Math.Floor(host.Z));
   if (!cell.InBounds(map)) return;
-  var designator = Find.GravshipController.MoveDesignator();
-  if (designator == null) return;
+  if (previewDesignator == null || previewDesignator.marker != marker || previewDesignator.map != map)
+   previewDesignator = new Designator_MoveGravship(map, marker);
   projected = cell;
-  try { designator.SelectedUpdate(); }
+  try { previewDesignator.SelectedUpdate(); }
   catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not draw the host's gravship outline: " + e.Message, 0x47524156); }
   finally { projected = null; }
+ }
+
+ // Draw the committed footprint from the shared marker on every guest frame.
+ // The moving outline is extra and depends on the latest host cursor packet.
+ static void DrawPlaced(GravshipLandingMarker marker) {
+  var root = marker.Position;
+  placedCells.Clear();
+  placedThrusterCells.Clear();
+  foreach (var cell in marker.GravshipCells) placedCells.Add(cell + root);
+  foreach (var cell in marker.ThrusterCells) placedThrusterCells.Add(cell + root);
+  GenDraw.DrawFieldEdges(placedCells);
+  GenDraw.DrawDiagonalStripes(placedCells, new Color(1f, 1f, 1f, 0.5f));
+  GenDraw.DrawFieldEdges(placedThrusterCells, ColorLibrary.Orange);
+  foreach (var (thing, data) in marker.gravship.ExteriorDoorPlacements)
+   GhostUtility.GhostGraphicFor(thing.Graphic, thing.def, Color.white).DrawFromDef(
+    GenThing.TrueCenter(root + data.local, data.rotation, thing.def.Size, AltitudeLayer.MetaOverlays.AltitudeFor()),
+    data.rotation, thing.def);
  }
 
  internal static string Banner() {
@@ -257,6 +291,22 @@ static class GravshipProjectionCellPatch {
  }
 }
 
+[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.WorldComponentUpdate))]
+static class GravshipControllerUpdatePatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix() => !GravshipCutscene.LocalFailed;
+ static void Postfix() => GravshipProjection.FollowArrival();
+ static void Finalizer(Exception? __exception) {
+  if (__exception != null) GravshipCutscene.Fail(__exception);
+ }
+}
+
+[HarmonyPatch(typeof(GravshipLandingMarker), "DrawAt")]
+static class GravshipGuestMarkerDrawPatch {
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static bool Prefix(GravshipLandingMarker __instance) => !GravshipProjection.GuestWatching || GravshipSync.Marker != __instance;
+}
+
 [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceUpdate))]
 static class GravshipProjectionDrawPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
@@ -271,10 +321,12 @@ static class GravshipProjectionDrawPatch {
 static class GravshipGuestPanelPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
  static bool Prefix() => !GravshipProjection.GuestWatching;
- static void Finalizer() {
+ static void Finalizer(WorldComponent_GravshipController __instance) {
+  GravshipSync.RestoreQueuedMarker(__instance);
   if (Event.current?.type != EventType.Repaint || Find.ScreenshotModeHandler.Active) return;
   string text;
-  if (GravshipCutscene.WaitingForOthers) text = CoopUi.T("GravWaitingCutscene");
+  if (GravshipCutscene.LocalFailed) text = CoopUi.T("GravCutsceneFailed");
+  else if (GravshipCutscene.WaitingForOthers) text = CoopUi.T("GravWaitingCutscene");
   else if (GravshipProjection.GuestWatching) text = GravshipProjection.Banner();
   else return;
   Text.Font = GameFont.Small;
@@ -299,100 +351,94 @@ static class GravshipGuestDesignatorPatch {
  }
 }
 
-/// <summary>
-/// Takeoff and landing in co-op, with the game's cutscene. Vanilla runs them from frames, not ticks: a render of
-/// the ship, a camera pan, half a second of real time, a long event that lifts the ship off the map (or places it
-/// on the new one), a 10-second cutscene, and only then the map is abandoned and the ship starts its flight (or
-/// the landing outcome is rolled). Each player's computer got there at a different tick while the shared clock
-/// kept running: in one log the host's ship was already flying at tick 9960 while the guest's colony was still on
-/// the old map.
-///
-/// Now the takeoff or landing command starts the cutscene on every player's screen at the same tick and the
-/// shared clock stops there (the host issues no ticks and keeps other orders queued). The steps that change the
-/// world run on each computer when its cutscene reaches them, but on that frozen tick, inside the shared
-/// simulation, with the same random seed: so every copy ends up the same. When a player's cutscene has ended,
-/// their game tells the others through the shared queue; the clock runs again once every player is done
-/// (or after 90 seconds, if someone's game never finishes it).
-/// </summary>
+/// <summary>Holds the shared clock while the frame-driven takeoff or landing changes the world.</summary>
 internal static class GravshipCutscene {
  const double TimeoutSeconds = 90;
  static int startTick = -1;
- static bool localDone;
+ static bool localDone, localFailed, peerFailed;
  static double startedAt;
- static readonly HashSet<string> done = new HashSet<string>();
- // Host: the guests playing when the cutscene started (a guest who reconnects meanwhile gets a new scope and a fresh colony after it).
- static readonly HashSet<string> required = new HashSet<string>();
+ static readonly HashSet<Peer> required = new HashSet<Peer>();
  static Game? game;
 
- static void Check() { if (!ReferenceEquals(game, Current.Game)) { game = Current.Game; startTick = -1; done.Clear(); } }
+ internal static void Reset() {
+  game = Current.Game;
+  startTick = -1;
+  localDone = localFailed = peerFailed = false;
+  required.Clear();
+ }
 
- /// <summary>A co-op cutscene is under way on this computer (started by a shared command).</summary>
  internal static bool Running {
   get {
-   Check();
-   // A guest keeps the cutscene's tick after its own cutscene ended, to show why the game is still stopped;
-   // it is over once the host's clock moves on.
-   if (startTick >= 0 && localDone && !Session.Hosting && Find.TickManager.TicksGame != startTick) startTick = -1;
+   if (!ReferenceEquals(game, Current.Game)) Reset();
+   // A healthy guest clears the barrier when the host resumes. A failed guest waits for the checkpoint.
+   if (startTick >= 0 && localDone && !localFailed && !Session.Hosting && Find.TickManager.TicksGame != startTick) Reset();
    return startTick >= 0;
   }
  }
 
- /// <summary>This player's cutscene ended and the game waits for the others' (banner).</summary>
- internal static bool WaitingForOthers => Running && localDone && (!Session.Hosting || HoldsClock);
+ internal static bool LocalFailed => Running && localFailed;
+ internal static bool WaitingForOthers => Running && localDone && !localFailed;
+ internal static bool HoldsClock => Session.Hosting && Running;
+ internal static bool BlocksGuestSteps => !Session.Hosting && Running && (!localDone || localFailed);
 
- /// <summary>Inside the shared tick that applies the takeoff or landing.</summary>
  internal static void Start(string what) {
   if (!Session.InSimulation || !Session.LockstepActive) return;
-  Check();
+  Reset();
   startTick = Find.TickManager.TicksGame;
-  localDone = false;
   startedAt = Time.realtimeSinceStartup;
-  done.Clear();
-  required.Clear();
-  if (Session.Hosting) foreach (var scope in Session.ConnectedGuestScopes()) required.Add(scope);
-  // The cutscene renders this map; a player looking at the planet would not see it (and the render may wait).
+  if (Session.Hosting) required.UnionWith(Session.GravshipParticipants());
   try { if (WorldRendererUtility.WorldSelected) CameraJumper.TryHideWorld(); } catch { }
-  CoopLog.Write("MOD", "Gravship " + what + " cutscene started at tick " + startTick + "; the shared clock waits for every player's cutscene.");
+  CoopLog.Write("MOD", "Gravship " + what + " started at tick " + startTick + (Session.Hosting ? "; waiting for " + required.Count + " guests." : "."));
  }
 
- /// <summary>Seed for a world-changing step of the cutscene: the same on every computer.</summary>
  internal static int Seed(int step) => Gen.HashCombineInt(startTick, 0x47524156 + step);
 
- /// <summary>TakeoffEnded / LandingEnded ran on this computer.</summary>
  internal static void LocalFinished() {
-  if (!Running || localDone) return;
+  if (!Running || localDone || localFailed) return;
   localDone = true;
   CoopLog.Write("MOD", "Gravship cutscene finished here after " + (Time.realtimeSinceStartup - startedAt).ToString("F1") + " s.");
-  DialogSync.SubmitGravDone(startTick);
+  if (!Session.Hosting) DialogSync.SubmitGravDone(startTick, failed: false);
  }
 
- internal static string? ApplyDone(Intent c) {
-  Check();
-  if (startTick >= 0 && c.Option == startTick.ToString(CultureInfo.InvariantCulture)) done.Add(c.Scope ?? "");
+ internal static void Fail(Exception error) {
+  if (!Running || localFailed) return;
+  localFailed = true;
+  Log.Error("[RimCoop] Gravship transition failed at tick " + startTick + ": " + error);
+  if (!Session.Hosting) DialogSync.SubmitGravDone(startTick, failed: true);
+ }
+
+ // The sender's scope comes from the host's command ledger. Waiting for a step batch here
+ // would make checkpoint admission depend on the very clock this acknowledgement releases.
+ internal static string? ApplyDone(Peer peer, Intent c) {
+  if (Session.Hosting && Running && c.Option == startTick.ToString(CultureInfo.InvariantCulture) && required.Remove(peer)) {
+   peerFailed |= c.X == 1;
+   CoopLog.Write("MOD", "Gravship transition " + (c.X == 1 ? "failed for " : "finished for ") + Session.ScopeName(c.Scope) + ".");
+  }
   return null;
  }
 
- /// <summary>Host: the shared clock stays at the cutscene's tick.</summary>
- internal static bool HoldsClock {
-  get {
-   if (!Session.Hosting || !Running) return false;
-   var connected = new HashSet<string>(Session.ConnectedGuestScopes());
-   bool waiting = !localDone || required.Any(s => connected.Contains(s) && !done.Contains(s));
-   if (!waiting) { startTick = -1; return false; }
-   if (Time.realtimeSinceStartup - startedAt > TimeoutSeconds) {
-    CoopLog.Write("WARN", "A player's gravship cutscene did not finish in " + TimeoutSeconds + " s; the game goes on.");
-    startTick = -1;
-    return false;
-   }
-   return true;
-  }
+ internal static bool AdvanceHost(out bool recoverGuests) {
+  recoverGuests = false;
+  if (!HoldsClock) return false;
+  required.RemoveWhere(peer => !peer.Connected);
+  bool timedOut = Time.realtimeSinceStartup - startedAt > TimeoutSeconds;
+  if (timedOut && !localDone && !localFailed)
+   Fail(new TimeoutException("The host did not finish its gravship transition within " + TimeoutSeconds + " seconds."));
+  // A partial host colony cannot be used to recover guests or saved over a healthy colony.
+  if (localFailed || !localDone || (!timedOut && required.Count > 0)) return false;
+  recoverGuests = peerFailed || required.Count > 0;
+  if (required.Count > 0) CoopLog.Write("WARN", "Gravship cutscene timed out for " + required.Count + " guests; loading a fresh checkpoint.");
+  Reset();
+  return true;
  }
 
- /// <summary>Host: orders that may run while the cutscene holds the clock (they never touch the world).</summary>
+ internal static bool StartsTransition(Intent c) => c.Action == ActionKind.Dialog &&
+  ((DialogSync.Op)c.Value == DialogSync.Op.GravLaunch || (DialogSync.Op)c.Value == DialogSync.Op.GravLand);
+
  internal static bool AllowedWhileHeld(Intent c) {
   if (c.Action != ActionKind.Dialog) return false;
   var op = (DialogSync.Op)c.Value;
-  return op == DialogSync.Op.GravDone || op == DialogSync.Op.Presence || op == DialogSync.Op.Chat || op == DialogSync.Op.Ping;
+  return op == DialogSync.Op.Presence || op == DialogSync.Op.Chat || op == DialogSync.Op.Ping;
  }
 
  static int depth;
@@ -411,44 +457,79 @@ internal static class GravshipCutscene {
  }
 }
 
-[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.InitiateTakeoff))]
-static class GravshipCutsceneTakeoffPatch {
- static bool Prepare() => ModsConfig.OdysseyActive;
- static void Prefix() => GravshipCutscene.Start("takeoff");
-}
-
-[HarmonyPatch(typeof(WorldComponent_GravshipController), nameof(WorldComponent_GravshipController.InitiateLanding))]
-static class GravshipCutsceneLandingPatch {
- static bool Prepare() => ModsConfig.OdysseyActive;
- static void Prefix() => GravshipCutscene.Start("landing");
-}
-
-/// <summary>The long events of the cutscene (lift the ship off, place it) run at once, as a step of the shared simulation.</summary>
+/// <summary>Keep RimWorld's event ordering and seed the world-changing action on the held tick.</summary>
 [HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.QueueLongEvent), new[] { typeof(Action), typeof(string), typeof(bool), typeof(Action<Exception>), typeof(bool), typeof(bool), typeof(Action) })]
 static class GravshipCutsceneEventPatch {
- static bool Prefix(Action action, string textKey, Action<Exception> exceptionHandler, Action callback) {
-  if (action == null || (textKey != "GeneratingGravship" && textKey != "PreparingForLanding") || !GravshipCutscene.Running || Session.InSimulation) return true;
-  if (!GravshipCutscene.Enter(1)) return true;
-  try { action(); }
-  catch (Exception e) { if (exceptionHandler != null) exceptionHandler(e); else Log.Error("[RimCoop] Gravship " + textKey + " failed: " + e); }
-  finally { GravshipCutscene.Exit(); }
-  try { callback?.Invoke(); } catch (Exception e) { Log.Error("[RimCoop] Gravship " + textKey + " callback failed: " + e); }
-  return false;
+ internal static bool IsTransitionEvent(string key) => key == "GeneratingGravship" || key == "PreparingForLanding";
+
+ static bool Prefix(ref Action action, string textKey, ref bool doAsynchronously, ref Action? callback) {
+  if (action == null || !IsTransitionEvent(textKey) || !GravshipCutscene.Running) return true;
+  if (GravshipCutscene.LocalFailed) return false;
+  var game = Current.Game;
+  var run = action;
+  var after = callback;
+  doAsynchronously = false;
+  action = () => {
+   if (!ReferenceEquals(game, Current.Game) || GravshipCutscene.LocalFailed || !GravshipCutscene.Enter(1)) return;
+   try { run(); }
+   catch (Exception e) { GravshipCutscene.Fail(e); }
+   finally { GravshipCutscene.Exit(); }
+  };
+  if (after != null) callback = () => {
+   if (!ReferenceEquals(game, Current.Game) || !GravshipCutscene.Running || GravshipCutscene.LocalFailed) return;
+   // The terrain capture clears its old render state after it queues this event.
+   // Starting the ship capture inside that first capture's callback would clear the new state too.
+   try { after(); }
+   catch (Exception e) { GravshipCutscene.Fail(e); }
+  };
+  return true;
+ }
+}
+
+// A background client can keep updating the shared session without painting the native long-event window.
+[HarmonyPatch]
+static class GravshipLongEventDisplayPatch {
+ static MethodBase? TargetMethod() => AccessTools.PropertyGetter(AccessTools.Inner(typeof(LongEventHandler), "QueuedLongEvent"), "ShouldWaitUntilDisplayed");
+ static bool Prepare() => TargetMethod() != null;
+ static void Postfix(string ___eventTextKey, ref bool __result) {
+  if (__result && ((GravshipCutscene.Running && GravshipCutsceneEventPatch.IsTransitionEvent(___eventTextKey))
+      || (Session.Hosting && ___eventTextKey == "RimCoopNativeGameCheckpoint")))
+   __result = false;
  }
 }
 
 [HarmonyPatch(typeof(WorldComponent_GravshipController), "TakeoffEnded")]
 static class GravshipCutsceneTakeoffEndPatch {
  static bool Prepare() => ModsConfig.OdysseyActive && AccessTools.Method(typeof(WorldComponent_GravshipController), "TakeoffEnded") != null;
- static void Prefix(out bool __state) => __state = GravshipCutscene.Enter(2);
- static void Finalizer(bool __state) { if (!__state) return; GravshipCutscene.Exit(); GravshipCutscene.LocalFinished(); }
+ static bool Prefix(out bool __state) {
+  __state = false;
+  if (GravshipCutscene.LocalFailed) return false;
+  __state = GravshipCutscene.Enter(2);
+  return true;
+ }
+ static void Finalizer(bool __state, Exception? __exception) {
+  if (!__state) return;
+  GravshipCutscene.Exit();
+  if (__exception == null) GravshipCutscene.LocalFinished();
+  else GravshipCutscene.Fail(__exception);
+ }
 }
 
 [HarmonyPatch(typeof(WorldComponent_GravshipController), "LandingEnded")]
 static class GravshipCutsceneLandingEndPatch {
  static bool Prepare() => ModsConfig.OdysseyActive && AccessTools.Method(typeof(WorldComponent_GravshipController), "LandingEnded") != null;
- static void Prefix(out bool __state) => __state = GravshipCutscene.Enter(2);
- static void Finalizer(bool __state) { if (!__state) return; GravshipCutscene.Exit(); GravshipCutscene.LocalFinished(); }
+ static bool Prefix(out bool __state) {
+  __state = false;
+  if (GravshipCutscene.LocalFailed) return false;
+  __state = GravshipCutscene.Enter(2);
+  return true;
+ }
+ static void Finalizer(bool __state, Exception? __exception) {
+  if (!__state) return;
+  GravshipCutscene.Exit();
+  if (__exception == null) GravshipCutscene.LocalFinished();
+  else GravshipCutscene.Fail(__exception);
+ }
 }
 
 /// <summary>No save in the middle of a co-op gravship cutscene: the save would hold a half-done takeoff or landing.</summary>

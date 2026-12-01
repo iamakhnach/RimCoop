@@ -21,7 +21,7 @@ public sealed class ColonyView {
  public List<PawnView> Pawns = new List<PawnView>();
 }
 public static class Wire {
- public const int Version=56, MaxFrame=1024*1024, MaxPawns=4096;
+ public const int Version=57, MaxFrame=1024*1024, MaxPawns=4096;
  const int Magic=0x52434F50;
  public static byte[] Payload(Action<BinaryWriter> write) {
   using(var s=new MemoryStream()) { using(var w=new BinaryWriter(s,Encoding.UTF8,true)) write(w); return s.ToArray(); }

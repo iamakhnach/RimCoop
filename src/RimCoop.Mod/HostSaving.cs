@@ -38,26 +38,24 @@ public static partial class Session {
   return eventTextKeyRef != null;
  }
 
- static bool IsSaveEvent(object? queued) {
-  if (queued == null) return true;
-  string key = eventTextKeyRef!(queued) ?? "";
-  return key == "Autosaving" || key == "SavingLongEvent";
- }
-
- /// <summary>True while the only long events pending or running on the host are saves of the hosted game.</summary>
- static bool HostIsOnlySaving() {
-  if (Current.ProgramState != ProgramState.Playing || !ReferenceEquals(hostedGame, Current.Game)) return false;
-  if (Scribe.mode != LoadSaveMode.Inactive && Scribe.mode != LoadSaveMode.Saving) return false;
-  if (!ResolveLongEventFields()) return false;
+ /// <summary>True when the current and pending events match the specified kind.</summary>
+ static bool HostHasOnlyLongEvents(Func<string, bool> matches) {
+  if (Current.ProgramState != ProgramState.Playing || !ReferenceEquals(hostedGame, Current.Game) || !ResolveLongEventFields()) return false;
   try {
-   if (!IsSaveEvent(currentEventRef!())) return false;
-   foreach (var queued in eventQueueRef!()) if (!IsSaveEvent(queued)) return false;
+   if (currentEventRef!() is { } current && !matches(eventTextKeyRef!(current) ?? "")) return false;
+   foreach (var queued in eventQueueRef!())
+    if (queued != null && !matches(eventTextKeyRef!(queued) ?? "")) return false;
    return true;
   } catch (Exception e) {
    Log.Warning("[RimCoop] Could not inspect the pending long events: " + e.Message);
    return false;
   }
  }
+
+ /// <summary>True while the only long events pending or running on the host are saves of the hosted game.</summary>
+ static bool HostIsOnlySaving() =>
+  (Scribe.mode == LoadSaveMode.Inactive || Scribe.mode == LoadSaveMode.Saving) &&
+  HostHasOnlyLongEvents(key => key == "Autosaving" || key == "SavingLongEvent");
 
  /// <summary>Host frame during a save: keep the session, do not advance the shared clock.</summary>
  static void NoteHostSaving() {

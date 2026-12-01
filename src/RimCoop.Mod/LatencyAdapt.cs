@@ -209,6 +209,10 @@ public static partial class Session {
   int played = 0;
   while (guestSteps.Count > 0 && lockClient == state && client != null) {
    var next = guestSteps.Peek();
+   if (GravshipCutscene.BlocksGuestSteps && (next.Ticks > 0 || next.Commands.Any(c => !GravshipCutscene.AllowedWhileHeld(c)))) {
+    GuestRequestResync("the host advanced before the local gravship transition finished");
+    return;
+   }
    bool overdue = now - guestArrivals.Peek() > target + MaxExtraDelaySeconds;
    if (next.Ticks > 0 && guestPlayAcc < next.Ticks * 0.5 && !overdue) break;
    if (played > 0 && clock.Elapsed.TotalMilliseconds > FrameTickBudgetMs) break;

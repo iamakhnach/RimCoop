@@ -71,6 +71,7 @@ public static partial class Session {
 	// cooldown ends instead of being dropped (QA run 20261027-194641: a second desync 5 s after a resync
 	// was ignored and the peers played different games for 48 s).
 	static string lockResyncDeferred = "";
+	static bool lockGravshipRecoveryPending;
 	const double ResyncCooldownSeconds = 15;
 	static double lockStallSince;
 	static int lockPeerCounter;
@@ -192,6 +193,7 @@ public static partial class Session {
 	/// session ends, freezing the current and every later game in the process.
 	/// </summary>
 	internal static void LockstepReset() {
+		GravshipCutscene.Reset();
 		lockHost = null;
 		lockClient = null;
 		lockClientPending = false;
@@ -205,6 +207,7 @@ public static partial class Session {
 		lockAccumulator = 0;
 		lockNextResyncAt = 0;
 		lockResyncDeferred = "";
+		lockGravshipRecoveryPending = false;
 		lockStallSince = 0;
 		lockResyncRequestedAt = 0;
 		lockSimDepth = 0;
@@ -273,12 +276,20 @@ public static partial class Session {
 		if (lockPeerKeys.ContainsKey(peer)) return;
 		lockPeerKeys[peer] = "p" + (++lockPeerCounter);
 		lockWaiting.Add(peer);
+		// During a cutscene, the pending peer gets a checkpoint after the active peers finish.
+		if (GravshipCutscene.Running) {
+			Log.Message("[RimCoop] Peer " + lockPeerKeys[peer] + " will join after the gravship cutscene.");
+			return;
+		}
 		HoldReason("HoldJoining");
 		if (lockHost != null) {
 			lockHost.Phase = LockPhase.Paused;
 			Log.Message("[RimCoop] Lockstep paused: peer " + lockPeerKeys[peer] + " is joining.");
 		}
 	}
+
+	internal static IEnumerable<Peer> GravshipParticipants() =>
+		guests.Where(peer => peer.Connected && !lockWaiting.Contains(peer));
 
 	internal static void LockstepResumeIfIdle() {
 		if (lockHost != null && lockWaiting.Count == 0) lockHost.Phase = LockPhase.Running;
@@ -621,8 +632,22 @@ public static partial class Session {
 	internal static void LockstepPumpHost() {
 		var host = lockHost;
 		if (host == null || Current.ProgramState != ProgramState.Playing || worldBusy) return;
+		if (GravshipCutscene.AdvanceHost(out bool recoverGuests)) {
+			lockGravshipRecoveryPending = recoverGuests;
+			if (!recoverGuests && lockWaiting.Count > 0) {
+				HoldReason("HoldJoining");
+				host.Phase = LockPhase.Paused;
+			}
+		}
+		if (lockGravshipRecoveryPending) {
+			if (!HostOnlyWindows.AnyOpen && !lockHostReloadPending && !checkpointCaptureQueued) {
+				lockGravshipRecoveryPending = false;
+				LockstepScheduleResync("guest gravship transition failed or timed out", urgent: true);
+			}
+			return;
+		}
 		if (host.Phase != LockPhase.Running) { lockAccumulator = 0; lockStallSince = 0; return; }
-		if (lockResyncDeferred.Length > 0 && Time.realtimeSinceStartup >= lockNextResyncAt) {
+		if (!GravshipCutscene.Running && lockResyncDeferred.Length > 0 && Time.realtimeSinceStartup >= lockNextResyncAt) {
 			LockstepScheduleResync(lockResyncDeferred + ", deferred by the resync cooldown");
 			if (host.Phase != LockPhase.Running) return;
 		}
@@ -746,6 +771,8 @@ public static partial class Session {
 	static List<Intent> TakeLockCommands() {
 		if (lockQueue.Count == 0) return new List<Intent>();
 		int take = Math.Min(lockQueue.Count, LockstepWire.MaxCommands);
+		int transition = lockQueue.FindIndex(0, take, GravshipCutscene.StartsTransition);
+		if (transition >= 0) take = transition + 1;
 		var taken = lockQueue.GetRange(0, take);
 		lockQueue.RemoveRange(0, take);
 		return taken;
@@ -944,7 +971,8 @@ public static partial class Session {
 			DevTools.ForCommand(c.Scope);
 			try {
 				bool colonyWide = c.Action == ActionKind.Research || c.Action == ActionKind.PolicyEdit || c.Action == ActionKind.Edit || c.Action == ActionKind.Dialog;
-				if (map == null) outcome = colonyWide ? HostOrders.Apply(c) : "Map no longer exists";
+				if (GravshipCutscene.StartsTransition(c)) outcome = HostOrders.Apply(c);
+				else if (map == null) outcome = colonyWide ? HostOrders.Apply(c) : "Map no longer exists";
 				else outcome = MapContext.Run(map, () => HostOrders.Apply(c));
 			} finally { CurrentCommandScope = null; DevTools.BeginSimulation(); }
 #if RIMCOOP_QA
@@ -968,6 +996,7 @@ public static partial class Session {
 
 	/// <summary>Host: queues a validated remote intent for the next batch.</summary>
 	internal static string? LockstepEnqueueRemote(Peer peer, Intent c) {
+		if (c.Action == ActionKind.Dialog && c.Value == (int)DialogSync.Op.GravDone) return GravshipCutscene.ApplyDone(peer, c);
 		if (!LockstepActive) return ApplyRemote(peer, c);
 		switch (LockstepRouting.Route(c, out string reason)) {
 			case LockRoute.HostOnly: return ApplyRemote(peer, c);
@@ -1308,13 +1337,14 @@ public static partial class Session {
 		catch (Exception e) { Log.Warning("[RimCoop] Resync request failed: " + e.Message); }
 	}
 
-	static void LockstepScheduleResync(string reason) {
+	static void LockstepScheduleResync(string reason, bool urgent = false) {
 		if (lockHost == null) return;
+		if (GravshipCutscene.Running) { lockResyncDeferred = reason; return; }
 		if (lockHostReloadPending || checkpointCaptureQueued || worldBusy) return;
 		// The host is in a window that changes only its own copy (HostOnlyWindows): the resync waits for it.
 		if (HostOnlyWindows.AnyOpen) { lockResyncDeferred = reason; return; }
 		double now = Time.realtimeSinceStartup;
-		if (now < lockNextResyncAt) {
+		if (!urgent && now < lockNextResyncAt) {
 			if (lockResyncDeferred.Length == 0) Log.Warning("[RimCoop] Resync due (" + reason + ") right after the previous one; it runs in " + (lockNextResyncAt - now).ToString("F0") + " s.");
 			lockResyncDeferred = reason;
 			return;

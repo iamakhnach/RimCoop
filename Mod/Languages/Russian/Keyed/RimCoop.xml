@@ -614,4 +614,7 @@
   <RimCoop.SteamPresence.GuestColony>RimCoop — Играет в общей колонии</RimCoop.SteamPresence.GuestColony>
   <RimCoop.SteamPresence.Solo>RimCoop — Играет в одиночку</RimCoop.SteamPresence.Solo>
   <RimCoop.SteamPresence.GuestLoading>RimCoop — Загружает общую колонию</RimCoop.SteamPresence.GuestLoading>
+  <RimCoop.GravBusy>Гравикорабль уже взлетает или садится.</RimCoop.GravBusy>
+  <RimCoop.GravDestinationInvalid>Гравикорабль больше не может использовать выбранное место.</RimCoop.GravDestinationInvalid>
+  <RimCoop.GravCutsceneFailed>Перелёт прерван. Если игра остаётся на паузе, хосту нужно загрузить сохранение.</RimCoop.GravCutsceneFailed>
 </LanguageData>

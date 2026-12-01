@@ -158,7 +158,9 @@ internal static class DialogSync {
 
  internal static void SubmitPresence(string text) => Submit(Op.Presence, 0, text, def: Decisions.PlayerName);
  /// <summary>This player's gravship cutscene has ended (GravshipCutscene).</summary>
- internal static void SubmitGravDone(int startTick) => Submit(Op.GravDone, 0, startTick.ToString(System.Globalization.CultureInfo.InvariantCulture), def: Decisions.PlayerName);
+ internal static void SubmitGravDone(int startTick, bool failed) =>
+  Session.SubmitLockstep(ActionKind.Dialog, 0, x: failed ? 1 : 0, value: (int)Op.GravDone,
+   mapId: "", option: startTick.ToString(System.Globalization.CultureInfo.InvariantCulture));
 #if RIMCOOP_QA
  internal static void SubmitQa(string what) => Submit(Op.Qa, 0, what, def: Decisions.PlayerName);
 #endif
@@ -273,7 +275,6 @@ internal static class DialogSync {
    case Op.GravMove: return GravshipSync.ApplyMove(c);
    case Op.GravLand: return GravshipSync.ApplyLand(c);
    case Op.GravAbort: return GravshipSync.ApplyAbort(c);
-   case Op.GravDone: return GravshipCutscene.ApplyDone(c);
    case Op.Mod: return ModSupport.Apply(c);
 #if RIMCOOP_QA
    case Op.Qa: return QaDialogs.Apply(c);

@@ -35,7 +35,7 @@ FEATURES
 • Almost everything is synchronized: orders, building, zones, research, work, schedules, policies, bills, abilities, trade, pods, caravans, rituals, letters and events, all DLC (Royalty, Ideology, Biotech, Anomaly, Odyssey).
 • Colony decisions: events that ask the colony something are shown to everyone; the first answer decides. "Watch" opens a copy of the window another player is deciding in.
 • Shared trade window: everyone sees the trade and can change amounts; whoever started it accepts.
-• Gravship landing (Odyssey): the host picks the spot, guests see the ship's outline follow the host's cursor.
+• Gravship landing (Odyssey): the host picks the spot. Guests see both the moving preview and the placed landing outline.
 • Chat (Enter) with scrollable history, map pings (Alt + click), other players' cursors.
 • Guest permissions: the host decides whether guests may change speed, give orders and manage the colony.
 • Mods: Multiplayer API mods work out of the box, Allow Tool is supported, other mods' randomness and timing are made deterministic. The Mods window marks each mod's compatibility.
@@ -71,7 +71,7 @@ KNOWN ISSUES
 • Синхронизируется почти всё: приказы, строительство, зоны, исследования, работы, расписание, политики, заказы, способности, торговля, капсулы, караваны, ритуалы, письма и события, все DLC (Royalty, Ideology, Biotech, Anomaly, Odyssey).
 • Решения колонии: события, где игра что-то спрашивает, видят все; решает первый ответ. «Смотреть» открывает копию окна, в котором решает другой игрок.
 • Общее окно торговли: торговлю видят все и могут менять количества; принимает тот, кто её начал.
-• Посадка гравикорабля (Odyssey): место выбирает хост, гости видят контур корабля у его курсора.
+• Посадка гравикорабля (Odyssey): место выбирает хост. Гости видят контур в движении и после выбора места.
 • Чат (Enter) с прокручиваемой историей, метки на карте (Alt + клик), курсоры других игроков.
 • Права гостей: хост решает, могут ли гости менять скорость, отдавать приказы и управлять колонией.
 • Моды: моды с Multiplayer API работают сразу, поддерживается Allow Tool, случайность и время в других модах делаются одинаковыми у всех. В окне «Моды» есть отметка совместимости.
