@@ -16,6 +16,9 @@ namespace RimCoop {
 /// destination and places the landing marker. Each peer applies the same shared commands.</summary>
 internal static class GravshipSync {
  internal static bool Replaying;
+ /// <summary>True while an abort replays, and while the long events it queued run: they generate the replacement landing map.</summary>
+ internal static bool Aborting;
+ internal static int AbortSeq;
 
  /// <summary>Only the host places, turns, lands or aborts the landing; guests watch the host's outline.</summary>
  internal static bool GuestRefused() {
@@ -153,8 +156,10 @@ internal static class GravshipSync {
   var controller = Find.GravshipController;
   if (controller == null || controller.landingMap == null || Marker == null || Find.CurrentGravship == null) return "The landing is no longer waiting";
   Replaying = true;
+  Aborting = true;
+  AbortSeq = 0;
   try { AccessTools.Method(typeof(WorldComponent_GravshipController), "AbortLanding").Invoke(controller, null); }
-  finally { Replaying = false; }
+  finally { Replaying = false; Aborting = false; }
   return null;
  }
 
@@ -457,9 +462,30 @@ internal static class GravshipCutscene {
 /// <summary>Keep RimWorld's event ordering and seed the world-changing action on the held tick.</summary>
 [HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.QueueLongEvent), new[] { typeof(Action), typeof(string), typeof(bool), typeof(Action<Exception>), typeof(bool), typeof(bool), typeof(Action) })]
 static class GravshipCutsceneEventPatch {
+ static Action SeededByAbort(Action run) {
+  int seed = Gen.HashCombineInt(Find.TickManager.TicksGame, 0x41425254 + GravshipSync.AbortSeq++);
+  var game = Current.Game;
+  return () => {
+   if (!ReferenceEquals(game, Current.Game)) return;
+   bool previous = GravshipSync.Aborting;
+   // Events queued from inside this one are seeded the same way, in the same order on every peer.
+   GravshipSync.Aborting = true;
+   Session.EnterOutsideTick(seed);
+   try { run(); }
+   finally { Session.ExitOutsideTick(); GravshipSync.Aborting = previous; }
+  };
+ }
+
  internal static bool IsTransitionEvent(string key) => key == "GeneratingGravship" || key == "PreparingForLanding";
 
  static bool Prefix(ref Action action, string textKey, ref bool doAsynchronously, ref Action? callback) {
+  if (action != null && GravshipSync.Aborting && !GravshipCutscene.Running) {
+   // Aborting a landing generates a replacement map. Without a shared seed host and guest build different maps.
+   doAsynchronously = false;
+   action = SeededByAbort(action);
+   if (callback != null) callback = SeededByAbort(callback);
+   return true;
+  }
   if (action == null || !IsTransitionEvent(textKey) || !GravshipCutscene.Running) return true;
   if (GravshipCutscene.LocalFailed) return false;
   var game = Current.Game;
