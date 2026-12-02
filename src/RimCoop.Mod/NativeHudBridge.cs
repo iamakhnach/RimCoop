@@ -204,11 +204,14 @@ static class MainMenuCoopOption {
  static void Prefix(List<ListableOption> optList) {
   if (!MainMenuScope.Inside || MainMenuScope.Added || optList == null || optList.Count == 0 || optList.Any(o => o is ListableOption_WebLink)) return;
   MainMenuScope.Added = true;
-  string label = Session.Hosting && Session.LobbyActive ? T("MainMenuLobby", Session.Players.Count) : Session.Connected ? T("MainMenuConnected") : T("MainMenuButton");
-  var option = new ListableOption_Coop(label, () => { if (Find.WindowStack.WindowOfType<CoopMenuWindow>() == null) Find.WindowStack.Add(new CoopMenuWindow()); });
-  string load = "LoadGame".Translate();
-  int at = optList.FindIndex(o => o.label == load);
-  optList.Insert(at >= 0 ? at + 1 : Math.Min(2, optList.Count), option);
+  // In a running game the bottom bar already has the co-op tab; the pause menu gets no extra button.
+  if (Current.ProgramState != ProgramState.Playing) {
+   string label = Session.Hosting && Session.LobbyActive ? T("MainMenuLobby", Session.Players.Count) : Session.Connected ? T("MainMenuConnected") : T("MainMenuButton");
+   var option = new ListableOption_Coop(label, () => { if (Find.WindowStack.WindowOfType<CoopMenuWindow>() == null) Find.WindowStack.Add(new CoopMenuWindow()); });
+   string load = "LoadGame".Translate();
+   int at = optList.FindIndex(o => o.label == load);
+   optList.Insert(at >= 0 ? at + 1 : Math.Min(2, optList.Count), option);
+  }
   if (Current.ProgramState == ProgramState.Playing && !Session.InCoopSession && Prefs.DevMode && DevTools.CanUse)
    optList.Insert(Math.Max(0, optList.Count - 1), new ListableOption(T("Dev.Open"), DevToolsWindow.Open, null));
  }
