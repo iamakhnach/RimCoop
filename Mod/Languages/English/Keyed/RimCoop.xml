@@ -615,6 +615,7 @@
   <RimCoop.SteamPresence.Solo>RimCoop — Playing solo</RimCoop.SteamPresence.Solo>
   <RimCoop.SteamPresence.GuestLoading>RimCoop — Loading a co-op colony</RimCoop.SteamPresence.GuestLoading>
   <RimCoop.GravBusy>The gravship is already taking off or landing.</RimCoop.GravBusy>
+  <RimCoop.GravOtherShipFlying>Another gravship is still flying or waiting to land. Ships launch one at a time.</RimCoop.GravOtherShipFlying>
   <RimCoop.GravDestinationInvalid>The gravship can no longer use that destination.</RimCoop.GravDestinationInvalid>
   <RimCoop.GravCutsceneFailed>Gravship transition failed. The host should reload a save if the session stays paused.</RimCoop.GravCutsceneFailed>
 </LanguageData>

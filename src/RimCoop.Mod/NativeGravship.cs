@@ -27,6 +27,16 @@ internal static class GravshipSync {
   return true;
  }
 
+ /// <summary>One gravship at a time: while a ship takes off, flies or waits for its landing spot, no other ship may launch.</summary>
+ internal static bool ShipFlying => GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress ||
+  Marker != null || Find.GravshipController?.LandingAreaConfirmationInProgress == true;
+
+ internal static bool RefuseWhileFlying() {
+  if (!Session.LockstepInputActive || !ShipFlying) return false;
+  Messages.Message(CoopUi.T("GravOtherShipFlying"), MessageTypeDefOf.RejectInput, false);
+  return true;
+ }
+
  internal static bool GuestInLockstep => !Session.Hosting && Session.LockstepInputActive;
 
  internal static bool FromPlayer => !Replaying && !Session.InSimulation && Session.LockstepInputActive && NativeInputEvent.IsPlayerInput();
@@ -50,7 +60,7 @@ internal static class GravshipSync {
 
  internal static string? ApplyLaunch(Intent c) {
   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostLaunches");
-  if (GravshipCutscene.Running || WorldComponent_GravshipController.CutsceneInProgress) return CoopUi.T("GravBusy");
+  if (ShipFlying) return CoopUi.T("GravOtherShipFlying");
   if (EditAddress.FindThing(c.Pawn) is not Building_GravEngine engine || !engine.Spawned
       || engine.Map.uniqueID.ToString() != c.Map || !WorldTargets.TryDecode(c.Option ?? "", out var target) || !target.Tile.Valid)
    return "The target no longer exists";
@@ -169,7 +179,7 @@ internal static class GravshipSync {
 [HarmonyPatch(typeof(GravshipUtility), "PreLaunchConfirmation")]
 static class GravshipHostConfirmationPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
- static bool Prefix() => !GravshipSync.GuestInLockstep;
+ static bool Prefix() => !GravshipSync.GuestInLockstep && !GravshipSync.RefuseWhileFlying();
 }
 
 [HarmonyPatch(typeof(CompPilotConsole), "StartChoosingDestination_NewTemp")]
@@ -177,7 +187,7 @@ static class GravshipHostDestinationPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
  static bool Prefix(out bool __state) {
   __state = false;
-  if (GravshipSync.GuestInLockstep) return false;
+  if (GravshipSync.GuestInLockstep || GravshipSync.RefuseWhileFlying()) return false;
   // Vanilla can bypass the picker and start takeoff directly with this local debug flag.
   if (Session.LockstepInputActive && DebugSettings.skipGravshipTileSelection) {
    __state = true;
