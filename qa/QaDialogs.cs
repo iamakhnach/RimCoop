@@ -131,6 +131,7 @@ internal static class QaDialogs {
      return "No QA quest could be generated";
     }
     default:
+     if (c.Option.StartsWith("gravqa:", StringComparison.Ordinal)) return QaGravship.Apply(c);
      if (c.Option.StartsWith("feat:", StringComparison.Ordinal)) return QaFeatures.Command(c.Option.Substring(5));
      if (c.Option.StartsWith("fstate:", StringComparison.Ordinal)) return QaFeatures.State(c.Option.Substring(7));
      if (c.Option.StartsWith("scen:", StringComparison.Ordinal)) return QaScenarios.Command(c.Option.Substring(5));

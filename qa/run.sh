@@ -7,6 +7,7 @@
 #   qa/run.sh --no-build   reuse src/RimCoop.Mod/bin/QA/net472
 #   qa/run.sh --selftest   check that the scorer fails on known-bad logs (no game needed)
 #   qa/run.sh --score DIR  score host.log/guest.log already in DIR
+#   qa/run.sh --gravship  paired Odyssey flight, ritual, landing and multi-ship regression.
 #   qa/run.sh --features   the same scenario plus the feature tour: every co-op feature (rituals, permits,
 #                          bills, orders, world map...) used once through the game's own code, with all DLC
 #   qa/run.sh --manual     for testing by hand: two games with every DLC in Russian, the host
@@ -378,12 +379,28 @@ EOF
 EOF
 }
 
+score_gravship() {
+	local host="$1" guest="$2" log check
+	local checks="fixture guest-denied launch-rejections ritual-a arrival-a move-rejections landed-a pilot-b ritual-b arrival-b both-landed rearm contention abort done"
+	for log in "$host" "$guest"; do
+		if grep -Eq 'QA GRAVSHIP\] FAIL|DESYNC at tick|Gravship transition failed|Patch class .* could not be applied' "$log"; then
+			grep -E 'QA GRAVSHIP\] FAIL|DESYNC at tick|Gravship transition failed|Patch class .* could not be applied' "$log"
+			return 1
+		fi
+		grep -q 'QA GRAVSHIP\] DONE' "$log" || return 1
+		for check in $checks; do
+			[[ $(grep -c "QA GRAVSHIP\] STATE $check " "$log") == 1 ]] || { echo "Missing or duplicate $check in $log"; return 1; }
+		done
+	done
+	diff -u <(grep -o 'QA GRAVSHIP\] STATE .*' "$host") <(grep -o 'QA GRAVSHIP\] STATE .*' "$guest")
+}
+
 main() {
 	local soak="" mode=""
 	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
-	if [[ "${1:-}" == "--manual" ]]; then
-		mode="manual"; QA_DLC=1; shift
+	if [[ "${1:-}" == "--manual" || "${1:-}" == "--gravship" ]]; then
+		mode="${1#--}"; QA_DLC=1; shift
 		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
 	fi
 	local features=""
@@ -423,7 +440,7 @@ main() {
 	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
 	mkdir -p "$QA_ROOT"
 	if [[ "${1:-}" != "--no-build" ]]; then
-		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true -v q --nologo > "$QA_ROOT/build.log" 2>&1 \
+		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/Resources/Data/Managed" -v q --nologo > "$QA_ROOT/build.log" 2>&1 \
 			|| { echo "RESULT: FAIL (QA build failed, see $QA_ROOT/build.log)"; exit 1; }
 	fi
 	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net472"
@@ -467,6 +484,20 @@ main() {
 		ls "$run"/*.png 2>/dev/null | sed 's|.*/|  |'
 		echo "Logs: $run"
 		exit 0
+	fi
+
+	if [[ "$mode" == "gravship" ]]; then
+		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/host" -logFile "$run/host.log" 			-quicktest -rimcoopautohost -rimcoopqagravship ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
+		local gh=$!; PIDS+=("$gh"); disown "$gh"
+		wait_for "$run/host.log" 'autohost listening' 300 "$gh" || { echo "RESULT: FAIL (host startup, logs in $run)"; exit 1; }
+		"$bin" "${window[@]}" -savedatafolder="$QA_ROOT/guest" -logFile "$run/guest.log" 			-rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqagravship ${QA_GUEST_ARGS:-} > /dev/null 2>&1 &
+		local gg=$!; PIDS+=("$gg"); disown "$gg"
+		wait_for "$run/host.log" 'QA GRAVSHIP\] \(DONE\|FAIL\)' "$QA_TIMEOUT" "$gh" &&
+			wait_for "$run/guest.log" 'QA GRAVSHIP\] \(DONE\|FAIL\)' 10 "$gg"
+		grep -h 'QA GRAVSHIP] STATE' "$run/host.log"
+		echo "Logs: $run"
+		if score_gravship "$run/host.log" "$run/guest.log"; then echo "RESULT: PASS (paired gravship)"; exit 0; fi
+		echo "RESULT: FAIL (paired gravship)"; exit 1
 	fi
 
 	# --manual: two games for testing by hand. They are not stopped when this script ends.
