@@ -105,14 +105,56 @@ internal static class CoopChat {
   }
  }
 
+// The ring drawn in the world shrinks to a dot when the camera is far away and is gone when the ping is off screen,
+ // so the marker is also drawn in screen space: a pulsing frame of constant size, and at the edge of the screen an
+ // arrow-like tab with the author's name and the distance while the ping is out of view.
+ static void DrawPingMarker(Ping p, float now) {
+  var cell = p.Cell;
+  Vector2 at = cell.ToVector3Shifted().MapToUIPosition();
+  const float margin = 36f;
+  var view = new Rect(margin, margin, UI.screenWidth - 2f * margin, UI.screenHeight - 150f - margin);
+  var yellow = Color.yellow;
+  Text.Font = GameFont.Tiny;
+  if (view.Contains(at)) {
+   float pulse = (now - p.At) * 1.5f % 1f;
+   float size = 22f + 38f * pulse;
+   GUI.color = new Color(yellow.r, yellow.g, yellow.b, 1f - pulse * 0.7f);
+   Widgets.DrawBox(new Rect(at.x - size / 2f, at.y - size / 2f, size, size), 2);
+   GUI.color = yellow;
+   GUI.DrawTexture(new Rect(at.x - 4f, at.y - 4f, 8f, 8f), BaseContent.WhiteTex);
+   GUI.color = Color.white;
+   GenMapUI.DrawThingLabel(at + new Vector2(0f, -22f), p.Author, yellow);
+   return;
+  }
+  var center = view.center;
+  Vector2 dir = at - center;
+  if (dir.sqrMagnitude < 1f) dir = Vector2.up;
+  float k = Mathf.Min(view.width / 2f / Mathf.Max(0.001f, Mathf.Abs(dir.x)), view.height / 2f / Mathf.Max(0.001f, Mathf.Abs(dir.y)));
+  Vector2 edge = center + dir * k;
+  int cells = (int)Find.CameraDriver.MapPosition.DistanceTo(cell);
+  string text = p.Author + " · " + cells;
+  Vector2 size2 = Text.CalcSize(text);
+  var tab = new Rect(Mathf.Clamp(edge.x - size2.x / 2f - 6f, 4f, UI.screenWidth - size2.x - 16f), Mathf.Clamp(edge.y - 11f, 4f, UI.screenHeight - 150f), size2.x + 12f, 22f);
+  GUI.color = new Color(0f, 0f, 0f, 0.7f);
+  GUI.DrawTexture(tab, BaseContent.WhiteTex);
+  GUI.color = yellow;
+  Widgets.DrawBox(tab, 2);
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(tab, text);
+  Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = Color.white;
+  if (Widgets.ButtonInvisible(tab)) CameraJumper.TryJump(new GlobalTargetInfo(cell, Find.CurrentMap));
+  TooltipHandler.TipRegion(tab, "RimCoop.JumpToPlayer".Translate(p.Author));
+  Text.Font = GameFont.Small;
+ }
+
  internal static void DrawOverlay() {
   float now = Time.realtimeSinceStartup;
   var map = Find.CurrentMap;
   if (map != null) {
    foreach (var p in pings) {
     if (p.Map != map.uniqueID) continue;
-    Vector2 screen = (p.Cell.ToVector3Shifted() + new Vector3(0f, 0f, 1.3f)).MapToUIPosition();
-    GenMapUI.DrawThingLabel(screen, p.Author, Color.yellow);
+    DrawPingMarker(p, now);
    }
   }
   var recent = lines.Skip(Math.Max(0, lines.Count - 6)).Where(l => now - l.At < LineSeconds).ToList();
