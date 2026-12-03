@@ -52,9 +52,21 @@ CODE=654321
 EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
 # --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
 FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action f-shuttle-launch f-caravan-camp"
+# QA_PACKS="royalty,ideology" (or "core" / "none" for the base game only) picks which DLC the test games load;
+# unset means all five. Lets a run grow stage by stage: base game, +royalty, +ideology, ...
+dlc_mods_lines() {
+	local packs="${QA_PACKS:-royalty,ideology,biotech,anomaly,odyssey}" p out=""
+	for p in ${packs//,/ }; do
+		case "$p" in core|none|base) ;; *) out+="    <li>ludeon.rimworld.$p</li>"$'\n' ;; esac
+	done
+	printf '%s' "$out"
+}
+# Scenario sweeps of packs that are not loaded cannot run.
+pack_loaded() { local packs=",${QA_PACKS:-royalty,ideology,biotech,anomaly,odyssey},"; [[ "$1" == core || "$packs" == *",$1,"* ]]; }
+
 # --scenarios: desync scenarios (qa/QaScenarios.cs). Sweeps are named s-<pack>-<what>.
 SCENARIO_CHECKS="s-fire s-explosion s-blood s-filth s-raid s-predator s-disease s-mental s-lightning s-crops s-tame-hunt s-mechanitor s-babies s-slaves"
-for _pack in core royalty ideology biotech anomaly odyssey; do for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
+for _pack in core royalty ideology biotech anomaly odyssey; do pack_loaded "$_pack" || continue; for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
 EXPECTED_HOST_CHECKS="host-autosave join-pause-notice dialog-host-pending dialog-host-presence dialog-host-resolved dialog-host-name"
 
@@ -339,7 +351,7 @@ wait_for() { # file pattern seconds pid
 
 # QA_DLC=1: the test games also run Royalty, Ideology, Biotech, Anomaly and Odyssey (abilities, psycasts).
 DLC_MODS=""
-[[ -n "${QA_DLC:-}" ]] && DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+[[ -n "${QA_DLC:-}" ]] && DLC_MODS="$(dlc_mods_lines)"
 
 # QA_MODS: <li> lines before the game (Harmony) and after RimCoop (everything else).
 PRE_MODS=""; POST_MODS=""
@@ -367,6 +379,13 @@ profile() { # dir
 $PRE_MODS    <li>ludeon.rimworld</li>
 $DLC_MODS    <li>stickeers.rimcoop</li>
 $POST_MODS  </activeMods>
+  <knownExpansions>
+    <li>ludeon.rimworld.royalty</li>
+    <li>ludeon.rimworld.ideology</li>
+    <li>ludeon.rimworld.biotech</li>
+    <li>ludeon.rimworld.anomaly</li>
+    <li>ludeon.rimworld.odyssey</li>
+  </knownExpansions>
 </ModsConfigData>
 EOF
 	# Every test game runs in Russian with the adaptive tutor (learning helper) off.
@@ -401,12 +420,12 @@ main() {
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
 	if [[ "${1:-}" == "--manual" || "${1:-}" == "--gravship" ]]; then
 		mode="${1#--}"; QA_DLC=1; shift
-		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+		DLC_MODS="$(dlc_mods_lines)"
 	fi
 	local features=""
 	if [[ "${1:-}" == "--features" ]]; then
 		features="-rimcoopqafeatures"; QA_DLC=1
-		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+		DLC_MODS="$(dlc_mods_lines)"
 		# QA_ONLY=f-trade (comma-separated): only these feature tests.
 		if [[ -n "${QA_ONLY:-}" ]]; then features="$features -rimcoopqaonly=$QA_ONLY"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_ONLY//,/ }"
 		else EXPECTED_CHECKS="$EXPECTED_CHECKS $FEATURE_CHECKS"; fi
@@ -415,7 +434,7 @@ main() {
 	fi
 	if [[ "${1:-}" == "--scenarios" ]]; then
 		features="$features -rimcoopqascenarios"; QA_DLC=1
-		DLC_MODS=$'    <li>ludeon.rimworld.royalty</li>\n    <li>ludeon.rimworld.ideology</li>\n    <li>ludeon.rimworld.biotech</li>\n    <li>ludeon.rimworld.anomaly</li>\n    <li>ludeon.rimworld.odyssey</li>\n'
+		DLC_MODS="$(dlc_mods_lines)"
 		if [[ -n "${QA_SCENARIOS:-}" ]]; then features="$features -rimcoopqascenarioonly=$QA_SCENARIOS"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_SCENARIOS//,/ }"
 		else EXPECTED_CHECKS="$EXPECTED_CHECKS $SCENARIO_CHECKS"; fi
 		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=7200
