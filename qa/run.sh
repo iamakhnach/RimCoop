@@ -102,6 +102,9 @@ score() {
 			elif grep -q "\[RimCoop QA CHECK\] $name FAIL" "$guest"; then reasons+=("check $name failed")
 			else reasons+=("check $name missing"); fi
 		done
+		# Checks whose names are only known while the game runs (ui-monkey-<state>) must not fail either.
+		local dyn; dyn=$(grep -o '\[RimCoop QA CHECK\] ui-monkey-[^ ]* FAIL' "$guest" | head -3 | sed 's/.*CHECK\] //;s/ FAIL//' | tr '\n' ' ')
+		[[ -z "$dyn" ]] || reasons+=("monkey states failed: $dyn")
 		for name in $EXPECTED_HOST_CHECKS; do
 			if grep -q "\[RimCoop QA HOSTCHECK\] $name PASS" "$host"; then :
 			elif grep -q "\[RimCoop QA HOSTCHECK\] $name FAIL" "$host"; then reasons+=("host check $name failed")
@@ -437,6 +440,16 @@ main() {
 		DLC_MODS="$(dlc_mods_lines)"
 		if [[ -n "${QA_SCENARIOS:-}" ]]; then features="$features -rimcoopqascenarioonly=$QA_SCENARIOS"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_SCENARIOS//,/ }"
 		else EXPECTED_CHECKS="$EXPECTED_CHECKS $SCENARIO_CHECKS"; fi
+		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=7200
+		shift
+	fi
+	if [[ "${1:-}" == "--monkey" ]]; then
+		# The guest presses every button, gizmo and menu entry of the UI states (qa/QaUiMonkey.cs).
+		# QA_MONKEY=tab-Work,world runs just those states.
+		features="$features -rimcoopqamonkey"; QA_DLC=1
+		DLC_MODS="$(dlc_mods_lines)"
+		[[ -n "${QA_MONKEY:-}" ]] && features="$features -rimcoopqamonkeyonly=$QA_MONKEY"
+		EXPECTED_CHECKS="$EXPECTED_CHECKS ui-monkey"
 		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=7200
 		shift
 	fi
