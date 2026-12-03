@@ -35,6 +35,7 @@ static class QaUiMonkey {
  static bool fired;
  static string firedLabel = "";
  static bool installed;
+ static IDisposable? held;
  static int errors;
  static readonly List<string> errorTexts = new List<string>();
  static readonly List<(float at, string what)> recent = new List<(float, string)>();
@@ -57,6 +58,8 @@ static class QaUiMonkey {
   Application.logMessageReceived += (text, stack, type) => {
    if (type != LogType.Error && type != LogType.Exception) return;
    if (text.StartsWith("[RimCoop QA", StringComparison.Ordinal)) return;
+   // Printed by the game whenever something asks the player's faction for its relation with itself; not tied to a press.
+   if (text.IndexOf("has null relation with", StringComparison.Ordinal) >= 0) { Log.Message("[RimCoop QA MONKEY] ignored known message: " + text); return; }
    errors++;
    if (errorTexts.Count < 6) errorTexts.Add(text.Length > 160 ? text.Substring(0, 160) : text);
   };
@@ -84,6 +87,8 @@ static class QaUiMonkey {
   string label = args.OfType<string>().FirstOrDefault() ?? "";
   firedLabel = list[i];
   if (Skip.IsMatch(label)) { firedLabel = "SKIPPED " + list[i]; return false; }
+  // The mod captures only input of a mouse or key event; a forced press in a repaint must count as the player's.
+  held ??= new NativeInputEvent.SimulatedInput();
   return true;
  }
 
@@ -109,6 +114,7 @@ static class QaUiMonkey {
  internal static bool Step(float now, Action<string, bool, string> check) {
   if (!Session.QaGuestReady || Current.Game == null || Current.ProgramState != ProgramState.Playing) return false;
   report = check;
+  held?.Dispose(); held = null;
   if (routine == null) { Install(); routine = Run(); lastResyncs = Session.QaResyncs; }
   // Hold while the game is being synchronised.
   if (Session.HostBusy) return false;
@@ -223,7 +229,7 @@ static class QaUiMonkey {
        if (opt.Disabled || Skip.IsMatch(opt.Label ?? "")) continue;
        menuEntries++;
        Note(state.Name + " menu entry '" + opt.Label + "' of " + tg.scope + "#" + tg.index);
-       try { opt.Chosen(false, menu); } catch (Exception e) { Problem(state.Name, "menu entry '" + opt.Label + "': " + e.GetType().Name + " " + e.Message); }
+       try { using (new NativeInputEvent.SimulatedInput()) opt.Chosen(false, menu); } catch (Exception e) { Problem(state.Name, "menu entry '" + opt.Label + "': " + e.GetType().Name + " " + e.Message); }
        yield return 10;
        try { Find.Targeter.StopTargeting(); } catch { }
        foreach (var w in Find.WindowStack.Windows.ToList()) if (!Base(w) && !(w is FloatMenu)) w.Close(false);
@@ -265,14 +271,14 @@ static class QaUiMonkey {
       Note(state.Name + " gizmo#" + g + " " + cmd.GetType().Name + " '" + label + "'");
       Log.ResetMessageCount();
       int before = errors;
-      try { cmd.ProcessInput(new Event()); } catch (Exception e) { Problem(state.Name, "gizmo '" + label + "': " + e.GetType().Name + " " + e.Message); }
+      try { using (new NativeInputEvent.SimulatedInput()) cmd.ProcessInput(new Event()); } catch (Exception e) { Problem(state.Name, "gizmo '" + label + "': " + e.GetType().Name + " " + e.Message); }
       yield return 10;
       if (errors > before) { Problem(state.Name, "gizmo '" + label + "': " + (errors - before) + " error(s): " + string.Join(" | ", errorTexts.Take(2))); errorTexts.Clear(); }
       var menu = Find.WindowStack.Windows.OfType<FloatMenu>().FirstOrDefault();
       if (menu != null) {
        var options = (List<FloatMenuOption>?)AccessTools.Field(typeof(FloatMenu), "options")?.GetValue(menu) ?? new List<FloatMenuOption>();
        var first = options.FirstOrDefault(o => !o.Disabled && !Skip.IsMatch(o.Label ?? ""));
-       if (first != null) { menuEntries++; Note(state.Name + " gizmo menu entry '" + first.Label + "'"); try { first.Chosen(false, menu); } catch (Exception e) { Problem(state.Name, "gizmo menu '" + first.Label + "': " + e.Message); } yield return 10; }
+       if (first != null) { menuEntries++; Note(state.Name + " gizmo menu entry '" + first.Label + "'"); try { using (new NativeInputEvent.SimulatedInput()) first.Chosen(false, menu); } catch (Exception e) { Problem(state.Name, "gizmo menu '" + first.Label + "': " + e.Message); } yield return 10; }
       }
      }
     }

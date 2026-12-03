@@ -114,6 +114,7 @@ static class PumpPatch { static void Postfix(){Session.Update();ModSupport.Updat
  PreviewCheck.Update();
  DevCheck.Update();
  QaPatchCoverage.Update();
+ QaNoLinks.Update();
 #endif
 } }
 public static partial class Session {

@@ -43,6 +43,16 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 RIMWORLD_APP="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app}"
 QA_ROOT="${QA_ROOT:-$(cd "$ROOT/../.." && pwd)/QA}"
+# QA_GAME=1.7: test the Steam install of RimWorld 1.7 (Waylith engine) instead of the saved 1.6 copy. The game folder is
+# cloned to QA/RimWorld17 (with Mods next to RimWorld.app) and the Harmony mod (workshop 2009463077) is installed there;
+# the mod itself is compiled against the 1.6 assemblies of QA/RimWorldMac.app, as the shipped mod is.
+QA_GAME="${QA_GAME:-1.6}"
+STEAM_GAME="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld"
+BUILD_APP=""
+if [[ "$QA_GAME" == "1.7" ]]; then
+	BUILD_APP="$QA_ROOT/RimWorldMac.app"
+	RIMWORLD_APP="$QA_ROOT/RimWorld17/RimWorld.app"
+fi
 QA_ARGS="$*"
 CURRENT_RUN=""
 QA_TIMEOUT_SET="${QA_TIMEOUT:-}"
@@ -469,33 +479,45 @@ main() {
 		--score) score "$2/host.log" "$2/guest.log"; v=$?; perf_summary "$2/host.log" "$2/guest.log"; rand_report "$2/host.log" "$2/guest.log"; exit $v ;;
 	esac
 	selftest > /dev/null || { echo "RESULT: FAIL (scorer selftest)"; exit 1; }
-	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
 	mkdir -p "$QA_ROOT"
+	if [[ "$QA_GAME" == "1.7" && ! -d "$QA_ROOT/RimWorld17" ]]; then
+		cp -cR "$STEAM_GAME" "$QA_ROOT/RimWorld17" 2>/dev/null || cp -R "$STEAM_GAME" "$QA_ROOT/RimWorld17"
+		rm -rf "$QA_ROOT/RimWorld17/Mods"; mkdir -p "$QA_ROOT/RimWorld17/Mods"
+	fi
+	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
 	if [[ "${1:-}" != "--no-build" ]]; then
-		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/Resources/Data/Managed" -v q --nologo > "$QA_ROOT/build.log" 2>&1 \
+		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=${BUILD_APP:-$RIMWORLD_APP}/Contents/Resources/Data/Managed" -v q --nologo > "$QA_ROOT/build.log" 2>&1 \
 			|| { echo "RESULT: FAIL (QA build failed, see $QA_ROOT/build.log)"; exit 1; }
 	fi
 	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net472"
 	[[ -f "$qa/RimCoop.dll" ]] || { echo "RESULT: FAIL (no QA build in $qa)"; exit 1; }
 
 	mkdir -p "$QA_ROOT"
-	local app="$QA_ROOT/RimWorldMac.app"
+	local app="$QA_ROOT/RimWorldMac.app" gamedir
+	if [[ "$QA_GAME" == "1.7" ]]; then app="$RIMWORLD_APP"; gamedir="$QA_ROOT/RimWorld17"; else gamedir="$app"; fi
 	if [[ ! -d "$app" ]]; then cp -cR "$RIMWORLD_APP" "$app" 2>/dev/null || cp -R "$RIMWORLD_APP" "$app"; fi
-	local mod="$app/Mods/RimCoop"
+	local mod="$gamedir/Mods/RimCoop"
 	rm -rf "$mod"; mkdir -p "$mod"
 	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies" "$mod/1.6/Assemblies"
 	cp "$ROOT/Mod/LoadFolders.xml" "$mod/"
 	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$mod/Assemblies/"
 	cp "$qa/0Harmony.dll" "$mod/1.6/Assemblies/"
-	qa_mods_lines; qa_mods_install "$app" || { echo "RESULT: FAIL (QA_MODS could not be installed)"; exit 1; }
+	qa_mods_lines
+	if [[ "$QA_GAME" == "1.7" ]]; then
+		rm -rf "$gamedir/Mods/Harmony"; cp -R "$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077" "$gamedir/Mods/Harmony" || { echo "RESULT: FAIL (Harmony mod 2009463077 not found)"; exit 1; }
+		PRE_MODS="    <li>brrainz.harmony</li>"$'\n'"$PRE_MODS"
+	fi
+	qa_mods_install "$gamedir" || { echo "RESULT: FAIL (QA_MODS could not be installed)"; exit 1; }
 	GAME_VERSION=$(grep -o 'RimWorld [0-9][^ ]* rev[0-9]*' "$HOME/Library/Logs/Ludeon Studios/RimWorld by Ludeon Studios/Player.log" 2>/dev/null | head -1 | sed 's/RimWorld //')
 	GAME_VERSION="${GAME_VERSION:-1.6.4871 rev597}"
+	[[ "$QA_GAME" == "1.7" ]] && GAME_VERSION="$(head -1 "$gamedir/Version.txt")"
 	local run; run="$QA_ROOT/runs/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$run"; LOG_DIR="$run"; CURRENT_RUN="$run"
 	# Everything this script prints from here on is also kept with the run.
 	exec > >(tee -a "$run/result.txt") 2>&1
 	cp "$QA_ROOT/build.log" "$run/build.log" 2>/dev/null
 	rm -rf "$QA_ROOT/host" "$QA_ROOT/guest"; profile "$QA_ROOT/host"; profile "$QA_ROOT/guest"
 	local bin; bin=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -1)
+	[[ "$QA_GAME" == "1.7" ]] && bin="$app/Contents/MacOS/RimWorld"
 	[[ -n "$bin" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
 	local window=(-screen-fullscreen 0 -screen-width 1024 -screen-height 720)
 
