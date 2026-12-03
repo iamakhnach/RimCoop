@@ -75,7 +75,7 @@ internal static class QaDialogs {
      if (pawn?.abilities == null) return "No colonist for the QA ability";
      // Abilities of the game and its DLC only: a mod's ability (Alpha Genes' sterilizing breath) may need
      // more than a free cell next to the caster and would fail the check for reasons of its own.
-     foreach (var def in DefDatabase<AbilityDef>.AllDefsListForReading.Where(d => !d.hostile && d.abilityClass == typeof(Ability) && !d.IsPsycast && d.modContentPack?.IsOfficialMod == true).OrderBy(d => d.defName)) {
+     foreach (var def in DefDatabase<AbilityDef>.AllDefsListForReading.Where(d => !d.hostile && d.abilityClass == typeof(Ability) && !d.IsPsycast && d.modContentPack?.IsOfficialMod == true && (ModsConfig.IdeologyActive || !(d.comps?.Any(c => c.GetType().Name.IndexOf("Ritual", StringComparison.Ordinal) >= 0) ?? false))).OrderBy(d => d.defName)) {
       if (pawn.abilities.GetAbility(def, true) != null) continue;
       pawn.abilities.GainAbility(def);
       var ability = pawn.abilities.GetAbility(def, false);
