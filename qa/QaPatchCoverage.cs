@@ -17,7 +17,10 @@ namespace RimCoop {
 static class QaPatchCoverage {
  static readonly Dictionary<MethodBase, int> hits = new Dictionary<MethodBase, int>();
  static bool installed;
- static float next;
+ static float next, nextGui;
+ static int repaints, events;
+
+ static void GuiSeen() { events++; if (Event.current != null && Event.current.type == EventType.Repaint) repaints++; }
 
  static void Hit(MethodBase __originalMethod) {
   hits.TryGetValue(__originalMethod, out int n);
@@ -41,10 +44,12 @@ static class QaPatchCoverage {
      h.Patch(m, prefix: prefix);
     } catch (Exception e) { Log.Warning("[RimCoop QA PATCHCOV] cannot watch " + m.DeclaringType?.Name + "." + m.Name + ": " + e.Message); }
    }
+   try { var ui = AccessTools.Method(typeof(UIRoot), "UIRootOnGUI"); if (ui != null) h.Patch(ui, postfix: new HarmonyMethod(typeof(QaPatchCoverage), nameof(GuiSeen))); } catch (Exception e) { Log.Warning("[RimCoop QA ONGUI] cannot watch OnGUI: " + e.Message); }
    Log.Message("[RimCoop QA PATCHCOV] watching " + hits.Count + " patched methods");
    next = now + 60f;
    return;
   }
+  if (now >= nextGui) { nextGui = now + 10f; Log.Message("[RimCoop QA ONGUI " + (Session.Hosting ? "HOST" : "CLIENT") + "] last 10 s: ui events=" + events + " repaints=" + repaints); events = 0; repaints = 0; }
   if (now < next) return;
   next = now + 60f;
   Report();

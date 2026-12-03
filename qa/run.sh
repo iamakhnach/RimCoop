@@ -517,7 +517,19 @@ main() {
 	cp "$QA_ROOT/build.log" "$run/build.log" 2>/dev/null
 	rm -rf "$QA_ROOT/host" "$QA_ROOT/guest"; profile "$QA_ROOT/host"; profile "$QA_ROOT/guest"
 	local bin; bin=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -1)
-	[[ "$QA_GAME" == "1.7" ]] && bin="$app/Contents/MacOS/RimWorld"
+	if [[ "$QA_GAME" == "1.7" ]]; then
+		# The Waylith engine has no -logFile: it logs to the console. This wrapper sends it to the file -logFile names.
+		local real="$app/Contents/MacOS/RimWorld"
+		bin="$QA_ROOT/run17.sh"
+		cat > "$bin" <<WRAP
+#!/bin/bash
+log=""; args=()
+while [[ \$# -gt 0 ]]; do if [[ "\$1" == "-logFile" ]]; then log="\$2"; shift 2; else args+=("\$1"); shift; fi; done
+cd "$app/Contents/MacOS"
+exec "$real" "\${args[@]}" > "\${log:-/dev/null}" 2>&1
+WRAP
+		chmod +x "$bin"
+	fi
 	[[ -n "$bin" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
 	local window=(-screen-fullscreen 0 -screen-width 1024 -screen-height 720)
 
