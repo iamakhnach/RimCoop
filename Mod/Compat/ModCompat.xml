@@ -2,6 +2,7 @@
 <!--
   RimCoop: co-op compatibility of mods, shown in the game's mod list (tag at the end of each row).
   status: Native (works as is) | Limited (works, with limits) | NeedsWork (desync until RimCoop supports it) | Unsupported.
+  BEFORE setting or changing any status read docs/MOD-CHECK.md and go through all its points (settings storage included).
   Mods not listed here get an automatic verdict (no code / code not checked / suspicious calls found).
   Checked against the 1.6 assemblies of each mod, 2026-10-30 (RimCoop 0.18, protocol 42); updated in 0.24 (co-op QA run with mods, Multiplayer Compatibility modules).
 -->
