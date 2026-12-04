@@ -1233,8 +1233,20 @@ public static partial class Session {
 				detail.Add(m + "pawn." + p.Id + "=" + p.X + "," + p.Z + " " + p.Job + " hp" + (int)Math.Round(p.Health * 1000f) + (p.Drafted ? " drafted" : "") + (p.Downed ? " downed" : "") + (p.Dead ? " dead" : "") + " r" + p.Relation + (byId.TryGetValue(p.Id, out var live) ? RawMassBits(live) : ""));
 			// Motes are pictures (floating text, smoke): many appear only where a player's camera looks
 			// (MoteMaker checks ShouldSpawnMotesAt), so they are left out of the comparison.
-			foreach (var g in map.listerThings.AllThings.Where(t => !t.Destroyed && t.def.category != ThingCategory.Mote).GroupBy(t => t.def.defName).OrderBy(g => g.Key, StringComparer.Ordinal))
-				detail.Add(m + "things." + g.Key + "=" + g.Count());
+			// One pass over the map's things (the digest runs every second of game time): count per def, then list in a fixed order.
+			var defCounts = new Dictionary<string, int>();
+			int things = 0;
+			var allThings = map.listerThings.AllThings;
+			for (int ti = 0; ti < allThings.Count; ti++) {
+				var t = allThings[ti];
+				if (t.Destroyed || t.def.category == ThingCategory.Mote) continue;
+				things++;
+				defCounts.TryGetValue(t.def.defName, out int n);
+				defCounts[t.def.defName] = n + 1;
+			}
+			var defNames = new List<string>(defCounts.Keys);
+			defNames.Sort(StringComparer.Ordinal);
+			foreach (var name in defNames) detail.Add(m + "things." + name + "=" + defCounts[name]);
 			foreach (var g in map.designationManager.AllDesignations.GroupBy(d => d.def.defName).OrderBy(g => g.Key, StringComparer.Ordinal))
 				detail.Add(m + "designations." + g.Key + "=" + g.Count());
 			foreach (var z in map.zoneManager.AllZones.OrderBy(z => z.ID))
@@ -1243,7 +1255,6 @@ public static partial class Session {
 				detail.Add(m + "area." + a.GetType().Name + "/" + a.ID + "=" + a.TrueCount);
 			foreach (var b in map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().Where(b => b.billStack.Count > 0).OrderBy(b => b.thingIDNumber))
 				detail.Add(m + "bills." + b.thingIDNumber + "=" + string.Join(",", b.billStack.Bills.Select(x => x.recipe.defName)));
-			int things = map.listerThings.AllThings.Count(t => !t.Destroyed && t.def.category != ThingCategory.Mote);
 			totalThings += things;
 			parts.Add("map=" + map.uniqueID + " pawns=" + SyncDigest.Pawns(view.Pawns) + " things=" + things
 				+ " zones=" + map.zoneManager.AllZones.Count + ":" + map.zoneManager.AllZones.Sum(z => z.CellCount)

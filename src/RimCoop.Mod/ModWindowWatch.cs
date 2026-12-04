@@ -464,9 +464,9 @@ internal static class ModWindowWatch {
   if (!Live) return null;
   var ev = Event.current;
   if (ev == null || !IsInput(ev.type)) return null;
-  var scope = new ComponentScope();
-  foreach (var c in components) if (c != null && OverridesOnGui(c.GetType(), method, baseType) && EditAddress.Of(c) != null && !(InfoFor(c.GetType())?.Off ?? false)) scope.Roots.Add(c);
-  if (scope.Roots.Count == 0) return null;
+  ComponentScope? scope = null;
+  foreach (var c in components) if (c != null && OverridesOnGui(c.GetType(), method, baseType) && EditAddress.Of(c) != null && !(InfoFor(c.GetType())?.Off ?? false)) (scope ??= new ComponentScope()).Roots.Add(c);
+  if (scope == null) return null;
   if (IsCheck(ev.type)) scope.Deep = Save(scope.Roots);
   EditState.Collections = true;
   try { scope.Edit = EditWatch.Begin(scope.Roots.ToArray()); } finally { EditState.Collections = false; }
