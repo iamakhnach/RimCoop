@@ -238,7 +238,9 @@ internal sealed class Dialog_ModSync : Window {
  bool SettingsOnly => !diff.GameDiffers && !diff.RimCoopDiffers && !diff.OrderDiffers
   && diff.Missing.Count == 0 && diff.Extra.Count == 0 && diff.Different.Count == 0;
 
- bool SettingsAvailable => diff.Settings.Any(key => HostSettings(key) != null);
+ IEnumerable<KeyValuePair<string, string>> HugsValues => diff.Values.Where(v => HugsLibSync.IsKey(v.Key));
+
+ bool SettingsAvailable => diff.Settings.Any(key => HostSettings(key) != null) || HugsValues.Any();
 
  ModSettingsFile? HostSettings(string key) =>
   host.Settings.FirstOrDefault(s => Same(s.Key, key) && !string.IsNullOrEmpty(s.Content));
@@ -322,7 +324,7 @@ internal sealed class Dialog_ModSync : Window {
   }
   if (diff.Values.Count > 0) {
    Header(CoopUi.T("ModSync.ValuesHeader", diff.Values.Count), CoopUi.Subtle);
-   foreach (var v in diff.Values) Line(v.Key, CoopUi.T("ModSync.ValueHost", v.Value));
+   foreach (var v in diff.Values) Line(HugsLibSync.IsKey(v.Key) ? v.Key.Substring(8) : v.Key, HugsLibSync.IsKey(v.Key) ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", v.Value));
   }
   return y;
  }
@@ -342,7 +344,7 @@ internal sealed class Dialog_ModSync : Window {
  void ConfirmApply() {
   settingsConfirmed = false;
   if (!takeSettings || !SettingsAvailable) { Start(); return; }
-  int count = diff.Settings.Count(key => HostSettings(key) != null);
+  int count = diff.Settings.Count(key => HostSettings(key) != null) + HugsValues.Count();
   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.SettingsConfirmFirst", count), () => {
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.SettingsConfirmFinal"), () => {
     settingsConfirmed = true;
@@ -418,6 +420,7 @@ internal sealed class Dialog_ModSync : Window {
 
  /// <summary>The host's saved settings, written where this computer's game reads them ("Mod_&lt;folder&gt;_&lt;class&gt;.xml").</summary>
  void WriteSettings() {
+  foreach (var v in HugsValues) HugsLibSync.Apply(v.Key, v.Value);
   foreach (var key in diff.Settings) {
    var s = HostSettings(key);
    if (s == null) continue;

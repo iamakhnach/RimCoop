@@ -561,6 +561,12 @@
   <RimCoop.Settings.DevAccessTip>Host only: the developer window and god mode. "Every player" lets guests use them too, as long as their cheat switch is on.</RimCoop.Settings.DevAccessTip>
   <RimCoop.Settings.Version>RimCoop protocol {0}</RimCoop.Settings.Version>
   <RimCoop.HostOnly.MoveColony>Only the host can move the colony in co-op; ask the host.</RimCoop.HostOnly.MoveColony>
+  <RimCoop.ModSettings.HostAsk>A shared game is running. If you change mod settings, every guest is sent back to the main menu and must take your settings and restart the game. Open the mod settings?</RimCoop.ModSettings.HostAsk>
+  <RimCoop.ModSettings.GuestBlocked>During a shared game only the host changes mod settings: otherwise the players' rules differ and the game desyncs.</RimCoop.ModSettings.GuestBlocked>
+  <RimCoop.ModSettings.HostChanged>Mod settings changed. The guests were sent back to the main menu and must take your settings.</RimCoop.ModSettings.HostChanged>
+  <RimCoop.ModSettings.HostChangedAlone>Mod settings changed. New players can join only with the same settings.</RimCoop.ModSettings.HostChangedAlone>
+  <RimCoop.ModSettings.ChangedTitle>The host changed the mod settings</RimCoop.ModSettings.ChangedTitle>
+  <RimCoop.ModSettings.Changed>The host changed the mod settings, so you were returned to the main menu. The game will connect to the host again: in the mod sync window agree to take the host's settings and restart the game.</RimCoop.ModSettings.Changed>
   <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>

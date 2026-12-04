@@ -90,7 +90,7 @@ public sealed class CoopMod : Mod {
  public override void DoSettingsWindowContents(Rect rect)=>SettingsPanel.Draw(rect);
 }
 [HarmonyPatch(typeof(Root),nameof(Root.Update))]
-static class PumpPatch { static void Postfix(){Session.Update();ModSupport.Update();
+static class PumpPatch { static void Postfix(){Session.Update();Session.UpdateModSettingsGuard();ModSupport.Update();
 #if RIMCOOP_QA
  GameSmoke.Update();
  QaLockstepSmoke.Update();
@@ -161,6 +161,18 @@ public static partial class Session {
   foreach(var f in LocalModList.Settings){try{var b=ModListWire.EncodeSettingsFile(f);if(b!=null)frames.Add(b);}catch{}}
   return frames;
  }
+ static void CollectSettings(out List<KeyValuePair<string,string>> settings,out List<KeyValuePair<string,string>> values){
+  settings=new List<KeyValuePair<string,string>>();
+  foreach(var handle in LoadedModManager.ModHandles){
+   if(handle is CoopMod||handle.Content==null)continue;
+   string file=System.IO.Path.Combine(GenFilePaths.ConfigFolderPath,GenText.SanitizeFilename("Mod_"+handle.Content.FolderName+"_"+handle.GetType().Name+".xml"));
+   settings.Add(new KeyValuePair<string,string>(ModListDiff.Normalize(handle.Content.PackageId)+"/"+handle.GetType().Name,file));
+  }
+  // Settings of mods that keep them outside Mod_*.xml (HugsLib's shared file): only the ones that change the game.
+  values=new List<KeyValuePair<string,string>>();
+  if(ModSupport.Active(AllowToolSupport.PackageId))values.AddRange(AllowToolSupport.SharedSettings());
+  values.AddRange(HugsLibSync.Collect());
+ }
  internal static string Fingerprint(){
   if(fingerprint!=null)return fingerprint;
   // Same game version, same mods in the same order with the same files, same saved settings of other mods.
@@ -171,15 +183,7 @@ public static partial class Session {
   // a DLC folder placed among the mods): their files differ between installs of the same version.
   // Saved settings of the active mods only, named by mod id and settings class (the file name holds the
   // mod's folder name, which differs between computers). RimCoop's own settings are personal.
-  var settings=new List<KeyValuePair<string,string>>();
-  foreach(var handle in LoadedModManager.ModHandles){
-   if(handle is CoopMod||handle.Content==null)continue;
-   string file=System.IO.Path.Combine(GenFilePaths.ConfigFolderPath,GenText.SanitizeFilename("Mod_"+handle.Content.FolderName+"_"+handle.GetType().Name+".xml"));
-   settings.Add(new KeyValuePair<string,string>(ModListDiff.Normalize(handle.Content.PackageId)+"/"+handle.GetType().Name,file));
-  }
-  // Settings of mods that keep them outside Mod_*.xml (HugsLib's shared file): only the ones that change the game.
-  var values=new List<KeyValuePair<string,string>>();
-  if(ModSupport.Active(AllowToolSupport.PackageId))values.AddRange(AllowToolSupport.SharedSettings());
+  CollectSettings(out var settings,out var values);
   fingerprint=CompatibilityHash.Compute(typeof(Game).Assembly.Location,LoadedModManager.RunningModsListForReading.Select(m=>new ContentPack{Id=m.PackageId,Root=m.RootDir,Official=m.IsOfficialMod||m.PackageId.StartsWith("ludeon.rimworld",StringComparison.OrdinalIgnoreCase)}),GenFilePaths.ConfigFolderPath,VersionControl.CurrentVersionString,report,settings,values);
   Log.Message("[RimCoop] Compatibility "+fingerprint.Substring(0,12)+" (players can join each other only when this matches):\n  "+string.Join("\n  ",report));
   try{BuildModList(report,settings,values);}catch(Exception e){Log.Warning("[RimCoop] Could not list the mods for other players: "+e.Message);}
@@ -378,6 +382,7 @@ public static partial class Session {
      if(f.Kind==Kind.Kick){HandleKicked();return;}
      if(ClientHandleRoster(f))continue;
      if(ClientHandleCursors(f))continue;
+     if(ClientHandleSettingsChanged(f))return;
      if(LockstepHandleClientFrame(f))continue;
      if(f.Kind==Kind.Ping){if(f.Payload.Length!=0)throw new InvalidDataException("Invalid heartbeat");continue;}
      if(f.Kind==Kind.GameStateBegin||f.Kind==Kind.GameStateChunk||f.Kind==Kind.GameStateEnd){ReceiveNativeCheckpoint(f);continue;}

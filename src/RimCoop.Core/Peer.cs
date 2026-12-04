@@ -168,7 +168,7 @@ public sealed class JoinRequest {
 public sealed class Listener : IDisposable {
  readonly System.Net.Sockets.TcpListener? listener;
  readonly ConcurrentQueue<Peer> accepted=new ConcurrentQueue<Peer>();
- readonly string token,fingerprint; int closed;
+ readonly string token; string fingerprint; int closed;
  /// <param name="tcp">False: no TCP port is opened (joining by IP is off); guests come through <see cref="Adopt"/> only.</param>
  public Listener(string address,int port,string token,string fingerprint,bool tcp=true) {
   this.token=token;this.fingerprint=fingerprint;
@@ -208,6 +208,8 @@ public sealed class Listener : IDisposable {
  /// <summary>A guest that passed the same handshake over another transport (Steam).</summary>
  public bool Adopt(Peer p){if(Volatile.Read(ref closed)!=0||accepted.Count>=8){p.Dispose();return false;}accepted.Enqueue(p);return true;}
  public string Token=>token;public string Fingerprint=>fingerprint;
+ /// <summary>The host changed a mod's settings during the session: later joins are compared with the new build fingerprint.</summary>
+ public void UpdateFingerprint(string value){fingerprint=value;}
  /// <summary>The host's mod list (ModListWire), sent with a "mods" refusal so the guest can see and fix what differs.</summary>
  public byte[] ModList=Array.Empty<byte>();
  /// <summary>The host's settings files, one frame per mod (ModListWire.EncodeSettingsFile), sent after a "mods" refusal.</summary>

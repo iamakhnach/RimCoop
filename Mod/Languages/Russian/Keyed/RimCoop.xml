@@ -561,6 +561,12 @@
   <RimCoop.Settings.DevAccessTip>Только для хоста: окно разработчика и режим бога. «Каждый игрок» разрешает их и гостям, если у них включён переключатель читов.</RimCoop.Settings.DevAccessTip>
   <RimCoop.Settings.Version>Протокол RimCoop {0}</RimCoop.Settings.Version>
   <RimCoop.HostOnly.MoveColony>Переезд колонии в кооперативе делает только хост, попросите хоста.</RimCoop.HostOnly.MoveColony>
+  <RimCoop.ModSettings.HostAsk>Сейчас идёт совместная игра. Если вы измените настройки модов, у всех гостей игра вернётся в главное меню, и им придётся принять ваши настройки и перезапустить игру. Открыть настройки модов?</RimCoop.ModSettings.HostAsk>
+  <RimCoop.ModSettings.GuestBlocked>Во время совместной игры настройки модов меняет только хост: иначе у игроков разойдутся правила игры и начнётся рассинхрон.</RimCoop.ModSettings.GuestBlocked>
+  <RimCoop.ModSettings.HostChanged>Настройки модов изменены. Гостей вернули в главное меню: им нужно принять ваши настройки.</RimCoop.ModSettings.HostChanged>
+  <RimCoop.ModSettings.HostChangedAlone>Настройки модов изменены. Новые игроки смогут войти только с такими же настройками.</RimCoop.ModSettings.HostChangedAlone>
+  <RimCoop.ModSettings.ChangedTitle>Хост изменил настройки модов</RimCoop.ModSettings.ChangedTitle>
+  <RimCoop.ModSettings.Changed>Хост изменил настройки модов, поэтому вы вернулись в главное меню. Игра подключится к хосту заново: в окне синхронизации модов согласитесь взять настройки хоста и перезапустите игру.</RimCoop.ModSettings.Changed>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>

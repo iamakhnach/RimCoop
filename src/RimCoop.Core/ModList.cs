@@ -142,6 +142,9 @@ public static class ModListDiff {
   foreach (var s in mySettings) if (!hostSettings.ContainsKey(s.Key) && hostIds.Contains(s.Key.Split('/')[0])) report.Settings.Add(s.Key);
   var myValues = mine.Values.GroupBy(v => v.Key).ToDictionary(g => g.Key, g => g.First().Value, StringComparer.Ordinal);
   foreach (var v in host.Values) if (!myValues.TryGetValue(v.Key, out var mv) || mv != v.Value) report.Values.Add(v);
+  // A HugsLib mod's settings this player has and the host does not: shown with an empty host value (taking the host's removes them).
+  var hostValueKeys = new HashSet<string>(host.Values.Select(v => v.Key), StringComparer.Ordinal);
+  foreach (var v in mine.Values) if (v.Key.StartsWith("hugslib/", StringComparison.Ordinal) && !hostValueKeys.Contains(v.Key)) report.Values.Add(new KeyValuePair<string, string>(v.Key, ""));
   return report;
  }
 }

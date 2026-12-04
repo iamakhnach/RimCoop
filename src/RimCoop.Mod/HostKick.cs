@@ -12,7 +12,7 @@ namespace RimCoop {
 /// remembers the player's permanent key until it stops hosting, so the same player cannot come straight back.
 /// </summary>
 public static partial class Session {
- static string? pendingNotice;
+ static string? pendingNotice, pendingNoticeTitle;
 
  /// <summary>Host: whether the player in the list (<see cref="Players"/>) can be removed: a guest, not the host and not this player.</summary>
  internal static bool CanKick(RosterEntry p) => Hosting && !p.Host && !p.You;
@@ -66,7 +66,8 @@ public static partial class Session {
   if (pendingNotice == null || Current.ProgramState != ProgramState.Entry || LongEventHandler.AnyEventNowOrWaiting || Find.WindowStack == null) return;
   string text = pendingNotice;
   pendingNotice = null;
-  Find.WindowStack.Add(new Dialog_MessageBox(text, title: CoopUi.T("Kick.Title")));
+  Find.WindowStack.Add(new Dialog_MessageBox(text, title: pendingNoticeTitle ?? CoopUi.T("Kick.Title")));
+  pendingNoticeTitle = null;
  }
 }
 }
