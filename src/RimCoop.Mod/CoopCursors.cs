@@ -12,14 +12,17 @@ using Frame = RimCoop.Core.Frame;
 namespace RimCoop {
 /// <summary>
 /// Other players' mouse cursors on the map, and a strip of player names to jump to where each one is
-/// looking. Outside the shared simulation: a guest sends its cursor to the host five times a second, the
+/// looking. Outside the shared simulation: a guest sends its cursor to the host up to twenty times a second, only while it changes, the
 /// host sends everyone the cursors of the others. Nothing here touches the game.
 /// </summary>
 public static partial class Session {
  static readonly Dictionary<Peer, CursorInfo> peerCursors = new Dictionary<Peer, CursorInfo>();
  static List<CursorInfo> otherCursors = new List<CursorInfo>();
  static double nextCursorSend;
- const double CursorInterval = 0.2;
+ const double CursorInterval = 0.05, CursorHeartbeat = 1.0; // 20 checks a second; a frame goes out only when something moved, else once a second
+ static string lastOwnSignature = "";
+ static double lastCursorSent;
+ static bool cursorsDirty;
 
  internal static IReadOnlyList<CursorInfo> OtherCursors => otherCursors;
 
@@ -58,6 +61,7 @@ public static partial class Session {
   var c = CursorWire.Own(frame.Payload);
   c.Name = NameOf(peer);
   peerCursors[peer] = c;
+  cursorsDirty = true;
   return true;
  }
 
@@ -73,24 +77,45 @@ public static partial class Session {
   double now = Time.realtimeSinceStartup;
   if (now < nextCursorSend) return;
   // Faster while the host moves the gravship's landing spot: guests follow the ship's outline.
-  nextCursorSend = now + (Hosting && Find.DesignatorManager?.SelectedDesignator is Designator_MoveGravship ? 0.05 : CursorInterval);
+  nextCursorSend = now + CursorInterval;
+  bool beat = now - lastCursorSent >= CursorHeartbeat;
   if (Hosting) {
-   foreach (var stale in peerCursors.Keys.Where(p => !guests.Contains(p) || !p.Connected).ToList()) peerCursors.Remove(stale);
+   if (peerCursors.Count > 0 && peerCursors.Keys.Any(p => !guests.Contains(p) || !p.Connected))
+    foreach (var stale in peerCursors.Keys.Where(p => !guests.Contains(p) || !p.Connected).ToList()) { peerCursors.Remove(stale); cursorsDirty = true; }
+   var own = OwnCursor();
+   string sig = Signature(own);
+   if (sig != lastOwnSignature) { lastOwnSignature = sig; cursorsDirty = true; }
+   if (!cursorsDirty && !beat) return;
+   cursorsDirty = false; lastCursorSent = now;
    var connected = guests.Where(g => g.Connected).ToList();
    // Colours by place in the session: the host 0, guests 1, 2, …
    var all = new List<(Peer? peer, CursorInfo c)>();
-   var own = OwnCursor();
    if (own != null) { own.Color = 0; all.Add((null, own)); }
    for (int i = 0; i < connected.Count; i++) if (peerCursors.TryGetValue(connected[i], out var pc)) { pc.Color = (byte)(i + 1); all.Add((connected[i], pc)); }
    otherCursors = all.Where(e => e.peer != null).Select(e => e.c).ToList();
    foreach (var g in connected) {
+    if (g.OutgoingCount >= 32) continue; // a slow link gets the next state, not a queue of old ones
     var list = all.Where(e => e.peer != g).Select(e => e.c).Take(CursorWire.MaxCursors).ToList();
     try { g.Send(Kind.Cursors, CursorWire.Encode(list)); } catch (Exception e) { Log.Warning("[RimCoop] Cursor send failed: " + e.Message); }
    }
   } else if (client != null && client.Connected) {
    var own = OwnCursor();
+   string sig = Signature(own);
+   if (sig == lastOwnSignature && !beat) return;
+   lastOwnSignature = sig; lastCursorSent = now;
    if (own != null && client.OutgoingCount < 32) { try { client.Send(Kind.Cursor, CursorWire.Own(own)); } catch { } }
   }
+ }
+
+ /// <summary>What a cursor frame would say: equal text means nothing worth sending changed (the mouse moves under a hundredth of a cell are not).</summary>
+ static string Signature(CursorInfo? c) {
+  if (c == null) return "-";
+  var sb = new System.Text.StringBuilder();
+  sb.Append(c.World ? 'w' : 'm').Append(c.Map).Append(':').Append(c.Tile).Append(':').Append(c.Layer).Append(':').Append(c.PlacingGravship ? 'g' : '-');
+  sb.Append(':').Append((int)(c.X * 20f)).Append(',').Append((int)(c.Z * 20f)).Append(':').Append((int)(c.CamX * 4f)).Append(',').Append((int)(c.CamZ * 4f));
+  foreach (var t in c.Things) sb.Append('#').Append(t);
+  foreach (var t in c.WorldObjects) sb.Append('^').Append(t);
+  return sb.ToString();
  }
 
  static void ClearCursors() { peerCursors.Clear(); otherCursors = new List<CursorInfo>(); }
@@ -115,6 +140,22 @@ internal static class CoopCursorsUi {
   return things.TryGetValue(id, out var thing) && thing.Spawned && thing.Map == map ? thing : null;
  }
 
+ // Cursors arrive up to 20 times a second; the drawn point eases toward the latest one so the motion looks continuous.
+ static readonly Dictionary<string, Vector2> shownAt = new Dictionary<string, Vector2>();
+ static int shownFrame = -1;
+ static float shownDt;
+ static Vector2 Smoothed(CursorInfo c, int map) {
+  if (shownFrame != Time.frameCount) { shownFrame = Time.frameCount; shownDt = Mathf.Min(Time.unscaledDeltaTime, 0.1f); }
+  var target = new Vector2(c.X, c.Z);
+  string key = c.Name + "@" + map;
+  if (!shownAt.TryGetValue(key, out var cur) || (cur - target).sqrMagnitude > 400f) cur = target;
+  else if (shownFrame != lastSmoothFrame(key)) cur = Vector2.Lerp(cur, target, 1f - Mathf.Exp(-shownDt * 22f));
+  shownAt[key] = cur;
+  return cur;
+ }
+ static readonly Dictionary<string, int> smoothFrames = new Dictionary<string, int>();
+ static int lastSmoothFrame(string key) { smoothFrames.TryGetValue(key, out int f); smoothFrames[key] = shownFrame; return f; }
+
  /// <summary>On the map: other players' cursors and a frame around what each of them has selected.</summary>
  internal static void DrawMap() {
   var cursors = Session.OtherCursors;
@@ -129,7 +170,8 @@ internal static class CoopCursorsUi {
     if (thing != null) Frame(thing, color);
    }
    if (c.World || c.Map != map.uniqueID) continue;
-   Vector2 screen = new Vector3(c.X, 0f, c.Z).MapToUIPosition();
+   var shown = Smoothed(c, map.uniqueID);
+   Vector2 screen = new Vector3(shown.x, 0f, shown.y).MapToUIPosition();
    Dot(screen, color, c.Name);
   }
   if (RimCoopSettings.Current.showPlayerStrip) Strip(cursors, TopY);
@@ -186,20 +228,37 @@ internal static class CoopCursorsUi {
 
  // Player strip (top right, from the right edge): click a name to look where that player looks; the host
  // can right-click a name to remove that player.
+ // Text.CalcSize is not cached in 1.7 and Translate allocates: both ran for every player on every frame.
+ static readonly Dictionary<string, float> nameWidths = new Dictionary<string, float>();
+ static readonly Dictionary<string, string> stripTips = new Dictionary<string, string>();
+ static bool tipsHosting;
+ static float NameWidth(string name) {
+  if (!nameWidths.TryGetValue(name, out float w)) { if (nameWidths.Count > 64) nameWidths.Clear(); nameWidths[name] = w = Text.CalcSize(name).x; }
+  return w;
+ }
+ static string StripTip(string name) {
+  if (tipsHosting != Session.Hosting) { stripTips.Clear(); tipsHosting = Session.Hosting; }
+  if (!stripTips.TryGetValue(name, out var tip)) {
+   if (stripTips.Count > 64) stripTips.Clear();
+   stripTips[name] = tip = "RimCoop.JumpToPlayer".Translate(name).ToString() + (Session.Hosting ? "\n" + "RimCoop.Kick.StripTip".Translate().ToString() : "");
+  }
+  return tip;
+ }
+
  static void Strip(IReadOnlyList<CursorInfo> cursors, float y) {
   Text.Font = GameFont.Small;
   float total = 0f;
-  foreach (var c in cursors) total += Text.CalcSize(c.Name).x + 22f + 6f;
+  foreach (var c in cursors) total += NameWidth(c.Name) + 22f + 6f;
   float x = Math.Max(EdgeGap, UI.screenWidth - EdgeGap - total + 6f);
   foreach (var c in cursors) {
-   float w = Text.CalcSize(c.Name).x + 22f;
+   float w = NameWidth(c.Name) + 22f;
    var rect = new Rect(x, y, w, 24f);
    Widgets.DrawBoxSolid(rect, new Color(0f, 0f, 0f, 0.45f));
    GUI.color = Session.CursorColor(c.Color);
    Widgets.Label(new Rect(rect.x + 6f, rect.y + 2f, rect.width, rect.height), "● " + c.Name);
    GUI.color = Color.white;
    if (Widgets.ButtonInvisible(rect)) Jump(c);
-   TooltipHandler.TipRegion(rect, "RimCoop.JumpToPlayer".Translate(c.Name).ToString() + (Session.Hosting ? "\n" + "RimCoop.Kick.StripTip".Translate().ToString() : ""));
+   TooltipHandler.TipRegion(rect, StripTip(c.Name));
    if (Session.Hosting && Event.current.type == EventType.MouseDown && Event.current.button == 1 && Mouse.IsOver(rect)) {
     string who = c.Name;
     Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { new FloatMenuOption("RimCoop.Kick.Button".Translate() + ": " + who, () => Session.KickByName(who)) }));
