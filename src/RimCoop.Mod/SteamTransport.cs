@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using RimCoop.Core;
 using Steamworks;
@@ -39,6 +40,119 @@ internal static class SteamTransport {
   Log.Message("[RimCoop] Steam link to " + s.Remote + ": " + (link.m_bConnectionActive != 0 ? "active" : "not active") + (link.m_bUsingRelay != 0 ? ", via Steam relay" : ", direct")
    + "; ours waiting " + pending / 1024 + " KB, handed to Steam " + s.SentBytes / 1024 + " KB, in Steam's queue " + link.m_nBytesQueuedForSend / 1024 + " KB (" + link.m_nPacketsQueuedForSend + " packets); received from them " + s.ReceivedBytes / 1024 + " KB; last error " + link.m_eP2PSessionError + ".");
  }
+
+ // ---- the fallback: Steam's newer networking sockets ----
+ // The older P2P packet API above is what a join tries first. On some routes (a Mac guest and a Windows host,
+ // by the logs) it connects and passes the first kilobytes, then delivers nothing of the colony. The sockets
+ // API has its own flow control and send buffer; a host always listens on both, and a guest whose join over
+ // P2P stalled goes through sockets on the next try.
+ const int SendReliable = 8;                     // k_nSteamNetworkingSend_Reliable
+ internal const int SocketChunk = 32 * 1024;
+ internal const int StallSeconds = 30;           // legacy join: no more than a header received for this long
+ static HSteamListenSocket listenSocket = HSteamListenSocket.Invalid;
+ static readonly ConcurrentDictionary<uint, SteamStream> byConn = new ConcurrentDictionary<uint, SteamStream>();
+ static readonly ConcurrentDictionary<ulong, bool> socketsFor = new ConcurrentDictionary<ulong, bool>();
+ static Callback<SteamNetConnectionStatusChangedCallback_t>? connStatus;
+ static DateTime nextSocketReport = DateTime.MinValue;
+
+ static SteamNetworkingConfigValue_t[] SocketOptions() {
+  var rate = new SteamNetworkingConfigValue_t(); rate.m_eValue = ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendRateMax; rate.m_eDataType = ESteamNetworkingConfigDataType.k_ESteamNetworkingConfig_Int32; rate.m_val.m_int32 = 8 * 1024 * 1024;
+  var min = new SteamNetworkingConfigValue_t(); min.m_eValue = ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendRateMin; min.m_eDataType = ESteamNetworkingConfigDataType.k_ESteamNetworkingConfig_Int32; min.m_val.m_int32 = 1024 * 1024;
+  var buf = new SteamNetworkingConfigValue_t(); buf.m_eValue = ESteamNetworkingConfigValue.k_ESteamNetworkingConfig_SendBufferSize; buf.m_eDataType = ESteamNetworkingConfigDataType.k_ESteamNetworkingConfig_Int32; buf.m_val.m_int32 = 4 * 1024 * 1024;
+  return new[] { rate, min, buf };
+ }
+
+ static void OnConnStatus(SteamNetConnectionStatusChangedCallback_t change) {
+  try {
+   var info = change.m_info;
+   // A friend is connecting to our listen socket.
+   if (info.m_hListenSocket != HSteamListenSocket.Invalid && change.m_eOldState == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_None
+       && info.m_eState == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_Connecting) {
+    var listener = hostListener;
+    if (listener == null) { SteamNetworkingSockets.CloseConnection(change.m_hConn, 0, "not hosting", false); return; }
+    var res = SteamNetworkingSockets.AcceptConnection(change.m_hConn);
+    if (res != EResult.k_EResultOK) { SteamNetworkingSockets.CloseConnection(change.m_hConn, 0, "accept failed", false); return; }
+    ulong remote = info.m_identityRemote.GetSteamID64();
+    var stream = new SteamStream(remote, incoming: true) { Sockets = true, Conn = change.m_hConn };
+    if (streams.TryRemove(remote, out var old)) { old.Fail("Replaced"); CloseSocket(old); }
+    streams[remote] = stream;
+    byConn[change.m_hConn.m_HSteamNetConnection] = stream;
+    new Thread(() => Handshake(stream, listener)) { IsBackground = true, Name = "RimCoop Steam handshake" }.Start();
+   }
+  } catch (Exception e) { Log.Warning("[RimCoop] Steam sockets: " + e.Message); }
+ }
+
+ static void CloseSocket(SteamStream s) {
+  if (!s.Sockets || s.Conn == HSteamNetConnection.Invalid) return;
+  byConn.TryRemove(s.Conn.m_HSteamNetConnection, out _);
+  try { SteamNetworkingSockets.CloseConnection(s.Conn, 0, "closed", true); } catch { }   // linger: what is queued still goes out
+ }
+
+ /// <summary>One pass over the sockets streams: connection state, what arrived, what waits to leave.</summary>
+ static bool PumpSockets() {
+  bool busy = false;
+  foreach (var s in streams.Values) {
+   if (!s.Sockets || s.Conn == HSteamNetConnection.Invalid) continue;
+   if (!SteamNetworkingSockets.GetConnectionInfo(s.Conn, out SteamNetConnectionInfo_t info)) { s.Fail("The Steam connection is gone"); continue; }
+   var state = info.m_eState;
+   bool up = state == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_Connected;
+   bool ended = state == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer || state == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ProblemDetectedLocally || state == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_None;
+   if (up || ended) {
+    var ptrs = new IntPtr[32];
+    int n;
+    while ((n = SteamNetworkingSockets.ReceiveMessagesOnConnection(s.Conn, ptrs, ptrs.Length)) > 0) {
+     for (int i = 0; i < n; i++) {
+      var m = SteamNetworkingMessage_t.FromIntPtr(ptrs[i]);
+      var copy = new byte[m.m_cbSize];
+      Marshal.Copy(m.m_pData, copy, 0, copy.Length);
+      SteamNetworkingMessage_t.Release(ptrs[i]);
+      s.Receive(copy);
+     }
+     busy = true;
+    }
+   }
+   if (ended) {
+    s.Fail(state == ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer ? "The other player closed the connection" : "Steam could not reach the other player (reason " + info.m_eEndReason + ")");
+    CloseSocket(s);
+    continue;
+   }
+   if (!up) continue;
+   while (s.PeekOutgoing(out var data)) {
+    var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
+    EResult res;
+    try { res = SteamNetworkingSockets.SendMessageToConnection(s.Conn, pin.AddrOfPinnedObject(), (uint)data.Length, SendReliable, out _); }
+    finally { pin.Free(); }
+    if (res == EResult.k_EResultOK) { s.DropOutgoing(); s.CountSent(data.Length); busy = true; }
+    else if (res == EResult.k_EResultLimitExceeded) break;      // Steam's send buffer is full: the rest waits
+    else { s.Fail("Steam refused to send (" + res + ")"); break; }
+   }
+   ReportSocket(s, info);
+  }
+  return busy;
+ }
+
+ static void ReportSocket(SteamStream s, SteamNetConnectionInfo_t info) {
+  var now = DateTime.UtcNow;
+  if (now < nextSocketReport || (now - s.Created).TotalSeconds > 180) return;
+  nextSocketReport = now.AddSeconds(5);
+  var st = new SteamNetConnectionRealTimeStatus_t();
+  var lanes = new SteamNetConnectionRealTimeLaneStatus_t();
+  if (SteamNetworkingSockets.GetConnectionRealTimeStatus(s.Conn, ref st, 0, ref lanes) != EResult.k_EResultOK) return;
+  Log.Message("[RimCoop] Steam sockets to " + s.Remote + ": ping " + st.m_nPing + " ms, " + ((uint)info.m_idPOPRelay != 0 ? "via Steam relay" : "direct")
+   + ", out " + (int)st.m_flOutBytesPerSec / 1024 + " KB/s, in " + (int)st.m_flInBytesPerSec / 1024 + " KB/s; ours waiting " + s.PendingBytes / 1024 + " KB, in Steam's buffer " + st.m_cbPendingReliable / 1024 + " KB, unacknowledged " + st.m_cbSentUnackedReliable / 1024 + " KB; received " + s.ReceivedBytes / 1024 + " KB.");
+ }
+
+ /// <summary>A join over P2P packets that got no more than a header for 30 s goes through sockets on the next try.</summary>
+ static void WatchLegacyJoin(SteamStream s) {
+  if (s.Sockets || s.Incoming || !s.Handshaken || s.StalledChecked) return;
+  if ((DateTime.UtcNow - s.WelcomeAt).TotalSeconds < StallSeconds) return;
+  s.StalledChecked = true;
+  if (s.ReceivedBytes - s.ReceivedAtWelcome > 16 * 1024) return;
+  socketsFor[s.Remote] = true;
+  Log.Message("[RimCoop] Steam P2P packets from " + s.Remote + " stalled (" + (s.ReceivedBytes - s.ReceivedAtWelcome) + " bytes in " + StallSeconds + " s after the welcome); the next try goes through Steam sockets.");
+  s.Fail("Steam P2P delivered no data; trying Steam sockets");
+ }
+
  internal const string AddressPrefix = "steam:";
  const string PresenceKey = "rimcoop";
 
@@ -70,6 +184,7 @@ internal static class SteamTransport {
    callbacksMade = true;
    sessionRequest = Callback<P2PSessionRequest_t>.Create(OnSessionRequest);
    sessionFail = Callback<P2PSessionConnectFail_t>.Create(OnSessionFail);
+   connStatus = Callback<SteamNetConnectionStatusChangedCallback_t>.Create(OnConnStatus);
    joinRequested = Callback<GameRichPresenceJoinRequested_t>.Create(OnJoinRequested);
   }
   if (Interlocked.Exchange(ref pumpRunning, 1) == 0) {
@@ -89,6 +204,13 @@ internal static class SteamTransport {
   if (!Available) return;
   EnsureStarted();
   hostListener = listener;
+  try {
+   if (listenSocket == HSteamListenSocket.Invalid) {
+    SteamNetworkingUtils.InitRelayNetworkAccess();
+    var options = SocketOptions();
+    listenSocket = SteamNetworkingSockets.CreateListenSocketP2P(0, options.Length, options);
+   }
+  } catch (Exception e) { Log.Warning("[RimCoop] Steam sockets listener: " + e.Message); }
   hostAdvertised = visibility != InviteOnly;
   string me = MyId.ToString(CultureInfo.InvariantCulture);
   if (hostAdvertised) {
@@ -101,6 +223,8 @@ internal static class SteamTransport {
 
  internal static void StopHosting() {
   hostListener = null;
+  try { if (listenSocket != HSteamListenSocket.Invalid) SteamNetworkingSockets.CloseListenSocket(listenSocket); } catch { }
+  listenSocket = HSteamListenSocket.Invalid;
   if (hostAdvertised && Available) {
    try {
     SteamFriends.SetRichPresence(PresenceKey, "");
@@ -108,7 +232,7 @@ internal static class SteamTransport {
    } catch { }
   }
   hostAdvertised = false;
-  foreach (var s in streams.Values.ToList()) if (s.Incoming) s.Fail("Host stopped");
+  foreach (var s in streams.Values.ToList()) if (s.Incoming) { s.Fail("Host stopped"); CloseSocket(s); }
  }
 
  // The status key is shown in Steam's game info. Friend-list text via steam_display
@@ -174,6 +298,17 @@ internal static class SteamTransport {
   if (streams.TryRemove(host, out var old)) old.Fail("Replaced");
   streams[host] = stream;
   try {
+   if (socketsFor.ContainsKey(host)) {
+    SteamNetworkingUtils.InitRelayNetworkAccess();
+    var options = SocketOptions();
+    var identity = new SteamNetworkingIdentity();
+    identity.SetSteamID64(host);
+    var conn = SteamNetworkingSockets.ConnectP2P(ref identity, 0, options.Length, options);
+    if (conn == HSteamNetConnection.Invalid) throw new IOException("Steam refused to open a connection");
+    stream.Sockets = true; stream.Conn = conn;
+    byConn[conn.m_HSteamNetConnection] = stream;
+    Log.Message("[RimCoop] Joining " + host + " through Steam sockets (the P2P packets stalled earlier).");
+   }
    stream.ReadTimeout = 20000;   // the first route through Steam's relays can take several seconds
    Wire.Write(stream, new Frame { Kind = Kind.Hello, Sequence = 1, Payload = Wire.Hello(token, fingerprint) });
    var reply = Wire.Read(stream);
@@ -184,6 +319,7 @@ internal static class SteamTransport {
    }
    if (reply.Kind == Kind.Error && reply.Sequence == 1) throw Wire.ReadRefusal(reply.Payload);
    if (reply.Kind != Kind.Welcome || reply.Sequence != 1) throw new JoinRefusedException(Wire.RefuseHandshake, "", Array.Empty<byte>());
+   stream.MarkWelcome();
    return new Peer(stream, () => Close(host));
   } catch (TimeoutException) { Close(host); throw new IOException("The host did not answer through Steam"); }
   catch { Close(host); throw; }
@@ -260,6 +396,8 @@ internal static class SteamTransport {
      if (streams.TryGetValue(remote.m_SteamID, out var s)) s.Fail("The other player closed the connection");
     }
     foreach (var s in streams.Values) {
+     if (s.Sockets) continue;
+     WatchLegacyJoin(s);
      // Steam P2P keeps what is sent in its own queue and delivers it at the speed of the link. Pushing a
      // whole colony (megabytes) into it at once left the other player with no data at all for minutes, so
      // hand it more only while its queue is short.
@@ -272,6 +410,7 @@ internal static class SteamTransport {
      }
      ReportLink(s);
     }
+    if (PumpSockets()) busy = true;
    } catch (Exception e) { Log.Warning("[RimCoop] Steam pump: " + e.Message); Thread.Sleep(100); }
    idle:
    if (!busy) Thread.Sleep(Available ? 2 : 200);
@@ -312,10 +451,11 @@ internal static class SteamTransport {
  }
 
  internal static void Close(ulong remote) {
-  if (streams.TryRemove(remote, out var s)) s.Fail("Closed");
+  if (streams.TryRemove(remote, out var s)) { s.Fail("Closed"); CloseSocket(s); }
   if (remote == connectingTo) connectingTo = 0;
   if (!Available) return;
   try {
+   if (s != null && s.Sockets) return;
    SteamNetworking.SendP2PPacket(new CSteamID(remote), new byte[] { 0 }, 1, EP2PSend.k_EP2PSendReliable, ControlChannel);
    new Timer(_ => { try { SteamNetworking.CloseP2PSessionWithUser(new CSteamID(remote)); } catch { } }, null, 1000, Timeout.Infinite);
   } catch { }
@@ -338,6 +478,12 @@ internal sealed class SteamStream : Stream {
  internal bool PeekOutgoing(out byte[] data) => outgoing.TryPeek(out data!);
  internal void DropOutgoing() => outgoing.TryDequeue(out _);
  internal readonly DateTime Created = DateTime.UtcNow;
+ internal bool Sockets;
+ internal HSteamNetConnection Conn = HSteamNetConnection.Invalid;
+ internal bool Handshaken, StalledChecked;
+ internal DateTime WelcomeAt;
+ internal long ReceivedAtWelcome;
+ internal void MarkWelcome() { WelcomeAt = DateTime.UtcNow; ReceivedAtWelcome = ReceivedBytes; Handshaken = true; }
  long pendingBytes, sentBytes, receivedBytes;
  internal long PendingBytes => Interlocked.Read(ref pendingBytes);
  internal long SentBytes => Interlocked.Read(ref sentBytes);
@@ -365,8 +511,9 @@ internal sealed class SteamStream : Stream {
  public override void Write(byte[] buffer, int index, int count) {
   if (error != null) throw new IOException(error);
   // Wire writes a frame as a few small writes; they are sent as they come (Steam keeps their order).
-  for (int at = 0; at < count; at += SteamTransport.ChunkSize) {
-   int n = Math.Min(SteamTransport.ChunkSize, count - at);
+  int chunk = Sockets ? SteamTransport.SocketChunk : SteamTransport.ChunkSize;
+  for (int at = 0; at < count; at += chunk) {
+   int n = Math.Min(chunk, count - at);
    var copy = new byte[n];
    Buffer.BlockCopy(buffer, index + at, copy, 0, n);
    Interlocked.Add(ref pendingBytes, n);
