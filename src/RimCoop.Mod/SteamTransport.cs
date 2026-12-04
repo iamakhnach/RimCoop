@@ -318,7 +318,7 @@ internal static class SteamTransport {
     try { stream.ReadTimeout = Listener.ApprovalWaitMs; reply = Wire.Read(stream); }
     finally { Listener.AwaitingApproval = false; stream.ReadTimeout = 20000; }
    }
-   if (reply.Kind == Kind.Error && reply.Sequence == 1) throw Wire.ReadRefusal(reply.Payload);
+   if (reply.Kind == Kind.Error && reply.Sequence == 1) { var refusal = Wire.ReadRefusal(reply.Payload); if (refusal.Code == Wire.RefuseMods) Wire.ReadSettingsFrames(stream, refusal); throw refusal; }
    if (reply.Kind != Kind.Welcome || reply.Sequence != 1) throw new JoinRefusedException(Wire.RefuseHandshake, "", Array.Empty<byte>());
    stream.MarkWelcome();
    return new Peer(stream, () => Close(host));
@@ -446,7 +446,7 @@ internal static class SteamTransport {
    stream.ReadTimeout = 10000;
    bool admitted = listener.Admit(stream, "Steam", stream.Remote);
    if (!admitted) {
-    Thread.Sleep(1500);   // let the reason reach the other player
+    Thread.Sleep(listener.ModSettingsFrames.Count > 0 ? 6000 : 1500);   // let the reason (and the host's settings) reach the other player
     Close(stream.Remote);
     return;
    }

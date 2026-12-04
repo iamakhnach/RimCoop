@@ -154,6 +154,13 @@ public static partial class Session {
  static List<string> compatibilityReport=new List<string>();
  /// <summary>Set when the host refused the join (different game or mods, wrong code): shown in the join tab, no retries.</summary>
  internal static string JoinRefused="";
+ /// <summary>One frame per mod that has saved settings small enough to send.</summary>
+ static List<byte[]> SettingsFrames(){
+  var frames=new List<byte[]>();
+  if(LocalModList==null)return frames;
+  foreach(var f in LocalModList.Settings){try{var b=ModListWire.EncodeSettingsFile(f);if(b!=null)frames.Add(b);}catch{}}
+  return frames;
+ }
  internal static string Fingerprint(){
   if(fingerprint!=null)return fingerprint;
   // Same game version, same mods in the same order with the same files, same saved settings of other mods.
@@ -189,7 +196,7 @@ public static partial class Session {
   DevTools.ResetForSession();
   if(Current.ProgramState!=ProgramState.Playing&&Current.ProgramState!=ProgramState.Entry)throw new InvalidOperationException("Open a lobby from the main menu or a loaded colony");
   var otherMultiplayer=ConflictingMultiplayerMod();if(otherMultiplayer!=null)throw new InvalidOperationException("Disable other multiplayer mods first ("+otherMultiplayer+")");
-  bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;var cfg=RimCoopSettings.Current;bool viaSteam=cfg.allowSteam&&SteamTransport.Available;if(!cfg.allowIp&&!viaSteam)throw new InvalidOperationException(CoopUi.T("Host.NoWay"));server=new Listener(address,port,token,Fingerprint(),tcp:cfg.allowIp){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),RimCoopVersion=OwnVersion()};HostAdmission.Attach(server);if(viaSteam)SteamTransport.StartHosting(server,cfg.steamVisibility);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
+  bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;var cfg=RimCoopSettings.Current;bool viaSteam=cfg.allowSteam&&SteamTransport.Available;if(!cfg.allowIp&&!viaSteam)throw new InvalidOperationException(CoopUi.T("Host.NoWay"));server=new Listener(address,port,token,Fingerprint(),tcp:cfg.allowIp){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),ModSettingsFrames=SettingsFrames(),RimCoopVersion=OwnVersion()};HostAdmission.Attach(server);if(viaSteam)SteamTransport.StartHosting(server,cfg.steamVisibility);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
   CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+", room code "+token+(SteamTransport.Available?", Steam on":""));
  }
  public static void Join(string address,int port,string token){

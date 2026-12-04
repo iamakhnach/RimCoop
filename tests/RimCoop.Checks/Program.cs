@@ -41,6 +41,13 @@ Check("loopback handshake, snapshot, command, reconnect",()=>{
   }
  }
 });
+Check("a mods refusal brings the host's settings, one frame per mod",()=>{
+ var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
+ var big=new ModSettingsFile{Key="a.b/AMod",Hash="H1",Content=new string('x',3*1024*1024)};var small=new ModSettingsFile{Key="c.d/CMod",Hash="H2",Content="<s/>"};
+ using var listener=new Listener("127.0.0.1",port,"1234567890abcdef","build"){ModSettingsFrames=new System.Collections.Generic.List<byte[]>{ModListWire.EncodeSettingsFile(big)!,ModListWire.EncodeSettingsFile(small)!}};
+ try{Listener.Connect("127.0.0.1",port,"1234567890abcdef","other");Assert(false);}
+ catch(JoinRefusedException e){Assert(e.Code==Wire.RefuseMods&&e.Settings.Count==2&&ModListWire.DecodeSettingsFile(e.Settings[0]).Content.Length==big.Content.Length&&ModListWire.DecodeSettingsFile(e.Settings[1]).Content=="<s/>");}
+});
 Check("admission rule: known players, right code, no code, wrong code",()=>{
  Assert(Wire.Decide(false,false,true,true,true)==Wire.Admission.Accept&&Wire.Decide(false,true,true,true,false)==Wire.Admission.Accept);
  Assert(Wire.Decide(true,true,false,true,true)==Wire.Admission.Ask&&Wire.Decide(true,true,false,true,false)==Wire.Admission.Accept&&Wire.Decide(true,true,true,false,true)==Wire.Admission.Accept);
@@ -389,7 +396,7 @@ Check("mod lists roundtrip and their differences are named",()=>{
  ModListInfo L(params (string id,string files,ulong ws)[] mods){var m=new ModListInfo{Game="1.6.4871",RimCoop="0.23.0"};foreach(var x in mods)m.Mods.Add(new ModEntry{Id=x.id,Name=x.id.ToUpperInvariant(),Files=x.files,Workshop=x.ws,Official=x.id.StartsWith("ludeon.")});return m;}
  var host=L(("ludeon.rimworld","",0),("brrainz.harmony","1 files A",2009463077),("stickeers.rimcoop","9 files R",0),("a.b","3 files X",11),("c.d","2 files Y",0));
  host.Settings.Add(new ModSettingsFile{Key="a.b/AMod",Hash="H1",Content="<x/>"});host.Values.Add(new KeyValuePair<string,string>("haul","on"));
- var back=ModListWire.Decode(ModListWire.Encode(host));Assert(back.Mods.Count==5&&back.Mods[3].Workshop==11&&back.Settings[0].Content=="<x/>"&&back.Values[0].Value=="on"&&back.Game=="1.6.4871");
+ var back=ModListWire.Decode(ModListWire.Encode(host));Assert(back.Mods.Count==5&&back.Mods[3].Workshop==11&&back.Settings[0].Content==""&&back.Settings[0].Hash=="H1"&&ModListWire.DecodeSettingsFile(ModListWire.EncodeSettingsFile(host.Settings[0])!).Content=="<x/>"&&ModListWire.EncodeSettingsFile(new ModSettingsFile{Key="k",Hash="h",Content=new string((char)65,1)})!=null&&back.Values[0].Value=="on"&&back.Game=="1.6.4871");
  var same=ModListDiff.Compare(host,ModListWire.Decode(ModListWire.Encode(host)));Assert(same.Same);
  var mine=L(("ludeon.rimworld","",0),("brrainz.harmony_steam","1 files A",2009463077),("c.d","2 files Z",0),("stickeers.rimcoop","9 files Q",0),("e.f","1 files E",0));
  mine.Settings.Add(new ModSettingsFile{Key="e.f/EMod",Hash="H9"});

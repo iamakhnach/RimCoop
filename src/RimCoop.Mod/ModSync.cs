@@ -48,7 +48,7 @@ public static partial class Session {
   foreach (var s in settingsFiles) {
    if (!settingHashes.TryGetValue(s.Key, out var hash)) continue;
    string content = "";
-   try { var fi = new FileInfo(s.Value); if (fi.Exists && fi.Length <= ModListWire.MaxSettingsText / 4 * 3) content = Convert.ToBase64String(File.ReadAllBytes(s.Value)); } catch { }
+   try { var fi = new FileInfo(s.Value); if (fi.Exists && fi.Length <= 8 * 1024 * 1024) content = Convert.ToBase64String(File.ReadAllBytes(s.Value)); } catch { }
    info.Settings.Add(new ModSettingsFile { Key = s.Key, Hash = hash, Content = content });
   }
   info.Values.AddRange(values);
@@ -77,6 +77,13 @@ public static partial class Session {
     try {
      Fingerprint();
      HostModList = e.Extra.Length > 0 ? ModListWire.Decode(e.Extra) : null;
+     if (HostModList != null) foreach (var frame in e.Settings) {
+      try {
+       var file = ModListWire.DecodeSettingsFile(frame);
+       var entry = HostModList.Settings.FirstOrDefault(x => x.Key == file.Key && x.Hash == file.Hash);
+       if (entry != null) entry.Content = file.Content;
+      } catch (Exception x) { Log.Warning("[RimCoop] A settings file of the host could not be read: " + x.Message); }
+     }
      if (HostModList != null && LocalModList != null) ModDiff = ModListDiff.Compare(HostModList, LocalModList);
     } catch (Exception x) { Log.Warning("[RimCoop] Could not read the host's mod list: " + x.Message); }
     if (HostModList != null) Log.Message("[RimCoop] Host mods:\n  " + string.Join("\n  ", HostModList.Mods.Select(m => m.Id + " " + m.Files)));

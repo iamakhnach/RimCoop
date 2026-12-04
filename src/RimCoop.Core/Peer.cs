@@ -210,6 +210,8 @@ public sealed class Listener : IDisposable {
  public string Token=>token;public string Fingerprint=>fingerprint;
  /// <summary>The host's mod list (ModListWire), sent with a "mods" refusal so the guest can see and fix what differs.</summary>
  public byte[] ModList=Array.Empty<byte>();
+ /// <summary>The host's settings files, one frame per mod (ModListWire.EncodeSettingsFile), sent after a "mods" refusal.</summary>
+ public System.Collections.Generic.List<byte[]> ModSettingsFrames=new System.Collections.Generic.List<byte[]>();
  /// <summary>The host's RimCoop version text, sent with a "protocol" refusal.</summary>
  public string RimCoopVersion="";
  /// <summary>Joins this host refused (refusal codes), for telling the host.</summary>
@@ -246,7 +248,10 @@ public sealed class Listener : IDisposable {
   catch(JoinRefusedException e){code=e.Code;if(code==Wire.RefuseMods){extra=ModList;RefusedModLists.Enqueue(e.Extra);}}
   catch(Exception){code=Wire.RefuseHandshake;}
   Refused.Enqueue(code);
-  try{Wire.Write(s,new Frame{Kind=Kind.Error,Sequence=1,Payload=Wire.Refusal(code,detail,extra)});}catch{}
+  try{
+   Wire.Write(s,new Frame{Kind=Kind.Error,Sequence=1,Payload=Wire.Refusal(code,detail,extra)});
+   if(code==Wire.RefuseMods)Wire.WriteSettingsFrames(s,ModSettingsFrames);
+  }catch{}
   return false;
  }
  public static Peer Connect(string address,int port,string token,string fingerprint){
@@ -256,7 +261,7 @@ public sealed class Listener : IDisposable {
    Wire.Write(s,new Frame{Kind=Kind.Hello,Sequence=1,Payload=Wire.Hello(token,fingerprint)});
    var reply=Wire.Read(s);
    if(reply.Kind==Kind.Pending&&reply.Sequence==1){AwaitingApproval=true;try{c.ReceiveTimeout=ApprovalWaitMs;reply=Wire.Read(s);}finally{AwaitingApproval=false;c.ReceiveTimeout=5000;}}
-   if(reply.Kind==Kind.Error&&reply.Sequence==1)throw Wire.ReadRefusal(reply.Payload);if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c);
+   if(reply.Kind==Kind.Error&&reply.Sequence==1){var refusal=Wire.ReadRefusal(reply.Payload);if(refusal.Code==Wire.RefuseMods)Wire.ReadSettingsFrames(s,refusal);throw refusal;}if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c);
   }catch{c.Close();throw;}
  }
  /// <summary>Guest: the host is deciding whether to let this player in.</summary>

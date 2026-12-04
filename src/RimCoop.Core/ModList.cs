@@ -31,8 +31,9 @@ public sealed class ModListInfo {
 }
 
 public static class ModListWire {
- public const int MaxMods = 2000, MaxSettingsText = 256 * 1024;
+ public const int MaxMods = 2000, MaxSettingsFrame = 900 * 1024;
 
+ /// <summary>The list with hashes only: each mod's settings travel in a frame of their own (<see cref="EncodeSettingsFile"/>), so a large file cannot crowd out the list.</summary>
  public static byte[] Encode(ModListInfo m) {
   using (var ms = new MemoryStream()) {
    using (var gz = new GZipStream(ms, CompressionLevel.Optimal, true))
@@ -41,11 +42,31 @@ public static class ModListWire {
     w.Write(Math.Min(m.Mods.Count, MaxMods));
     foreach (var e in m.Mods.Take(MaxMods)) { w.Write(e.Id); w.Write(e.Name); w.Write(e.Version); w.Write(e.Files); w.Write(e.Workshop); w.Write(e.Official); }
     w.Write(m.Settings.Count);
-    foreach (var e in m.Settings) { w.Write(e.Key); w.Write(e.Hash); w.Write(e.Content.Length > MaxSettingsText ? "" : e.Content); }
+    foreach (var e in m.Settings) { w.Write(e.Key); w.Write(e.Hash); w.Write(""); }
     w.Write(m.Values.Count);
     foreach (var e in m.Values) { w.Write(e.Key); w.Write(e.Value); }
    }
    return ms.ToArray();
+  }
+ }
+
+ /// <summary>One mod's saved settings as a compressed frame; null when even compressed it does not fit in one frame.</summary>
+ public static byte[]? EncodeSettingsFile(ModSettingsFile f) {
+  if (f.Content.Length == 0) return null;
+  using (var ms = new MemoryStream()) {
+   using (var gz = new GZipStream(ms, CompressionLevel.Optimal, true))
+   using (var w = new BinaryWriter(gz, Encoding.UTF8)) { w.Write("modsettings-1"); w.Write(f.Key); w.Write(f.Hash); w.Write(f.Content); }
+   return ms.Length > MaxSettingsFrame ? null : ms.ToArray();
+  }
+ }
+ public static ModSettingsFile DecodeSettingsFile(byte[] bytes) {
+  using (var ms = new MemoryStream(bytes, false))
+  using (var gz = new GZipStream(ms, CompressionMode.Decompress))
+  using (var r = new BinaryReader(gz, Encoding.UTF8)) {
+   if (r.ReadString() != "modsettings-1") throw new InvalidDataException("Unknown settings format");
+   var f = new ModSettingsFile { Key = r.ReadString(), Hash = r.ReadString(), Content = r.ReadString() };
+   if (f.Content.Length > 64 * 1024 * 1024) throw new InvalidDataException("Settings too large");
+   return f;
   }
  }
 
