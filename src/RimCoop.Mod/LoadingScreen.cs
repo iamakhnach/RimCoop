@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 using Verse;
@@ -60,6 +61,7 @@ internal static class LoadingScreen {
   int bar = busy.IndexOf('|');
   string kind = bar < 0 ? busy : busy.Substring(0, bar), arg = bar < 0 ? "" : busy.Substring(bar + 1);
   switch (kind) {
+   case "setup": title = T("Loading.Setup"); break;
    case "world": title = T("Loading.World"); break;
    case "map": title = T("Loading.Map"); break;
    case "load": title = arg.Length > 0 ? T("Loading.Save", arg) : T("Loading.SaveNoName"); break;
@@ -111,6 +113,46 @@ public sealed class Window_CoopLoading : Window {
  public override Vector2 InitialSize => new Vector2(UI.screenWidth, UI.screenHeight);
  protected override void SetInitialSizeAndPosition() => windowRect = new Rect(0f, 0f, UI.screenWidth, UI.screenHeight);
 
+ /// <summary>The host is setting up a new colony and chose not to show it: a calm screen instead of the setup pages.</summary>
+ void DrawSetupStub(Rect rect, string what) {
+  // A soft glow behind the panel.
+  float t = Time.realtimeSinceStartup;
+  float pulse = 0.5f + 0.5f * Mathf.Sin(t * 1.2f);
+  var center = rect.center;
+  Widgets.DrawBoxSolid(new Rect(center.x - 340f, center.y - 250f, 680f, 500f), new Color(0.35f, 0.28f, 0.14f, 0.05f + 0.03f * pulse));
+  float w = Math.Min(620f, rect.width - 60f), h = 400f;
+  var panel = new Rect(center.x - w / 2f, center.y - h / 2f, w, h);
+  Widgets.DrawMenuSection(panel);
+  var r = panel.ContractedBy(26f);
+  LoadingMascot.Draw(new Rect(r.center.x - 100f, r.y - 6f, 200f, 130f), LoadingMascot.Scene.World);
+  float y = r.y + 134f;
+  string host = Session.Players.FirstOrDefault(p => p.Host)?.Name ?? T("RoleHost");
+  int dots = (int)(t * 2f) % 4;
+  Text.Font = GameFont.Medium; GUI.color = Accent; Text.Anchor = TextAnchor.UpperCenter;
+  Widgets.Label(new Rect(r.x, y, r.width, 36f), T("Loading.Setup") + new string('.', dots));
+  Text.Font = GameFont.Small; GUI.color = Color.white;
+  y += 44f;
+  string line = T("Loading.SetupText", host.Colorize(Accent));
+  float lh = Text.CalcHeight(line, r.width);
+  Widgets.Label(new Rect(r.x, y, r.width, lh), line);
+  y += lh + 14f;
+  // A slow stripe: nothing to wait for but the host.
+  var bar = new Rect(r.x + 40f, y, r.width - 80f, 8f);
+  Widgets.DrawBoxSolid(bar, new Color(1f, 1f, 1f, 0.07f));
+  float p0 = (t * 0.35f) % 1.4f - 0.2f;
+  var seg = new Rect(bar.x + bar.width * Mathf.Clamp01(p0), bar.y, bar.width * 0.2f, bar.height);
+  seg.xMax = Math.Min(seg.xMax, bar.xMax);
+  if (seg.width > 0f) Widgets.DrawBoxSolid(seg, new Color(0.85f, 0.75f, 0.55f, 0.5f));
+  y += 22f;
+  GUI.color = Subtle; Text.Font = GameFont.Tiny;
+  Widgets.Label(new Rect(r.x, y, r.width, 40f), T("Loading.SetupHint"));
+  Text.Font = GameFont.Small; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+  float by = panel.yMax - 22f - 32f;
+  if (Widgets.ButtonText(new Rect(panel.center.x - 186f, by, 180f, 32f), T("Loading.SetupChat"))) LoadingScreen.Hide(what);
+  if (Widgets.ButtonText(new Rect(panel.center.x + 6f, by, 180f, 32f), T("Loading.Leave")))
+   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("Loading.LeaveConfirm"), Session.Stop, true));
+ }
+
  public override void DoWindowContents(Rect rect) {
   windowRect = new Rect(0f, 0f, UI.screenWidth, UI.screenHeight);
   string what = LoadingScreen.Waiting(out string title, out _);
@@ -118,6 +160,7 @@ public sealed class Window_CoopLoading : Window {
   if (what.Length == 0) return;
   // Opaque: nothing of the menu behind (a Steam message box, the lobby) shows through.
   Widgets.DrawBoxSolid(rect, new Color(0.035f, 0.035f, 0.045f, 1f));
+  if (what == "setup") { DrawSetupStub(rect, what); return; }
 
   float artHeight = Mathf.Clamp(rect.height - 440f, 0f, 88f);
   if (artHeight < 38f) artHeight = 0f;

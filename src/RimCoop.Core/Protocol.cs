@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 
 namespace RimCoop.Core {
-public enum Kind : byte { Hello=1, Welcome=2, Snapshot=3, Speed=4, Result=5, Error=6, Ping=7, MapBegin=8, MapCells=9, MapEntities=10, MapEnd=11, Command=12, CommandResult=13, DeltaBegin=14, DeltaCells=15, DeltaEntities=16, DeltaRemoves=17, DeltaEnd=18, MapAck=19, MapRequest=20, BuildMenu=21, MapZones=22, DeltaZones=23, ZoneMenu=24, WorldState=25, WorkState=26, ResearchState=27,ProductionState=28,AreaState=29,PawnPolicyState=30,PawnCareState=31,PolicyEditorState=32,BuildingState=33,ColonyInfo=34,ObjectInfo=35,VisualState=36,VisualAsset=37,VisualRequest=38,PlanetState=39,NativePanel=40,LobbyState=41,LobbyChat=42,LobbyScreen=43,GameStateBegin=44,GameStateChunk=45,GameStateEnd=46,Step=47,StepReady=48,RandSync=49,Desync=50,LockState=51,FilthSync=52,PatherSync=53,ResyncRequest=54, Profile=55, Roster=56, Cursor=57, Cursors=58, LobbyScreenAck=59, LobbyPoint=60, LobbyBlob=61, LobbyStatus=62, Pending=63, GravshipReceipt=64 }
+public enum Kind : byte { Hello=1, Welcome=2, Snapshot=3, Speed=4, Result=5, Error=6, Ping=7, MapBegin=8, MapCells=9, MapEntities=10, MapEnd=11, Command=12, CommandResult=13, DeltaBegin=14, DeltaCells=15, DeltaEntities=16, DeltaRemoves=17, DeltaEnd=18, MapAck=19, MapRequest=20, BuildMenu=21, MapZones=22, DeltaZones=23, ZoneMenu=24, WorldState=25, WorkState=26, ResearchState=27,ProductionState=28,AreaState=29,PawnPolicyState=30,PawnCareState=31,PolicyEditorState=32,BuildingState=33,ColonyInfo=34,ObjectInfo=35,VisualState=36,VisualAsset=37,VisualRequest=38,PlanetState=39,NativePanel=40,LobbyState=41,LobbyChat=42,LobbyScreen=43,GameStateBegin=44,GameStateChunk=45,GameStateEnd=46,Step=47,StepReady=48,RandSync=49,Desync=50,LockState=51,FilthSync=52,PatherSync=53,ResyncRequest=54, Profile=55, Roster=56, Cursor=57, Cursors=58, LobbyScreenAck=59, LobbyPoint=60, LobbyBlob=61, LobbyStatus=62, Pending=63, GravshipReceipt=64, Kick=65 }
 /// <summary>The other side runs another RimCoop protocol: its frames cannot be read, except the handshake refusal.</summary>
 public sealed class ProtocolMismatchException : IOException { public readonly int Remote; public ProtocolMismatchException(int remote) : base("Protocol mismatch") { Remote = remote; } }
 /// <summary>The host refused the join; <see cref="Code"/> says why (see <see cref="Wire.RefuseCode"/>), <see cref="Extra"/> carries details (the host's mod list).</summary>
@@ -95,7 +95,7 @@ public static class Wire {
   return Admission.Refuse;
  }
  /// <summary>Why a host refuses a join. The guest shows each in its own words (and language).</summary>
- public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full", RefuseDeclined="declined";
+ public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full", RefuseDeclined="declined", RefuseKicked="kicked";
  const string RefusalMark="RIMCOOP-REFUSED";
  /// <summary>A refusal: a code, a detail (for "protocol": the host's protocol and RimCoop version) and extra data (for "mods": the host's mod list).</summary>
  public static byte[] Refusal(string code,string detail,byte[]? extra=null)=>Payload(w=>{Text(w,RefusalMark+"\t"+code+"\t"+detail);var x=extra??Array.Empty<byte>();w.Write(x.Length);w.Write(x);});

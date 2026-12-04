@@ -180,13 +180,17 @@ internal static class CoopCursorsUi {
   GUI.color = Color.white;
  }
 
- // The strip sits at the top left, where the game has no panels, so it never covers the bottom bar, the chat or the inspector.
- const float TopY = 8f;
+ // The strip sits at the top right: the top left is the game's resource list, and nothing of the game is at
+ // the top right, so it covers neither the resources, nor the bottom bar, the chat or the inspector.
+ const float TopY = 8f, EdgeGap = 12f;
 
- // Player strip (top left): click a name to look where that player looks.
+ // Player strip (top right, from the right edge): click a name to look where that player looks; the host
+ // can right-click a name to remove that player.
  static void Strip(IReadOnlyList<CursorInfo> cursors, float y) {
-  float x = 12f;
   Text.Font = GameFont.Small;
+  float total = 0f;
+  foreach (var c in cursors) total += Text.CalcSize(c.Name).x + 22f + 6f;
+  float x = Math.Max(EdgeGap, UI.screenWidth - EdgeGap - total + 6f);
   foreach (var c in cursors) {
    float w = Text.CalcSize(c.Name).x + 22f;
    var rect = new Rect(x, y, w, 24f);
@@ -195,7 +199,12 @@ internal static class CoopCursorsUi {
    Widgets.Label(new Rect(rect.x + 6f, rect.y + 2f, rect.width, rect.height), "● " + c.Name);
    GUI.color = Color.white;
    if (Widgets.ButtonInvisible(rect)) Jump(c);
-   TooltipHandler.TipRegion(rect, "RimCoop.JumpToPlayer".Translate(c.Name));
+   TooltipHandler.TipRegion(rect, "RimCoop.JumpToPlayer".Translate(c.Name).ToString() + (Session.Hosting ? "\n" + "RimCoop.Kick.StripTip".Translate().ToString() : ""));
+   if (Session.Hosting && Event.current.type == EventType.MouseDown && Event.current.button == 1 && Mouse.IsOver(rect)) {
+    string who = c.Name;
+    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { new FloatMenuOption("RimCoop.Kick.Button".Translate() + ": " + who, () => Session.KickByName(who)) }));
+    Event.current.Use();
+   }
    x += w + 6f;
   }
   Text.Font = GameFont.Small;

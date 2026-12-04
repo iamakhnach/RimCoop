@@ -444,13 +444,15 @@ internal static class SteamTransport {
  static void Handshake(SteamStream stream, Listener listener) {
   try {
    stream.ReadTimeout = 10000;
-   if (!listener.Admit(stream, "Steam", stream.Remote)) {
+   bool admitted = listener.Admit(stream, "Steam", stream.Remote);
+   if (!admitted) {
     Thread.Sleep(1500);   // let the reason reach the other player
     Close(stream.Remote);
     return;
    }
    ulong remote = stream.Remote;
-   if (!listener.Adopt(new Peer(stream, () => Close(remote)))) Close(remote);
+   var guest = new Peer(stream, () => Close(remote)) { GuestKey = listener.TakeKey(stream) };
+   if (!listener.Adopt(guest)) Close(remote);
   } catch { Close(stream.Remote); }
  }
 
@@ -547,6 +549,7 @@ internal static class SteamJoins {
  internal static void Update() {
   try {
    // Callbacks are made on the game thread, and the packet pump runs whenever Steam does.
+   Session.ShowPendingNotice();
    if (SteamTransport.Available) SteamTransport.EnsureStarted();
    SteamTransport.UpdatePresence();
    if (!commandLineRead) {

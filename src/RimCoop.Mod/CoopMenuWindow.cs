@@ -162,6 +162,11 @@ public sealed class CoopMenuWindow : Window {
   y += 28f;
   y += Hint(new Rect(24f, y, w - 24f, 60f), T(cfg.askNewGuests ? "Host.AskNewHint" : "Host.NoAskHint")) + 8f;
   if (cfg.steamVisibility == SteamTransport.VisibleAsk && cfg.allowSteam && steamUp && !cfg.askNewGuests) y += Colored(new Rect(0f, y, w, 40f), T("Host.AskNeeded"), Warn) + 6f;
+  bool hideBefore = cfg.hideSetup;
+  Widgets.CheckboxLabeled(new Rect(0f, y, w, 28f), T("Host.HideSetup"), ref cfg.hideSetup, placeCheckboxNearText: true);
+  y += 28f;
+  y += Hint(new Rect(24f, y, w - 24f, 60f), T("Host.HideSetupHint")) + 8f;
+  if (hideBefore != cfg.hideSetup) try { cfg.Write(); } catch { }
   hostHeight = y + 10f;
   Widgets.EndScrollView();
 

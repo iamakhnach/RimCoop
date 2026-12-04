@@ -170,7 +170,8 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    GUI.color = Subtle;
    Text.Font = GameFont.Tiny;
    string rate = LinkRate(p.Link);
-   Widgets.Label(new Rect(r.x + 24f, r.y + firstLine, r.width - 30f, r.height - firstLine), rate.Truncate(r.width - 30f));
+   float rateWidth = r.width - 30f - (Session.CanKick(p) ? 84f : 0f);
+   Widgets.Label(new Rect(r.x + 24f, r.y + firstLine, rateWidth, r.height - firstLine), rate.Truncate(rateWidth));
    Text.Font = GameFont.Small;
   }
   var (state, color) = p.State switch {
@@ -184,6 +185,11 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   Widgets.Label(new Rect(r.x + r.width * 0.76f, r.y, r.width * 0.24f - 6f, firstLine), state);
   Text.Anchor = TextAnchor.UpperLeft;
   GUI.color = Color.white;
+  if (Session.CanKick(p)) {
+   Text.Font = GameFont.Tiny;
+   if (Widgets.ButtonText(new Rect(r.xMax - 78f, r.y + firstLine, 72f, r.height - firstLine - 1f), T("Kick.Button"))) Session.AskKick(index, p.Name);
+   Text.Font = GameFont.Small;
+  }
  }
 }
 

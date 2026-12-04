@@ -602,6 +602,21 @@
   <RimCoop.Refused.NeedCode>The host does not know you yet: enter the room code the host sent you.</RimCoop.Refused.NeedCode>
   <RimCoop.Refused.Declined>The host did not let you in, or did not answer in time.</RimCoop.Refused.Declined>
   <RimCoop.HostRefused.Declined>A player did not enter: you did not let them in or did not answer in time.</RimCoop.HostRefused.Declined>
+  <RimCoop.Kick.Button>Remove</RimCoop.Kick.Button>
+  <RimCoop.Kick.Title>Removed from the session</RimCoop.Kick.Title>
+  <RimCoop.Kick.Confirm>Remove {0} from the session? They will not be able to come back until you stop hosting.</RimCoop.Kick.Confirm>
+  <RimCoop.Kick.Done>{0} was removed from the session.</RimCoop.Kick.Done>
+  <RimCoop.Kick.Notice>The host removed you from the session.</RimCoop.Kick.Notice>
+  <RimCoop.Kick.Backup>Your copy of the colony was saved as "{0}".</RimCoop.Kick.Backup>
+  <RimCoop.Kick.StripTip>Right-click: remove this player from the session</RimCoop.Kick.StripTip>
+  <RimCoop.Refused.Kicked>The host removed you from this session.</RimCoop.Refused.Kicked>
+  <RimCoop.HostRefused.Kicked>A player you removed tried to come back and was turned away.</RimCoop.HostRefused.Kicked>
+  <RimCoop.Host.HideSetup>Hide colony creation from players</RimCoop.Host.HideSetup>
+  <RimCoop.Host.HideSetupHint>While you set up a new colony (scenario, storyteller, planet, pawns), players see a waiting screen instead of your setup pages.</RimCoop.Host.HideSetupHint>
+  <RimCoop.Loading.Setup>The host is creating the colony</RimCoop.Loading.Setup>
+  <RimCoop.Loading.SetupText>{0} is choosing the scenario, the planet and the colonists. You will join as soon as the colony is ready.</RimCoop.Loading.SetupText>
+  <RimCoop.Loading.SetupHint>Nothing to press: this screen closes by itself.</RimCoop.Loading.SetupHint>
+  <RimCoop.Loading.SetupChat>To the chat</RimCoop.Loading.SetupChat>
   <RimCoop.Join.AwaitingHost>The host is deciding whether to let you in… {0}</RimCoop.Join.AwaitingHost>
   <RimCoop.JoinRecentFill>Put the address and port into the fields below.</RimCoop.JoinRecentFill>
   <RimCoop.JoinRecentGoTip>Connect now. If the host has let you in before, no code is needed; otherwise the host can let you in.</RimCoop.JoinRecentGoTip>

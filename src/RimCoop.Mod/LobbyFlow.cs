@@ -39,7 +39,10 @@ public static partial class Session {
    s.Summary=ClipLobby(string.Join("\n",details),1800);
   }else{s.Page="Lobby";s.Summary="Waiting for the host to choose new game or load a save.";}
   s.WorldFields.AddRange(worldSetupFields.Select(f=>new LobbyUiField{Name=f.Name,Type=f.Type,Value=f.Value}));
-  s.Busy=LoadingScreen.HostBusy(selectedSave);s.Marks=HostMarks();if(s.PageType.Length==0)s.Saves=SavesText();if(!LongEventHandler.AnyEventNowOrWaiting)try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
+  bool hideSetup=RimCoopSettings.Current.hideSetup&&page!=null;
+  s.Busy=LoadingScreen.HostBusy(selectedSave);if(hideSetup&&s.Busy.Length==0)s.Busy="setup";
+  if(hideSetup){s.PageType="";s.Page="Lobby";s.Summary="";s.UiFields.Clear();s.WorldFields.Clear();}
+  s.Marks=HostMarks();if(s.PageType.Length==0)s.Saves=SavesText();if(!hideSetup&&!LongEventHandler.AnyEventNowOrWaiting)try{SetupMirror.CaptureHost(s,page);}catch(Exception e){var where=(e.StackTrace??"").Split('\n').Take(3).Select(l=>l.Trim());Log.WarningOnce("[RimCoop] Could not describe the setup for guests (the guest sees a plain lobby): "+e.Message+" at "+string.Join(" <- ",where),0x52435350);}
   s.Chat.AddRange(lobbyChat.Skip(Math.Max(0,lobbyChat.Count-64)));return s;
  }
  static string ScenarioValue(Scenario? scenario)=>scenario==null?"":scenario.name+"\t"+scenario.fileName;

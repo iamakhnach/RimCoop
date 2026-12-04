@@ -114,6 +114,8 @@ public sealed class Peer : IDisposable {
   lastRateSample = Stopwatch.GetTimestamp();
  }
 
+ /// <summary>The permanent key this guest gave when it joined (host side; "" when it gave none).</summary>
+ public string GuestKey="";
  public long BytesSent=>Interlocked.Read(ref bytesSent);
  /// <summary>Milliseconds since the reader last got a whole frame (a heartbeat counts), measured on the reader's own thread so a busy game thread does not hide it.</summary>
  public long MsSinceLastFrame=>(Stopwatch.GetTimestamp()-Interlocked.Read(ref lastFrameTick))*1000/Stopwatch.Frequency;
@@ -183,7 +185,7 @@ public sealed class Listener : IDisposable {
  void Serve(TcpClient c){try{
   string where=(c.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString()??"";
   if(!Admit(c.GetStream(),where)){Thread.Sleep(500);c.Close();return;}
-  var p=new Peer(c);if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
+  var p=new Peer(c);p.GuestKey=TakeKey(c.GetStream());if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
  }catch{c.Close();}}
  /// <summary>Known players enter without the room code (the host's setting; read on every join).</summary>
  public volatile bool AutoAdmitKnown=true;
@@ -191,6 +193,11 @@ public sealed class Listener : IDisposable {
  public volatile bool AskNew;
  /// <summary>Whether a player's permanent key belongs to a player the host let in before (called on an admitting thread).</summary>
  public Func<string,bool>? IsKnown;
+ /// <summary>Permanent keys of players the host removed from this session: they cannot come back until the host stops hosting.</summary>
+ public readonly ConcurrentDictionary<string,byte> Kicked=new ConcurrentDictionary<string,byte>();
+ readonly ConcurrentDictionary<Stream,string> keysByStream=new ConcurrentDictionary<Stream,string>();
+ /// <summary>The permanent key a player gave while being admitted over <paramref name="s"/> (once; "" when none).</summary>
+ public string TakeKey(Stream s)=>keysByStream.TryRemove(s,out var k)?k:"";
  /// <summary>How long a player waits at the door for the host's answer.</summary>
  public int AskTimeoutMs=60000;
  /// <summary>Players waiting for the host's answer, for the host's window.</summary>
@@ -218,6 +225,7 @@ public sealed class Listener : IDisposable {
   string code;string detail="";byte[]? extra=null;
   try{
    var h=Wire.ParseHello(Wire.Read(s));
+   if(h.Key.Length>0&&Kicked.ContainsKey(h.Key)) throw new JoinRefusedException(Wire.RefuseKicked,"",Array.Empty<byte>());
    if(h.Fingerprint!=fingerprint) throw new JoinRefusedException(Wire.RefuseMods,"",h.Mods);
    bool known=h.Key.Length>0&&IsKnown?.Invoke(h.Key)==true;
    switch(Wire.Decide(h.Token==token,h.Token.Length>0,known,AutoAdmitKnown,AskNew)){
@@ -231,7 +239,7 @@ public sealed class Listener : IDisposable {
      break;
    }
    Wire.Write(s,new Frame{Kind=Kind.Welcome,Sequence=1,Payload=Wire.Payload(w=>Wire.Text(w,"Accepted"))});
-   if(h.Key.Length>0)Admitted.Enqueue((h.Key,h.Name));
+   if(h.Key.Length>0){Admitted.Enqueue((h.Key,h.Name));keysByStream[s]=h.Key;}
    return true;
   }
   catch(ProtocolMismatchException e){code=Wire.RefuseProtocol;detail=Wire.Version+"|"+RimCoopVersion+"|"+e.Remote;}

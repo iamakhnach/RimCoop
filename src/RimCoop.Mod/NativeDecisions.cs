@@ -168,6 +168,8 @@ public sealed class RimCoopSettings : ModSettings {
  public string customAddress = "";
  /// <summary>Host: players let in before enter without the room code; the host is asked before a new player enters.</summary>
  public bool autoAdmitKnown = true, askNewGuests = true;
+ /// <summary>Host: guests do not see the colony being created (scenario, storyteller, planet, pawns); they get a waiting screen instead.</summary>
+ public bool hideSetup;
  /// <summary>Host: players let in before, "key|name|UTC ticks" per line, newest first.</summary>
  public string knownGuests = "";
  /// <summary>This player's permanent key, made once: the hosts that let this player in recognize it by it.</summary>
@@ -191,6 +193,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref customAddress, "customAddress", "");
   Scribe_Values.Look(ref autoAdmitKnown, "autoAdmitKnown", true);
   Scribe_Values.Look(ref askNewGuests, "askNewGuests", true);
+  Scribe_Values.Look(ref hideSetup, "hideSetup", false);
   Scribe_Values.Look(ref knownGuests, "knownGuests", "");
   Scribe_Values.Look(ref guestKey, "guestKey", "");
   Scribe_Values.Look(ref rememberHosts, "rememberHosts", true);

@@ -383,6 +383,7 @@ public static partial class Session {
     double now=Time.realtimeSinceStartup;if(now>=nextPing){nextPing=now+5;client.Send(Kind.Ping,Array.Empty<byte>());}PumpCursors();
     if(now>=nextVisualRequest&&View!=null&&!remoteBusy){nextVisualRequest=now+0.1;int images=2;while(images-->0&&visualWanted.Count>0&&client.OutgoingCount<16)client.Send(Kind.VisualRequest,VisualWire.Request(ConnectionScope,View.Map,visualWanted.Dequeue()));}
     int budget=32;while(budget-->0&&client.Poll(out var f)){
+     if(f.Kind==Kind.Kick){HandleKicked();return;}
      if(ClientHandleRoster(f))continue;
      if(ClientHandleCursors(f))continue;
      if(LockstepHandleClientFrame(f))continue;
