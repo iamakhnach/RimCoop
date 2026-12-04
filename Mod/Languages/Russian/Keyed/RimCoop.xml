@@ -560,6 +560,7 @@
   <RimCoop.Settings.DevAccess>Кто может пользоваться инструментами</RimCoop.Settings.DevAccess>
   <RimCoop.Settings.DevAccessTip>Только для хоста: окно разработчика и режим бога. «Каждый игрок» разрешает их и гостям, если у них включён переключатель читов.</RimCoop.Settings.DevAccessTip>
   <RimCoop.Settings.Version>Протокол RimCoop {0}</RimCoop.Settings.Version>
+  <RimCoop.HostOnly.MoveColony>Переезд колонии в кооперативе делает только хост, попросите хоста.</RimCoop.HostOnly.MoveColony>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>

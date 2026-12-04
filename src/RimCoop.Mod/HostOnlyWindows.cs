@@ -22,10 +22,13 @@ internal static class HostOnlyWindows {
  static readonly HashSet<string> ReformParts = new HashSet<string>(StringComparer.Ordinal) {
   "RimWorld.Dialog_EditIdeoStyleItems", "RimWorld.Dialog_EditPrecept", "RimWorld.Dialog_EditDeity", "RimWorld.Dialog_EditIdeoDescription",
  };
+ // Moving the colony to a new place (the Archonexus quest): the quest opens its first window from a tick, in the
+ // simulation. Only the host takes the whole way (choose what to take, cinematic, choose the tile, generate the new map);
+ // the move itself is one resync of everyone after the map is made (see MoveColonyResyncPatch), not when this window closes.
+ const string MoveColonyWindow = "RimWorld.Dialog_ChooseThingsForNewColony";
+ static HashSet<Type> Types => types ??= new HashSet<Type>(TypeNames.Select(n => GenTypes.GetTypeInAnyAssembly(n)).Where(t => t != null)!);
  static HashSet<Type>? types;
  static readonly List<Window> open = new List<Window>();
-
- static HashSet<Type> Types => types ??= new HashSet<Type>(TypeNames.Select(n => GenTypes.GetTypeInAnyAssembly(n)).Where(t => t != null)!);
 
  internal static bool AnyOpen {
   get {
@@ -43,6 +46,11 @@ internal static class HostOnlyWindows {
 
  /// <summary>WindowStack.Add: false when the window must not open here.</summary>
  internal static bool OnAdd(Window window) {
+  if (Session.LockstepControllingClock && Current.ProgramState == ProgramState.Playing && window.GetType().FullName == MoveColonyWindow) {
+   if (!Session.Hosting) { Session.Notify(CoopUi.T("HostOnly.MoveColony")); return false; }
+   Log.Message("[RimCoop] Host opened " + window.GetType().Name + ": everyone continues from the host's game once the new map is made.");
+   return true;
+  }
   if (!Session.LockstepControllingClock || Session.InSimulation || !Applies(window)) return true;
   if (!Session.Hosting) { Session.Notify("Only the host can do this in co-op; ask the host"); return false; }
   if (!open.Contains(window)) open.Add(window);
