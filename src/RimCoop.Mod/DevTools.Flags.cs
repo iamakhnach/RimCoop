@@ -53,6 +53,9 @@ internal static partial class DevTools {
   if (FlagOn(index) != on) {
    flagBits ^= 1 << index;
    ApplyFlags();
+   // Answers to "can this pawn reach that cell" were cached under the old value; every map starts them again, in the
+   // simulation, so every player's cache is empty at the same tick (queries made by one player's screen alone cannot leave a difference).
+   if (Flags[index].Name == "pathThroughWalls") foreach (var map in Find.Maps) map.reachability.ClearCache();
   }
   Tell(c, on ? "Dev.FlagOn" : "Dev.FlagOff", CoopUi.T("Dev.Flag." + Flags[index].Name));
   return null;
