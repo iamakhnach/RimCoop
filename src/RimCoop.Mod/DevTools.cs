@@ -56,6 +56,8 @@ internal static partial class DevTools {
   RegisterCommand("disease", ApplyDisease);
   RegisterCommand("weather", ApplyWeather);
   RegisterCommand("area", ApplyArea);
+  RegisterCommand("effect", ApplyEffect);
+  RegisterCommand("mind", ApplyMind);
  }
 
  static void RegisterCommand(string kind, Func<Intent, string?> apply) =>

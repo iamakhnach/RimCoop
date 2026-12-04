@@ -493,6 +493,24 @@
   <RimCoop.Dev.RepeatHint>Правая кнопка — закончить</RimCoop.Dev.RepeatHint>
   <RimCoop.Dev.PawnLoad>На карте существ: {0}</RimCoop.Dev.PawnLoad>
   <RimCoop.Dev.PawnLoadHigh>На карте существ: {0}, игра будет тормозить</RimCoop.Dev.PawnLoadHigh>
+  <RimCoop.Dev.Tab.Effects>Эффекты</RimCoop.Dev.Tab.Effects>
+  <RimCoop.Dev.Tab.Minds>Разум</RimCoop.Dev.Tab.Minds>
+  <RimCoop.Dev.Radius>Радиус {0}</RimCoop.Dev.Radius>
+  <RimCoop.Dev.Create>Создать</RimCoop.Dev.Create>
+  <RimCoop.Dev.Apply>Применить</RimCoop.Dev.Apply>
+  <RimCoop.Dev.Minds.0>Психические состояния</RimCoop.Dev.Minds.0>
+  <RimCoop.Dev.Minds.1>Вдохновения</RimCoop.Dev.Minds.1>
+  <RimCoop.Dev.Minds.2>Религия</RimCoop.Dev.Minds.2>
+  <RimCoop.Dev.Explosion>Взрыв: {0}</RimCoop.Dev.Explosion>
+  <RimCoop.Dev.Lightning>Удар молнии</RimCoop.Dev.Lightning>
+  <RimCoop.Dev.Gas.BlindSmoke>Дымовая завеса</RimCoop.Dev.Gas.BlindSmoke>
+  <RimCoop.Dev.Gas.ToxGas>Токсичный газ</RimCoop.Dev.Gas.ToxGas>
+  <RimCoop.Dev.Gas.RotStink>Трупная вонь</RimCoop.Dev.Gas.RotStink>
+  <RimCoop.Dev.Gas.DeadlifeDust>Пыль мертвожизни</RimCoop.Dev.Gas.DeadlifeDust>
+  <RimCoop.Dev.EffectDone>Создано: {0}</RimCoop.Dev.EffectDone>
+  <RimCoop.Dev.MindDone>{0}: {1}</RimCoop.Dev.MindDone>
+  <RimCoop.Dev.MindRefused>Пешка не может это принять сейчас.</RimCoop.Dev.MindRefused>
+  <RimCoop.Dev.NeedLivingPawn>Выберите живую пешку.</RimCoop.Dev.NeedLivingPawn>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>

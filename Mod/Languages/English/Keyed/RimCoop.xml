@@ -493,6 +493,24 @@
   <RimCoop.Dev.RepeatHint>Right click to finish</RimCoop.Dev.RepeatHint>
   <RimCoop.Dev.PawnLoad>On the map: {0} creatures</RimCoop.Dev.PawnLoad>
   <RimCoop.Dev.PawnLoadHigh>On the map: {0} creatures, the game will slow down</RimCoop.Dev.PawnLoadHigh>
+  <RimCoop.Dev.Tab.Effects>Effects</RimCoop.Dev.Tab.Effects>
+  <RimCoop.Dev.Tab.Minds>Minds</RimCoop.Dev.Tab.Minds>
+  <RimCoop.Dev.Radius>Radius {0}</RimCoop.Dev.Radius>
+  <RimCoop.Dev.Create>Create</RimCoop.Dev.Create>
+  <RimCoop.Dev.Apply>Apply</RimCoop.Dev.Apply>
+  <RimCoop.Dev.Minds.0>Mental states</RimCoop.Dev.Minds.0>
+  <RimCoop.Dev.Minds.1>Inspirations</RimCoop.Dev.Minds.1>
+  <RimCoop.Dev.Minds.2>Ideoligion</RimCoop.Dev.Minds.2>
+  <RimCoop.Dev.Explosion>Explosion: {0}</RimCoop.Dev.Explosion>
+  <RimCoop.Dev.Lightning>Lightning strike</RimCoop.Dev.Lightning>
+  <RimCoop.Dev.Gas.BlindSmoke>Smoke screen</RimCoop.Dev.Gas.BlindSmoke>
+  <RimCoop.Dev.Gas.ToxGas>Toxic gas</RimCoop.Dev.Gas.ToxGas>
+  <RimCoop.Dev.Gas.RotStink>Rot stink</RimCoop.Dev.Gas.RotStink>
+  <RimCoop.Dev.Gas.DeadlifeDust>Deadlife dust</RimCoop.Dev.Gas.DeadlifeDust>
+  <RimCoop.Dev.EffectDone>Created: {0}</RimCoop.Dev.EffectDone>
+  <RimCoop.Dev.MindDone>{0}: {1}</RimCoop.Dev.MindDone>
+  <RimCoop.Dev.MindRefused>The pawn cannot take it now.</RimCoop.Dev.MindRefused>
+  <RimCoop.Dev.NeedLivingPawn>Pick a living pawn.</RimCoop.Dev.NeedLivingPawn>
   <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>

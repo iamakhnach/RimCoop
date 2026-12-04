@@ -9,7 +9,7 @@ using Verse;
 
 namespace RimCoop {
 internal sealed partial class DevToolsWindow : Window {
- internal enum Page { General, Things, Pawns, Map, Events, Research, Diagnostics, Journal }
+ internal enum Page { General, Things, Pawns, Map, Events, Effects, Minds, Research, Diagnostics, Journal }
 
  static readonly Page[] Pages = (Page[])Enum.GetValues(typeof(Page));
  static readonly string[] Factions = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
@@ -20,6 +20,8 @@ internal sealed partial class DevToolsWindow : Window {
  Page page;
  string countText = "1";
  ThingDef? selectedThing;
+ int radiusIndex = 1, mindPart;
+ static readonly int[] Radii = { 2, 4, 8, 15 };
  int quantityLimit = -1;
  string quantityLimitText = "", quantityLabel = "", quantityMaxTip = "";
  int crowdShown = -1;
@@ -216,6 +218,14 @@ internal sealed partial class DevToolsWindow : Window {
      if (map != null) Confirm(def.LabelCap, () => DevTools.RunIncident((IncidentDef)def, map));
     }, _ => T("Dev.Trigger"), map != null && CanRun);
     break;
+   case Page.Effects:
+    radiusIndex = Segments(r, radiusIndex, Radii.Length, i => CoopUi.T("Dev.Radius", Radii[i]));
+    Catalog(Below(r, 39f), DevTools.Effects, PickEffect, _ => T("Dev.Create"), VisibleMap != null && CanRun);
+    break;
+   case Page.Minds:
+    mindPart = Segments(r, mindPart, 3, i => T("Dev.Minds." + i));
+    Catalog(Below(r, 39f), mindPart == 0 ? DevTools.MentalStates : mindPart == 1 ? DevTools.Inspirations : DevTools.Ideos, PickMind, _ => T("Dev.Apply"), VisibleMap != null && CanRun);
+    break;
    case Page.Research:
     ResearchBar(r);
     Catalog(Below(r, 43f), DevTools.Research, def => Confirm(def.LabelCap, () => DevTools.FinishResearch((ResearchProjectDef)def)),
@@ -304,7 +314,7 @@ internal sealed partial class DevToolsWindow : Window {
    scroll = Vector2.zero;
   }
 
-  bool mapRequired = page == Page.Things || page == Page.Pawns || page == Page.Events;
+  bool mapRequired = page == Page.Things || page == Page.Pawns || page == Page.Events || page == Page.Effects || page == Page.Minds;
   string status = mapRequired && VisibleMap == null ? T("Dev.NeedVisibleMap")
    : !CanRun ? T("Dev.Unavailable") : CoopUi.T("Dev.Results", filtered.Count);
   Label(new Rect(r.x, r.y, r.width, 23f), status, Widgets.SeparatorLabelColor, GameFont.Tiny);
@@ -397,6 +407,18 @@ internal sealed partial class DevToolsWindow : Window {
   int count = int.TryParse(countText, out int quantity) ? Mathf.Clamp(quantity, 1, DevTools.MaxCountFor(thing)) : 1;
   countText = count.ToString();
   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.SpawnThing(thing, count, t.Cell, map));
+ }
+
+
+ void PickEffect(Def def) {
+  var entry = (DevEntry)def;
+  int radius = Radii[radiusIndex];
+  Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.Effect(entry.Kind, entry.defName, t.Cell, map, radius));
+ }
+
+ void PickMind(Def def) {
+  var entry = (DevEntry)def;
+  Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (t, _) => { if (t.Thing is Pawn pawn) DevTools.Mind(entry.Kind, entry.defName, pawn); });
  }
 
  void PickPawn(Def def) {
