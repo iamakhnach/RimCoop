@@ -41,17 +41,17 @@ internal static class SteamTransport {
    + "; ours waiting " + pending / 1024 + " KB, handed to Steam " + s.SentBytes / 1024 + " KB, in Steam's queue " + link.m_nBytesQueuedForSend / 1024 + " KB (" + link.m_nPacketsQueuedForSend + " packets); received from them " + s.ReceivedBytes / 1024 + " KB; last error " + link.m_eP2PSessionError + ".");
  }
 
- // ---- the fallback: Steam's newer networking sockets ----
- // The older P2P packet API above is what a join tries first. On some routes (a Mac guest and a Windows host,
- // by the logs) it connects and passes the first kilobytes, then delivers nothing of the colony. The sockets
- // API has its own flow control and send buffer; a host always listens on both, and a guest whose join over
- // P2P stalled goes through sockets on the next try.
+ // ---- Steam's networking sockets (the default) and the older P2P packets (the fallback) ----
+ // A join goes through the sockets API, which has its own flow control and send buffer. The older P2P packet
+ // API connected and passed the first kilobytes but delivered nothing of the colony on a Mac guest and a
+ // Windows host (by the logs), so it is only the way back: a host always listens on both, and a guest whose
+ // join through sockets did not connect or stalled uses P2P packets on the next try.
  const int SendReliable = 8;                     // k_nSteamNetworkingSend_Reliable
  internal const int SocketChunk = 32 * 1024;
  internal const int StallSeconds = 30;           // legacy join: no more than a header received for this long
  static HSteamListenSocket listenSocket = HSteamListenSocket.Invalid;
  static readonly ConcurrentDictionary<uint, SteamStream> byConn = new ConcurrentDictionary<uint, SteamStream>();
- static readonly ConcurrentDictionary<ulong, bool> socketsFor = new ConcurrentDictionary<ulong, bool>();
+ static readonly ConcurrentDictionary<ulong, bool> legacyFor = new ConcurrentDictionary<ulong, bool>();   // hosts where sockets did not work: the next try uses P2P packets
  static Callback<SteamNetConnectionStatusChangedCallback_t>? connStatus;
  static DateTime nextSocketReport = DateTime.MinValue;
 
@@ -116,6 +116,7 @@ internal static class SteamTransport {
     CloseSocket(s);
     continue;
    }
+   WatchJoin(s);
    if (!up) continue;
    while (s.PeekOutgoing(out var data)) {
     var pin = GCHandle.Alloc(data, GCHandleType.Pinned);
@@ -142,15 +143,15 @@ internal static class SteamTransport {
    + ", out " + (int)st.m_flOutBytesPerSec / 1024 + " KB/s, in " + (int)st.m_flInBytesPerSec / 1024 + " KB/s; ours waiting " + s.PendingBytes / 1024 + " KB, in Steam's buffer " + st.m_cbPendingReliable / 1024 + " KB, unacknowledged " + st.m_cbSentUnackedReliable / 1024 + " KB; received " + s.ReceivedBytes / 1024 + " KB.");
  }
 
- /// <summary>A join over P2P packets that got no more than a header for 30 s goes through sockets on the next try.</summary>
- static void WatchLegacyJoin(SteamStream s) {
-  if (s.Sockets || s.Incoming || !s.Handshaken || s.StalledChecked) return;
+ /// <summary>A join that got no more than a header for 30 s after the welcome goes the other way on the next try.</summary>
+ static void WatchJoin(SteamStream s) {
+  if (s.Incoming || !s.Handshaken || s.StalledChecked) return;
   if ((DateTime.UtcNow - s.WelcomeAt).TotalSeconds < StallSeconds) return;
   s.StalledChecked = true;
   if (s.ReceivedBytes - s.ReceivedAtWelcome > 16 * 1024) return;
-  socketsFor[s.Remote] = true;
-  Log.Message("[RimCoop] Steam P2P packets from " + s.Remote + " stalled (" + (s.ReceivedBytes - s.ReceivedAtWelcome) + " bytes in " + StallSeconds + " s after the welcome); the next try goes through Steam sockets.");
-  s.Fail("Steam P2P delivered no data; trying Steam sockets");
+  if (s.Sockets) legacyFor[s.Remote] = true; else legacyFor.TryRemove(s.Remote, out _);
+  Log.Message("[RimCoop] Steam " + (s.Sockets ? "sockets" : "P2P packets") + " from " + s.Remote + " stalled (" + (s.ReceivedBytes - s.ReceivedAtWelcome) + " bytes in " + StallSeconds + " s after the welcome); the next try goes through " + (s.Sockets ? "P2P packets." : "sockets."));
+  s.Fail("Steam delivered no data; trying the other way");
  }
 
  internal const string AddressPrefix = "steam:";
@@ -298,7 +299,7 @@ internal static class SteamTransport {
   if (streams.TryRemove(host, out var old)) old.Fail("Replaced");
   streams[host] = stream;
   try {
-   if (socketsFor.ContainsKey(host)) {
+   if (!legacyFor.ContainsKey(host)) {
     SteamNetworkingUtils.InitRelayNetworkAccess();
     var options = SocketOptions();
     var identity = new SteamNetworkingIdentity();
@@ -307,7 +308,7 @@ internal static class SteamTransport {
     if (conn == HSteamNetConnection.Invalid) throw new IOException("Steam refused to open a connection");
     stream.Sockets = true; stream.Conn = conn;
     byConn[conn.m_HSteamNetConnection] = stream;
-    Log.Message("[RimCoop] Joining " + host + " through Steam sockets (the P2P packets stalled earlier).");
+    Log.Message("[RimCoop] Joining " + host + " through Steam sockets.");
    }
    stream.ReadTimeout = 20000;   // the first route through Steam's relays can take several seconds
    Wire.Write(stream, new Frame { Kind = Kind.Hello, Sequence = 1, Payload = Wire.Hello(token, fingerprint) });
@@ -321,7 +322,10 @@ internal static class SteamTransport {
    if (reply.Kind != Kind.Welcome || reply.Sequence != 1) throw new JoinRefusedException(Wire.RefuseHandshake, "", Array.Empty<byte>());
    stream.MarkWelcome();
    return new Peer(stream, () => Close(host));
-  } catch (TimeoutException) { Close(host); throw new IOException("The host did not answer through Steam"); }
+  } catch (TimeoutException) {
+   if (stream.Sockets) { legacyFor[host] = true; Log.Message("[RimCoop] The host did not answer through Steam sockets; the next try uses P2P packets."); }
+   Close(host); throw new IOException("The host did not answer through Steam");
+  }
   catch { Close(host); throw; }
  }
 
@@ -397,7 +401,7 @@ internal static class SteamTransport {
     }
     foreach (var s in streams.Values) {
      if (s.Sockets) continue;
-     WatchLegacyJoin(s);
+     WatchJoin(s);
      // Steam P2P keeps what is sent in its own queue and delivers it at the speed of the link. Pushing a
      // whole colony (megabytes) into it at once left the other player with no data at all for minutes, so
      // hand it more only while its queue is short.
