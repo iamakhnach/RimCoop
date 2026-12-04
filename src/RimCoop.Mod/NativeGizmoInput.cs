@@ -105,7 +105,13 @@ internal static class GizmoInput {
    string typeName = type?.FullName ?? "";
    if (UiTypes.Contains(typeName) || typeof(Window).IsAssignableFrom(type) && called.IsConstructor) { ui = true; return; }
    if (type == typeof(CompLaunchable) && called.Name == "StartChoosingDestination") { ui = true; return; }
-   if (typeName == "RimWorld.Selector") { if (SelectionReads.Contains(called.Name)) selection = true; else { ui = true; return; } }
+   if (typeName == "RimWorld.Selector") {
+    if (SelectionReads.Contains(called.Name)) selection = true;
+    // Destroying, despawning or killing something deselects it deep inside the game's code: that is not a button that
+    // works on the selection (the "DEV: Extinguish" desync). Only a Deselect the button itself calls is a UI action.
+    else if (depth > 0 && called.Name.StartsWith("Deselect", StringComparison.Ordinal)) { }
+    else { ui = true; return; }
+   }
    // Follow the button's own helpers and lambdas one or two levels deep.
    if (depth < 2 && type != null && !called.IsAbstract && (type == method.DeclaringType || type.IsNested && type.DeclaringType == method.DeclaringType || type.Name.Contains("<") || type.Assembly == method.DeclaringType?.Assembly && type.Namespace == method.DeclaringType?.Namespace && depth == 0))
     Scan(called, depth + 1, ref ui, ref selection, seen);

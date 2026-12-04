@@ -24,10 +24,10 @@ internal static partial class DevTools {
  internal static readonly Flag[] Flags = {
   new Flag("unlimitedPower", false, "Economy"), new Flag("fastResearch", false, "Economy"), new Flag("fastLearning", false, "Economy"),
   new Flag("fastCrafting", false, "Economy"), new Flag("fastEcology", false, "Economy"), new Flag("fastCaravans", false, "Economy"),
-  new Flag("fastMapUnpollution", false, "Economy"), new Flag("instantRecruit", false, "Economy"), new Flag("instantVisitorsGift", false, "Economy"),
+  new Flag("instantRecruit", false, "Economy"), new Flag("instantVisitorsGift", false, "Economy"),
   new Flag("noAnimals", false, "World"), new Flag("enableStoryteller", true, "World"), new Flag("enableRandomDiseases", true, "World"),
   new Flag("enableRandomMentalStates", true, "World"), new Flag("enableDamage", true, "World"), new Flag("enablePlayerDamage", true, "World"),
-  new Flag("pathThroughWalls", false, "Pawns"), new Flag("allowUndraftedMechOrders", false, "Pawns"), new Flag("alwaysSocialFight", false, "Pawns"),
+  new Flag("alwaysSocialFight", false, "Pawns"),
   new Flag("alwaysDoLovin", false, "Pawns"), new Flag("activateAllIdeoRoles", false, "Pawns"), new Flag("activateAllBuildingDemands", false, "Pawns"),
   new Flag("ignoreGravshipRange", false, "Ship"), new Flag("fastMonolithRespawn", false, "Ship"),
  };
@@ -53,9 +53,6 @@ internal static partial class DevTools {
   if (FlagOn(index) != on) {
    flagBits ^= 1 << index;
    ApplyFlags();
-   // Answers to "can this pawn reach that cell" were cached under the old value; every map starts them again, in the
-   // simulation, so every player's cache is empty at the same tick (queries made by one player's screen alone cannot leave a difference).
-   if (Flags[index].Name == "pathThroughWalls") foreach (var map in Find.Maps) map.reachability.ClearCache();
   }
   Tell(c, on ? "Dev.FlagOn" : "Dev.FlagOff", CoopUi.T("Dev.Flag." + Flags[index].Name));
   return null;
