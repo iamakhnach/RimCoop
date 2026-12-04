@@ -66,6 +66,10 @@ internal static class GizmoInput {
   if (own != null && own.DeclaringType != typeof(Command) && own.DeclaringType != typeof(Command_Action) && own.DeclaringType != typeof(Command_Toggle)) bodies.Add(own);
   bool ui = false, selection = false;
   foreach (var body in bodies) Scan(body, 0, ref ui, ref selection, new HashSet<MethodBase>());
+  // The game's own "DEV: Extinguish" / "DEV: Destroy" on any thing end in Thing.Destroy, which deselects the thing:
+  // that looks like a UI button to the scan, so the press ran on the presser's copy only (fires vanished only on the
+  // host, tick-8400 desync of 4 December). They change the world, so they are always replayed.
+  if (action != null && action.Method.DeclaringType == typeof(Thing) && DevGizmos.IsDevLabel(c.defaultLabel)) ui = false;
   var kind = ui ? Kind.LocalUi : selection ? Kind.Unsupported : Kind.Replay;
   kinds[key] = kind;
 #if RIMCOOP_QA
