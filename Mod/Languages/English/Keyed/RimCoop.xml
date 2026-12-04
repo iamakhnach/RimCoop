@@ -490,6 +490,9 @@
   <RimCoop.Dev.Finished>Completed</RimCoop.Dev.Finished>
   <RimCoop.Dev.CountTip>Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Pick a cell · Right click to cancel</RimCoop.Dev.PickCell>
+  <RimCoop.Dev.RepeatHint>Right click to finish</RimCoop.Dev.RepeatHint>
+  <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
+  <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>
   <RimCoop.Dev.PickThing>Pick an object · Right click to cancel</RimCoop.Dev.PickThing>
   <RimCoop.Dev.RestoreNeeds>Restore pawn needs</RimCoop.Dev.RestoreNeeds>

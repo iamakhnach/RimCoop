@@ -490,6 +490,9 @@
   <RimCoop.Dev.Finished>Завершено</RimCoop.Dev.Finished>
   <RimCoop.Dev.CountTip>Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Выберите клетку · ПКМ для отмены</RimCoop.Dev.PickCell>
+  <RimCoop.Dev.RepeatHint>Правая кнопка — закончить</RimCoop.Dev.RepeatHint>
+  <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
+  <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>
   <RimCoop.Dev.PickThing>Выберите объект · ПКМ для отмены</RimCoop.Dev.PickThing>
   <RimCoop.Dev.RestoreNeeds>Восполнить потребности</RimCoop.Dev.RestoreNeeds>

@@ -34,6 +34,8 @@ internal sealed partial class DevToolsWindow : Window {
  Color targetingDetailColor = Color.white;
  Thing? inspected;
  bool copied;
+ /// <summary>Set by a placed spawn: aims the same spawn again (a right click or Esc cancels without it).</summary>
+ Action? rearm;
 
  public override Vector2 InitialSize => new Vector2(Mathf.Min(900f, UI.screenWidth - 24f), Mathf.Min(660f, UI.screenHeight - 44f));
 
@@ -64,6 +66,8 @@ internal sealed partial class DevToolsWindow : Window {
  public override void WindowUpdate() {
   base.WindowUpdate();
   if (expanded.HasValue && !Find.Targeter.IsTargeting) {
+   // A spawn was placed (not cancelled): aim again, until a right click or Esc stops it.
+   if (rearm != null) { var again = rearm; rearm = null; again(); return; }
    windowRect = expanded.Value;
    expanded = null;
    closeOnCancel = true;
@@ -299,7 +303,7 @@ internal sealed partial class DevToolsWindow : Window {
  }
 
  void QuantityBar(Rect r) {
-  var input = new Rect(r.xMax - 210f, r.y, 72f, 28f);
+  var input = new Rect(r.xMax - 270f, r.y, 72f, 28f);
   string limit = DevTools.MaxSpawnCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
   string countLabel = CoopUi.T("Dev.Count", limit);
   Text.Font = GameFont.Small;
@@ -312,6 +316,10 @@ internal sealed partial class DevToolsWindow : Window {
    string value = presets[i].ToString();
    if (Button(new Rect(input.xMax + 5f + i * 45f, r.y, 41f, 28f), value, countText == value)) countText = value;
   }
+  string maxValue = DevTools.MaxSpawnCount.ToString();
+  var maxRect = new Rect(input.xMax + 5f + presets.Length * 45f, r.y, 55f, 28f);
+  if (Button(maxRect, T("Dev.CountMax"), countText == maxValue)) countText = maxValue;
+  TooltipHandler.TipRegion(maxRect, CoopUi.T("Dev.CountMaxTip", limit));
  }
 
  void PickThing(Def def) {
@@ -365,7 +373,7 @@ internal sealed partial class DevToolsWindow : Window {
  void ChooseAreaAction() {
   var choices = ((DevTools.AreaAction[])Enum.GetValues(typeof(DevTools.AreaAction)))
    .Select(action => new FloatMenuOption(DevTools.AreaLabel(action), () =>
-    Aim(TargetingParameters.ForCell(), "Dev.AreaFirst", (target, map) => PickAreaEnd(action, map, target.Cell)))).ToList();
+    Aim(TargetingParameters.ForCell(), "Dev.AreaFirst", (target, map) => PickAreaEnd(action, map, target.Cell), repeat: false))).ToList();
   Find.WindowStack.Add(new FloatMenu(choices));
  }
 
@@ -397,7 +405,7 @@ internal sealed partial class DevToolsWindow : Window {
     targetingDetailColor = tooLarge ? ColorLibrary.RedReadable : Color.white;
    }
    if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells, tooLarge ? Color.red : Color.white);
-  });
+  }, repeat: false);
  }
 
  static void SectionLabel(Rect r, string key) {
@@ -443,8 +451,8 @@ internal sealed partial class DevToolsWindow : Window {
    if (t.Thing is Pawn pawn)
     Aim(TargetingParameters.ForCell(), "Dev.PickCell", (to, destination) => {
      if (map == destination && pawn.MapHeld == destination) DevTools.Teleport(pawn, to.Cell);
-    });
-  });
+    }, repeat: false);
+  }, repeat: false);
 
  void TargetThing(string action, bool pawn, bool confirm = false) {
   var parms = pawn ? TargetingParameters.ForPawns() : new TargetingParameters {
@@ -455,19 +463,23 @@ internal sealed partial class DevToolsWindow : Window {
    if (t.Thing is not Thing thing) return;
    if (confirm) Confirm(thing.LabelCap, () => DevTools.OnTarget(action, thing), action == "kill" ? "Dev.ConfirmKill" : "Dev.ConfirmDestroy");
    else DevTools.OnTarget(action, thing);
-  });
+  }, repeat: !confirm);
  }
 
- void Aim(TargetingParameters parms, string hint, Action<LocalTargetInfo, Map> picked, Action<LocalTargetInfo>? highlight = null) {
+ void Aim(TargetingParameters parms, string hint, Action<LocalTargetInfo, Map> picked, Action<LocalTargetInfo>? highlight = null, bool repeat = true) {
   var map = VisibleMap;
   if (map == null) return;
   expanded ??= windowRect;
   targetingHint = T(hint);
-  targetingDetail = "";
+  targetingDetail = repeat ? T("Dev.RepeatHint") : "";
+  targetingDetailColor = Color.white;
   closeOnCancel = false;
   windowRect = new Rect(12f, 46f, Mathf.Min(510f, UI.screenWidth - 24f), 78f);
   Action<LocalTargetInfo> apply = t => {
-   if (VisibleMap == map && t.Cell.InBounds(map)) picked(t, map);
+   if (VisibleMap == map && t.Cell.InBounds(map)) {
+    picked(t, map);
+    if (repeat) rearm = () => Aim(parms, hint, picked, highlight, repeat);
+   }
   };
   if (highlight == null) Find.Targeter.BeginTargeting(parms, apply);
   else Find.Targeter.BeginTargeting(parms, apply, highlight, targetValidator: null);
@@ -493,7 +505,7 @@ internal sealed partial class DevToolsWindow : Window {
    Aim(new TargetingParameters {
     canTargetPawns = true, canTargetBuildings = true, canTargetItems = true, canTargetPlants = true,
     mapObjectTargetsMustBeAutoAttackable = false
-   }, "Dev.PickThing", (target, _) => inspected = target.Thing);
+   }, "Dev.PickThing", (target, _) => inspected = target.Thing, repeat: false);
   }
 
   string? objectInfo = inspected != null && !inspected.Destroyed
