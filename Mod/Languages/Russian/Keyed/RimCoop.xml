@@ -491,6 +491,8 @@
   <RimCoop.Dev.CountTip>Нажмите на предмет, чтобы увидеть его количества. Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Выберите клетку · ПКМ для отмены</RimCoop.Dev.PickCell>
   <RimCoop.Dev.RepeatHint>Правая кнопка — закончить</RimCoop.Dev.RepeatHint>
+  <RimCoop.Dev.PawnLoad>На карте существ: {0}</RimCoop.Dev.PawnLoad>
+  <RimCoop.Dev.PawnLoadHigh>На карте существ: {0}, игра будет тормозить</RimCoop.Dev.PawnLoadHigh>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>

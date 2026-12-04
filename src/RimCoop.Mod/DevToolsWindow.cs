@@ -265,6 +265,14 @@ internal sealed partial class DevToolsWindow : Window {
   string status = mapRequired && VisibleMap == null ? T("Dev.NeedVisibleMap")
    : !CanRun ? T("Dev.Unavailable") : CoopUi.T("Dev.Results", filtered.Count);
   Label(new Rect(r.x, r.y, r.width, 23f), status, Widgets.SeparatorLabelColor, GameFont.Tiny);
+  if (page == Page.Pawns && VisibleMap != null) {
+   // Every spawned creature thinks every tick: hundreds of them (and a thousand fires) drop a host from 150 to 10-20 ticks a second.
+   int crowd = VisibleMap.mapPawns.AllPawnsSpawnedCount;
+   var load = new Rect(r.x + r.width * 0.45f, r.y, r.width * 0.55f, 23f);
+   Text.Anchor = TextAnchor.MiddleRight;
+   Label(load, CoopUi.T(crowd >= 150 ? "Dev.PawnLoadHigh" : "Dev.PawnLoad", crowd), crowd >= 150 ? CoopUi.Warn : Widgets.SeparatorLabelColor, GameFont.Tiny);
+   Text.Anchor = TextAnchor.MiddleLeft;
+  }
   r.yMin += 26f;
   if (filtered.Count == 0) {
    if (!mapRequired || VisibleMap != null)

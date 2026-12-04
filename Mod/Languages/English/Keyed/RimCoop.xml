@@ -491,6 +491,8 @@
   <RimCoop.Dev.CountTip>Click an item to see its quantities. Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Pick a cell · Right click to cancel</RimCoop.Dev.PickCell>
   <RimCoop.Dev.RepeatHint>Right click to finish</RimCoop.Dev.RepeatHint>
+  <RimCoop.Dev.PawnLoad>On the map: {0} creatures</RimCoop.Dev.PawnLoad>
+  <RimCoop.Dev.PawnLoadHigh>On the map: {0} creatures, the game will slow down</RimCoop.Dev.PawnLoadHigh>
   <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>
