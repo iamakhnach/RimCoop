@@ -148,13 +148,15 @@ internal static class CoopCursorsUi {
   if (shownFrame != Time.frameCount) { shownFrame = Time.frameCount; shownDt = Mathf.Min(Time.unscaledDeltaTime, 0.1f); }
   var target = new Vector2(c.X, c.Z);
   string key = c.Name + "@" + map;
-  if (!shownAt.TryGetValue(key, out var cur) || (cur - target).sqrMagnitude > 400f) cur = target;
-  else if (shownFrame != lastSmoothFrame(key)) cur = Vector2.Lerp(cur, target, 1f - Mathf.Exp(-shownDt * 22f));
+  // A far jump also glides along the straight line; only a cursor not drawn for a while (another map, the world map) appears in place.
+  bool known = shownAt.TryGetValue(key, out var cur) && smoothFrames.TryGetValue(key, out int seen) && shownFrame - seen < 90;
+  if (!known) cur = target;
+  else if (smoothFrames[key] != shownFrame) cur = Vector2.Lerp(cur, target, 1f - Mathf.Exp(-shownDt * 16f));
   shownAt[key] = cur;
+  smoothFrames[key] = shownFrame;
   return cur;
  }
  static readonly Dictionary<string, int> smoothFrames = new Dictionary<string, int>();
- static int lastSmoothFrame(string key) { smoothFrames.TryGetValue(key, out int f); smoothFrames[key] = shownFrame; return f; }
 
  /// <summary>On the map: other players' cursors and a frame around what each of them has selected.</summary>
  internal static void DrawMap() {
