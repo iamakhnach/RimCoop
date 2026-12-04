@@ -21,6 +21,7 @@ internal static class CoopUi {
  internal static string T(string key) => ("RimCoop." + key).Translate();
  internal static string T(string key, NamedArgument a) => ("RimCoop." + key).Translate(a);
  internal static string T(string key, NamedArgument a, NamedArgument b) => ("RimCoop." + key).Translate(a, b);
+ internal static string T(string key, NamedArgument a, NamedArgument b, NamedArgument c) => ("RimCoop." + key).Translate(a, b, c);
  internal static string T(string key, NamedArgument a, NamedArgument b, NamedArgument c, NamedArgument d) => ("RimCoop." + key).Translate(a, b, c, d);
 
  /// <summary>A window title in the medium font.</summary>

@@ -77,6 +77,9 @@ internal static class GravshipSync {
   GravshipCutscene.Start("takeoff");
   try {
    WorldComponent_GravshipController.DestroyTreesAroundSubstructure(engine.Map, engine.ValidSubstructure);
+   // The clock is held until the cutscene ends, so no tick rebuilds the regions that the felled trees dirtied. The ship capture
+   // then makes vacuum read rooms through dirty regions and fails with "Collection was modified".
+   engine.Map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
    engine.ConsumeFuel(target.Tile);
    Find.GravshipController.InitiateTakeoff(engine, target.Tile);
   } catch (Exception e) {
@@ -152,6 +155,7 @@ internal static class GravshipSync {
   GravshipCutscene.Start("landing");
   Replaying = true;
   try {
+   marker.Map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
    marker.BeginLanding(controller);
    markerField.SetValue(controller, null);
   } catch (Exception e) {
@@ -168,8 +172,14 @@ internal static class GravshipSync {
   Replaying = true;
   Aborting = true;
   AbortSeq = 0;
+  // The choice of the replacement tile happens inside this call, so the call itself is seeded as well.
+  Session.EnterOutsideTick(Gen.HashCombineInt(Find.TickManager.TicksGame, 0x41425253));
   try { AccessTools.Method(typeof(WorldComponent_GravshipController), "AbortLanding").Invoke(controller, null); }
-  finally { Replaying = false; Aborting = false; }
+  finally {
+   Session.ExitOutsideTick(); Replaying = false; Aborting = false;
+   // DIAG-ABORT (temporary)
+   CoopLog.Write("MOD", "DIAG abort tick=" + Find.TickManager.TicksGame + " " + string.Join(" ", typeof(WorldComponent_GravshipController).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(f => f.FieldType == typeof(PlanetTile)).Select(f => f.Name + "=" + f.GetValue(controller))));
+  }
   return null;
  }
 
@@ -481,6 +491,7 @@ static class GravshipCutsceneEventPatch {
    // Events queued from inside this one are seeded the same way, in the same order on every peer.
    GravshipSync.Aborting = true;
    Session.EnterOutsideTick(seed);
+   CoopLog.Write("MOD", "DIAG wrapper seed=" + seed + " tick=" + Find.TickManager.TicksGame + " peek=" + Rand.Int + " maps=" + Find.Maps.Count);
    try { run(); }
    finally { Session.ExitOutsideTick(); GravshipSync.Aborting = previous; }
   };

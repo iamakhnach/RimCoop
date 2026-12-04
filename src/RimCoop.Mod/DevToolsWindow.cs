@@ -19,6 +19,7 @@ internal sealed partial class DevToolsWindow : Window {
  readonly string[] queries = new string[Pages.Length];
  Page page;
  string countText = "1";
+ ThingDef? selectedThing;
  int faction = DevTools.FactionColony;
  int category;
  Vector2 scroll;
@@ -288,6 +289,11 @@ internal sealed partial class DevToolsWindow : Window {
     labelX = 49f;
    }
    float labelWidth = row.width - labelX - width - 15f;
+   if (quantity && def is ThingDef rowThing) {
+    // A click on the row picks the item: the quantity buttons follow it.
+    if (Widgets.ButtonInvisible(new Rect(0f, row.y, row.width - width - 12f, row.height))) selectedThing = rowThing;
+    if (selectedThing == rowThing) Widgets.DrawHighlightSelected(row);
+   }
    string name = def.LabelCap;
    if (string.IsNullOrWhiteSpace(name) || name == def.defName) {
     Label(new Rect(labelX, row.y, labelWidth, row.height), def.defName, Color.white);
@@ -304,28 +310,33 @@ internal sealed partial class DevToolsWindow : Window {
 
  void QuantityBar(Rect r) {
   var input = new Rect(r.xMax - 270f, r.y, 72f, 28f);
-  string limit = DevTools.MaxSpawnCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
+  var chosen = selectedThing;
+  int maxCount = chosen == null ? DevTools.MaxStacksPerSpawn : DevTools.MaxCountFor(chosen);
+  string limit = maxCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
   string countLabel = CoopUi.T("Dev.Count", limit);
   Text.Font = GameFont.Small;
   float labelWidth = Text.CalcSize(countLabel).x + 2f;
   Label(new Rect(input.x - labelWidth - 8f, r.y, labelWidth, 28f), countLabel, Widgets.SeparatorLabelColor);
   countText = Widgets.TextField(input, countText, 7);
   TooltipHandler.TipRegion(input, T("Dev.CountTip"));
-  int[] presets = { 1, 75, 300 };
+  int[] presets = chosen == null ? new[] { 1 } : DevTools.CountPresets(chosen);
+  if (int.TryParse(countText, out int typed) && typed > maxCount) countText = maxCount.ToString();
   for (int i = 0; i < presets.Length; i++) {
    string value = presets[i].ToString();
    if (Button(new Rect(input.xMax + 5f + i * 45f, r.y, 41f, 28f), value, countText == value)) countText = value;
   }
-  string maxValue = DevTools.MaxSpawnCount.ToString();
+  string maxValue = maxCount.ToString();
   var maxRect = new Rect(input.xMax + 5f + presets.Length * 45f, r.y, 55f, 28f);
   if (Button(maxRect, T("Dev.CountMax"), countText == maxValue)) countText = maxValue;
   TooltipHandler.TipRegion(maxRect, CoopUi.T("Dev.CountMaxTip", limit));
  }
 
  void PickThing(Def def) {
-  int count = int.TryParse(countText, out int quantity) ? Mathf.Clamp(quantity, 1, DevTools.MaxSpawnCount) : 1;
+  var thing = (ThingDef)def;
+  selectedThing = thing;
+  int count = int.TryParse(countText, out int quantity) ? Mathf.Clamp(quantity, 1, DevTools.MaxCountFor(thing)) : 1;
   countText = count.ToString();
-  Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.SpawnThing((ThingDef)def, count, t.Cell, map));
+  Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.SpawnThing(thing, count, t.Cell, map));
  }
 
  void PickPawn(Def def) {
@@ -380,10 +391,9 @@ internal sealed partial class DevToolsWindow : Window {
  void PickAreaEnd(DevTools.AreaAction action, Map map, IntVec3 first) {
   IntVec3 lastPreviewCell = IntVec3.Invalid;
   var previewCells = new List<IntVec3>();
-  bool tooLarge = false;
   Aim(TargetingParameters.ForCell(), "Dev.AreaSecond", (target, currentMap) => {
    if (currentMap != map || !DevTools.TryArea(map, first, target.Cell, out var area)) {
-    Messages.Message(CoopUi.T("Dev.AreaInvalid", DevTools.MaxAreaCells), MessageTypeDefOf.RejectInput, false);
+    Messages.Message(T("Dev.AreaInvalid"), MessageTypeDefOf.RejectInput, false);
     return;
    }
    int count = DevTools.CountArea(action, map, area);
@@ -399,12 +409,12 @@ internal sealed partial class DevToolsWindow : Window {
     lastPreviewCell = target.Cell;
     previewCells.Clear();
     var rect = CellRect.FromLimits(first, target.Cell);
-    previewCells.AddRange(rect.Cells);
-    tooLarge = !DevTools.TryArea(map, first, target.Cell, out _);
-    targetingDetail = CoopUi.T(tooLarge ? "Dev.AreaSizeTooLarge" : "Dev.AreaSize", rect.Width, rect.Height, rect.Area, DevTools.MaxAreaCells);
-    targetingDetailColor = tooLarge ? ColorLibrary.RedReadable : Color.white;
+    // A big area is drawn as its outline only: thousands of cells every frame would stall the game.
+    previewCells.AddRange(rect.Area > 2500 ? rect.EdgeCells : rect.Cells);
+    targetingDetail = CoopUi.T("Dev.AreaSize", rect.Width, rect.Height, rect.Area);
+    targetingDetailColor = Color.white;
    }
-   if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells, tooLarge ? Color.red : Color.white);
+   if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells, Color.white);
   }, repeat: false);
  }
 

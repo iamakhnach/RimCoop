@@ -451,7 +451,7 @@
   <RimCoop.Dev.Teleport>Телепортировать пешку</RimCoop.Dev.Teleport>
   <RimCoop.Dev.MapHint>После нажатия выберите цель на карте. Правая кнопка мыши — отмена.</RimCoop.Dev.MapHint>
   <RimCoop.Dev.Search>Поиск…</RimCoop.Dev.Search>
-  <RimCoop.Dev.Count>Кол-во (макс. {0})</RimCoop.Dev.Count>
+  <RimCoop.Dev.Count>Кол-во (макс. {0} для этого предмета)</RimCoop.Dev.Count>
   <RimCoop.Dev.Access>Команды разработчика</RimCoop.Dev.Access>
   <RimCoop.Dev.AccessTip>Кто может пользоваться инструментами разработчика RimCoop (режим бога, создание вещей и пешек, события). Нажмите, чтобы сменить.</RimCoop.Dev.AccessTip>
   <RimCoop.Dev.AccessOff>выключены</RimCoop.Dev.AccessOff>
@@ -488,7 +488,7 @@
   <RimCoop.Dev.Trigger>Запустить</RimCoop.Dev.Trigger>
   <RimCoop.Dev.Complete>Завершить</RimCoop.Dev.Complete>
   <RimCoop.Dev.Finished>Завершено</RimCoop.Dev.Finished>
-  <RimCoop.Dev.CountTip>Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.CountTip>Нажмите на предмет, чтобы увидеть его количества. Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Выберите клетку · ПКМ для отмены</RimCoop.Dev.PickCell>
   <RimCoop.Dev.RepeatHint>Правая кнопка — закончить</RimCoop.Dev.RepeatHint>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
@@ -554,9 +554,8 @@
   <RimCoop.Dev.Area.Destroy>Удалить объекты</RimCoop.Dev.Area.Destroy>
   <RimCoop.Dev.AreaFirst>Выберите первый угол · ПКМ для отмены</RimCoop.Dev.AreaFirst>
   <RimCoop.Dev.AreaSecond>Выберите противоположный угол · ПКМ для отмены</RimCoop.Dev.AreaSecond>
-  <RimCoop.Dev.AreaSize>Область {0} × {1} = {2} из {3} клеток</RimCoop.Dev.AreaSize>
-  <RimCoop.Dev.AreaSizeTooLarge>Слишком большая область: {0} × {1} = {2} клеток, предел {3}</RimCoop.Dev.AreaSizeTooLarge>
-  <RimCoop.Dev.AreaInvalid>Выберите до {0} клеток на одной карте.</RimCoop.Dev.AreaInvalid>
+  <RimCoop.Dev.AreaSize>Область {0} × {1} = {2} клеток</RimCoop.Dev.AreaSize>
+  <RimCoop.Dev.AreaInvalid>Выберите клетки на одной карте.</RimCoop.Dev.AreaInvalid>
   <RimCoop.Dev.AreaEmpty>В выбранной области нет подходящих целей.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Целей в выбранной области: {1}.</RimCoop.Dev.AreaConfirm>
   <RimCoop.Dev.AreaDone>{0}. Обработано целей: {1}.</RimCoop.Dev.AreaDone>

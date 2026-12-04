@@ -451,7 +451,7 @@
   <RimCoop.Dev.Teleport>Teleport pawn</RimCoop.Dev.Teleport>
   <RimCoop.Dev.MapHint>After pressing, pick the target on the map. Right click cancels.</RimCoop.Dev.MapHint>
   <RimCoop.Dev.Search>Search…</RimCoop.Dev.Search>
-  <RimCoop.Dev.Count>Count (max. {0})</RimCoop.Dev.Count>
+  <RimCoop.Dev.Count>Count (max. {0} for this item)</RimCoop.Dev.Count>
   <RimCoop.Dev.Access>Developer commands</RimCoop.Dev.Access>
   <RimCoop.Dev.AccessTip>Who may use RimCoop's developer tools (god mode, spawning things and pawns, events). Click to change.</RimCoop.Dev.AccessTip>
   <RimCoop.Dev.AccessOff>off</RimCoop.Dev.AccessOff>
@@ -488,7 +488,7 @@
   <RimCoop.Dev.Trigger>Start</RimCoop.Dev.Trigger>
   <RimCoop.Dev.Complete>Complete</RimCoop.Dev.Complete>
   <RimCoop.Dev.Finished>Completed</RimCoop.Dev.Finished>
-  <RimCoop.Dev.CountTip>Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.CountTip>Click an item to see its quantities. Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
   <RimCoop.Dev.PickCell>Pick a cell · Right click to cancel</RimCoop.Dev.PickCell>
   <RimCoop.Dev.RepeatHint>Right click to finish</RimCoop.Dev.RepeatHint>
   <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
@@ -554,9 +554,8 @@
   <RimCoop.Dev.Area.Destroy>Delete objects</RimCoop.Dev.Area.Destroy>
   <RimCoop.Dev.AreaFirst>Pick the first corner · Right click to cancel</RimCoop.Dev.AreaFirst>
   <RimCoop.Dev.AreaSecond>Pick the opposite corner · Right click to cancel</RimCoop.Dev.AreaSecond>
-  <RimCoop.Dev.AreaSize>Area {0} × {1} = {2} of {3} cells</RimCoop.Dev.AreaSize>
-  <RimCoop.Dev.AreaSizeTooLarge>Too large: {0} × {1} = {2} cells, limit {3}</RimCoop.Dev.AreaSizeTooLarge>
-  <RimCoop.Dev.AreaInvalid>Select up to {0} cells on the same map.</RimCoop.Dev.AreaInvalid>
+  <RimCoop.Dev.AreaSize>Area {0} × {1} = {2} cells</RimCoop.Dev.AreaSize>
+  <RimCoop.Dev.AreaInvalid>Select cells on the same map.</RimCoop.Dev.AreaInvalid>
   <RimCoop.Dev.AreaEmpty>There are no matching targets in the selected area.</RimCoop.Dev.AreaEmpty>
   <RimCoop.Dev.AreaConfirm>{0}? Targets in the preview: {1}.</RimCoop.Dev.AreaConfirm>
   <RimCoop.Dev.AreaDone>{0}. Targets affected: {1}.</RimCoop.Dev.AreaDone>

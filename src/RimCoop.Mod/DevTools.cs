@@ -25,7 +25,21 @@ namespace RimCoop {
 /// </summary>
 internal static partial class DevTools {
  internal const int Off = 0, HostOnly = 1, Everyone = 2;
- internal const int MaxSpawnCount = 1000000;
+ internal const int MaxStacksPerSpawn = 100;
+
+ /// <summary>How many fit in one stack: the number the quantity buttons are built from (buildings and plants: 1).</summary>
+ internal static int StackSize(ThingDef def) => def.category == ThingCategory.Item ? Math.Max(1, def.stackLimit) : 1;
+
+ /// <summary>The most one command may place: <see cref="MaxStacksPerSpawn"/> full stacks (placing thousands of stacks in one tick stalls every player).</summary>
+ internal static int MaxCountFor(ThingDef def) => (int)Math.Min(1000000L, (long)StackSize(def) * (def.category == ThingCategory.Item ? MaxStacksPerSpawn : 1));
+
+ /// <summary>Quantity buttons for an item: one, a stack, a few stacks (stackable items) or 1, 5, 10, 25 (single items).</summary>
+ internal static int[] CountPresets(ThingDef def) {
+  int stack = StackSize(def), max = MaxCountFor(def);
+  if (max <= 1) return new[] { 1 };
+  if (stack == 1) return new[] { 1, 5, 10, 25 }.Where(n => n < max).ToArray();
+  return new[] { 1, stack, stack * 5 }.Where(n => n < max).Distinct().ToArray();
+ }
  const string Prefix = "dev.";
 
  internal static void Register() {
@@ -211,7 +225,7 @@ internal static partial class DevTools {
   var def = DefDatabase<ThingDef>.GetNamedSilentFail(p[0]);
   if (def == null || !Spawnable(def)) return "Unknown thing";
   if (def.category == ThingCategory.Item) {
-   int requested = Math.Max(1, Math.Min(c.Z, MaxSpawnCount));
+   int requested = Math.Max(1, Math.Min(c.Z, MaxCountFor(def)));
    int placed = 0;
    var stuff = GenStuff.DefaultStuffFor(def);
    Action<Thing, int> countPlacement = (_, count) => placed += count;

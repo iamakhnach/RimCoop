@@ -8,7 +8,6 @@ using Verse;
 namespace RimCoop {
 internal static partial class DevTools {
  internal enum AreaAction { Heal, Repair, Grow, Extinguish, Clean, Kill, Destroy }
- internal const int MaxAreaCells = 900;
 
  internal static string AreaLabel(AreaAction action) => CoopUi.T("Dev.Area." + action);
 
@@ -16,7 +15,7 @@ internal static partial class DevTools {
   area = default;
   if (!first.InBounds(map) || !second.InBounds(map)) return false;
   area = CellRect.FromLimits(first, second);
-  return (long)area.Width * area.Height <= MaxAreaCells;
+  return true;
  }
 
  internal static int CountArea(AreaAction action, Map map, CellRect area) => AreaTargets(action, map, area).Count();
@@ -41,7 +40,7 @@ internal static partial class DevTools {
   var parts = c.Option.Split('|');
   if (map == null || parts.Length != 5 || !Enum.TryParse(parts[0], out AreaAction action) || !Enum.IsDefined(typeof(AreaAction), action)
    || !TryCell(parts[1], parts[2], map, out var first) || !TryCell(parts[3], parts[4], map, out var second)
-   || !TryArea(map, first, second, out var area)) return CoopUi.T("Dev.AreaInvalid", MaxAreaCells);
+   || !TryArea(map, first, second, out var area)) return CoopUi.T("Dev.AreaInvalid");
 
   // Resolve targets on the executing tick. Multi-cell buildings appear only once.
   var targets = AreaTargets(action, map, area).OrderBy(thing => thing.thingIDNumber).ToList();
