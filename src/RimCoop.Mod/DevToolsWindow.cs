@@ -20,6 +20,10 @@ internal sealed partial class DevToolsWindow : Window {
  Page page;
  string countText = "1";
  ThingDef? selectedThing;
+ int quantityLimit = -1;
+ string quantityLimitText = "", quantityLabel = "", quantityMaxTip = "";
+ int crowdShown = -1;
+ string crowdText = "", crowdHighText = "";
  int faction = DevTools.FactionColony;
  int category;
  Vector2 scroll;
@@ -85,6 +89,7 @@ internal sealed partial class DevToolsWindow : Window {
   var oldAnchor = Text.Anchor;
   var oldWrap = Text.WordWrap;
   var oldColor = GUI.color;
+  frameTimer.Restart();
   try {
    Text.Anchor = TextAnchor.MiddleLeft;
    Text.WordWrap = false;
@@ -113,10 +118,48 @@ internal sealed partial class DevToolsWindow : Window {
    Text.Anchor = oldAnchor;
    Text.WordWrap = oldWrap;
    GUI.color = oldColor;
+   NoteFrame(page);
   }
  }
 
- static string T(string key) => CoopUi.T(key);
+ static void NoteFrame(Page shown) {
+  double ms = frameTimer.Elapsed.TotalMilliseconds;
+  if (ms > 6) { slowTotal += ms; slowFrames++; }
+  float now = Time.realtimeSinceStartup;
+  if (slowFrames > 0 && now >= nextSlowLog) {
+   nextSlowLog = now + 30f;
+   CoopLog.Write("WARN", "Developer window page " + shown + ": " + slowFrames + " slow GUI passes of over 6 ms, " + (slowTotal / slowFrames).ToString("F1") + " ms on average.");
+   slowTotal = 0; slowFrames = 0;
+  }
+ }
+
+ // Translated text and text widths are cached: the game's Text.CalcSize (no cache in 1.7) and Translate run for every
+ // button and label of every GUI event, dozens of times a frame, and are slow on the Waylith runtime.
+ static readonly Dictionary<string, string> texts = new Dictionary<string, string>();
+ static readonly Dictionary<string, float> widths = new Dictionary<string, float>();
+ static LoadedLanguage? textsLanguage;
+
+ static string T(string key) {
+  if (!ReferenceEquals(textsLanguage, LanguageDatabase.activeLanguage)) {
+   texts.Clear();
+   widths.Clear();
+   textsLanguage = LanguageDatabase.activeLanguage;
+  }
+  if (!texts.TryGetValue(key, out var text)) texts[key] = text = CoopUi.T(key);
+  return text;
+ }
+
+ static float WidthOf(string text) {
+  if (!widths.TryGetValue(text, out float width)) {
+   if (widths.Count > 4000) widths.Clear();
+   widths[text] = width = Text.CalcSize(text).x;
+  }
+  return width;
+ }
+
+ // Slow frames of the window are logged with their share, so a lag report says where the time goes.
+ static readonly System.Diagnostics.Stopwatch frameTimer = new System.Diagnostics.Stopwatch();
+ static double slowTotal; static int slowFrames; static float nextSlowLog;
  static string PageLabel(Page p) => T("Dev.Tab." + p);
  static string Role => T(Session.LockstepIsGuest ? "Dev.RoleGuest" : Session.Hosting ? "Dev.RoleHost" : "Dev.RoleSolo");
  static string Access => Session.LockstepIsGuest ? T("Dev.HostControls") : DevTools.AccessLabel(RimCoopSettings.Current.devTools);
@@ -270,7 +313,11 @@ internal sealed partial class DevToolsWindow : Window {
    int crowd = VisibleMap.mapPawns.AllPawnsSpawnedCount;
    var load = new Rect(r.x + r.width * 0.45f, r.y, r.width * 0.55f, 23f);
    Text.Anchor = TextAnchor.MiddleRight;
-   Label(load, CoopUi.T(crowd >= 150 ? "Dev.PawnLoadHigh" : "Dev.PawnLoad", crowd), crowd >= 150 ? CoopUi.Warn : Widgets.SeparatorLabelColor, GameFont.Tiny);
+   if (crowd != crowdShown) {
+    crowdShown = crowd;
+    crowdText = CoopUi.T(crowd >= 150 ? "Dev.PawnLoadHigh" : "Dev.PawnLoad", crowd);
+   }
+   Label(load, crowdText, crowd >= 150 ? CoopUi.Warn : Widgets.SeparatorLabelColor, GameFont.Tiny);
    Text.Anchor = TextAnchor.MiddleLeft;
   }
   r.yMin += 26f;
@@ -320,10 +367,15 @@ internal sealed partial class DevToolsWindow : Window {
   var input = new Rect(r.xMax - 270f, r.y, 72f, 28f);
   var chosen = selectedThing;
   int maxCount = chosen == null ? DevTools.MaxStacksPerSpawn : DevTools.MaxCountFor(chosen);
-  string limit = maxCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
-  string countLabel = CoopUi.T("Dev.Count", limit);
+  if (quantityLimit != maxCount) {
+   quantityLimit = maxCount;
+   quantityLimitText = maxCount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture).Replace(',', ' ');
+   quantityLabel = CoopUi.T("Dev.Count", quantityLimitText);
+   quantityMaxTip = CoopUi.T("Dev.CountMaxTip", quantityLimitText);
+  }
+  string limit = quantityLimitText, countLabel = quantityLabel;
   Text.Font = GameFont.Small;
-  float labelWidth = Text.CalcSize(countLabel).x + 2f;
+  float labelWidth = WidthOf(countLabel) + 2f;
   Label(new Rect(input.x - labelWidth - 8f, r.y, labelWidth, 28f), countLabel, Widgets.SeparatorLabelColor);
   countText = Widgets.TextField(input, countText, 7);
   TooltipHandler.TipRegion(input, T("Dev.CountTip"));
@@ -336,7 +388,7 @@ internal sealed partial class DevToolsWindow : Window {
   string maxValue = maxCount.ToString();
   var maxRect = new Rect(input.xMax + 5f + presets.Length * 45f, r.y, 55f, 28f);
   if (Button(maxRect, T("Dev.CountMax"), countText == maxValue)) countText = maxValue;
-  TooltipHandler.TipRegion(maxRect, CoopUi.T("Dev.CountMaxTip", limit));
+  TooltipHandler.TipRegion(maxRect, quantityMaxTip);
  }
 
  void PickThing(Def def) {
@@ -590,7 +642,7 @@ internal sealed partial class DevToolsWindow : Window {
 
  static bool Button(Rect r, string text, bool selected = false, bool enabled = true, bool danger = false) {
   Text.Font = GameFont.Small;
-  if (Text.CalcSize(text).x > r.width - 16f) TooltipHandler.TipRegion(r, text);
+  if (WidthOf(text) > r.width - 16f) TooltipHandler.TipRegion(r, text);
   if (danger) {
    GUI.color = enabled ? CoopUi.Bad : Widgets.SeparatorLabelColor;
    Widgets.DrawButtonGraphic(r);
