@@ -245,6 +245,9 @@ internal static class GravshipProjection {
  static Designator_MoveGravship? previewDesignator;
  static readonly List<IntVec3> placedCells = new List<IntVec3>();
  static readonly List<IntVec3> placedThrusterCells = new List<IntVec3>();
+ // Where the landing spot first appeared: drawn apart from the moving outline, fixed (it does not turn with the ship).
+ static readonly List<IntVec3> originCells = new List<IntVec3>();
+ static bool originTaken;
 
  /// <summary>UI.MouseCell inside Designator_MoveGravship.SelectedUpdate: the host's cursor while it is drawn for a guest.</summary>
  internal static IntVec3 MouseCell() => projected ?? UI.MouseCell();
@@ -259,6 +262,8 @@ internal static class GravshipProjection {
   if (marker == viewedMarker) return;
   viewedMarker = marker;
   previewDesignator = null;
+  originCells.Clear();
+  originTaken = false;
   if (marker == null || GravshipSync.LandingMap is not Map map) return;
   if (Find.CurrentMap != map || WorldRendererUtility.WorldSelected)
    CameraJumper.TryJump(marker.Spawned ? marker.Position : map.Center, map, CameraJumper.MovementMode.Cut);
@@ -270,7 +275,14 @@ internal static class GravshipProjection {
   var map = Find.CurrentMap;
   var marker = GravshipSync.Marker;
   if (map == null || marker == null || GravshipSync.LandingMap != map || !WorldRendererUtility.DrawingMap) return;
-  if (marker.Spawned) DrawPlaced(marker);
+  if (marker.Spawned) {
+   if (!originTaken) {
+    originTaken = true;
+    foreach (var c in marker.GravshipCells) originCells.Add(c + marker.Position);
+   }
+   DrawOrigin();
+   DrawPlaced(marker);
+  }
   var host = HostPlacing(map);
   if (host == null) return;
   var cell = new IntVec3((int)Math.Floor(host.X), 0, (int)Math.Floor(host.Z));
@@ -281,6 +293,11 @@ internal static class GravshipProjection {
   try { previewDesignator.SelectedUpdate(); }
   catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not draw the host's gravship outline: " + e.Message, 0x47524156); }
   finally { projected = null; }
+ }
+
+ static void DrawOrigin() {
+  if (originCells.Count == 0) return;
+  GenDraw.DrawFieldEdges(originCells, new Color(0.55f, 0.75f, 1f, 0.9f));
  }
 
  // Draw the committed footprint from the shared marker on every guest frame.
