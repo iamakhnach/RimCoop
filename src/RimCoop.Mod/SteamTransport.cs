@@ -24,6 +24,19 @@ namespace RimCoop {
 internal static class SteamTransport {
  const int DataChannel = 0, ControlChannel = 1;
  const int MaxPacket = 512 * 1024;
+ internal const int ChunkSize = 16 * 1024;     // what one Steam packet carries
+ const int MaxQueuedBytes = 256 * 1024;        // what may wait in Steam's send queue per player
+ static DateTime nextLinkReport = DateTime.MinValue;
+
+ /// <summary>Every 5 s while data is waiting to leave or nothing is connected: the state of the Steam link, for the log.</summary>
+ static void ReportLink(SteamStream s) {
+  var now = DateTime.UtcNow;
+  if (now < nextLinkReport) return;
+  if (!SteamNetworking.GetP2PSessionState(new CSteamID(s.Remote), out P2PSessionState_t link)) return;
+  if (link.m_bConnectionActive != 0 && link.m_nBytesQueuedForSend == 0 && link.m_nPacketsQueuedForSend == 0) return;
+  nextLinkReport = now.AddSeconds(5);
+  Log.Message("[RimCoop] Steam link to " + s.Remote + ": " + (link.m_bConnectionActive != 0 ? "active" : "not active") + (link.m_bUsingRelay != 0 ? ", via Steam relay" : ", direct") + ", waiting to send " + link.m_nBytesQueuedForSend / 1024 + " KB (" + link.m_nPacketsQueuedForSend + " packets), last error " + link.m_eP2PSessionError + ".");
+ }
  internal const string AddressPrefix = "steam:";
  const string PresenceKey = "rimcoop";
 
@@ -245,10 +258,16 @@ internal static class SteamTransport {
      if (streams.TryGetValue(remote.m_SteamID, out var s)) s.Fail("The other player closed the connection");
     }
     foreach (var s in streams.Values) {
-     while (s.TakeOutgoing(out var data)) {
+     // Steam P2P keeps what is sent in its own queue and delivers it at the speed of the link. Pushing a
+     // whole colony (megabytes) into it at once left the other player with no data at all for minutes, so
+     // hand it more only while its queue is short.
+     while (s.PeekOutgoing(out var data)) {
+      if (SteamNetworking.GetP2PSessionState(new CSteamID(s.Remote), out P2PSessionState_t link) && link.m_nBytesQueuedForSend > MaxQueuedBytes) break;
+      s.DropOutgoing();
       busy = true;
       if (!SteamNetworking.SendP2PPacket(new CSteamID(s.Remote), data, (uint)data.Length, EP2PSend.k_EP2PSendReliable, DataChannel)) { s.Fail("Steam refused to send"); break; }
      }
+     ReportLink(s);
     }
    } catch (Exception e) { Log.Warning("[RimCoop] Steam pump: " + e.Message); Thread.Sleep(100); }
    idle:
@@ -313,7 +332,8 @@ internal sealed class SteamStream : Stream {
  internal SteamStream(ulong remote, bool incoming) { Remote = remote; Incoming = incoming; }
 
  internal void Receive(byte[] data) { lock (received) { received.Enqueue(data); Monitor.PulseAll(received); } }
- internal bool TakeOutgoing(out byte[] data) => outgoing.TryDequeue(out data!);
+ internal bool PeekOutgoing(out byte[] data) => outgoing.TryPeek(out data!);
+ internal void DropOutgoing() => outgoing.TryDequeue(out _);
  internal void Fail(string reason) { if (error == null) error = reason; lock (received) Monitor.PulseAll(received); }
 
  public override int Read(byte[] buffer, int index, int count) {
@@ -336,8 +356,8 @@ internal sealed class SteamStream : Stream {
  public override void Write(byte[] buffer, int index, int count) {
   if (error != null) throw new IOException(error);
   // Wire writes a frame as a few small writes; they are sent as they come (Steam keeps their order).
-  for (int at = 0; at < count; at += 512 * 1024) {
-   int n = Math.Min(512 * 1024, count - at);
+  for (int at = 0; at < count; at += SteamTransport.ChunkSize) {
+   int n = Math.Min(SteamTransport.ChunkSize, count - at);
    var copy = new byte[n];
    Buffer.BlockCopy(buffer, index + at, copy, 0, n);
    outgoing.Enqueue(copy);
