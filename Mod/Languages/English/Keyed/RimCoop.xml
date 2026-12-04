@@ -545,6 +545,21 @@
   <RimCoop.Dev.Flag.activateAllBuildingDemands>All building demands active</RimCoop.Dev.Flag.activateAllBuildingDemands>
   <RimCoop.Dev.Flag.ignoreGravshipRange>Gravship ignores range</RimCoop.Dev.Flag.ignoreGravshipRange>
   <RimCoop.Dev.Flag.fastMonolithRespawn>Fast monolith respawn</RimCoop.Dev.Flag.fastMonolithRespawn>
+  <RimCoop.Settings.Player>Player</RimCoop.Settings.Player>
+  <RimCoop.Settings.Screen>On screen</RimCoop.Settings.Screen>
+  <RimCoop.Settings.Game>Game</RimCoop.Settings.Game>
+  <RimCoop.Settings.Host>Host</RimCoop.Settings.Host>
+  <RimCoop.Settings.Cheats>Cheats</RimCoop.Settings.Cheats>
+  <RimCoop.Settings.Tools>Tools</RimCoop.Settings.Tools>
+  <RimCoop.Settings.ShowCursors>Show other players' cursors</RimCoop.Settings.ShowCursors>
+  <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, and a frame around what they have selected. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
+  <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>
+  <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.HostNote>These apply when you host. The same switches are in the co-op window, in the host tab.</RimCoop.Settings.HostNote>
+  <RimCoop.Settings.SteamVisibility>Who sees the game in Steam</RimCoop.Settings.SteamVisibility>
+  <RimCoop.Settings.DevAccess>Who may use the tools</RimCoop.Settings.DevAccess>
+  <RimCoop.Settings.DevAccessTip>Host only: the developer window and god mode. "Every player" lets guests use them too, as long as their cheat switch is on.</RimCoop.Settings.DevAccessTip>
+  <RimCoop.Settings.Version>RimCoop protocol {0}</RimCoop.Settings.Version>
   <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>

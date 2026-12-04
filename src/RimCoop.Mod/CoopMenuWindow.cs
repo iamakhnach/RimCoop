@@ -85,7 +85,7 @@ public sealed class CoopMenuWindow : Window {
   return own.Length > 0 ? own : Session.LocalAddresses().FirstOrDefault() ?? "";
  }
 
- static string VisibilityLabel(int v) => T(v == SteamTransport.VisibleJoin ? "Host.SteamJoin" : v == SteamTransport.VisibleAsk ? "Host.SteamAsk" : "Host.SteamInvite");
+ internal static string VisibilityLabel(int v) => T(v == SteamTransport.VisibleJoin ? "Host.SteamJoin" : v == SteamTransport.VisibleAsk ? "Host.SteamAsk" : "Host.SteamInvite");
 
  void DrawHost(Rect r) {
   var cfg = RimCoopSettings.Current;

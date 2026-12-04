@@ -545,6 +545,21 @@
   <RimCoop.Dev.Flag.activateAllBuildingDemands>Все требования к зданиям активны</RimCoop.Dev.Flag.activateAllBuildingDemands>
   <RimCoop.Dev.Flag.ignoreGravshipRange>Гравикорабль без ограничения дальности</RimCoop.Dev.Flag.ignoreGravshipRange>
   <RimCoop.Dev.Flag.fastMonolithRespawn>Быстрое возрождение монолита</RimCoop.Dev.Flag.fastMonolithRespawn>
+  <RimCoop.Settings.Player>Игрок</RimCoop.Settings.Player>
+  <RimCoop.Settings.Screen>На экране</RimCoop.Settings.Screen>
+  <RimCoop.Settings.Game>Игра</RimCoop.Settings.Game>
+  <RimCoop.Settings.Host>Хост</RimCoop.Settings.Host>
+  <RimCoop.Settings.Cheats>Читы</RimCoop.Settings.Cheats>
+  <RimCoop.Settings.Tools>Инструменты</RimCoop.Settings.Tools>
+  <RimCoop.Settings.ShowCursors>Показывать курсоры других игроков</RimCoop.Settings.ShowCursors>
+  <RimCoop.Settings.ShowCursorsTip>Точка с именем там, куда указывает игрок, и рамка вокруг выбранного им. Только на вашем экране.</RimCoop.Settings.ShowCursorsTip>
+  <RimCoop.Settings.ShowStrip>Показывать полоску с именами игроков</RimCoop.Settings.ShowStrip>
+  <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу; щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.HostNote>Действуют, когда вы хост. Те же переключатели есть в окне кооператива, на вкладке хоста.</RimCoop.Settings.HostNote>
+  <RimCoop.Settings.SteamVisibility>Кто видит игру в Steam</RimCoop.Settings.SteamVisibility>
+  <RimCoop.Settings.DevAccess>Кто может пользоваться инструментами</RimCoop.Settings.DevAccess>
+  <RimCoop.Settings.DevAccessTip>Только для хоста: окно разработчика и режим бога. «Каждый игрок» разрешает их и гостям, если у них включён переключатель читов.</RimCoop.Settings.DevAccessTip>
+  <RimCoop.Settings.Version>Протокол RimCoop {0}</RimCoop.Settings.Version>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>

@@ -87,22 +87,7 @@ public sealed class CoopMod : Mod {
   return (applied,empty,failed);
  }
  public override string SettingsCategory()=>"RimCoop";
- public override void DoSettingsWindowContents(Rect rect){
-  var settings=RimCoopSettings.Current;float y=rect.y;
-  y+=CoopUi.Hint(new Rect(rect.x,y,rect.width,60),CoopUi.T("SettingsIntro"))+16;
-  Widgets.Label(new Rect(rect.x,y+3,300,24),CoopUi.T("SettingsName"));
-  settings.playerName=RosterWire.CleanName(Widgets.TextField(new Rect(rect.x+310,y,280,28),settings.playerName));y+=32;
-  y+=CoopUi.Hint(new Rect(rect.x+310,y,rect.width-310,40),CoopUi.T("SettingsNameHint",Session.PlayerName))+16;
-  Widgets.CheckboxLabeled(new Rect(rect.x,y,590,28),CoopUi.T("PauseForDecisions"),ref settings.pauseForDecisions);y+=30;
-  y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("PauseForDecisionsTip"))+20;
-  Widgets.CheckboxLabeled(new Rect(rect.x,y,590,28),CoopUi.T("SaveForEveryone"),ref settings.saveForEveryone);y+=30;
-  y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("SaveForEveryoneTip"))+20;
-  bool cheats=settings.cheats;Widgets.CheckboxLabeled(new Rect(rect.x,y,590,28),CoopUi.T("Cheats"),ref cheats);if(cheats!=settings.cheats)DevTools.SetCheats(cheats);y+=30;
-  y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("CheatsTip"))+20;
-  if(Widgets.ButtonText(new Rect(rect.x,y,300,36),CoopUi.T("OpenCoop")))Find.WindowStack.Add(new CoopMenuWindow());
-  if(Widgets.ButtonText(new Rect(rect.x+310,y,280,36),CoopUi.T("OpenLogs")))CoopLog.OpenFolder();y+=42;
-  y+=CoopUi.Hint(new Rect(rect.x,y,590,60),CoopUi.T("OpenLogsTip"));
- }
+ public override void DoSettingsWindowContents(Rect rect)=>SettingsPanel.Draw(rect);
 }
 [HarmonyPatch(typeof(Root),nameof(Root.Update))]
 static class PumpPatch { static void Postfix(){Session.Update();ModSupport.Update();

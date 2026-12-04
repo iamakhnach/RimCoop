@@ -122,7 +122,7 @@ internal static class CoopCursorsUi {
   var map = Find.CurrentMap;
   if (map == null || WorldRendererUtility.WorldSelected) return;
   Text.Font = GameFont.Tiny;
-  foreach (var c in cursors) {
+  foreach (var c in RimCoopSettings.Current.showCursors ? cursors : Array.Empty<CursorInfo>()) {
    var color = Session.CursorColor(c.Color);
    foreach (var id in c.Things) {
     var thing = FindThing(map, id);
@@ -132,7 +132,7 @@ internal static class CoopCursorsUi {
    Vector2 screen = new Vector3(c.X, 0f, c.Z).MapToUIPosition();
    Dot(screen, color, c.Name);
   }
-  Strip(cursors, TopY);
+  if (RimCoopSettings.Current.showPlayerStrip) Strip(cursors, TopY);
  }
 
  /// <summary>On the world map: other players' cursors (the tile they point at) and their selected world objects.</summary>
@@ -140,7 +140,7 @@ internal static class CoopCursorsUi {
   var cursors = Session.OtherCursors;
   if (cursors.Count == 0 || !WorldRendererUtility.WorldSelected || Find.World == null) return;
   Text.Font = GameFont.Tiny;
-  foreach (var c in cursors) {
+  foreach (var c in RimCoopSettings.Current.showCursors ? cursors : Array.Empty<CursorInfo>()) {
    var color = Session.CursorColor(c.Color);
    foreach (var id in c.WorldObjects) {
     var wo = Find.WorldObjects.AllWorldObjects.FirstOrDefault(o => o.ID == id);
@@ -157,7 +157,7 @@ internal static class CoopCursorsUi {
    if (WorldRendererUtility.HiddenBehindTerrainNow(center)) continue;
    Dot(GenWorldUI.WorldToUIPosition(center), color, c.Name);
   }
-  Strip(cursors, TopY);
+  if (RimCoopSettings.Current.showPlayerStrip) Strip(cursors, TopY);
  }
 
  static void Dot(Vector2 screen, Color color, string name) {

@@ -176,6 +176,8 @@ public sealed class RimCoopSettings : ModSettings {
  public string guestKey = "";
  /// <summary>Guest: hosts joined by address are remembered for one-click joining.</summary>
  public bool rememberHosts = true;
+ /// <summary>This player only: other players' cursors and selection frames on the map, and the strip with their names.</summary>
+ public bool showCursors = true, showPlayerStrip = true;
  public override void ExposeData() {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
@@ -197,6 +199,8 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref knownGuests, "knownGuests", "");
   Scribe_Values.Look(ref guestKey, "guestKey", "");
   Scribe_Values.Look(ref rememberHosts, "rememberHosts", true);
+  Scribe_Values.Look(ref showCursors, "showCursors", true);
+  Scribe_Values.Look(ref showPlayerStrip, "showPlayerStrip", true);
  }
 }
 
