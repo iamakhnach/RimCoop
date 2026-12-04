@@ -40,6 +40,19 @@ internal static class ThingTrace {
   } catch { }
  }
 
+ /// <summary>An event that is not a thing appearing or leaving (a fire start attempt): the line says what the game saw.</summary>
+ internal static void RecordText(char op, string what, IntVec3 pos, Map map, string extra) {
+  try {
+   if (Current.Game == null) return;
+   if (!ReferenceEquals(game, Current.Game)) Reset();
+   int tick = Find.TickManager.TicksGame;
+   if (tick != lastTick) { lastTick = tick; seqInTick = 0; }
+   if (events.Count >= MaxEvents) return;
+   events.Add((tick, "map" + map.uniqueID + ".trace." + tick.ToString("D8") + "." + (seqInTick++).ToString("D3") + "="
+    + op + what + "@" + pos.x + "," + pos.z + extra + (Session.InSimulation ? "" : " OUTSIDE-SIM") + " via " + Caller()));
+  } catch { }
+ }
+
  static readonly HashSet<string> skipTypes = new HashSet<string>(StringComparer.Ordinal) {
   "RimCoop.ThingTrace", "Verse.Thing", "Verse.ThingWithComps", "RimWorld.Filth", "Verse.GenSpawn", "Verse.GenPlace",
   "Verse.Building", "Verse.Pawn", "RimWorld.Fire", "Verse.AttachableThing", "RimWorld.Plant", "Verse.Projectile",
@@ -109,6 +122,28 @@ static class ThingTraceThicken {
 static class ThingTraceThin {
  static void Prefix(Filth __instance) {
   if (Session.LockstepControllingClock && __instance.Spawned) ThingTrace.Record('v', __instance, __instance.Map, " x" + __instance.thickness);
+ }
+}
+
+/// <summary>
+/// A fire start attempt, with the numbers the game decided it by (the chance and what lies in the cell): when two peers
+/// disagree about one fire, the first differing line shows which input of FireUtility.ChanceToStartFireIn differed.
+/// </summary>
+[HarmonyPatch(typeof(FireUtility), nameof(FireUtility.TryStartFireIn))]
+static class ThingTraceFireStart {
+ static void Prefix(IntVec3 c, Map map) {
+  if (!Session.LockstepControllingClock || !Session.InSimulation) return;
+  try {
+   float chance = FireUtility.ChanceToStartFireIn(c, map);
+   var things = c.GetThingList(map);
+   var text = new System.Text.StringBuilder(" chance=" + chance.ToString("F4") + " terrain=" + c.GetTerrain(map).defName + " [");
+   for (int i = 0; i < things.Count && i < 8; i++) {
+    var t = things[i];
+    if (t.def.category == ThingCategory.Mote) continue;
+    text.Append(t.def.defName).Append(':').Append(t.GetStatValue(StatDefOf.Flammability).ToString("F3")).Append(t.FlammableNow ? "" : "!").Append(' ');
+   }
+   ThingTrace.RecordText('?', "TryStartFireIn", c, map, text.Append(']').ToString());
+  } catch { }
  }
 }
 }
