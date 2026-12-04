@@ -22,6 +22,8 @@ internal static class ThingTrace {
  static readonly List<(int tick, string text)> events = new List<(int, string)>();
  static object? game;
  static int lastTick = -1, seqInTick;
+ // Walking the stack costs most of a trace line; the first events of each window carry it, a flood of spawns does not pay for it.
+ static int callerBudget = 120;
 
  /// <summary>Peers start from the same checkpoint: forget what happened before it.</summary>
  internal static void Reset() { events.Clear(); game = Current.Game; lastTick = -1; seqInTick = 0; }
@@ -35,7 +37,7 @@ internal static class ThingTrace {
    if (events.Count >= MaxEvents) return;
    var pos = t.Position;
    string text = "map" + map.uniqueID + ".trace." + tick.ToString("D8") + "." + (seqInTick++).ToString("D3") + "="
-    + op + t.def.defName + "@" + pos.x + "," + pos.z + extra + (Session.InSimulation ? "" : " OUTSIDE-SIM") + " via " + Caller();
+    + op + t.def.defName + "@" + pos.x + "," + pos.z + extra + (Session.InSimulation ? "" : " OUTSIDE-SIM") + " via " + (callerBudget-- > 0 ? Caller() : "-");
    events.Add((tick, text));
   } catch { }
  }
@@ -93,6 +95,7 @@ internal static class ThingTrace {
   foreach (var e in events) if (e.tick >= from && e.tick <= tick) detail.Add(e.text);
   if (full) detail.Add("trace.full=" + MaxEvents + " events, later ones not listed");
   events.RemoveAll(e => e.tick <= tick);
+  callerBudget = 120;
  }
 }
 

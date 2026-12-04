@@ -281,6 +281,7 @@ internal static class LocalEditWatcher {
  static readonly Dictionary<Zone_Growing, ZoneToggles> zones = new Dictionary<Zone_Growing, ZoneToggles>();
  static bool? manualPriorities;
  static Game? recordedGame;
+ static float lastInput, nextIdleScan;
  static readonly Dictionary<string, int> playSettings = new Dictionary<string, int>();
 
  internal static void Clear() { pawns.Clear(); zones.Clear(); manualPriorities = null; playSettings.Clear(); recordedGame = null; }
@@ -305,6 +306,13 @@ internal static class LocalEditWatcher {
  internal static void Check() {
   // After a reload the recorded pawns and zones belong to the previous game.
   if (Current.Game == null || Current.Game != recordedGame || Find.PlaySettings == null || Session.InSimulation || !Session.LockstepInputActive || manualPriorities == null) return;
+  // The scan reads every colonist's settings through reflection, which costs a lot with hundreds of pawns. A player's
+  // edit always comes with input (mouse, keys, wheel), so the full scan runs every frame only around input and
+  // otherwise every two seconds (for another mod changing a setting by itself).
+  float clock = Time.realtimeSinceStartup;
+  if (Input.anyKey || Input.GetMouseButton(0) || Input.GetMouseButton(1) || Input.GetMouseButton(2) || Input.GetMouseButtonUp(0) || Input.GetMouseButtonUp(1) || Input.GetMouseButtonUp(2) || Input.mouseScrollDelta != Vector2.zero) lastInput = clock;
+  if (clock - lastInput > 0.5f && clock < nextIdleScan) return;
+  if (clock - lastInput > 0.5f) nextIdleScan = clock + 2f;
   FieldWatcher.Check();
   foreach (var entry in pawns.ToArray()) {
    var p = entry.Key; var s = entry.Value;
