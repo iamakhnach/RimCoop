@@ -56,6 +56,7 @@ internal static partial class DevTools {
   RegisterCommand("disease", ApplyDisease);
   RegisterCommand("weather", ApplyWeather);
   RegisterCommand("area", ApplyArea);
+  RegisterCommand("flag", ApplyFlagCommand);
   RegisterCommand("effect", ApplyEffect);
   RegisterCommand("mind", ApplyMind);
  }
@@ -92,7 +93,7 @@ internal static partial class DevTools {
  internal static string AccessLabel(int value) => CoopUi.T(value == Off ? "Dev.AccessOff" : value == Everyone ? "Dev.AccessEveryone" : "Dev.AccessHost");
 
  /// <summary>At the start of a session (host or guest): god mode off for everyone, so every copy starts the same.</summary>
- internal static void ResetForSession() { godScopes.Clear(); DebugSettings.godMode = false; }
+ internal static void ResetForSession() { godScopes.Clear(); DebugSettings.godMode = false; flagBits = 0; ApplyFlags(); }
 
  /// <summary>Shared state: the command scopes of the players with god mode on.</summary>
  static readonly SortedSet<string> godScopes = new SortedSet<string>(StringComparer.Ordinal);
@@ -103,17 +104,22 @@ internal static partial class DevTools {
  /// <summary>God mode of the player who sent a command ("" is single player).</summary>
  internal static bool GodOf(string scope) => scope.Length == 0 ? DebugSettings.godMode : godScopes.Contains(scope);
 
- internal static string GodScopesText => string.Join("|", godScopes);
+ internal static string GodScopesText => string.Join("|", FlagsToken.Length == 0 ? (IEnumerable<string>)godScopes : godScopes.Concat(new[] { FlagsToken }));
 
  /// <summary>A checkpoint or rand sync from the host: its list replaces ours.</summary>
  internal static void LoadGodScopes(string? text) {
   godScopes.Clear();
-  foreach (var s in (text ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)) godScopes.Add(s);
+  flagBits = 0;
+  foreach (var s in (text ?? "").Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries)) {
+   if (s[0] != '#') godScopes.Add(s);
+   else if (int.TryParse(s.Substring(1), System.Globalization.NumberStyles.HexNumber, null, out int bits)) flagBits = bits & ((1 << Flags.Length) - 1);
+  }
+  ApplyFlags();
   RestoreLocal();
  }
 
  /// <summary>Shared simulation, before a batch and after each command: no one's god mode (ticks run without it).</summary>
- internal static void BeginSimulation() => DebugSettings.godMode = false;
+ internal static void BeginSimulation() { DebugSettings.godMode = false; if (flagsApplied) ApplyFlags(); }
 
  /// <summary>Shared simulation: the command runs with its sender's god mode.</summary>
  internal static void ForCommand(string scope) => DebugSettings.godMode = godScopes.Contains(scope);

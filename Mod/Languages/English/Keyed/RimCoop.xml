@@ -511,6 +511,40 @@
   <RimCoop.Dev.MindDone>{0}: {1}</RimCoop.Dev.MindDone>
   <RimCoop.Dev.MindRefused>The pawn cannot take it now.</RimCoop.Dev.MindRefused>
   <RimCoop.Dev.NeedLivingPawn>Pick a living pawn.</RimCoop.Dev.NeedLivingPawn>
+  <RimCoop.Dev.Group.0>Modes</RimCoop.Dev.Group.0>
+  <RimCoop.Dev.Group.1>Create</RimCoop.Dev.Group.1>
+  <RimCoop.Dev.Group.2>Tools</RimCoop.Dev.Group.2>
+  <RimCoop.Dev.Group.3>Events and research</RimCoop.Dev.Group.3>
+  <RimCoop.Dev.Group.4>System</RimCoop.Dev.Group.4>
+  <RimCoop.Dev.FlagGroup.Economy>Economy and speed</RimCoop.Dev.FlagGroup.Economy>
+  <RimCoop.Dev.FlagGroup.World>World</RimCoop.Dev.FlagGroup.World>
+  <RimCoop.Dev.FlagGroup.Pawns>Pawns</RimCoop.Dev.FlagGroup.Pawns>
+  <RimCoop.Dev.FlagGroup.Ship>Ship and monolith</RimCoop.Dev.FlagGroup.Ship>
+  <RimCoop.Dev.FlagOn>On: {0}</RimCoop.Dev.FlagOn>
+  <RimCoop.Dev.FlagOff>Off: {0}</RimCoop.Dev.FlagOff>
+  <RimCoop.Dev.Flag.unlimitedPower>Free electricity</RimCoop.Dev.Flag.unlimitedPower>
+  <RimCoop.Dev.Flag.fastResearch>Instant research</RimCoop.Dev.Flag.fastResearch>
+  <RimCoop.Dev.Flag.fastLearning>Fast learning</RimCoop.Dev.Flag.fastLearning>
+  <RimCoop.Dev.Flag.fastCrafting>Instant crafting</RimCoop.Dev.Flag.fastCrafting>
+  <RimCoop.Dev.Flag.fastEcology>Fast plant and animal growth</RimCoop.Dev.Flag.fastEcology>
+  <RimCoop.Dev.Flag.fastCaravans>Fast caravans</RimCoop.Dev.Flag.fastCaravans>
+  <RimCoop.Dev.Flag.fastMapUnpollution>Fast pollution cleanup</RimCoop.Dev.Flag.fastMapUnpollution>
+  <RimCoop.Dev.Flag.instantRecruit>Instant recruiting</RimCoop.Dev.Flag.instantRecruit>
+  <RimCoop.Dev.Flag.instantVisitorsGift>Instant visitor gifts</RimCoop.Dev.Flag.instantVisitorsGift>
+  <RimCoop.Dev.Flag.noAnimals>No wild animals</RimCoop.Dev.Flag.noAnimals>
+  <RimCoop.Dev.Flag.enableStoryteller>Storyteller events</RimCoop.Dev.Flag.enableStoryteller>
+  <RimCoop.Dev.Flag.enableRandomDiseases>Random diseases</RimCoop.Dev.Flag.enableRandomDiseases>
+  <RimCoop.Dev.Flag.enableRandomMentalStates>Random mental breaks</RimCoop.Dev.Flag.enableRandomMentalStates>
+  <RimCoop.Dev.Flag.enableDamage>Damage</RimCoop.Dev.Flag.enableDamage>
+  <RimCoop.Dev.Flag.enablePlayerDamage>Damage to colonists</RimCoop.Dev.Flag.enablePlayerDamage>
+  <RimCoop.Dev.Flag.pathThroughWalls>Walk through walls</RimCoop.Dev.Flag.pathThroughWalls>
+  <RimCoop.Dev.Flag.allowUndraftedMechOrders>Orders to mechs without drafting</RimCoop.Dev.Flag.allowUndraftedMechOrders>
+  <RimCoop.Dev.Flag.alwaysSocialFight>Social fights always</RimCoop.Dev.Flag.alwaysSocialFight>
+  <RimCoop.Dev.Flag.alwaysDoLovin>Always lovin</RimCoop.Dev.Flag.alwaysDoLovin>
+  <RimCoop.Dev.Flag.activateAllIdeoRoles>All ideoligion roles active</RimCoop.Dev.Flag.activateAllIdeoRoles>
+  <RimCoop.Dev.Flag.activateAllBuildingDemands>All building demands active</RimCoop.Dev.Flag.activateAllBuildingDemands>
+  <RimCoop.Dev.Flag.ignoreGravshipRange>Gravship ignores range</RimCoop.Dev.Flag.ignoreGravshipRange>
+  <RimCoop.Dev.Flag.fastMonolithRespawn>Fast monolith respawn</RimCoop.Dev.Flag.fastMonolithRespawn>
   <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>

@@ -511,6 +511,40 @@
   <RimCoop.Dev.MindDone>{0}: {1}</RimCoop.Dev.MindDone>
   <RimCoop.Dev.MindRefused>Пешка не может это принять сейчас.</RimCoop.Dev.MindRefused>
   <RimCoop.Dev.NeedLivingPawn>Выберите живую пешку.</RimCoop.Dev.NeedLivingPawn>
+  <RimCoop.Dev.Group.0>Режимы</RimCoop.Dev.Group.0>
+  <RimCoop.Dev.Group.1>Создание</RimCoop.Dev.Group.1>
+  <RimCoop.Dev.Group.2>Инструменты</RimCoop.Dev.Group.2>
+  <RimCoop.Dev.Group.3>События и наука</RimCoop.Dev.Group.3>
+  <RimCoop.Dev.Group.4>Система</RimCoop.Dev.Group.4>
+  <RimCoop.Dev.FlagGroup.Economy>Экономика и скорость</RimCoop.Dev.FlagGroup.Economy>
+  <RimCoop.Dev.FlagGroup.World>Мир</RimCoop.Dev.FlagGroup.World>
+  <RimCoop.Dev.FlagGroup.Pawns>Пешки</RimCoop.Dev.FlagGroup.Pawns>
+  <RimCoop.Dev.FlagGroup.Ship>Корабль и монолит</RimCoop.Dev.FlagGroup.Ship>
+  <RimCoop.Dev.FlagOn>Включено: {0}</RimCoop.Dev.FlagOn>
+  <RimCoop.Dev.FlagOff>Выключено: {0}</RimCoop.Dev.FlagOff>
+  <RimCoop.Dev.Flag.unlimitedPower>Бесплатное электричество</RimCoop.Dev.Flag.unlimitedPower>
+  <RimCoop.Dev.Flag.fastResearch>Мгновенное исследование</RimCoop.Dev.Flag.fastResearch>
+  <RimCoop.Dev.Flag.fastLearning>Быстрое обучение</RimCoop.Dev.Flag.fastLearning>
+  <RimCoop.Dev.Flag.fastCrafting>Мгновенное производство</RimCoop.Dev.Flag.fastCrafting>
+  <RimCoop.Dev.Flag.fastEcology>Быстрый рост растений и животных</RimCoop.Dev.Flag.fastEcology>
+  <RimCoop.Dev.Flag.fastCaravans>Быстрые караваны</RimCoop.Dev.Flag.fastCaravans>
+  <RimCoop.Dev.Flag.fastMapUnpollution>Быстрая очистка загрязнения</RimCoop.Dev.Flag.fastMapUnpollution>
+  <RimCoop.Dev.Flag.instantRecruit>Мгновенная вербовка</RimCoop.Dev.Flag.instantRecruit>
+  <RimCoop.Dev.Flag.instantVisitorsGift>Мгновенные подарки гостей</RimCoop.Dev.Flag.instantVisitorsGift>
+  <RimCoop.Dev.Flag.noAnimals>Без диких животных</RimCoop.Dev.Flag.noAnimals>
+  <RimCoop.Dev.Flag.enableStoryteller>События рассказчика</RimCoop.Dev.Flag.enableStoryteller>
+  <RimCoop.Dev.Flag.enableRandomDiseases>Случайные болезни</RimCoop.Dev.Flag.enableRandomDiseases>
+  <RimCoop.Dev.Flag.enableRandomMentalStates>Случайные срывы</RimCoop.Dev.Flag.enableRandomMentalStates>
+  <RimCoop.Dev.Flag.enableDamage>Урон</RimCoop.Dev.Flag.enableDamage>
+  <RimCoop.Dev.Flag.enablePlayerDamage>Урон колонистам</RimCoop.Dev.Flag.enablePlayerDamage>
+  <RimCoop.Dev.Flag.pathThroughWalls>Ходьба сквозь стены</RimCoop.Dev.Flag.pathThroughWalls>
+  <RimCoop.Dev.Flag.allowUndraftedMechOrders>Приказы механоидам без призыва</RimCoop.Dev.Flag.allowUndraftedMechOrders>
+  <RimCoop.Dev.Flag.alwaysSocialFight>Драки при каждой ссоре</RimCoop.Dev.Flag.alwaysSocialFight>
+  <RimCoop.Dev.Flag.alwaysDoLovin>Всегда любовь</RimCoop.Dev.Flag.alwaysDoLovin>
+  <RimCoop.Dev.Flag.activateAllIdeoRoles>Все роли идеолигии активны</RimCoop.Dev.Flag.activateAllIdeoRoles>
+  <RimCoop.Dev.Flag.activateAllBuildingDemands>Все требования к зданиям активны</RimCoop.Dev.Flag.activateAllBuildingDemands>
+  <RimCoop.Dev.Flag.ignoreGravshipRange>Гравикорабль без ограничения дальности</RimCoop.Dev.Flag.ignoreGravshipRange>
+  <RimCoop.Dev.Flag.fastMonolithRespawn>Быстрое возрождение монолита</RimCoop.Dev.Flag.fastMonolithRespawn>
   <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
   <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
   <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>

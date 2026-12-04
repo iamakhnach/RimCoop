@@ -12,6 +12,13 @@ internal sealed partial class DevToolsWindow : Window {
  internal enum Page { General, Things, Pawns, Map, Events, Effects, Minds, Research, Diagnostics, Journal }
 
  static readonly Page[] Pages = (Page[])Enum.GetValues(typeof(Page));
+ // Pages are grouped under a few tabs; a group of several pages gets a bar of its own above the page.
+ static readonly Page[][] Groups = {
+  new[] { Page.General }, new[] { Page.Things, Page.Pawns, Page.Effects }, new[] { Page.Map, Page.Minds },
+  new[] { Page.Events, Page.Research }, new[] { Page.Diagnostics, Page.Journal },
+ };
+ static int GroupOf(Page p) => Array.FindIndex(Groups, g => Array.IndexOf(g, p) >= 0);
+ readonly Page[] groupPage = Groups.Select(g => g[0]).ToArray();
  static readonly string[] Factions = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
  static readonly ThingCategory[] Categories = { ThingCategory.Item, ThingCategory.Building, ThingCategory.Plant };
  const float RowHeight = 45f;
@@ -61,7 +68,8 @@ internal sealed partial class DevToolsWindow : Window {
  internal DevToolsWindow() {
   int savedPage = RimCoopSettings.Current.devToolsPage;
   page = savedPage >= 0 && savedPage < Pages.Length ? Pages[savedPage] : Page.General;
-  tabs = Pages.Select(p => new TabRecord(PageLabel(p), () => SelectPage(p), () => page == p)).ToList();
+  for (int g = 0; g < Groups.Length; g++) if (GroupOf(page) == g) groupPage[g] = page;
+  tabs = Groups.Select((group, index) => new TabRecord(T("Dev.Group." + index), () => SelectPage(groupPage[index]), () => GroupOf(page) == index)).ToList();
   doCloseX = true;
   draggable = true;
   closeOnClickedOutside = false;
@@ -177,6 +185,7 @@ internal sealed partial class DevToolsWindow : Window {
  void SelectPage(Page next, bool clearFocus = true) {
   if (next == page) return;
   page = next;
+  groupPage[GroupOf(next)] = next;
   if (clearFocus) {
    RimCoopSettings.Current.devToolsPage = (int)next;
    LoadedModManager.GetMod<CoopMod>().WriteSettings();
@@ -197,8 +206,15 @@ internal sealed partial class DevToolsWindow : Window {
 #endif
 
  void DrawPage(Rect r) {
+  var group = Groups[GroupOf(page)];
+  if (group.Length > 1) {
+   int current = Array.IndexOf(group, page);
+   int chosen = Segments(new Rect(r.x, r.y, Mathf.Min(r.width, 150f * group.Length), r.height), current, group.Length, i => PageLabel(group[i]));
+   if (chosen != current) SelectPage(group[chosen]);
+   r = Below(r, 38f);
+  }
   switch (page) {
-   case Page.General: ScrollPage(r, 335f, Overview); break;
+   case Page.General: ScrollPage(r, FlagsHeight, Overview); break;
    case Page.Things:
     CategoriesBar(r);
     Catalog(Below(r, 39f), DevTools.Things, PickThing, _ => T("Dev.Place"), VisibleMap != null && CanRun, true);
@@ -237,6 +253,9 @@ internal sealed partial class DevToolsWindow : Window {
   }
  }
 
+ static readonly string[] FlagGroups = { "Economy", "World", "Pawns", "Ship" };
+ static readonly float FlagsHeight = 84f + FlagGroups.Sum(g => 34f + (float)Math.Ceiling(DevTools.Flags.Count(f => f.Group == g) / 2.0) * 28f) + 8f;
+
  void Overview(Rect r) {
   bool godMode = DebugSettings.godMode;
   Text.Font = GameFont.Small;
@@ -246,17 +265,24 @@ internal sealed partial class DevToolsWindow : Window {
   Hint(new Rect(r.x, r.y + 33f, r.width, 32f), T("Dev.GodModeTip"));
   Separator(r, 72f);
 
-  Shortcut(new Rect(r.x, r.y + 86f, r.width, 49f), Page.Things, T("Dev.ThingsHint"));
-  Shortcut(new Rect(r.x, r.y + 139f, r.width, 49f), Page.Map, T("Dev.MapShortcutHint"));
-  Shortcut(new Rect(r.x, r.y + 192f, r.width, 49f), Page.Research, T("Dev.ResearchHint"));
-  Shortcut(new Rect(r.x, r.y + 245f, r.width, 49f), Page.Diagnostics, T("Dev.DiagnosticsHint"));
- }
-
- void Shortcut(Rect r, Page destination, string hint) {
-  float width = Mathf.Min(184f, r.width * 0.4f);
-  var button = new Rect(r.x, r.y + 7f, width, 34f);
-  if (Button(button, PageLabel(destination))) SelectPage(destination);
-  Hint(new Rect(button.xMax + 12f, r.y, r.width - width - 12f, r.height), hint);
+  // The game's shared switches: one value for every player, changed at the same tick.
+  float y = r.y + 84f, column = (r.width - 12f) / 2f;
+  foreach (var group in FlagGroups) {
+   Label(new Rect(r.x, y, r.width, 22f), T("Dev.FlagGroup." + group), Widgets.SeparatorLabelColor);
+   Separator(new Rect(r.x, y, r.width, 0f), 24f);
+   y += 34f;
+   int n = 0;
+   for (int i = 0; i < DevTools.Flags.Length; i++) {
+    if (DevTools.Flags[i].Group != group) continue;
+    var cell = new Rect(r.x + (n % 2) * (column + 12f), y + (n / 2) * 28f, column, 26f);
+    bool on = DevTools.FlagOn(i);
+    Text.Font = GameFont.Small;
+    Widgets.CheckboxLabeled(cell, T("Dev.Flag." + DevTools.Flags[i].Name), ref on, disabled: !CanRun);
+    if (on != DevTools.FlagOn(i)) DevTools.SetFlag(i, on);
+    n++;
+   }
+   y += (float)Math.Ceiling(n / 2.0) * 28f;
+  }
  }
 
  void ResearchBar(Rect r) {
