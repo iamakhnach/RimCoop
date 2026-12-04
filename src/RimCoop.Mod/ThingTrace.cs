@@ -49,9 +49,17 @@ internal static class ThingTrace {
    if (tick != lastTick) { lastTick = tick; seqInTick = 0; }
    if (events.Count >= MaxEvents) return;
    events.Add((tick, "map" + map.uniqueID + ".trace." + tick.ToString("D8") + "." + (seqInTick++).ToString("D3") + "="
-    + op + what + "@" + pos.x + "," + pos.z + extra + (Session.InSimulation ? "" : " OUTSIDE-SIM") + " via " + Caller()));
+    + op + what + "@" + pos.x + "," + pos.z + extra + (Session.InSimulation ? "" : " OUTSIDE-SIM")));
   } catch { }
  }
+
+ /// <summary>Cheap pre-check for callers that build text: room left, and at most 4 lines per tick so a big fire cannot crowd out other events.</summary>
+ internal static bool RoomForText(int tick) {
+  if (events.Count >= MaxEvents - 100) return false;
+  if (tick != textTick) { textTick = tick; textInTick = 0; }
+  return ++textInTick <= 4;
+ }
+ static int textTick = -1, textInTick;
 
  static readonly HashSet<string> skipTypes = new HashSet<string>(StringComparer.Ordinal) {
   "RimCoop.ThingTrace", "Verse.Thing", "Verse.ThingWithComps", "RimWorld.Filth", "Verse.GenSpawn", "Verse.GenPlace",
@@ -132,7 +140,8 @@ static class ThingTraceThin {
 [HarmonyPatch(typeof(FireUtility), nameof(FireUtility.TryStartFireIn))]
 static class ThingTraceFireStart {
  static void Prefix(IntVec3 c, Map map) {
-  if (!Session.LockstepControllingClock || !Session.InSimulation) return;
+  if (!Session.LockstepControllingClock || !Session.InSimulation || Current.Game == null) return;
+  if (!ThingTrace.RoomForText(Find.TickManager.TicksGame)) return;
   try {
    float chance = FireUtility.ChanceToStartFireIn(c, map);
    var things = c.GetThingList(map);
