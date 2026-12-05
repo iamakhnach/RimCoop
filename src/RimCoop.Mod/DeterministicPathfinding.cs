@@ -91,6 +91,11 @@ static class UiCacheGuard {
   var maps = Find.Maps;
   for (int i = 0; i < maps.Count; i++) {
    var map = maps[i];
+   // Regions are rebuilt incrementally, so their shape depends on how many rebuilds the dirty cells went
+   // through. A UI frame between two batches may rebuild them on one peer only; rebuilding here, on every
+   // peer, before the batch's commands add their own dirty cells, gives all peers the same two-step history.
+   map.regionGrid.UpdateClean();
+   map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
    map.reachability.ClearCache();
    if (commands > 0) foreach (var region in map.regionGrid.AllRegions_NoRebuild_InvalidAllowed) dangersForTick(region) = -1;
   }
