@@ -201,6 +201,19 @@ internal static class GizmoInput {
   // built (the growing zone's plant button), and each player has their own selection.
   string selection = (Op)c.Pawn == Op.Press && parts[3].StartsWith(SelectionTag, StringComparison.Ordinal) ? parts[3].Substring(SelectionTag.Length) : c.Def;
   string? result = null;
+  // A world object builds some buttons (the caravan's "set up camp", split, settle) only while it is the one selected
+  // object of the player's world map, and each player has their own world selection: select it for the replay.
+  if (owner is RimWorld.Planet.WorldObject worldOwner && Find.WorldSelector != null) {
+   var savedWorld = Find.WorldSelector.SelectedObjects.ToList();
+   Find.WorldSelector.ClearSelection();
+   if (!worldOwner.Destroyed) Find.WorldSelector.Select(worldOwner, false);
+   try { WithSelection(selection, () => result = ApplySelected(c, owner, parts)); }
+   finally {
+    Find.WorldSelector.ClearSelection();
+    foreach (var o in savedWorld) if (!o.Destroyed) Find.WorldSelector.Select(o, false);
+   }
+   return result;
+  }
   WithSelection(selection, () => result = ApplySelected(c, owner, parts));
   return result;
  }
