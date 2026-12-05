@@ -45,7 +45,7 @@ internal static class QaGravship {
   if (progressAt == 0) progressAt = Time.realtimeSinceStartup;
   try {
    if (Session.Hosting) {
-    if (Time.realtimeSinceStartup - progressAt > 100f) throw new TimeoutException(waiting + " | " + string.Join(" ", ships.Select(x => x.Engine is { } e ? $"fuel={e.TotalFuel} range={e.MaxLaunchDistance} substructure={e.ValidSubstructure.Count} launchInfo={e.launchInfo != null} cooldown={e.cooldownCompleteTick}" : "away")));
+    if (Time.realtimeSinceStartup - progressAt > 100f) throw new TimeoutException(waiting + " | " + string.Join(" ", ships.Select(x => x.Engine is { } e ? $"fuel={e.TotalFuel} range={e.MaxLaunchDistance} facilities={e.GravshipComponents.Count} thrusters={e.GravshipComponents.Count(c => c.parent.TryGetComp<CompGravshipThruster>() != null)} substructure={e.ValidSubstructure.Count} launchInfo={e.launchInfo != null} cooldown={e.cooldownCompleteTick}" : "away")));
     if (!Session.LockstepActive || !Session.GravshipParticipants().Any() || LongEventHandler.AnyEventNowOrWaiting) return;
     Prefs.GravshipCutscenes = false;
     Drive();
@@ -197,7 +197,8 @@ internal static class QaGravship {
  }
 
  // The engine counts fuel, thrust and substructure lazily, a few ticks after a change.
- static bool Ready(Ship ship) => ship.Engine is { } e && e.TotalFuel > 0 && e.MaxLaunchDistance > 0 && e.ValidSubstructure.Count > 0;
+ static bool Ready(Ship ship) => ship.Engine is { } e && e.TotalFuel > 0 && e.MaxLaunchDistance > 0 && e.ValidSubstructure.Count > 0 &&
+  e.GravshipComponents.Any(c => c.parent.TryGetComp<CompGravshipThruster>() != null);
  static bool Idle => !GravshipCutscene.Running && !WorldComponent_GravshipController.CutsceneInProgress;
  static bool MarkerFor(Ship ship) => GravshipSync.Marker?.gravship.Engine.thingIDNumber == ship.EngineId;
  static bool Landed(Ship ship, PlanetTile tile) => Idle && GravshipSync.Marker == null && ship.Engine is { Spawned: true } engine && engine.Map.Tile == tile;
@@ -256,6 +257,8 @@ internal static class QaGravship {
    placed = MapContext.Run(map, () => CellRect.CenteredOn(map.Center, 65).Cells
     .Where(c => c.DistanceToSquared(map.Center) > 400 && c != marker.Position)
     .Where(c => map.listerBuildings.AllBuildingsColonistOfClass<Building_GravEngine>().All(e => e.Position.DistanceToSquared(c) > 900))
+    // Close to the middle of the map: next to an edge the thruster's exhaust is blocked and the ship has no range.
+    .OrderBy(c => c.DistanceToSquared(map.Center))
     .First(c => designator.CanDesignateCell(c).Accepted));
    using (NativeInputEvent.Simulate()) Require(GravshipSync.CaptureMove(designator, placed), "placement was not captured");
   } finally { marker.GravshipRotation = previous; }
