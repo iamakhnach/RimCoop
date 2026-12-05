@@ -555,6 +555,10 @@
   <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, and a frame around what they have selected. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>
   <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
+  <RimCoop.Settings.ShowBatteryChargeTip>Shows your device’s battery percentage above the game speed controls. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Battery.Charge>Device battery charge</RimCoop.Battery.Charge>
+  <RimCoop.Battery.Unavailable>Battery level unavailable</RimCoop.Battery.Unavailable>
   <RimCoop.Settings.HostNote>These apply when you host. The same switches are in the co-op window, in the host tab.</RimCoop.Settings.HostNote>
   <RimCoop.Settings.SteamVisibility>Who sees the game in Steam</RimCoop.Settings.SteamVisibility>
   <RimCoop.Settings.DevAccess>Who may use the tools</RimCoop.Settings.DevAccess>

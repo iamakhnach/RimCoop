@@ -555,6 +555,10 @@
   <RimCoop.Settings.ShowCursorsTip>Точка с именем там, куда указывает игрок, и рамка вокруг выбранного им. Только на вашем экране.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Показывать полоску с именами игроков</RimCoop.Settings.ShowStrip>
   <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу; щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
+  <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда устройства над кнопками скорости игры. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>
+  <RimCoop.Battery.Unavailable>Уровень заряда недоступен</RimCoop.Battery.Unavailable>
   <RimCoop.Settings.HostNote>Действуют, когда вы хост. Те же переключатели есть в окне кооператива, на вкладке хоста.</RimCoop.Settings.HostNote>
   <RimCoop.Settings.SteamVisibility>Кто видит игру в Steam</RimCoop.Settings.SteamVisibility>
   <RimCoop.Settings.DevAccess>Кто может пользоваться инструментами</RimCoop.Settings.DevAccess>

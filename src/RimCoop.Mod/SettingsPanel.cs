@@ -51,6 +51,7 @@ internal static class SettingsPanel {
   Section(r, ref y, "Settings.Screen");
   Check(r, ref y, "Settings.ShowCursors", "Settings.ShowCursorsTip", ref settings.showCursors);
   Check(r, ref y, "Settings.ShowStrip", "Settings.ShowStripTip", ref settings.showPlayerStrip);
+  Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
 
   Section(r, ref y, "Settings.Game");
   Check(r, ref y, "PauseForDecisions", "PauseForDecisionsTip", ref settings.pauseForDecisions);
