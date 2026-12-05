@@ -1307,6 +1307,17 @@ public static partial class Session {
 					+ (int)Math.Round(p.health.summaryHealth.SummaryHealthPercent * 1000f) + ":"
 					+ (p.Drafted ? "D" : "") + (p.Downed ? "d" : "") + (p.Dead ? "x" : "") + ":"
 					+ (p.Faction == Faction.OfPlayer ? 1 : p.HostileTo(Faction.OfPlayer) ? 2 : 0))));
+				// What the pathfinder reads and the digest does not: the path cost grid, walkability and the regions' count.
+				try {
+					var pg = map.pathing.Normal.pathGrid; var walk = map.pathing.Normal.pathGrid;
+					ulong h = 14695981039346656037UL, hw = 14695981039346656037UL;
+					for (int ci = 0; ci < map.cellIndices.NumGridCells; ci++) {
+						h = (h ^ (ulong)(uint)pg.Cost(map.cellIndices.IndexToCell(ci))) * 1099511628211UL;
+						hw = (hw ^ (walk.Walkable(map.cellIndices.IndexToCell(ci)) ? 1UL : 0UL)) * 1099511628211UL;
+					}
+					int regions = 0; foreach (var r in map.regionGrid.AllRegions_NoRebuild_InvalidAllowed) regions++;
+					qaDetail.Add("pathgrid" + map.uniqueID + "=cost:" + h.ToString("X") + ",walk:" + hw.ToString("X") + ",regions:" + regions + ",dirty:" + (map.regionDirtyer.AnyDirty ? 1 : 0));
+				} catch (Exception e) { qaDetail.Add("pathgrid" + map.uniqueID + "=error:" + e.GetType().Name); }
 				qaDetail.Add("arealist" + map.uniqueID + "=" + string.Join(";", map.areaManager.AllAreas.Select(a => a.GetType().Name + "/" + a.ID + ":" + a.TrueCount)));
 				qaDetail.Add("zonelist" + map.uniqueID + "=" + string.Join(";", map.zoneManager.AllZones.Select(z => z.GetType().Name + "/" + z.ID + ":" + z.CellCount)));
 				qaDetail.Add("designationlist" + map.uniqueID + "=" + string.Join(";", map.designationManager.AllDesignations.GroupBy(d => d.def.defName).OrderBy(g => g.Key).Select(g => g.Key + ":" + g.Count())));
