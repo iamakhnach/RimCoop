@@ -35,11 +35,15 @@ FEATURES
 • Almost everything is synchronized: orders, building, zones, research, work, schedules, policies, bills, abilities, trade, pods, caravans, rituals, letters and events, all DLC (Royalty, Ideology, Biotech, Anomaly, Odyssey).
 • Colony decisions: events that ask the colony something are shown to everyone; the first answer decides. "Watch" opens a copy of the window another player is deciding in.
 • Shared trade window: everyone sees the trade and can change amounts; whoever started it accepts.
-• Gravship landing (Odyssey): the host picks the spot. Guests see both the moving preview and the placed landing outline.
-• Chat (Enter) with scrollable history, map pings (Alt + click), other players' cursors.
+• Gravship landing (Odyssey): the host picks the spot. Guests see the host's moving outline, the placed one, and the original spot (drawn apart, blue, fixed).
+• Chat (Enter) with scrollable history, map pings (Alt + click), other players' cursors that follow the mouse almost in real time, with the objects each player has selected, and a name strip at the top right (click a name to look where that player looks). The host can remove a player.
 • Guest permissions: the host decides whether guests may change speed, give orders and manage the colony.
+• Settings window of the mod: player name, on-screen options (cursors, player strip), game, host and developer options in one scrollable list.
+• Developer window (host, in co-op): spawn things and creatures with quantity presets, select any area, explosions, lightning, gas, fire, EMI, smoke, change religion and mental states, heal, grow plants, research and event tools, and shared switches such as free electricity. Everything is a shared command, so it cannot desync.
+• Endings: the ship launch, the Archonexus and the colony move run on the shared clock, so the animations and the final screens start for everyone at the same tick. The colony move is chosen by the host.
 • Mods: Multiplayer API mods work out of the box, Allow Tool is supported, other mods' randomness and timing are made deterministic. The Mods window marks each mod's compatibility.
-• Mod check on join: differing mods, order or settings are listed, and the guest's list can be made the same as the host's (Workshop mods download by themselves).
+• Mod check on join: differing mods, order or settings are listed, and the guest's list can be made the same as the host's (Workshop mods download by themselves, and the host's mod settings, including HugsLib-based mods, are taken one mod per packet after two confirmations).
+• Mod settings in a running session: guests cannot open them; the host opens them after a warning, and when they change, the guests return to the menu and take the host's settings.
 • Safety: if the games drift apart, everyone is resynchronized from the host, and when the cause is found (an object that appeared on one computer only), the sync window names it. Only the host saves.
 • English and Russian.
 
@@ -56,6 +60,7 @@ KNOWN ISSUES
 • Connections by address are not encrypted: use a LAN or a virtual LAN (Radmin VPN, ZeroTier, Tailscale). Steam connections go through Steam.
 • A few actions are not synchronized yet; they are refused with a message instead of happening on one computer only.
 • Some mod windows are read-only for guests (e.g. Character Editor).
+• Mods that keep their settings in their own file or inside the save are not compared: check them by hand.
 • Mod sync downloads only Workshop mods; local mods must be copied by hand.
 • Joining and resyncs pause the game for everyone for a moment.
 • Gravship landing and games with 3+ players are tested less than the rest.
@@ -71,11 +76,15 @@ KNOWN ISSUES
 • Синхронизируется почти всё: приказы, строительство, зоны, исследования, работы, расписание, политики, заказы, способности, торговля, капсулы, караваны, ритуалы, письма и события, все DLC (Royalty, Ideology, Biotech, Anomaly, Odyssey).
 • Решения колонии: события, где игра что-то спрашивает, видят все; решает первый ответ. «Смотреть» открывает копию окна, в котором решает другой игрок.
 • Общее окно торговли: торговлю видят все и могут менять количества; принимает тот, кто её начал.
-• Посадка гравикорабля (Odyssey): место выбирает хост. Гости видят контур в движении и после выбора места.
-• Чат (Enter) с прокручиваемой историей, метки на карте (Alt + клик), курсоры других игроков.
+• Посадка гравикорабля (Odyssey): место выбирает хост. Гости видят контур хоста в движении, поставленный контур и исходное место (отдельно, голубым, неподвижно).
+• Чат (Enter) с прокручиваемой историей, метки на карте (Alt + клик), курсоры других игроков почти в реальном времени с выделенными ими объектами и полоска имён справа сверху (клик по имени показывает, куда смотрит игрок). Хост может убрать игрока из сессии.
 • Права гостей: хост решает, могут ли гости менять скорость, отдавать приказы и управлять колонией.
+• Окно настроек мода: имя игрока, настройки экрана (курсоры, полоска игроков), игры, хоста и разработчика в одном прокручиваемом списке.
+• Окно разработчика (хост, в коопе): создание предметов и существ с готовыми количествами, выделение любой области, взрывы, молнии, газы, огонь, ЭМИ, дым, смена религии и психических состояний, лечение, рост растений, инструменты событий и науки и общие переключатели вроде бесплатного электричества. Всё идёт общими командами, поэтому рассинхрона нет.
+• Концовки: запуск корабля, Архонексус и переезд колонии идут по общим часам, поэтому анимации и финальные экраны начинаются у всех в один тик. Переезд колонии выбирает хост.
 • Моды: моды с Multiplayer API работают сразу, поддерживается Allow Tool, случайность и время в других модах делаются одинаковыми у всех. В окне «Моды» есть отметка совместимости.
-• Проверка модов при входе: отличия в модах, порядке и настройках видны списком, и список гостя можно сделать как у хоста (моды Мастерской скачиваются сами).
+• Проверка модов при входе: отличия в модах, порядке и настройках видны списком, и список гостя можно сделать как у хоста (моды Мастерской скачиваются сами, а настройки модов хоста, включая моды на HugsLib, берутся по одному моду за пакет после двух подтверждений).
+• Настройки модов во время сессии: гости открыть их не могут; хост открывает после предупреждения, а когда они изменились, гости возвращаются в меню и берут настройки хоста.
 • Надёжность: если игры разойдутся, все пересинхронизируются с хоста, а найденную причину (объект, появившийся только у одного игрока) окно синхронизации называет. Сохраняет только хост.
 • Русский и английский язык.
 
@@ -92,6 +101,7 @@ KNOWN ISSUES
 • Соединение по адресу не шифруется: используйте локальную или виртуальную сеть (Radmin VPN, ZeroTier, Tailscale). Соединение через Steam идёт через Steam.
 • Немногие действия пока не синхронизируются: они отклоняются с сообщением, а не срабатывают у одного игрока.
 • Окна некоторых модов у гостей только для просмотра (например, Character Editor).
+• Моды, которые хранят настройки в своём файле или внутри сохранения, не сравниваются: проверьте их вручную.
 • Синхронизация модов скачивает только моды Мастерской; локальные нужно скопировать вручную.
 • Подключение и пересинхронизация ненадолго ставят игру на паузу у всех.
 • Посадка гравикорабля и игра втроём и больше проверены меньше остального.</description>
