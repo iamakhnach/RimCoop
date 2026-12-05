@@ -102,7 +102,7 @@ static class ModSettingsOpenPatch {
  static bool Prefix(Window window) => window is not Dialog_ModSettings || Session.ModSettingsOpenAllowed(window);
 }
 
-[HarmonyPatch(typeof(Dialog_ModSettings), "PostClose")]
+[HarmonyPatch(typeof(Dialog_ModSettings), "PreClose")]
 static class ModSettingsClosePatch {
  static void Postfix() => Session.ModSettingsClosed();
 }
