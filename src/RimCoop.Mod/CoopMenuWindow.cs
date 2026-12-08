@@ -425,21 +425,43 @@ public sealed class CoopMenuWindow : Window {
   return friends;
  }
 
- /// <summary>Friends hosting a co-op session right now, each with a Join button. Returns the y below.</summary>
+ /// <summary>What a friend is doing, as shown beside their name.</summary>
+ static string FriendState(SteamTransport.Friend f) {
+  switch (f.State) {
+   case "HostLobby": return T("FriendState.HostLobby");
+   case "GuestLobby": return T("FriendState.GuestLobby");
+   case "GuestLoading": return T("FriendState.GuestLoading");
+   case "HostColony": case "GuestColony": case "Solo": return T("FriendState.InGame");
+   default: return T("FriendState.InRimWorld");
+  }
+ }
+
+ static Vector2 friendsScroll;
+
+ /// <summary>Friends in RimWorld and what they are doing; those hosting have a Join button. Returns the y below.</summary>
  float DrawSteamFriends(Rect r, bool disabled) {
-  var hosting = SteamFriendsNow().Where(f => f.Hosting).Take(3).ToList();
-  float height = 34f + Math.Max(1, hosting.Count) * 32f;
+  var playing = SteamFriendsNow().Where(f => f.InRimWorld).ToList();
+  float height = 34f + Math.Max(1, Math.Min(3, playing.Count)) * 32f;
   var box = Section(new Rect(r.x, r.y, r.width, height), T("SteamFriendsHosting"));
-  float y = box.y;
-  if (hosting.Count == 0) { Hint(new Rect(box.x, y + 4f, box.width, 28f), T("SteamNoneHosting")); return box.yMax; }
-  foreach (var f in hosting) {
-   Widgets.Label(new Rect(box.x + 4f, y + 5f, box.width - 150f, 24f), f.Name.Truncate(box.width - 160f));
-   if (Widgets.ButtonText(new Rect(box.xMax - 140f, y, 140f, 28f), T("Join"), active: !disabled) && !disabled) {
+  if (playing.Count == 0) { Hint(new Rect(box.x, box.y + 4f, box.width, 28f), T("SteamNoneHosting")); return box.yMax; }
+  // Three rows are visible; the rest are reached by scrolling.
+  var outer = new Rect(box.x, box.y, box.width, Math.Min(3, playing.Count) * 32f);
+  var view = new Rect(0f, 0f, outer.width - (playing.Count > 3 ? 16f : 0f), playing.Count * 32f);
+  Widgets.BeginScrollView(outer, ref friendsScroll, view);
+  float y = 0f;
+  foreach (var f in playing) {
+   float nameWidth = (view.width - 150f) * 0.5f;
+   Widgets.Label(new Rect(4f, y + 5f, nameWidth - 8f, 24f), f.Name.Truncate(nameWidth - 8f));
+   GUI.color = Subtle;
+   Widgets.Label(new Rect(nameWidth, y + 5f, nameWidth, 24f), FriendState(f).Truncate(nameWidth));
+   GUI.color = Color.white;
+   if (f.Hosting && Widgets.ButtonText(new Rect(view.width - 140f, y, 140f, 28f), T("Join"), active: !disabled) && !disabled) {
     JoinAddress = SteamTransport.AddressPrefix + f.Id; JoinCode = f.Code;
     try { RimCoopSettings.Current.Write(); Session.Join(JoinAddress, 0, f.Code); error = ""; } catch (Exception e) { error = e.Message; }
    }
    y += 32f;
   }
+  Widgets.EndScrollView();
   return box.yMax;
  }
 
@@ -447,7 +469,7 @@ public sealed class CoopMenuWindow : Window {
  static void InviteSteamFriend() {
   var list = SteamTransport.Friends().Where(f => !f.Hosting).ToList();
   if (list.Count == 0) { Messages.Message(T("SteamNoFriends"), MessageTypeDefOf.RejectInput, false); return; }
-  var options = list.Take(40).Select(f => new FloatMenuOption(f.Name + (f.InRimWorld ? " · RimWorld" : ""), () => {
+  var options = list.Take(40).Select(f => new FloatMenuOption(f.Name + (f.InRimWorld ? " · " + FriendState(f) : ""), () => {
    bool sent = SteamTransport.Invite(f.Id);
    Messages.Message(sent ? T("SteamInvited", f.Name) : T("SteamInviteFailed"), sent ? MessageTypeDefOf.SilentInput : MessageTypeDefOf.RejectInput, false);
   })).ToList();

@@ -156,6 +156,7 @@ internal static class SteamTransport {
 
  internal const string AddressPrefix = "steam:";
  const string PresenceKey = "rimcoop";
+ const string StateKey = "rimcoop_state";       // what the player is doing; each viewer words it in their own language
 
  internal static bool Available { get { try { return SteamManager.Initialized; } catch { return false; } } }
 
@@ -265,7 +266,8 @@ internal static class SteamTransport {
   string? status = key == null ? null : CoopUi.T(key);
   if (status == publishedStatus) return;
   try {
-   if (SteamFriends.SetRichPresence("status", status ?? "")) publishedStatus = status;
+   string state = key == null ? "" : key.Substring("SteamPresence.".Length);
+   if (SteamFriends.SetRichPresence(StateKey, state) && SteamFriends.SetRichPresence("status", status ?? "")) publishedStatus = status;
   } catch (Exception e) {
    Log.WarningOnce("[RimCoop] Steam rich presence: " + e.Message, 0x52435354);
   }
@@ -354,7 +356,7 @@ internal static class SteamTransport {
 
  // ---- friends ----
 
- internal sealed class Friend { public ulong Id; public string Name = ""; public bool Hosting; public string Code = ""; public bool InRimWorld; }
+ internal sealed class Friend { public ulong Id; public string Name = ""; public bool Hosting; public string Code = ""; public bool InRimWorld; public string State = ""; }
 
  /// <summary>Steam friends, those hosting a co-op session first.</summary>
  internal static List<Friend> Friends() {
@@ -371,6 +373,7 @@ internal static class SteamTransport {
     var presence = SteamFriends.GetFriendRichPresence(id, PresenceKey);
     int bar = presence?.IndexOf('|') ?? -1;
     if (bar > 0 && f.InRimWorld) { f.Hosting = true; f.Code = presence!.Substring(bar + 1); }
+    if (f.InRimWorld) f.State = SteamFriends.GetFriendRichPresence(id, StateKey) ?? "";
     list.Add(f);
    }
   } catch (Exception e) { Log.Warning("[RimCoop] Steam friends: " + e.Message); }

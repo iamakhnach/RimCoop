@@ -246,9 +246,14 @@
   <RimCoop.DevModeOff>Режим разработчика игры в кооперативе выключен: его действия меняли бы игру только у одного игрока. Режим бога и основные команды есть в «Инструментах разработчика» RimCoop (панель «Кооп»).</RimCoop.DevModeOff>
   <RimCoop.SteamHostHint>Друзья из Steam могут подключиться без адреса и порта: они увидят вашу игру в окне кооператива или нажмут «Присоединиться» в Steam.</RimCoop.SteamHostHint>
   <RimCoop.JoinIntroSteam>Или подключитесь по адресу: спросите у хоста адрес, порт и код комнаты (для хоста в Steam адрес — steam: и его id). Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntroSteam>
-  <RimCoop.SteamFriendsHosting>Друзья в Steam, которые ведут кооператив</RimCoop.SteamFriendsHosting>
-  <RimCoop.SteamNoneHosting>Сейчас никто из друзей в Steam не ведёт кооператив.</RimCoop.SteamNoneHosting>
+  <RimCoop.SteamFriendsHosting>Друзья в Steam, играющие в RimWorld</RimCoop.SteamFriendsHosting>
+  <RimCoop.SteamNoneHosting>Сейчас никто из друзей в Steam не играет в RimWorld.</RimCoop.SteamNoneHosting>
   <RimCoop.SteamInvite>Пригласить друга из Steam…</RimCoop.SteamInvite>
+  <RimCoop.FriendState.HostLobby>Создал лобби</RimCoop.FriendState.HostLobby>
+  <RimCoop.FriendState.GuestLobby>В лобби</RimCoop.FriendState.GuestLobby>
+  <RimCoop.FriendState.GuestLoading>Загружает колонию</RimCoop.FriendState.GuestLoading>
+  <RimCoop.FriendState.InGame>В игре</RimCoop.FriendState.InGame>
+  <RimCoop.FriendState.InRimWorld>В RimWorld</RimCoop.FriendState.InRimWorld>
   <RimCoop.SteamNoFriends>Некого пригласить из друзей в Steam.</RimCoop.SteamNoFriends>
   <RimCoop.SteamInvited>Приглашение отправлено: {0}.</RimCoop.SteamInvited>
   <RimCoop.SteamInviteFailed>Steam не отправил приглашение.</RimCoop.SteamInviteFailed>
