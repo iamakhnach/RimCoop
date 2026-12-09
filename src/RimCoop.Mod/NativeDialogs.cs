@@ -295,7 +295,10 @@ internal static class DialogSync {
     if (c.X == 1 && !Decisions.IsPending("name:" + c.Def)) return "This was already named";
     var result = ApplyName(c.Def, c.Stuff, c.Target == 1, c.Option);
     if (result == null) {
-     Decisions.Resolve("name:" + c.Def);
+     // A two-part naming window (colony and settlement) sends Named and then NamedSecond for one press of OK.
+     // The decision is answered only once the last part is in; resolving it on the first part made the second
+     // one fail as "already named", left the settlement unnamed and the game offered the naming again.
+     if (c.Target == 1 || !HasSecondName(c.Def)) Decisions.Resolve("name:" + c.Def);
      Tell(c, "ToldNamed", c.Option);
     }
     return result;
@@ -347,6 +350,12 @@ internal static class DialogSync {
    node = option.link ?? option.linkLateBind?.Invoke();
   }
   return "Empty choice";
+ }
+
+ /// <summary>True for naming windows with a second name (Named and NamedSecond both declared by the dialog).</summary>
+ static bool HasSecondName(string dialogType) {
+  var type = GenTypes.GetTypeInAnyAssembly(dialogType);
+  return type != null && AccessTools.DeclaredMethod(type, "NamedSecond") is { IsAbstract: false };
  }
 
  static string? ApplyName(string dialogType, string target, bool second, string name) {

@@ -69,7 +69,7 @@ QA_PACKS=core QA_SCENARIOS=s-install-race \
 | Сессия | `paused-order`, `resume-after-pause`, `session-alive`, `session-alive-after-ui`, `guest-reconnect`, `guest-pause-notice`, `stop-resumes-clock`. Хост проверяет `host-autosave` и `join-pause-notice`. |
 | Карта и приказы | `map-reroll`, `map-preview-button`, `dev-tools`, `grouped-designation`, `grouped-build`, `zone-designator`, `float-order`, `rejected-order-notice`, `job-order`. |
 | Исследования и настройки | `research-intercepted`, `research-tab`, `apparel-policy`, `medical-field`, `native-storage-edit`, `native-rename`, `native-policy-new`, `native-gizmo`. |
-| Диалоги, способности, караван и кровать | `dialog-pending`, `dialog-open`, `dialog-tree-choice`, `dialog-letter-choice`, `dialog-name`, `dialog-quest-accept`, `ability-cast`, `caravan-form`, `call-bed-owner`. Хост проверяет `dialog-host-pending`, `dialog-host-presence`, `dialog-host-resolved`, `dialog-host-name`. |
+| Диалоги, способности, караван и кровать | `dialog-pending`, `dialog-open`, `dialog-tree-choice`, `dialog-letter-choice`, `dialog-name`, `dialog-name-both`, `dialog-quest-accept`, `ability-cast`, `caravan-form`, `call-bed-owner`. Хост проверяет `dialog-host-pending`, `dialog-host-presence`, `dialog-host-resolved`, `dialog-host-name`, `dialog-host-name-both`. |
 
 `--simulation` ожидает `paused-order`, `resume-after-pause`, `grouped-designation`, `grouped-build`, `session-alive`, `guest-reconnect`, `guest-pause-notice`, `stop-resumes-clock` и две проверки хоста `host-autosave`, `join-pause-notice`.
 

@@ -78,7 +78,7 @@ if [[ ! "$QA_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$QA_PORT == 0 || 10#$QA_PORT > 65
 fi
 PORT="$QA_PORT"
 CODE=654321
-EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
+EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-name-both dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
 # --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
 FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action f-shuttle-launch f-caravan-camp"
 # QA_PACKS="royalty,ideology" (or "core" / "none" for the base game only) picks which DLC the test games load;
@@ -98,7 +98,7 @@ SCENARIO_CHECKS="s-fire s-explosion s-blood s-filth s-raid s-predator s-disease 
 pack_loaded biotech && SCENARIO_CHECKS+=" s-beam-target"
 for _pack in core royalty ideology biotech anomaly odyssey; do pack_loaded "$_pack" || continue; for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
-EXPECTED_HOST_CHECKS="host-autosave join-pause-notice dialog-host-pending dialog-host-presence dialog-host-resolved dialog-host-name"
+EXPECTED_HOST_CHECKS="host-autosave join-pause-notice dialog-host-pending dialog-host-presence dialog-host-resolved dialog-host-name dialog-host-name-both"
 SIMULATION_ONLY=0
 
 # ---- scorer -------------------------------------------------------------------------------------

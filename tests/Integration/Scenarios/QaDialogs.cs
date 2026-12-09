@@ -18,7 +18,7 @@ namespace RimCoop {
 /// (the storyteller does not make them on demand). They are made as if the game opened them by itself.
 /// </summary>
 internal static class QaDialogs {
- internal const string TreeA = "QA Tree A", TreeB = "QA Tree B", LetterName = "QA Letter", ColonyName = "QA Colony";
+ internal const string TreeA = "QA Tree A", TreeB = "QA Tree B", LetterName = "QA Letter", ColonyName = "QA Colony", ColonyName2 = "QA Colony Two", SettlementName = "QA Settlement";
  internal static int LastQuestId = -1;
  internal static string QaAbility = "";
  internal static int QaAbilityPawn;
@@ -69,6 +69,15 @@ internal static class QaDialogs {
      return null;
     }
     case "name": Find.WindowStack.Add(new Dialog_NamePlayerFaction()); return null;
+    case "name2": {
+     // The game's two-part naming (colony and settlement in one window), opened as the game does on a new colony.
+     var settlement = Find.WorldObjects.Settlements.Where(s => s.Faction == Faction.OfPlayer).OrderBy(s => s.ID).FirstOrDefault();
+     var ctor = typeof(Dialog_NamePlayerFactionAndSettlement).GetConstructors().FirstOrDefault(k => k.GetParameters().Length == 1 && settlement != null && k.GetParameters()[0].ParameterType.IsInstanceOfType(settlement))
+      ?? typeof(Dialog_NamePlayerFactionAndSettlement).GetConstructors().FirstOrDefault(k => k.GetParameters().Length == 0);
+     if (ctor == null) return "No constructor of the colony and settlement naming window";
+     Find.WindowStack.Add((Window)ctor.Invoke(ctor.GetParameters().Length == 0 ? new object[0] : new object[] { settlement! }));
+     return null;
+    }
     case "ability": {
      // A harmless ability every peer grants to the same colonist (the storyteller does not hand them out).
      var pawn = Find.AnyPlayerHomeMap?.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).FirstOrDefault();
@@ -211,6 +220,9 @@ static partial class LockstepCommandProbe {
  // ---- decisions and dialogs (NativeDecisions.cs, NativeDialogs.cs) ----
  static readonly System.Reflection.MethodInfo activate = AccessTools.Method(typeof(DiaOption), "Activate");
  static readonly System.Reflection.MethodInfo named = AccessTools.Method(typeof(Dialog_GiveName), "Named");
+ static readonly System.Reflection.MethodInfo namedSecond = AccessTools.Method(typeof(Dialog_GiveName), "NamedSecond");
+ static Decisions.Pending? qaName2;
+ static Settlement? QaSettlement => Find.WorldObjects.Settlements.Where(s => s.Faction == Faction.OfPlayer).OrderBy(s => s.ID).FirstOrDefault();
  static Decisions.Pending? qaTree, qaName;
  static Letter? qaLetter;
  static Quest? qaQuest;
@@ -228,8 +240,41 @@ static partial class LockstepCommandProbe {
  }
 
  /// <summary>Guest stages 40…49. Returns true when finished.</summary>
+ static int nameBothStep;
+
+ /// <summary>The two-part naming (colony and settlement) between the colony naming and the quest steps.</summary>
+ static void NameBothStep(float now) {
+  stageAt = now;
+  switch (nameBothStep++) {
+   case 1:
+    qaName2 = FindPending("name:", "colony and settlement");
+    Log.Message("[RimCoop QA CMD] two-part naming pending=" + qaName2?.Key);
+    if (qaName2 != null) Decisions.Open(qaName2);
+    break;
+   case 2:
+    if (qaName2?.Window is Dialog_GiveName both && Find.WindowStack.IsOpen(both)) {
+     QaDialogs.Shot("4-name-both");
+     // What the dialog's OK button does with two valid names: Named, then NamedSecond.
+     named.Invoke(both, new object[] { QaDialogs.ColonyName2 });
+     namedSecond.Invoke(both, new object[] { QaDialogs.SettlementName });
+     both.Close();
+    } else Log.Message("[RimCoop QA CMD] the two-part naming window did not open");
+    break;
+   default: {
+    var settlement = QaSettlement;
+    bool gone = !Decisions.PendingList.Any(p => p.Key.StartsWith("name:", StringComparison.Ordinal));
+    Check("dialog-name-both", qaName2 != null && Faction.OfPlayer.Name == QaDialogs.ColonyName2 && settlement?.Name == QaDialogs.SettlementName && gone,
+     "faction='" + Faction.OfPlayer.Name + "' settlement='" + settlement?.Name + "' pendingNamingLeft=" + string.Join(",", Decisions.PendingList.Where(p => p.Key.StartsWith("name:", StringComparison.Ordinal)).Select(p => p.Key)));
+    DialogSync.SubmitQa("quest");
+    nameBothStep = 0;
+    break;
+   }
+  }
+ }
+
  static bool DialogStages(float now) {
   if (now - stageAt < 2.5f) return false;
+  if (nameBothStep > 0) { NameBothStep(now); return false; }
   switch (stage) {
    case 40:
     DialogSync.SubmitQa("tree"); DialogSync.SubmitQa("letter"); DialogSync.SubmitQa("name");
@@ -280,7 +325,9 @@ static partial class LockstepCommandProbe {
    case 47: {
     bool gone = qaName != null && !Decisions.IsPending(qaName.Key);
     Check("dialog-name", Faction.OfPlayer.Name == QaDialogs.ColonyName && gone, "faction='" + Faction.OfPlayer.Name + "' resolved=" + gone);
-    DialogSync.SubmitQa("quest");
+    // Two-part naming next (colony and settlement in one window), then the quest steps.
+    DialogSync.SubmitQa("name2");
+    nameBothStep = 1;
     break;
    }
    case 48:
@@ -388,7 +435,8 @@ static partial class LockstepCommandProbe {
  }
 
  // Host side: what the host sees of the guest's decisions.
- static bool hostPendingDone, hostPresenceDone, hostResolvedDone, hostNameDone;
+ static bool hostPendingDone, hostPresenceDone, hostResolvedDone, hostNameDone, hostNameBothDone;
+ static float hostNameBothSeen = -1f;
  static float hostPendingSeen = -1f, hostResolvedSeen = -1f;
  static string hostTreeKey = "";
 
@@ -423,6 +471,16 @@ static partial class LockstepCommandProbe {
    bool told = Session.NoticesShown.Any(n => n.Contains("QA choice A"));
    HostCheck("dialog-host-resolved", !Decisions.IsPending(hostTreeKey) && told, "pendingGone=" + !Decisions.IsPending(hostTreeKey) + " told=" + told);
    MainTabWindow_Coop.Open();
+   return;
+  }
+  if (hostNameDone && !hostNameBothDone && Faction.OfPlayer.Name == QaDialogs.ColonyName2) {
+   // Give the settlement part the same few frames the faction part got; both arrive in one batch.
+   if (hostNameBothSeen < 0f) { hostNameBothSeen = now; return; }
+   if (now - hostNameBothSeen < 1f) return;
+   hostNameBothDone = true;
+   var settlement = QaSettlement;
+   bool gone = !Decisions.PendingList.Any(p => p.Key.StartsWith("name:", StringComparison.Ordinal));
+   HostCheck("dialog-host-name-both", settlement?.Name == QaDialogs.SettlementName && gone, "faction='" + Faction.OfPlayer.Name + "' settlement='" + settlement?.Name + "' pendingGone=" + gone);
    return;
   }
   if (!hostNameDone && Faction.OfPlayer.Name == QaDialogs.ColonyName) {
