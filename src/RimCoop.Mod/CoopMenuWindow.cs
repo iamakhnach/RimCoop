@@ -205,7 +205,7 @@ public sealed class CoopMenuWindow : Window {
   float textW = outer.width - 16f - 70f;
   float total = 0f;
   var heights = new float[list.Count];
-  for (int i = 0; i < list.Count; i++) { heights[i] = Math.Max(22f, Text.CalcHeight(EntryText(list[i]), textW) + 2f); total += heights[i]; }
+  for (int i = 0; i < list.Count; i++) { heights[i] = Math.Max(22f, Text.CalcHeight(EntryText(list[i]), textW) + 2f) + (Stands(list[i]) ? 2 * StandGap : 0f); total += heights[i]; }
   var view = new Rect(0f, 0f, outer.width - 16f, Math.Max(total, outer.height));
   bool atBottom = consoleScroll.y >= view.height - outer.height - 40f;
   if (consoleSeen != CoopConsole.Version) { if (atBottom || consoleSeen < 0) consoleScroll.y = float.MaxValue; consoleSeen = CoopConsole.Version; }
@@ -215,10 +215,12 @@ public sealed class CoopMenuWindow : Window {
   if (list.Count == 0) { GUI.color = Good; Widgets.Label(new Rect(8f, 4f, view.width - 16f, 40f), "✓ " + T("Console.AllGood")); GUI.color = Color.white; }
   for (int i = 0; i < list.Count; i++) {
    var e = list[i];
+   // Errors and desyncs stand apart: their own colour and space above and below.
+   float gap = Stands(e) ? StandGap : 0f;
    GUI.color = Subtle;
-   Widgets.Label(new Rect(4f, y, 66f, 22f), e.Time.ToString("HH:mm:ss"));
-   GUI.color = e.Level >= 3 ? Bad : e.Level == 2 ? Warn : e.Level == 1 ? Color.white : Subtle;
-   Widgets.Label(new Rect(70f, y, textW, heights[i]), EntryText(e));
+   Widgets.Label(new Rect(4f, y + gap, 66f, 22f), e.Time.ToString("HH:mm:ss"));
+   GUI.color = e.Category == "ERROR" ? ErrorRed : e.Category == "DESYNC" ? DesyncPurple : e.Level >= 3 ? Bad : e.Level == 2 ? Warn : e.Level == 1 ? Color.white : Subtle;
+   Widgets.Label(new Rect(70f, y + gap, textW, heights[i] - 2 * gap), EntryText(e));
    GUI.color = Color.white;
    y += heights[i];
   }
@@ -230,6 +232,10 @@ public sealed class CoopMenuWindow : Window {
   Text.Font = GameFont.Small;
   GUI.color = Color.white;
  }
+
+ static readonly Color ErrorRed = new Color(1f, 0.25f, 0.25f), DesyncPurple = new Color(0.78f, 0.5f, 1f);
+ const float StandGap = 8f;
+ static bool Stands(CoopConsole.Entry e) => e.Category == "ERROR" || e.Category == "DESYNC";
 
  static string EntryText(CoopConsole.Entry e) => (e.Category == "HINT" ? "▶ " : "") + e.Text + (e.Count > 1 ? "  (×" + e.Count + ")" : "");
 
