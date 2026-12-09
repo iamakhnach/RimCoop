@@ -59,6 +59,7 @@ internal static partial class DevTools {
   RegisterCommand("flag", ApplyFlagCommand);
   RegisterCommand("effect", ApplyEffect);
   RegisterCommand("mind", ApplyMind);
+  RegisterCommand("game", ApplyGameAction);
  }
 
  static void RegisterCommand(string kind, Func<Intent, string?> apply) =>
@@ -134,7 +135,7 @@ internal static partial class DevTools {
   bool on = c.Z == 1;
   if (c.Scope.Length == 0) { DebugSettings.godMode = on; Tell(c, on ? "Dev.GodOn" : "Dev.GodOff"); return null; }   // single player
   if (c.Option == GuestsOff) {
-   if (!Session.IsHostScope(c.Scope)) return "Only the host can switch guests' god mode off";
+   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("Dev.Error.HostOnlyGod");
    int removed = godScopes.RemoveWhere(s => !Session.IsHostScope(s));
    if (removed > 0) DevJournal.Summary(CoopUi.T("Dev.GodGuestsOff"));
    return null;
@@ -229,9 +230,9 @@ internal static partial class DevTools {
  static string? ApplySpawnThing(Intent c) {
   var p = c.Option.Split('|');
   var map = MapOf(c);
-  if (p.Length != 3 || map == null || !TryCell(p[1], p[2], map, out var cell)) return "Invalid command";
+  if (p.Length != 3 || map == null || !TryCell(p[1], p[2], map, out var cell)) return CoopUi.T("Dev.Error.Command");
   var def = DefDatabase<ThingDef>.GetNamedSilentFail(p[0]);
-  if (def == null || !Spawnable(def)) return "Unknown thing";
+  if (def == null || !Spawnable(def)) return CoopUi.T("Dev.Error.Thing");
   if (def.category == ThingCategory.Item) {
    int requested = Math.Max(1, Math.Min(c.Z, MaxCountFor(def)));
    int placed = 0;
@@ -261,9 +262,9 @@ internal static partial class DevTools {
  static string? ApplySpawnPawn(Intent c) {
   var p = c.Option.Split('|');
   var map = MapOf(c);
-  if (p.Length != 3 || map == null || !TryCell(p[1], p[2], map, out var cell)) return "Invalid command";
+  if (p.Length != 3 || map == null || !TryCell(p[1], p[2], map, out var cell)) return CoopUi.T("Dev.Error.Command");
   var kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(p[0]);
-  if (kind == null) return "Unknown pawn kind";
+  if (kind == null) return CoopUi.T("Dev.Error.PawnKind");
   Faction? faction = c.Z == FactionColony ? Faction.OfPlayer
    : c.Z == FactionHostile ? Find.FactionManager.AllFactionsListForReading.Where(f => f.HostileTo(Faction.OfPlayer) && !f.def.hidden && !f.defeated).OrderBy(f => f.loadID).FirstOrDefault()
    : null;
@@ -276,16 +277,16 @@ internal static partial class DevTools {
 
  static string? ApplyTarget(Intent c) {
   var thing = EditAddress.FindThing(c.Target);
-  if (thing == null || thing.Destroyed) return "The target no longer exists";
+  if (thing == null || thing.Destroyed) return CoopUi.T("Dev.Error.TargetGone");
   string label = thing.LabelCap;
   switch (c.Option) {
    case "destroy": thing.Destroy(DestroyMode.Vanish); break;
    case "kill":
-    if (!(thing is Pawn victim) || victim.Dead) return "Not a living pawn";
+    if (!(thing is Pawn victim) || victim.Dead) return CoopUi.T("Dev.Error.NotAlive");
     victim.Kill(null);
     break;
    case "heal":
-    if (!(thing is Pawn patient) || patient.Dead) return "Not a living pawn";
+    if (!(thing is Pawn patient) || patient.Dead) return CoopUi.T("Dev.Error.NotAlive");
     HealPawn(patient);
     break;
    case "wound":
@@ -307,11 +308,11 @@ internal static partial class DevTools {
     thing.HitPoints = thing.MaxHitPoints;
     break;
    case "needs":
-    if (!(thing is Pawn restored) || restored.Dead || restored.needs == null) return "Not a living pawn";
+    if (!(thing is Pawn restored) || restored.Dead || restored.needs == null) return CoopUi.T("Dev.Error.NotAlive");
     foreach (var need in new Need?[] { restored.needs.food, restored.needs.rest, restored.needs.joy, restored.needs.comfort })
      if (need != null) need.CurLevelPercentage = 1f;
     break;
-   default: return "Invalid command";
+   default: return CoopUi.T("Dev.Error.Command");
   }
   Tell(c, "Dev.Done", label);
   return null;
@@ -319,8 +320,8 @@ internal static partial class DevTools {
 
  static string? ApplyTeleport(Intent c) {
   var p = c.Option.Split('|');
-  if (!(EditAddress.FindThing(c.Target) is Pawn pawn) || !pawn.Spawned) return "The target no longer exists";
-  if (p.Length != 2 || !TryCell(p[0], p[1], pawn.Map, out var cell) || !cell.Standable(pawn.Map)) return "Invalid cell";
+  if (!(EditAddress.FindThing(c.Target) is Pawn pawn) || !pawn.Spawned) return CoopUi.T("Dev.Error.TargetGone");
+  if (p.Length != 2 || !TryCell(p[0], p[1], pawn.Map, out var cell) || !cell.Standable(pawn.Map)) return CoopUi.T("Dev.Error.Cell");
   pawn.Position = cell;
   pawn.Notify_Teleported();
   Tell(c, "Dev.Done", pawn.LabelCap);
@@ -330,7 +331,7 @@ internal static partial class DevTools {
  internal const float ExtinguishRadius = 5f;
 
  static string? ApplyExtinguish(Intent c) {
-  if (!TryCommandCell(c, out var map, out var cell)) return "Invalid cell";
+  if (!TryCommandCell(c, out var map, out var cell)) return CoopUi.T("Dev.Error.Cell");
   var fires = map.listerThings.ThingsOfDef(ThingDefOf.Fire)
    .Where(fire => fire.PositionHeld.InHorDistOf(cell, ExtinguishRadius))
    .OrderBy(fire => fire.thingIDNumber).ToList();
@@ -341,14 +342,14 @@ internal static partial class DevTools {
  }
 
  static string? ApplyIgnite(Intent c) {
-  if (!TryCommandCell(c, out var map, out var cell)) return "Invalid cell";
+  if (!TryCommandCell(c, out var map, out var cell)) return CoopUi.T("Dev.Error.Cell");
   if (!FireUtility.TryStartFireIn(cell, map, 1f, null)) return CoopUi.T("Dev.CannotIgnite");
   Tell(c, "Dev.FireStarted");
   return null;
  }
 
  static string? ApplyGrowth(Intent c) {
-  if (!TryCommandCell(c, out var map, out var cell)) return "Invalid cell";
+  if (!TryCommandCell(c, out var map, out var cell)) return CoopUi.T("Dev.Error.Cell");
   int grown = 0;
   foreach (var position in GenRadial.RadialCellsAround(cell, 5f, useCenter: true)) {
    if (!position.InBounds(map)) continue;
@@ -365,7 +366,7 @@ internal static partial class DevTools {
   if (!(EditAddress.FindThing(c.Target) is Pawn pawn) || pawn.Dead || !pawn.RaceProps.IsFlesh)
    return CoopUi.T("Dev.NeedOrganicPawn");
   var disease = DefDatabase<HediffDef>.GetNamedSilentFail(c.Option);
-  if (disease == null || !Diseases.Contains(disease)) return "Unknown disease";
+  if (disease == null || !Diseases.Contains(disease)) return CoopUi.T("Dev.Error.Disease");
   if (pawn.health.hediffSet.HasHediff(disease)) return CoopUi.T("Dev.AlreadySick");
   pawn.health.AddHediff(disease).PostDebugAdd();
   Tell(c, "Dev.DiseaseAdded", disease.LabelCap, pawn.LabelCap);
@@ -375,7 +376,7 @@ internal static partial class DevTools {
  static string? ApplyWeather(Intent c) {
   var map = MapOf(c);
   var weather = DefDatabase<WeatherDef>.GetNamedSilentFail(c.Option);
-  if (map == null || weather == null) return "Invalid command";
+  if (map == null || weather == null) return CoopUi.T("Dev.Error.Command");
   map.weatherManager.TransitionTo(weather);
   Tell(c, "Dev.WeatherChanged", weather.LabelCap);
   return null;
@@ -384,7 +385,7 @@ internal static partial class DevTools {
  static string? ApplyIncident(Intent c) {
   var map = MapOf(c);
   var def = DefDatabase<IncidentDef>.GetNamedSilentFail(c.Option);
-  if (map == null || def == null || !Offerable(def, map)) return "Invalid command";
+  if (map == null || def == null || !Offerable(def, map)) return CoopUi.T("Dev.Error.Command");
   var parms = StorytellerUtility.DefaultParmsNow(def.category, map);
   parms.forced = true;
   bool ok;

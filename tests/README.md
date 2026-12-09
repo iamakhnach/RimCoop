@@ -144,6 +144,8 @@ QA_GAME=1.7 QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 
 Отдельный `DevCheck` ожидает активную тестовую колонию и флаг `-rimcoopqadevcheck`. Сравнивайте итоги только для той роли и уровня доступа, с которыми выполнен сценарий. Именованные проверки из исходника:
 
+После проверок `DevCheck` открывает окно и снимает каждую страницу в `<профиль>/dev-screenshots/` (файлы по именам страниц). Запуск изолированной копии 1.6: `-savedatafolder=<профиль> -logFile <журнал> -quicktest -rimcoopqadevcheck`; 1.7 запускается так же, журнал берётся из stdout. Строки `QA CHEATNAME` в журнале называют действия игры без русского названия. На 2026-12-09 `area-limit` и `journal-area` дают FAIL: они ждут предел области, убранный в 0.30.0.
+
 `god-on`, `god-build`, `repair`, `god-off`, `last-tab`, `spawn-thing`, `spawn-limit`, `spawn-pawn`, `kill`, `resurrect`, `wound`, `tend`, `heal`, `disease`, `needs`, `ignite`, `grow`, `area-grow`, `area-limit`, `journal-area`, `weather`, `extinguish`, `teleport`, `destroy`, `research`, `research-specific`, `incident`.
 
 ## Оценка результата

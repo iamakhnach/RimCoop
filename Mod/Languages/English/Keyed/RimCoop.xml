@@ -736,4 +736,54 @@
   <RimCoop.Lockstep.Adapting>Adjusting speed</RimCoop.Lockstep.Adapting>
   <RimCoop.Lockstep.Paused>Paused</RimCoop.Lockstep.Paused>
   <RimCoop.Lockstep.FrameBudget>Simulation time per frame · {0} ms</RimCoop.Lockstep.FrameBudget>
+  <RimCoop.Dev.GameOpen>Open</RimCoop.Dev.GameOpen>
+  <RimCoop.Dev.GameBack>Back</RimCoop.Dev.GameBack>
+  <RimCoop.Dev.GameRan>Done: {0}</RimCoop.Dev.GameRan>
+  <RimCoop.Dev.GameMissing>This action is not available now, or the target is gone.</RimCoop.Dev.GameMissing>
+  <RimCoop.Dev.GameNeedsChoice>“{0}” asks for a further choice, which co-op cannot share.</RimCoop.Dev.GameNeedsChoice>
+  <RimCoop.Dev.GameFirst>First click: whom or from where</RimCoop.Dev.GameFirst>
+  <RimCoop.Dev.GameSecond>Second click: where to or on whom</RimCoop.Dev.GameSecond>
+  <RimCoop.Dev.Error.UnknownSwitch>Unknown switch</RimCoop.Dev.Error.UnknownSwitch>
+  <RimCoop.Dev.Error.Command>Invalid command</RimCoop.Dev.Error.Command>
+  <RimCoop.Dev.Error.Explosion>Unknown explosion</RimCoop.Dev.Error.Explosion>
+  <RimCoop.Dev.Error.Gas>Unknown gas</RimCoop.Dev.Error.Gas>
+  <RimCoop.Dev.Error.Effect>Unknown effect</RimCoop.Dev.Error.Effect>
+  <RimCoop.Dev.Error.MentalState>Unknown mental state</RimCoop.Dev.Error.MentalState>
+  <RimCoop.Dev.Error.Inspiration>Unknown inspiration</RimCoop.Dev.Error.Inspiration>
+  <RimCoop.Dev.Error.Ideo>Unknown ideoligion</RimCoop.Dev.Error.Ideo>
+  <RimCoop.Dev.Error.Action>Unknown action</RimCoop.Dev.Error.Action>
+  <RimCoop.Dev.Error.HostOnlyGod>Only the host can switch guests’ god mode off</RimCoop.Dev.Error.HostOnlyGod>
+  <RimCoop.Dev.Error.Thing>Unknown thing</RimCoop.Dev.Error.Thing>
+  <RimCoop.Dev.Error.PawnKind>Unknown pawn kind</RimCoop.Dev.Error.PawnKind>
+  <RimCoop.Dev.Error.TargetGone>The target no longer exists</RimCoop.Dev.Error.TargetGone>
+  <RimCoop.Dev.Error.NotAlive>Not a living pawn</RimCoop.Dev.Error.NotAlive>
+  <RimCoop.Dev.Error.Cell>Invalid cell</RimCoop.Dev.Error.Cell>
+  <RimCoop.Dev.Error.Disease>Unknown disease</RimCoop.Dev.Error.Disease>
+  <RimCoop.Dev.GameMore>“{0}”: make the next choice in the tools window.</RimCoop.Dev.GameMore>
+  <RimCoop.Dev.Tab.Actions>Quick</RimCoop.Dev.Tab.Actions>
+  <RimCoop.Dev.Note.menu>list of actions</RimCoop.Dev.Note.menu>
+  <RimCoop.Dev.Note.rect>pick an area</RimCoop.Dev.Note.rect>
+  <RimCoop.Dev.Note.two>two clicks on the map</RimCoop.Dev.Note.two>
+  <RimCoop.Dev.Note.cell>click a cell</RimCoop.Dev.Note.cell>
+  <RimCoop.Dev.Note.pawn>pick a pawn</RimCoop.Dev.Note.pawn>
+  <RimCoop.Dev.Note.run>at once, after confirmation</RimCoop.Dev.Note.run>
+  <RimCoop.Dev.Note.list>pick from a list</RimCoop.Dev.Note.list>
+  <RimCoop.Dev.Tab.PawnTools>Pawns</RimCoop.Dev.Tab.PawnTools>
+  <RimCoop.Dev.Tab.Objects>Objects</RimCoop.Dev.Tab.Objects>
+  <RimCoop.Dev.Tab.MapOps>Map</RimCoop.Dev.Tab.MapOps>
+  <RimCoop.Dev.Tab.World>World</RimCoop.Dev.Tab.World>
+  <RimCoop.Dev.Special>Special</RimCoop.Dev.Special>
+  <RimCoop.Dev.SpecialPawns>Special</RimCoop.Dev.SpecialPawns>
+  <RimCoop.Dev.Minds.3>Breaks</RimCoop.Dev.Minds.3>
+  <RimCoop.Dev.PawnPart.0>Health</RimCoop.Dev.PawnPart.0>
+  <RimCoop.Dev.PawnPart.1>Skills</RimCoop.Dev.PawnPart.1>
+  <RimCoop.Dev.PawnPart.2>Relations</RimCoop.Dev.PawnPart.2>
+  <RimCoop.Dev.PawnPart.3>Status</RimCoop.Dev.PawnPart.3>
+  <RimCoop.Dev.PawnPart.4>Behaviour</RimCoop.Dev.PawnPart.4>
+  <RimCoop.Dev.MapPart.0>Terrain</RimCoop.Dev.MapPart.0>
+  <RimCoop.Dev.MapPart.1>Conditions</RimCoop.Dev.MapPart.1>
+  <RimCoop.Dev.MapPart.2>Combat</RimCoop.Dev.MapPart.2>
+  <RimCoop.Dev.MapPart.3>Generation</RimCoop.Dev.MapPart.3>
+  <RimCoop.Dev.WorldPart.0>Factions</RimCoop.Dev.WorldPart.0>
+  <RimCoop.Dev.WorldPart.1>Ideoligion and anomaly</RimCoop.Dev.WorldPart.1>
 </LanguageData>

@@ -40,7 +40,7 @@ static class DevCheck {
 
  static int shotFrames;
  static int shotPage;
- static readonly string[] ShotNames = { "overview", "things", "pawns", "map", "events", "research", "diagnostics", "journal" };
+ static readonly string[] ShotNames = System.Enum.GetNames(typeof(DevToolsWindow.Page));
 
  static void Shot() {
   if (shotPage >= ShotNames.Length || Find.WindowStack.WindowOfType<DevToolsWindow>() is not DevToolsWindow window) return;

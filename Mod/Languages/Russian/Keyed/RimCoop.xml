@@ -736,4 +736,54 @@
   <RimCoop.Lockstep.Adapting>Адаптация скорости</RimCoop.Lockstep.Adapting>
   <RimCoop.Lockstep.Paused>Пауза</RimCoop.Lockstep.Paused>
   <RimCoop.Lockstep.FrameBudget>Время симуляции на кадр · {0} мс</RimCoop.Lockstep.FrameBudget>
+  <RimCoop.Dev.GameOpen>Открыть</RimCoop.Dev.GameOpen>
+  <RimCoop.Dev.GameBack>Назад</RimCoop.Dev.GameBack>
+  <RimCoop.Dev.GameRan>Выполнено: {0}</RimCoop.Dev.GameRan>
+  <RimCoop.Dev.GameMissing>Это действие сейчас недоступно или цель уже исчезла.</RimCoop.Dev.GameMissing>
+  <RimCoop.Dev.GameNeedsChoice>«{0}» просит выбрать что-то ещё, в кооперативе это не передаётся.</RimCoop.Dev.GameNeedsChoice>
+  <RimCoop.Dev.GameFirst>Первый щелчок: кого или откуда</RimCoop.Dev.GameFirst>
+  <RimCoop.Dev.GameSecond>Второй щелчок: куда или на кого</RimCoop.Dev.GameSecond>
+  <RimCoop.Dev.Error.UnknownSwitch>Неизвестный переключатель</RimCoop.Dev.Error.UnknownSwitch>
+  <RimCoop.Dev.Error.Command>Неверная или устаревшая команда</RimCoop.Dev.Error.Command>
+  <RimCoop.Dev.Error.Explosion>Неизвестный вид взрыва</RimCoop.Dev.Error.Explosion>
+  <RimCoop.Dev.Error.Gas>Неизвестный газ</RimCoop.Dev.Error.Gas>
+  <RimCoop.Dev.Error.Effect>Неизвестный эффект</RimCoop.Dev.Error.Effect>
+  <RimCoop.Dev.Error.MentalState>Это психическое состояние недоступно</RimCoop.Dev.Error.MentalState>
+  <RimCoop.Dev.Error.Inspiration>Это вдохновение недоступно</RimCoop.Dev.Error.Inspiration>
+  <RimCoop.Dev.Error.Ideo>Идеология не найдена</RimCoop.Dev.Error.Ideo>
+  <RimCoop.Dev.Error.Action>Неизвестное действие</RimCoop.Dev.Error.Action>
+  <RimCoop.Dev.Error.HostOnlyGod>Только хост может отключить режим бога у гостей</RimCoop.Dev.Error.HostOnlyGod>
+  <RimCoop.Dev.Error.Thing>Такой предмет создать нельзя</RimCoop.Dev.Error.Thing>
+  <RimCoop.Dev.Error.PawnKind>Такой вид пешек не найден</RimCoop.Dev.Error.PawnKind>
+  <RimCoop.Dev.Error.TargetGone>Цели уже нет</RimCoop.Dev.Error.TargetGone>
+  <RimCoop.Dev.Error.NotAlive>Это не живая пешка</RimCoop.Dev.Error.NotAlive>
+  <RimCoop.Dev.Error.Cell>Неподходящая клетка</RimCoop.Dev.Error.Cell>
+  <RimCoop.Dev.Error.Disease>Неизвестная болезнь</RimCoop.Dev.Error.Disease>
+  <RimCoop.Dev.GameMore>«{0}»: выберите дальше в окне инструментов.</RimCoop.Dev.GameMore>
+  <RimCoop.Dev.Tab.Actions>Быстрые</RimCoop.Dev.Tab.Actions>
+  <RimCoop.Dev.Note.menu>список действий</RimCoop.Dev.Note.menu>
+  <RimCoop.Dev.Note.rect>выбор области</RimCoop.Dev.Note.rect>
+  <RimCoop.Dev.Note.two>два щелчка по карте</RimCoop.Dev.Note.two>
+  <RimCoop.Dev.Note.cell>щелчок по клетке</RimCoop.Dev.Note.cell>
+  <RimCoop.Dev.Note.pawn>выбор пешки</RimCoop.Dev.Note.pawn>
+  <RimCoop.Dev.Note.run>сразу, с подтверждением</RimCoop.Dev.Note.run>
+  <RimCoop.Dev.Note.list>выбор из списка</RimCoop.Dev.Note.list>
+  <RimCoop.Dev.Tab.PawnTools>Пешки</RimCoop.Dev.Tab.PawnTools>
+  <RimCoop.Dev.Tab.Objects>Объекты</RimCoop.Dev.Tab.Objects>
+  <RimCoop.Dev.Tab.MapOps>Карта</RimCoop.Dev.Tab.MapOps>
+  <RimCoop.Dev.Tab.World>Мир</RimCoop.Dev.Tab.World>
+  <RimCoop.Dev.Special>Особое</RimCoop.Dev.Special>
+  <RimCoop.Dev.SpecialPawns>Особые</RimCoop.Dev.SpecialPawns>
+  <RimCoop.Dev.Minds.3>Срывы</RimCoop.Dev.Minds.3>
+  <RimCoop.Dev.PawnPart.0>Здоровье</RimCoop.Dev.PawnPart.0>
+  <RimCoop.Dev.PawnPart.1>Навыки</RimCoop.Dev.PawnPart.1>
+  <RimCoop.Dev.PawnPart.2>Отношения</RimCoop.Dev.PawnPart.2>
+  <RimCoop.Dev.PawnPart.3>Статус</RimCoop.Dev.PawnPart.3>
+  <RimCoop.Dev.PawnPart.4>Поведение</RimCoop.Dev.PawnPart.4>
+  <RimCoop.Dev.MapPart.0>Местность</RimCoop.Dev.MapPart.0>
+  <RimCoop.Dev.MapPart.1>Условия</RimCoop.Dev.MapPart.1>
+  <RimCoop.Dev.MapPart.2>Бой</RimCoop.Dev.MapPart.2>
+  <RimCoop.Dev.MapPart.3>Генерация</RimCoop.Dev.MapPart.3>
+  <RimCoop.Dev.WorldPart.0>Фракции</RimCoop.Dev.WorldPart.0>
+  <RimCoop.Dev.WorldPart.1>Идеология и аномалии</RimCoop.Dev.WorldPart.1>
 </LanguageData>

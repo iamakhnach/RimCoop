@@ -48,7 +48,7 @@ internal static partial class DevTools {
 
  static string? ApplyFlagCommand(Intent c) {
   int index = Array.FindIndex(Flags, f => f.Name == c.Option);
-  if (index < 0) return "Unknown switch";
+  if (index < 0) return CoopUi.T("Dev.Error.UnknownSwitch");
   bool on = c.Z == 1;
   if (FlagOn(index) != on) {
    flagBits ^= 1 << index;

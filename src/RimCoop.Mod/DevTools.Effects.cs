@@ -8,7 +8,14 @@ using Verse.AI;
 
 namespace RimCoop {
 /// <summary>A row of the effects and minds pages that is not a game def: an explosion kind, a gas, a lightning strike, an ideoligion.</summary>
-internal sealed class DevEntry : Def { internal string Kind = ""; }
+internal sealed class DevEntry : Def {
+ internal string Kind = "";
+ /// <summary>Second line of the row instead of the def name; null: show the def name.</summary>
+ internal string? Note;
+ /// <summary>One of the game's own actions, with the spot of the window it is listed in.</summary>
+ internal bool Game;
+ internal string Spot = "";
+}
 
 internal static partial class DevTools {
  internal const int MaxEffectRadius = 30;
@@ -51,12 +58,12 @@ internal static partial class DevTools {
  static string? ApplyEffect(Intent c) {
   var p = c.Option.Split('|');
   var map = MapOf(c);
-  if (p.Length != 5 || map == null || !TryCell(p[2], p[3], map, out var cell) || !int.TryParse(p[4], out int radius)) return "Invalid command";
+  if (p.Length != 5 || map == null || !TryCell(p[2], p[3], map, out var cell) || !int.TryParse(p[4], out int radius)) return CoopUi.T("Dev.Error.Command");
   radius = Math.Max(1, Math.Min(radius, MaxEffectRadius));
   switch (p[0]) {
    case "explosion":
     var damage = ExplosionNames.Contains(p[1]) ? DefDatabase<DamageDef>.GetNamedSilentFail(p[1]) : null;
-    if (damage == null) return "Unknown explosion";
+    if (damage == null) return CoopUi.T("Dev.Error.Explosion");
     // Effects such as Frostbite have no default blast damage or sound. Use the same one-point
     // fallback as GenExplosion, and let silent effects run without trying to play a null sound.
     int amount = damage.defaultDamage < 0 ? 1 : damage.defaultDamage;
@@ -69,41 +76,41 @@ internal static partial class DevTools {
     Tell(c, "Dev.EffectDone", CoopUi.T("Dev.Lightning"));
     return null;
    case "gas":
-    if (!Enum.TryParse(p[1], out GasType gas) || !Enum.IsDefined(typeof(GasType), gas)) return "Unknown gas";
+    if (!Enum.TryParse(p[1], out GasType gas) || !Enum.IsDefined(typeof(GasType), gas)) return CoopUi.T("Dev.Error.Gas");
     foreach (var position in GenRadial.RadialCellsAround(cell, radius, useCenter: true))
      if (position.InBounds(map)) GasUtility.AddGas(position, map, gas, 255);
     Tell(c, "Dev.EffectDone", CoopUi.T("Dev.Gas." + gas));
     return null;
   }
-  return "Unknown effect";
+  return CoopUi.T("Dev.Error.Effect");
  }
 
  static string? ApplyMind(Intent c) {
   if (!(EditAddress.FindThing(c.Target) is Pawn pawn) || pawn.Dead) return CoopUi.T("Dev.NeedLivingPawn");
   var p = c.Option.Split('|');
-  if (p.Length != 2) return "Invalid command";
+  if (p.Length != 2) return CoopUi.T("Dev.Error.Command");
   switch (p[0]) {
    case "mental":
     var state = MentalStates.Any(e => e.defName == p[1]) ? DefDatabase<MentalStateDef>.GetNamedSilentFail(p[1]) : null;
-    if (state == null || pawn.mindState?.mentalStateHandler == null) return "Unknown mental state";
+    if (state == null || pawn.mindState?.mentalStateHandler == null) return CoopUi.T("Dev.Error.MentalState");
     if (!pawn.mindState.mentalStateHandler.TryStartMentalState(state, null, true, true)) return CoopUi.T("Dev.MindRefused");
     Tell(c, "Dev.MindDone", state.LabelCap, pawn.LabelCap);
     return null;
    case "inspire":
     var inspiration = Inspirations.Any(e => e.defName == p[1]) ? DefDatabase<InspirationDef>.GetNamedSilentFail(p[1]) : null;
-    if (inspiration == null || pawn.mindState?.inspirationHandler == null) return "Unknown inspiration";
+    if (inspiration == null || pawn.mindState?.inspirationHandler == null) return CoopUi.T("Dev.Error.Inspiration");
     if (!pawn.mindState.inspirationHandler.TryStartInspiration(inspiration, "Dev")) return CoopUi.T("Dev.MindRefused");
     Tell(c, "Dev.MindDone", inspiration.LabelCap, pawn.LabelCap);
     return null;
    case "ideo":
     if (!ModsConfig.IdeologyActive || pawn.ideo == null || !int.TryParse(p[1], out int id)) return CoopUi.T("Dev.MindRefused");
     var ideo = Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => i.id == id);
-    if (ideo == null) return "Unknown ideoligion";
+    if (ideo == null) return CoopUi.T("Dev.Error.Ideo");
     pawn.ideo.SetIdeo(ideo);
     Tell(c, "Dev.MindDone", ideo.name, pawn.LabelCap);
     return null;
   }
-  return "Unknown action";
+  return CoopUi.T("Dev.Error.Action");
  }
 }
 }

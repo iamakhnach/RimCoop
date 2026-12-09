@@ -9,13 +9,14 @@ using Verse;
 
 namespace RimCoop {
 internal sealed partial class DevToolsWindow : Window {
- internal enum Page { General, Things, Pawns, Map, Events, Effects, Minds, Research, Diagnostics, Journal }
+ internal enum Page { General, Things, Pawns, Map, Events, Effects, Minds, Research, Diagnostics, Journal, PawnTools, Objects, MapOps, World }
 
  static readonly Page[] Pages = (Page[])Enum.GetValues(typeof(Page));
  // Pages are grouped under a few tabs; a group of several pages gets a bar of its own above the page.
  static readonly Page[][] Groups = {
-  new[] { Page.General }, new[] { Page.Things, Page.Pawns, Page.Effects }, new[] { Page.Map, Page.Minds },
-  new[] { Page.Events, Page.Research }, new[] { Page.Diagnostics, Page.Journal },
+  new[] { Page.General }, new[] { Page.Things, Page.Pawns, Page.Effects },
+  new[] { Page.Map, Page.PawnTools, Page.Objects, Page.MapOps, Page.Minds },
+  new[] { Page.Events, Page.World, Page.Research }, new[] { Page.Diagnostics, Page.Journal },
  };
  static int GroupOf(Page p) => Array.FindIndex(Groups, g => Array.IndexOf(g, p) >= 0);
  readonly Page[] groupPage = Groups.Select(g => g[0]).ToArray();
@@ -34,6 +35,7 @@ internal sealed partial class DevToolsWindow : Window {
  int crowdShown = -1;
  string crowdText = "", crowdHighText = "";
  int faction = DevTools.FactionColony;
+ bool specialPawns;
  int category;
  Vector2 scroll;
  IEnumerable<Def>? filterSource;
@@ -80,6 +82,7 @@ internal sealed partial class DevToolsWindow : Window {
 
  public override void WindowUpdate() {
   base.WindowUpdate();
+  TakeCheatQuestion();
   if (expanded.HasValue && !Find.Targeter.IsTargeting) {
    // A spawn was placed (not cancelled): aim again, until a right click or Esc stops it.
    if (rearm != null) { var again = rearm; rearm = null; again(); return; }
@@ -170,7 +173,7 @@ internal sealed partial class DevToolsWindow : Window {
  // Slow frames of the window are logged with their share, so a lag report says where the time goes.
  static readonly System.Diagnostics.Stopwatch frameTimer = new System.Diagnostics.Stopwatch();
  static double slowTotal; static int slowFrames; static float nextSlowLog;
- static string PageLabel(Page p) => T("Dev.Tab." + p);
+ static string PageLabel(Page p) => T(p == Page.Map ? "Dev.Tab.Actions" : "Dev.Tab." + p);
  static string Role => T(Session.LockstepIsGuest ? "Dev.RoleGuest" : Session.Hosting ? "Dev.RoleHost" : "Dev.RoleSolo");
  static string Access => Session.LockstepIsGuest ? T("Dev.HostControls") : DevTools.AccessLabel(RimCoopSettings.Current.devTools);
  static Map? VisibleMap => WorldRendererUtility.WorldRendered ? null : Find.CurrentMap;
@@ -213,15 +216,18 @@ internal sealed partial class DevToolsWindow : Window {
    if (chosen != current) SelectPage(group[chosen]);
    r = Below(r, 38f);
   }
+  RefreshGame();
+  if (GameOverlay(r)) return;
   switch (page) {
    case Page.General: ScrollPage(r, FlagsHeight, Overview); break;
    case Page.Things:
     CategoriesBar(r);
-    Catalog(Below(r, 39f), DevTools.Things, PickThing, _ => T("Dev.Place"), VisibleMap != null && CanRun, true);
+    if (category == Categories.Length + 1) GameCatalog(Below(r, 39f), GameList("things"));
+    else Catalog(Below(r, 39f), DevTools.Things, PickThing, _ => T("Dev.Place"), VisibleMap != null && CanRun, true);
     break;
    case Page.Pawns:
-    FactionBar(r);
-    Catalog(Below(r, 39f), DevTools.Kinds, PickPawn, _ => T("Dev.Place"), VisibleMap != null && CanRun);
+    if (FactionBar(r)) GameCatalog(Below(r, 39f), GameList("pawns"));
+    else Catalog(Below(r, 39f), DevTools.Kinds, PickPawn, _ => T("Dev.Place"), VisibleMap != null && CanRun);
     break;
    case Page.Map: ScrollPage(r, 445f, MapTools); break;
    case Page.Events:
@@ -229,27 +235,45 @@ internal sealed partial class DevToolsWindow : Window {
     if (eventsMap != map) {
      eventsMap = map;
      availableEvents = map == null ? Array.Empty<IncidentDef>() : DevTools.IncidentsFor(map);
+     gameLists.Remove("events");
     }
-    Catalog(r, availableEvents, def => {
+    GameCatalog(r, GameList("events", availableEvents), def => {
      if (map != null) Confirm(def.LabelCap, () => DevTools.RunIncident((IncidentDef)def, map));
     }, _ => T("Dev.Trigger"), map != null && CanRun);
     break;
    case Page.Effects:
     radiusIndex = Segments(r, radiusIndex, Radii.Length, i => CoopUi.T("Dev.Radius", Radii[i]));
-    Catalog(Below(r, 39f), DevTools.Effects, PickEffect, _ => T("Dev.Create"), VisibleMap != null && CanRun);
+    GameCatalog(Below(r, 39f), GameList("effects", DevTools.Effects, false), PickEffect, _ => T("Dev.Create"));
     break;
    case Page.Minds:
-    mindPart = Segments(r, mindPart, 3, i => T("Dev.Minds." + i));
-    Catalog(Below(r, 39f), mindPart == 0 ? DevTools.MentalStates : mindPart == 1 ? DevTools.Inspirations : DevTools.Ideos, PickMind, _ => T("Dev.Apply"), VisibleMap != null && CanRun);
+    int part = Segments(r, mindPart, 4, i => T("Dev.Minds." + i));
+    if (part != mindPart) scroll = Vector2.zero;
+    mindPart = part;
+    if (mindPart == 3) GameCatalog(Below(r, 39f), GameList("minds"));
+    else Catalog(Below(r, 39f), mindPart == 0 ? DevTools.MentalStates : mindPart == 1 ? DevTools.Inspirations : DevTools.Ideos, PickMind, _ => T("Dev.Apply"), VisibleMap != null && CanRun);
     break;
    case Page.Research:
     ResearchBar(r);
-    Catalog(Below(r, 43f), DevTools.Research, def => Confirm(def.LabelCap, () => DevTools.FinishResearch((ResearchProjectDef)def)),
+    GameCatalog(Below(r, 43f), GameList("research", DevTools.Research),
+     def => Confirm(def.LabelCap, () => DevTools.FinishResearch((ResearchProjectDef)def)),
      def => ((ResearchProjectDef)def).IsFinished ? T("Dev.Finished") : T("Dev.Complete"),
-     CanRun, available: def => !((ResearchProjectDef)def).IsFinished);
+     CanRun, def => !((ResearchProjectDef)def).IsFinished);
     break;
    case Page.Diagnostics: ScrollPage(r, 310f, Diagnostics); break;
    case Page.Journal: Journal(r); break;
+   case Page.PawnTools:
+    int pawnPart = SectionBar(r, "Dev.PawnPart", 5);
+    GameCatalog(Below(r, 39f), GameList("pawn." + pawnPart));
+    break;
+   case Page.Objects: GameCatalog(r, GameList("objects")); break;
+   case Page.MapOps:
+    int mapPart = SectionBar(r, "Dev.MapPart", 4);
+    GameCatalog(Below(r, 39f), GameList("map." + mapPart));
+    break;
+   case Page.World:
+    int worldPart = SectionBar(r, "Dev.WorldPart", 2);
+    GameCatalog(Below(r, 39f), GameList("world." + worldPart));
+    break;
   }
  }
 
@@ -297,12 +321,21 @@ internal sealed partial class DevToolsWindow : Window {
  }
 
  void CategoriesBar(Rect r) {
-  int next = Segments(r, category, Categories.Length + 1, i => T(i == 0 ? "Dev.All" : "Dev.Category." + Categories[i - 1]));
+  int next = Segments(r, category, Categories.Length + 2,
+   i => T(i == 0 ? "Dev.All" : i > Categories.Length ? "Dev.Special" : "Dev.Category." + Categories[i - 1]));
   if (category != next) scroll = Vector2.zero;
   category = next;
  }
 
- void FactionBar(Rect r) => faction = Segments(r, faction, Factions.Length, i => T(Factions[i]));
+ /// <summary>The factions and, last, the game's special ways to spawn. True: the special list is chosen.</summary>
+ bool FactionBar(Rect r) {
+  int chosen = Segments(r, specialPawns ? Factions.Length : faction, Factions.Length + 1,
+   i => T(i == Factions.Length ? "Dev.SpecialPawns" : Factions[i]));
+  if (specialPawns != (chosen == Factions.Length)) scroll = Vector2.zero;
+  specialPawns = chosen == Factions.Length;
+  if (!specialPawns) faction = chosen;
+  return specialPawns;
+ }
 
  static int Segments(Rect r, int selected, int count, Func<int, string> label) {
   float width = (r.width - (count - 1) * 5f) / count;
@@ -328,7 +361,7 @@ internal sealed partial class DevToolsWindow : Window {
   }
 
   string term = query.Trim();
-  int categoryFilter = page == Page.Things ? category : 0;
+  int categoryFilter = page == Page.Things && category <= Categories.Length ? category : 0;
   if (!ReferenceEquals(source, filterSource) || term != filterQuery || categoryFilter != filterCategory) {
    filterSource = source;
    filterQuery = term;
@@ -340,7 +373,7 @@ internal sealed partial class DevToolsWindow : Window {
    scroll = Vector2.zero;
   }
 
-  bool mapRequired = page == Page.Things || page == Page.Pawns || page == Page.Events || page == Page.Effects || page == Page.Minds;
+  bool mapRequired = page == Page.Things || page == Page.Pawns || page == Page.Events || page == Page.Effects || page == Page.Minds || page >= Page.PawnTools;
   string status = mapRequired && VisibleMap == null ? T("Dev.NeedVisibleMap")
    : !CanRun ? T("Dev.Unavailable") : CoopUi.T("Dev.Results", filtered.Count);
   Label(new Rect(r.x, r.y, r.width, 23f), status, Widgets.SeparatorLabelColor, GameFont.Tiny);
@@ -386,13 +419,21 @@ internal sealed partial class DevToolsWindow : Window {
     if (selectedThing == rowThing) Widgets.DrawHighlightSelected(row);
    }
    string name = def.LabelCap;
-   if (string.IsNullOrWhiteSpace(name) || name == def.defName) {
+   // The game's own actions say what they will ask for; their raw English name only serves the search.
+   string? note = (def as DevEntry)?.Note;
+   if (note != null) {
+    if (note.Length == 0) Label(new Rect(labelX, row.y, labelWidth, row.height), name, Color.white);
+    else {
+     Label(new Rect(labelX, row.y + 2f, labelWidth, 22f), name, Color.white);
+     Label(new Rect(labelX, row.y + 23f, labelWidth, 16f), note, Widgets.SeparatorLabelColor, GameFont.Tiny);
+    }
+   } else if (string.IsNullOrWhiteSpace(name) || name == def.defName) {
     Label(new Rect(labelX, row.y, labelWidth, row.height), def.defName, Color.white);
    } else {
     Label(new Rect(labelX, row.y + 2f, labelWidth, 22f), name, Color.white);
     Label(new Rect(labelX, row.y + 23f, labelWidth, 16f), def.defName, Widgets.SeparatorLabelColor, GameFont.Tiny);
    }
-   TooltipHandler.TipRegion(new Rect(0f, row.y, row.width - width - 12f, row.height), def.defName);
+   TooltipHandler.TipRegion(new Rect(0f, row.y, row.width - width - 12f, row.height), note != null ? name : def.defName);
    if (Button(new Rect(row.xMax - width - 7f, row.y + 6f, width, 30f), action(def),
     enabled: enabled && (available == null || available(def)))) pick(def);
   }
@@ -496,7 +537,18 @@ internal sealed partial class DevToolsWindow : Window {
   Find.WindowStack.Add(new FloatMenu(choices));
  }
 
- void PickAreaEnd(DevTools.AreaAction action, Map map, IntVec3 first) {
+ void PickAreaEnd(DevTools.AreaAction action, Map map, IntVec3 first) => PickCorner(map, first, area => {
+  int count = DevTools.CountArea(action, map, area);
+  if (count == 0) {
+   Messages.Message(T("Dev.AreaEmpty"), MessageTypeDefOf.RejectInput, false);
+   return;
+  }
+  string confirmation = CoopUi.T("Dev.AreaConfirm", DevTools.AreaLabel(action), count);
+  Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(confirmation, () => DevTools.RunArea(action, map, area), true));
+ });
+
+ /// <summary>The second corner of a rectangle, with its outline following the mouse.</summary>
+ void PickCorner(Map map, IntVec3 first, Action<CellRect> picked) {
   IntVec3 lastPreviewCell = IntVec3.Invalid;
   var previewCells = new List<IntVec3>();
   Aim(TargetingParameters.ForCell(), "Dev.AreaSecond", (target, currentMap) => {
@@ -504,13 +556,7 @@ internal sealed partial class DevToolsWindow : Window {
     Messages.Message(T("Dev.AreaInvalid"), MessageTypeDefOf.RejectInput, false);
     return;
    }
-   int count = DevTools.CountArea(action, map, area);
-   if (count == 0) {
-    Messages.Message(T("Dev.AreaEmpty"), MessageTypeDefOf.RejectInput, false);
-    return;
-   }
-   string confirmation = CoopUi.T("Dev.AreaConfirm", DevTools.AreaLabel(action), count);
-   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(confirmation, () => DevTools.RunArea(action, map, area), true));
+   picked(area);
   }, target => {
    if (VisibleMap != map || !target.IsValid || !target.Cell.InBounds(map)) return;
    if (target.Cell != lastPreviewCell) {
