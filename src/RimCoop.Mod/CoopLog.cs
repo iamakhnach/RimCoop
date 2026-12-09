@@ -122,7 +122,7 @@ internal static class CoopLog {
    if (order.Length > 0) sb.Append("\nlast order applied: ").Append(order);
    sb.Append("\nin shared simulation: ").Append(Session.InSimulation ? "yes" : "no");
   }
-  bool desync = ours && (text.StartsWith("DESYNC", StringComparison.Ordinal) || text.StartsWith("Desync", StringComparison.Ordinal) || text.StartsWith("Resync", StringComparison.Ordinal) || text.StartsWith("No desync", StringComparison.Ordinal));
+  bool desync = ours && IsDesyncText(text);
   // The file keeps everything; the console tab shows only what RimCoop itself said or threw, so other
   // mods' and the game's own warnings (translations, missing attributes…) do not look like RimCoop problems.
   Write(desync ? "DESYNC" : error ? "ERROR" : "WARN", sb.ToString(), ours || ThrownByRimCoop(stack));
@@ -140,7 +140,13 @@ internal static class CoopLog {
   return false;
  }
 
+ /// <summary>A line about a desync or the stop that follows it: the console shows these together, in purple.</summary>
+ internal static bool IsDesyncText(string text) =>
+  text.StartsWith("DESYNC", StringComparison.Ordinal) || text.StartsWith("Desync", StringComparison.Ordinal) || text.StartsWith("Resync", StringComparison.Ordinal) || text.StartsWith("No desync", StringComparison.Ordinal)
+  || text.StartsWith("Lockstep fault", StringComparison.Ordinal) || text.Contains("mismatch at tick") || text.Contains("Shared simulation is stopped");
+
  static string Category(string text) {
+  if (IsDesyncText(text)) return "DESYNC";
   if (text.StartsWith("Refused:", StringComparison.Ordinal)) { lock (gate) refusals++; return "REFUSED"; }
   if (text.StartsWith("Chat ", StringComparison.Ordinal)) return "CHAT";
   if (text.StartsWith("Game held", StringComparison.Ordinal) || text.StartsWith("Game no longer held", StringComparison.Ordinal) || text.StartsWith("Lockstep paused", StringComparison.Ordinal) || text.StartsWith("Lockstep resumed", StringComparison.Ordinal)) return "PAUSE";
