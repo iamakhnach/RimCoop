@@ -2,7 +2,7 @@
 # Two-process lockstep QA for RimCoop on macOS. Prints exactly one verdict line:
 #   RESULT: PASS | RESULT: FAIL (<reasons>) | RESULT: TIMEOUT (<stage>)
 #
-# Usage (from Оригинал/RimCoop):
+# Usage (from the repository root, Мод/RimCoop in the project folder):
 #   tests/Integration/run.sh              build the QA DLL, run host + guest, score the logs
 #   tests/Integration/run.sh --no-build   reuse src/RimCoop.Mod/bin/QA/net472
 #   tests/Integration/run.sh --selftest   check that the scorer fails on known-bad logs (no game needed)
@@ -28,7 +28,7 @@
 # (cp -c) into $QA_ROOT, and both instances use their own -savedatafolder profiles there.
 # QA/games contains reusable game copies. Each QA/results/runs/<time> contains logs,
 # screenshots, the verdict and the dedicated profiles of that run.
-# Environment: RIMWORLD_APP (1.6 source), QA_ROOT (default: QA next to Оригинал).
+# Environment: RIMWORLD_APP (1.6 source), QA_ROOT (default: QA in the project folder, next to Мод).
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
 #              QA_STALL_SECONDS (default 240, 0 = off): a run whose game log goes silent or whose lockstep tick
 #                stays frozen this long fails at once as "stalled", with stall.txt and stack samples in the run folder.
@@ -54,7 +54,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RIMWORLD_APP="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app}"
 QA_ROOT="${QA_ROOT:-$(cd "$ROOT/../.." && pwd)/QA}"
-# One game copy for everything: the shared QA/games next to Оригинал, whatever QA_ROOT is. A different QA_ROOT
+# One game copy for everything: the shared QA/games next to Мод, whatever QA_ROOT is. A different QA_ROOT
 # only moves results and profiles; it never creates another copy of the game. QA_GAMES overrides it on purpose.
 QA_GAMES="${QA_GAMES:-$(cd "$ROOT/../.." && pwd)/QA/games}"
 QA_RESULTS="$QA_ROOT/results"
