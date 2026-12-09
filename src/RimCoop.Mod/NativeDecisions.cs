@@ -180,7 +180,10 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>This player only: other players' cursors and selection frames on the map, and the strip with their names.</summary>
  public bool showCursors = true, showPlayerStrip = true;
  public bool showBatteryCharge;
+ /// <summary>This computer: keep a desync log and write it to files when the games differ.</summary>
+ public bool desyncLogs = true;
  public override void ExposeData() {
+  Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
   Scribe_Values.Look(ref frameTickBudgetMs, "frameTickBudgetMs", 8f);

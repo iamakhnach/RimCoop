@@ -114,6 +114,8 @@ public static class ModListDiff {
  }
 
  public const string RimCoopId = "stickeers.rimcoop";
+ /// <summary>The shared value holding the game language.</summary>
+ public const string LanguageKey = "game language";
 
  public static ModListReport Compare(ModListInfo host, ModListInfo mine) {
   var report = new ModListReport { GameDiffers = host.Game != mine.Game };

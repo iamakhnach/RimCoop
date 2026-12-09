@@ -172,9 +172,16 @@ public static partial class Session {
   values=new List<KeyValuePair<string,string>>();
   if(ModSupport.Active(AllowToolSupport.PackageId))values.AddRange(AllowToolSupport.SharedSettings());
   values.AddRange(HugsLibSync.Collect());
+  // Names and generated texts are built by the language's own rules, so the players must use the same one.
+  values.Add(new KeyValuePair<string,string>(ModListDiff.LanguageKey,GameLanguage()));
  }
+ /// <summary>The active language's folder without the native name ("Russian (Русский)" and the old "Russian" are the same).</summary>
+ static string GameLanguage()=>LanguageName(LanguageDatabase.activeLanguage?.folderName??"English");
+ internal static string LanguageName(string folder){int cut=folder.IndexOf('(');return (cut>0?folder.Substring(0,cut):folder).Trim();}
+ static string fingerprintLanguage="";
  internal static string Fingerprint(){
-  if(fingerprint!=null)return fingerprint;
+  if(fingerprint!=null&&fingerprintLanguage==GameLanguage())return fingerprint;
+  fingerprintLanguage=GameLanguage();
   // Same game version, same mods in the same order with the same files, same saved settings of other mods.
   // Not compared: RimCoop's own settings (name, last address), ModsConfig, Core/DLC files (they differ between
   // Windows and Mac installs of the same version), Finder/Explorer files.

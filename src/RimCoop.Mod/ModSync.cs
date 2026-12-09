@@ -108,7 +108,9 @@ public static partial class Session {
   if (d.Extra.Count > 0) parts.Add(CoopUi.T("ModSync.SumExtra", d.Extra.Count));
   if (d.Different.Count > 0) parts.Add(CoopUi.T("ModSync.SumDifferent", d.Different.Count));
   if (d.OrderDiffers) parts.Add(CoopUi.T("ModSync.SumOrder"));
-  if (d.Settings.Count + d.Values.Count > 0) parts.Add(CoopUi.T("ModSync.SumSettings", d.Settings.Count + d.Values.Count));
+  foreach (var v in d.Values) if (v.Key == ModListDiff.LanguageKey) parts.Add(CoopUi.T("ModSync.SumLanguage", v.Value));
+  int settings = d.Settings.Count + d.Values.Count(v => v.Key != ModListDiff.LanguageKey);
+  if (settings > 0) parts.Add(CoopUi.T("ModSync.SumSettings", settings));
   if (parts.Count == 0) parts.Add(CoopUi.T("ModSync.SumUnclear"));
   return string.Join("; ", parts);
  }
@@ -240,6 +242,14 @@ internal sealed class Dialog_ModSync : Window {
 
  IEnumerable<KeyValuePair<string, string>> HugsValues => diff.Values.Where(v => HugsLibSync.IsKey(v.Key));
 
+ /// <summary>The installed language with the host's name; null when the languages match or this one is not installed.</summary>
+ LoadedLanguage? HostLanguage {
+  get {
+   var wanted = diff.Values.FirstOrDefault(v => v.Key == ModListDiff.LanguageKey).Value;
+   return string.IsNullOrEmpty(wanted) ? null : LanguageDatabase.AllLoadedLanguages.FirstOrDefault(l => string.Equals(Session.LanguageName(l.folderName), wanted, StringComparison.OrdinalIgnoreCase));
+  }
+ }
+
  bool SettingsAvailable => diff.Settings.Any(key => HostSettings(key) != null) || HugsValues.Any();
 
  ModSettingsFile? HostSettings(string key) =>
@@ -270,7 +280,7 @@ internal sealed class Dialog_ModSync : Window {
   if (Blocked) {
    GUI.color = CoopUi.Warn; Widgets.Label(new Rect(rect.x, rect.yMax - 36f, rect.width - 340f, 36f), CoopUi.T("ModSync.Blocked")); GUI.color = Color.white;
    Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: false);
-  } else if (Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: !SettingsOnly || (takeSettings && SettingsAvailable))) ConfirmApply();
+  } else if (Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: !SettingsOnly || HostLanguage != null || (takeSettings && SettingsAvailable))) ConfirmApply();
   if (Widgets.ButtonText(new Rect(button.x - 170f, button.y, 160f, 40f), CoopUi.T("ModSync.Close"))) Close();
  }
 
@@ -324,7 +334,7 @@ internal sealed class Dialog_ModSync : Window {
   }
   if (diff.Values.Count > 0) {
    Header(CoopUi.T("ModSync.ValuesHeader", diff.Values.Count), CoopUi.Subtle);
-   foreach (var v in diff.Values) Line(HugsLibSync.IsKey(v.Key) ? v.Key.Substring(8) : v.Key, HugsLibSync.IsKey(v.Key) ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", v.Value));
+   foreach (var v in diff.Values) Line(v.Key == ModListDiff.LanguageKey ? CoopUi.T("ModSync.Language") : HugsLibSync.IsKey(v.Key) ? v.Key.Substring(8) : v.Key, HugsLibSync.IsKey(v.Key) ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", v.Value));
   }
   return y;
  }
@@ -403,6 +413,12 @@ internal sealed class Dialog_ModSync : Window {
     ids.Add(mod.PackageId);
    }
    if (settingsConfirmed) WriteSettings();
+   // The language must match, so it is switched together with the mod list, without a separate tick.
+   if (HostLanguage is { } language) {
+    Prefs.LangFolderName = language.folderName;
+    Prefs.Save();
+    Log.Message("[RimCoop] Game language set like the host's: " + language.folderName);
+   }
    if (!SettingsOnly) {
     ModsConfig.SetActiveToList(ids);
     ModsConfig.Save();

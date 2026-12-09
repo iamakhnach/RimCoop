@@ -228,7 +228,7 @@ public static partial class Session {
 		lockPreSent.Clear();
 		lockReloadClock.Reset();
 		lockAwaitingCheckpointReady = false;
-		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); lockOperationDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear();
 		lockAccumulator = 0;
 		lockNextResyncAt = 0;
 		lockResyncDeferred = "";
@@ -278,7 +278,7 @@ public static partial class Session {
 		lockLoadedCheckpoint = false;
 		lockSuppressWorldBarrier = false;
 		lockQueue.Clear();
-		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); lockOperationDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear();
 		lockFilthPayload = null;
 		lockPatherPayload = null;
 		lockAccumulator = 0;
@@ -498,7 +498,7 @@ public static partial class Session {
 		lockAccumulator = 0;
 		lockStallSince = 0;
 		lockWaiting.Clear();
-		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); lockOperationDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear();
 #if RIMCOOP_QA
 		lockDumpDone = false;
 #endif
@@ -538,7 +538,7 @@ public static partial class Session {
 			return;
 		}
 		ThingTrace.Reset();
-		lockOperationDetails.Clear();
+		guestDigestDetails.Clear();
 		foreach (var guest in guests.ToArray()) {
 			if (!guest.Connected || !lockExpectCheckpoint.TryGetValue(guest, out long revision)) continue;
 			SendRandSync(guest);
@@ -1267,6 +1267,7 @@ public static partial class Session {
 				return true;
 			case Kind.Desync:
 				var report = LockstepWire.PostTickDigest(frame.Payload);
+				if (TakeGuestDesyncTrace(report.tick, report.detail)) return true;
 				if (!lockWaiting.Contains(peer) && lockExpectCheckpoint.TryGetValue(peer, out long revision) && report.checkpoint == revision)
 					LockstepCompareDigest(peer, report.tick, report.appliedSequence, report.digest, report.detail);
 				return true;
@@ -1312,6 +1313,7 @@ public static partial class Session {
 					lockClient.Phase = phase;
 					if (phase == LockPhase.Faulted) {
 						Log.Warning("[RimCoop] Lockstep fault at tick " + lockClient.Tick + ": " + reason);
+						ReportGuestDesyncTrace(reason);
 						ClearGuestSteps();
 						SyncWarning = reason;
 					}
@@ -1333,20 +1335,65 @@ public static partial class Session {
 		randIterationsField?.SetValue(null, state.Iterations);
 	}
 
-	// Histories overlap. Keep only the recent compressed windows and the existing state breakdowns.
-	static readonly Dictionary<int, byte[]> lockOperationDetails = new Dictionary<int, byte[]>();
+	// Desync logs cost nothing on the wire while the game agrees: each side keeps its recent state breakdowns, and
+	// the full trace is built only when the host finds a difference. The guest then sends its trace once.
+	static readonly Dictionary<int, (string digest, string detail)> guestDigestDetails = new Dictionary<int, (string, string)>();
+	static int desyncTraceTick = -1;
+	static string desyncHostTrace = "";
 
-	static byte[] PackDiagnosticTrace(int tick) {
+	static string DiagnosticTrace(int tick, string detail) {
 		var lines = new List<string>();
 		ThingTrace.Flush(tick, lines);
-		var packed = DesyncDetail.Pack(lockLastDetail + "\n" + string.Join("\n", lines));
+		return detail + "\n" + string.Join("\n", lines);
+	}
+
+	static byte[] PackDiagnosticTrace(int tick, string detail) {
+		var lines = new List<string>();
+		ThingTrace.Flush(tick, lines);
+		var packed = DesyncDetail.Pack(detail + "\n" + string.Join("\n", lines));
 		// If the full history exceeds the wire limit, send the state breakdown and a recent suffix.
 		for (int first = lines.Count / 2; packed.Length == 0 && first > 0 && first < lines.Count; ) {
-			packed = DesyncDetail.Pack(lockLastDetail + "\noperation.partial=1\n" + string.Join("\n", lines.Skip(first)));
+			packed = DesyncDetail.Pack(detail + "\noperation.partial=1\n" + string.Join("\n", lines.Skip(first)));
 			int next = first + (lines.Count - first + 1) / 2;
 			first = next;
 		}
-		return packed.Length == 0 ? DesyncDetail.Pack(lockLastDetail) : packed;
+		return packed.Length == 0 ? DesyncDetail.Pack(detail) : packed;
+	}
+
+	/// <summary>Writes "Last desync host/guest.txt" in the log folder; the pair before it is kept as "Previous desync".</summary>
+	static void WriteDesyncFile(string role, int tick, string trace) {
+		if (string.IsNullOrEmpty(CoopLog.Folder)) return;
+		try {
+			string path = System.IO.Path.Combine(CoopLog.Folder, "Last desync " + role + ".txt");
+			if (System.IO.File.Exists(path)) System.IO.File.Copy(path, System.IO.Path.Combine(CoopLog.Folder, "Previous desync " + role + ".txt"), true);
+			System.IO.File.WriteAllText(path, "tick=" + tick + "\n" + trace);
+			Log.Message("[RimCoop] Desync log written: " + path);
+		} catch (Exception e) { Log.Warning("[RimCoop] Could not write the desync log: " + e.Message); }
+	}
+
+	/// <summary>The guest, told by the host that the states differ at a tick: keeps its trace and sends it once.</summary>
+	static void ReportGuestDesyncTrace(string reason) {
+		const string prefix = "State mismatch at tick ";
+		if (!ThingTrace.Enabled || client == null || !reason.StartsWith(prefix, StringComparison.Ordinal) ||
+		    !int.TryParse(reason.Substring(prefix.Length), out int tick) || !guestDigestDetails.TryGetValue(tick, out var kept)) return;
+		try {
+			WriteDesyncFile("guest", tick, DiagnosticTrace(tick, kept.detail));
+			client.Send(Kind.Desync, LockstepWire.PostTickDigest(checkpointReceiver.LastRevision, executingSequence, tick, kept.digest, PackDiagnosticTrace(tick, kept.detail)));
+		} catch (Exception e) { Log.Warning("[RimCoop] Could not send the desync log: " + e.Message); }
+	}
+
+	/// <summary>The host: the guest's trace for the difference found last, which arrives after the fault.</summary>
+	static bool TakeGuestDesyncTrace(int tick, byte[] packed) {
+		if (tick != desyncTraceTick) return false;
+		string guest = DesyncDetail.Unpack(packed);
+		if (!guest.Contains("\noperation.")) return false;
+		desyncTraceTick = -1;
+		WriteDesyncFile("guest", tick, guest);
+		var report = new List<string>(DesyncDetail.Diff(WithoutOperations(desyncHostTrace), WithoutOperations(guest)));
+		report.Add("Recorded operation differences (limited trace window):");
+		report.AddRange(OperationDifferences(desyncHostTrace, guest));
+		CoopLog.Write("DESYNC", "Trace comparison at tick " + tick + ":\n" + string.Join("\n", report));
+		return true;
 	}
 
 	static void LockstepDigestTick() {
@@ -1357,12 +1404,6 @@ public static partial class Session {
 		if (lockHost != null) {
 			lockDigests[tick] = (executingSequence, digest);
 			lockDigestDetails[tick] = lockLastDetail;
-			if (ThingTrace.Enabled) {
-				try { lockOperationDetails[tick] = PackDiagnosticTrace(tick); }
-				catch (Exception e) { Log.Warning("[RimCoop] Could not pack diagnostic trace: " + e.GetType().Name); }
-				while (lockOperationDetails.Count > TickTraceBuffer.Window / LockDigestInterval)
-					lockOperationDetails.Remove(lockOperationDetails.Keys.Min());
-			}
 			while (lockDigests.Count > 64) lockDigests.Remove(lockDigests.Keys.Min());
 			while (lockDigestDetails.Count > 64) lockDigestDetails.Remove(lockDigestDetails.Keys.Min());
 		} else if (lockClient != null && client != null) {
@@ -1375,7 +1416,12 @@ public static partial class Session {
 			}
 #endif
 			byte[]? detail = null;
-			try { detail = ThingTrace.Enabled ? PackDiagnosticTrace(tick) : DesyncDetail.Pack(lockLastDetail); } catch { }
+			if (ThingTrace.Enabled) {
+				guestDigestDetails[tick] = (digest, lockLastDetail);
+				while (guestDigestDetails.Count > TickTraceBuffer.Window / LockDigestInterval)
+					guestDigestDetails.Remove(guestDigestDetails.Keys.Min());
+			}
+			try { detail = DesyncDetail.Pack(WithoutState(lockLastDetail)); } catch { }
 			try { client.Send(Kind.Desync, LockstepWire.PostTickDigest(checkpointReceiver.LastRevision, executingSequence, tick, digest, detail)); } catch (Exception e) { Log.Warning("[RimCoop] Digest send failed: " + e.Message); }
 		}
 	}
@@ -1527,7 +1573,7 @@ public static partial class Session {
 		try {
 			string guest = DesyncDetail.Unpack(guestDetail);
 			if (guest.Length > 0 && lockDigestDetails.TryGetValue(tick, out string? hostDetail)) {
-				var diff = DesyncDetail.Diff(WithoutOperations(hostDetail), WithoutOperations(guest));
+				var diff = DesyncDetail.Diff(WithoutState(WithoutOperations(hostDetail)), WithoutState(WithoutOperations(guest)));
 				DevJournal.NoteDesync(tick, diff.FirstOrDefault());
 				report.Add(diff.Count == 0 ? "No differences in the available state breakdown." : "State differences:");
 				report.AddRange(diff);
@@ -1537,18 +1583,10 @@ public static partial class Session {
 					NoteDesyncCause(cause);
 				}
 
-				if (ThingTrace.Enabled && lockOperationDetails.TryGetValue(tick, out var hostPacked) &&
-				    hostPacked.Length > 0 && guest.Contains("\noperation.")) {
-					string hostTrace = DesyncDetail.Unpack(hostPacked);
-					var operations = OperationDifferences(hostTrace, guest);
-					if (operations.Count > 0) {
-						report.Add("Recorded operation differences (limited trace window):");
-						report.AddRange(operations);
-					}
-					if (!string.IsNullOrEmpty(CoopLog.Folder)) {
-						System.IO.File.WriteAllText(System.IO.Path.Combine(CoopLog.Folder, "Last desync host.txt"), "tick=" + tick + "\n" + hostTrace);
-						System.IO.File.WriteAllText(System.IO.Path.Combine(CoopLog.Folder, "Last desync guest.txt"), "tick=" + tick + "\n" + guest);
-					}
+				if (ThingTrace.Enabled) {
+					desyncTraceTick = tick;
+					desyncHostTrace = DiagnosticTrace(tick, hostDetail);
+					WriteDesyncFile("host", tick, desyncHostTrace);
 				}
 			} else report.Add("No comparable state breakdown received.");
 		} catch (Exception e) { report.Add("Could not complete the breakdown: " + e.Message); }
@@ -1560,11 +1598,16 @@ public static partial class Session {
 	static string WithoutOperations(string detail) =>
 		string.Join("\n", detail.Split('\n').Where(line => !line.StartsWith("operation.", StringComparison.Ordinal)));
 
+	// The per-object breakdown is kept for the desync log and is not part of the regular report to the host.
+	static string WithoutState(string detail) =>
+		string.Join("\n", detail.Split('\n').Where(line => !line.Contains(".state.")));
+
 	static List<string> OperationDifferences(string host, string guest) {
 		string[] hostLines = host.Split('\n').Where(IsOperationEvent).ToArray();
 		string[] guestLines = guest.Split('\n').Where(IsOperationEvent).ToArray();
-		int firstTick = 0;
-		if (host.Contains("\noperation.partial=1") && hostLines.Length > 0) firstTick = OperationTick(hostLines[0]) + 1;
+		// The two traces are built at different moments, so their oldest ticks differ: compare what both still have.
+		int firstTick = hostLines.Length > 0 && guestLines.Length > 0 ? Math.Max(OperationTick(hostLines[0]), OperationTick(guestLines[0])) : 0;
+		if (host.Contains("\noperation.partial=1") && hostLines.Length > 0) firstTick = Math.Max(firstTick, OperationTick(hostLines[0]) + 1);
 		if (guest.Contains("\noperation.partial=1") && guestLines.Length > 0) firstTick = Math.Max(firstTick, OperationTick(guestLines[0]) + 1);
 		return DesyncDetail.Diff(
 			string.Join("\n", hostLines.Where(line => OperationTick(line) >= firstTick)),

@@ -561,6 +561,10 @@
   <RimCoop.Settings.Host>Host</RimCoop.Settings.Host>
   <RimCoop.Settings.Cheats>Cheats</RimCoop.Settings.Cheats>
   <RimCoop.Settings.Tools>Tools</RimCoop.Settings.Tools>
+  <RimCoop.ModSync.SumLanguage>a different game language (the host uses {0}): “Match the host and restart” switches it</RimCoop.ModSync.SumLanguage>
+  <RimCoop.ModSync.Language>Game language</RimCoop.ModSync.Language>
+  <RimCoop.Settings.DesyncLogs>Desync logs</RimCoop.Settings.DesyncLogs>
+  <RimCoop.Settings.DesyncLogsTip>When the games differ, writes “Last desync host.txt” and “Last desync guest.txt” to the RimCoop log folder; the previous pair is kept as “Previous desync”. Send them to find the cause. Keep it on for every player, so the host gets both files.</RimCoop.Settings.DesyncLogsTip>
   <RimCoop.Settings.ShowCursors>Show other players' cursors</RimCoop.Settings.ShowCursors>
   <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, and a frame around what they have selected. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>

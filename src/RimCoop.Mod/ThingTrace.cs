@@ -12,10 +12,11 @@ using Verse;
 using Verse.AI;
 
 namespace RimCoop {
-/// <summary>Optional local diagnostics. Read fields only: game queries can fill caches or draw RNG.</summary>
+/// <summary>Desync logs (a setting, on by default; -rimcoopdesynctrace forces them on). Read fields only: game queries can fill caches or draw RNG.</summary>
 internal static class ThingTrace {
- internal static readonly bool Enabled = GenCommandLine.CommandLineArgPassed("rimcoopdesynctrace");
- static readonly TickTraceBuffer? buffer = Enabled ? new TickTraceBuffer() : null;
+ static readonly bool forced = GenCommandLine.CommandLineArgPassed("rimcoopdesynctrace");
+ internal static bool Enabled => forced || (RimCoopSettings.Current?.desyncLogs ?? false);
+ static readonly TickTraceBuffer buffer = new TickTraceBuffer();
  static int ownerThread;
  static int batchId;
  static long revision;
@@ -31,7 +32,7 @@ internal static class ThingTrace {
  static readonly Dictionary<Type, FieldInfo[]> componentFields = new Dictionary<Type, FieldInfo[]>();
 
  internal static void Reset() {
-  buffer?.Clear();
+  buffer.Clear();
   ownerThread = Environment.CurrentManagedThreadId;
   batchId = 0;
   revision = 0;
@@ -49,14 +50,14 @@ internal static class ThingTrace {
 
  internal static bool TryRecord(out int tick) {
   tick = -1;
-  if (buffer == null || Volatile.Read(ref ownerThread) != Environment.CurrentManagedThreadId ||
+  if (!Enabled || Volatile.Read(ref ownerThread) != Environment.CurrentManagedThreadId ||
       !Session.LockstepControllingClock || Current.Game == null) return false;
   tick = Find.TickManager.TicksGame;
   return buffer.Reserve(tick);
  }
 
  internal static void Record(int tick, string value) =>
-  buffer?.Add(tick, "b" + batchId + "/c" + revision + " " + value);
+  buffer.Add(tick, "b" + batchId + "/c" + revision + " " + value);
 
  internal static void RecordError(string message) {
   try {
@@ -166,7 +167,6 @@ internal static class ThingTrace {
  }
 
  internal static void Flush(int tick, List<string> detail) {
-  if (buffer == null) return;
   buffer.Advance(tick);
   detail.Add("operation.window=" + TickTraceBuffer.Window);
   detail.AddRange(buffer.Lines(tick));
@@ -175,7 +175,6 @@ internal static class ThingTrace {
 
 [HarmonyPatch(typeof(Thing), nameof(Thing.SpawnSetup))]
 static class ThingTraceSpawn {
- static bool Prepare() => ThingTrace.Enabled;
  static void Postfix(Thing __instance, Map map, bool respawningAfterLoad) {
   if (!respawningAfterLoad) ThingTrace.RecordThing('+', __instance, map);
  }
@@ -183,7 +182,6 @@ static class ThingTraceSpawn {
 
 [HarmonyPatch(typeof(Thing), nameof(Thing.DeSpawn))]
 static class ThingTraceDespawn {
- static bool Prepare() => ThingTrace.Enabled;
  static void Prefix(Thing __instance, DestroyMode mode) {
   if (__instance.Spawned) ThingTrace.RecordThing('-', __instance, __instance.Map, mode);
  }
@@ -191,7 +189,6 @@ static class ThingTraceDespawn {
 
 [HarmonyPatch]
 static class ThingTraceOperation {
- static bool Prepare() => ThingTrace.Enabled;
  static readonly Dictionary<MethodBase, string> owners = new Dictionary<MethodBase, string>();
 
  static IEnumerable<MethodBase> TargetMethods() {

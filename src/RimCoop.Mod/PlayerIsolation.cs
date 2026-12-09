@@ -1,0 +1,120 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+using Verse.Grammar;
+
+namespace RimCoop {
+/// <summary>
+/// Names and generated texts depend on the language: it has its own rules and word lists, so a name or a title
+/// takes a different number of values from <see cref="Rand"/> on a computer with another language, and everything
+/// drawn after it differs. Inside the shared simulation such a generation takes exactly one value from the shared
+/// stream and does its own drawing from a stream seeded with it. The texts may differ between players; the shared
+/// stream after them does not. Found by reading the code; not reproduced with two languages.
+/// </summary>
+[HarmonyPatch]
+static class LanguageRandIsolation {
+ static IEnumerable<MethodBase> TargetMethods() =>
+  AccessTools.GetDeclaredMethods(typeof(GrammarResolver)).Where(m => m.Name == "Resolve" && m.IsPublic)
+   .Concat(AccessTools.GetDeclaredMethods(typeof(NameGenerator)).Where(m => m.Name == "GenerateName" && !m.ContainsGenericParameters))
+   .Concat(AccessTools.GetDeclaredMethods(typeof(PawnBioAndNameGenerator)).Where(m => m.Name == "GeneratePawnName"));
+
+ static void Prefix(out bool __state) {
+  __state = Session.InSimulation && UnityData.IsInMainThread;
+  if (__state) Rand.PushState(Rand.Int);
+ }
+
+ static Exception? Finalizer(bool __state, Exception? __exception) {
+  if (__state) Rand.PopState();
+  return __exception;
+ }
+}
+
+/// <summary>
+/// Three answers that the game keeps for the rest of the current tick, filled by the interface as well as by the
+/// simulation. A read from outside the shared simulation still answers, but what the game had kept is put back
+/// exactly as it was, so the simulation of every player works only with answers it computed itself.
+/// </summary>
+static class OutsideSimulation {
+ internal static bool Now => Session.LockstepControllingClock && !Session.InSimulation;
+}
+
+[HarmonyPatch]
+static class ExitGridUiIsolation {
+ static MethodBase TargetMethod() => AccessTools.PropertyGetter(AccessTools.TypeByName("Verse.ExitMapGrid"), "MapUsesExitGrid");
+ static readonly FieldInfo checkedAt = AccessTools.Field(AccessTools.TypeByName("Verse.ExitMapGrid"), "lastCheckedMapTick");
+ static readonly FieldInfo answer = AccessTools.Field(AccessTools.TypeByName("Verse.ExitMapGrid"), "mapUsesExitGrid");
+
+ static void Prefix(object __instance, out (object tick, object value)? __state) =>
+  __state = OutsideSimulation.Now ? (checkedAt.GetValue(__instance), answer.GetValue(__instance)) : ((object, object)?)null;
+
+ static Exception? Finalizer(object __instance, (object tick, object value)? __state, Exception? __exception) {
+  if (__state is { } kept) { checkedAt.SetValue(__instance, kept.tick); answer.SetValue(__instance, kept.value); }
+  return __exception;
+ }
+}
+
+[HarmonyPatch]
+static class AnimalPenCacheUiIsolation {
+ static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("Verse.AnimalPenConnectedDistrictsCalculator"), "CalculateConnectedDistricts");
+ static readonly FieldInfo cachedTick = AccessTools.Field(AccessTools.TypeByName("Verse.AnimalPenConnectedDistrictsCalculator"), "connectedDistrictsForRootCachedTick");
+ static readonly FieldInfo cache = AccessTools.Field(AccessTools.TypeByName("Verse.AnimalPenConnectedDistrictsCalculator"), "connectedDistrictsForRootCached");
+
+ sealed class Kept { public object Tick = 0; public readonly List<DictionaryEntry> Entries = new List<DictionaryEntry>(); }
+
+ static void Prefix(out object? __state) {
+  __state = null;
+  if (!OutsideSimulation.Now) return;
+  var kept = new Kept { Tick = cachedTick.GetValue(null) };
+  var entries = ((IDictionary)cache.GetValue(null)).GetEnumerator();
+  while (entries.MoveNext()) kept.Entries.Add(entries.Entry);
+  __state = kept;
+ }
+
+ static Exception? Finalizer(object? __state, Exception? __exception) {
+  if (__state is Kept kept) {
+   var dictionary = (IDictionary)cache.GetValue(null);
+   dictionary.Clear();
+   foreach (var entry in kept.Entries) dictionary.Add(entry.Key, entry.Value);
+   cachedTick.SetValue(null, kept.Tick);
+  }
+  return __exception;
+ }
+}
+
+[HarmonyPatch]
+static class SlaveRebellionCacheUiIsolation {
+ static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("RimWorld.SlaveRebellionUtility"), "InitiateSlaveRebellionMtbDays");
+ static readonly Type utility = AccessTools.TypeByName("RimWorld.SlaveRebellionUtility");
+ static readonly FieldInfo cache = AccessTools.Field(utility, "cachedSlaveRebellionMTB");
+ static readonly FieldInfo nextWipe = AccessTools.Field(utility, "pawnMtbCacheNextWipeTick");
+ static readonly FieldInfo entryTick = AccessTools.Field(AccessTools.TypeByName("RimWorld.CachedRebellionMtb"), "gameTick");
+ static readonly FieldInfo entryDays = AccessTools.Field(AccessTools.TypeByName("RimWorld.CachedRebellionMtb"), "mtb");
+
+ // An entry is an object the game changes in place, so its two values are kept too.
+ sealed class Kept { public object Wipe = 0; public readonly List<(object pawn, object entry, object tick, object days)> Entries = new List<(object, object, object, object)>(); }
+
+ static void Prefix(out object? __state) {
+  __state = null;
+  if (!OutsideSimulation.Now) return;
+  var kept = new Kept { Wipe = nextWipe.GetValue(null) };
+  var entries = ((IDictionary)cache.GetValue(null)).GetEnumerator();
+  while (entries.MoveNext()) kept.Entries.Add((entries.Key, entries.Value!, entryTick.GetValue(entries.Value), entryDays.GetValue(entries.Value)));
+  __state = kept;
+ }
+
+ static Exception? Finalizer(object? __state, Exception? __exception) {
+  if (__state is Kept kept) {
+   var dictionary = (IDictionary)cache.GetValue(null);
+   dictionary.Clear();
+   foreach (var (pawn, entry, tick, days) in kept.Entries) { entryTick.SetValue(entry, tick); entryDays.SetValue(entry, days); dictionary.Add(pawn, entry); }
+   nextWipe.SetValue(null, kept.Wipe);
+  }
+  return __exception;
+ }
+}
+}
