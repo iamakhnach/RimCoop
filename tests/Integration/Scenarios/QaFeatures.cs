@@ -1073,7 +1073,7 @@ internal static class QaFeatures {
 
  // ---- the driver (guest, real time) ----
  static int index = -1, step;
- static float at;
+ static float at, unpausedAt;
  static string phase = "";
  static bool started;
 
@@ -1102,7 +1102,15 @@ internal static class QaFeatures {
     if (now - at < 0.8f) return false;
     (bool ok, string detail) result;
     try { result = f.Verify(); } catch (Exception e) { result = (false, "check failed: " + e.Message); }
-    if (!result.ok && now - at < f.VerifyFor) return false;
+    if (!result.ok && now - at < f.VerifyFor) {
+     // A paused clock (a letter or an earlier step paused it) cannot finish a trip or a job: ask for normal speed.
+     if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused && now - unpausedAt > 3f) {
+      unpausedAt = now;
+      Log.Message("[RimCoop QA CMD] " + f.Name + ": the clock is paused during the check, setting normal speed");
+      Session.SendNativeSpeed((int)TimeSpeed.Normal);
+     }
+     return false;
+    }
     check(f.Name, result.ok, result.detail);
     if (f.State != null) DialogSync.SubmitQa("fstate:" + f.Name);
     phase = "state"; at = now;
