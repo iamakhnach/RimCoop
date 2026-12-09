@@ -7,6 +7,7 @@
 #   tests/Integration/run.sh --no-build   reuse src/RimCoop.Mod/bin/QA/net472
 #   tests/Integration/run.sh --selftest   check that the scorer fails on known-bad logs (no game needed)
 #   tests/Integration/run.sh --score DIR  score host.log/guest.log already in DIR
+#   tests/Integration/run.sh --takeover  the host is killed mid-game; the guest continues its saved copy as host.
 #   tests/Integration/run.sh --gravship  paired Odyssey flight, ritual, landing and multi-ship regression.
 #   tests/Integration/run.sh --features   the same scenario plus the feature tour: every co-op feature (rituals, permits,
 #                          bills, orders, world map...) used once through the game's own code, with all DLC
@@ -644,6 +645,7 @@ main() {
 	local soak="" mode=""
 	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
+	if [[ "${1:-}" == "--takeover" ]]; then mode="takeover"; shift; fi
 	if [[ "${1:-}" == "--manual" || "${1:-}" == "--gravship" ]]; then
 		mode="${1#--}"; QA_DLC=1; shift
 		DLC_MODS="$(dlc_mods_lines)"
@@ -822,6 +824,24 @@ WRAP
 		if score_gravship "$run/host.log" "$run/guest.log"; then echo "RESULT: PASS (paired gravship)"; exit 0; fi
 		[[ -f "$run/stall.txt" ]] && echo "Stalled: $(head -1 "$run/stall.txt" | sed 's/^STALL: //')"
 		echo "RESULT: FAIL (paired gravship)"; exit 1
+	fi
+
+	# --takeover: the host process is killed mid-game; the guest must continue its saved copy as the new host.
+	if [[ "$mode" == "takeover" ]]; then
+		check_game_slot 0 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/host" -logFile "$run/host.log" -quicktest -rimcoopautohost > /dev/null 2>&1 &
+		local th=$!; PIDS+=("$th"); disown "$th"
+		wait_for "$run/host.log" 'autohost listening' 300 "$th" || { echo "RESULT: FAIL (host did not start hosting, see $run/host.log)"; exit 1; }
+		check_game_slot 1 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqatakeover -rimcoopqashot="$run/takeover.png" > /dev/null 2>&1 &
+		local tg=$!; PIDS+=("$tg"); disown "$tg"
+		wait_for "$run/guest.log" 'QA LOCKSTEP CLIENT\] tick=[1-9]' 300 "$tg" || { echo "RESULT: FAIL (guest did not join the colony, see $run/guest.log)"; exit 1; }
+		kill -9 "$th" 2>/dev/null
+		wait_for "$run/guest.log" '\[RimCoop QA TAKEOVER\] [PF]A[SI]' 300 "$tg" || { echo "RESULT: FAIL (no takeover verdict, see $run/guest.log)"; exit 1; }
+		grep -a -o '\[RimCoop QA TAKEOVER\].*' "$run/guest.log"
+		if grep -aq '\[RimCoop QA TAKEOVER\] PASS' "$run/guest.log"; then echo "RESULT: PASS"; else echo "RESULT: FAIL (takeover, see $run/guest.log)"; fi
+		echo "Logs: $run"
+		exit 0
 	fi
 
 	# --manual: two games for testing by hand. They are not stopped when this script ends.

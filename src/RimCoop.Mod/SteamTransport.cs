@@ -553,6 +553,7 @@ internal static class SteamJoins {
   try {
    // Callbacks are made on the game thread, and the packet pump runs whenever Steam does.
    Session.ShowPendingNotice();
+   Session.ShowTakeoverOffer();
    if (SteamTransport.Available) SteamTransport.EnsureStarted();
    SteamTransport.UpdatePresence();
    if (!commandLineRead) {

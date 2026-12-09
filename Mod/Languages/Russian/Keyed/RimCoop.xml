@@ -705,6 +705,12 @@
   <RimCoop.Kick.Notice>Хост убрал вас из сессии.</RimCoop.Kick.Notice>
   <RimCoop.Kick.Backup>Ваша копия колонии сохранена как «{0}».</RimCoop.Kick.Backup>
   <RimCoop.Kick.StripTip>Правая кнопка: убрать этого игрока из сессии</RimCoop.Kick.StripTip>
+  <RimCoop.Takeover.Title>Связь с хостом потеряна</RimCoop.Takeover.Title>
+  <RimCoop.Takeover.Text>Ваша копия колонии сохранена как «{0}».\n\nИгра сама пробует переподключиться, так что хоста можно подождать. Или откройте эту колонию сами и станьте хостом, тогда друзьям нужно подключиться уже к вам (через Steam или по вашему адресу и новому коду).</RimCoop.Takeover.Text>
+  <RimCoop.Takeover.Host>Стать хостом</RimCoop.Takeover.Host>
+  <RimCoop.Takeover.Wait>Ждать хоста</RimCoop.Takeover.Wait>
+  <RimCoop.Takeover.NoSave>Сохранение «{0}» не найдено.</RimCoop.Takeover.NoSave>
+  <RimCoop.Takeover.Failed>Не получилось открыть игру. Копия колонии «{0}» осталась в сохранениях.</RimCoop.Takeover.Failed>
   <RimCoop.Refused.Kicked>Хост убрал вас из этой сессии.</RimCoop.Refused.Kicked>
   <RimCoop.HostRefused.Kicked>Убранный вами игрок пытался вернуться, его не впустили.</RimCoop.HostRefused.Kicked>
   <RimCoop.Host.HideSetup>Скрывать создание колонии от игроков</RimCoop.Host.HideSetup>

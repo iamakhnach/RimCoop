@@ -30,6 +30,13 @@ public sealed class CoopMenuWindow : Window {
  static string JoinPort { get => RimCoopSettings.Current.lastPort; set => RimCoopSettings.Current.lastPort = value; }
  static string JoinCode = "";
 
+ /// <summary>Opens a lobby with the menu's port and a new room code (continuing a colony whose host is gone).</summary>
+ internal static void HostAgain() {
+  code = NewRoomCode();
+  int p = int.TryParse(port, out var chosen) && chosen >= 1024 && chosen <= 65535 ? chosen : DefaultPort;
+  Session.Host("0.0.0.0", p, code);
+ }
+
  public CoopMenuWindow(bool join = false, bool console = false) {
   if (join) { joinTab = true; consoleTab = false; }
   if (console) consoleTab = true;

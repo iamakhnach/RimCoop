@@ -705,6 +705,12 @@
   <RimCoop.Kick.Notice>The host removed you from the session.</RimCoop.Kick.Notice>
   <RimCoop.Kick.Backup>Your copy of the colony was saved as "{0}".</RimCoop.Kick.Backup>
   <RimCoop.Kick.StripTip>Right-click: remove this player from the session</RimCoop.Kick.StripTip>
+  <RimCoop.Takeover.Title>The host is gone</RimCoop.Takeover.Title>
+  <RimCoop.Takeover.Text>Your copy of the colony was saved as "{0}".\n\nThe game keeps reconnecting, so you can wait for the host. Or open this colony yourself and become the host; your friends then join you (through Steam, or by your address and the new code).</RimCoop.Takeover.Text>
+  <RimCoop.Takeover.Host>Become host</RimCoop.Takeover.Host>
+  <RimCoop.Takeover.Wait>Wait for the host</RimCoop.Takeover.Wait>
+  <RimCoop.Takeover.NoSave>The save "{0}" was not found.</RimCoop.Takeover.NoSave>
+  <RimCoop.Takeover.Failed>Could not open the game. The copy of the colony "{0}" is still among your saves.</RimCoop.Takeover.Failed>
   <RimCoop.Refused.Kicked>The host removed you from this session.</RimCoop.Refused.Kicked>
   <RimCoop.HostRefused.Kicked>A player you removed tried to come back and was turned away.</RimCoop.HostRefused.Kicked>
   <RimCoop.Host.HideSetup>Hide colony creation from players</RimCoop.Host.HideSetup>
