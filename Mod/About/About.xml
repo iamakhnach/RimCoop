@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
-  <name>RimCoop — Co-op (experimental)</name>
+  <name>RimCoop</name>
   <author>STICKEERS</author>
   <packageId>stickeers.rimcoop</packageId>
   <modVersion>0.34.0</modVersion>

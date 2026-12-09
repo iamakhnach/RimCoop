@@ -1,7 +1,7 @@
 RimCoop — co-op for RimWorld 1.6 / 1.7 (by STICKEERS)
 
 INSTALL
-Steam Workshop: subscribe. Manual: put this folder into RimWorld's Mods folder (Mods/RimCoop). When updating manually, replace the entire RimCoop folder so old assemblies are removed. Enable "RimCoop — Co-op (experimental)" in the Mods menu and restart. All players need the same RimWorld version, the same RimCoop version and the same mods in the same order.
+Steam Workshop: subscribe. Manual: put this folder into RimWorld's Mods folder (Mods/RimCoop). When updating manually, replace the entire RimCoop folder so old assemblies are removed. Enable "RimCoop" in the Mods menu and restart. All players need the same RimWorld version, the same RimCoop version and the same mods in the same order.
 
 RimWorld 1.7: install and enable the current Harmony mod (Workshop item 2009463077) above Core and RimCoop.
 RimWorld 1.7: установите и включите актуальный мод Harmony (предмет Мастерской 2009463077) выше Core и RimCoop.
