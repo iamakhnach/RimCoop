@@ -23,6 +23,23 @@ public static partial class Session {
  static string lastOwnSignature = "";
  static double lastCursorSent;
  static bool cursorsDirty;
+ // Where this player last pointed with the game in front, and on which map.
+ static Vector3 pointedAt;
+ static int pointedMap = -1;
+
+ /// <summary>
+ /// The mouse on the map, held still while the game is not in front or the mouse has left its window: the game
+ /// goes on reading the position then, and the others would see the cursor and the ghost fly off.
+ /// </summary>
+ static Vector3 PointedAt(Map map) {
+  var mouse = UI.MouseMapPosition();
+  var at = UI.MousePositionOnUI;
+  if (DevTools.CheatMouse != null || Application.isFocused && at.x >= 0f && at.y >= 0f && at.x <= UI.screenWidth && at.y <= UI.screenHeight) {
+   pointedAt = mouse;
+   pointedMap = map.uniqueID;
+  } else if (pointedMap == map.uniqueID) return pointedAt;
+  return mouse;
+ }
 
  internal static IReadOnlyList<CursorInfo> OtherCursors => otherCursors;
 
@@ -44,7 +61,7 @@ public static partial class Session {
    } else {
     var map = Find.CurrentMap;
     if (map == null) return null;
-    var mouse = UI.MouseMapPosition();
+    var mouse = PointedAt(map);
     var cam = Find.CameraDriver.MapPosition;
     c.Map = map.uniqueID; c.X = mouse.x; c.Z = mouse.z; c.CamX = cam.x; c.CamZ = cam.z;
    }
@@ -53,7 +70,7 @@ public static partial class Session {
    SharedMusic.Capture(c);
    foreach (var o in Find.Selector.SelectedObjectsListForReading) if (o is Thing t && t.Spawned && c.Things.Count < CursorWire.MaxSelected) c.Things.Add(t.thingIDNumber);
    foreach (var o in Find.WorldSelector.SelectedObjects) if (o != null && c.WorldObjects.Count < CursorWire.MaxSelected) c.WorldObjects.Add(o.ID);
-  } catch { return null; }
+  } catch (Exception e) { Log.WarningOnce("[RimCoop] Could not read this player's cursor: " + e, 0x43555253); return null; }
   return c;
  }
 
@@ -124,7 +141,7 @@ public static partial class Session {
   return sb.ToString();
  }
 
- static void ClearCursors() { peerCursors.Clear(); otherCursors = new List<CursorInfo>(); }
+ static void ClearCursors() { pointedMap = -1; peerCursors.Clear(); otherCursors = new List<CursorInfo>(); }
 }
 
 internal static class CoopCursorsUi {

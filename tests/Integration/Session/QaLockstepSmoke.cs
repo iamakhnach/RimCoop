@@ -11,6 +11,7 @@ static class QaLockstepSmoke {
  static bool joined;
  public static void Update() {
   LockstepCommandProbe.Update();
+  QaMovePreview.Update();
   QaGravship.Update();
   if(GenCommandLine.CommandLineArgPassed("rimcoopautohost")) Host();
   if(GenCommandLine.TryGetCommandLineArg("rimcoopautoclient", out string target)) Client(target);
