@@ -95,6 +95,12 @@ internal static class BatteryCharge {
    return;
   }
 
+  // Unity on Linux (Steam Deck) does not reliably know the level; the kernel does.
+  if (platform == RuntimePlatform.LinuxPlayer) {
+   pending = Task.Run(() => RimCoop.Core.LinuxBattery.ReadPercent());
+   return;
+  }
+
   float level = SystemInfo.batteryLevel;
   SetPercent(level >= 0f && level <= 1f ? Mathf.RoundToInt(level * 100f) : -1);
  }

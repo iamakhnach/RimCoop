@@ -526,5 +526,16 @@ Check("shared math agrees with the system math, is exact on whole powers and giv
  Console.WriteLine("shared math fingerprint "+hash.ToString("X16"));
  if(hash!=SharedMathFingerprint)throw new Exception("Shared math gives other bits than recorded: "+hash.ToString("X16"));
 });
+Check("Linux battery is read from sysfs and device batteries are skipped",()=>{
+ var root=Directory.CreateTempSubdirectory("rimcoop-power").FullName;
+ try{
+  void Supply(string name,string type,string? capacity,string? scope=null){var d=Directory.CreateDirectory(Path.Combine(root,name)).FullName;File.WriteAllText(Path.Combine(d,"type"),type+"\n");if(capacity!=null)File.WriteAllText(Path.Combine(d,"capacity"),capacity+"\n");if(scope!=null)File.WriteAllText(Path.Combine(d,"scope"),scope+"\n");}
+  Assert(LinuxBattery.ReadPercent(Path.Combine(root,"missing"))==-1);
+  Supply("ACAD","Mains",null);Supply("AAA_gamepad","Battery","12","Device");
+  Assert(LinuxBattery.ReadPercent(root)==-1);
+  Supply("BAT1","Battery","73");Assert(LinuxBattery.ReadPercent(root)==73);
+  Supply("BAT1","Battery","101");Assert(LinuxBattery.ReadPercent(root)==100);
+ }finally{Directory.Delete(root,true);}
+});
 Console.WriteLine($"{passed} checks passed");
 sealed class Fragmented(byte[] data):MemoryStream(data){public override int Read(byte[] buffer,int offset,int count)=>base.Read(buffer,offset,Math.Min(1,count));}
