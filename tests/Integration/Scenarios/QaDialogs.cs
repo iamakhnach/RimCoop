@@ -273,7 +273,7 @@ static partial class LockstepCommandProbe {
  }
 
  static bool DialogStages(float now) {
-  if (now - stageAt < 2.5f) return false;
+  if (now - stageAt < 1.2f) return false;
   if (nameBothStep > 0) { NameBothStep(now); return false; }
   switch (stage) {
    case 40:

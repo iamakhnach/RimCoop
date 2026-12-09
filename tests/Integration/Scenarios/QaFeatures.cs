@@ -1081,7 +1081,7 @@ internal static class QaFeatures {
     phase = "act"; step = 0; at = now;
     return false;
    case "act":
-    if (now - at < (step == 0 ? (f.Setup != null ? 3f : 0.5f) : 2.5f)) return false;
+    if (now - at < (step == 0 ? (f.Setup != null ? 1.5f : 0.3f) : 1.2f)) return false;
     if (step >= f.Steps.Length) { phase = "verify"; at = now; return false; }
     // Like interface code: whatever it takes from the shared ID counters is given back (UiIdCounters).
     var counters = UiIdCounters.Take();
@@ -1091,7 +1091,7 @@ internal static class QaFeatures {
     step++; at = now;
     return false;
    case "verify": {
-    if (now - at < 1.5f) return false;
+    if (now - at < 0.8f) return false;
     (bool ok, string detail) result;
     try { result = f.Verify(); } catch (Exception e) { result = (false, "check failed: " + e.Message); }
     if (!result.ok && now - at < f.VerifyFor) return false;
@@ -1101,7 +1101,7 @@ internal static class QaFeatures {
     return false;
    }
    case "state":
-    if (now - at < 2f) return false;
+    if (now - at < 1.2f) return false;
     if (f.Name == "f-fire-at-ground") DialogSync.SubmitQa("feat:undraft");
     Next(now);
     return false;
