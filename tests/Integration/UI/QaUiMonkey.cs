@@ -23,7 +23,9 @@ namespace RimCoop {
 /// </summary>
 static class QaUiMonkey {
  internal static bool Enabled => GenCommandLine.CommandLineArgPassed("rimcoopqamonkey");
- static readonly Regex Skip = new Regex("quit|exit|выйти|выход|главное меню|main menu|abandon|покинуть|leave|disconnect|отключ|остановить сессию|stop session|сдаться", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+ static readonly Regex Skip = new Regex("quit|exit|выйти|выход|главное меню|main menu|abandon|покинуть|leave|disconnect|отключ|остановить сессию|stop session|сдаться|"
+  // The links of the game menu (ListableOption_WebLink): the game's site, blog, subreddit, wiki, the author's page and book, translation help, soundtrack.
+  + "о вселенной|about rimworld|ludeon|реддит|reddit|вики|wiki|тайнен|tynan|помощь в переводе|translat|саундтрек|soundtrack", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
  static readonly string[] BaseWindows = { "CoopPauseWindow", "Window_CoopLoading" };
 
  // ---- hooks -------------------------------------------------------------------------------------
@@ -292,7 +294,9 @@ static class QaUiMonkey {
   Cleanup();
   Log.Message("[RimCoop QA MONKEY] done: " + pressed + " buttons pressed, " + gizmosPressed + " gizmos, " + menuEntries + " float menu entries, " + skipped + " skipped on purpose, " + missed + " not reachable");
   yield return 40;
-  report!("ui-monkey", problems.Count == 0, pressed + " buttons, " + gizmosPressed + " gizmos, " + menuEntries + " menu entries, " + problems.Count + " state(s) with problems");
+  // Buttons are pressed during a repaint, so a hidden window presses nothing: that is not a pass.
+  bool hidden = pressed == 0 && !QaPatchCoverage.WindowRendering;
+  report!("ui-monkey", problems.Count == 0 && !hidden, pressed + " buttons, " + gizmosPressed + " gizmos, " + menuEntries + " menu entries, " + problems.Count + " state(s) with problems" + (hidden ? "; the guest window is not repainting (keep it visible), no button was pressed" : ""));
  }
 }
 }

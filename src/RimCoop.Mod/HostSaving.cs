@@ -120,22 +120,12 @@ public static partial class Session {
   if (lockHost == null || guests.Count == 0 || Current.ProgramState != ProgramState.Playing) return;
   if (!qaAutosaveQueued) {
    if (lockHost.Phase != LockPhase.Running || checkpointWaiting.Count > 0) return;
-   if (qaAutosaveAt < 0) { qaAutosaveAt = Find.TickManager.TicksGame + 1500; return; }
+   if (qaAutosaveAt < 0) { qaAutosaveAt = Find.TickManager.TicksGame + 700; return; }
    if (Find.TickManager.TicksGame < qaAutosaveAt) return;
    qaAutosaveQueued = true;
    qaAutosaveHost = lockHost;
    Log.Message("[RimCoop QA AUTOSAVE] queued at tick " + Find.TickManager.TicksGame);
    qaAutosaveQueuedAt = UnityEngine.Time.realtimeSinceStartup;
-   // A window the OS hides stops repainting and the game then never runs a queued synchronous long event, so the
-   // save (and the whole run) would wait for ever. With no repaint the save is done here instead, as the long
-   // event would; the run says so, because that path does not exercise the long-event handling.
-   if (!QaPatchCoverage.WindowRendering) {
-    Log.Warning("[RimCoop QA AUTOSAVE] the game window is not repainting (hidden by the OS): saving directly instead of through a long event at tick " + Find.TickManager.TicksGame);
-    NoteHostSaving();
-    Find.Autosaver.DoAutosave(); qaAutosaveDone = true;
-    NoteHostSaveFinished(); // queues the SaveSync that makes every guest repeat the save, as the end of the long event does
-    return;
-   }
    LongEventHandler.QueueLongEvent(() => {
     Log.Message("[RimCoop QA AUTOSAVE] long event running at tick " + Find.TickManager.TicksGame);
     Find.Autosaver.DoAutosave(); qaAutosaveDone = true;
