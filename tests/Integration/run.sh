@@ -31,6 +31,7 @@
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
 #              QA_RTT_MS, QA_JITTER_MS: optional loopback frame delay for the paired simulation.
 #              QA_EXPECT_LOCKSTEP_FAULT=gap|digest|checkpoint verifies both clocks stop on an injected fault.
+#              QA_GUEST_ARCH=x86_64 runs the guest of the paired simulation under Rosetta (cross-architecture check).
 #              QA_PORT loopback port (default 30513). Parallel runs also need distinct QA_ROOT folders.
 #              QA_SAVE absolute path to a starting .rws fixture for the command/scenario/soak suites.
 #              QA_HOST_ARGS extra host flags, e.g. "-rimcooplegacyfeeds" to measure the old observer feeds.
@@ -808,7 +809,7 @@ WRAP
 		guest_port=$(sed -n 's/^PORT=//p' "$run/proxy.log" | head -1)
 	fi
 	check_game_slot 1 || exit 1
-	"$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" \
+	${QA_GUEST_ARCH:+arch -$QA_GUEST_ARCH} "$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" \
 		-rimcoopautoclient=127.0.0.1:$guest_port:$CODE -rimcoopautocommands -rimcoopcmdtrace -rimcoopqastopcheck $features $trace ${soak:+-rimcoopqasoak=$soak} $fault_args ${QA_GUEST_ARGS:-} > /dev/null 2>&1 &
 	local guest_pid=$!; PIDS+=("$guest_pid"); disown "$guest_pid"
 	if [[ -n "$fault_pattern" ]]; then

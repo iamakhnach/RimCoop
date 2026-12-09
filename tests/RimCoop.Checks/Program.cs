@@ -3,6 +3,8 @@ using System.Net.Sockets;
 using RimCoop.Core;
 using System.Text;
 int passed=0;
+// Recorded on a Mac (ARM). The same checks run on Windows or Linux must produce it.
+const ulong SharedMathFingerprint=0x0B155D6EE2567173UL;
 void Check(string name,Action action){action();passed++;Console.WriteLine("PASS "+name);}
 void Assert(bool value){if(!value)throw new Exception("Assertion failed");}
 void Reject(Action action){try{action();}catch(InvalidDataException){return;}catch(JoinRefusedException){return;}catch(ProtocolMismatchException){return;}catch(EndOfStreamException){return;}throw new Exception("Malformed data accepted");}
@@ -480,5 +482,32 @@ Check("settings values without a file of their own change the compatibility fing
  string H(params (string k,string v)[] values)=>CompatibilityHash.Compute("",new ContentPack[0],"/nonexistent","1.6.0",null,new KeyValuePair<string,string>[0],values.Select(e=>new KeyValuePair<string,string>(e.k,e.v)));
  var a=H(("UnlimitedHugs.AllowTool/HugsLib","partyhunt=true"),("x/y","1"));var b=H(("x/y","1"),("UnlimitedHugs.AllowTool/HugsLib","partyhunt=true"));var c=H(("UnlimitedHugs.AllowTool/HugsLib","partyhunt=false"),("x/y","1"));
  Assert(a==b&&a!=c&&H()!=a);var report=new List<string>();CompatibilityHash.Compute("",new ContentPack[0],"/nonexistent","1.6.0",report,new KeyValuePair<string,string>[0],new[]{new KeyValuePair<string,string>("m/HugsLib","k=v")});Assert(report.Any(l=>l.StartsWith("settings m/HugsLib ")&&l.EndsWith("(k=v)")));});
+Check("shared math agrees with the system math, is exact on whole powers and gives the recorded bits",()=>{
+ void Near(string what,double mine,double system){
+  if(double.IsNaN(system)){if(!double.IsNaN(mine))throw new Exception(what+": "+mine+" instead of NaN");return;}
+  if(double.IsInfinity(system)||system==0){if(mine!=system&&Math.Abs(mine-system)>1e-12)throw new Exception(what+": "+mine+" instead of "+system);return;}
+  if(!(Math.Abs(mine-system)<=Math.Max(Math.Abs(system)*1e-11,1e-12)))throw new Exception(what+": "+mine+" instead of "+system);
+ }
+ var random=new Random(12345);ulong hash=14695981039346656037UL;
+ void Mix(double v){unchecked{hash=(hash^(ulong)BitConverter.DoubleToInt64Bits(v))*1099511628211UL;}}
+ for(int i=0;i<200000;i++){
+  double x=(random.NextDouble()-0.5)*(i%4==0?2e5:i%4==1?2:i%4==2?40:1e-3),y=(random.NextDouble()-0.5)*12,positive=Math.Abs(x)+1e-9,unit=Math.IEEERemainder(x,2);
+  var pairs=new (string,double,double)[]{
+   ("sin "+x,DeterministicMath.Sin(x),Math.Sin(x)),("cos "+x,DeterministicMath.Cos(x),Math.Cos(x)),("tan "+x,DeterministicMath.Tan(x),Math.Tan(x)),
+   ("atan "+x,DeterministicMath.Atan(x),Math.Atan(x)),("atan2 "+y+" "+x,DeterministicMath.Atan2(y,x),Math.Atan2(y,x)),
+   ("asin "+unit,DeterministicMath.Asin(unit),Math.Asin(unit)),("acos "+unit,DeterministicMath.Acos(unit),Math.Acos(unit)),
+   ("log "+positive,DeterministicMath.Log(positive),Math.Log(positive)),("log10 "+positive,DeterministicMath.Log10(positive),Math.Log10(positive)),
+   ("exp "+y*50,DeterministicMath.Exp(y*50),Math.Exp(y*50)),("pow "+positive+" "+y,DeterministicMath.Pow(positive,y),Math.Pow(positive,y)),
+   ("cbrt "+x,DeterministicMath.Cbrt(x),Math.Cbrt(x))};
+  foreach(var (what,mine,system) in pairs){Near(what,mine,system);Mix(mine);}
+ }
+ foreach(var x in new[]{-8.0,-2,-1,-0.5,-0.0,0,0.5,1,2,3,10,1e300,double.PositiveInfinity,double.NegativeInfinity,double.NaN})
+  foreach(var y in new[]{-3.0,-2,-0.5,0,0.5,1,2,3,200,double.PositiveInfinity,double.NegativeInfinity,double.NaN}){
+   Near("pow "+x+" "+y,DeterministicMath.Pow(x,y),Math.Pow(x,y));Near("atan2 "+x+" "+y,DeterministicMath.Atan2(x,y),Math.Atan2(x,y));
+  }
+ Assert(DeterministicMath.Pow(2,10)==1024&&DeterministicMath.Pow(3,4)==81&&DeterministicMath.Pow(10,-2)==0.01&&DeterministicMath.Log2(8)==3&&DeterministicMath.Cbrt(27)==3&&DeterministicMath.Exp(0)==1&&DeterministicMath.Log(1)==0);
+ Console.WriteLine("shared math fingerprint "+hash.ToString("X16"));
+ if(hash!=SharedMathFingerprint)throw new Exception("Shared math gives other bits than recorded: "+hash.ToString("X16"));
+});
 Console.WriteLine($"{passed} checks passed");
 sealed class Fragmented(byte[] data):MemoryStream(data){public override int Read(byte[] buffer,int offset,int count)=>base.Read(buffer,offset,Math.Min(1,count));}

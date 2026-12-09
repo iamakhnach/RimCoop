@@ -68,6 +68,8 @@ internal static class ModSupport {
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
   // Randomness and wall-clock time in mods' code, deterministic inside the shared simulation (ModDeterminism.cs).
   ModDeterminism.Install();
+  // The same sines and powers on Windows and on a Mac (CrossPlatformMath.cs).
+  CrossPlatformMath.Install();
  }
 
 

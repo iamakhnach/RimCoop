@@ -470,3 +470,16 @@ QA_GAME=1.7 QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 - `guests can never send the host-only save sync`
 - `checkpoints travel compressed and survive the round trip`
 - `checkpoint revisions advance within one connection and reset on reconnect`
+- `shared math agrees with the system math, is exact on whole powers and gives the recorded bits` — сравнивает `DeterministicMath` с системной математикой (допуск 1e-11), проверяет особые значения и точные степени и сверяет отпечаток результатов с записанным на Mac ARM (`SharedMathFingerprint`). На Windows тот же запуск должен дать тот же отпечаток; там пока не запускался.
+
+## Расчёты на разных архитектурах
+
+Гость парной симуляции под Rosetta (`QA_GUEST_ARCH=x86_64`), хост обычный:
+
+```bash
+QA_GAME=1.7 QA_GUEST_ARCH=x86_64 bash tests/Integration/run.sh --simulation
+```
+
+Нужна Rosetta. PASS: контрольные суммы совпадают, а в строках `[RimCoop] Shared math:` логов хоста и гостя совпадают `shared` и все векторные значения, включая `matrix`. `system` может различаться. FAIL: расхождение сумм или этих значений, либо `failed` больше 0. Windows этим не проверяется: сравните ту же строку в логах обоих игроков.
+
+Команда с `--simulation` и `QA_GUEST_ARCH` целиком пока не проходила: проверка 9 декабря делалась отдельным стендом `QA/results/isolated/desync-hunt.BUDnaT/hunt.py`.
