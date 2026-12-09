@@ -20,7 +20,7 @@ public static partial class Session {
   var captureServer=server;
   var captureGame=Current.Game;
   Log.Message("[RimCoop] Saving the colony for "+targets.Length+" joining player(s)…");CoopLog.Write("NET","Saving the colony for "+targets.Length+" joining player(s)");
-  LongEventHandler.QueueLongEvent(()=>{
+  Action capture=()=>{
    if(!ReferenceEquals(server,captureServer))return;
    try{
     if(!ReferenceEquals(Current.Game,captureGame)){
@@ -37,7 +37,13 @@ public static partial class Session {
    }
    catch(Exception e){lockResyncInProgress="";Log.Error("[RimCoop] Could not capture native client game: "+e);foreach(var peer in targets){try{peer.Send(Kind.Error,Wire.Payload(w=>Wire.Text(w,"Could not prepare native game copy")));}catch{}peer.Dispose();}LockstepResumeIfIdle();}
    finally{checkpointCaptureQueued=false;QueueNativeCheckpoint();}
-  },"RimCoopNativeGameCheckpoint",false,null);
+  };
+#if RIMCOOP_QA
+  // A window the OS hides stops repainting, and the game then never runs a queued synchronous long event: the joining
+  // player would wait for the snapshot for ever. QA captures at once in that case (and says so).
+  if(!QaPatchCoverage.WindowRendering){Log.Warning("[RimCoop QA CHECKPOINT] the game window is not repainting: capturing the checkpoint directly instead of through a long event");capture();return;}
+#endif
+  LongEventHandler.QueueLongEvent(capture,"RimCoopNativeGameCheckpoint",false,null);
  }
  static void PumpNativeCheckpoints(){
   foreach(var entry in checkpointSenders.ToArray()){
