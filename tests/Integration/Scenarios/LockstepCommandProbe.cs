@@ -51,7 +51,10 @@ static partial class LockstepCommandProbe {
 		if (stage == 20) { Soak(); return; }
 		if (stage >= 40 && stage < 60) { if (DialogStages(Time.realtimeSinceStartup)) { if (QaFeatures.Enabled) stage = 70; else if (QaScenarios.Enabled) stage = 80; else if (QaUiMonkey.Enabled) stage = 90; else AfterDialogs(Time.realtimeSinceStartup); } return; }
 		// -rimcoopqafeatures: the feature tour (QaFeatures.cs) between the dialog tests and the leave checks.
-		if (stage == 70) { if (QaFeatures.Step(Time.realtimeSinceStartup, Check)) { if (QaScenarios.Enabled) stage = 80; else if (QaUiMonkey.Enabled) stage = 90; else { stage = 71; AfterDialogs(Time.realtimeSinceStartup); } } return; }
+		if (stage == 70) { if (QaFeatures.Step(Time.realtimeSinceStartup, Check)) { if (QaScenarios.Enabled) stage = 80; else if (QaUiMonkey.Enabled) stage = 90; else if (IdleTicks > 0) { stage = 72; idleTarget = Find.TickManager.TicksGame + IdleTicks; idleStartReal = Time.realtimeSinceStartup; idleResyncs = Session.QaResyncs; } else { stage = 71; AfterDialogs(Time.realtimeSinceStartup); } } return; }
+		// -rimcoopqaidle=N: after the feature tour the colony runs N ticks at Superfast with nobody touching it (the
+		// state the tour left behind plays out: pawns that were given orders go back to their own jobs).
+		if (stage == 72) { Idle(); return; }
 		// -rimcoopqascenarios: desync scenarios and the DLC sweep (QaScenarios.cs).
 		if (stage == 80) { if (QaScenarios.Step(Time.realtimeSinceStartup, Check)) { if (QaUiMonkey.Enabled) stage = 90; else { stage = 81; AfterDialogs(Time.realtimeSinceStartup); } } return; }
 		// -rimcoopqamonkey: every button, gizmo and menu entry pressed once (QaUiMonkey.cs).
@@ -342,6 +345,22 @@ static partial class LockstepCommandProbe {
 		soakLastSpeed = now;
 		stage = 20; stageAt = now;
 		Log.Message("[RimCoop QA CMD] soak: " + SoakTicks() + " ticks at " + soakSpeed + " from tick " + soakStartTick);
+	}
+
+	static int IdleTicks => GenCommandLine.TryGetCommandLineArg("rimcoopqaidle", out string v) && int.TryParse(v, out int n) ? n : 0;
+	static int idleTarget, idleResyncs;
+	static float idleStartReal, idleLastSpeed;
+
+	static void Idle() {
+		float now = Time.realtimeSinceStartup;
+		if (!Session.QaGuestReady || Current.Game == null) return;
+		var tm = Find.TickManager;
+		if (tm.CurTimeSpeed != TimeSpeed.Superfast && now - idleLastSpeed > 5f) { Session.SendNativeSpeed((int)TimeSpeed.Superfast); idleLastSpeed = now; }
+		if (tm.TicksGame < idleTarget) return;
+		int resyncs = Session.QaResyncs - idleResyncs;
+		Check("idle", resyncs == 0 && Session.Connected && string.IsNullOrEmpty(Session.SyncWarning), IdleTicks + " idle ticks in " + (int)(now - idleStartReal) + " s, resyncs " + resyncs + ", warning='" + Session.SyncWarning + "'");
+		Session.SendNativeSpeed(1);
+		stage = 71; AfterDialogs(now);
 	}
 
 	static void Soak() {

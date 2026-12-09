@@ -662,7 +662,10 @@ main() {
 		# QA_ONLY=f-trade (comma-separated): only these feature tests.
 		if [[ -n "${QA_ONLY:-}" ]]; then features="$features -rimcoopqaonly=$QA_ONLY"; EXPECTED_CHECKS="$EXPECTED_CHECKS ${QA_ONLY//,/ }"
 		else EXPECTED_CHECKS="$EXPECTED_CHECKS $FEATURE_CHECKS"; fi
-		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=1800
+		# QA_IDLE_TICKS=N: after the tour the colony runs N ticks at Superfast without commands (a mini test of what the
+		# tour leaves behind: with QA_ONLY=f-gear-eat this is the repro of the tick-21300 desync).
+		if [[ "${QA_IDLE_TICKS:-0}" =~ ^[0-9]+$ && "${QA_IDLE_TICKS:-0}" -gt 0 ]]; then features="$features -rimcoopqaidle=$QA_IDLE_TICKS"; EXPECTED_CHECKS="$EXPECTED_CHECKS idle"; fi
+		[[ -n "${QA_TIMEOUT_SET:-}" ]] || QA_TIMEOUT=$(( 1800 + ${QA_IDLE_TICKS:-0} / 20 ))
 		shift
 	fi
 	if [[ "${1:-}" == "--scenarios" ]]; then
