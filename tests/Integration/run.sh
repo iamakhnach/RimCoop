@@ -32,8 +32,8 @@
 #              QA_STALL_SECONDS (default 240, 0 = off): a run whose game log goes silent or whose lockstep tick
 #                stays frozen this long fails at once as "stalled", with stall.txt and stack samples in the run folder.
 #              QA_KEEP_RUNS (default 10, 0 = keep everything): older runs lose profiles and big logs are gzipped.
-#              Do not set QA_ROOT to make a private copy: every game copy costs about 1.5 GB (APFS clones do not
-#              free the space once the game updates). Two instances of the one QA/games copy are launched.
+#              The game is cloned once into QA/games (QA_GAMES) and both instances run from that one copy, also
+#              when QA_ROOT points elsewhere: QA_ROOT only moves results and profiles.
 #              QA_MANAGED: folder with the 1.6 reference assemblies when no QA/games/RimWorldMac.app exists.
 #              QA_RTT_MS, QA_JITTER_MS: optional loopback frame delay for the paired simulation.
 #              QA_EXPECT_LOCKSTEP_FAULT=gap|digest|checkpoint verifies both clocks stop on an injected fault.
@@ -53,7 +53,9 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 RIMWORLD_APP="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app}"
 QA_ROOT="${QA_ROOT:-$(cd "$ROOT/../.." && pwd)/QA}"
-QA_GAMES="$QA_ROOT/games"
+# One game copy for everything: the shared QA/games next to Оригинал, whatever QA_ROOT is. A different QA_ROOT
+# only moves results and profiles; it never creates another copy of the game. QA_GAMES overrides it on purpose.
+QA_GAMES="${QA_GAMES:-$(cd "$ROOT/../.." && pwd)/QA/games}"
 QA_RESULTS="$QA_ROOT/results"
 # The 1.7 runtime uses 1.6 reference assemblies, as the shipped mod does.
 QA_GAME="${QA_GAME:-1.6}"
@@ -493,7 +495,7 @@ prune_runs() {
 		rm -f "$r"/fixture.rws 2>/dev/null
 		find "$r" -maxdepth 1 -type f \( -name '*.log' -o -name '*.txt' \) -size +1M ! -name result.txt -exec gzip -f {} + 2>/dev/null
 		: > "$r/.pruned"
-	done < <(ls -1dt "$runs"/*/ 2>/dev/null | sed 's:/$::')
+	done < <(ls -1d "$runs"/*/ 2>/dev/null | sed "s:/\$::" | sort -r)
 }
 # Every run leaves one line in QA/results/history.txt, whatever the verdict.
 record() {
@@ -524,6 +526,12 @@ stall_report() { # tag logfile pid
 		[[ -f "$f" ]] || continue
 		g=$(basename "$f" .log)
 		echo "  $g: last tick $(last_tick "$f"), last line: $(tail -1 "$f" | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200)" | tee -a "$dir/stall.txt" >&2
+	done
+	for f in "$dir"/host.log "$dir"/guest.log; do
+		[[ -f "$f" ]] || continue
+		if sed 's/\x1b\[[0-9;]*m//g' "$f" | grep -a 'QA ONGUI' | tail -3 | grep -aq 'repaints=0'; then
+			echo "  $(basename "$f" .log): the window is not repainting (covered, minimized or on another Space): the game then does not run queued long events such as saves. Keep the game windows visible." | tee -a "$dir/stall.txt" >&2
+		fi
 	done
 	for p in "${PIDS[@]:-}"; do
 		[[ -n "$p" ]] && kill -0 "$p" 2>/dev/null && command -v sample > /dev/null && sample "$p" 3 -file "$dir/stall-sample-$p.txt" > /dev/null 2>&1

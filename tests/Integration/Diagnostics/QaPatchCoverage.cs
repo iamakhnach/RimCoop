@@ -20,7 +20,10 @@ static class QaPatchCoverage {
  static float next, nextGui;
  static int repaints, events;
 
- static void GuiSeen() { events++; if (Event.current != null && Event.current.type == EventType.Repaint) repaints++; }
+ /// <summary>Real time of the last repaint; a window that macOS hides (covered, minimized, another Space) stops repainting.</summary>
+ internal static float LastRepaint = -1f;
+ internal static bool WindowRendering => LastRepaint >= 0f && UnityEngine.Time.realtimeSinceStartup - LastRepaint < 3f;
+ static void GuiSeen() { events++; if (Event.current != null && Event.current.type == EventType.Repaint) { repaints++; LastRepaint = UnityEngine.Time.realtimeSinceStartup; } }
 
  static void Hit(MethodBase __originalMethod) {
   hits.TryGetValue(__originalMethod, out int n);
