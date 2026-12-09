@@ -50,6 +50,7 @@ public static partial class Session {
    }
    c.PlacingGravship = Hosting && Find.DesignatorManager?.SelectedDesignator is Designator_MoveGravship;
    PlacementPreview.Capture(c);
+   SharedMusic.Capture(c);
    foreach (var o in Find.Selector.SelectedObjectsListForReading) if (o is Thing t && t.Spawned && c.Things.Count < CursorWire.MaxSelected) c.Things.Add(t.thingIDNumber);
    foreach (var o in Find.WorldSelector.SelectedObjects) if (o != null && c.WorldObjects.Count < CursorWire.MaxSelected) c.WorldObjects.Add(o.ID);
   } catch { return null; }
@@ -114,6 +115,7 @@ public static partial class Session {
   var sb = new System.Text.StringBuilder();
   sb.Append(c.World ? 'w' : 'm').Append(c.Map).Append(':').Append(c.Tile).Append(':').Append(c.Layer).Append(':').Append(c.PlacingGravship ? 'g' : '-');
   sb.Append(':').Append((int)(c.X * 20f)).Append(',').Append((int)(c.Z * 20f)).Append(':').Append((int)(c.CamX * 4f)).Append(',').Append((int)(c.CamZ * 4f));
+  sb.Append('~').Append(c.Song);
   sb.Append('|').Append(c.PlacingDef).Append('/').Append(c.PlacingStuff).Append('/').Append(c.PlacingRot);
   sb.Append(c.UsingTool ? 'u' : '-').Append(c.DragRect ? 'r' : '-');
   foreach (var (x, z) in c.DragCells) sb.Append(';').Append(x).Append(',').Append(z);

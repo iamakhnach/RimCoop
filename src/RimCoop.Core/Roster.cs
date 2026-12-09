@@ -86,6 +86,8 @@ public sealed class CursorInfo {
  public List<(int x, int z)> DragCells = new List<(int, int)>();
  /// <summary>Any other map tool in hand (zones, areas, orders). DragRect: DragCells holds two opposite corners.</summary>
  public bool UsingTool, DragRect;
+ /// <summary>Set by the host: the song it plays (def name; empty: silence) and the seconds into it. Guests play the same.</summary>
+ public bool ReportsMusic; public string Song = ""; public float SongTime;
 }
 public static class CursorWire {
  public const int MaxCursors = 16;
@@ -102,6 +104,8 @@ public static class CursorWire {
   w.Write(c.World); w.Write(c.Tile); w.Write(c.Layer);
   Ids(w, c.Things); Ids(w, c.WorldObjects);
   w.Write(c.PlacingGravship);
+  w.Write(c.ReportsMusic);
+  if (c.ReportsMusic) { Wire.Text(w, c.Song.Length <= MaxDefName ? c.Song : ""); w.Write(c.SongTime); }
   w.Write(c.UsingTool); w.Write(c.DragRect);
   int cells = Math.Min(c.DragCells.Count, MaxDragCells); w.Write((byte)cells);
   for (int i = 0; i < cells; i++) { w.Write((short)c.DragCells[i].x); w.Write((short)c.DragCells[i].z); }
@@ -115,6 +119,11 @@ public static class CursorWire {
   c.World = r.ReadBoolean(); c.Tile = r.ReadInt32(); c.Layer = r.ReadInt32();
   c.Things = Ids(r); c.WorldObjects = Ids(r);
   c.PlacingGravship = r.ReadBoolean();
+  c.ReportsMusic = r.ReadBoolean();
+  if (c.ReportsMusic) {
+   c.Song = DefName(r); c.SongTime = r.ReadSingle();
+   if (!Finite(c.SongTime) || c.SongTime < 0f) throw new InvalidDataException("Invalid song time");
+  }
   c.UsingTool = r.ReadBoolean(); c.DragRect = r.ReadBoolean();
   int cells = r.ReadByte(); if (cells > MaxDragCells || c.DragRect && cells != 2) throw new InvalidDataException("Invalid drag");
   for (int i = 0; i < cells; i++) c.DragCells.Add((r.ReadInt16(), r.ReadInt16()));

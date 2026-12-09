@@ -313,6 +313,12 @@ Check("cursor frames carry the building being placed and reject a broken one",()
  Reject(()=>CursorWire.Own(CursorWire.Own(new CursorInfo{DragRect=true})));
  Reject(()=>CursorWire.Own(CursorWire.Own(new CursorInfo{PlacingDef="Wall",PlacingRot=7})));
 });
+Check("cursor frames carry the host's music",()=>{
+ var c=new CursorInfo{ReportsMusic=true,Song="Song_A",SongTime=42.5f,PlacingDef="Wall"};
+ foreach(var copy in new[]{CursorWire.Own(CursorWire.Own(c)),CursorWire.Decode(CursorWire.Encode(new[]{c}))[0]})Assert(copy.ReportsMusic&&copy.Song=="Song_A"&&copy.SongTime==42.5f&&copy.PlacingDef=="Wall");
+ Assert(!CursorWire.Own(CursorWire.Own(new CursorInfo())).ReportsMusic);
+ Reject(()=>CursorWire.Own(CursorWire.Own(new CursorInfo{ReportsMusic=true,SongTime=float.NaN})));
+});
 Check("cursor frames carry the world map and the selection",()=>{var c=new CursorInfo{World=true,Tile=1234,Layer=1,PlacingGravship=true};c.Things.AddRange(new[]{5,6,7});c.WorldObjects.Add(42);var own=CursorWire.Own(CursorWire.Own(c));Assert(own.World&&own.PlacingGravship&&own.Tile==1234&&own.Layer==1&&own.Things.Count==3&&own.Things[2]==7&&own.WorldObjects[0]==42);var list=CursorWire.Decode(CursorWire.Encode(new[]{c}));Assert(list[0].World&&list[0].Things.Count==3);var big=new CursorInfo();for(int i=0;i<200;i++)big.Things.Add(i);Assert(CursorWire.Own(CursorWire.Own(big)).Things.Count==CursorWire.MaxSelected);});
 Check("desync report carries a packed breakdown and stays readable without one",()=>{var d=new string('A',64);var packed=DesyncDetail.Pack("map0.pawn.5=1,2 Goto\ncolony.research=X:3");LockstepWire.Desync(LockstepWire.Desync(60,d,packed),out int t,out string g,out byte[] det);Assert(t==60&&g==d&&DesyncDetail.Unpack(det).Contains("pawn.5"));LockstepWire.Desync(LockstepWire.Desync(120,d),out t,out g,out det);Assert(t==120&&det.Length==0);});
 Check("desync breakdown names only the differing entries",()=>{var diff=DesyncDetail.Diff("a=1\nb=2\nc=3","a=1\nb=5\nd=4");Assert(diff.Count==3&&diff[0]=="b: host 2 | guest 5"&&diff.Any(x=>x.StartsWith("c: host 3 | guest (none)"))&&diff.Any(x=>x.StartsWith("d: host (none)")));});
