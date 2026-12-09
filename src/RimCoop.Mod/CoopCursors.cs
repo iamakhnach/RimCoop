@@ -49,6 +49,7 @@ public static partial class Session {
     c.Map = map.uniqueID; c.X = mouse.x; c.Z = mouse.z; c.CamX = cam.x; c.CamZ = cam.z;
    }
    c.PlacingGravship = Hosting && Find.DesignatorManager?.SelectedDesignator is Designator_MoveGravship;
+   PlacementPreview.Capture(c);
    foreach (var o in Find.Selector.SelectedObjectsListForReading) if (o is Thing t && t.Spawned && c.Things.Count < CursorWire.MaxSelected) c.Things.Add(t.thingIDNumber);
    foreach (var o in Find.WorldSelector.SelectedObjects) if (o != null && c.WorldObjects.Count < CursorWire.MaxSelected) c.WorldObjects.Add(o.ID);
   } catch { return null; }
@@ -113,6 +114,9 @@ public static partial class Session {
   var sb = new System.Text.StringBuilder();
   sb.Append(c.World ? 'w' : 'm').Append(c.Map).Append(':').Append(c.Tile).Append(':').Append(c.Layer).Append(':').Append(c.PlacingGravship ? 'g' : '-');
   sb.Append(':').Append((int)(c.X * 20f)).Append(',').Append((int)(c.Z * 20f)).Append(':').Append((int)(c.CamX * 4f)).Append(',').Append((int)(c.CamZ * 4f));
+  sb.Append('|').Append(c.PlacingDef).Append('/').Append(c.PlacingStuff).Append('/').Append(c.PlacingRot);
+  sb.Append(c.UsingTool ? 'u' : '-').Append(c.DragRect ? 'r' : '-');
+  foreach (var (x, z) in c.DragCells) sb.Append(';').Append(x).Append(',').Append(z);
   foreach (var t in c.Things) sb.Append('#').Append(t);
   foreach (var t in c.WorldObjects) sb.Append('^').Append(t);
   return sb.ToString();
@@ -174,7 +178,7 @@ internal static class CoopCursorsUi {
    if (c.World || c.Map != map.uniqueID) continue;
    var shown = Smoothed(c, map.uniqueID);
    Vector2 screen = new Vector3(shown.x, 0f, shown.y).MapToUIPosition();
-   Dot(screen, color, c.Name);
+   Dot(screen, color, c.Name, PlacementPreview.NamePosition(c));
   }
   if (RimCoopSettings.Current.showPlayerStrip) Strip(cursors, TopY);
  }
@@ -204,11 +208,11 @@ internal static class CoopCursorsUi {
   if (RimCoopSettings.Current.showPlayerStrip) Strip(cursors, TopY);
  }
 
- static void Dot(Vector2 screen, Color color, string name) {
+ static void Dot(Vector2 screen, Color color, string name, Vector2? nameAt = null) {
   GUI.color = color;
   GUI.DrawTexture(new Rect(screen.x - 3f, screen.y - 3f, 7f, 7f), Arrow);
   GUI.color = Color.white;
-  GenMapUI.DrawThingLabel(screen + new Vector2(0f, 14f), name, color);
+  GenMapUI.DrawThingLabel(nameAt ?? screen + new Vector2(0f, 14f), name, color);
  }
 
  /// <summary>A frame in the player's colour around a selected thing (its cells; a pawn's own cell where it is drawn).</summary>

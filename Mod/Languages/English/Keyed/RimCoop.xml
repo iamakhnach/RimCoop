@@ -566,7 +566,7 @@
   <RimCoop.Settings.DesyncLogs>Desync logs</RimCoop.Settings.DesyncLogs>
   <RimCoop.Settings.DesyncLogsTip>When the games differ, writes “Last desync host.txt” and “Last desync guest.txt” to the RimCoop log folder; the previous pair is kept as “Previous desync”. Send them to find the cause. Keep it on for every player, so the host gets both files.</RimCoop.Settings.DesyncLogsTip>
   <RimCoop.Settings.ShowCursors>Show other players' cursors</RimCoop.Settings.ShowCursors>
-  <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, and a frame around what they have selected. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
+  <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, a frame around what they have selected and the outline of what they are placing. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>
   <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>

@@ -80,10 +80,17 @@ public sealed class CursorInfo {
  public List<int> Things = new List<int>(), WorldObjects = new List<int>();
  /// <summary>The host is moving the gravship's landing spot (Odyssey): guests draw the ship at this cursor.</summary>
  public bool PlacingGravship;
+ /// <summary>The building tool in hand (def name; empty: none), its material, rotation and the cells being dragged.</summary>
+ public string PlacingDef = "", PlacingStuff = "";
+ public byte PlacingRot;
+ public List<(int x, int z)> DragCells = new List<(int, int)>();
+ /// <summary>Any other map tool in hand (zones, areas, orders). DragRect: DragCells holds two opposite corners.</summary>
+ public bool UsingTool, DragRect;
 }
 public static class CursorWire {
  public const int MaxCursors = 16;
  public const int MaxSelected = 64;
+ public const int MaxDragCells = 128, MaxDefName = 128;
  public static byte[] Own(CursorInfo c) => Wire.Payload(w => { w.Write(c.Map); w.Write(c.X); w.Write(c.Z); w.Write(c.CamX); w.Write(c.CamZ); Extra(w, c); });
  public static CursorInfo Own(byte[] bytes) => Wire.Decode(bytes, r => {
   var c = new CursorInfo { Map = r.ReadInt32(), X = r.ReadSingle(), Z = r.ReadSingle(), CamX = r.ReadSingle(), CamZ = r.ReadSingle() };
@@ -95,12 +102,29 @@ public static class CursorWire {
   w.Write(c.World); w.Write(c.Tile); w.Write(c.Layer);
   Ids(w, c.Things); Ids(w, c.WorldObjects);
   w.Write(c.PlacingGravship);
+  w.Write(c.UsingTool); w.Write(c.DragRect);
+  int cells = Math.Min(c.DragCells.Count, MaxDragCells); w.Write((byte)cells);
+  for (int i = 0; i < cells; i++) { w.Write((short)c.DragCells[i].x); w.Write((short)c.DragCells[i].z); }
+  bool placing = c.PlacingDef.Length > 0 && c.PlacingDef.Length <= MaxDefName && c.PlacingStuff.Length <= MaxDefName;
+  w.Write(placing);
+  if (!placing) return;
+  Wire.Text(w, c.PlacingDef); Wire.Text(w, c.PlacingStuff); w.Write(c.PlacingRot);
  }
  static void Ids(BinaryWriter w, List<int> ids) { int n = Math.Min(ids.Count, MaxSelected); w.Write((byte)n); for (int i = 0; i < n; i++) w.Write(ids[i]); }
  static void Extra(BinaryReader r, CursorInfo c) {
   c.World = r.ReadBoolean(); c.Tile = r.ReadInt32(); c.Layer = r.ReadInt32();
   c.Things = Ids(r); c.WorldObjects = Ids(r);
   c.PlacingGravship = r.ReadBoolean();
+  c.UsingTool = r.ReadBoolean(); c.DragRect = r.ReadBoolean();
+  int cells = r.ReadByte(); if (cells > MaxDragCells || c.DragRect && cells != 2) throw new InvalidDataException("Invalid drag");
+  for (int i = 0; i < cells; i++) c.DragCells.Add((r.ReadInt16(), r.ReadInt16()));
+  if (!r.ReadBoolean()) return;
+  c.PlacingDef = DefName(r); c.PlacingStuff = DefName(r); c.PlacingRot = r.ReadByte();
+  if (c.PlacingRot > 3) throw new InvalidDataException("Invalid placement");
+ }
+ static string DefName(BinaryReader r) {
+  var name = Wire.Text(r); if (name.Length > MaxDefName) throw new InvalidDataException("Invalid def name");
+  return name;
  }
  static List<int> Ids(BinaryReader r) {
   int n = r.ReadByte(); if (n > MaxSelected) throw new InvalidDataException("Too many selected objects");
