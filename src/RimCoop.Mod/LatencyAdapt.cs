@@ -129,12 +129,12 @@ public static partial class Session {
   double sustainable = SustainableTps();
   foreach (int value in sustainableByPeer.Values)
    if (value > 0 && (sustainable <= 0 || value < sustainable)) sustainable = value;
-  double reportDelay = 0;
+  double rttMs = 0;
   foreach (var peer in guests)
    if (peer.Connected && peerAckTick.TryGetValue(peer, out int tick) && tick == host.SlowestAck)
-    reportDelay = Math.Max(reportDelay, peer.TransportRttMs / 2000.0 + ProgressReportSeconds / 2);
+    rttMs = Math.Max(rttMs, peer.TransportRttMs);
   double result = flow.Sample(Time.realtimeSinceStartupAsDouble, requested, host.Tick - host.SlowestAck, sustainable,
-   Math.Min(requested * 0.5, flow.EffectiveTps * reportDelay));
+   AdaptiveFlow.ReportDelayTicks(flow.EffectiveTps, requested, rttMs, ProgressReportSeconds));
   // A smaller window only stops new grants. Previously sealed steps remain valid.
   host.Window = flow.HardDriftLimit;
   return result;

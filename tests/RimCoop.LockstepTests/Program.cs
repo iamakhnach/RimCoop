@@ -305,16 +305,28 @@ internal static class Program
 	{
 		Check(AdaptiveFlow.CommandLeadTicks(60, 10, 0) == 2, "minimum delivery budget changed");
 		Check(AdaptiveFlow.CommandLeadTicks(360, 500, 150) == 180, "maximum delivery budget changed");
+		// A healthy guest on a 600 ms link trails by the round trip; that alone must not slow the game.
+		var far = new AdaptiveFlow();
+		double allowed = AdaptiveFlow.ReportDelayTicks(180, 180, 600, 0.1);
+		for (int i = 0; i <= 40; i++) far.Sample(i * 0.25, 180, i % 2 == 0 ? 126 : 140, 700, allowed);
+		Check(far.EffectiveTps == 180, "network delay alone reduced speed");
 		var flow = new AdaptiveFlow();
 		Check(flow.Sample(0, 360, 0, 500) == 360 && flow.HardDriftLimit == 360, "incorrect requested rate");
 		Check(flow.Sample(0.25, 360, 360, 500) == 360, "one spike reduced speed");
 		Check(flow.Sample(0.5, 360, 12, 500) == 360, "spike did not clear");
 		flow.Sample(0.75, 360, 360, 100);
 		Check(flow.Sample(1, 360, 360, 100) == 306, "sustained drift did not reduce speed");
-		for (int i = 5; i <= 18; i++) flow.Sample(i * 0.25, 360, 0, 500);
+		for (int i = 5; i <= 9; i++) flow.Sample(i * 0.25, 360, 0, 500);
 		Check(flow.EffectiveTps == 306, "speed recovered before the stable interval");
-		for (int i = 19; i <= 40; i++) flow.Sample(i * 0.25, 360, 0, 500);
+		for (int i = 10; i <= 16; i++) flow.Sample(i * 0.25, 360, 0, 500);
 		Check(flow.EffectiveTps == 360, "speed did not recover to the request");
+		// A long hitch (a join, a save) cuts the rate several times; it must be back within seconds.
+		var hitch = new AdaptiveFlow();
+		hitch.Sample(0, 180, 0, 700);
+		for (int i = 1; i <= 8; i++) hitch.Sample(i * 0.25, 180, 180, 700);
+		Check(hitch.EffectiveTps < 100, "a long hitch did not reduce speed");
+		for (int i = 9; i <= 22; i++) hitch.Sample(i * 0.25, 180, 20, 700, 9);
+		Check(hitch.EffectiveTps == 180, "speed did not recover within 3.5 s after a long hitch");
 	}
 
 	static void DelayedCommitMatrix()

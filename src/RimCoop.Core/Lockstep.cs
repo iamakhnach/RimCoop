@@ -335,7 +335,7 @@ public sealed class LockstepClient {
 /// <summary>Wall-clock pacing for the host. This controller never advances either simulation cursor.</summary>
 public sealed class AdaptiveFlow {
  public const double SoftDriftSeconds = 0.25, HardDriftSeconds = 1.0;
- public const double SampleSeconds = 0.25, RecoverySeconds = 3;
+ public const double SampleSeconds = 0.25, RecoverySeconds = 1, RecoveryStep = 1.15;
  public double RequestedTps { get; private set; }
  public double EffectiveTps { get; private set; }
  public int HardDriftLimit => Math.Max(1, (int)Math.Ceiling(RequestedTps * HardDriftSeconds));
@@ -345,6 +345,11 @@ public sealed class AdaptiveFlow {
   double budgetMs = Math.Max(30, Math.Min(500, rttMs + 2 * jitterMs + 20));
   return Math.Max(1, (int)Math.Ceiling(effectiveTps * budgetMs / 1000));
  }
+ /// <summary>Ticks of drift that the link alone explains. A step travels to the guest and its report travels
+ /// back, so the whole round trip counts, plus half the reporting interval.</summary>
+ public static double ReportDelayTicks(double effectiveTps, double requestedTps, double rttMs, double reportSeconds) =>
+  Math.Min(requestedTps * 0.75, effectiveTps * (Math.Max(0, rttMs) / 1000 + reportSeconds / 2));
+
  double lastSample, stableSince = -1, smoothedDrift;
  int pressureSamples;
 
@@ -371,7 +376,7 @@ public sealed class AdaptiveFlow {
   }
   if (drift >= HardDriftLimit || smoothedDrift > softLimit * 0.75 || cpuLimited) stableSince = -1;
   else if (stableSince < 0) stableSince = now;
-  else if (now - stableSince >= RecoverySeconds) EffectiveTps = Math.Min(requestedTps, EffectiveTps * 1.05);
+  else if (now - stableSince >= RecoverySeconds) EffectiveTps = Math.Min(requestedTps, EffectiveTps * RecoveryStep);
   return EffectiveTps;
  }
 }
