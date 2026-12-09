@@ -125,8 +125,20 @@ public static partial class Session {
    qaAutosaveQueued = true;
    qaAutosaveHost = lockHost;
    Log.Message("[RimCoop QA AUTOSAVE] queued at tick " + Find.TickManager.TicksGame);
-   LongEventHandler.QueueLongEvent(() => { Find.Autosaver.DoAutosave(); qaAutosaveDone = true; }, "Autosaving", false, null);
+   qaAutosaveQueuedAt = UnityEngine.Time.realtimeSinceStartup;
+   LongEventHandler.QueueLongEvent(() => {
+    Log.Message("[RimCoop QA AUTOSAVE] long event running at tick " + Find.TickManager.TicksGame);
+    Find.Autosaver.DoAutosave(); qaAutosaveDone = true;
+    Log.Message("[RimCoop QA AUTOSAVE] DoAutosave returned at tick " + Find.TickManager.TicksGame);
+   }, "Autosaving", false, null);
    return;
+  }
+  // A save that does not finish is a hang, not a desync: say what the long event handler is doing.
+  if (!qaAutosaveDone && UnityEngine.Time.realtimeSinceStartup - qaAutosaveQueuedAt > 20f && UnityEngine.Time.realtimeSinceStartup - qaAutosaveStuckLogged > 20f) {
+   qaAutosaveStuckLogged = UnityEngine.Time.realtimeSinceStartup;
+   string current = "none";
+   try { if (currentEventRef != null && currentEventRef() is { } ev) current = eventTextKeyRef!(ev) ?? "?"; } catch (Exception e) { current = "unreadable: " + e.Message; }
+   Log.Warning("[RimCoop QA AUTOSAVE] not finished after " + (UnityEngine.Time.realtimeSinceStartup - qaAutosaveQueuedAt).ToString("0") + " s: currentEvent=" + current + " anyEvent=" + LongEventHandler.AnyEventNowOrWaiting + " scribe=" + Scribe.mode + " tick=" + Find.TickManager.TicksGame);
   }
   if (!qaAutosaveDone || LongEventHandler.AnyEventNowOrWaiting) return;
   qaAutosaveChecked = true;
@@ -134,6 +146,7 @@ public static partial class Session {
   Log.Message("[RimCoop QA HOSTCHECK] host-autosave " + (same ? "PASS" : "FAIL") + " tick=" + Find.TickManager.TicksGame + " sameSession=" + ReferenceEquals(qaAutosaveHost, lockHost) + " barrier=" + worldBusy + " reload=" + lockHostReloadPending);
  }
  static int qaAutosaveAt = -1;
+ static float qaAutosaveQueuedAt, qaAutosaveStuckLogged;
 #endif
 }
 

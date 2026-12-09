@@ -198,7 +198,30 @@ internal static class QaScenarios {
    for (int x = 0; x < w && ok; x++) for (int z = 0; z < h && ok; z++) ok = Free(c + new IntVec3(x, 0, z), map);
    if (ok) return c;
   }
-  throw new Exception("no free " + w + "x" + h + " space near " + near);
+  // A long run fills the colony's surroundings (buildings, filth, earlier scenarios), so the nearby search can
+  // come up empty. Fall back to the whole map, nearest first; the order is the same on every peer.
+  foreach (var c in map.AllCells.OrderBy(c => c.DistanceToSquared(near))) {
+   if (c.DistanceTo(near) < minDistance) continue;
+   bool ok = true;
+   for (int x = 0; x < w && ok; x++) for (int z = 0; z < h && ok; z++) ok = Free(c + new IntVec3(x, 0, z), map);
+   if (ok) return c;
+  }
+  throw new Exception("no free " + w + "x" + h + " space anywhere on the map (near " + near + ")");
+ }
+
+ /// <summary>A free w x h area with at least <paramref name="minFertile"/> fertile cells, nearest to <paramref name="near"/> first.</summary>
+ static IntVec3 FertileCell(IntVec3 near, int w, int h, int minFertile) {
+  var map = Map;
+  foreach (var c in map.AllCells.OrderBy(c => c.DistanceToSquared(near))) {
+   int fertile = 0; bool ok = true;
+   for (int x = 0; x < w && ok; x++) for (int z = 0; z < h && ok; z++) {
+    var cc = c + new IntVec3(x, 0, z);
+    ok = Free(cc, map);
+    if (ok && cc.GetTerrain(map).fertility > 0f) fertile++;
+   }
+   if (ok && fertile >= minFertile) return c;
+  }
+  throw new Exception("no free " + w + "x" + h + " area with " + minFertile + " fertile cells on the map");
  }
 
  static string? Handmade1(string name) {
@@ -274,9 +297,10 @@ internal static class QaScenarios {
    }
    case "s-roof-collapse": {
     blastRoof.Clear();
-    var center = GenRadial.RadialCellsAround(near, 38f, true)
-     .Where(c => GenRadial.RadialCellsAround(c, 9f, true).All(x => Free(x, map) && !x.Roofed(map)))
-     .DefaultIfEmpty(IntVec3.Invalid).First();
+    Func<IntVec3, bool> isolated = c => GenRadial.RadialCellsAround(c, 9f, true).All(x => Free(x, map) && !x.Roofed(map));
+    var center = GenRadial.RadialCellsAround(near, 38f, true).Where(isolated).DefaultIfEmpty(IntVec3.Invalid).First();
+    // Nothing near the colony after a long run: take the nearest suitable spot anywhere on the map.
+    if (!center.IsValid) center = map.AllCells.OrderBy(c => c.DistanceToSquared(near)).Where(isolated).DefaultIfEmpty(IntVec3.Invalid).First();
     if (!center.IsValid) return "no isolated unroofed area for the explosion";
 
     var wall = GenSpawn.Spawn(Building(ThingDefOf.Wall, ThingDefOf.WoodLog), center, map);
@@ -506,17 +530,21 @@ internal static class QaScenarios {
     return null;
    }
    case "s-crops": {
-    var plant = Def("Plant_Rice") ?? Def("Plant_Potato") ?? throw new Exception("no crop");
-    var cell = FreeCell(near, 6, 5, 4f, 30f);
+    var crops = new[] { "Plant_Rice", "Plant_Potato", "Plant_Corn", "Plant_Haygrass" }.Select(Def).Where(d => d != null).Select(d => d!).ToList();
+    if (crops.Count == 0) throw new Exception("no crop");
+    // Later in the year the first crop may be out of season; take one that grows now, else the first and
+    // plant it regardless (the scenario then checks sowing and harvesting, not growth).
+    var plant = crops.FirstOrDefault(d => PlantUtility.GrowthSeasonNow(Map, d)) ?? crops[0];
+    var cell = FertileCell(near, 6, 5, 20);
     var zone = new Zone_Growing(map.zoneManager);
     map.zoneManager.RegisterZone(zone);
     for (int x = 0; x < 6; x++) for (int z = 0; z < 5; z++) {
      var c = cell + new IntVec3(x, 0, z);
-     if (!PlantUtility.GrowthSeasonNow(map, plant) || c.GetTerrain(map).fertility <= 0f) continue;
+     if (c.GetTerrain(map).fertility <= 0f) continue;
      zone.AddCell(c);
      if (z < 3) { var p = (Plant)ThingMaker.MakeThing(plant); p.Growth = z == 0 ? 1f : 0.5f; GenSpawn.Spawn(p, c, map); }
     }
-    if (zone.Cells.Count == 0) { zone.Delete(); return "no fertile cells in season near the colony"; }
+    if (zone.Cells.Count == 0) { zone.Delete(); return "no fertile cells for the growing zone anywhere on the map"; }
     zone.SetPlantDefToGrow(plant);
     // Trees to cut and wild berries to harvest.
     foreach (var tree in new[] { "Plant_TreeOak", "Plant_TreePoplar", "Plant_Berry" }.Select(Def).Where(d => d != null)) {

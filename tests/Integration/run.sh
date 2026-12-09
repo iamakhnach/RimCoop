@@ -29,6 +29,12 @@
 # screenshots, the verdict and the dedicated profiles of that run.
 # Environment: RIMWORLD_APP (1.6 source), QA_ROOT (default: QA next to Оригинал).
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
+#              QA_STALL_SECONDS (default 240, 0 = off): a run whose game log goes silent or whose lockstep tick
+#                stays frozen this long fails at once as "stalled", with stall.txt and stack samples in the run folder.
+#              QA_KEEP_RUNS (default 10, 0 = keep everything): older runs lose profiles and big logs are gzipped.
+#              Do not set QA_ROOT to make a private copy: every game copy costs about 1.5 GB (APFS clones do not
+#              free the space once the game updates). Two instances of the one QA/games copy are launched.
+#              QA_MANAGED: folder with the 1.6 reference assemblies when no QA/games/RimWorldMac.app exists.
 #              QA_RTT_MS, QA_JITTER_MS: optional loopback frame delay for the paired simulation.
 #              QA_EXPECT_LOCKSTEP_FAULT=gap|digest|checkpoint verifies both clocks stop on an injected fault.
 #              QA_GUEST_ARCH=x86_64 runs the guest of the paired simulation under Rosetta (cross-architecture check).
@@ -70,7 +76,7 @@ if [[ ! "$QA_PORT" =~ ^[0-9]{1,5}$ ]] || (( 10#$QA_PORT == 0 || 10#$QA_PORT > 65
 fi
 PORT="$QA_PORT"
 CODE=654321
-EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
+EXPECTED_CHECKS="map-reroll map-preview-button dev-tools paused-order resume-after-pause grouped-designation grouped-build session-alive research-intercepted research-tab apparel-policy medical-field zone-designator float-order rejected-order-notice session-alive-after-ui native-storage-edit native-rename native-policy-new native-gizmo dialog-pending dialog-open dialog-tree-choice dialog-letter-choice dialog-name dialog-name dialog-quest-accept ability-cast caravan-form call-bed-owner job-order guest-reconnect guest-pause-notice stop-resumes-clock"
 # --features: every co-op feature of protocols 40-41 used once by the guest (qa/QaFeatures.cs).
 FEATURE_CHECKS="f-prisoner-mode f-animal-training f-animal-master f-storyteller f-devmode-off f-ideo-role f-ritual-start f-dryad-caste f-ideo-reform f-growth-moment f-gene-assembler f-psychic-ritual f-royal-permit f-surgery f-bill-on-pawn f-bill-reorder f-bill-paste f-gizmo-selection f-gear-drop f-gear-eat f-fire-at-ground f-storage-group f-mod-filter f-place-designator f-world-target-menu f-caravan-policy f-world-menu f-arrival-action f-shuttle-launch f-caravan-camp"
 # QA_PACKS="royalty,ideology" (or "core" / "none" for the base game only) picks which DLC the test games load;
@@ -458,11 +464,42 @@ check_game_slot() {
 	fi
 }
 
-cleanup() { local p; for p in "${PIDS[@]:-}"; do [[ -n "$p" ]] && kill "$p" 2>/dev/null; done; }
+cleanup() {
+	local p
+	for p in "${PIDS[@]:-}"; do [[ -n "$p" ]] && kill "$p" 2>/dev/null; done
+	sleep 1
+	# A game that ignores SIGTERM (a hung main thread) must not outlive the run and block the next one.
+	for p in "${PIDS[@]:-}"; do [[ -n "$p" ]] && kill -0 "$p" 2>/dev/null && kill -9 "$p" 2>/dev/null; done
+	[[ -z "${QA_AWAKE_PID:-}" ]] || kill "$QA_AWAKE_PID" 2>/dev/null
+	return 0
+}
+# Disk hygiene. The games are cloned once into QA/games; a run only needs its logs and verdict afterwards.
+# Always dropped when a run ends: shader and texture caches, the hardware profile.
+# Runs older than the newest QA_KEEP_RUNS (default 10) also lose their profiles (saves, configs; the desync
+# logs under RimCoop/Logs stay) and their bigger logs are gzipped. QA_KEEP_RUNS=0 disables the pruning.
+prune_runs() {
+	local keep="${QA_KEEP_RUNS:-10}" runs="$QA_RESULTS/runs" r n=0 prof
+	[[ -d "$runs" ]] || return 0
+	[[ -n "${CURRENT_RUN:-}" && -d "$CURRENT_RUN/profiles" ]] && rm -rf "$CURRENT_RUN"/profiles/*/ShaderCache "$CURRENT_RUN"/profiles/*/TextureCache "$CURRENT_RUN"/profiles/*/HardwareProfile 2>/dev/null
+	(( keep > 0 )) || return 0
+	while IFS= read -r r; do
+		n=$((n + 1)); (( n > keep )) || continue
+		[[ -f "$r/.pruned" ]] && continue
+		for prof in "$r"/profiles/*; do
+			[[ -d "$prof" ]] || continue
+			find "$prof" -mindepth 1 -maxdepth 1 ! -name RimCoop -exec rm -rf {} + 2>/dev/null
+			[[ -d "$prof/RimCoop" ]] && find "$prof/RimCoop" -mindepth 1 -maxdepth 1 ! -name Logs -exec rm -rf {} + 2>/dev/null
+		done
+		rm -f "$r"/fixture.rws 2>/dev/null
+		find "$r" -maxdepth 1 -type f \( -name '*.log' -o -name '*.txt' \) -size +1M ! -name result.txt -exec gzip -f {} + 2>/dev/null
+		: > "$r/.pruned"
+	done < <(ls -1dt "$runs"/*/ 2>/dev/null | sed 's:/$::')
+}
 # Every run leaves one line in QA/results/history.txt, whatever the verdict.
 record() {
 	cleanup
 	[[ -z "$QA_INSTANCE_LOCK" ]] || rmdir "$QA_INSTANCE_LOCK"
+	prune_runs
 	[[ -n "$CURRENT_RUN" && -f "$CURRENT_RUN/result.txt" ]] || return 0
 	local verdict; verdict=$(grep -o 'RESULT: .*' "$CURRENT_RUN/result.txt" | tail -1)
 	printf '%s\t%s\t%s\t%s\n' "$(date '+%Y-%m-%d %H:%M')" "${QA_ARGS:-(default)}" "${verdict:-RESULT: none (stopped)}" "$CURRENT_RUN" >> "$QA_RESULTS/history.txt"
@@ -471,8 +508,30 @@ trap record EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# Latest lockstep tick a game logged ("[RimCoop QA LOCKSTEP HOST|CLIENT] tick=N").
+last_tick() { sed 's/\x1b\[[0-9;]*m//g' "$1" 2>/dev/null | grep -a 'QA LOCKSTEP' | tail -1 | sed -n 's/.*tick=\([0-9]*\).*/\1/p'; }
+
+# A run that stops advancing is reported as a stall within QA_STALL_SECONDS (default 240) instead of waiting
+# for the whole QA_TIMEOUT. Two signals: a game log that stops growing while the process lives (hung main
+# thread), and a lockstep tick that stays the same while the log keeps growing (stuck save, load or barrier).
+# QA_STALL_SECONDS=0 turns the detector off. The first stall also saves a stack sample of each game.
+stall_report() { # tag logfile pid
+	local tag="$1" log="$2" pid="$3" dir="${LOG_DIR:-}"
+	echo "STALL: $tag" | tee -a "${dir:-/dev/null}/stall.txt" >&2
+	[[ -n "$dir" ]] || return 0
+	local f g p
+	for f in "$dir"/host.log "$dir"/guest.log; do
+		[[ -f "$f" ]] || continue
+		g=$(basename "$f" .log)
+		echo "  $g: last tick $(last_tick "$f"), last line: $(tail -1 "$f" | sed 's/\x1b\[[0-9;]*m//g' | cut -c1-200)" | tee -a "$dir/stall.txt" >&2
+	done
+	for p in "${PIDS[@]:-}"; do
+		[[ -n "$p" ]] && kill -0 "$p" 2>/dev/null && command -v sample > /dev/null && sample "$p" 3 -file "$dir/stall-sample-$p.txt" > /dev/null 2>&1
+	done
+}
 wait_for() { # file pattern seconds pid
-	local file="$1" pattern="$2" limit="$3" pid="$4" t=0
+	local file="$1" pattern="$2" limit="$3" pid="$4" t=0 stall="${QA_STALL_SECONDS:-240}"
+	local size=-1 ssize idle=0 tick="" stick="" frozen=0
 	while (( t < limit )); do
 		[[ -f "$file" ]] && grep -q "$pattern" "$file" && return 0
 		kill -0 "$pid" 2>/dev/null || return 2
@@ -480,8 +539,32 @@ wait_for() { # file pattern seconds pid
 		# would keep running on their own (after the scenario the guest leaves and plays alone).
 		grep -qs 'Reached max messages limit' "${LOG_DIR:-/nonexistent}"/*.log && return 3
 		sleep 2; t=$((t + 2))
+		if (( stall > 0 )) && [[ -f "$file" ]]; then
+			ssize=$(stat -f %z "$file" 2>/dev/null || echo 0)
+			if [[ "$ssize" == "$size" ]]; then idle=$((idle + 2)); else idle=0; size="$ssize"; fi
+			if (( idle >= stall )); then stall_report "log $(basename "$file") silent for ${idle}s while the game process is alive (waiting for: $pattern)" "$file" "$pid"; return 4; fi
+			if (( t % 10 == 0 )); then
+				tick=$(last_tick "$file")
+				# Tick 0 / empty means the game is still starting or loading; only a started clock can freeze.
+				if [[ -n "$tick" && "$tick" != "0" && "$tick" == "$stick" ]]; then frozen=$((frozen + 10)); else frozen=0; stick="$tick"; fi
+				if (( frozen >= stall )); then stall_report "lockstep tick frozen at $tick for ${frozen}s in $(basename "$file") (waiting for: $pattern)" "$file" "$pid"; return 4; fi
+			fi
+		fi
 	done
 	return 1
+}
+
+stage_reference_assemblies() {
+	local dest="${BUILD_APP:-$GAME_16}/Contents/Resources/Data/Managed" src=""
+	[[ -f "$dest/Assembly-CSharp.dll" ]] && return 0
+	if [[ -n "${QA_MANAGED:-}" && -f "$QA_MANAGED/Assembly-CSharp.dll" ]]; then src="$QA_MANAGED"
+	else
+		src=$(ls -dt "$QA_RESULTS"/isolated/*/RimWorldMac.app/Contents/Resources/Data/Managed "$QA_RESULTS"/isolated/*/games/RimWorldMac.app/Contents/Resources/Data/Managed \
+			"$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed" 2>/dev/null | head -1)
+	fi
+	[[ -n "$src" && -f "$src/Assembly-CSharp.dll" ]] || return 0
+	mkdir -p "$dest" && cp -cR "$src/." "$dest/" 2>/dev/null || cp -R "$src/." "$dest/"
+	echo "Reference assemblies staged from $src"
 }
 
 # QA_DLC=1: the test games also run Royalty, Ideology, Biotech, Anomaly and Odyssey (abilities, psycasts).
@@ -622,6 +705,7 @@ main() {
 		--score) score "$2/host.log" "$2/guest.log"; v=$?; perf_summary "$2/host.log" "$2/guest.log"; rand_report "$2/host.log" "$2/guest.log"; exit $v ;;
 	esac
 	reserve_game_instances || exit 1
+	if command -v caffeinate > /dev/null; then caffeinate -dis -w $$ & QA_AWAKE_PID=$!; disown "$QA_AWAKE_PID" 2>/dev/null; fi
 	selftest > /dev/null || { echo "RESULT: FAIL (scorer selftest)"; exit 1; }
 	mkdir -p "$QA_GAMES" "$QA_RESULTS" || exit 1
 	if [[ "$QA_GAME" == "1.7" && ! -d "$GAME_17" ]]; then
@@ -630,6 +714,9 @@ main() {
 	fi
 	if [[ "$QA_GAME" == "1.6" && -d "$GAME_16" ]]; then RIMWORLD_APP="$GAME_16"; fi
 	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
+	# The mod compiles against the 1.6 reference assemblies (RimWorldMac.app/.../Managed). The Steam copy is
+	# 1.7 now, so stage them once from QA_MANAGED or from the newest 1.6 copy kept in an earlier run.
+	stage_reference_assemblies
 	if [[ "${1:-}" != "--no-build" ]]; then
 		[[ -d "${BUILD_APP:-$RIMWORLD_APP}/Contents/Resources/Data/Managed" ]] ||
 			{ echo "RESULT: FAIL (RimWorld 1.6 reference assemblies missing at ${BUILD_APP:-$RIMWORLD_APP})"; exit 1; }
@@ -720,6 +807,7 @@ WRAP
 		grep -h 'QA GRAVSHIP] STATE' "$run/host.log"
 		echo "Logs: $run"
 		if score_gravship "$run/host.log" "$run/guest.log"; then echo "RESULT: PASS (paired gravship)"; exit 0; fi
+		[[ -f "$run/stall.txt" ]] && echo "Stalled: $(head -1 "$run/stall.txt" | sed 's/^STALL: //')"
 		echo "RESULT: FAIL (paired gravship)"; exit 1
 	fi
 
@@ -843,6 +931,7 @@ WRAP
 	if (( waited == 1 )); then echo "RESULT: TIMEOUT (guest scenario not finished in ${QA_TIMEOUT}s, logs in $run)"; exit 1; fi
 	if (( waited == 2 )); then echo "RESULT: FAIL (guest process exited, logs in $run)"; exit 1; fi
 	if (( waited == 3 )); then echo "RESULT: FAIL (a game stopped writing its log at RimWorld's 10 000-message limit, logs in $run)"; exit 1; fi
+	if (( waited == 4 )); then echo "RESULT: FAIL (stalled: $(head -1 "$run/stall.txt" 2>/dev/null | sed 's/^STALL: //'); stack samples and last ticks in $run/stall*.txt)"; exit 1; fi
 	score "$run/host.log" "$run/guest.log"
 	local verdict=$?
 	perf_summary "$run/host.log" "$run/guest.log"
