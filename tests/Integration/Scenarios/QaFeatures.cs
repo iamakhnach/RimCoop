@@ -91,7 +91,7 @@ internal static class QaFeatures {
     var p = P("prisoner") ?? throw new Exception("no prisoner: " + Err("prisoner"));
     var wanted = new[] { PrisonerInteractionModeDefOf.AttemptRecruit, PrisonerInteractionModeDefOf.ReduceResistance, PrisonerInteractionModeDefOf.MaintainOnly }.First(d => d != p.guest.ExclusiveInteractionMode);
     ids["prisonerWanted"] = DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading.IndexOf(wanted);
-    p.guest.SetExclusiveInteraction(wanted);   // the prisoner tab's mode list
+    AsPlayer(() => p.guest.SetExclusiveInteraction(wanted));   // the prisoner tab's mode list
     return "prisoner " + Id(p) + " mode -> " + wanted.defName;
    } },
    Verify = () => { var p = P("prisoner"); var want = DefDatabase<PrisonerInteractionModeDef>.AllDefsListForReading.ElementAtOrDefault(ids.TryGetValue("prisonerWanted", out int w) ? w : -1); return (p != null && want != null && p.guest.ExclusiveInteractionMode == want, "mode=" + p?.guest.ExclusiveInteractionMode?.defName + " want=" + want?.defName); },
@@ -114,8 +114,10 @@ internal static class QaFeatures {
     var master = Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).First();
     ids["master"] = master.thingIDNumber;
     ids["followWanted"] = a.playerSettings.followDrafted ? 0 : 1;
-    a.playerSettings.Master = master;                               // the animals tab master menu
-    a.playerSettings.followDrafted = !a.playerSettings.followDrafted; // the "follow drafted" box
+    AsPlayer(() => {
+     a.playerSettings.Master = master;                               // the animals tab master menu
+     a.playerSettings.followDrafted = !a.playerSettings.followDrafted; // the "follow drafted" box
+    });
     return "master " + Id(master) + " follow=" + a.playerSettings.followDrafted;
    } },
    Verify = () => { var a = P("animal"); return (a != null && a.playerSettings.Master?.thingIDNumber == ids["master"] && a.playerSettings.followDrafted == (ids["followWanted"] == 1), "master=" + Id(a?.playerSettings.Master) + " follow=" + a?.playerSettings.followDrafted); },
@@ -126,7 +128,7 @@ internal static class QaFeatures {
    Steps = new Func<string>[] { () => {
     var d = Find.Storyteller.difficulty;
     ids["threat"] = Mathf.RoundToInt((d.threatScale + 0.25f) * 100f);
-    d.threatScale += 0.25f;   // the in-game storyteller page's slider
+    AsPlayer(() => d.threatScale += 0.25f);   // the in-game storyteller page's slider
     return "threat scale -> " + d.threatScale;
    } },
    Verify = () => { var d = Find.Storyteller.difficulty; return (Mathf.RoundToInt(d.threatScale * 100f) == ids["threat"], "threatScale=" + d.threatScale); },
@@ -159,11 +161,12 @@ internal static class QaFeatures {
     var spot = T("ritualspot") ?? throw new Exception("no ritual spot: " + Err("ritualspot"));
     var ideo = Faction.OfPlayer.ideos.PrimaryIdeo;
     var tried = new List<string>();
+    var initiator = new TargetInfo(FirstColonist);   // the filters take the pawn who starts the ritual and the selected target
     foreach (var ritual in ideo.PreceptsListForReading.OfType<Precept_Ritual>().Where(r => r.isAnytime).OrderBy(r => r.def.defName)) {
      // Only what the ritual spot's own button would offer: a ritual that can use the spot and start now.
      var use = ritual.CanUseTarget(spot, null);
      string? filterReason = null;
-     bool filterOk = ritual.targetFilter == null || ritual.targetFilter.CanStart(spot, TargetInfo.Invalid, out filterReason) && ritual.targetFilter.BestTarget(spot, TargetInfo.Invalid).Thing == spot;
+     bool filterOk = ritual.targetFilter == null || ritual.targetFilter.CanStart(initiator, spot, out filterReason) && ritual.targetFilter.BestTarget(initiator, spot).Thing == spot;
      string? cannot = !use.canUse ? use.failReason ?? "target" : !filterOk ? filterReason ?? "target filter" : ritual.behavior.CanStartRitualNow(spot, ritual, null, null);
      tried.Add(ritual.def.defName + (cannot == null ? "" : " (" + cannot + ")"));
      if (cannot != null) continue;
@@ -455,10 +458,13 @@ internal static class QaFeatures {
     Select(bed);
     var designator = GizmoInput.Track(bed).OfType<QaPlaceDesignator>().FirstOrDefault() ?? throw new Exception("QA placement button missing");
     AccessTools.Field(typeof(Designator_Place), "placingRot").SetValue(designator, Rot4.East);
-    var cell = FreeCell(bed.Position, 2, 2, 14f, 3f);
+    // A cell the placement cursor accepts for this bed (free is not enough: terrain, roofs, neighbours and fog also count).
+    var cell = GenRadial.RadialCellsAround(bed.Position, 14f, true).Where(c => c.DistanceTo(bed.Position) >= 3f && designator.CanDesignateCell(c).Accepted && c.GetThingList(Map).All(t => !(t is Pawn))).Select(c => (IntVec3?)c).FirstOrDefault()
+     ?? throw new Exception("no cell near the QA bed accepts a bed blueprint");
     ids["placeX"] = cell.x; ids["placeZ"] = cell.z;
+    var accepted = designator.CanDesignateCell(cell);   // what the cursor would show
     AsPlayer(() => designator.DesignateSingleCell(cell));   // the placement cursor's click
-    return "place at " + cell + " facing east";
+    return "place at " + cell + " facing east (map " + Map.uniqueID + ", bed map " + bed.Map?.uniqueID + ", accepted=" + accepted.Accepted + " " + accepted.Reason + ")";
    } },
    Verify = () => { var c = new IntVec3(ids["placeX"], 0, ids["placeZ"]); var bp = c.GetThingList(Map).OfType<Blueprint_Build>().FirstOrDefault(); return (bp != null && bp.Rotation == Rot4.East, "blueprint=" + bp?.def.defName + " rot=" + bp?.Rotation); },
    // Only shared facts: every bed blueprint facing east, wherever it is.
@@ -505,7 +511,8 @@ internal static class QaFeatures {
    Name = "f-world-menu",
    Steps = new Func<string>[] { () => {
     var caravan = Caravan() ?? throw new Exception("no caravan");
-    var settlement = Find.WorldObjects.Settlements.Where(s => s.Faction != null && !s.Faction.IsPlayer && !s.Faction.HostileTo(Faction.OfPlayer)).OrderBy(s => s.ID).FirstOrDefault() ?? throw new Exception("no friendly settlement");
+    // The nearest friendly settlement the caravan can reach (a random one may sit across a sea or a mountain range: "The caravan cannot go there").
+    var settlement = Find.WorldObjects.Settlements.Where(s => s.Faction != null && !s.Faction.IsPlayer && !s.Faction.HostileTo(Faction.OfPlayer) && Find.WorldReachability.CanReach(caravan, s.Tile)).OrderBy(s => Find.WorldGrid.ApproxDistanceInTiles(caravan.Tile, s.Tile)).ThenBy(s => s.ID).FirstOrDefault() ?? throw new Exception("no friendly settlement the caravan can reach");
     var options = WorldMenuSync.Options(caravan, new WorldObject[] { settlement });
     var option = options.FirstOrDefault(o => !o.Disabled && o.action != null) ?? throw new Exception("no menu option: " + string.Join(" | ", options.Select(o => o.Label)));
     ids["menuTarget"] = settlement.ID;
@@ -519,7 +526,7 @@ internal static class QaFeatures {
    Name = "f-arrival-action",
    Steps = new Func<string>[] { () => {
     var caravan = Caravan() ?? throw new Exception("no caravan");
-    var target = Find.WorldObjects.Settlements.OrderBy(s => s.ID).First();
+    var target = Find.WorldObjects.Settlements.Where(s => s.Faction != null && !s.Faction.IsPlayer && Find.WorldReachability.CanReach(caravan, s.Tile)).OrderBy(s => Find.WorldGrid.ApproxDistanceInTiles(caravan.Tile, s.Tile)).ThenBy(s => s.ID).FirstOrDefault() ?? throw new Exception("no settlement the caravan can reach");
     ids["arrivalTarget"] = target.ID;
     AsPlayer(() => caravan.pather.StartPath(target.Tile, new QaArrivalAction(target, 42, "qa"), true, true));   // a mod's world order
     return "path to " + target.Label + " with a QA arrival action";
@@ -657,7 +664,8 @@ internal static class QaFeatures {
     bool dyeOk = !ids.ContainsKey("dyed") || dyed?.DesiredColor is Color c && Mathf.Abs(c.r - 0.9f) < 0.01f;
     return (p != null && p.style.nextHairDef == want && dyeOk, "next=" + p?.style.nextHairDef?.defName + " want=" + want?.defName + " dye=" + dyed?.DesiredColor);
    },
-   State = () => { var p = P("styler"); var dyed = ids.TryGetValue("dyed", out int d) ? EditAddress.FindThing(d) as Apparel : null; return (p?.style.nextHairDef?.defName ?? "-") + "/" + p?.style.nextHairColor + "/" + dyed?.DesiredColor; },
+   // Both peers read the same pawn and garment (the step's ids exist only on the guest, which runs the steps).
+   State = () => { var p = FirstColonist; var dyed = p.apparel?.WornApparel.FirstOrDefault(a => a.TryGetComp<CompColorable>() != null); return (p?.style.nextHairDef?.defName ?? "-") + "/" + p?.style.nextHairColor + "/" + dyed?.DesiredColor; },
   });
   f.Add(new Feature {
    Name = "f-mech-color", Need = "Biotech",
@@ -671,7 +679,7 @@ internal static class QaFeatures {
     var chosen = Find.IdeoManager.selectedStyleCategories;
     var add = DefDatabase<StyleCategoryDef>.AllDefsListForReading.Where(d => !chosen.Contains(d)).OrderBy(d => d.defName).FirstOrDefault() ?? throw new Exception("no style category");
     ids["style"] = DefDatabase<StyleCategoryDef>.AllDefsListForReading.IndexOf(add);
-    chosen.Add(add);   // the architect's style menu (watched like the game's other windows)
+    AsPlayer(() => chosen.Add(add));   // the architect's style menu (watched like the game's other windows)
     return "style " + add.defName + " added";
    } },
    Verify = () => { var want = DefDatabase<StyleCategoryDef>.AllDefsListForReading.ElementAtOrDefault(ids["style"]); return (want != null && Find.IdeoManager.selectedStyleCategories.Contains(want), "selected=" + string.Join(",", Find.IdeoManager.selectedStyleCategories.Select(d => d.defName))); },

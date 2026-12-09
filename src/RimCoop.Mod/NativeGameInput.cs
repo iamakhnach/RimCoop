@@ -188,7 +188,7 @@ static class NativeInputEvent {
  // KeyDown, and treating them as game code let them change only the local copy of the world.
  // QA probes drive the vanilla UI code paths without a real IMGUI event.
  static int simulated;
- internal sealed class SimulatedInput:System.IDisposable{public SimulatedInput(){simulated++;}public void Dispose(){simulated--;}}
+ internal sealed class SimulatedInput:System.IDisposable{public SimulatedInput(){simulated++;LocalEditWatcher.NoteInput();}public void Dispose(){simulated--;}}
  internal static System.IDisposable Simulate()=>new SimulatedInput();
  internal static bool IsPlayerInput(){
   if(Session.InSimulation)return false;

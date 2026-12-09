@@ -284,6 +284,9 @@ internal static class LocalEditWatcher {
  static float lastInput, nextIdleScan;
  static readonly Dictionary<string, int> playSettings = new Dictionary<string, int>();
 
+ /// <summary>Input that did not come through Unity's Input (QA probes driving the interface code): the edits it makes are scanned every frame for the next half second.</summary>
+ internal static void NoteInput() => lastInput = Time.realtimeSinceStartup;
+
  internal static void Clear() { pawns.Clear(); zones.Clear(); manualPriorities = null; playSettings.Clear(); recordedGame = null; lastInput = nextIdleScan = 0f; }
 
  static IEnumerable<Pawn> Watched(Map map) => map.mapPawns.AllPawnsSpawned.Where(p => p.playerSettings != null && (p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer));
