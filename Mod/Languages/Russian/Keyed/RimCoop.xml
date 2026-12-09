@@ -13,7 +13,7 @@
   <RimCoop.PortHint>Обычно 30503. Друзья вводят такой же.</RimCoop.PortHint>
   <RimCoop.YourAddress>Ваш адрес для друзей в той же сети:</RimCoop.YourAddress>
   <RimCoop.NoAddress>Сеть не найдена. Подключитесь к Wi-Fi, кабелю или виртуальной локальной сети.</RimCoop.NoAddress>
-  <RimCoop.InternetHint>Играете через интернет? Используйте виртуальную локальную сеть (Radmin VPN, ZeroTier, Tailscale) и дайте друзьям её адрес. Не открывайте порт всему интернету: соединение не шифруется.</RimCoop.InternetHint>
+  <RimCoop.InternetHint>Играете через интернет? Используйте виртуальную локальную сеть (Radmin VPN, ZeroTier, Tailscale) и дайте друзьям её адрес. Лучше не открывать порт всему интернету: соединение шифруется, но подлинность хоста не проверяется.</RimCoop.InternetHint>
   <RimCoop.OpenLobby>Открыть лобби</RimCoop.OpenLobby>
   <RimCoop.HostColony>Открыть колонию для друзей</RimCoop.HostColony>
   <RimCoop.BadPort>Порт — число от 1024 до 65535.</RimCoop.BadPort>

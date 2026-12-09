@@ -57,7 +57,7 @@ KNOWN ISSUES
 • Experimental: back up your saves.
 • Everyone needs the same RimWorld and RimCoop versions and the same mods, order and settings.
 • Do not combine with other multiplayer mods.
-• Connections by address are not encrypted: use a LAN or a virtual LAN (Radmin VPN, ZeroTier, Tailscale). Steam connections go through Steam.
+• Connections by address are encrypted, but the host's identity is not verified: prefer a LAN or a virtual LAN (Radmin VPN, ZeroTier, Tailscale). Steam connections go through Steam.
 • A few actions are not synchronized yet; they are refused with a message instead of happening on one computer only.
 • Some mod windows are read-only for guests (e.g. Character Editor).
 • Mods that keep their settings in their own file or inside the save are not compared: check them by hand.
@@ -98,7 +98,7 @@ KNOWN ISSUES
 • Мод экспериментальный: делайте копии сохранений.
 • У всех должны совпадать версии RimWorld и RimCoop, моды, их порядок и настройки.
 • Не используйте вместе с другими мультиплеерными модами.
-• Соединение по адресу не шифруется: используйте локальную или виртуальную сеть (Radmin VPN, ZeroTier, Tailscale). Соединение через Steam идёт через Steam.
+• Соединение по адресу шифруется, но подлинность хоста не проверяется: лучше использовать локальную или виртуальную сеть (Radmin VPN, ZeroTier, Tailscale). Соединение через Steam идёт через Steam.
 • Немногие действия пока не синхронизируются: они отклоняются с сообщением, а не срабатывают у одного игрока.
 • Окна некоторых модов у гостей только для просмотра (например, Character Editor).
 • Моды, которые хранят настройки в своём файле или внутри сохранения, не сравниваются: проверьте их вручную.

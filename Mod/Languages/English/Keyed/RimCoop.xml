@@ -13,7 +13,7 @@
   <RimCoop.PortHint>Usually 30503. Friends type the same port.</RimCoop.PortHint>
   <RimCoop.YourAddress>Your address for friends on the same network:</RimCoop.YourAddress>
   <RimCoop.NoAddress>No network connection found. Connect to Wi-Fi, a cable or a virtual LAN.</RimCoop.NoAddress>
-  <RimCoop.InternetHint>Playing over the internet? Use a virtual LAN (Radmin VPN, ZeroTier, Tailscale) and give friends its address. Don't open the port to the whole internet: the connection is not encrypted.</RimCoop.InternetHint>
+  <RimCoop.InternetHint>Playing over the internet? Use a virtual LAN (Radmin VPN, ZeroTier, Tailscale) and give friends its address. Better not open the port to the whole internet: the connection is encrypted, but the host's identity is not verified.</RimCoop.InternetHint>
   <RimCoop.OpenLobby>Open lobby</RimCoop.OpenLobby>
   <RimCoop.HostColony>Host this colony</RimCoop.HostColony>
   <RimCoop.BadPort>The port must be a number from 1024 to 65535.</RimCoop.BadPort>

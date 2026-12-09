@@ -13,7 +13,9 @@ public sealed class Peer : IDisposable {
  readonly AutoResetEvent signal=new AutoResetEvent(false), incomingSpace=new AutoResetEvent(false);
  long sent, received; int closed; public string Error {get;private set;}="";
  public bool Connected=>Volatile.Read(ref closed)==0;
- public Peer(TcpClient socket,long sent=1,long received=1):this(socket.GetStream(),socket.Close,sent,received) {
+ public Peer(TcpClient socket,long sent=1,long received=1):this(socket,socket.GetStream(),sent,received) {}
+ /// <summary>A TCP connection read and written through <paramref name="stream"/> (the encrypted layer).</summary>
+ public Peer(TcpClient socket,Stream stream,long sent=1,long received=1):this(stream,socket.Close,sent,received) {
   socket.NoDelay=true;socket.ReceiveTimeout=30000;socket.SendTimeout=5000;
  }
  /// <summary>A connection over any ordered, reliable byte stream (TCP, Steam P2P). The handshake is already done.</summary>
@@ -188,6 +190,7 @@ public sealed class Listener : IDisposable {
  public Listener(string address,int port,string token,string fingerprint,bool tcp=true) {
   this.token=token;this.fingerprint=fingerprint;
   if(!tcp)return;
+  SecureStream.PrepareHostKey();
   listener=new System.Net.Sockets.TcpListener(System.Net.IPAddress.Parse(address),port);listener.Start(8);
   new Thread(AcceptLoop){IsBackground=true,Name="RimCoop accept"}.Start();
  }
@@ -199,9 +202,19 @@ public sealed class Listener : IDisposable {
  }catch{c?.Close();}}}
  void Serve(TcpClient c){try{
   string where=(c.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString()??"";
-  if(!Admit(c.GetStream(),where)){Thread.Sleep(500);c.Close();return;}
-  var p=new Peer(c);p.GuestKey=TakeKey(c.GetStream());if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
+  var secure=SecureStream.Accept(c.GetStream(),out var first);
+  if(secure==null){RefuseUnencrypted(new PrefixedStream(first,c.GetStream()));Thread.Sleep(500);c.Close();return;}
+  if(!Admit(secure,where)){Thread.Sleep(500);c.Close();return;}
+  var p=new Peer(c,secure);p.GuestKey=TakeKey(secure);if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
  }catch{c.Close();}}
+ /// <summary>A connection by address without encryption is never let in: it is an older RimCoop (told which
+ /// version the host runs) or not RimCoop at all.</summary>
+ void RefuseUnencrypted(Stream s){
+  string code=Wire.RefuseHandshake,detail="";
+  try{Wire.Read(s);}catch(ProtocolMismatchException e){code=Wire.RefuseProtocol;detail=Wire.Version+"|"+RimCoopVersion+"|"+e.Remote;}catch(Exception){}
+  Refused.Enqueue(code);
+  try{Wire.Write(s,new Frame{Kind=Kind.Error,Sequence=1,Payload=Wire.Refusal(code,detail)});}catch{}
+ }
  /// <summary>Known players enter without the room code (the host's setting; read on every join).</summary>
  public volatile bool AutoAdmitKnown=true;
  /// <summary>The host is asked before a new player enters (and may let in a player without the code).</summary>
@@ -274,11 +287,14 @@ public sealed class Listener : IDisposable {
  public static Peer Connect(string address,int port,string token,string fingerprint){
   var c=new TcpClient();try{
    var task=c.ConnectAsync(address,port);if(!task.Wait(5000))throw new IOException("Connection timeout");
-   c.ReceiveTimeout=5000;c.SendTimeout=5000;var s=c.GetStream();
+   // The first answer may wait for the host's key to be made.
+   c.ReceiveTimeout=20000;c.SendTimeout=5000;
+   var s=SecureStream.Connect(c.GetStream())??throw new JoinRefusedException(Wire.RefuseProtocol,"≤63||",Array.Empty<byte>());
+   c.ReceiveTimeout=5000;
    Wire.Write(s,new Frame{Kind=Kind.Hello,Sequence=1,Payload=Wire.Hello(token,fingerprint)});
    var reply=Wire.Read(s);
    if(reply.Kind==Kind.Pending&&reply.Sequence==1){AwaitingApproval=true;try{c.ReceiveTimeout=ApprovalWaitMs;reply=Wire.Read(s);}finally{AwaitingApproval=false;c.ReceiveTimeout=5000;}}
-   if(reply.Kind==Kind.Error&&reply.Sequence==1){var refusal=Wire.ReadRefusal(reply.Payload);if(refusal.Code==Wire.RefuseMods)Wire.ReadSettingsFrames(s,refusal);throw refusal;}if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c);
+   if(reply.Kind==Kind.Error&&reply.Sequence==1){var refusal=Wire.ReadRefusal(reply.Payload);if(refusal.Code==Wire.RefuseMods)Wire.ReadSettingsFrames(s,refusal);throw refusal;}if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c,s);
   }catch{c.Close();throw;}
  }
  /// <summary>Guest: the host is deciding whether to let this player in.</summary>

@@ -465,6 +465,8 @@ QA_GAME=1.7 QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 - `shipped mod compatibility list is valid and has Russian and English notes for every mod`
 - `mod compatibility texts exist in both languages`
 - `settings values without a file of their own change the compatibility fingerprint, independent of order`
+- `a connection by address is encrypted and an altered record ends it`
+- `a host of this version answers an unencrypted older guest with its version`
 
 ## Полный список RimCoop.LockstepTests
 

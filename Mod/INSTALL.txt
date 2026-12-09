@@ -17,6 +17,6 @@ PLAY
 Your name for other players: Options → Mod settings → RimCoop (empty = your Steam name).
 
 NOTES
-• A connection by address is not encrypted: use it on a local network or a virtual LAN (Radmin VPN, ZeroTier, Tailscale); do not open the port to the whole internet. Steam connections go through Steam's networking.
+• A connection by address is encrypted, but the host's identity is not verified: prefer a local network or a virtual LAN (Radmin VPN, ZeroTier, Tailscale) over opening the port to the whole internet. Steam connections go through Steam's networking.
 • Actions that are not synchronized yet are refused with a message. Not synchronized yet: creating an ideoligion from scratch during a session.
 • Experimental: back up your saves.

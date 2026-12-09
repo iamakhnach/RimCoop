@@ -462,6 +462,31 @@ Check("refusals name their reason and carry the host's mod list",()=>{
  bool mismatch=false;try{Wire.Read(new MemoryStream(Wire.Payload(w=>{w.Write(foreign.Length);w.Write(foreign);})));}catch(ProtocolMismatchException e){mismatch=e.Remote==Wire.Version+5;}Assert(mismatch);
  Assert(SpinWait.SpinUntil(()=>listener.Refused.Count>=3,2000));
 });
+Check("a connection by address is encrypted and an altered record ends it",()=>{
+ var server=new TcpListener(IPAddress.Loopback,0);server.Start();
+ using var guest=new TcpClient();guest.Connect(IPAddress.Loopback,((IPEndPoint)server.LocalEndpoint).Port);
+ using var host=server.AcceptTcpClient();server.Stop();
+ var wire=new MemoryStream();
+ var accept=System.Threading.Tasks.Task.Run(()=>SecureStream.Accept(host.GetStream(),out _)!);
+ var tap=new TapStream(guest.GetStream(),wire);
+ var toHost=SecureStream.Connect(tap)!;var atHost=accept.Result;
+ var secret=Encoding.UTF8.GetBytes("room-code-123456-SECRET");
+ var big=new byte[200000];new Random(1).NextBytes(big);
+ var send=System.Threading.Tasks.Task.Run(()=>{Wire.Write(toHost,new Frame{Kind=Kind.Command,Sequence=1,Payload=secret});Wire.Write(toHost,new Frame{Kind=Kind.Command,Sequence=2,Payload=big});});
+ Assert(Wire.Read(atHost).Payload.SequenceEqual(secret));Assert(Wire.Read(atHost).Payload.SequenceEqual(big));send.Wait();
+ Assert(Encoding.Latin1.GetString(wire.ToArray()).IndexOf("SECRET",StringComparison.Ordinal)<0);
+ tap.Corrupt=true;Wire.Write(toHost,new Frame{Kind=Kind.Command,Sequence=3,Payload=secret});
+ Reject(()=>Wire.Read(atHost));
+});
+Check("a host of this version answers an unencrypted older guest with its version",()=>{
+ var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
+ using var listener=new Listener("127.0.0.1",port,"room","build");
+ // Even with the right version a plain hello is not let in.
+ using var raw=new TcpClient();raw.Connect(IPAddress.Loopback,port);var s=raw.GetStream();
+ Wire.Write(s,new Frame{Kind=Kind.Hello,Sequence=1,Payload=Wire.Hello("room","build")});
+ var reply=Wire.Read(s);Assert(reply.Kind==Kind.Error&&Wire.ReadRefusal(reply.Payload).Code==Wire.RefuseHandshake);
+ Assert(!listener.Poll(out _));
+});
 Check("lobby busy state and overlay fields roundtrip and are bounded",()=>{var st=new LobbyState{Players=2,Busy="load|Колония 1"};st.OverlayFields.Add(new LobbyUiField{Name="studyEfficiencyFactor",Type="System.Single",Value="2"});var rt=LobbyWire.Decode(LobbyWire.Encode(st));st.Saves="Колония\t01.01.2026";st.Marks="Хост\t0\t1234";rt=LobbyWire.Decode(LobbyWire.Encode(st));Assert(rt.Busy=="load|Колония 1"&&rt.OverlayFields.Count==1&&rt.OverlayFields[0].Value=="2"&&rt.Saves==st.Saves&&rt.Marks==st.Marks);Assert(LobbyWire.Decode(LobbyWire.Encode(new LobbyState{Players=1})).Busy=="");bool bad=false;try{LobbyWire.Decode(LobbyWire.Encode(new LobbyState{Players=1,Busy=new string('x',301)}));}catch(InvalidDataException){bad=true;}Assert(bad);});
 Check("lobby setup state and setup pieces roundtrip and are bounded",()=>{var st=new LobbyState{Players=2,Overlay="RimWorld.Dialog_AdvancedGameConfig",SelectedTile=1234,WorldSignature="abc",FactionIds="PlayerColony:10;Pirate:11"};st.InitFields.Add(new LobbyUiField{Name="mapSize",Type="System.Int32",Value="250"});var d=LobbyWire.Decode(LobbyWire.Encode(st));Assert(d.Overlay==st.Overlay&&d.SelectedTile==1234&&d.WorldSignature=="abc"&&d.FactionIds==st.FactionIds&&d.InitFields.Count==1&&d.InitFields[0].Value=="250");
  var b=LobbyBlobWire.Decode(LobbyBlobWire.Encode(new LobbyBlob{Key="pawns",Hash="h1",Data=new byte[]{9,8,7}}));Assert(b.Key=="pawns"&&b.Hash=="h1"&&b.Data.Length==3);
@@ -539,3 +564,17 @@ Check("Linux battery is read from sysfs and device batteries are skipped",()=>{
 });
 Console.WriteLine($"{passed} checks passed");
 sealed class Fragmented(byte[] data):MemoryStream(data){public override int Read(byte[] buffer,int offset,int count)=>base.Read(buffer,offset,Math.Min(1,count));}
+
+// Records what goes over the wire and can damage it.
+sealed class TapStream : Stream {
+ readonly Stream inner; readonly MemoryStream copy; public bool Corrupt;
+ public TapStream(Stream inner,MemoryStream copy){this.inner=inner;this.copy=copy;}
+ public override int Read(byte[] b,int o,int c)=>inner.Read(b,o,c);
+ public override void Write(byte[] b,int o,int c){var d=b.Skip(o).Take(c).ToArray();if(Corrupt&&d.Length>40)d[30]^=1;copy.Write(d,0,d.Length);inner.Write(d,0,d.Length);}
+ public override void Flush()=>inner.Flush();
+ public override bool CanRead=>true; public override bool CanWrite=>true; public override bool CanSeek=>false;
+ public override long Length=>throw new NotSupportedException();
+ public override long Position{get=>throw new NotSupportedException();set=>throw new NotSupportedException();}
+ public override long Seek(long o,SeekOrigin w)=>throw new NotSupportedException();
+ public override void SetLength(long v)=>throw new NotSupportedException();
+}
