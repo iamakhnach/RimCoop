@@ -74,7 +74,7 @@ public static partial class Session {
   // and every guest runs the same save into a throwaway file before any further tick.
   // target 1: the host's choice "save for everyone" — the guests keep their copy as their own autosave.
   if (lockHost != null && guests.Any(p => p.Connected))
-   lockQueue.Insert(0, LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", RimCoopSettings.Current.saveForEveryone ? 1 : 0, "", 0, 0, ""));
+   lockQueue.Insert(0, (LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", RimCoopSettings.Current.saveForEveryone ? 1 : 0, "", 0, 0, ""), null));
  }
 
  static readonly System.Reflection.MethodInfo? newAutosaveName = AccessTools.Method(typeof(Autosaver), "NewAutosaveFileName");

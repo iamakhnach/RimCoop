@@ -113,6 +113,7 @@ internal static class CoopLog {
    return;
   }
   bool error = type == LogType.Error || type == LogType.Exception || type == LogType.Assert;
+  if (error && !ours && Session.InSimulation) ThingTrace.RecordError(condition);
   lock (gate) { if (error) errors++; else warnings++; if (text.StartsWith("DESYNC", StringComparison.Ordinal)) desyncs++; }
   var sb = new StringBuilder(text);
   if (error) {
@@ -143,7 +144,7 @@ internal static class CoopLog {
   if (text.StartsWith("Refused:", StringComparison.Ordinal)) { lock (gate) refusals++; return "REFUSED"; }
   if (text.StartsWith("Chat ", StringComparison.Ordinal)) return "CHAT";
   if (text.StartsWith("Game held", StringComparison.Ordinal) || text.StartsWith("Game no longer held", StringComparison.Ordinal) || text.StartsWith("Lockstep paused", StringComparison.Ordinal) || text.StartsWith("Lockstep resumed", StringComparison.Ordinal)) return "PAUSE";
-  if (text.StartsWith("Resync", StringComparison.Ordinal) || text.StartsWith("Desync", StringComparison.Ordinal) || text.StartsWith("No desync", StringComparison.Ordinal)) { if (text.StartsWith("Resync scheduled", StringComparison.Ordinal)) lock (gate) resyncs++; return "DESYNC"; }
+  if (text.StartsWith("Resync", StringComparison.Ordinal) || text.StartsWith("Desync", StringComparison.Ordinal) || text.StartsWith("No desync", StringComparison.Ordinal)) return "DESYNC";
   if (text.StartsWith("Compatibility", StringComparison.Ordinal) || text.StartsWith("Steam", StringComparison.Ordinal) || text.StartsWith("Could not connect", StringComparison.Ordinal) || text.StartsWith("Host compatibility", StringComparison.Ordinal)) return "NET";
   return "MOD";
  }
@@ -158,6 +159,40 @@ internal static class CoopLog {
  static void Stats() {
   string net = Session.NetStats();
   if (net.Length > 0) Write("NET", net);
+ }
+
+ /// <summary>Appends only confirmed digest mismatches, independently of Unity's log callback.</summary>
+ internal static void RecordDesync(int gameTick, long checkpoint, string peer, string hostDigest,
+  string guestDigest, IReadOnlyList<string> details) {
+  if (path.Length == 0) return;
+  string reportPath = Path.Combine(folder, Path.GetFileNameWithoutExtension(path) + " Desyncs.md");
+  try {
+   lock (gate) {
+    bool first = !File.Exists(reportPath);
+    using (var report = new StreamWriter(new FileStream(reportPath, FileMode.Append, FileAccess.Write, FileShare.Read), new UTF8Encoding(false))) {
+     if (report.BaseStream.Length == 0) report.WriteLine("# RimCoop — рассинхроны");
+     report.WriteLine();
+     report.WriteLine("## Тик " + gameTick + " · checkpoint " + checkpoint + " · " + peer);
+     report.WriteLine();
+     report.WriteLine(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture));
+     report.WriteLine();
+     report.WriteLine("    host  " + hostDigest);
+     report.WriteLine("    guest " + guestDigest);
+     foreach (var detail in details)
+      foreach (var line in detail.Replace("\r", "").Split('\n')) report.WriteLine("    " + line);
+    }
+    if (first)
+     foreach (var old in new DirectoryInfo(folder).GetFiles("RimCoop * Desyncs.md")
+      .Where(file => file.FullName != reportPath).OrderByDescending(file => file.LastWriteTimeUtc).Skip(KeepFiles - 1)) {
+      try { old.Delete(); } catch { }
+     }
+   }
+  } catch (Exception e) { Log.Warning("[RimCoop] Could not write the desync report: " + e.Message); }
+ }
+
+ internal static void ResyncCompleted(int checkpointTick, int peers, string reason) {
+  lock (gate) resyncs++;
+  Write("DESYNC", "Resync completed at tick " + checkpointTick + " with " + peers + " client(s): " + reason);
  }
 
  // ---- sessions ----

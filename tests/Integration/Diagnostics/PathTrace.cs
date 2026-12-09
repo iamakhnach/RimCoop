@@ -36,6 +36,7 @@ static class PathTrace {
  }
 
  internal static void Write(string pawn, string from, string to, string mode, int created, PawnPath? path, string kind) {
+  if (int.TryParse(pawn, out int id) && !QaScenarios.TracePawn(id)) return;
   string hash = Hash(path, out int nodes);
   Log.Message("[RimCoop QA PATH " + (Session.Hosting ? "HOST" : "CLIENT") + "] tick=" + Find.TickManager.TicksGame + " pawn=" + pawn
    + " from=" + from + " to=" + to + " mode=" + mode + " created=" + created + " " + kind + " found=" + (path != null && path.Found ? 1 : 0)

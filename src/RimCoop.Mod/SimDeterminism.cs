@@ -302,6 +302,26 @@ static class SharedEcologyRatePatch {
  static bool AllowFastEcology(bool enabled) => enabled && !Session.InSimulation;
 }
 
+// MapPreTick processes these cells in queue order. Vanilla serializes the
+// roof grid but drops pending collapse events when the map is reconstructed.
+[HarmonyPatch(typeof(Map), "ExposeComponents")]
+static class RoofCollapseQueueSavePatch {
+ const string SaveKey = "rimCoopPendingRoofCollapse";
+
+ static void Postfix(Map __instance) {
+  var pending = __instance.roofCollapseBuffer?.CellsMarkedToCollapse;
+  if (pending == null) return;
+
+  if (Scribe.mode == LoadSaveMode.Saving && Session.InCoopSession && pending.Count != 0) {
+   Scribe_Collections.Look(ref pending, SaveKey, LookMode.Value);
+  } else if (Scribe.mode == LoadSaveMode.LoadingVars) {
+   List<IntVec3>? saved = null;
+   Scribe_Collections.Look(ref saved, SaveKey, LookMode.Value);
+   if (saved != null) pending.AddRange(saved);
+  }
+ }
+}
+
 // Steady effects traverse the live cell list backwards. Its insertion order can
 // differ after moving or loading things. Give each filth its own rain roll.
 [HarmonyPatch(typeof(SteadyEnvironmentEffects), "DoCellSteadyEffects")]

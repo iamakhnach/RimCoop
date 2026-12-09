@@ -104,13 +104,13 @@ internal static class CoopUi {
  internal static string LinkRate(LinkStats link) =>
   T("Net.Rate", (link.SendBytesPerSecond / 1024d).ToString("0.0"), (link.ReceiveBytesPerSecond / 1024d).ToString("0.0"));
 
- internal static string LinkDetails(LinkStats link) {
+ internal static string LinkDetails(LinkStats link, string? tickDetails) {
   string Ms(int value) => value > 0 ? T("PingMs", value) : "—";
   int completed = link.ProbesAnswered + link.ProbesTimedOut;
   string timeouts = completed == 0 ? "—" : (100d * link.ProbesTimedOut / completed).ToString("0.#") + "% (" + link.ProbesTimedOut + "/" + completed + ")";
   string jitter = link.ProbesAnswered > 1 ? T("PingMs", link.JitterMs) : "—";
   return T("Net.Rtt", Ms(link.PingMs)) + "\n" + T("Net.Jitter", jitter) + "\n"
-   + T("Net.Ack", Ms(link.StepAckMs), link.TickBacklog) + "\n"
+   + (tickDetails == null ? "" : T("Net.StepAck", Ms(link.StepAckMs)) + "\n" + tickDetails + "\n")
    + LinkRate(link) + "\n"
    + T("Net.Queue", link.OutgoingFrames, link.IncomingFrames) + "\n"
    + T("Net.Timeouts", timeouts) + "\n" + T("Net.LossUnavailable");
@@ -157,8 +157,10 @@ internal static class CoopUi {
    case Session.Stage.Lobby: return (Session.Hosting ? T("StageLobbyHost") : T("StageLobbyGuest"), Good);
    case Session.Stage.Loading: return (T("StageLoading"), Warn);
    case Session.Stage.Playing:
+    if (Session.ClockFaulted) return (T("Lockstep.Faulted"), Bad);
     if (Session.PauseTitle.Length > 0) return (T("StageHeld", Session.PauseTitle), Warn);
     if (Session.SyncWarning.Length > 0) return (T("StageResync"), Warn);
+    if (Session.ClockStatus.Length > 0) return (T("Lockstep." + Session.ClockStatus), Warn);
     return (Session.Hosting ? T("StageHosting") : T("StagePlaying"), Good);
    default: return (T("StageOffline"), Subtle);
   }

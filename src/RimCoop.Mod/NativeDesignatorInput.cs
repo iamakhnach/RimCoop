@@ -238,18 +238,24 @@ internal static class InstallInput {
   if (!int.TryParse(c.Def.Substring(Prefix.Length), out int id)) return "Invalid install target";
   var thing = EditAddress.FindThing(id);
   if (thing == null || thing.Destroyed) return "The thing to install no longer exists";
+  if (thing is not MinifiedThing && thing is not Building) return "This thing cannot be installed";
+  if (thing.MapHeld != map) return "The thing to install is no longer on this map";
   List<BatchTarget> targets;
   try { targets = TargetList.Decode(c.Option); } catch (System.IO.InvalidDataException) { return "Invalid target list"; }
   if (targets.Count != 1 || targets[0].IsThing) return "Invalid cell";
   var cell = new IntVec3(targets[0].X, 0, targets[0].Z);
   if (!cell.InBounds(map)) return "Invalid cell";
   var rot = new Rot4(c.Target & 3);
-  var def = thing is MinifiedThing mini ? mini.InnerThing?.def : thing.def;
+  var inner = MinifyUtility.GetInnerIfMinified(thing);
+  var def = inner?.def;
   if (def?.installBlueprintDef == null) return "This thing cannot be installed";
+  // The game's lister indexes install blueprints by the underlying thing throughout the map.
+  // Reject a second order before wiping the target cell or spawning an unregistered blueprint.
+  if (map.listerBuildings.TryGetReinstallBlueprint(inner, out _))
+   return "This thing already has an install blueprint";
   GenSpawn.WipeExistingThings(cell, rot, def.installBlueprintDef, map, (DestroyMode)4); // the value Designator_Install passes
   if (thing is MinifiedThing minified) GenConstruct.PlaceBlueprintForInstall(minified, cell, map, rot, Faction.OfPlayer);
-  else if (thing is Building building) GenConstruct.PlaceBlueprintForReinstall(building, cell, map, rot, Faction.OfPlayer);
-  else return "This thing cannot be installed";
+  else GenConstruct.PlaceBlueprintForReinstall((Building)thing, cell, map, rot, Faction.OfPlayer);
   return null;
  }
 }

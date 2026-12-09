@@ -1,0 +1,472 @@
+# Инструкция по тестированию RimCoop
+
+Все команды ниже приведены для запуска из корня репозитория `Оригинал/RimCoop`. Для расследования отдельного расхождения используйте [процедуру разбора рассинхронов](../docs/DESYNC-ANALYSIS.md). Для проверки стороннего мода используйте [протокол совместимости](../docs/MOD-CHECK.md).
+
+## Выбор проверки
+
+| Что изменилось | С чего начать | Что подтверждает проверка |
+| --- | --- | --- |
+| Кодеки, рамки протокола, отпечатки сборок, модели команд | `dotnet run -c Release --project tests/RimCoop.Checks` | Контракты Core, обработку некорректных данных и целостность ресурсов |
+| Номера пакетов, порядок команд, пауза, подтверждения и checkpoint | `dotnet run -c Release --project tests/RimCoop.LockstepTests` | Логику Core; для поведения движка добавьте парный сценарий в игре |
+| Изменение симуляции, игрового патча или работы стороннего мода | Один сценарий из `--simulation --scenarios` либо мини-тест | Поведение выбранной операции у двух клиентов |
+| Гизмо, меню или окно | Один сценарий `--features` или ручная проверка двумя клиентами | Какие действия локальны и какие повторяются в общей симуляции |
+| Настройка новой колонии | `--setup` | Зеркалирование создания колонии в лобби |
+| Сборка перед выпуском | Выбранные сценарии, затем широкая проверка и отдельный `--soak` | Покрытие перечисленных сценариев и длительность сверенного интервала |
+
+Оба проекта Core запускаются целиком. Встроенного выбора отдельных проверок по имени у них нет. Полный каталог имён приведён ниже.
+
+## Игровой раннер
+
+Нужны macOS, .NET SDK, изолированная копия RimWorld в `QA/games` и одинаковый набор модов у двух клиентов. Для 1.7 берутся сборки 1.6 для компиляции и запускается Waylith из `QA/games/RimWorld17`; для него нужен Workshop Harmony. Без `QA_GAME` раннер выбирает 1.6. Версию фактически запущенной игры берите из строки запуска в журнале.
+
+| Команда после `bash tests/Integration/run.sh` | Назначение и признак завершения |
+| --- | --- |
+| Без аргументов | Два процесса, общий сценарий приказов, интерфейса, сохранения и повторного подключения. См. ожидаемые проверки ниже. |
+| `--simulation` | Сокращённый парный прогон без тура интерфейса. Проверяет паузу, групповые приказы, автосохранение, переподключение и остановку сессии. |
+| `--simulation --scenarios` или `--scenarios` | Сценарии симуляции. `QA_SCENARIOS` выбирает имена через запятую. Раннер также выполняет соответствующую базовую часть. |
+| `--features` | Парные проверки игровых действий. `QA_ONLY` выбирает имена `f-…` через запятую. Раннер также выполняет базовую часть. |
+| `--monkey` | Автоматический обход окон и кнопок гостя. `QA_MONKEY=tab-Work,world` сужает обход. Смотрите `ui-monkey` и результаты конкретных состояний. |
+| `--soak [N]` | Продолжительная симуляция после базового сценария, по умолчанию 12 000 тиков. Пример для выпускной цели — `--simulation --soak 1000000`. Указывайте фактически сверенный интервал и конфигурацию. |
+| `--gravship` | Отдельный сценарий Odyssey. Проверяет ограничения гостя, запуск, ритуал, прибытие, посадку двух кораблей, повторную готовность, конкуренцию и отмену. Состояния этапов сравниваются в двух журналах. |
+| `--setup` | Зеркало шагов создания колонии и совпадение состава пешек. `QA_SETUP_PREVIEW=1` включает проверку предпросмотра, `QA_SETUP_HOLDSITE=1` оставляет время на экран выбора места, `QA_SETUP_START=1` добавляет запуск колонии. |
+| `--ui` | Один клиент, русский интерфейс, открытие экранов в главном меню. Завершение отмечено `QA UITOUR DONE`. |
+| `--manual` | Запускает два клиента и открывает лобби. Итог ручного сценария записывает проверяющий. |
+| `--selftest` | Проверяет распознавание хороших и заведомо плохих синтетических журналов оценщиком. Игра не запускается. |
+| `--score DIR` | Повторно оценивает существующие `host.log` и `guest.log`. Для сценария укажите те же режим и фильтры, что в исходном запуске. Игра не запускается. |
+| `--no-build` | Последний аргумент запуска. Использует уже собранную QA-версию из `src/RimCoop.Mod/bin/QA/net472`. Проверьте происхождение этой сборки. |
+
+Пример узкого запуска и разбора уже записанной пары журналов.
+
+```bash
+QA_GAME=1.7 QA_PACKS=core QA_SCENARIOS=s-install-race QA_TRACE=off \
+  bash tests/Integration/run.sh --simulation --scenarios
+
+QA_PACKS=core QA_SCENARIOS=s-install-race \
+  bash tests/Integration/run.sh --simulation --scenarios --score "/абсолютный/путь/к/прогону"
+```
+
+| Переменная | Значение |
+| --- | --- |
+| `QA_ROOT`, `QA_PORT` | Корень тестовой среды и локальный порт, по умолчанию 30513. Для параллельных запусков нужны отдельные корни и порты. |
+| `QA_FOCUSED=1` | Только один сценарий из `QA_SCENARIOS` с `--scenarios`. Запускается сразу после общего checkpoint. Фоновая проверка автосохранения отключена. Раннер проверяет результат сценария, совместные дайджесты и состояние обеих сторон. |
+| `QA_GAME`, `RIMWORLD_APP` | Версия игры для раннера и исходная копия приложения 1.6 при отсутствии тестовой копии. |
+| `QA_DLC`, `QA_PACKS` | Подключить DLC в базовом режиме и выбрать их набор. `core` оставляет базовую игру при запуске режима, который обычно включает DLC. |
+| `QA_MODS` | Пакеты дополнительных модов через пробел, в нужном порядке. В 1.7 Harmony подключается раннером. |
+| `QA_SAVE` | Абсолютный путь к стартовому `.rws` для базового, сценарного и длительного прогонов. Копия сохраняется в каталоге прогона и загружается в тестовом профиле хоста. |
+| `QA_TIMEOUT` | Лимит ожидания сценария в секундах. Имеет смысл отличать лимит ожидания от зависания симуляции. |
+| `QA_TRACE`, `QA_UIWRITES` | `off` оставляет периодические дайджесты, `full` включает подробные игровые трассы. `QA_UIWRITES=1` добавляет поиск записей в игровое состояние из интерфейса. |
+| `QA_HOST_ARGS`, `QA_GUEST_ARGS` | Дополнительные аргументы только указанного процесса. Для сопоставимой трассы `-rimcoopdesynctrace` передайте обоим. |
+
+## Каталог интеграционных проверок
+
+Полный сценарий проверяет следующие группы. Точные имена совпадают со строками `QA CHECK` и `QA HOSTCHECK`.
+
+| Группа | Проверки |
+| --- | --- |
+| Сессия | `paused-order`, `resume-after-pause`, `session-alive`, `session-alive-after-ui`, `guest-reconnect`, `guest-pause-notice`, `stop-resumes-clock`. Хост проверяет `host-autosave` и `join-pause-notice`. |
+| Карта и приказы | `map-reroll`, `map-preview-button`, `dev-tools`, `grouped-designation`, `grouped-build`, `zone-designator`, `float-order`, `rejected-order-notice`, `job-order`. |
+| Исследования и настройки | `research-intercepted`, `research-tab`, `apparel-policy`, `medical-field`, `native-storage-edit`, `native-rename`, `native-policy-new`, `native-gizmo`. |
+| Диалоги, способности, караван и кровать | `dialog-pending`, `dialog-open`, `dialog-tree-choice`, `dialog-letter-choice`, `dialog-name`, `dialog-quest-accept`, `ability-cast`, `caravan-form`, `call-bed-owner`. Хост проверяет `dialog-host-pending`, `dialog-host-presence`, `dialog-host-resolved`, `dialog-host-name`. |
+
+`--simulation` ожидает `paused-order`, `resume-after-pause`, `grouped-designation`, `grouped-build`, `session-alive`, `guest-reconnect`, `guest-pause-notice`, `stop-resumes-clock` и две проверки хоста `host-autosave`, `join-pause-notice`.
+
+### Сценарии симуляции
+
+| Сценарий | Что воспроизводит |
+| --- | --- |
+| `s-fire`, `s-explosion`, `s-lightning` | Пожар, взрыв и удар молнии, их воздействие на клетки и объекты. |
+| `s-blood`, `s-filth` | Появление крови, распространение и изменение состояния загрязнений. |
+| `s-raid`, `s-predator`, `s-disease`, `s-mental` | Рейд, хищника, болезнь и психический срыв. |
+| `s-crops`, `s-tame-hunt` | Посевы и растительность, приручение и охоту. |
+| `s-mechanitor`, `s-babies`, `s-slaves` | Действия механитора, младенцев и рабов с соответствующими DLC. |
+| `s-install-race` | Конкурирующие команды установки одного объекта. Проверяет единственный чертёж, его отмену и повторную установку. |
+| `s-beam-target` | Один залп Beam Graser по движущейся пешке. Требует Biotech. |
+| `s-roof-collapse` | Один взрыв убирает опору крыши 3×3. Проверяет фактическое обрушение и итоговый щебень. |
+| `s-hauling` | Конкуренцию двух пешек за перенос стали, древесины и блоков. Проверяет фактическую доставку на склад и согласованность состояния. |
+| `s-<пакет>-<группа>` | Обход определений. Пакеты `core`, `royalty`, `ideology`, `biotech`, `anomaly`, `odyssey`. Группы `incidents`, `conditions`, `creatures`, `buildings`, `items`, `abilities`. Выбирайте пакет, который действительно загружен. |
+
+Узкие парные проверки на RimWorld 1.7. При сравнении сборок передайте обеим командам одинаковый `QA_SAVE` с копией тестового сейва и совпадающим набором модов.
+
+```bash
+QA_GAME=1.7 QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-hauling \
+  QA_MODS=Memegoddess.PickUpAndHaul QA_TRACE=off bash tests/Integration/run.sh --scenarios
+
+QA_GAME=1.7 QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
+  QA_TRACE=off bash tests/Integration/run.sh --scenarios
+```
+
+- `s-hauling` подготавливает двух грузчиков и 24 стопки по 5 единиц с критическим складом. За 6 000 тиков до склада должны дойти минимум 30 единиц. Проверьте `s-hauling delivered`, одинаковый `SCENSTATE` и отсутствие рассинхронов. Для проверки конкретного патча Pick Up And Haul задайте `QA_HOST_ARGS=-rimcoophaultrace QA_GUEST_ARGS=-rimcoophaultrace`. В этом режиме первый грузчик получает задание от нативного WorkGiver мода для первой стопки. Записи `QA HAUL` отмечают выбор кандидата, выгрузку и укладку для ID подготовленных стопок. При слиянии запись укладки показывает ID итоговой стопки. Отсутствие этапа для исходного ID оставляет путь этой стопки непроверенным.
+- `s-install-race` проверяет установку обогревателя в двух разных клетках, отказ дубликата, отмену и успешную повторную установку. Узкий режим дополнительно загружает новый checkpoint и требует одинаковые строки `QA INSTALL ... loaded=True` у хоста и гостя с ID того же обогревателя и чертежа. QA запрашивает checkpoint на паузе сразу после повторной установки, пока строитель не выполнил чертёж. Любой `DESYNC at tick` остаётся FAIL.
+- Для `s-camp-wander` задайте `QA_PACKS=odyssey QA_SCENARIOS=s-camp-wander`. Один караван разбивает лагерь на соседней клетке. В `QA CAMP` сверяются два первых диких животных по ID, их задания, цели, Toil и маршрут до и после 600 тиков. Для трассы только этих животных добавьте `QA_HOST_ARGS='-rimcoopjobtrace -rimcooppathtrace' QA_GUEST_ARGS='-rimcoopjobtrace -rimcooppathtrace'`. PASS требует появления лагеря, двух животных и наблюдаемого изменения хотя бы одного состояния, при совпадающем состоянии и отсутствии рассинхронов.
+- Для `s-wild-spawn` задайте `QA_SCENARIOS=s-wild-spawn` с `QA_PACKS=core`. После загрузки общего checkpoint фикстура очищает участок в радиусе четырёх клеток и один раз вызывает нативную проверку спавна на плодородной клетке. Ищите совпадающие `QA PLANT` с `ok=1` и `QA WILD` с ID, координатами и видом растения. FAIL, если растение не появилось либо состояния разошлись.
+- Для `s-beam-target` задайте `QA_PACKS=biotech QA_SCENARIOS=s-beam-target` в той же команде. Фикстура ставит стрелка и муффало на открытой площадке, задаёт муффало маршрут и делает один залп. Ищите `QA BEAM` с координатами прицела и попадания, `hits` больше нуля, `movedTarget=True`, совпадающие состояния и отсутствие рассинхронов.
+- Для `s-roof-collapse` используйте ту же команду с `QA_SCENARIOS=s-roof-collapse`. Фикстура выбирает изолированное место, ставит деревянную опору и девять клеток крыши, затем запускает один взрыв. За 1 500 тиков в `QA ROOF` должны появиться `roofs=0` и список щебня с ID, клетками и толщиной сразу после обрушения, а `SCENSTATE` должен совпасть у обеих сторон. `-rimcooprooftrace` на обеих сторонах пишет в `QA BLAST` порядок вызовов обработки целей этого взрыва и очередь обрушений до её обработки.
+- `-rimcoopplanttrace -rimcoopplantfrom=93660 -rimcoopplantto=93720` на обеих сторонах ограничивает записи `QA PLANT` заданным диапазоном тиков. Сверяйте checkpoint, пакет, карту, клетку, курсор, состояние RNG на входе и выходе, состояние клетки до проверки и растение после проверки. Для старого случая нужен сейв перед событием с тем же игровым состоянием.
+- Для `s-id-deathrest` задайте `QA_PACKS=biotech QA_SCENARIOS=s-id-deathrest` в той же команде. Однократно выполняется первый шаг старого прогона `sweep:biotech:items:0`: создать колониста и подать ему Deathrest Capacity Serum. Отказ от применения допустим. За 600 тиков последовательность `QA THINGID` из диапазона, начинающегося со счётчика фикстуры, должна совпасть по checkpoint, тику, ID и признаку общей симуляции. Стек нужен для расследования несовпадения, поскольку JIT может встраивать разные вызовы у хоста и гостя. `QA ID FIXTURE` содержит счётчик до и после команды.
+- `-rimcoopthingids=152960:153000` на обеих сторонах пишет `QA THINGID` с тиком, checkpoint, пакетом, выданным ID, признаком общей симуляции и стеком вызова. Максимум 256 последовательных ID. При повторе на другой фикстуре подставьте диапазон её счетчика. В этих двух режимах включайте только нужную пробу через `QA_HOST_ARGS` и `QA_GUEST_ARGS`.
+
+### Сценарии игровых действий
+
+| Область | Имена для `QA_ONLY` |
+| --- | --- |
+| Заключённые, животные, рассказчик и режим разработчика | `f-prisoner-mode`, `f-animal-training`, `f-animal-master`, `f-storyteller`, `f-devmode-off` |
+| Идеология и ритуалы | `f-ideo-role`, `f-ritual-start`, `f-dryad-caste`, `f-ideo-reform`, `f-psychic-ritual` |
+| Развитие, гены, королевские возможности | `f-growth-moment`, `f-gene-assembler`, `f-royal-permit` |
+| Медицина и задания | `f-surgery`, `f-bill-on-pawn`, `f-bill-reorder`, `f-bill-paste` |
+| Карта и инвентарь | `f-gizmo-selection`, `f-gear-drop`, `f-gear-eat`, `f-fire-at-ground`, `f-storage-group`, `f-mod-filter`, `f-place-designator` |
+| Мир, транспорт и караваны | `f-world-target-menu`, `f-caravan-policy`, `f-world-menu`, `f-arrival-action`, `f-shuttle-launch`, `f-caravan-camp` |
+
+Дополнительно `QaFeatures` определяет сценарии ниже. Для обязательной оценки отдельного действия
+укажите его явно в `QA_ONLY`. Список обязательных проверок по умолчанию в раннере уже списка сценариев в коде.
+
+| Область | Дополнительные имена |
+| --- | --- |
+| События, социальные действия и торговля | `f-irbm-assembly`, `f-chat`, `f-trade`, `f-ping`, `f-reward-prefs`, `f-host-only-window` |
+| Цвет, стиль и внешний вид | `f-eyedropper`, `f-light-color`, `f-area-color`, `f-styling`, `f-mech-color`, `f-building-style` |
+| Allow Tool | `f-at-drag`, `f-at-context`, `f-at-allowall`, `f-at-stripmine`, `f-at-hunt`. Требуется активный мод и его зависимости. |
+
+### Встроенные проверки и диагностика
+
+| Где | Назначение и запуск |
+| --- | --- |
+| `Session/QaLockstepSmoke`, `Session/QaSetupMirror`, `Scenarios/LockstepCommandProbe` | Запуск хоста и гостя, шаги настройки и основной сценарий. Управляются обычными режимами раннера. `-rimcoopsaveprobe` на QA-хосте включает отдельный снимок сохранения. |
+| `Session/GameSmoke`, `Session/ClientSmoke`, `Fixtures/*` | Прежний smoke с обменом файлами: приказы, ближний и дальний бой, работа, зоны, назначения, исследования и сохранение. В QA-сборке хост запускает игру с `-quicktest -rimcoopqa -rimcoopqacase=/абсолютный/путь/case`, гость использует `-rimcoopqaclient` и тот же `-rimcoopqacase`. Используйте два чистых тестовых профиля, новую папку обмена и порт 30513. `GameSmoke` поддерживает одиночный запуск `-quicktest -rimcoopqa` со своим тестовым соединением. |
+| `Scenarios/Points12Smoke` | Добыча, области, расписание, исследования, готовка и сохранение заданий и счетов. Два тестовых профиля используют новый общий `-rimcoopqacase=…` и порт 30514. Хост получает `-quicktest -rimcoopqapoints12`, гость получает `-rimcoopqapoints12client`. Ожидаются совпадение сохранённых настроек и итоговые строки `RimCoop POINTS12` с PASS. |
+| `Scenarios/DevCheck`, `UI/PreviewCheck` | `-rimcoopqadevcheck` запускает отдельную проверку инструментов разработчика. `-rimcoopqadeveveryone` на хосте и `-rimcoopqadevexpect` на госте проверяют гостевые права. `-rimcoopqapreviewcheck` включает отдельную проверку предпросмотра. |
+| `UI/UiTour`, `UI/QaUiMonkey`, `Session/QaNoLinks` | Тур окон, обход действий и блокировка внешних ссылок при QA. Используются `--ui` и `--monkey`. |
+| `Scenarios/QaScenarios`, `QaFeatures`, `QaGravship`, `QaDialogs` | Сценарии симуляции, действия, полёт и диалоги. Встроены в соответствующие режимы раннера. |
+| `Diagnostics/JobTrace`, `PathTrace`, `PlantTrace`, `MoodTrace`, `RandCallTrace` | `QA_TRACE=full` для подробных трасс или отдельные флаги `-rimcoopjobtrace`, `-rimcooppathtrace`, `-rimcoopplanttrace`, `-rimcoopmoodtrace`, `-rimcooprandsitesfull` для выбранной подсистемы. |
+| `Diagnostics/FilthTrace`, `PawnGenTrace`, `ModScanReport` | Отдельные флаги `-rimcoopfilthtrace`, `-rimcooppawngentrace`, `-rimcoopqamodscan` для загрязнений, генерации пешек и отчёта сканера модов. |
+| `Diagnostics/UiWriteProbe`, `UiWriteTargets`, `UiLeakProbe`, `MapGenTrace`, `PathGridGuard`, `QaPatchCoverage`, `QaPageTrace`, `QaTendProbe` | Служебные пробы записей интерфейса, генерации карты, сетки путей, покрытия патчей, навигации и лечения. Условия срабатывания определены в исходниках. `QA_UIWRITES=1` включает подробную трассу записей интерфейса. |
+| Потеря пакета и принудительная сверка | QA-гость с `-rimcoopdropstep` пропускает один пакет с тиками. `-rimcoopforcedesync` подменяет один дайджест. Эти флаги передаются через `QA_GUEST_ARGS` по одному. Ожидаемые свидетельства восстановления описаны в [протоколе расследования](../docs/DESYNC-ANALYSIS.md). |
+
+### Проверки инструментов разработчика
+
+Отдельный `DevCheck` ожидает активную тестовую колонию и флаг `-rimcoopqadevcheck`. Сравнивайте итоги только для той роли и уровня доступа, с которыми выполнен сценарий. Именованные проверки из исходника:
+
+`god-on`, `god-build`, `repair`, `god-off`, `last-tab`, `spawn-thing`, `spawn-limit`, `spawn-pawn`, `kill`, `resurrect`, `wound`, `tend`, `heal`, `disease`, `needs`, `ignite`, `grow`, `area-grow`, `area-limit`, `journal-area`, `weather`, `extinguish`, `teleport`, `destroy`, `research`, `research-specific`, `incident`.
+
+## Оценка результата
+
+| Оценка | Что записать |
+| --- | --- |
+| **PASS** | Ожидаемое действие произошло, проверены оба клиента и все заявленные условия выполнены. Для сценария с намеренной поломкой укажите ожидаемую ошибку и подтверждение восстановления. |
+| **FAIL** | Есть конкретное нарушенное условие, различие состояния, неожиданное исключение или нарушение порядка. Приложите первую различающуюся операцию, а при её отсутствии первый отличающийся дайджест. |
+| **TIMEOUT** | Сценарий не завершился в заданный срок. Запишите последний этап, последний общий тик и место остановки. |
+| **BLOCKED** | Не хватает нужной сборки, DLC, мода, платформы или тестовых данных. |
+| **SKIP / NOT RUN** | Проверка пропущена по указанной причине либо не запускалась. Строка раннера с `PASS skipped` не подтверждает покрытие самой механики. |
+
+Для каждого прогона укажите версии игры, RimCoop, протокола и модов, платформы клиентов, режим, исходный сейв и seed, ожидаемый результат и фактические свидетельства. В `QA/results/runs/<запуск>` лежат вердикт, журналы и собственные профили. Для тиков указывайте шаг сверки, первый и последний совпавшие тики и разрывы наблюдения. При периодической сверке интервал между совпавшими контрольными точками не доказывает совпадение каждого промежуточного тика.
+
+## Как добавить тест
+
+1. Выберите проект по уровню проверки. Игровые проверки размещайте в подходящей папке `Integration/`.
+2. Задайте воспроизводимую исходную ситуацию, одно проверяемое условие или связанный набор условий и наблюдаемый критерий завершения. Для исправления ошибки опишите, как тест обнаруживает её на исходной сборке.
+3. Для интеграционного сценария добавьте стабильное имя в код сценария и ожидаемые проверки раннера, если он управляет запуском. Проверьте, как обрабатываются отсутствующие зависимости, тайм-аут и пропуск проверки.
+4. В том же изменении обновите эту инструкцию. Укажите назначение, точную команду и аргументы, зависимости, fixture, критерий PASS/FAIL и признаки в журналах. Для нового теста Core внесите его точное имя в каталог ниже.
+
+## Полный список RimCoop.Checks
+
+- `snapshot roundtrip with Unicode and identities`
+- `pawn digest is order-independent and detects gameplay state changes`
+- `diagnostic journal bounds work per tick and preserves chronological order`
+- `snapshot carries and validates pawn digest`
+- `lobby setup UI and world mirror state roundtrip`
+- `native game checkpoint transfers in bounded ordered chunks`
+- `native game checkpoint rejects reordered chunks`
+- `native game checkpoint rejects checksum mismatch`
+- `fragmented TCP reads`
+- `oversized frame rejected before allocation`
+- `negative frame length rejected`
+- `truncated frame rejected`
+- `unknown message rejected`
+- `wrong protocol rejected`
+- `wrong token rejected`
+- `different build rejected`
+- `a mods refusal carries the guest's mod list`
+- `trailing command payload rejected`
+- `duplicate pawn IDs rejected`
+- `NaN health rejected`
+- `loopback handshake, snapshot, command, reconnect`
+- `a mods refusal brings the host's settings, one frame per mod`
+- `admission rule: known players, right code, no code, wrong code`
+- `hello carries the player's key and name; an older hello reads without them`
+- `host decides at the door: waiting, let in, known without code, refused`
+- `a listener without TCP opens no port`
+- `network duplicate sequence disconnects sender`
+- `host denies control without permission`
+- `host rejects invalid speed`
+- `host executes permitted pause`
+- `map terrain, fog, roof and rotated footprint roundtrip`
+- `partial transfer never replaces visible map`
+- `missing tile chunk prevents commit`
+- `duplicate tile chunk rejected`
+- `stale map revision rejected`
+- `wrong revision chunk rejected`
+- `entity removal and map switch replace prior state`
+- `duplicate entity identities rejected`
+- `entity outside map rejected`
+- `terrain palette overflow rejected`
+- `invalid chunk alignment rejected`
+- `receiver reset permits reconnect from revision 1`
+- `maximum map fits individual bounded frames`
+- `multi-batch entity snapshot`
+- `map snapshot over real TCP with backpressure`
+- `intent and result roundtrip`
+- `same command retry executes once`
+- `command ID cannot be reused for another destination`
+- `denied command stays denied on retry after permission changes`
+- `expired connection scope never executes`
+- `evicted ID never executes twice`
+- `out of order command rejected`
+- `new command ID executes after a denial`
+- `separate connections have independent command IDs`
+- `execution rejection is returned and cached`
+- `unknown order and invalid ID rejected by decoder`
+- `control permissions and draft state snapshot roundtrip`
+- `dense colony supports more than previous 32768 entity limit`
+- `delta atomically updates terrain flags and entities`
+- `delta tombstone removes entity`
+- `unchanged map delta contains only begin and end`
+- `palette or topology change requires full snapshot`
+- `baseline mismatch triggers explicit recovery`
+- `duplicate delta chunk rejected without publishing`
+- `missing delta chunk prevents commit`
+- `unknown tombstone rejected`
+- `stale or wrong delta revision rejected`
+- `publisher sends delta only after exact ACK`
+- `publisher recovery forces full snapshot`
+- `recovery replaces invalid high local revision`
+- `map switch uses full snapshot after acknowledged baseline`
+- `one-object delta greatly reduces payload`
+- `ACK pipeline over TCP applies delta and confirms baseline`
+- `building catalogue roundtrip with material costs`
+- `duplicate building defs rejected`
+- `duplicate building materials rejected`
+- `build command definition and material roundtrip`
+- `retry cannot change building material`
+- `building permission is separate from command acceptance`
+- `combat target and style roundtrip`
+- `retry cannot change attack target`
+- `relation and downed state roundtrip`
+- `invalid faction relation rejected`
+- `corpse identity survives full and delta transfer`
+- `invalid corpse self identity rejected`
+- `entity faction change is replicated in delta`
+- `invalid entity relation rejected`
+- `colony task and target roundtrip`
+- `task marks survive full and delta transfer`
+- `mining cell marker survives delta without revealing terrain`
+- `unknown work flag rejected`
+- `pawn hunting mark roundtrip`
+- `task retry cannot change work type`
+- `outdated rendered map is preserved in command envelope`
+- `busy consumer resumes bounded incoming queue without disconnect`
+- `zone intent rectangle and target roundtrip`
+- `stockpile metadata and membership full roundtrip`
+- `growing toggles and crop roundtrip`
+- `zone settings delta preserves old map until commit`
+- `zone creation and deletion through deltas`
+- `zone expansion updates membership delta`
+- `missing full zone frame rejected`
+- `missing delta zone frame retains previous revision`
+- `duplicate zone frame rejected`
+- `unknown zone membership rejected`
+- `invalid zone priority and duplicate filter rejected`
+- `zone rectangle retry cannot change corner`
+- `zone catalogue roundtrip`
+- `world busy/resume envelope roundtrip`
+- `invalid world scope rejected`
+- `result scope identifies retired command channel`
+- `retired ACK cannot establish old world baseline`
+- `retired ACK must match known map and revision`
+- `rotated scope denies old ID and allows fresh order`
+- `world reset abandons partial map and allows reused entity ID`
+- `work priority and schedule state roundtrip`
+- `disabled work remains disabled after roundtrip`
+- `disabled work with active priority rejected`
+- `out of range priority rejected`
+- `unknown timetable assignment rejected`
+- `incomplete timetable rejected`
+- `duplicate worker identity rejected`
+- `duplicate work definition rejected`
+- `work column length mismatch rejected`
+- `work state scope and map required`
+- `work and schedule intent roundtrip`
+- `schedule retry cannot change assigned hour`
+- `work mode is permission guarded and deduplicated`
+- `null native assignment label is rejected cleanly`
+- `work decoder bounds worker count before allocation`
+- `research catalogue and fractional progress roundtrip`
+- `unknown current research rejected`
+- `duplicate research definitions rejected`
+- `research nonfinite progress rejected`
+- `research invalid cost rejected`
+- `finished research cannot remain active`
+- `finished research cannot be available`
+- `research count bounded before decoding`
+- `research trailing bytes rejected`
+- `research state requires valid scope`
+- `research intent roundtrip and conflicting retry`
+- `research permission rejection is cached`
+- `production queue and native bill identity roundtrip`
+- `production queue order preserved`
+- `duplicate native bill identity rejected across tables`
+- `duplicate table identity rejected`
+- `duplicate recipe rejected`
+- `production scopes cannot be empty`
+- `production map cannot be empty`
+- `production mode bounds rejected`
+- `production store bounds rejected`
+- `negative native repeat count rejected`
+- `production invalid skill ranges rejected`
+- `nonfinite ingredient search radius rejected`
+- `native bill limit enforced`
+- `production table count bounded before allocation`
+- `production trailing bytes rejected`
+- `production bill survives unavailable recipe catalogue`
+- `production Unicode table labels preserved`
+- `bill identity and table target in intent roundtrip`
+- `bill retry cannot select a different native bill`
+- `bill permission denial cannot execute on retry`
+- `storage quality and hit points survive full snapshot`
+- `storage filter ranges update atomically through delta`
+- `reversed storage quality rejected`
+- `unknown storage quality rejected`
+- `reversed storage hit points rejected`
+- `nonfinite storage hit points rejected`
+- `storage hit points outside normalized range rejected`
+- `storage range intent carries both endpoints`
+- `bill ingredient filter roundtrip`
+- `unknown bill ingredient selection rejected`
+- `duplicate bill ingredient definition rejected`
+- `duplicate allowed bill ingredient rejected`
+- `content fingerprints preserve active load order`
+- `content fingerprint changes for mod XML`
+- `content fingerprint changes for mod DLL`
+- `content fingerprint changes for game assembly`
+- `content fingerprint includes saved mod settings`
+- `content fingerprint excludes RimCoop's own settings (player name, last address)`
+- `content fingerprint excludes ModsConfig (version and DLC list per computer)`
+- `content fingerprint excludes Finder and Explorer files`
+- `a mod installed twice (id_steam) matches the same mod with the plain id`
+- `official content identified by id only`
+- `explicit settings list ignores other files and folder names`
+- `game version text replaces the assembly digest`
+- `content fingerprint excludes personal preferences`
+- `content fingerprint excludes mod documentation`
+- `content fingerprint independent of installation path`
+- `content fingerprint detects added definition files`
+- `player list carries the host's cheat access for guests`
+- `cursor frames round-trip and reject broken numbers`
+- `cursor frames carry the world map and the selection`
+- `desync report carries a packed breakdown and stays readable without one`
+- `desync breakdown names only the differing entries`
+- `desync cause names the first object event that happened on one side only`
+- `xml line endings and byte-order mark do not change the fingerprint`
+- `report names each file of a small mod`
+- `content fingerprint rejects missing content pack`
+- `forced native pause is distinct from requested speed`
+- `pause reason length bounded`
+- `allowed area bitset and assignment roundtrip`
+- `home area is explicitly read only`
+- `unrestricted pawn assignment survives roundtrip`
+- `temporarily ignored area remains assigned`
+- `unknown assigned area rejected`
+- `duplicate allowed area identity rejected`
+- `duplicate area pawn identity rejected`
+- `area cell payload length checked`
+- `area padding bits cannot contain phantom cells`
+- `area dimensions bounded before allocation`
+- `area scope required`
+- `allowed area maximum map fits network budget`
+- `area truncated bitset rejected`
+- `area trailing bytes rejected`
+- `area rectangle endpoints preserved in command`
+- `area retry cannot replace its target`
+- `area assignment needs pawn permission`
+- `area painting needs colony permission`
+- `time permissions cannot edit colony or pawns`
+- `unknown future command is denied by default`
+- `pawn policy state roundtrip preserves all settings`
+- `unavailable policy tracker encoded explicitly`
+- `unknown assigned policy rejected`
+- `food cannot reference an apparel policy`
+- `drug cannot reference a food policy`
+- `duplicate opaque policy key rejected`
+- `unknown policy kind rejected`
+- `invalid medical care category rejected`
+- `invalid hostility response rejected`
+- `duplicate pawn policy row rejected`
+- `pawn policy catalogue bounded before allocation`
+- `pawn policy scope is required`
+- `pawn policy trailing bytes rejected`
+- `policy assignment intent preserves opaque identity`
+- `pawn policies require pawn permission`
+- `opaque identity is stable for live object`
+- `opaque identity does not alias equal native values`
+- `deleted policy key cannot resolve recreated policy`
+- `world reset retires all opaque policy references`
+- `catalogue refresh preserves only live reference keys`
+- `forced apparel count preserved in policy snapshot`
+- `forced apparel count bounds rejected`
+- `release forced apparel uses pawn permission`
+- `research categories can have simultaneous active projects`
+- `same research category cannot have two active projects`
+- `completed project cannot remain active in any category`
+- `bill advanced options survive full snapshot`
+- `bill cannot refer to deleted storage token`
+- `bill storage and counting groups preserved independently`
+- `recipe style variants retain distinct keys`
+- `bill invalid advanced ranges rejected`
+- `bill invalid worker group rejected`
+- `duplicate special ingredient filters rejected`
+- `command option participates in retry identity`
+- `transport RTT works while neither game polls frames`
+- `burst of 600 commands does not disconnect the sender`
+- `grouped designation targets fit one command envelope`
+- `mod compatibility list parses entries, notes and paragraphs`
+- `mod compatibility lookup ignores case, duplicate suffixes and falls back to the Workshop id`
+- `mod compatibility list rejects unknown status, automatic status, duplicates and wrong root`
+- `only translation packages get automatic OK`
+- `mod compatibility verdict: official, listed, no code, scanned`
+- `mod lists roundtrip and their differences are named`
+- `refusals name their reason and carry the host's mod list`
+- `lobby busy state and overlay fields roundtrip and are bounded`
+- `lobby setup state and setup pieces roundtrip and are bounded`
+- `lobby screen frames, acknowledgements and pointers roundtrip and are bounded`
+- `mod scan finds player-local state and knows interface code by name`
+- `mod scan flags randomness outside Rand, wall-clock time and threads only`
+- `shipped mod compatibility list is valid and has Russian and English notes for every mod`
+- `mod compatibility texts exist in both languages`
+- `settings values without a file of their own change the compatibility fingerprint, independent of order`
+
+## Полный список RimCoop.LockstepTests
+
+- `step batch round-trips header and command order`
+- `step batch rejects invalid tick counts`
+- `step batch rejects trailing payload`
+- `ready, rand, desync and lock messages round-trip`
+- `desync rejects an invalid digest`
+- `resync request round-trips and validates`
+- `host advances its tick when issuing a batch`
+- `host refuses to issue while paused`
+- `host applies backpressure for a slow peer`
+- `host ignores stale and future acknowledgements`
+- `client accepts sequential batches`
+- `client rejects a batch that skips ticks`
+- `paused batches cannot be replayed or skipped at the same tick`
+- `digest schedule fires every interval`
+- `filth snapshot round-trips`
+- `pather snapshot round-trips`
+- `zero-tick command batch round-trips and keeps the clock`
+- `host issues paused commands even with a full window`
+- `routing queues, answers or rejects each command kind`
+- `command retries return the final execution outcome`
+- `target list round-trips cells and things`
+- `target list rejects malformed input`
+- `stable object keys match across instances and keep the wire format`
+- `idle peer keeps the connection alive from its writer thread`
+- `guests can never send the host-only save sync`
+- `checkpoints travel compressed and survive the round trip`
+- `checkpoint revisions advance within one connection and reset on reconnect`

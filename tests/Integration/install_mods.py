@@ -1,4 +1,4 @@
-"""Clones mods into the QA test game (used by qa/run.sh for QA_MODS).
+"""Clones mods into the QA test game (used by tests/Integration/run.sh for QA_MODS).
 
 Usage: install_mods.py DEST_MODS_DIR WORKSHOP_DIR GAME_MODS_DIR PACKAGE_ID...
 Each mod folder is found by the root <packageId> of its About/About.xml (not a dependency's) and

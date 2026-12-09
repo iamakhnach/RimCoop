@@ -45,15 +45,17 @@ public sealed class GameCheckpointReceiver {
  public int Received=>buffer==null?0:checked((int)buffer.Length);
  /// <summary>The size of the checkpoint being received (0 when none is).</summary>
  public int Expected=>buffer==null?0:expected;
- public void Reset(){buffer?.Dispose();buffer=null;hash=null;expected=0;revision=0;}
+ public void Reset(){ClearTransfer();LastRevision=0;}
+ void ClearTransfer(){buffer?.Dispose();buffer=null;hash=null;expected=0;revision=0;}
  public byte[]? Accept(Frame frame){
   if(frame.Kind==Kind.GameStateBegin){
-   Reset();Wire.Decode(frame.Payload,r=>{revision=r.ReadInt64();expected=r.ReadInt32();hash=r.ReadBytes(32);if(revision<1||expected<1||expected>GameCheckpointWire.MaxBytes||hash.Length!=32)throw new InvalidDataException("Invalid game checkpoint header");return true;});buffer=new MemoryStream(expected);return null;
+   if(Active)throw new InvalidDataException("Previous game checkpoint transfer is incomplete");
+   Wire.Decode(frame.Payload,r=>{revision=r.ReadInt64();expected=r.ReadInt32();hash=r.ReadBytes(32);if(revision<=LastRevision||expected<1||expected>GameCheckpointWire.MaxBytes||hash.Length!=32)throw new InvalidDataException("Invalid game checkpoint header");return true;});buffer=new MemoryStream(expected);return null;
   }
   if(buffer==null||hash==null)throw new InvalidDataException("Game checkpoint has no header");
   if(frame.Kind==Kind.GameStateChunk){Wire.Decode(frame.Payload,r=>{long id=r.ReadInt64();int offset=r.ReadInt32(),length=r.ReadInt32();if(id!=revision||offset!=buffer.Length||length<1||length>GameCheckpointWire.ChunkBytes||length>expected-offset)throw new InvalidDataException("Invalid game checkpoint chunk");byte[] bytes=r.ReadBytes(length);if(bytes.Length!=length)throw new EndOfStreamException();buffer.Write(bytes,0,bytes.Length);return true;});return null;}
   if(frame.Kind!=Kind.GameStateEnd)throw new InvalidDataException("Unexpected game checkpoint frame");
-  long ending=Wire.Decode(frame.Payload,r=>r.ReadInt64());if(ending!=revision||buffer.Length!=expected)throw new InvalidDataException("Incomplete game checkpoint");byte[] result=buffer.ToArray();byte[] actual;using(var sha=SHA256.Create())actual=sha.ComputeHash(result);if(!Equal(hash,actual)){Reset();throw new InvalidDataException("Game checkpoint checksum mismatch");}LastRevision=revision;Reset();return result;
+  long ending=Wire.Decode(frame.Payload,r=>r.ReadInt64());if(ending!=revision||buffer.Length!=expected)throw new InvalidDataException("Incomplete game checkpoint");byte[] result=buffer.ToArray();byte[] actual;using(var sha=SHA256.Create())actual=sha.ComputeHash(result);if(!Equal(hash,actual)){ClearTransfer();throw new InvalidDataException("Game checkpoint checksum mismatch");}LastRevision=revision;ClearTransfer();return result;
  }
  static bool Equal(byte[] a,byte[] b){if(a.Length!=b.Length)return false;int diff=0;for(int i=0;i<a.Length;i++)diff|=a[i]^b[i];return diff==0;}
 }

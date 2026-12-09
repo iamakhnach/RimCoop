@@ -8,7 +8,8 @@ public sealed class Intent {
  public string Scope="",Map="",Def="",Stuff="",Option="";public long Id;public ActionKind Action;public int Pawn,X,Z,Value,Target,X2,Z2;
 }
 public sealed class Outcome {
- public long Id;public bool Accepted,Replayed;public string Reason="",Scope="";public int Tick;
+ public long Id;public bool Accepted,Replayed;
+ public bool ProtocolViolation;public string Reason="",Scope="";public int Tick;
 }
 public static class IntentWire {
  public static byte[] Encode(Intent c)=>Wire.Payload(w=>{Wire.Text(w,c.Scope);w.Write(c.Id);w.Write((byte)c.Action);Wire.Text(w,c.Map);w.Write(c.Pawn);w.Write(c.X);w.Write(c.Z);w.Write(c.Value);Wire.Text(w,c.Def);Wire.Text(w,c.Stuff);w.Write(c.Target);w.Write(c.X2);w.Write(c.Z2);Wire.Text(w,c.Option);});
@@ -24,12 +25,17 @@ public sealed class CommandLedger {
  public string Scope{get;} readonly int limit;long highest;
  readonly Dictionary<long,Tuple<byte[],Outcome>> results=new Dictionary<long,Tuple<byte[],Outcome>>();readonly Queue<long> order=new Queue<long>();
  public CommandLedger(string scope,int limit=64){if(scope.Length!=32||limit<1)throw new ArgumentException("Invalid ledger");Scope=scope;this.limit=limit;}
+ /// <summary>Replace a cached admission with the actual outcome of its queued execution.</summary>
+ public void Complete(Outcome outcome) {
+  if (outcome.Scope != Scope || !results.TryGetValue(outcome.Id, out var admission) || !admission.Item2.Accepted) return;
+  results[outcome.Id] = Tuple.Create(admission.Item1, outcome);
+ }
  public Outcome Execute(Intent c,bool allowed,int tick,Func<Intent,string?> apply){
   var denied=new Outcome{Scope=c.Scope,Id=c.Id,Tick=tick,Reason="Rejected"};
   if(c.Scope!=Scope){denied.Reason="Expired connection; reconnect and issue a new command";return denied;}
   var bytes=IntentWire.Encode(c);
   if(results.TryGetValue(c.Id,out var cached)){
-   if(!cached.Item1.SequenceEqual(bytes)){denied.Reason="Command ID reused with different content";return denied;}
+   if(!cached.Item1.SequenceEqual(bytes)){denied.Reason="Command ID reused with different content";denied.ProtocolViolation=true;return denied;}
    var old=cached.Item2;return new Outcome{Scope=old.Scope,Id=old.Id,Tick=old.Tick,Accepted=old.Accepted,Reason=old.Reason,Replayed=true};
   }
   if(c.Id<1||c.Id<=highest){denied.Reason="Command ID expired or out of order";return denied;}

@@ -6,6 +6,7 @@ using System.Linq;
 using System.Text;
 using RimCoop.Core;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -36,7 +37,7 @@ internal static class QaScenarios {
  internal static readonly string[] Sweeps = { "incidents", "conditions", "creatures", "buildings", "items", "abilities" };
  static readonly string[] Handmade = {
   "s-fire", "s-explosion", "s-blood", "s-filth", "s-raid", "s-predator", "s-disease", "s-mental",
-  "s-lightning", "s-crops", "s-tame-hunt", "s-mechanitor", "s-babies", "s-slaves",
+  "s-lightning", "s-crops", "s-tame-hunt", "s-mechanitor", "s-babies", "s-slaves", "s-install-race", "s-hauling", "s-roof-collapse", "s-beam-target",
  };
 
  sealed class PlanStep {
@@ -57,8 +58,13 @@ internal static class QaScenarios {
   var steps = new List<PlanStep>();
   foreach (var name in Handmade) {
    if (only != null && !only.Contains(name)) continue;
-   steps.Add(new PlanStep { Check = name, Command = name, Ticks = name == "s-raid" || name == "s-crops" ? 2500 : 1500 });
+   if (only == null && name == "s-beam-target" && !ModsConfig.BiotechActive) continue;
+   int ticks = name == "s-hauling" ? 6000 : name == "s-raid" || name == "s-crops" ? 2500 : 1500;
+   steps.Add(new PlanStep { Check = name, Command = name, Ticks = ticks });
   }
+  foreach (string name in new[] { "s-id-deathrest", "s-camp-wander", "s-wild-spawn" })
+   if (only?.Contains(name) == true)
+    steps.Add(new PlanStep { Check = name, Command = name, Ticks = 600 });
   foreach (var pack in Packs)
    foreach (var sweep in Sweeps) {
     string check = "s-" + pack + "-" + sweep;
@@ -80,6 +86,23 @@ internal static class QaScenarios {
  static readonly Dictionary<string, string> errors = new Dictionary<string, string>(StringComparer.Ordinal);
  static readonly HashSet<string> applied = new HashSet<string>(StringComparer.Ordinal);
  static readonly List<int> spawnedBuildings = new List<int>();
+ static readonly List<int> haulingWorkers = new List<int>();
+ static int haulingZoneId = -1;
+ static readonly List<IntVec3> blastRoof = new List<IntVec3>();
+ static int beamTargetId, heaterId, installBlueprintId;
+ static readonly List<int> campAnimals = new List<int>();
+ static string campInitial = "";
+ static string plantResult = "";
+
+ static readonly bool CampWanderOnly =
+  GenCommandLine.TryGetCommandLineArg("rimcoopqascenarioonly", out string scenario) && scenario == "s-camp-wander";
+
+ internal static bool TracePawn(int id) => !CampWanderOnly || campAnimals.Contains(id);
+
+ static IntVec3 installCell;
+ static long installCheckpoint;
+ static bool observedInstallCheckpoint;
+
 
  static Map Map => Find.Maps.Where(m => m.IsPlayerHome).OrderBy(m => m.uniqueID).FirstOrDefault() ?? Find.CurrentMap;
  static List<Pawn> Colonists => Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).ToList();
@@ -122,6 +145,18 @@ internal static class QaScenarios {
 
  /// <summary>"scen:..." QA commands.</summary>
  internal static string? Command(string what) {
+  if (what == "install-checkpoint") {
+   var map = Map;
+   var heater = EditAddress.FindThing(heaterId);
+   var blueprint = EditAddress.FindThing(installBlueprintId) as Blueprint_Install;
+   bool loaded = Session.QaCheckpointRevision > installCheckpoint && heater?.Map == map &&
+    blueprint?.Map == map && blueprint.Position == installCell &&
+    map.listerBuildings.TryGetReinstallBlueprint(heater, out var registered) && registered == blueprint;
+   observedInstallCheckpoint = true;
+   Log.Message($"[RimCoop QA INSTALL] checkpoint {Session.QaCheckpointRevision} tick={Find.TickManager.TicksGame} heater={heaterId} blueprint={installBlueprintId} loaded={loaded}");
+   if (!loaded) errors["s-install-race"] = "the replacement blueprint did not survive the checkpoint";
+   return loaded ? null : errors["s-install-race"];
+  }
   if (what == "cleanup") { Cleanup(); return null; }
   if (what.StartsWith("state:", StringComparison.Ordinal)) { LogState(what.Substring(6)); return null; }
   if (!what.StartsWith("run:", StringComparison.Ordinal)) return "Unknown QA scenario command " + what;
@@ -200,6 +235,186 @@ internal static class QaScenarios {
     if (shell != null) { var s = ThingMaker.MakeThing(shell); s.stackCount = 3; GenSpawn.Spawn(s, FreeCell(near, 1, 1, 10f, 30f), map); }
     // An explosive in fire: it cooks off on its own.
     if (shell != null) { var c = FreeCell(near, 1, 1, 12f, 30f); var s2 = ThingMaker.MakeThing(shell); GenSpawn.Spawn(s2, c, map); FireUtility.TryStartFireIn(c, map, 1f, null); }
+    // The development tools also dispatch nonstandard damage types through the shared command handler.
+    var frostCell = FreeCell(near, 1, 1, 12f, 30f);
+    var frostbite = DefDatabase<DamageDef>.GetNamed("Frostbite");
+    string? failure = HostOrders.Apply(new Intent {
+     Action = ActionKind.Dialog, Value = (int)DialogSync.Op.Mod, Def = "dev.effect",
+     Map = map.uniqueID.ToString(), Option = "explosion|Frostbite|" + frostCell.x + "|" + frostCell.z + "|2",
+    });
+    if (failure != null) return "developer explosion refused: " + failure;
+    var frost = frostCell.GetThingList(map).OfType<Explosion>().FirstOrDefault(e => e.damType == frostbite);
+    if (frost?.damAmount != (frostbite.defaultDamage < 0 ? 1 : frostbite.defaultDamage))
+     return "developer explosion did not use the expected Frostbite damage";
+    return null;
+   }
+   case "s-beam-target": {
+    if (Def("Gun_BeamGraser") is not ThingDef graser) return "the fixture needs Biotech's Beam Graser";
+    var source = FreeCell(near, 17, 7, 4f, 38f);
+    var shooter = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    GenSpawn.Spawn(shooter, source + new IntVec3(0, 0, 3), map);
+    BeamTrace.Shooter = shooter.thingIDNumber;
+    shooter.drafter.Drafted = true;
+    shooter.equipment.DestroyAllEquipment();
+    var weapon = (ThingWithComps)ThingMaker.MakeThing(graser);
+    shooter.equipment.AddEquipment(weapon);
+
+    var target = NewPawn(Kind("Muffalo")!, null);
+    var start = source + new IntVec3(7, 0, 0);
+    GenSpawn.Spawn(target, start, map);
+    var move = JobMaker.MakeJob(JobDefOf.Goto, start + new IntVec3(8, 0, 6));
+    target.jobs.StartJob(move, JobCondition.InterruptForced);
+
+    beamTargetId = target.thingIDNumber;
+    BeamTrace.InitialTarget = start;
+    BeamTrace.Hits = 0;
+    BeamTrace.MovedTarget = false;
+    var verb = shooter.equipment.PrimaryEq?.PrimaryVerb;
+    return verb is Verb_ShootBeam && verb.TryStartCastOn(target) ? null : "the Beam Graser refused the cast";
+   }
+   case "s-roof-collapse": {
+    blastRoof.Clear();
+    var center = GenRadial.RadialCellsAround(near, 38f, true)
+     .Where(c => GenRadial.RadialCellsAround(c, 9f, true).All(x => Free(x, map) && !x.Roofed(map)))
+     .DefaultIfEmpty(IntVec3.Invalid).First();
+    if (!center.IsValid) return "no isolated unroofed area for the explosion";
+
+    var wall = GenSpawn.Spawn(Building(ThingDefOf.Wall, ThingDefOf.WoodLog), center, map);
+    spawnedBuildings.Add(wall.thingIDNumber);
+    for (int x = -1; x <= 1; x++)
+     for (int z = -1; z <= 1; z++) {
+      var cell = center + new IntVec3(x, 0, z);
+      map.roofGrid.SetRoof(cell, RoofDefOf.RoofRockThin);
+      blastRoof.Add(cell);
+     }
+    BlastTrace.Map = map;
+    BlastTrace.Center = center;
+    BlastTrace.Rubble = "";
+    GenExplosion.DoExplosion(center, map, 1.9f, DamageDefOf.Bomb, null, damAmount: 500);
+    Log.Message($"[RimCoop QA ROOF] tick={Find.TickManager.TicksGame} checkpoint={Session.QaCheckpointRevision} blast={ThingTrace.Cell(center)} wall={wall.thingIDNumber}");
+    return null;
+   }
+   case "s-camp-wander": {
+    if (!ModsConfig.OdysseyActive) return "the fixture needs Odyssey";
+    var neighbors = new List<PlanetTile>();
+    Find.WorldGrid.GetTileNeighbors(map.Tile, neighbors);
+    var tile = neighbors.Where(t => !Find.World.Impassable(t) && !Find.WorldObjects.AnyWorldObjectAt(t) &&
+      SettleInEmptyTileUtility.CanCreateMapAt(t)).OrderBy(t => t.tileId).DefaultIfEmpty(PlanetTile.Invalid).First();
+    if (!tile.Valid) return "no tile for the camp";
+    var passenger = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    var caravan = CaravanMaker.MakeCaravan(new List<Pawn> { passenger }, Faction.OfPlayer, tile, true);
+    var error = TravelOrders.ApplyCamp(new Intent {
+     Target = caravan.ID, Option = WorldTargets.Encode(new GlobalTargetInfo(tile)),
+    });
+    if (error != null) return error;
+    var camp = Find.Maps.FirstOrDefault(m => m.Tile == tile && m.Parent.def == WorldObjectDefOf.Camp);
+    if (camp == null) return "the camp map was not created";
+    campAnimals.Clear();
+    var animals = camp.mapPawns.AllPawnsSpawned.Where(p => p.RaceProps.Animal).OrderBy(p => p.thingIDNumber).Take(2).ToList();
+    campAnimals.AddRange(animals.Select(p => p.thingIDNumber));
+    if (animals.Count != 2) return "the camp did not generate two animals";
+    campInitial = string.Join(";", animals.Select(p => ThingTrace.PawnState(p)));
+    Log.Message($"[RimCoop QA CAMP] tick={Find.TickManager.TicksGame} checkpoint={Session.QaCheckpointRevision} map={camp.uniqueID} initial={campInitial}");
+    return null;
+   }
+   case "s-wild-spawn": {
+    var cell = GenRadial.RadialCellsAround(near, 35f, true)
+     .Where(c => Free(c, map) && !c.Roofed(map) && PlantUtility.SnowAllowsPlanting(c, map))
+     .DefaultIfEmpty(IntVec3.Invalid).First();
+    if (!cell.IsValid) return "no unroofed cell for the wild plant check";
+    map.terrainGrid.SetTerrain(cell, TerrainDefOf.Soil);
+    foreach (var c in GenRadial.RadialCellsAround(cell, 4f, true))
+     c.GetPlant(map)?.Destroy();
+    PlantTrace.FixtureCheck = true;
+    try {
+     bool spawned = map.wildPlantSpawner.CheckSpawnWildPlantAt(cell, 1f, map.Area, false);
+     var plant = cell.GetPlant(map);
+     if (!spawned || plant == null) return "the native wild plant check did not spawn a plant";
+     plantResult = Describe(plant);
+     return null;
+    } finally { PlantTrace.FixtureCheck = false; }
+   }
+   case "s-id-deathrest": {
+    if (Def("DeathrestCapacitySerum") is not ThingDef serum) return "the fixture needs Biotech's Deathrest Capacity Serum";
+    ThingIdTrace.TraceFixture();
+    int before = ThingIdTrace.NextId;
+    string result = SweepOne("items", serum);
+    Log.Message($"[RimCoop QA ID FIXTURE {(Session.Hosting ? "HOST" : "CLIENT")}] tick={Find.TickManager.TicksGame} " +
+     $"checkpoint={Session.QaCheckpointRevision} nextThingId={before}→{ThingIdTrace.NextId} item={serum.defName} result={result}");
+    return ThingIdTrace.NextId > before ? null : "no Thing ID allocated for the colonist and serum";
+   }
+   case "s-install-race": {
+    var heater = Building(Def("Heater")!, null);
+    var source = FreeCell(near, 1, 1, 5f, 20f);
+    var first = FreeCell(source, 1, 1, 3f, 12f);
+    var second = FreeCell(first, 1, 1, 3f, 12f);
+    GenSpawn.Spawn(heater, source, map);
+    spawnedBuildings.Add(heater.thingIDNumber);
+
+    string? Install(IntVec3 cell) => HostOrders.Apply(new Intent {
+     Action = ActionKind.Designator,
+     Def = InstallInput.Prefix + heater.thingIDNumber,
+     Map = map.uniqueID.ToString(),
+     Option = TargetList.Encode(new List<BatchTarget> { new BatchTarget { X = cell.x, Z = cell.z } }),
+    });
+
+    if (Install(first) is string failure) return "first install was refused: " + failure;
+    if (!map.listerBuildings.TryGetReinstallBlueprint(heater, out var original)) return "first blueprint was not registered";
+    spawnedBuildings.Add(original.thingIDNumber);
+    if (Install(second) == null) return "second install was accepted while the first blueprint was active";
+    if (!map.listerBuildings.TryGetReinstallBlueprint(heater, out var current) || current != original || !original.Spawned
+      || second.GetThingList(map).OfType<Blueprint_Install>().Any()) return "duplicate order altered the map";
+    original.Destroy(DestroyMode.Cancel);
+    if (Install(second) is string retryFailure) return "install after cancellation was refused: " + retryFailure;
+    if (!map.listerBuildings.TryGetReinstallBlueprint(heater, out var replacement) || replacement.Position != second)
+     return "replacement blueprint was not registered at its target";
+    spawnedBuildings.Add(replacement.thingIDNumber);
+    heaterId = heater.thingIDNumber;
+    installBlueprintId = replacement.thingIDNumber;
+    installCell = second;
+    installCheckpoint = Session.QaCheckpointRevision;
+    observedInstallCheckpoint = false;
+    Log.Message($"[RimCoop QA INSTALL] checkpoint {installCheckpoint} tick={Find.TickManager.TicksGame} heater={heaterId} original={original.thingIDNumber} replacement={installBlueprintId} duplicate=rejected cancel=ok retry=ok");
+    return null;
+   }
+   case "s-hauling": {
+    var resources = new[] { ThingDefOf.Steel, ThingDefOf.WoodLog, Def("BlocksGranite")! };
+    var stock = FreeCell(near, 4, 3, 5f, 20f);
+    var zone = new Zone_Stockpile(StorageSettingsPreset.DefaultStockpile, map.zoneManager);
+    map.zoneManager.RegisterZone(zone);
+    haulingZoneId = zone.ID;
+    zone.settings.Priority = StoragePriority.Critical;
+    zone.settings.filter.SetDisallowAll();
+    foreach (var def in resources) zone.settings.filter.SetAllow(def, true);
+    for (int x = 0; x < 4; x++) for (int z = 0; z < 3; z++) zone.AddCell(stock + new IntVec3(x, 0, z));
+    Thing? firstStack = null;
+    for (int i = 0; i < 24; i++) {
+     var stack = ThingMaker.MakeThing(resources[i % resources.Length]);
+     stack.stackCount = 5;
+     GenSpawn.Spawn(stack, FreeCell(stock, 1, 1, 5f, 14f), map);
+     if (HaulingTrace.Enabled) HaulingTrace.Stacks.Add(stack.thingIDNumber);
+     firstStack ??= stack;
+    }
+
+    // Let competing WorkGivers reserve the same supply and select their own routes and delivery cells.
+    for (int i = 0; i < 12 && haulingWorkers.Count < 2; i++) {
+     var pawn = Colonist();
+     if (pawn.WorkTypeIsDisabled(WorkTypeDefOf.Hauling)) { pawn.Destroy(); continue; }
+     haulingWorkers.Add(pawn.thingIDNumber);
+     foreach (var work in WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder)
+      if (!pawn.WorkTypeIsDisabled(work)) pawn.workSettings.SetPriority(work, work == WorkTypeDefOf.Hauling ? 3 : 0);
+    }
+    if (haulingWorkers.Count != 2) return "could not create two capable haulers";
+    if (HaulingTrace.Enabled) {
+     if (firstStack == null ||
+         DefDatabase<WorkGiverDef>.GetNamedSilentFail("HaulToInventory")?.Worker is not WorkGiver_Scanner pickup ||
+         EditAddress.FindThing(haulingWorkers[0]) is not Pawn firstWorker)
+      return "the fixture needs Pick Up And Haul and a prepared stack";
+     var job = pickup.JobOnThing(firstWorker, firstStack);
+     HaulingTrace.Write("job", firstStack, $"pawn={firstWorker.thingIDNumber} picked={job?.def.defName ?? "-"}");
+     if (job?.def.defName != "HaulToInventory" || !firstWorker.jobs.TryTakeOrderedJob(job, JobTag.Misc))
+      return "Pick Up And Haul did not start its inventory hauling job";
+    }
     return null;
    }
    case "s-blood": {
@@ -536,6 +751,18 @@ internal static class QaScenarios {
    if (!t.Destroyed) try { t.Destroy(); } catch { }
   foreach (int id in spawnedBuildings) { var b = EditAddress.FindThing(id); if (b != null && !b.Destroyed) try { b.Destroy(); } catch { } }
   spawnedBuildings.Clear();
+  foreach (int id in haulingWorkers) if (EditAddress.FindThing(id) is Pawn worker && !worker.Destroyed) worker.Destroy();
+  haulingWorkers.Clear();
+  HaulingTrace.Stacks.Clear();
+  if (haulingZoneId >= 0) map.zoneManager.AllZones.FirstOrDefault(z => z.ID == haulingZoneId)?.Delete();
+  haulingZoneId = -1;
+  foreach (var cell in blastRoof) if (cell.Roofed(map)) map.roofGrid.SetRoof(cell, null);
+  blastRoof.Clear();
+  BlastTrace.Map = null;
+  if (EditAddress.FindThing(BeamTrace.Shooter) is Pawn shooter && !shooter.Destroyed) shooter.Destroy();
+  if (EditAddress.FindThing(beamTargetId) is Pawn target && !target.Destroyed) target.Destroy();
+  BeamTrace.Shooter = 0;
+  beamTargetId = 0;
   // The colonists a step made (test casters, item users) leave again; the original colonists stay.
   var colonists = Colonists;
   foreach (var p in colonists.Skip(6)) try { p.Destroy(); } catch { }
@@ -551,6 +778,32 @@ internal static class QaScenarios {
 
  static void LogState(string step) {
   var map = Map;
+  if (step == "s-camp-wander" && !errors.ContainsKey(step)) {
+   var animals = campAnimals.Select(id => EditAddress.FindThing(id) as Pawn).ToList();
+   string state = string.Join(";", animals.OfType<Pawn>().Select(p => ThingTrace.PawnState(p)));
+   Log.Message($"[RimCoop QA CAMP] tick={Find.TickManager.TicksGame} checkpoint={Session.QaCheckpointRevision} final={state}");
+   if (animals.Any(p => p == null || !p.Spawned) || state == campInitial)
+    errors[step] = "the two camp animals did not produce observable job or movement changes";
+  }
+  if (step == "s-wild-spawn" && !errors.ContainsKey(step))
+   Log.Message($"[RimCoop QA WILD] tick={Find.TickManager.TicksGame} plant={plantResult}");
+  if (step == "s-beam-target" && !errors.ContainsKey(step)) {
+   BeamTrace.Write($"hits={BeamTrace.Hits} movedTarget={BeamTrace.MovedTarget}");
+   if (BeamTrace.Hits == 0 || !BeamTrace.MovedTarget) errors[step] = "no beam hit was observed against the moving target";
+  }
+  if (step == "s-roof-collapse" && !errors.ContainsKey(step)) {
+   int roofs = blastRoof.Count(c => c.Roofed(map));
+   Log.Message($"[RimCoop QA ROOF] tick={Find.TickManager.TicksGame} checkpoint={Session.QaCheckpointRevision} roofs={roofs} rubble={BlastTrace.Rubble}");
+   if (roofs != 0 || BlastTrace.Rubble.Length == 0) errors[step] = "the blast did not collapse the test roof and make rubble";
+  }
+  if (step == "s-hauling" && !errors.ContainsKey(step)) {
+   var zone = map.zoneManager.AllZones.FirstOrDefault(z => z.ID == haulingZoneId);
+   var stored = zone == null ? 0 : zone.Cells.SelectMany(c => c.GetThingList(map))
+    .Where(t => t.def == ThingDefOf.Steel || t.def == ThingDefOf.WoodLog || t.def.defName == "BlocksGranite")
+    .Sum(t => t.stackCount);
+   Log.Message("[RimCoop QA SCEN] s-hauling delivered " + stored + " of 120 prepared items");
+   if (stored < 30) errors[step] = "only " + stored + " items reached the stockpile";
+  }
   var sb = new StringBuilder();
   // Motes (floating text, smoke) are pictures that each player makes for what their own camera shows.
   var things = map.listerThings.AllThings.Where(t => !t.Destroyed && t.def.category != ThingCategory.Mote).OrderBy(t => t.thingIDNumber).ToList();
@@ -597,6 +850,7 @@ internal static class QaScenarios {
  static int index = -1, startTick, resyncsAtStart, lastTick;
  static float at, stalledSince;
  static bool resent;
+ static bool FocusedInstall(PlanStep step) => step.Check == "s-install-race" && GenCommandLine.CommandLineArgPassed("rimcoopqafocused");
  static string phase = "";
  static readonly Dictionary<string, List<string>> problems = new Dictionary<string, List<string>>(StringComparer.Ordinal);
  static readonly Dictionary<string, int> stepCount = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -615,6 +869,7 @@ internal static class QaScenarios {
    case "setup":
     Log.ResetMessageCount();
     if (s.Command.Length == 0) { Report(s.Check, check, "nothing in this pack"); index++; return false; }
+    if (FocusedInstall(s)) Session.SendNativeSpeed(0);
     DialogSync.SubmitQa("scen:run:" + s.Command);
     phase = "wait-setup"; at = now; resent = false;
     return false;
@@ -625,6 +880,13 @@ internal static class QaScenarios {
      if (now - at > 90f) { Problem(s.Check, s.Command + ": setup never ran"); phase = "cleanup"; at = now; }
      return false;
     }
+    if (FocusedInstall(s) && !errors.ContainsKey(s.Command)) {
+     Session.GuestRequestResync("QA install blueprint checkpoint");
+     phase = "install-reload"; at = now;
+     return false;
+    }
+    goto case "start-run";
+   case "start-run":
     startTick = tm.TicksGame; lastTick = startTick; resyncsAtStart = Session.QaResyncs; stalledSince = now;
     Session.SendNativeSpeed(3);
     phase = "run"; at = now;
@@ -659,6 +921,21 @@ internal static class QaScenarios {
     stepCount[s.Check] = (stepCount.TryGetValue(s.Check, out int n) ? n : 0) + 1;
     Log.Message("[RimCoop QA SCEN] done " + s.Command + " ticks " + startTick + "-" + tm.TicksGame + " resyncs " + resyncs);
     phase = "cleanup"; at = now;
+    return false;
+   case "install-reload":
+    if (Session.QaCheckpointRevision > installCheckpoint) {
+     DialogSync.SubmitQa("scen:install-checkpoint");
+     phase = "install-verify"; at = now;
+    } else if (now - at > 120f) {
+     Problem(s.Check, "no new checkpoint loaded for the replacement blueprint");
+     phase = "start-run";
+    }
+    return false;
+   case "install-verify":
+    if (!observedInstallCheckpoint && now - at <= 30f) return false;
+    if (!observedInstallCheckpoint) Problem(s.Check, "the checkpoint verification command did not run");
+    else if (errors.TryGetValue(s.Check, out string? checkpointError)) Problem(s.Check, checkpointError);
+    phase = "start-run";
     return false;
    case "cleanup":
     DialogSync.SubmitQa("scen:cleanup");

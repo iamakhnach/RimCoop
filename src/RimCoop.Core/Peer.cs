@@ -23,22 +23,36 @@ public sealed class Peer : IDisposable {
   new Thread(ReadLoop){IsBackground=true,Name="RimCoop reader"}.Start();
   new Thread(WriteLoop){IsBackground=true,Name="RimCoop writer"}.Start();
  }
- // Upper bound of queued frames before the receiver is declared too slow. Lockstep sends up to
- // eight Step frames per rendered frame plus feeds; 32 disconnected guests on ordinary bursts.
+ // Cap memory independently from the number of frames. Checkpoints already send in chunks.
  public const int MaxOutgoing=1024;
+ public const int MaxQueuedBytes=16*1024*1024;
+ int outgoingBytes,incomingBytes;
  public int OutgoingCount=>outgoing.Count;
- public bool Poll(out Frame frame){bool found=incoming.TryDequeue(out frame!);if(found)incomingSpace.Set();return found;}
+ public int QueueBytes=>Volatile.Read(ref outgoingBytes)+Volatile.Read(ref incomingBytes);
+ public bool Poll(out Frame frame) {
+  if(!incoming.TryDequeue(out frame!))return false;
+  Interlocked.Add(ref incomingBytes,-(frame.Payload.Length+21));
+  incomingSpace.Set();
+  return true;
+ }
  public void Send(Kind kind,byte[] payload) {
-  if(!Connected)return;
-  lock(outgoing){if(outgoing.Count>=MaxOutgoing){Fail("Slow receiver");return;}outgoing.Enqueue(new Frame{Kind=kind,Sequence=++sent,Payload=payload});}signal.Set();
+  lock(outgoing) {
+   if(!Connected)return;
+   if(payload.Length>Wire.MaxFrame-17){Fail("Frame too large");return;}
+   int bytes=payload.Length+21;
+   if(outgoing.Count>=MaxOutgoing||bytes>MaxQueuedBytes-Volatile.Read(ref outgoingBytes)){Fail("Slow receiver");return;}
+   Interlocked.Add(ref outgoingBytes,bytes);
+   outgoing.Enqueue(new Frame{Kind=kind,Sequence=++sent,Payload=payload});
+  }
+  signal.Set();
  }
  void ReadLoop(){try{while(Connected){
   // Stop reading when the game thread is busy; TCP supplies bounded backpressure.
   var stalled=Stopwatch.StartNew();
-  while(Connected&&incoming.Count>=128){if(stalled.ElapsedMilliseconds>=30000)throw new IOException("Incoming queue stalled");incomingSpace.WaitOne(250);}
+  while(Connected&&(incoming.Count>=128||Volatile.Read(ref incomingBytes)>MaxQueuedBytes-Wire.MaxFrame-4)){if(stalled.ElapsedMilliseconds>=30000)throw new IOException("Incoming queue stalled");incomingSpace.WaitOne(250);}
   if(!Connected)break;
   var f=Wire.Read(stream);Interlocked.Add(ref bytesReceived,f.Payload.Length+21);Interlocked.Exchange(ref lastFrameTick,Stopwatch.GetTimestamp());if(f.Sequence!=received+1)throw new InvalidDataException("Out-of-order or duplicate message");received=f.Sequence;
-  if (!HandleProbe(f)) incoming.Enqueue(f);
+  if (!HandleProbe(f)) { Interlocked.Add(ref incomingBytes,f.Payload.Length+21); incoming.Enqueue(f); }
  }}catch(Exception e){Fail(e.Message);}}
  // The transport heartbeat runs independently of the simulation and also keeps idle connections alive.
  public static int KeepAliveMs=4000;
@@ -132,7 +146,8 @@ public sealed class Peer : IDisposable {
    while (Connected) {
     if (probeTimer.ElapsedMilliseconds >= KeepAliveMs) { QueueProbe(); probeTimer.Restart(); }
     if (idle.ElapsedMilliseconds >= KeepAliveMs) Send(Kind.Ping, Array.Empty<byte>());
-    while (outgoing.TryDequeue(out var frame)) {
+    while (Connected && outgoing.TryDequeue(out var frame)) {
+     Interlocked.Add(ref outgoingBytes, -(frame.Payload.Length+21));
      if (frame.Kind == Kind.Ping && frame.Payload.Length == 9 && frame.Payload[0] == ProbeRequest) {
       long stamp = Stopwatch.GetTimestamp();
       Buffer.BlockCopy(BitConverter.GetBytes(stamp), 0, frame.Payload, 1, 8);

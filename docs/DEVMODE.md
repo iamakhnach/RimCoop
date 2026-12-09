@@ -109,5 +109,5 @@
   `[RimCoop QA DEV DONE]`, затем восемь PNG-снимков вкладок в подпапке `dev-screenshots` профиля QA.
 - Кооп-сценарий QA: гость включает режим бога, создаёт сталь, завершает выбранное исследование и меняет погоду.
   По умолчанию хост должен отказать. С
-  `QA_HOST_ARGS=-rimcoopqadeveveryone QA_GUEST_ARGS=-rimcoopqadevexpect qa/run.sh` команды должны выполниться
+  `QA_HOST_ARGS=-rimcoopqadeveveryone QA_GUEST_ARGS=-rimcoopqadevexpect tests/Integration/run.sh` команды должны выполниться
   у всех.

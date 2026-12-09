@@ -23,24 +23,31 @@ internal static class Program
 		Test("ready, rand, desync and lock messages round-trip", ControlMessagesRoundTrip);
 		Test("desync rejects an invalid digest", DesyncRejectsBadDigest);
 		Test("resync request round-trips and validates", ResyncRequestRoundTrip);
+		Test("host seals without completing and cannot exceed its remaining window", HostSeal);
+		Test("partial command ranges and sequence holes cannot advance the client", MissingCommands);
 		Test("host advances its tick when issuing a batch", HostAdvances);
 		Test("host refuses to issue while paused", HostPaused);
 		Test("host applies backpressure for a slow peer", HostBackpressure);
 		Test("host ignores stale and future acknowledgements", HostRejectsBadAcks);
 		Test("client accepts sequential batches", ClientAcceptsSequence);
 		Test("client rejects a batch that skips ticks", ClientRejectsGap);
+		Test("paused batches cannot be replayed or skipped at the same tick", ClientRejectsPausedBatchReplayAndGap);
+		Test("adaptive pacing ignores a spike and backs off under sustained drift", AdaptivePacing);
+		Test("ordered commits preserve one million modeled ticks with different TPS and delays", DelayedCommitMatrix);
 		Test("digest schedule fires every interval", DigestScheduleWorks);
 		Test("filth snapshot round-trips", FilthRoundTrip);
 		Test("pather snapshot round-trips", PatherRoundTrip);
 		Test("zero-tick command batch round-trips and keeps the clock", ZeroTickBatch);
 		Test("host issues paused commands even with a full window", ZeroTickIgnoresWindow);
 		Test("routing queues, answers or rejects each command kind", RoutingDecisions);
+		Test("command retries return the final execution outcome", CommandRetryGetsFinalOutcome);
 		Test("target list round-trips cells and things", TargetListRoundTrip);
 		Test("target list rejects malformed input", TargetListRejects);
 		Test("stable object keys match across instances and keep the wire format", StableKeysAcrossPeers);
 		Test("idle peer keeps the connection alive from its writer thread", PeerKeepAlive);
 		Test("guests can never send the host-only save sync", SaveSyncHostOnly);
 		Test("checkpoints travel compressed and survive the round trip", CheckpointPacking);
+		Test("checkpoint revisions advance within one connection and reset on reconnect", CheckpointRevisions);
 
 		Console.WriteLine();
 		Console.WriteLine($"{passed} passed, {failed} failed");
@@ -103,11 +110,13 @@ internal static class Program
 		{
 			BatchId = 7,
 			FromTick = 1200,
+			CheckpointRevision = 12,
+			FirstSequence = 51,
 			Ticks = 4,
 			Commands = new List<Intent> { Command(1), Command(2, ActionKind.Draft), Command(3, ActionKind.Build) }
 		};
 		var decoded = LockstepWire.Decode(LockstepWire.Encode(batch));
-		Check(decoded.BatchId == batch.BatchId, "batch id changed");
+		Check(decoded.BatchId == batch.BatchId && decoded.CheckpointRevision == 12 && decoded.FirstSequence == 51, "batch identity changed");
 		Check(decoded.FromTick == batch.FromTick, "from tick changed");
 		Check(decoded.Ticks == batch.Ticks, "tick count changed");
 		Check(decoded.Commands.Count == 3, "command count changed");
@@ -139,6 +148,13 @@ internal static class Program
 		var digest = SyncDigest.Combine("tick=5", "pawns=abc");
 		LockstepWire.Desync(LockstepWire.Desync(77, digest), out int tick, out string read);
 		Check(tick == 77 && read == digest, "desync changed");
+		var proof = LockstepWire.CheckpointReady(LockstepWire.CheckpointReady(77, 9, digest));
+		Check(proof == (77, 9L, digest), "checkpoint proof changed");
+		Throws<ArgumentException>(() => LockstepWire.CheckpointReady(77, 0, digest), "invalid checkpoint revision encoded");
+		var report = LockstepWire.PostTickDigest(LockstepWire.PostTickDigest(9, 128, tick, digest, new byte[] { 4 }));
+		Check(report.checkpoint == 9 && report.appliedSequence == 128 && report.tick == 77 && report.digest == digest
+			&& report.detail.SequenceEqual(new byte[] { 4 }), "post-tick checksum cursor changed");
+		Check(LockstepWire.Progress(LockstepWire.Progress(77, 9, 80, 1200, 200)) == (77, 9L, 80, 1200, 200), "progress report changed");
 		LockstepWire.Lock(LockstepWire.Lock(LockPhase.Resync, "reload"), out LockPhase phase, out string reason);
 		Check(phase == LockPhase.Resync && reason == "reload", "lock state changed");
 	}
@@ -156,6 +172,37 @@ internal static class Program
 		Throws<ArgumentException>(() => LockstepWire.Desync(1, "not-a-digest"), "bad digest accepted on encode");
 		var payload = Wire.Payload(w => { w.Write(1); Wire.Text(w, "short"); });
 		Throws<InvalidDataException>(() => LockstepWire.Desync(payload, out _, out _), "bad digest accepted on decode");
+	}
+
+	static void HostSeal()
+	{
+		var host = new LockstepHost(10) { Phase = LockPhase.Running, Window = 2 };
+		host.Join("slow", 10);
+		Check(host.Seal(Array.Empty<Intent>(), 3) == null, "sealed past the next pacing limit");
+		var batch = host.Seal(new[] { Command(1) }, 2)!;
+		Check(host.Tick == 10 && host.SealedTick == 12 && host.NextSequence == 1, "seal changed the executed cursor");
+		Check(host.Seal(Array.Empty<Intent>(), 1) == null, "overlapping seal accepted");
+		Throws<InvalidOperationException>(() => host.Complete(batch, 11), "partial execution accepted");
+		host.Complete(batch, 12);
+		Check(host.Tick == 12 && host.NextSequence == 2, "completed cursor did not advance");
+		Throws<InvalidOperationException>(() => host.Complete(batch, 12), "step completed twice");
+	}
+
+	static void MissingCommands()
+	{
+		var host = new LockstepHost(0) { Phase = LockPhase.Running };
+		var state = new LockstepClient(0);
+		var first = host.Issue(new[] { Command(11), Command(12) }, 1)!;
+		var next = host.Issue(Array.Empty<Intent>(), 1)!;
+		var payload = LockstepWire.Encode(first);
+		Throws<EndOfStreamException>(() => LockstepWire.Decode(payload.Take(payload.Length - 1).ToArray()), "truncated batch decoded");
+		Check(!state.CanAccept(next), "missing commit accepted");
+		byte[] incomplete = payload.ToArray();
+		incomplete[sizeof(int) + 2 * sizeof(long)]--;
+		Throws<InvalidDataException>(() => LockstepWire.Decode(incomplete), "incomplete command range decoded");
+		state.Accept(LockstepWire.Decode(payload));
+		next.FirstSequence++;
+		Check(!state.CanAccept(next), "command sequence gap accepted");
 	}
 
 	static void HostAdvances()
@@ -222,6 +269,112 @@ internal static class Program
 		Throws<InvalidDataException>(() => client.Accept(new StepBatch { BatchId = 1, FromTick = 5, Ticks = 1 }), "gap applied");
 	}
 
+	static void ClientRejectsPausedBatchReplayAndGap()
+	{
+		var client = new LockstepClient(100);
+		var first = new StepBatch { BatchId = 1, FromTick = 100, Commands = { Cmd(ActionKind.Draft, 1) } };
+		var second = new StepBatch { BatchId = 2, FromTick = 100, FirstSequence = 2, Commands = { Cmd(ActionKind.Draft, 0) } };
+		Check(!client.CanAccept(second), "missing zero-tick batch accepted");
+		Check(LockstepClient.CanAcceptAt(second, 100, 2, 2), "valid buffered successor rejected");
+		Check(!LockstepClient.CanAcceptAt(first, 100, 2), "buffered duplicate accepted");
+		client.Accept(first);
+		Throws<InvalidDataException>(() => client.Accept(first), "duplicate zero-tick batch applied");
+		client.Accept(second);
+		Check(client.Tick == 100 && client.NextBatch == 3, "paused cursor did not advance");
+		client.Reset(100);
+		Check(client.CanAccept(first), "checkpoint did not restart batch numbering");
+	}
+
+	static void CommandRetryGetsFinalOutcome()
+	{
+		var command = Cmd(ActionKind.Draft, 1);
+		var ledger = new CommandLedger(command.Scope);
+		int admissions = 0;
+		Check(ledger.Execute(command, true, 10, _ => { admissions++; return null; }).Accepted, "command was not admitted");
+		ledger.Complete(new Outcome { Scope = command.Scope, Id = command.Id, Tick = 15, Reason = "pawn no longer exists" });
+		var replay = ledger.Execute(command, true, 20, _ => { admissions++; return null; });
+		Check(replay.Replayed && !replay.Accepted && replay.Tick == 15 && replay.Reason == "pawn no longer exists",
+			"retry returned the queued admission after execution failed");
+		command.Value++;
+		var conflict = ledger.Execute(command, true, 21, _ => { admissions++; return null; });
+		Check(conflict.ProtocolViolation && !conflict.Accepted, "a conflicting command ID was not marked as a protocol violation");
+		Check(admissions == 1, "retry re-enqueued the command");
+	}
+
+	static void AdaptivePacing()
+	{
+		Check(AdaptiveFlow.CommandLeadTicks(60, 10, 0) == 2, "minimum delivery budget changed");
+		Check(AdaptiveFlow.CommandLeadTicks(360, 500, 150) == 180, "maximum delivery budget changed");
+		var flow = new AdaptiveFlow();
+		Check(flow.Sample(0, 360, 0, 500) == 360 && flow.HardDriftLimit == 360, "incorrect requested rate");
+		Check(flow.Sample(0.25, 360, 360, 500) == 360, "one spike reduced speed");
+		Check(flow.Sample(0.5, 360, 12, 500) == 360, "spike did not clear");
+		flow.Sample(0.75, 360, 360, 100);
+		Check(flow.Sample(1, 360, 360, 100) == 306, "sustained drift did not reduce speed");
+		for (int i = 5; i <= 18; i++) flow.Sample(i * 0.25, 360, 0, 500);
+		Check(flow.EffectiveTps == 306, "speed recovered before the stable interval");
+		for (int i = 19; i <= 40; i++) flow.Sample(i * 0.25, 360, 0, 500);
+		Check(flow.EffectiveTps == 360, "speed did not recover to the request");
+	}
+
+	static void DelayedCommitMatrix()
+	{
+		foreach (var (tps, rttMs, capacity) in new[] { (60, 10, 4), (180, 100, 4), (360, 300, 3), (360, 500, 2) }) {
+			const int target = 250000;
+			var host = new LockstepHost(0) { Phase = LockPhase.Running };
+			host.Join("guest", 0);
+			var guest = new LockstepClient(0);
+			var flow = new AdaptiveFlow();
+			var delivery = new Queue<(StepBatch batch, int due)>();
+			var reports = new Queue<(int tick, int due)>();
+			var rand = new Random(17);
+			var expected = new Dictionary<int, uint>();
+			uint hostState = 1, guestState = 1;
+			double credit = 0;
+			int lastDelivery = 0;
+			var noCommands = Array.Empty<Intent>();
+			for (int ms = 0; guest.Tick < target; ms += 10) {
+				if (ms >= 18000000) throw new InvalidOperationException("modeled clock stalled");
+				while (reports.Count > 0 && reports.Peek().due <= ms) host.Ack("guest", reports.Dequeue().tick);
+				double rate = flow.Sample(ms / 1000.0, tps, host.Tick - host.SlowestAck, capacity * 100, rttMs * tps / 2000.0);
+				host.Window = flow.HardDriftLimit;
+				credit = Math.Min(5, credit + rate / 100);
+				while (credit >= 1 && host.Tick < target && host.CanIssue) {
+					int tick = host.Tick + 1;
+					var commands = tick % 113 == 0 ? new[] { Command(tick), Command(tick + target) } : noCommands;
+					var batch = host.Seal(commands, 1)!;
+					hostState = ModelTick(hostState, batch);
+					expected.Add(tick, hostState);
+					host.Complete(batch, tick);
+					Check(host.Tick - host.SlowestAck <= host.Window, "host exceeded hard window");
+					lastDelivery = Math.Max(lastDelivery, ms + rttMs / 2 + rand.Next(rttMs >= 100 ? 151 : 3));
+					delivery.Enqueue((batch, lastDelivery));
+					credit--;
+				}
+				// Stop the guest for up to five seconds without losing reliable commits.
+				if (ms % 30000 >= 5000) {
+					for (int i = 0; i < capacity && delivery.Count > 0 && delivery.Peek().due <= ms; i++) {
+						var batch = delivery.Dequeue().batch;
+						Check(guest.CanAccept(batch), "guest rejected a contiguous commit");
+						guestState = ModelTick(guestState, batch);
+						guest.Accept(batch);
+						Check(expected[guest.Tick] == guestState, "states differ at the same tick");
+						expected.Remove(guest.Tick);
+						Check(!guest.CanAccept(batch), "committed replay accepted");
+					}
+				}
+				if (ms % 100 == 0) reports.Enqueue((guest.Tick, ms + rttMs / 2));
+			}
+			Check(hostState == guestState && expected.Count == 0, "final states differ");
+		}
+	}
+
+	static uint ModelTick(uint state, StepBatch batch)
+	{
+		foreach (var command in batch.Commands) state = unchecked(state * 16777619u ^ (uint)command.Id);
+		return unchecked(state * 1664525u + 1013904223u);
+	}
+
 	static void DigestScheduleWorks()
 	{
 		var schedule = new DigestSchedule(0, 60);
@@ -238,14 +391,14 @@ internal static class Program
 	static void ZeroTickBatch()
 	{
 		Throws<InvalidDataException>(() => LockstepWire.Encode(new StepBatch { BatchId = 1, FromTick = 5, Ticks = 0 }), "empty zero-tick batch accepted");
-		var batch = new StepBatch { BatchId = 3, FromTick = 5, Ticks = 0, Commands = { Cmd(ActionKind.Draft, 1) } };
+		var batch = new StepBatch { BatchId = 1, FromTick = 5, Ticks = 0, Commands = { Cmd(ActionKind.Draft, 1) } };
 		var copy = LockstepWire.Decode(LockstepWire.Encode(batch));
 		Check(copy.Ticks == 0 && copy.Commands.Count == 1, "zero-tick batch did not round-trip");
 		var client = new LockstepClient(5);
 		Check(client.CanAccept(copy), "zero-tick batch rejected by client");
 		client.Accept(copy);
 		Check(client.Tick == 5, "zero-tick batch advanced the client clock");
-		Check(!client.CanAccept(new StepBatch { BatchId = 4, FromTick = 5, Ticks = 0 }), "empty zero-tick batch accepted by client");
+		Check(!client.CanAccept(new StepBatch { BatchId = 2, FromTick = 5, Ticks = 0 }), "empty zero-tick batch accepted by client");
 	}
 
 	static void ZeroTickIgnoresWindow()
@@ -372,5 +525,21 @@ internal static class Program
 		byte[]? got = null;
 		foreach (var frame in GameCheckpointWire.Encode(7, packed)) got = receiver.Accept(frame) ?? got;
 		Check(got != null && GameCheckpointWire.Unpack(got).SequenceEqual(raw), "a packed checkpoint must survive the chunked transfer");
+	}
+	static void CheckpointRevisions()
+	{
+		var receiver = new GameCheckpointReceiver();
+		var first = GameCheckpointWire.Encode(7, new byte[] { 1, 2, 3 });
+		var second = GameCheckpointWire.Encode(8, new byte[] { 4, 5, 6 });
+		receiver.Accept(first[0]);
+		Throws<InvalidDataException>(() => receiver.Accept(second[0]), "accepted an overlapping checkpoint");
+		foreach (var frame in first.Skip(1)) receiver.Accept(frame);
+		Check(receiver.LastRevision == 7, "completed revision was not recorded");
+		Throws<InvalidDataException>(() => receiver.Accept(first[0]), "accepted a replayed checkpoint");
+		foreach (var frame in second) receiver.Accept(frame);
+		Check(receiver.LastRevision == 8, "successive checkpoint was not recorded");
+		receiver.Reset();
+		Check(receiver.LastRevision == 0, "old revision leaked into a new connection");
+		foreach (var frame in first) receiver.Accept(frame);
 	}
 }

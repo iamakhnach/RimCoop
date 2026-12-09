@@ -146,6 +146,7 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>Host: when the host saves (autosave or from the menu), every guest keeps the same save as its
  /// own autosave (off: the game is saved only on the host).</summary>
  public bool saveForEveryone;
+ public float frameTickBudgetMs = 8;
  /// <summary>Host: who may use RimCoop's developer tools (DevTools: 0 off, 1 the host only, 2 every player).</summary>
  public int devTools = DevTools.HostOnly;
  /// <summary>Cheats (RimCoop's developer tools and god mode) for this player. Off: the tools are hidden and,
@@ -182,6 +183,7 @@ public sealed class RimCoopSettings : ModSettings {
  public override void ExposeData() {
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
+  Scribe_Values.Look(ref frameTickBudgetMs, "frameTickBudgetMs", 8f);
   Scribe_Values.Look(ref devTools, "devTools", DevTools.HostOnly);
   Scribe_Values.Look(ref cheats, "cheats", true);
   Scribe_Values.Look(ref devToolsPage, "devToolsPage", 0);

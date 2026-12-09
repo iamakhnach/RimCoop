@@ -392,13 +392,13 @@ internal static class ModWindowWatch {
   if (!info.Reported) {
    info.Reported = true;
    Log.Warning("[RimCoop] " + info.Mod + ": " + info.Type.FullName + " changed " + address + " from the player's input in a way RimCoop cannot send. "
-    + (Session.Hosting ? "Guests reload from the host's game when the host is done with it" : "Asking the host for a fresh copy") + "; from now on guests can only look at this window.");
+    + (Session.Hosting ? "Guests reload from the host's game when the host is done with it" : "Stopping the shared simulation") + "; from now on guests can only look at this window.");
   }
   Learn(info);
   if (Session.Hosting) HostDirty(info, instance);
   else {
    Session.Inform(CoopUi.T("ModWatch.GuestDrift", info.Mod));
-   Session.GuestRequestResync(info.Mod + " (" + info.Type.Name + ") changed this guest's game outside the shared simulation");
+   Session.StopGuestForExternalChange(info.Mod + " (" + info.Type.Name + ") changed this guest's game outside the shared simulation");
   }
  }
 

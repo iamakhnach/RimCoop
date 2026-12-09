@@ -17,7 +17,7 @@ static class JobTrace {
 
  internal static void Write(Pawn_JobTracker tracker, string what) {
   var pawn = pawnRef(tracker);
-  if (pawn == null) return;
+  if (pawn == null || !QaScenarios.TracePawn(pawn.thingIDNumber)) return;
   object? r = iterations?.GetValue(null);
   Log.Message("[RimCoop QA JOB " + (Session.Hosting ? "HOST" : "CLIENT") + "] tick=" + Find.TickManager.TicksGame + " pawn=" + pawn.thingIDNumber
    + " at=" + pawn.Position.x + "," + pawn.Position.z + " " + what + " r=" + r);

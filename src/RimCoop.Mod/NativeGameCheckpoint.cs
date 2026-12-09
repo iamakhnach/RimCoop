@@ -10,6 +10,7 @@ namespace RimCoop {
 internal static class NativeGameCheckpoint {
  // Set while a received checkpoint waits to be loaded; deleted once the load finishes.
  internal static string? PendingPath;
+ internal static Exception? LoadError { get; private set; }
  internal static byte[] Capture(){
   if(Current.ProgramState!=ProgramState.Playing||Current.Game==null)throw new InvalidOperationException("A live colony is required for a native game checkpoint");
   string name="RimCoopSync-"+Guid.NewGuid().ToString("N");
@@ -37,11 +38,14 @@ internal static class NativeGameCheckpoint {
  static void WriteAndLoad(byte[] bytes,string prefix){
   if(bytes==null||bytes.Length==0||bytes.Length>GameCheckpointWire.MaxBytes)throw new InvalidDataException("Invalid native checkpoint payload");
   string name=prefix+Guid.NewGuid().ToString("N");string path=GenFilePaths.FilePathForSavedGame(name);File.WriteAllBytes(path,bytes);
-  try{PendingPath=path;GameDataSaveLoader.LoadGame(new FileInfo(path));}
+  try{PendingPath=path;LoadError=null;GameDataSaveLoader.LoadGame(new FileInfo(path));}
   catch{DeletePending();throw;}
  }
+ internal static void NoteLoadError(Exception? error){
+  if(PendingPath!=null && error!=null && LoadError==null)LoadError=error;
+ }
  internal static void DeletePending(){
-  string? path=PendingPath;PendingPath=null;
+  string? path=PendingPath;PendingPath=null;LoadError=null;
   if(path==null)return;
   try{File.Delete(path);}catch(Exception e){Log.Warning("[RimCoop] Could not remove client checkpoint: "+e.Message);}
  }
@@ -61,6 +65,16 @@ static class CheckpointLoadSeedPatch {
   __state = Session.InCoopSession && NativeGameCheckpoint.PendingPath != null;
   if (__state) Rand.PushState(Seed);
  }
- static void Finalizer(bool __state) { if (__state) Rand.PopState(); }
+ static void Finalizer(bool __state, Exception? __exception) {
+  if (!__state) return;
+  NativeGameCheckpoint.NoteLoadError(__exception);
+  Rand.PopState();
+ }
+}
+
+/// <summary>Game.LoadGame logs and swallows failed map finalization, so record it before it reports a playable world.</summary>
+[HarmonyLib.HarmonyPatch(typeof(Map), nameof(Map.FinalizeLoading))]
+static class CheckpointMapLoadFailurePatch {
+ static void Finalizer(Exception? __exception) => NativeGameCheckpoint.NoteLoadError(__exception);
 }
 }

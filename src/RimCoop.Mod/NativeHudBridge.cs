@@ -64,6 +64,8 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   GUI.color = Subtle;
   Text.Font = GameFont.Tiny;
   string who = Session.Hosting ? T("SessionYouHost") : T("SessionYouGuest", Session.Players.FirstOrDefault(p => p.Host)?.Name ?? T("RoleHost"));
+  string clock = Session.ClockReadout();
+  if (clock.Length > 0) who += " · " + clock;
   Widgets.Label(new Rect(rect.x, y, rect.width, 18f), who.Truncate(rect.width));
   Text.Font = GameFont.Small; GUI.color = Color.white;
   y += 24f;
@@ -166,12 +168,29 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    GUI.color = p.PingMs == 0 ? Subtle : p.PingMs < 150 ? Good : p.PingMs < 300 ? Warn : Bad;
    var ping = new Rect(r.x + r.width * 0.59f, r.y, r.width * 0.19f, firstLine);
    Widgets.Label(ping, p.PingMs > 0 ? T("PingMs", p.PingMs) : "—");
-   TooltipHandler.TipRegion(r, LinkDetails(p.Link));
    GUI.color = Subtle;
    Text.Font = GameFont.Tiny;
-   string rate = LinkRate(p.Link);
+   string? tickGap = null;
+   string? tickDetails = null;
+   if (!p.Host && p.State == RosterState.Playing && p.Link.StepAckMs >= 0
+       && (!p.You || Session.LocalQueuedTicks.HasValue)) {
+    int gap = p.Link.TickBacklog;
+    tickGap = gap switch {
+     > 0 => T("Net.GuestBehind", gap),
+     < 0 => T("Net.HostBehind", -(long)gap),
+     _ => T("Net.NoTickGap"),
+    };
+    tickDetails = tickGap + "\n" + T("Net.ConfirmedGapTip");
+   }
+   if (p.You && Session.LocalQueuedTicks is int queued) {
+    string queue = T("Net.LocalTickQueue", queued);
+    tickDetails = tickDetails == null ? queue : tickDetails + "\n" + queue;
+    tickGap = tickGap == null ? queue : tickGap + " · " + queue;
+   }
+   TooltipHandler.TipRegion(r, LinkDetails(p.Link, tickDetails));
+   string summary = tickGap ?? LinkRate(p.Link);
    float rateWidth = r.width - 30f - (Session.CanKick(p) ? 84f : 0f);
-   Widgets.Label(new Rect(r.x + 24f, r.y + firstLine, rateWidth, r.height - firstLine), rate.Truncate(rateWidth));
+   Widgets.Label(new Rect(r.x + 24f, r.y + firstLine, rateWidth, r.height - firstLine), summary.Truncate(rateWidth));
    Text.Font = GameFont.Small;
   }
   var (state, color) = p.State switch {

@@ -47,7 +47,7 @@ static class QaSetupMirror {
  static void Host() {
   float now = Time.realtimeSinceStartup;
   if (Current.ProgramState != ProgramState.Entry || LongEventHandler.AnyEventNowOrWaiting) return;
-  if (!Session.Hosting) { Session.Host("127.0.0.1", 30513, "654321"); Log.Message("[RimCoop QA] autohost listening on 30513 (setup)"); return; }
+  if (!Session.Hosting) { Session.Host("127.0.0.1", QaLockstepSmoke.Port, "654321"); Log.Message("[RimCoop QA] autohost listening on " + QaLockstepSmoke.Port + " (setup)"); return; }
   if (Session.Players.Count < 2) return;
   if (joinedAt < 0) { joinedAt = now; return; }
   if (stage == 0) { if (now - joinedAt < 8f) return; Session.CreateNewLobbyGame(); stage = 1; pageSince = now; return; }

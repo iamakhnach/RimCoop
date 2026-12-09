@@ -74,4 +74,13 @@ static class AbilityProjectileOriginPatch {
 static class SprayLiquidOriginPatch {
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
 }
+
+// A target given as a pawn is aimed at through LocalTargetInfo.CenterVector3, which returns the pawn's DrawPos.
+// A beam (Verb_ShootBeam) builds its path and decides on the first shot from it, so with a moving target the
+// host fired and the guest did not (QA run 20261205-181023: Rand use split at tick 93631 on a beam shot).
+// Everything in the simulation that aims at a target by its center now gets the position from the path.
+[HarmonyPatch(typeof(LocalTargetInfo), nameof(LocalTargetInfo.CenterVector3), MethodType.Getter)]
+static class TargetCenterPatch {
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) => SimDrawPos.Replace(code);
+}
 }

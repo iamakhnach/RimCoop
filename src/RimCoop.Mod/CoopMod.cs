@@ -99,7 +99,7 @@ static class PumpPatch { static void Postfix(){Session.Update();Session.UpdateMo
  PreviewCheck.Update();
  DevCheck.Update();
  QaPatchCoverage.Update();
- QaNoLinks.Update();
+ QaNoLinks.Update(); QaTendProbe.Update();
 #endif
 } }
 public static partial class Session {
@@ -262,7 +262,7 @@ public static partial class Session {
   Status="Host is saving or loading";
  }
  static readonly HashSet<Peer> checkpointAfterBarrier=new HashSet<Peer>();
- static void ResumeWorld(){worldBusy=false;hostedGame=Current.Game;foreach(var p in checkpointAfterBarrier)if(p.Connected&&guests.Contains(p))checkpointWaiting.Add(p);checkpointAfterBarrier.Clear();nextMap=nextSnapshot=nextBuildMenu=0;foreach(var p in guests)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=false}));LockstepHostStarted();Status="Hosting — world resumed";}
+ static void ResumeWorld(){bool replaced=!ReferenceEquals(hostedGame,Current.Game);worldBusy=false;hostedGame=Current.Game;foreach(var p in checkpointAfterBarrier)if(p.Connected&&guests.Contains(p))checkpointWaiting.Add(p);checkpointAfterBarrier.Clear();nextMap=nextSnapshot=nextBuildMenu=0;foreach(var p in guests)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=false}));LockstepHostStarted(replaced);Status="Hosting — world resumed";}
  public static void Stop(){CoopLog.SessionEnded("left the session");
   SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;ResearchOrders.Reset();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();lobbyActive=false;lobbyExpanded=false;lobbyPhase="Lobby open";selectedSave="";lobbyAddress=lobbyCode="";lobbyPort=0;lobbyChat.Clear();PolicyEditorOrders.Reply=null;joinTarget=null;retryAt=0;retryDelay=1;retryingSince=-1;hostedGame=null;worldBusy=false;remoteBusy=false;ConnectionScope="";nextHostPing=0;
   if(server!=null)SteamTransport.StopHosting();server?.Dispose();server=null;client?.Dispose();client=null;
@@ -322,21 +322,23 @@ public static partial class Session {
     bool busyNow=LongEventHandler.AnyEventNowOrWaiting||Scribe.mode!=LoadSaveMode.Inactive;
     // A save of the hosted game keeps the session: no barrier, the clock just waits (HostSaving.cs).
     bool savingOnly=busyNow&&!worldBusy&&HostIsOnlySaving();
+    bool checkpointOnly=busyNow&&!worldBusy&&checkpointCaptureQueued&&HostHasOnlyLongEvents(key=>key=="RimCoopNativeGameCheckpoint");
     bool gravshipEvent=busyNow&&!worldBusy&&Scribe.mode==LoadSaveMode.Inactive&&GravshipCutscene.Running
      &&HostHasOnlyLongEvents(GravshipCutsceneEventPatch.IsTransitionEvent);
     if(savingOnly)NoteHostSaving();else if(!busyNow)NoteHostSaveFinished();
-    if(busyNow&&!savingOnly&&!gravshipEvent){if(!worldBusy)BeginWorldBarrier();}
+    if(busyNow&&!savingOnly&&!checkpointOnly&&!gravshipEvent){if(!worldBusy)BeginWorldBarrier();}
     else{
      if(Current.ProgramState!=ProgramState.Playing){Stop();return;}
      if(!ReferenceEquals(hostedGame,Current.Game)&&!worldBusy){foreach(var peer in guests)checkpointWaiting.Add(peer);BeginWorldBarrier();}
      if(worldBusy&&Current.Game.PlayerHasControl)ResumeWorld();
     }
-    while(server.Poll(out var p)){if(guests.Count>=8)p.Dispose();else {guests.Add(p);checkpointWaiting.Add(p);LockstepPeerJoined(p);ledgers[p]=new CommandLedger(Guid.NewGuid().ToString("N"));publishers[p]=new MapPublisher();nextSnapshot=nextMap=nextWork=nextBuildMenu=0;if(worldBusy)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=true}));}}
+    while(!lockAwaitingCheckpointReady&&server.Poll(out var p)){if(ClockFaulted||guests.Count>=8)p.Dispose();else {guests.Add(p);checkpointWaiting.Add(p);LockstepPeerJoined(p);ledgers[p]=new CommandLedger(Guid.NewGuid().ToString("N"));publishers[p]=new MapPublisher();nextSnapshot=nextMap=nextWork=nextBuildMenu=0;if(worldBusy)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=true}));}}
     foreach(var p in guests.ToArray()){
      if(!p.Connected){CoopLog.Write("SESSION","Player \""+NameOf(p)+"\" left"+(p.Error.Length>0?": "+p.Error:""));PawnCareOrders.Forget(ledgers[p].Scope);BuildingOrders.Forget(ledgers[p].Scope);WorldOrders.Forget(ledgers[p].Scope);VisualAssets.Forget(p);guests.Remove(p);LockstepPeerLeft(p);checkpointWaiting.Remove(p);checkpointSenders.Remove(p);selectedMaps.Remove(p);transfers.Remove(p);ledgers.Remove(p);publishers.Remove(p);continue;}
      try {
      int budget=32;
-     while(budget-->0&&p.Poll(out var frame)){
+     long networkStart=System.Diagnostics.Stopwatch.GetTimestamp();
+     while(budget-->0&&NetworkFrameBudgetRemaining(networkStart)&&p.Poll(out var frame)){
       if(HostHandleProfile(p,frame))continue;
       if(HostHandleCursor(p,frame))continue;
       if(LockstepHandleHostFrame(p,frame))continue;
@@ -354,6 +356,7 @@ public static partial class Session {
       bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent);
       ClearReplies();
       var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
+      if(outcome.ProtocolViolation)throw new InvalidDataException(outcome.Reason);
       DevJournal.HostAdmission(intent,outcome,ledgers[p].Scope);
       p.Send(Kind.CommandResult,IntentWire.Encode(outcome));
       if(outcome.Accepted&&!outcome.Replayed&&intent.Action==ActionKind.World&&intent.Value==(int)WorldAction.SelectMap)CommitMap(p,intent.Option);
@@ -364,21 +367,21 @@ public static partial class Session {
     double now=Time.realtimeSinceStartup;
     if(now>=nextHostPing){nextHostPing=now+5;foreach(var guest in guests)guest.Send(Kind.Ping,Array.Empty<byte>());}
     HostSendRoster();PumpCursors();
-    if(savingOnly||gravshipEvent)return;
+    if(savingOnly||checkpointOnly||gravshipEvent)return;
 #if RIMCOOP_QA
     QaHostAutosave();
 #endif
-    PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();if(!worldBusy)HostFeeds(now);
+    PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();SampleClock();if(!worldBusy)HostFeeds(now);
    }
-   if(client!=null&&GuestGiveUpIfLooping())return;
    if(client!=null){
     LockstepPollClientLoad();
-    if(lockClient!=null){LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpClient();}
     if(!client.Connected){string reason=client.Error;client.Dispose();client=null;bool inSharedGame=nativeClientLoaded||LockstepIsGuest;LockstepReset();nativeClientLoaded=false;ScheduleRetry(reason);if(inSharedGame&&Current.ProgramState==ProgramState.Playing){string backup=SaveGuestBackup();returningToMenu=true;Status="Connection lost — returning to the main menu to reconnect: "+reason+(backup.Length>0?"\nYour copy of the colony was saved as \""+backup+"\"":"");GenScene.GoToMainMenu();}return;}
     if(Current.ProgramState==ProgramState.Playing&&!nativeClientLoaded&&!lockClientPending){Stop();Status="Connection stopped because a local colony was loaded";return;}
     double now=Time.realtimeSinceStartup;if(now>=nextPing){nextPing=now+5;client.Send(Kind.Ping,Array.Empty<byte>());}PumpCursors();
     if(now>=nextVisualRequest&&View!=null&&!remoteBusy){nextVisualRequest=now+0.1;int images=2;while(images-->0&&visualWanted.Count>0&&client.OutgoingCount<16)client.Send(Kind.VisualRequest,VisualWire.Request(ConnectionScope,View.Map,visualWanted.Dequeue()));}
-    int budget=32;while(budget-->0&&client.Poll(out var f)){
+    int budget=32;
+    long networkStart=System.Diagnostics.Stopwatch.GetTimestamp();
+    while(budget-->0&&NetworkFrameBudgetRemaining(networkStart)&&client.Poll(out var f)){
      if(f.Kind==Kind.Kick){HandleKicked();return;}
      if(ClientHandleRoster(f))continue;
      if(ClientHandleCursors(f))continue;
@@ -418,9 +421,13 @@ public static partial class Session {
       if(result.Scope!=ConnectionScope)continue;DevJournal.GuestAdmission(result);LastOutcome=result;if(!result.Accepted&&!result.Replayed)Notify(result.Reason);else CommandStatus="Command "+result.Id+": "+result.Reason+(result.Replayed?" (cached)":"");}
      else throw new InvalidDataException("Unexpected server message");
     }
+    if(lockClient!=null){LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpClient();SampleClock();}
    }
   }catch(Exception e){Stop();Status="Stopped: "+e.Message;Log.Warning("[RimCoop] "+e);}
  }
+ // The frame-count limit also bounds very small messages; finish a frame once dequeued.
+ static bool NetworkFrameBudgetRemaining(long start) =>
+  System.Diagnostics.Stopwatch.GetTimestamp() - start < System.Diagnostics.Stopwatch.Frequency / 500;
  // Window replies produced by the last executed command (inspect panels, policy editor, care, ...).
  static void ClearReplies(){PawnCareOrders.Reply=null;PolicyEditorOrders.Reply=null;BuildingOrders.Reply=null;ColonyInfoOrders.Reply=null;WorldOrders.Reply=null;}
  static void SendReplies(Peer p){if(WorldOrders.Reply is NativePanel native)p.Send(Kind.NativePanel,PlanetWire.Encode(native));if(ColonyInfoOrders.Reply is ObjectInfo detail)p.Send(Kind.ObjectInfo,InfoWire.Encode(detail));if(BuildingOrders.Reply is BuildingState building)p.Send(Kind.BuildingState,BuildingWire.Encode(building));if(PawnCareOrders.Reply is PawnCareState care)p.Send(Kind.PawnCareState,PawnCareWire.Encode(care));if(PolicyEditorOrders.Reply is PolicyEditorState editor)p.Send(Kind.PolicyEditorState,PolicyEditorWire.Encode(editor));ClearReplies();}
@@ -429,9 +436,29 @@ public static partial class Session {
   var v=new ColonyView{Tick=Find.TickManager.TicksGame,Speed=Math.Min(3,(int)Find.TickManager.CurTimeSpeed),CanControl=AllowControl,CanOrder=AllowOrders,CanBuild=AllowBuild,ForcedPause=Find.TickManager.ForcePaused,PauseReason=Find.TickManager.ForcePaused?(Find.WindowStack.WindowsForcePause?"Host dialog pauses simulation":"Host world action pauses simulation"):""};
   if(map==null){v.PawnDigest=SyncDigest.Pawns(v.Pawns);return v;}v.Map=map.uniqueID.ToString();v.Width=map.Size.x;v.Height=map.Size.z;
   foreach(var p in map.mapPawns.AllPawnsSpawned.OrderBy(p=>p.thingIDNumber)){
-   v.Pawns.Add(new PawnView{Id=p.thingIDNumber,X=p.Position.x,Z=p.Position.z,Name=p.LabelShort,Def=p.def.defName,Job=p.CurJob?.def.defName??"",Health=p.health.summaryHealth.SummaryHealthPercent,DrawX=Mathf.Clamp(p.DrawPos.x,0,map.Size.x),DrawZ=Mathf.Clamp(p.DrawPos.z,0,map.Size.z),Dead=p.Dead,Controllable=HostOrders.Controllable(p),Drafted=p.Drafted,Tasks=DesignationOrders.Marks(p,map),Downed=p.Downed,Relation=(byte)(p.Faction==Faction.OfPlayer?1:p.HostileTo(Faction.OfPlayer)?2:0)});
+   var pawn = CapturePawnState(p);
+   pawn.Name = p.LabelShort;
+   pawn.Def = p.def.defName;
+   var drawPos = p.DrawPos;
+   pawn.DrawX = Mathf.Clamp(drawPos.x, 0, map.Size.x);
+   pawn.DrawZ = Mathf.Clamp(drawPos.z, 0, map.Size.z);
+   pawn.Controllable = HostOrders.Controllable(p);
+   pawn.Tasks = DesignationOrders.Marks(p, map);
+   v.Pawns.Add(pawn);
   }v.PawnDigest=SyncDigest.Pawns(v.Pawns);return v;
  }
+
+ static PawnView CapturePawnState(Pawn pawn) => new PawnView {
+  Id = pawn.thingIDNumber,
+  X = pawn.Position.x,
+  Z = pawn.Position.z,
+  Job = pawn.CurJob?.def.defName ?? "",
+  Health = pawn.health.summaryHealth.SummaryHealthPercent,
+  Dead = pawn.Dead,
+  Drafted = pawn.Drafted,
+  Downed = pawn.Downed,
+  Relation = (byte)(pawn.Faction == Faction.OfPlayer ? 1 : pawn.HostileTo(Faction.OfPlayer) ? 2 : 0)
+ };
 }
 public sealed partial class CoopWindow : Window {
  string address="127.0.0.1",port="30503",token=NewRoomCode();Vector2 scroll,lobbySaveScroll,lobbyMessagesScroll;bool mapTab=true;readonly ObserverMap observer=new ObserverMap();

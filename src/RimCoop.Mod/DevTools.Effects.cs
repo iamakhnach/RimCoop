@@ -57,7 +57,11 @@ internal static partial class DevTools {
    case "explosion":
     var damage = ExplosionNames.Contains(p[1]) ? DefDatabase<DamageDef>.GetNamedSilentFail(p[1]) : null;
     if (damage == null) return "Unknown explosion";
-    GenExplosion.DoExplosion(cell, map, radius, damage, null);
+    // Effects such as Frostbite have no default blast damage or sound. Use the same one-point
+    // fallback as GenExplosion, and let silent effects run without trying to play a null sound.
+    int amount = damage.defaultDamage < 0 ? 1 : damage.defaultDamage;
+    GenExplosion.DoExplosion(cell, map, radius, damage, null, damAmount: amount,
+     armorPenetration: damage.defaultArmorPenetration, doSoundEffects: damage.soundExplosion != null);
     Tell(c, "Dev.EffectDone", damage.LabelCap);
     return null;
    case "lightning":

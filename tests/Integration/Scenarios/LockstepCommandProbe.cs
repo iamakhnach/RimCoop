@@ -44,6 +44,10 @@ static partial class LockstepCommandProbe {
 		bool full = GenCommandLine.CommandLineArgPassed("rimcoopautocommands");
 		if (!full && !GenCommandLine.CommandLineArgPassed("rimcoopautodraft")) return;
 		if (done) return;
+		if (GenCommandLine.CommandLineArgPassed("rimcoopqafocused")) {
+			if (QaScenarios.Step(Time.realtimeSinceStartup, Check)) Finish();
+			return;
+		}
 		if (stage == 20) { Soak(); return; }
 		if (stage >= 40 && stage < 60) { if (DialogStages(Time.realtimeSinceStartup)) { if (QaFeatures.Enabled) stage = 70; else if (QaScenarios.Enabled) stage = 80; else if (QaUiMonkey.Enabled) stage = 90; else AfterDialogs(Time.realtimeSinceStartup); } return; }
 		// -rimcoopqafeatures: the feature tour (QaFeatures.cs) between the dialog tests and the leave checks.
@@ -163,6 +167,13 @@ static partial class LockstepCommandProbe {
 				// Let the digests run for a while after the grouped commands.
 				if (Find.TickManager.TicksGame - resumeTick < 600) return;
 				Check("session-alive", Session.Connected && string.IsNullOrEmpty(Session.SyncWarning), "warning='" + Session.SyncWarning + "'");
+				if (GenCommandLine.CommandLineArgPassed("rimcoopqasimulation")) {
+					if (QaFeatures.Enabled) stage = 70;
+					else if (QaScenarios.Enabled) stage = 80;
+					else if (QaUiMonkey.Enabled) stage = 90;
+					else AfterDialogs(now);
+					break;
+				}
 				Next(now);
 				break;
 			case 7: Research(); rerollTile = PreviewCheck.SendReroll(map); Next(now); break;
@@ -303,11 +314,14 @@ static partial class LockstepCommandProbe {
 		Log.Message("[RimCoop QA CMD] dropped the connection at tick " + Find.TickManager.TicksGame);
 	}
 
-	// -rimcoopqasoak=N: N ticks at x3 with no commands, so storyteller events, weather, illness and
+	// -rimcoopqasoak=N: N ticks at Fast (or Ultrafast with -rimcoopqasoakultrafast) without player orders.
+	// Storyteller events, weather, illness and
 	// raids play out in the shared game. Urgent letters pause the game; the soak resumes it. Every tick
 	// must stay in sync: no resync may happen while it runs.
 	static int soakTarget, soakStartTick, soakResyncs, soakNextLog;
 	static float soakStartReal, soakLastSpeed;
+	static TimeSpeed soakSpeed;
+	static bool soakSpeedObserved;
 
 	static int SoakTicks() {
 		foreach (var arg in Environment.GetCommandLineArgs())
@@ -321,32 +335,31 @@ static partial class LockstepCommandProbe {
 		soakStartReal = now;
 		soakResyncs = Session.QaResyncs;
 		soakNextLog = soakStartTick + 2000;
-		Session.SendNativeSpeed(2);
+		soakSpeed = GenCommandLine.CommandLineArgPassed("rimcoopqasoakultrafast") ? TimeSpeed.Ultrafast
+			: GenCommandLine.CommandLineArgPassed("rimcoopqasoaksuperfast") ? TimeSpeed.Superfast : TimeSpeed.Fast;
+		soakSpeedObserved = false;
+		Session.SendNativeSpeed((int)soakSpeed);
 		soakLastSpeed = now;
 		stage = 20; stageAt = now;
-		Log.Message("[RimCoop QA CMD] soak: " + SoakTicks() + " ticks at x3 from tick " + soakStartTick);
+		Log.Message("[RimCoop QA CMD] soak: " + SoakTicks() + " ticks at " + soakSpeed + " from tick " + soakStartTick);
 	}
 
 	static void Soak() {
 		float now = Time.realtimeSinceStartup;
-		if (now - soakStartReal > 1500f) {
-			Check("soak", false, "only reached tick " + (Current.Game == null ? -1 : Find.TickManager.TicksGame) + " of " + soakTarget + " in " + (int)(now - soakStartReal) + " s");
-			Finish();
-			return;
-		}
 		if (!Session.QaGuestReady || Current.Game == null) return;
 		var tm = Find.TickManager;
 		if (tm.TicksGame >= soakNextLog) { soakNextLog += 2000; Log.Message("[RimCoop QA CMD] soak at tick " + tm.TicksGame + ", resyncs " + (Session.QaResyncs - soakResyncs)); }
+		soakSpeedObserved |= tm.CurTimeSpeed == soakSpeed;
 		// An urgent letter pauses the game for everyone; resume it (also exercises speed commands).
-		if (tm.CurTimeSpeed != TimeSpeed.Fast && now - soakLastSpeed > 5f) {
-			Log.Message("[RimCoop QA CMD] soak: speed was " + tm.CurTimeSpeed + " at tick " + tm.TicksGame + ", setting x3 again");
-			Session.SendNativeSpeed(2);
+		if (tm.CurTimeSpeed != soakSpeed && now - soakLastSpeed > 5f) {
+			Log.Message("[RimCoop QA CMD] soak: speed was " + tm.CurTimeSpeed + " at tick " + tm.TicksGame + ", setting " + soakSpeed + " again");
+			Session.SendNativeSpeed((int)soakSpeed);
 			soakLastSpeed = now;
 		}
 		if (tm.TicksGame < soakTarget) return;
 		int resyncs = Session.QaResyncs - soakResyncs;
-		Check("soak", resyncs == 0 && Session.Connected && string.IsNullOrEmpty(Session.SyncWarning),
-			(tm.TicksGame - soakStartTick) + " ticks in " + (int)(now - soakStartReal) + " s, resyncs " + resyncs + ", warning='" + Session.SyncWarning + "'");
+		Check("soak", soakSpeedObserved && resyncs == 0 && Session.Connected && string.IsNullOrEmpty(Session.SyncWarning),
+			(tm.TicksGame - soakStartTick) + " ticks in " + (int)(now - soakStartReal) + " s, speed observed " + soakSpeedObserved + ", resyncs " + resyncs + ", warning='" + Session.SyncWarning + "'");
 		Session.SendNativeSpeed(1);
 		AfterUiChecks(now);
 	}

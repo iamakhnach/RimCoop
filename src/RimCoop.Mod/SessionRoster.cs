@@ -56,10 +56,14 @@ public static partial class Session {
  }
 
  static LinkStats GuestLink(Peer peer) {
-  int backlog = lockHost != null && peerAckTick.TryGetValue(peer, out int ack)
-   ? Math.Max(0, lockHost.Tick - ack) : 0;
-  return peer.MeasureLink(PeerDelayMs(peer), backlog);
+  if (lockHost == null || lockWaiting.Contains(peer) || !peerAckTick.TryGetValue(peer, out int ack))
+   return peer.MeasureLink(stepAckMs: -1);
+  return peer.MeasureLink(PeerDelayMs(peer), lockHost.Tick - ack);
  }
+
+ // The guest can measure ticks it has received locally. The roster carries the host's confirmed gap,
+ // which also includes steps still in flight and acknowledgements the host has not seen yet.
+ internal static int? LocalQueuedTicks => lockClient != null && !lockClientPending ? guestQueuedTicks : (int?)null;
 
  /// <summary>Host: a guest's Profile frame.</summary>
  internal static bool HostHandleProfile(Peer peer, Frame frame) {
@@ -111,10 +115,10 @@ public static partial class Session {
   string speed = Current.ProgramState == ProgramState.Playing && Find.TickManager != null ? ", speed " + Find.TickManager.CurTimeSpeed : "";
   if (Hosting) {
    var live = guests.Where(g => g.Connected).ToList();
-   if (live.Count == 0) return "";
-   return "players connected: " + live.Count + speed + "\n" + string.Join("\n", live.Select(g => "\"" + NameOf(g) + "\": sent " + MB(g.BytesSent) + ", received " + MB(g.BytesReceived) + LinkLine(GuestLink(g))));
+   if (live.Count == 0) return lockHost != null ? ClockDiagnostic() : "";
+   return "players connected: " + live.Count + speed + "\n" + ClockDiagnostic() + "\n" + string.Join("\n", live.Select(g => "\"" + NameOf(g) + "\": sent " + MB(g.BytesSent) + ", received " + MB(g.BytesReceived) + LinkLine(GuestLink(g))));
   }
-  if (client != null && client.Connected) return "to host: sent " + MB(client.BytesSent) + ", received " + MB(client.BytesReceived) + LinkLine(client.MeasureLink()) + speed;
+  if (client != null && client.Connected) return "to host: sent " + MB(client.BytesSent) + ", received " + MB(client.BytesReceived) + LinkLine(client.MeasureLink()) + speed + (lockClient != null ? "\n" + ClockDiagnostic() : "");
   return "";
  }
 

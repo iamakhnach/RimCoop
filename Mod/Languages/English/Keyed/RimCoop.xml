@@ -81,7 +81,12 @@
   <RimCoop.PingMs>{0} ms</RimCoop.PingMs>
   <RimCoop.Net.Rtt>RTT: {0}</RimCoop.Net.Rtt>
   <RimCoop.Net.Jitter>Jitter: {0}</RimCoop.Net.Jitter>
-  <RimCoop.Net.Ack>Tick acknowledgement: {0}. Backlog: {1} ticks</RimCoop.Net.Ack>
+  <RimCoop.Net.StepAck>Tick acknowledgement: {0}</RimCoop.Net.StepAck>
+  <RimCoop.Net.GuestBehind>Guest behind: {0} ticks</RimCoop.Net.GuestBehind>
+  <RimCoop.Net.HostBehind>Host behind: {0} ticks</RimCoop.Net.HostBehind>
+  <RimCoop.Net.NoTickGap>No confirmed tick gap</RimCoop.Net.NoTickGap>
+  <RimCoop.Net.LocalTickQueue>Local queue: {0} ticks</RimCoop.Net.LocalTickQueue>
+  <RimCoop.Net.ConfirmedGapTip>The host compares its current tick with the latest tick this guest acknowledged.</RimCoop.Net.ConfirmedGapTip>
   <RimCoop.Net.Rate>Up / down: {0} / {1} KiB/s</RimCoop.Net.Rate>
   <RimCoop.Net.Queue>Frames queued, outgoing / incoming: {0} / {1}</RimCoop.Net.Queue>
   <RimCoop.Net.Timeouts>Probe timeouts: {0}</RimCoop.Net.Timeouts>
@@ -309,7 +314,7 @@
   <RimCoop.ModCompat.ScanLimit>The automatic check looks for known causes of desync in the mod's code. It does not model logic that depends on save data: if a desync still happens, the RimCoop log shows where.</RimCoop.ModCompat.ScanLimit>
   <RimCoop.ModCompat.SameFiles>Either way, every player needs the same mod versions and mod settings, or joining is refused.</RimCoop.ModCompat.SameFiles>
   <RimCoop.ModWatch.ReadOnly>View only: the host changes this mod window</RimCoop.ModWatch.ReadOnly>
-  <RimCoop.ModWatch.GuestDrift>{0}: a mod window changed the game in a way RimCoop cannot send. Loading the host's copy; from now on guests can only look at this window.</RimCoop.ModWatch.GuestDrift>
+  <RimCoop.ModWatch.GuestDrift>{0} changed local game state. The shared simulation has stopped.</RimCoop.ModWatch.GuestDrift>
   <RimCoop.ModWatch.HostResync>A mod window changed the game outside the synchronization: guests are loading a fresh copy of the host's game.</RimCoop.ModWatch.HostResync>
   <RimCoop.SetupMirrorOpen>Host's windows (view)</RimCoop.SetupMirrorOpen>
   <RimCoop.SetupBarTitle>Host ({0}): {1}</RimCoop.SetupBarTitle>
@@ -720,4 +725,11 @@
   <RimCoop.GravOtherShipFlying>Another gravship is still flying or waiting to land. Ships launch one at a time.</RimCoop.GravOtherShipFlying>
   <RimCoop.GravDestinationInvalid>The gravship can no longer use that destination.</RimCoop.GravDestinationInvalid>
   <RimCoop.GravCutsceneFailed>Gravship transition failed. The host should reload a save if the session stays paused.</RimCoop.GravCutsceneFailed>
+  <RimCoop.Lockstep.Tps>{0} · {1} TPS</RimCoop.Lockstep.Tps>
+  <RimCoop.Lockstep.Faulted>Simulation stopped</RimCoop.Lockstep.Faulted>
+  <RimCoop.Lockstep.WaitingForClient>Waiting for a player</RimCoop.Lockstep.WaitingForClient>
+  <RimCoop.Lockstep.WaitingForCommit>Waiting for committed ticks</RimCoop.Lockstep.WaitingForCommit>
+  <RimCoop.Lockstep.Adapting>Adjusting speed</RimCoop.Lockstep.Adapting>
+  <RimCoop.Lockstep.Paused>Paused</RimCoop.Lockstep.Paused>
+  <RimCoop.Lockstep.FrameBudget>Simulation time per frame · {0} ms</RimCoop.Lockstep.FrameBudget>
 </LanguageData>

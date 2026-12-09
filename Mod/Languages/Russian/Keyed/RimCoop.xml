@@ -81,7 +81,12 @@
   <RimCoop.PingMs>{0} мс</RimCoop.PingMs>
   <RimCoop.Net.Rtt>Пинг (RTT): {0}</RimCoop.Net.Rtt>
   <RimCoop.Net.Jitter>Колебание пинга: {0}</RimCoop.Net.Jitter>
-  <RimCoop.Net.Ack>Подтверждение тиков: {0}. Отставание: {1} тик.</RimCoop.Net.Ack>
+  <RimCoop.Net.StepAck>Подтверждение тиков: {0}</RimCoop.Net.StepAck>
+  <RimCoop.Net.GuestBehind>Гость отстаёт: {0} тик.</RimCoop.Net.GuestBehind>
+  <RimCoop.Net.HostBehind>Хост отстаёт: {0} тик.</RimCoop.Net.HostBehind>
+  <RimCoop.Net.NoTickGap>Подтверждённое отставание: 0 тик.</RimCoop.Net.NoTickGap>
+  <RimCoop.Net.LocalTickQueue>Локальная очередь: {0} тик.</RimCoop.Net.LocalTickQueue>
+  <RimCoop.Net.ConfirmedGapTip>Хост сравнивает свой текущий тик с последним тиком, который подтвердил этот гость.</RimCoop.Net.ConfirmedGapTip>
   <RimCoop.Net.Rate>Отправка / приём: {0} / {1} КиБ/с</RimCoop.Net.Rate>
   <RimCoop.Net.Queue>Кадры в очереди, исходящие / входящие: {0} / {1}</RimCoop.Net.Queue>
   <RimCoop.Net.Timeouts>Пробы без ответа: {0}</RimCoop.Net.Timeouts>
@@ -309,7 +314,7 @@
   <RimCoop.ModCompat.ScanLimit>Автопроверка ищет известные причины рассинхрона в коде мода. Логику, зависящую от данных сохранения, она не моделирует: если рассинхрон всё же случится, журнал RimCoop покажет место.</RimCoop.ModCompat.ScanLimit>
   <RimCoop.ModCompat.SameFiles>В любом случае у всех игроков должны быть одинаковые версии модов и их настроек, иначе подключиться не получится.</RimCoop.ModCompat.SameFiles>
   <RimCoop.ModWatch.ReadOnly>Только просмотр: это окно мода меняет хост</RimCoop.ModWatch.ReadOnly>
-  <RimCoop.ModWatch.GuestDrift>{0}: окно мода изменило игру так, что RimCoop не может это передать. Загружаю копию хоста; дальше гости могут только смотреть это окно.</RimCoop.ModWatch.GuestDrift>
+  <RimCoop.ModWatch.GuestDrift>{0} изменил локальное состояние игры. Общая симуляция остановлена.</RimCoop.ModWatch.GuestDrift>
   <RimCoop.ModWatch.HostResync>Окно мода изменило игру в обход синхронизации: гости загружают свежую копию игры хоста.</RimCoop.ModWatch.HostResync>
   <RimCoop.SetupMirrorOpen>Окна хоста (просмотр)</RimCoop.SetupMirrorOpen>
   <RimCoop.SetupBarTitle>Хост ({0}): {1}</RimCoop.SetupBarTitle>
@@ -720,4 +725,11 @@
   <RimCoop.GravOtherShipFlying>Другой гравикорабль ещё в полёте или ждёт посадки. Корабли взлетают по одному.</RimCoop.GravOtherShipFlying>
   <RimCoop.GravDestinationInvalid>Гравикорабль больше не может использовать выбранное место.</RimCoop.GravDestinationInvalid>
   <RimCoop.GravCutsceneFailed>Перелёт прерван. Если игра остаётся на паузе, хосту нужно загрузить сохранение.</RimCoop.GravCutsceneFailed>
+  <RimCoop.Lockstep.Tps>{0} · {1} тик/с</RimCoop.Lockstep.Tps>
+  <RimCoop.Lockstep.Faulted>Симуляция остановлена</RimCoop.Lockstep.Faulted>
+  <RimCoop.Lockstep.WaitingForClient>Ожидание игрока</RimCoop.Lockstep.WaitingForClient>
+  <RimCoop.Lockstep.WaitingForCommit>Ожидание подтверждённых тиков</RimCoop.Lockstep.WaitingForCommit>
+  <RimCoop.Lockstep.Adapting>Адаптация скорости</RimCoop.Lockstep.Adapting>
+  <RimCoop.Lockstep.Paused>Пауза</RimCoop.Lockstep.Paused>
+  <RimCoop.Lockstep.FrameBudget>Время симуляции на кадр · {0} мс</RimCoop.Lockstep.FrameBudget>
 </LanguageData>

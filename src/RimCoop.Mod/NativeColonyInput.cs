@@ -275,8 +275,8 @@ static class NativeThingFilterGuardPatch {
 /// recorded; a later difference can only come from local UI, so it is undone and sent as a command.
 /// </summary>
 internal static class LocalEditWatcher {
- struct PawnSettings { public int Medical, Hostility; public bool SelfTend; }
- struct ZoneToggles { public bool Sow, Cut; }
+ struct PawnSettings { public Map Map; public int Medical, Hostility; public bool SelfTend; }
+ struct ZoneToggles { public Map Map; public bool Sow, Cut; }
  static readonly Dictionary<Pawn, PawnSettings> pawns = new Dictionary<Pawn, PawnSettings>();
  static readonly Dictionary<Zone_Growing, ZoneToggles> zones = new Dictionary<Zone_Growing, ZoneToggles>();
  static bool? manualPriorities;
@@ -284,7 +284,7 @@ internal static class LocalEditWatcher {
  static float lastInput, nextIdleScan;
  static readonly Dictionary<string, int> playSettings = new Dictionary<string, int>();
 
- internal static void Clear() { pawns.Clear(); zones.Clear(); manualPriorities = null; playSettings.Clear(); recordedGame = null; }
+ internal static void Clear() { pawns.Clear(); zones.Clear(); manualPriorities = null; playSettings.Clear(); recordedGame = null; lastInput = nextIdleScan = 0f; }
 
  static IEnumerable<Pawn> Watched(Map map) => map.mapPawns.AllPawnsSpawned.Where(p => p.playerSettings != null && (p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer));
 
@@ -294,8 +294,8 @@ internal static class LocalEditWatcher {
   if (Current.Game == null) return;
   pawns.Clear(); zones.Clear(); recordedGame = Current.Game;
   foreach (var map in Find.Maps) {
-   foreach (var p in Watched(map)) pawns[p] = new PawnSettings { Medical = (int)p.playerSettings.medCare, Hostility = (int)p.playerSettings.hostilityResponse, SelfTend = p.playerSettings.selfTend };
-   foreach (var z in map.zoneManager.AllZones.OfType<Zone_Growing>()) zones[z] = new ZoneToggles { Sow = z.allowSow, Cut = z.allowCut };
+   foreach (var p in Watched(map)) pawns[p] = new PawnSettings { Map = map, Medical = (int)p.playerSettings.medCare, Hostility = (int)p.playerSettings.hostilityResponse, SelfTend = p.playerSettings.selfTend };
+   foreach (var z in map.zoneManager.AllZones.OfType<Zone_Growing>()) zones[z] = new ZoneToggles { Map = map, Sow = z.allowSow, Cut = z.allowCut };
   }
   manualPriorities = Find.PlaySettings.useWorkPriorities;
   playSettings.Clear();
@@ -305,7 +305,12 @@ internal static class LocalEditWatcher {
  /// <summary>Turns local edits made since the last batch into commands. Called once per frame outside the simulation.</summary>
  internal static void Check() {
   // After a reload the recorded pawns and zones belong to the previous game.
-  if (Current.Game == null || Current.Game != recordedGame || Find.PlaySettings == null || Session.InSimulation || !Session.LockstepInputActive || manualPriorities == null) return;
+  if (Current.ProgramState != ProgramState.Playing || Current.Game == null || Current.Game != recordedGame
+      || Session.ApplyingNativeSnapshot || LongEventHandler.AnyEventNowOrWaiting || Session.InSimulation
+      || !Session.LockstepInputActive || manualPriorities == null) return;
+  var maps = Find.Maps;
+  var sharedPlaySettings = Find.PlaySettings;
+  if (maps == null || sharedPlaySettings == null) return;
   // The scan reads every colonist's settings through reflection, which costs a lot with hundreds of pawns. A player's
   // edit always comes with input (mouse, keys, wheel), so the full scan runs every frame only around input and
   // otherwise every two seconds (for another mod changing a setting by itself).
@@ -316,22 +321,24 @@ internal static class LocalEditWatcher {
   FieldWatcher.Check();
   foreach (var entry in pawns.ToArray()) {
    var p = entry.Key; var s = entry.Value;
-   if (p.Destroyed || !p.Spawned || p.Map == null || p.playerSettings == null) continue;
-   var ps = p.playerSettings; string map = ColonyInput.MapOf(p.Map);
+   // A map can be removed while the Game instance stays the same. Thing.Map/Spawned read the
+   // global map list by index, so confirm the recorded map is still present before using them.
+   if (!maps.Contains(s.Map) || p.Destroyed || !p.Spawned || p.Map != s.Map || p.playerSettings == null) continue;
+   var ps = p.playerSettings; string map = ColonyInput.MapOf(s.Map);
    if ((int)ps.medCare != s.Medical) { int wanted = (int)ps.medCare; ps.medCare = (MedicalCareCategory)s.Medical; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted, value: (int)PawnPolicyAction.Medical, mapId: map); }
    if ((int)ps.hostilityResponse != s.Hostility) { int wanted = (int)ps.hostilityResponse; ps.hostilityResponse = (HostilityResponseMode)s.Hostility; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted, value: (int)PawnPolicyAction.Hostility, mapId: map); }
    if (ps.selfTend != s.SelfTend) { bool wanted = ps.selfTend; ps.selfTend = s.SelfTend; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted ? 1 : 0, value: (int)PawnPolicyAction.SelfTend, mapId: map); }
   }
   foreach (var entry in zones.ToArray()) {
    var z = entry.Key; var s = entry.Value;
-   if (z.Map == null || z.Map.zoneManager == null || !z.Map.zoneManager.AllZones.Contains(z)) continue;
-   string map = ColonyInput.MapOf(z.Map);
+   if (!maps.Contains(s.Map) || !s.Map.zoneManager.AllZones.Contains(z)) continue;
+   string map = ColonyInput.MapOf(s.Map);
    if (z.allowSow != s.Sow) { bool wanted = z.allowSow; z.allowSow = s.Sow; Session.SubmitLockstep(ActionKind.Zone, wanted ? 1 : 0, value: (int)ZoneAction.Sow, target: z.ID + 1, mapId: map); }
    if (z.allowCut != s.Cut) { bool wanted = z.allowCut; z.allowCut = s.Cut; Session.SubmitLockstep(ActionKind.Zone, wanted ? 1 : 0, value: (int)ZoneAction.Harvest, target: z.ID + 1, mapId: map); }
   }
-  if (Find.PlaySettings.useWorkPriorities != manualPriorities.Value) {
-   bool wanted = Find.PlaySettings.useWorkPriorities;
-   Find.PlaySettings.useWorkPriorities = manualPriorities.Value;
+  if (sharedPlaySettings.useWorkPriorities != manualPriorities.Value) {
+   bool wanted = sharedPlaySettings.useWorkPriorities;
+   sharedPlaySettings.useWorkPriorities = manualPriorities.Value;
    Session.SubmitLockstep(ActionKind.WorkMode, 0, value: wanted ? 1 : 0, mapId: ColonyInput.CurrentMap);
   }
   foreach (var entry in playSettings.ToArray()) {
@@ -339,7 +346,7 @@ internal static class LocalEditWatcher {
    if (now == entry.Value) continue;
    var field = typeof(PlaySettings).GetField(entry.Key);
    if (field == null) continue;
-   field.SetValue(Find.PlaySettings, field.FieldType == typeof(bool) ? (object)(entry.Value == 1) : Enum.ToObject(field.FieldType, entry.Value));
+   field.SetValue(sharedPlaySettings, field.FieldType == typeof(bool) ? (object)(entry.Value == 1) : Enum.ToObject(field.FieldType, entry.Value));
    Session.SubmitLockstep(ActionKind.WorkMode, 0, value: now, def: entry.Key, mapId: ColonyInput.CurrentMap);
   }
  }

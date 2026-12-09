@@ -13,6 +13,24 @@ Check("snapshot roundtrip with Unicode and identities",()=>{
  var copy=Wire.Snapshot(Wire.Snapshot(v));Assert(copy.Tick==125&&copy.Pawns[0].Name==v.Pawns[0].Name&&copy.CanControl);
 });
 Check("pawn digest is order-independent and detects gameplay state changes",()=>{var a=new PawnView{Id=2,X=3,Z=4,Job="Haul",Health=0.9f,Drafted=true};var b=new PawnView{Id=1,X=1,Z=2,Job="Idle",Health=1};var first=SyncDigest.Pawns(new[]{a,b});Assert(first==SyncDigest.Pawns(new[]{b,a})&&SyncDigest.Valid(first));b.X++;Assert(first!=SyncDigest.Pawns(new[]{b,a}));});
+Check("diagnostic journal bounds work per tick and preserves chronological order", () => {
+ var trace = new TickTraceBuffer();
+ trace.Add(2, "first");
+ for (int i = 0; i < TickTraceBuffer.EventsPerTick + 1; i++) trace.Add(3, "op" + i);
+ trace.Add(4, "last\nline");
+ var lines = trace.Lines(4).ToArray();
+ Assert(lines.Length == TickTraceBuffer.EventsPerTick + 3);
+ Assert(lines[0].EndsWith("=first") && lines[lines.Length - 2].EndsWith(".overflow=1"));
+ Assert(lines.Last().EndsWith("=last line"));
+ trace.Advance(2 + TickTraceBuffer.Window);
+ Assert(!trace.Lines(2 + TickTraceBuffer.Window).Any(line => line.EndsWith("=first")));
+ Assert(!trace.Reserve(2));
+ trace.Advance(2000);
+ Assert(!trace.Lines(2000).Any());
+ trace.Clear();
+ trace.Add(5, "new checkpoint");
+ Assert(trace.Lines(5).Single().EndsWith("=new checkpoint"));
+});
 Check("snapshot carries and validates pawn digest",()=>{var v=new ColonyView{Width=10,Height=10};v.Pawns.Add(new PawnView{Id=7,X=2,Z=3,Health=1,Job="Idle"});var copy=Wire.Snapshot(Wire.Snapshot(v));Assert(copy.PawnDigest==SyncDigest.Pawns(copy.Pawns)&&SyncDigest.Valid(copy.PawnDigest));var bytes=Wire.Snapshot(v);bytes[bytes.Length-60]^=1;Reject(()=>Wire.Snapshot(bytes));});
 Check("lobby setup UI and world mirror state roundtrip",()=>{var state=new LobbyState{Phase="Creating world",Page="Create world",PageType="RimWorld.Page_CreateWorldParams",Scenario="Crashlanded\tScenario_Crashlanded",Storyteller="Cassandra",Difficulty="Rough",MapSize=250,StartingTile=-1,Address="127.0.0.1",Port=30503,Code="123456",Players=2};state.UiFields.Add(new LobbyUiField{Name="seedString",Type="System.String",Value="Иван seed"});state.UiFields.Add(new LobbyUiField{Name="planetCoverage",Type="System.Single",Value="0.5"});state.WorldFields.Add(new LobbyUiField{Name="factions",Type="System.Collections.Generic.List`1[[RimWorld.FactionDef]]",Value="Faction_Ancients\nFaction_Pirate"});state.Chat.Add(new LobbyLine{Author="Host",Text="Looks good"});var copy=LobbyWire.Decode(LobbyWire.Encode(state));Assert(copy.PageType==state.PageType&&copy.UiFields.Count==2&&copy.UiFields[0].Value=="Иван seed"&&copy.WorldFields.Count==1&&copy.Scenario==state.Scenario&&copy.Storyteller==state.Storyteller&&copy.MapSize==250&&copy.Chat[0].Text=="Looks good"&&copy.Code=="123456"&&copy.Port==30503);});
 Check("native game checkpoint transfers in bounded ordered chunks",()=>{var data=Enumerable.Range(0,GameCheckpointWire.ChunkBytes+37).Select(i=>(byte)(i*31)).ToArray();var frames=GameCheckpointWire.Encode(9,data);var receiver=new GameCheckpointReceiver();byte[]? result=null;foreach(var frame in frames)result=receiver.Accept(frame)??result;Assert(result!=null&&result.SequenceEqual(data)&&!receiver.Active);});

@@ -20,19 +20,23 @@ namespace RimCoop {
 public static partial class Session {
 	const int LockDigestInterval = 60;
 	const int LockQueueLimit = 1024;
+	// Reserve room for the header and for the length prefix of each maximum-sized command.
+	const int CommandsPerStep = (LockstepWire.MaxBatchPayload - 48) / (LockstepWire.MaxCommandBytes + sizeof(int));
 	// Vanilla runs at most twice the speed multiplier of ticks per frame (30 at 15x); never more than this.
 	const int LockMaxTicksPerFrame = 30;
 	const int LockWindow = 120;
-	/// <summary>A guest that stays connected but does not acknowledge for this long is reloaded as a last resort.
-	/// Before that the game simply waits for it: a slow guest is in sync, a reload would not make it faster.</summary>
-	const double LockAckTimeout = 120;
+	/// <summary>Maximum time at the hard limit without progress from the slowest guest.</summary>
+	const double LockAckTimeout = 30;
 	/// <summary>After this long without the slowest guest's answer everyone sees who the game is waiting for.</summary>
 	const double SlowGuestNoticeSeconds = 3;
 
 	static LockstepHost? lockHost;
 	static LockstepClient? lockClient;
 	static bool lockClientPending;
+	static bool lockClientCheckpointVerified;
 	static bool lockLoadCompleted;
+	static Game? lockClientPreviousGame;
+	static double lockClientLoadDeadline;
 #if RIMCOOP_QA
 	static bool lockDumpDone;
 	static bool lockForcedDesync;
@@ -42,12 +46,18 @@ public static partial class Session {
 #endif
 	static bool lockRandReady;
 	static RandState lockRand;
-	static readonly List<Intent> lockQueue = new List<Intent>();
+	// ReadyAt is the completed tick immediately before the assigned simulation tick.
+	// Clock controls and orders issued during a pause use the current boundary.
+	static readonly List<(Intent command, int? readyAt)> lockQueue = new List<(Intent, int?)>();
 	static readonly Dictionary<Peer, string> lockPeerKeys = new Dictionary<Peer, string>();
 	static readonly HashSet<Peer> lockWaiting = new HashSet<Peer>();
-	// Host: the checkpoint revision each guest must have loaded before its StepReady counts.
+	// Host: the checkpoint revision for each guest, retained for the whole clock epoch.
 	static readonly Dictionary<Peer, long> lockExpectCheckpoint = new Dictionary<Peer, long>();
-	static readonly Dictionary<int, string> lockDigests = new Dictionary<int, string>();
+	static readonly Dictionary<int, (long sequence, string hash)> lockDigests = new Dictionary<int, (long, string)>();
+	static long executingSequence;
+	static readonly Dictionary<Peer, int> verifiedTicks = new Dictionary<Peer, int>();
+	static int VerifiedTick => verifiedTicks.Count == 0 ? 0 : verifiedTicks.Values.Min();
+	static string checkpointDigest = "";
 	// Readable breakdown of each recent digest, to name what differs on a mismatch.
 	static readonly Dictionary<int, string> lockDigestDetails = new Dictionary<int, string>();
 	static string lockLastDetail = "";
@@ -64,13 +74,14 @@ public static partial class Session {
 		int speed = (int)Find.TickManager.CurTimeSpeed;
 		if (speed == lockAnnouncedSpeed) return;
 		lockAnnouncedSpeed = speed;
-		lockQueue.Insert(0, LockstepLocalIntent(ActionKind.Speed, 0, 0, 0, speed, "", "", 0, "", 0, 0, ""));
+		lockQueue.Insert(0, (LockstepLocalIntent(ActionKind.Speed, 0, 0, 0, speed, "", "", 0, "", 0, 0, ""), null));
 	}
 	static double lockNextResyncAt;
 	// A resync that was due while the previous one was still cooling down; it runs as soon as the
 	// cooldown ends instead of being dropped (QA run 20261027-194641: a second desync 5 s after a resync
 	// was ignored and the peers played different games for 48 s).
 	static string lockResyncDeferred = "";
+	static string lockResyncInProgress = "";
 	static bool lockGravshipRecoveryPending;
 	const double ResyncCooldownSeconds = 15;
 	static double lockStallSince;
@@ -117,12 +128,15 @@ public static partial class Session {
 		byte[] packed;
 		try { packed = GameCheckpointWire.Pack(data); }
 		catch (Exception e) { Log.Warning("[RimCoop] Could not compress the checkpoint; sending it after the host reload: " + e.Message); return; }
-		if (packed.Length > GameCheckpointWire.MaxBytes) return;
+		// Large saves use the existing incremental sender after reload. Leave room for
+		// transfer headers and gameplay frames already in the writer queue.
+		if (packed.Length > Peer.MaxQueuedBytes / 2) return;
 		lockPreSentBytes = packed.Length;
 		long revision = ++checkpointRevision;
 		var frames = GameCheckpointWire.Encode(revision, packed);
 		foreach (var guest in targets) {
 			if (!guest.Connected || !guests.Contains(guest) || !ledgers.ContainsKey(guest)) continue;
+			if (guest.QueueBytes > Peer.MaxQueuedBytes / 4) continue;
 			try {
 				long start = guest.BytesSent;
 				guest.Send(Kind.WorldState, WorldStateWire.Encode(new WorldState { Scope = ledgers[guest].Scope, Busy = false }));
@@ -142,11 +156,10 @@ public static partial class Session {
 		return least;
 	}
 	static bool lockHostReloadPending, lockHostLoadStarted, lockLoadedCheckpoint;
+	static bool lockAwaitingCheckpointReady;
 	static bool lockSuppressWorldBarrier;
 	static double lockHostLoadDeadline;
-	// Guest: when the last resync request for a Step gap was sent (throttles repeated requests).
-	static double lockResyncRequestedAt;
-	// Depth of shared-simulation execution (batch commands and ticks). Native input patches must let
+		// Depth of shared-simulation execution (batch commands and ticks). Native input patches must let
 	// the game run its own code here instead of treating it as player input.
 	static int lockSimDepth;
 	internal static bool InSimulation => lockSimDepth > 0;
@@ -170,8 +183,10 @@ public static partial class Session {
 	// Autosave runs on the host only; a guest must not save its local copy of the shared game.
 	internal static bool LockstepIsGuest => lockClient != null || lockClientPending;
 #if RIMCOOP_QA
+	internal static long QaCheckpointRevision => lockHost == null
+		? checkpointReceiver.LastRevision : lockExpectCheckpoint.Values.DefaultIfEmpty(checkpointRevision).Max();
 	/// <summary>QA: the guest is back in a running shared game after a reconnect.</summary>
-	internal static bool QaGuestReady => lockClient != null && !lockClientPending && client != null && client.Connected && nativeClientLoaded;
+	internal static bool QaGuestReady => lockClient != null && lockClientCheckpointVerified && !lockClientPending && client != null && client.Connected && nativeClientLoaded;
 #endif
 	internal static bool LockstepControllingClock => LockstepActive || lockClientPending;
 	static bool digestFailLogged;
@@ -197,20 +212,31 @@ public static partial class Session {
 		lockHost = null;
 		lockClient = null;
 		lockClientPending = false;
+		lockClientCheckpointVerified = false;
 		lockLoadCompleted = false;
+		lockClientPreviousGame = null;
+		lockClientLoadDeadline = 0;
+		checkpointReceiver.Reset();
+		NativeGameCheckpoint.DeletePending();
 		lockRandReady = false;
 		lockRand = default;
 		lockQueue.Clear();
+		commanders.Clear();
 		lockPeerKeys.Clear();
 		lockWaiting.Clear();
-		lockDigests.Clear(); lockDigestDetails.Clear();
+		lockExpectCheckpoint.Clear();
+		lockPreSent.Clear();
+		lockReloadClock.Reset();
+		lockAwaitingCheckpointReady = false;
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); lockOperationDetails.Clear();
 		lockAccumulator = 0;
 		lockNextResyncAt = 0;
 		lockResyncDeferred = "";
+		lockResyncInProgress = "";
 		lockGravshipRecoveryPending = false;
 		lockStallSince = 0;
-		lockResyncRequestedAt = 0;
 		lockSimDepth = 0;
+		ThingTrace.Reset();
 		ClearGuestSteps(); ClearStepTiming();
 		strayTicks = 0; strayLogAt = 0;
 		lockFilthPayload = null;
@@ -232,15 +258,19 @@ public static partial class Session {
 	/// </summary>
 	static bool MapsReady() => Find.CurrentMap != null || Find.Maps.Count == 0;
 
-	internal static void LockstepHostStarted() {
+	internal static void LockstepHostStarted(bool worldReplaced = false) {
 		if (Current.ProgramState != ProgramState.Playing) return;
 		int tick = Find.TickManager.TicksGame;
-		if (lockHost != null && lockHost.Tick == tick) return;
+		if (!worldReplaced && lockHost != null && lockHost.Tick == tick) return;
 		bool replaced = lockHost != null;
 		lockHost = new LockstepHost(tick) { Phase = guests.Count == 0 ? LockPhase.Running : LockPhase.Paused, Window = LockWindow };
+		lockExpectCheckpoint.Clear();
+		lockAwaitingCheckpointReady = false;
+		commanders.Clear();
 		lockAnnouncedSpeed = -1;
 		lockClient = null;
 		lockClientPending = false;
+		lockClientCheckpointVerified = false;
 		lockLoadCompleted = false;
 		lockHostCheckpoint = null;
 		lockHostReloadPending = false;
@@ -248,7 +278,7 @@ public static partial class Session {
 		lockLoadedCheckpoint = false;
 		lockSuppressWorldBarrier = false;
 		lockQueue.Clear();
-		lockDigests.Clear(); lockDigestDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); lockOperationDetails.Clear();
 		lockFilthPayload = null;
 		lockPatherPayload = null;
 		lockAccumulator = 0;
@@ -260,7 +290,7 @@ public static partial class Session {
 		if (replaced) {
 			int rejoining = 0;
 			foreach (var guest in guests.ToArray()) {
-				if (!guest.Connected || lockWaiting.Contains(guest)) continue;
+				if (!guest.Connected) continue;
 				lockWaiting.Add(guest);
 				checkpointWaiting.Add(guest);
 				rejoining++;
@@ -292,7 +322,7 @@ public static partial class Session {
 		guests.Where(peer => peer.Connected && !lockWaiting.Contains(peer));
 
 	internal static void LockstepResumeIfIdle() {
-		if (lockHost != null && lockWaiting.Count == 0) lockHost.Phase = LockPhase.Running;
+		if (lockHost != null && lockHost.Phase != LockPhase.Faulted && lockWaiting.Count == 0) lockHost.Phase = LockPhase.Running;
 	}
 
 	internal static void LockstepPeerLeft(Peer peer) {
@@ -302,9 +332,12 @@ public static partial class Session {
 		}
 		lockWaiting.Remove(peer);
 		lockExpectCheckpoint.Remove(peer);
+		lockPreSent.Remove(peer);
 		ForgetPeerDelay(peer);
 		peerAckTick.Remove(peer);
-		if (lockHost != null && lockWaiting.Count == 0) lockHost.Phase = LockPhase.Running;
+		verifiedTicks.Remove(peer);
+		if (lockAwaitingCheckpointReady) LockstepResumeCheckpoint();
+		else if (!checkpointCaptureQueued && !lockHostReloadPending && checkpointWaiting.All(p => !p.Connected)) LockstepResumeIfIdle();
 	}
 
 	internal static void LockstepBeforeCheckpointCapture() {
@@ -421,27 +454,26 @@ public static partial class Session {
 			catch (Exception e) { LockstepFailHostReload(e); }
 			return;
 		}
-		if (Current.ProgramState != ProgramState.Playing || Current.Game == null || !MapsReady()) return;
 		if (LongEventHandler.AnyEventNowOrWaiting || Scribe.mode != LoadSaveMode.Inactive) return;
-		if (ReferenceEquals(Current.Game, hostedGame)) {
-			if (Time.realtimeSinceStartup > lockHostLoadDeadline) LockstepFailHostReload(new TimeoutException("Checkpoint load did not replace the game"));
+		if (NativeGameCheckpoint.LoadError is Exception loadError) {
+			LockstepFailHostReload(loadError);
 			return;
 		}
-		LockstepOnHostReloaded();
+		if (Current.ProgramState == ProgramState.Playing && Current.Game != null
+			&& !ReferenceEquals(Current.Game, hostedGame) && MapsReady()) {
+			LockstepOnHostReloaded();
+			return;
+		}
+		if (Time.realtimeSinceStartup > lockHostLoadDeadline)
+			LockstepFailHostReload(new TimeoutException("Checkpoint load did not replace the game with a playable world"));
 	}
 
 	static void LockstepFailHostReload(Exception e) {
-		Log.Error("[RimCoop] Host could not reload the checkpoint; falling back to the live colony: " + e);
-		lockPreSent.Clear();
-		lockHostReloadPending = false;
-		lockHostLoadStarted = false;
-		lockLoadedCheckpoint = false;
-		var data = lockHostCheckpoint;
-		lockHostCheckpoint = null;
-		if (data == null) { LockstepResumeIfIdle(); return; }
-		long revision = ++checkpointRevision;
-		checkpointSenders.Clear();
-		foreach (var guest in guests.ToArray()) if (guest.Connected) { checkpointSenders[guest] = new CheckpointSender { Data = data, Revision = revision }; lockExpectCheckpoint[guest] = revision; }
+		// The guests may already have loaded the checkpoint. The old host world cannot share their clock.
+		Log.Error("[RimCoop] Host could not reload the shared checkpoint; ending the session: " + e);
+		NativeGameCheckpoint.DeletePending();
+		Stop();
+		Status = "Hosting stopped: could not reload the shared checkpoint";
 	}
 
 	static void LockstepOnHostReloaded() {
@@ -458,15 +490,21 @@ public static partial class Session {
 		nextMap = nextSnapshot = nextBuildMenu = 0;
 		int tick = Find.TickManager.TicksGame;
 		lockHost = new LockstepHost(tick) { Phase = LockPhase.Paused, Window = LockWindow };
+		lockAwaitingCheckpointReady = true;
+		checkpointWaiting.Clear();
+		checkpointAfterBarrier.Clear();
 		ClearStepTiming();
 		lockAnnouncedSpeed = -1;
 		lockAccumulator = 0;
 		lockStallSince = 0;
 		lockWaiting.Clear();
-		lockDigests.Clear(); lockDigestDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); lockOperationDetails.Clear();
 #if RIMCOOP_QA
 		lockDumpDone = false;
 #endif
+		NormalizeAiLists();
+		NormalizeTransients();
+		checkpointDigest = CaptureCheckpointDigest(tick);
 		var data = lockHostCheckpoint;
 		lockHostCheckpoint = null;
 		checkpointSenders.Clear();
@@ -490,6 +528,36 @@ public static partial class Session {
 			+ (lockPreSent.Count > 0 ? " (" + lockPreSent.Count + " got it during the reload, " + (int)(PreSendProgress() * 100f) + "% sent)." : "."));
 		Status = "Hosting — world restored";
 		SyncWarning = "";
+		LockstepResumeCheckpoint();
+	}
+
+	static void LockstepResumeCheckpoint() {
+		if (!lockAwaitingCheckpointReady || lockHost == null || lockHost.Phase == LockPhase.Faulted || lockWaiting.Count > 0) return;
+		if (Find.TickManager.TicksGame != lockHost.Tick) {
+			LockstepFailHostReload(new InvalidOperationException("The host clock moved before the checkpoint was acknowledged"));
+			return;
+		}
+		ThingTrace.Reset();
+		lockOperationDetails.Clear();
+		foreach (var guest in guests.ToArray()) {
+			if (!guest.Connected || !lockExpectCheckpoint.TryGetValue(guest, out long revision)) continue;
+			SendRandSync(guest);
+			guest.Send(Kind.CheckpointAccepted, LockstepWire.Ready(lockHost.Tick, revision));
+		}
+		lockHost.Phase = LockPhase.Running;
+		lockAwaitingCheckpointReady = false;
+		LocalEditWatcher.Record();
+		if (lockResyncInProgress.Length > 0) {
+			int readyPeers = guests.Count(p => p.Connected);
+			if (readyPeers > 0) CoopLog.ResyncCompleted(lockHost.Tick, readyPeers, lockResyncInProgress);
+			lockResyncInProgress = "";
+		}
+#if RIMCOOP_QA
+		lockRandTraceLeft = 5;
+#endif
+		Log.Message("[RimCoop] Lockstep resumed at tick " + lockHost.Tick + (lockReloadClock.IsRunning ? ", " + lockReloadClock.ElapsedMilliseconds + " ms after the checkpoint" : "") + ".");
+		lockReloadClock.Reset();
+		lockPreSent.Clear();
 	}
 
 	// The host may consume Rand while paused (UI and diagnostics), so the counter is re-sent right
@@ -579,10 +647,17 @@ public static partial class Session {
 	/// <summary>Called from the checkpoint loader after the shared save has been loaded.</summary>
 	/// <summary>RimWorld loads the Play scene asynchronously; finish the handshake once the map exists.</summary>
 	internal static void LockstepPollClientLoad() {
-		if (!lockClientPending || lockLoadCompleted || client == null) return;
-		if (Current.ProgramState != ProgramState.Playing || Current.Game == null || !MapsReady()) return;
+		if (!lockClientPending || client == null) return;
 		if (LongEventHandler.AnyEventNowOrWaiting || Scribe.mode != LoadSaveMode.Inactive) return;
-		LockstepOnClientLoaded();
+		if (NativeGameCheckpoint.LoadError is Exception loadError)
+			throw new InvalidOperationException("Could not load the shared checkpoint", loadError);
+		if (!lockLoadCompleted && Current.ProgramState == ProgramState.Playing
+			&& Current.Game != null && !ReferenceEquals(Current.Game, lockClientPreviousGame) && MapsReady()) {
+			LockstepOnClientLoaded();
+			return;
+		}
+		if (Time.realtimeSinceStartup > lockClientLoadDeadline)
+			throw new TimeoutException("Timed out waiting for the shared checkpoint to load or for its RNG state");
 	}
 
 	internal static void LockstepOnClientLoaded() {
@@ -592,15 +667,15 @@ public static partial class Session {
 		NativeGameCheckpoint.DeletePending();
 		if (!lockRandReady) { lockClientPending = true; return; }
 		lockClientPending = false;
-		// The clock starts at the tick stored in the loaded save, not at the tick carried by the
-		// latest RandSync: that message can be sent after the host already resumed and pumped a
-		// few ticks, which would make the guest start ahead of the first batch.
+		// The host cannot advance until this client acknowledges this checkpoint.
 		int startTick = Find.TickManager.TicksGame;
-		if (lockRand.Tick != startTick) Log.Warning("[RimCoop] Checkpoint tick " + startTick + " differs from RandSync tick " + lockRand.Tick + "; using the checkpoint tick.");
-		lockClient = new LockstepClient(startTick) { Phase = LockPhase.Running };
+		if (lockRand.Tick != startTick)
+			throw new System.IO.InvalidDataException("Checkpoint tick " + startTick + " differs from RandSync tick " + lockRand.Tick);
+		lockClientPreviousGame = null;
+		lockClientLoadDeadline = 0;
+		lockClient = new LockstepClient(startTick);
+		lockClientCheckpointVerified = false;
 		ClearGuestSteps();
-		guestLoadedAt = Time.realtimeSinceStartup;
-		lockResyncRequestedAt = 0;
 		lockHost = null;
 		lockQueue.Clear();
 		lockAccumulator = 0;
@@ -619,12 +694,25 @@ public static partial class Session {
 		LocalEditWatcher.Record();
 		SendReady();
 		SyncWarning = "";
-		Log.Message("[RimCoop] Lockstep client ready at tick " + lockClient.Tick + ".");
+		Log.Message("[RimCoop] Lockstep client supplied checkpoint proof at tick " + lockClient.Tick + ".");
+	}
+
+	static string CaptureCheckpointDigest(int tick) {
+		lockSimDepth++;
+		try {
+			DevTools.BeginSimulation();
+			return LockstepDigest(tick, postTick: false);
+		} finally { lockSimDepth--; DevTools.RestoreLocal(); }
 	}
 
 	static void SendReady() {
 		if (client == null || lockClient == null) return;
-		try { client.Send(Kind.StepReady, LockstepWire.Ready(lockClient.Tick, checkpointReceiver.LastRevision)); } catch (Exception e) { Log.Warning("[RimCoop] Ready failed: " + e.Message); }
+		string digest = CaptureCheckpointDigest(lockClient.Tick);
+#if RIMCOOP_QA
+		if (GenCommandLine.CommandLineArgPassed("rimcoopforcecheckpointmismatch"))
+			digest = (digest[0] == 'A' ? 'B' : 'A') + digest.Substring(1);
+#endif
+		client.Send(Kind.StepReady, LockstepWire.CheckpointReady(lockClient.Tick, checkpointReceiver.LastRevision, digest));
 	}
 
 	internal static void SendGravshipReceipt(int tick, bool failed) {
@@ -637,7 +725,7 @@ public static partial class Session {
 
 	internal static void LockstepPumpHost() {
 		var host = lockHost;
-		if (host == null || Current.ProgramState != ProgramState.Playing || worldBusy) return;
+		if (host == null || host.Phase == LockPhase.Faulted || Current.ProgramState != ProgramState.Playing || worldBusy) return;
 		if (GravshipCutscene.AdvanceHost(out bool recoverGuests)) {
 			lockGravshipRecoveryPending = recoverGuests;
 			if (!recoverGuests && lockWaiting.Count > 0) {
@@ -671,70 +759,33 @@ public static partial class Session {
 			// Orders given while paused run at once on every peer in a zero-tick batch.
 			if (lockQueue.Count > 0 && host.CanIssueCommandsOnly) {
 				// During a gravship cutscene only orders that never touch the world go out; the rest wait.
-				var pausedCommands = GravshipCutscene.HoldsClock ? TakeLockCommands(GravshipCutscene.AllowedWhileHeld) : TakeLockCommands();
+				var pausedCommands = TakeLockCommands(host.Tick, paused: true);
 				if (pausedCommands.Count == 0) return;
-				var paused = host.Issue(pausedCommands, 0);
-				if (paused != null) {
-					paused.RandSeed = CurrentRandSeed();
-					paused.RandIterations = CurrentRandIterations();
-					ApplyLockBatch(paused);
-					BroadcastStep(paused);
-				}
+				ExecuteHostStep(host, pausedCommands, 0);
 			}
 			return;
 		}
-		// Same frame pacing as TickManager.TickManagerUpdate in single player: time owed is counted in
-		// ticks (a frame close to one tick's duration counts as exactly one tick), at most twice the speed
-		// multiplier of ticks run per frame, ticks stop once the frame has spent 45.45 ms on them, and time
-		// still owed at the end of the frame is dropped instead of carried over. A heavy colony therefore
-		// slows the game down as in single player instead of freezing the frame and catching up in bursts.
-		float timePerTick = 1f / (60f * rate);
-		float dt = Time.deltaTime;
-		lockAccumulator += (Math.Abs(dt - timePerTick) < timePerTick * 0.1f ? timePerTick : Math.Min(0.25f, dt)) * 60f * rate;
-		// The window is checked before commands are taken from the queue: Issue() returns null under
-		// backpressure and they would be lost.
-		host.Window = AdaptiveWindow(rate);
-		int room = host.Window - (host.Tick - host.SlowestAck);
-		int cap = Math.Min((int)Math.Ceiling(rate * 2f), Math.Min(LockMaxTicksPerFrame, Math.Min(room, LockstepWire.MaxTicks)));
-		if (lockAccumulator > 0 && cap >= 1 && host.CanIssue) {
-			// The host runs the ticks first and then announces exactly how many it ran; the batch carries
-			// the Rand state from before its commands, as every guest starts from it.
+		double tps = EffectiveHostTps(host, rate * 60);
+		lockAccumulator = Math.Min(LockMaxTicksPerFrame,
+			lockAccumulator + Math.Min(0.25, Time.unscaledDeltaTime) * tps);
+		int cap = Math.Min(LockMaxTicksPerFrame, (int)Math.Ceiling(rate * 2f));
+		if (lockAccumulator >= 1 && host.CanIssue) {
 			DevTools.HostUpdate();
-			var commands = TakeLockCommands();
-			uint seed = CurrentRandSeed(), iterations = CurrentRandIterations();
-			int ran = 0;
 			var clock = System.Diagnostics.Stopwatch.StartNew();
-			lockSimDepth++; SimEpoch++;
-			try {
-				UiCacheGuard.ForgetUiAnswers(commands.Count);
-				ModDeterminism.BeginBatch();
-				DevTools.BeginSimulation();
-#if RIMCOOP_QA
-				if (commands.Count > 0) RandCallTrace.BeginIfIdle();
-#endif
-				foreach (var command in commands) ApplyLockCommand(command);
-				while (ran < cap && lockAccumulator > 0 && !GravshipCutscene.HoldsClock && (ran == 0 || clock.Elapsed.TotalMilliseconds <= FrameTickBudgetMs)) {
-					RunSharedTick();
-					ran++;
-					lockAccumulator -= 1;
-				}
-			} finally { lockSimDepth--; DevTools.RestoreLocal(); }
-			LocalEditWatcher.Record();
-			var batch = host.Issue(commands, ran);
-			if (batch == null) {
-				Log.Error("[RimCoop] Host ran " + ran + " ticks that could not be issued; resynchronizing.");
-				LockstepScheduleResync("unissued host ticks");
-			} else {
-				batch.RandSeed = seed;
-				batch.RandIterations = iterations;
-#if RIMCOOP_QA
-				if (batch.Ticks > 0 && GenCommandLine.CommandLineArgPassed("rimcooppawntrace")) LogPawnTrace();
-#endif
-				BroadcastStep(batch);
-				if (batch.Ticks > 0) NoteStepIssued(host.Tick);
+			for (int step = 0; step < cap && lockAccumulator >= 1 && host.CanIssue; step++) {
+				if (step > 0 && clock.Elapsed.TotalMilliseconds >= FrameTickBudgetMs) break;
+				var commands = TakeLockCommands(host.Tick, paused: false);
+				if (host.Phase == LockPhase.Faulted) break;
+				// Clock-control and transition commands take effect at the completed-tick boundary.
+				bool control = commands.Count > 0 && (commands.Any(c => c.Action == ActionKind.Speed || GravshipCutscene.StartsTransition(c))
+					|| lockQueue.Any(c => c.readyAt.GetValueOrDefault(host.Tick) <= host.Tick));
+				if (!ExecuteHostStep(host, commands, control ? 0 : 1)) break;
+				if (control || lockHost != host || worldBusy || Decisions.HoldsClock || GravshipCutscene.HoldsClock) break;
+				lockAccumulator--;
 			}
+			LocalEditWatcher.Record();
 		}
-		if (lockAccumulator > 0) lockAccumulator = 0;
+		if (!host.CanIssue) lockAccumulator = Math.Min(lockAccumulator, 1);
 		// Backpressure with no progress means a peer stopped acknowledging; do not stall forever.
 		if (host.CanIssue) { if (lockStallSince > 0) SlowGuestCleared(); lockStallSince = 0; DiagAckLagCleared(); }
 		else if (lockStallSince <= 0) { lockStallSince = Time.realtimeSinceStartup; }
@@ -743,20 +794,14 @@ public static partial class Session {
 			if (stalled > SlowGuestNoticeSeconds) SlowGuestWaiting(stalled);
 			if (stalled > 8 && stalled <= LockAckTimeout) DiagAckLag(stalled);
 			else if (stalled > LockAckTimeout) {
+				foreach (var peer in guests.ToArray())
+					if (peer.Connected && peer.MsSinceLastFrame >= LockAckTimeout * 1000 && peerAckTick.TryGetValue(peer, out int ack) && ack == host.SlowestAck)
+						peer.Dispose();
 				lockStallSince = 0;
-				SlowGuestCleared();
-				LockstepScheduleResync("peer acknowledgement timeout (" + LockAckTimeout + "s)");
 			}
 		}
 	}
 
-	static List<Intent> TakeLockCommands(Func<Intent, bool> allowed) {
-		var taken = new List<Intent>();
-		for (int i = 0; i < lockQueue.Count && taken.Count < LockstepWire.MaxCommands;) {
-			if (allowed(lockQueue[i])) { taken.Add(lockQueue[i]); lockQueue.RemoveAt(i); } else i++;
-		}
-		return taken;
-	}
 
 	/// <summary>
 	/// A step of the shared simulation that the game runs from a frame, not a tick (the gravship cutscene): the
@@ -774,33 +819,98 @@ public static partial class Session {
 		LocalEditWatcher.Record();
 	}
 
-	static List<Intent> TakeLockCommands() {
-		if (lockQueue.Count == 0) return new List<Intent>();
-		int take = Math.Min(lockQueue.Count, LockstepWire.MaxCommands);
-		int transition = lockQueue.FindIndex(0, take, GravshipCutscene.StartsTransition);
-		if (transition >= 0) take = transition + 1;
-		var taken = lockQueue.GetRange(0, take);
-		lockQueue.RemoveRange(0, take);
-		return taken;
+	static void QueueLockCommand(Intent command) {
+		var host = lockHost!;
+		if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused || HostForcePaused() ||
+			Decisions.HoldsClock || GravshipCutscene.HoldsClock ||
+			command.Action == ActionKind.Speed || GravshipCutscene.StartsTransition(command)) {
+			lockQueue.Add((command, null));
+			return;
+		}
+		int readyAt = Math.Max(host.SealedTick, host.Tick + CurrentCommandLead() - 1);
+		int pendingAtBoundary = 0;
+		for (int i = lockQueue.Count - 1; i >= 0; i--) {
+			if (!(lockQueue[i].readyAt is int assigned)) continue;
+			if (assigned < readyAt) break;
+			readyAt = assigned;
+			pendingAtBoundary++;
+		}
+		// Leave room for control commands sharing the boundary.
+		if (pendingAtBoundary >= CommandsPerStep - 1) readyAt++;
+		lockQueue.Add((command, readyAt));
 	}
 
-	static void BroadcastStep(StepBatch batch) {
-		byte[] payload;
-		try { payload = LockstepWire.Encode(batch); }
-		catch (Exception e) { Log.Error("[RimCoop] Could not encode step: " + e.Message); return; }
-		foreach (var peer in guests.ToArray()) {
-			if (!peer.Connected) continue;
-			try { peer.Send(Kind.Step, payload); } catch (Exception e) { Log.Warning("[RimCoop] Step send failed: " + e.Message); }
+	static IReadOnlyList<Intent> TakeLockCommands(int tick, bool paused) {
+		List<Intent>? taken = null;
+		for (int i = 0; i < lockQueue.Count;) {
+			var entry = lockQueue[i];
+			if (entry.readyAt is int assigned && (paused || assigned > tick) ||
+				GravshipCutscene.HoldsClock && !GravshipCutscene.AllowedWhileHeld(entry.command)) { i++; continue; }
+			if (entry.readyAt is int scheduled && scheduled < tick) {
+				FaultHost("Command " + entry.command.Id + " missed its assigned boundary " + scheduled);
+				break;
+			}
+			if (taken == null) taken = new List<Intent>();
+			taken.Add(entry.command);
+			lockQueue.RemoveAt(i);
+			if (taken.Count >= CommandsPerStep || GravshipCutscene.StartsTransition(entry.command)) break;
 		}
+		return taken == null ? Array.Empty<Intent>() : taken;
+	}
+
+	static bool ExecuteHostStep(LockstepHost host, IReadOnlyList<Intent> commands, int ticks) {
+		var batch = host.Seal(commands, ticks);
+		if (batch == null) return false;
+		try {
+			if (Find.TickManager.TicksGame != batch.FromTick)
+				throw new InvalidOperationException("The game clock moved outside the shared scheduler");
+			batch.RandSeed = CurrentRandSeed();
+			batch.RandIterations = CurrentRandIterations();
+			batch.CheckpointRevision = checkpointRevision;
+			// Validate the full wire payload before touching the world.
+			var payload = LockstepWire.Encode(batch);
+			if (ticks > 0) PublishStep(batch, payload);
+			ApplyLockBatch(batch);
+			host.Complete(batch, Find.TickManager.TicksGame);
+			if (ticks == 0) PublishStep(batch, payload);
+			if (ticks > 0) NoteStepIssued(host.Tick);
+			return true;
+		} catch (Exception e) {
+			FaultHost("Step " + batch.BatchId + " at tick " + batch.FromTick + " failed: " + e);
+			return false;
+		}
+	}
+
+	static void PublishStep(StepBatch batch, byte[] payload) {
+		foreach (var peer in guests) {
+			if (!peer.Connected || !lockExpectCheckpoint.TryGetValue(peer, out long revision) || lockWaiting.Contains(peer)) continue;
+			if (revision == checkpointRevision) peer.Send(Kind.Step, payload);
+			else {
+				// Pre-sent checkpoints can have different connection-local revisions.
+				batch.CheckpointRevision = revision;
+				peer.Send(Kind.Step, LockstepWire.Encode(batch));
+			}
+		}
+		batch.CheckpointRevision = checkpointRevision;
+	}
+
+	static void FaultHost(string reason) {
+		if (lockHost == null || lockHost.Phase == LockPhase.Faulted) return;
+		Log.Warning("[RimCoop] Lockstep fault at tick " + lockHost.Tick + ": " + reason);
+		lockHost.Phase = LockPhase.Faulted;
+		SyncWarning = reason;
+		CoopLog.Write("DESYNC", reason + "\n" + ClockDiagnostic());
+		var payload = LockstepWire.Lock(LockPhase.Faulted, reason.Length > 512 ? reason.Substring(0, 512) : reason);
+		foreach (var peer in guests) if (peer.Connected) peer.Send(Kind.LockState, payload);
 	}
 
 	// ---- shared simulation -----------------------------------------------------------
 
 	static void ApplyLockBatch(StepBatch batch) {
+		ThingTrace.BeginBatch(batch.BatchId, lockHost != null ? checkpointRevision : checkpointReceiver.LastRevision);
 		lockSimDepth++; SimEpoch++;
-		try { ModDeterminism.BeginBatch(); DevTools.BeginSimulation(); ApplyLockBatchInner(batch); }
+		try { executingSequence = batch.NextSequence - 1; ModDeterminism.BeginBatch(); DevTools.BeginSimulation(); ApplyLockBatchInner(batch); }
 		finally { lockSimDepth--; DevTools.RestoreLocal(); }
-		LocalEditWatcher.Record();
 	}
 
 	static void ApplyLockBatchInner(StepBatch batch) {
@@ -815,8 +925,8 @@ public static partial class Session {
 #endif
 	}
 
-	/// <summary>Vanilla's per-frame tick time limit (TickManager.TickManagerUpdate).</summary>
-	const double FrameTickBudgetMs = 45.454544;
+	/// <summary>Shared simulation budget per rendered frame in milliseconds.</summary>
+	static double FrameTickBudgetMs => Math.Max(6, Math.Min(16, RimCoopSettings.Current.frameTickBudgetMs));
 
 	// TickManager.TicksThisFrame normally comes from TickManagerUpdate, which the lockstep replaces. The map's
 	// post-tick visuals (a pawn turning to face where it walks, its animation) run only for the ticks of the
@@ -832,6 +942,7 @@ public static partial class Session {
 
 	/// <summary>One shared simulation tick, identical on host and guests, followed by the digest check.</summary>
 	static void RunSharedTick() {
+		long start = System.Diagnostics.Stopwatch.GetTimestamp();
 		try { ticksThisFrame(Find.TickManager)++; } catch { }
 #if RIMCOOP_QA
 		bool callTrace = RandCallTraceWanted();
@@ -853,6 +964,7 @@ public static partial class Session {
 		// Digest after every simulated tick: a batch may span a digest tick. A zero-tick batch never
 		// reaches this point, so a tick's digest is never taken twice with different state.
 		LockstepDigestTick();
+		ObserveTickCost(start);
 	}
 
 #if RIMCOOP_QA
@@ -897,11 +1009,13 @@ public static partial class Session {
 #endif
 
 	static void ApplyLockCommand(Intent c) {
+		if (ThingTrace.TryRecord(out int traceTick))
+			ThingTrace.Record(traceTick, "command #" + c.Id + " " + c.Action + " map=" + c.Map + " p" + c.Pawn + " rng=" + ThingTrace.RandState());
 		string? result = ApplyLockCommandInner(c);
 		CoopLog.Order(c, result);
 		// The host tells the issuing guest how the command actually ended and sends the window reply
 		// produced while executing it (the admission answer only meant "queued").
-		if (lockHost != null && c.Action != ActionKind.Speed) DeliverLockResult(c, result);
+		if (lockHost != null && c.Scope != HostScope) DeliverLockResult(c, result);
 		// The host's own order failed when the batch ran it: tell the host player (shown after the batch).
 		if (lockHost != null && result != null && c.Scope == HostScope) Notify(result);
 		else if (lockHost != null && result != null) Log.Message("[RimCoop] A guest's " + c.Action + " order (" + c.Def + (string.IsNullOrEmpty(c.Stuff) || c.Stuff.Length > 40 ? "" : " / " + c.Stuff) + ") did not apply: " + result);
@@ -943,7 +1057,10 @@ public static partial class Session {
 		foreach (var peer in guests.ToArray()) {
 			if (!peer.Connected || !ledgers.TryGetValue(peer, out var ledger) || ledger.Scope != c.Scope) continue;
 			try {
-				peer.Send(Kind.CommandResult, IntentWire.Encode(new Outcome { Id = c.Id, Scope = c.Scope, Accepted = result == null, Reason = result ?? "Applied at tick " + Find.TickManager.TicksGame, Tick = Find.TickManager.TicksGame }));
+				int tick = Find.TickManager.TicksGame;
+				var outcome = new Outcome { Id = c.Id, Scope = c.Scope, Accepted = result == null, Reason = result ?? "Applied at tick " + tick, Tick = tick };
+				ledger.Complete(outcome);
+				peer.Send(Kind.CommandResult, IntentWire.Encode(outcome));
 				SendReplies(peer);
 			} catch (Exception e) { Log.Warning("[RimCoop] Result delivery failed: " + e.Message); }
 			return;
@@ -1003,6 +1120,8 @@ public static partial class Session {
 	/// <summary>Host: queues a validated remote intent for the next batch.</summary>
 	internal static string? LockstepEnqueueRemote(Peer peer, Intent c) {
 		if (!LockstepActive) return ApplyRemote(peer, c);
+		if (lockHost?.Phase == LockPhase.Faulted) return "Shared simulation is stopped";
+		if (lockWaiting.Contains(peer)) return "Checkpoint verification is pending";
 		switch (LockstepRouting.Route(c, out string reason)) {
 			case LockRoute.HostOnly: return ApplyRemote(peer, c);
 			case LockRoute.Reject: return reason;
@@ -1013,7 +1132,7 @@ public static partial class Session {
 			if (Current.Game == null || !Find.Maps.Any(m => m.uniqueID.ToString() == c.Map)) return "Map no longer exists";
 		}
 		if (lockQueue.Count >= LockQueueLimit) return "Order queue is full; retry next tick";
-		lockQueue.Add(c);
+		QueueLockCommand(c);
 		return null;
 	}
 
@@ -1039,7 +1158,7 @@ public static partial class Session {
 				return;
 		}
 		if (lockQueue.Count >= LockQueueLimit) { Notify("Order queue is full; the order was dropped"); return; }
-		lockQueue.Add(c);
+		QueueLockCommand(c);
 		CommandStatus = "Order queued for the next lockstep batch";
 	}
 
@@ -1061,13 +1180,16 @@ public static partial class Session {
 
 	static void ReceiveStep(Frame frame) {
 		var clientState = lockClient;
-		if (clientState == null) return;
+		if (clientState == null || clientState.Phase == LockPhase.Faulted) return;
 		StepBatch batch;
 		try { batch = LockstepWire.Decode(frame.Payload); }
-		catch (Exception e) { Log.Error("[RimCoop] Bad step: " + e.Message); return; }
+		catch (Exception e) { FaultGuest(clientState, "Invalid step: " + e.Message); return; }
+		if (batch.CheckpointRevision != checkpointReceiver.LastRevision) return;
+		if (!lockClientCheckpointVerified) { FaultGuest(clientState, "Commit arrived before checkpoint acceptance"); return; }
+		if (batch.Ticks > 1) { FaultGuest(clientState, "Step exceeds the simulation scheduler granularity"); return; }
 #if RIMCOOP_QA
-		// Simulates one lost batch so the Step-gap -> ResyncRequest path can be exercised.
-		if (!lockDroppedStep && GenCommandLine.CommandLineArgPassed("rimcoopdropstep") && batch.FromTick % 60 == 0) {
+		// Simulates a broken commit stream over the otherwise reliable transport.
+		if (!lockDroppedStep && GenCommandLine.CommandLineArgPassed("rimcoopdropstep") && batch.Ticks > 0) {
 			lockDroppedStep = true;
 			Log.Warning("[RimCoop QA] dropping batch from tick " + batch.FromTick);
 			return;
@@ -1076,26 +1198,33 @@ public static partial class Session {
 		// Steps are played from a small buffer at the host's pace (LatencyAdapt.cs); a step must follow
 		// the last buffered one, not the tick the game is at now.
 		int expected = GuestExpectedTick(clientState);
-		if (batch == null || batch.Commands == null || !LockstepWire.ValidSize(batch.Ticks, batch.Commands.Count) || batch.FromTick != expected) {
+		if (batch.BatchId < GuestExpectedBatch(clientState)) {
+			if (ConflictingCommit(batch.BatchId, frame.Payload))
+				FaultGuest(clientState, "Conflicting committed step " + batch.BatchId);
+			return;
+		}
+		if (!LockstepClient.CanAcceptAt(batch, expected, GuestExpectedBatch(clientState), GuestExpectedSequence(clientState))) {
 			GuestStepGap(clientState, batch, expected);
 			return;
 		}
-		QueueGuestStep(batch);
+		RememberCommit(batch.BatchId, frame.Payload);
+		QueueGuestStep(clientState, batch, frame.Payload.Length);
 	}
 
-	static void GuestStepGap(LockstepClient clientState, StepBatch? batch, int expected = -1) {
-		if (expected < 0) expected = clientState.Tick;
-		// Every later batch also fails until the resync arrives; report once, then at most every 15 s.
-		double now = Time.realtimeSinceStartup;
-		if (lockResyncRequestedAt > 0 && now - lockResyncRequestedAt < 15) return;
-		lockResyncRequestedAt = now;
-		if (NoteGuestGap(now)) return;
-		Log.Error("[RimCoop] Step gap: local tick " + clientState.Tick + (expected != clientState.Tick ? " (buffered up to " + expected + ")" : "") + ", batch from " + (batch?.FromTick.ToString() ?? "?") + ". Requesting resync.");
-		SyncWarning = "Lockstep lost sync at tick " + clientState.Tick;
-		if (client != null) {
-			try { client.Send(Kind.ResyncRequest, LockstepWire.ResyncRequest(clientState.Tick)); }
-			catch (Exception e) { Log.Warning("[RimCoop] Resync request failed: " + e.Message); }
-		}
+	static void GuestStepGap(LockstepClient state, StepBatch? batch, int expected = -1) {
+		if (expected < 0) expected = state.Tick;
+		FaultGuest(state, "Step gap at tick " + state.Tick + ", expected batch " + GuestExpectedBatch(state)
+			+ " from " + expected + ", got " + (batch?.BatchId.ToString() ?? "?") + " from " + (batch?.FromTick.ToString() ?? "?"));
+	}
+
+	static void FaultGuest(LockstepClient state, string reason) {
+		if (state.Phase == LockPhase.Faulted) return;
+		state.Phase = LockPhase.Faulted;
+		SyncWarning = reason;
+		CoopLog.Write("DESYNC", reason + "\n" + ClockDiagnostic());
+		Log.Warning("[RimCoop] Lockstep fault at tick " + state.Tick + ": " + reason);
+		ClearGuestSteps();
+		if (client != null && client.Connected) client.Send(Kind.LockState, LockstepWire.Lock(LockPhase.Faulted, reason));
 	}
 
 	// ---- frames ----------------------------------------------------------------------
@@ -1106,45 +1235,52 @@ public static partial class Session {
 				var receipt = Wire.Decode(frame.Payload, r => (Tick: r.ReadInt32(), Failed: r.ReadBoolean()));
 				GravshipCutscene.ApplyReceipt(peer, receipt.Tick, receipt.Failed);
 				return true;
+			case Kind.StepProgress:
+				if (lockHost == null || lockWaiting.Contains(peer)) return true;
+				var progress = LockstepWire.Progress(frame.Payload);
+				if (!lockExpectCheckpoint.TryGetValue(peer, out long activeRevision) || activeRevision != progress.checkpoint) return true;
+				if (progress.received > lockHost.Tick) throw new System.IO.InvalidDataException("Guest acknowledged an unpublished step");
+				sustainableByPeer[peer] = progress.sustainableTps;
+				if (lockPeerKeys.TryGetValue(peer, out var peerKey) && lockHost.Ack(peerKey, progress.tick)) {
+					NoteStepAcked(peer, progress.tick);
+					peerAckTick[peer] = progress.tick;
+				}
+				return true;
 			case Kind.StepReady:
-				if (lockHost == null) return true;
-				var (tick, loaded) = LockstepWire.ReadyFull(frame.Payload);
-				// While waiting for a guest to load a checkpoint, an answer it sent before the checkpoint
-				// reached it (to the last batches of the old game) must not resume the clock: the guest is
-				// still loading and would miss every batch until it is ready (a "Step gap" and one more resync).
-				if (lockExpectCheckpoint.TryGetValue(peer, out long expected) && loaded < expected) return true;
-				if (lockExpectCheckpoint.ContainsKey(peer) && tick != lockHost.Tick) CoopLog.Write("WARN", "Player \"" + NameOf(peer) + "\" loaded the checkpoint at tick " + tick + ", the host is at tick " + lockHost.Tick + ": the first step will not fit.");
-				lockExpectCheckpoint.Remove(peer);
-				if (lockHost.Ack(lockPeerKeys.TryGetValue(peer, out string? key) ? key : peer.GetHashCode().ToString(), tick)) {
-					NoteStepAcked(peer, tick);
+				if (lockHost == null || !lockAwaitingCheckpointReady || !lockWaiting.Contains(peer)) return true;
+				var (tick, loaded, loadedDigest) = LockstepWire.CheckpointReady(frame.Payload);
+				if (!lockExpectCheckpoint.TryGetValue(peer, out long expected) || loaded < expected) return true;
+				if (loaded != expected || tick != lockHost.Tick)
+					throw new System.IO.InvalidDataException("Checkpoint " + loaded + " loaded at tick " + tick + "; expected revision " + expected + " at tick " + lockHost.Tick);
+				if (loadedDigest != checkpointDigest) {
+					FaultHost("Checkpoint checksum mismatch at tick " + tick + " (revision " + loaded
+						+ "): host " + checkpointDigest + ", peer " + loadedDigest);
+					return true;
+				}
+				if (lockPeerKeys.TryGetValue(peer, out string? key) && lockHost.Ack(key, tick)) {
 					peerAckTick[peer] = tick;
-					if (lockWaiting.Remove(peer) && lockWaiting.Count == 0) {
-						AlignHostTick("resume");
-						NormalizeAiLists();
-						NormalizeTransients();
-						ThingTrace.Reset();
-						foreach (var guest in guests.ToArray()) if (guest.Connected) SendRandSync(guest);
-						lockHost.Phase = LockPhase.Running;
-						LocalEditWatcher.Record();
-#if RIMCOOP_QA
-						lockRandTraceLeft = 5;
-#endif
-						Log.Message("[RimCoop] Lockstep resumed at tick " + lockHost.Tick + (lockReloadClock.IsRunning ? ", " + lockReloadClock.ElapsedMilliseconds + " ms after the checkpoint" : "") + ".");
-						lockReloadClock.Reset();
-						lockPreSent.Clear();
-					}
+					verifiedTicks[peer] = tick;
+					lockWaiting.Remove(peer);
+					Log.Message("[RimCoop] Checkpoint checksum verified at tick " + tick + " (revision " + loaded + ").");
+					LockstepResumeCheckpoint();
 				}
 				return true;
 			case Kind.Desync:
-				LockstepWire.Desync(frame.Payload, out int reported, out string digest, out byte[] reportedDetail);
-				LockstepCompareDigest(reported, digest, reportedDetail);
+				var report = LockstepWire.PostTickDigest(frame.Payload);
+				if (!lockWaiting.Contains(peer) && lockExpectCheckpoint.TryGetValue(peer, out long revision) && report.checkpoint == revision)
+					LockstepCompareDigest(peer, report.tick, report.appliedSequence, report.digest, report.detail);
 				return true;
 			case Kind.ResyncRequest:
+#if RIMCOOP_QA
+				// The focused install scenario deliberately exercises a save/reload.
 				int requested = LockstepWire.ResyncRequest(frame.Payload);
-				Log.Warning("[RimCoop] Peer requested a resync at tick " + requested + ".");
-				LockstepScheduleResync("peer requested resync at tick " + requested);
+				if (!lockAwaitingCheckpointReady && !lockWaiting.Contains(peer))
+					LockstepScheduleResync("QA checkpoint requested at tick " + requested);
+#endif
 				return true;
 			case Kind.LockState:
+				LockstepWire.Lock(frame.Payload, out LockPhase reportedPhase, out string faultReason);
+				if (reportedPhase == LockPhase.Faulted && !lockWaiting.Contains(peer)) FaultHost(faultReason);
 				return true;
 			default:
 				return false;
@@ -1154,12 +1290,32 @@ public static partial class Session {
 	internal static bool LockstepHandleClientFrame(Frame frame) {
 		switch (frame.Kind) {
 			case Kind.Step: ReceiveStep(frame); return true;
+			case Kind.CheckpointAccepted:
+				var accepted = LockstepWire.ReadyFull(frame.Payload);
+				if (lockClient == null || lockClient.Phase == LockPhase.Faulted || accepted.checkpoint != checkpointReceiver.LastRevision) return true;
+				if (lockClientCheckpointVerified) return true;
+				if (accepted.tick != lockClient.Tick) {
+					FaultGuest(lockClient, "Checkpoint acceptance tick differs from the loaded tick");
+					return true;
+				}
+				lockClientCheckpointVerified = true;
+				lockClient.Phase = LockPhase.Running;
+				Log.Message("[RimCoop] Lockstep client ready at tick " + lockClient.Tick + ".");
+				return true;
 			case Kind.RandSync: LockstepOnRandSync(frame.Payload); return true;
 			case Kind.FilthSync: lockFilthPayload = frame.Payload; return true;
 			case Kind.PatherSync: lockPatherPayload = frame.Payload; return true;
 			case Kind.LockState:
 				LockstepWire.Lock(frame.Payload, out LockPhase phase, out string reason);
-				if (lockClient != null) lockClient.Phase = phase;
+				if (lockClient != null) {
+					if (lockClient.Phase == LockPhase.Faulted && phase != LockPhase.Resync) return true;
+					lockClient.Phase = phase;
+					if (phase == LockPhase.Faulted) {
+						Log.Warning("[RimCoop] Lockstep fault at tick " + lockClient.Tick + ": " + reason);
+						ClearGuestSteps();
+						SyncWarning = reason;
+					}
+				}
 				ReceivePauseNotice(phase, reason);
 				return true;
 			case Kind.Desync: return true;
@@ -1177,19 +1333,41 @@ public static partial class Session {
 		randIterationsField?.SetValue(null, state.Iterations);
 	}
 
+	// Histories overlap. Keep only the recent compressed windows and the existing state breakdowns.
+	static readonly Dictionary<int, byte[]> lockOperationDetails = new Dictionary<int, byte[]>();
+
+	static byte[] PackDiagnosticTrace(int tick) {
+		var lines = new List<string>();
+		ThingTrace.Flush(tick, lines);
+		var packed = DesyncDetail.Pack(lockLastDetail + "\n" + string.Join("\n", lines));
+		// If the full history exceeds the wire limit, send the state breakdown and a recent suffix.
+		for (int first = lines.Count / 2; packed.Length == 0 && first > 0 && first < lines.Count; ) {
+			packed = DesyncDetail.Pack(lockLastDetail + "\noperation.partial=1\n" + string.Join("\n", lines.Skip(first)));
+			int next = first + (lines.Count - first + 1) / 2;
+			first = next;
+		}
+		return packed.Length == 0 ? DesyncDetail.Pack(lockLastDetail) : packed;
+	}
+
 	static void LockstepDigestTick() {
 		int tick = Find.TickManager.TicksGame;
 		if (tick % LockDigestInterval != 0) return;
 		string digest;
 		try { digest = LockstepDigest(tick); } catch (Exception e) { if (!digestFailLogged) { digestFailLogged = true; Log.Warning("[RimCoop] Digest failed: " + e); } else Log.Warning("[RimCoop] Digest failed: " + e.Message); return; }
 		if (lockHost != null) {
-			lockDigests[tick] = digest;
+			lockDigests[tick] = (executingSequence, digest);
 			lockDigestDetails[tick] = lockLastDetail;
+			if (ThingTrace.Enabled) {
+				try { lockOperationDetails[tick] = PackDiagnosticTrace(tick); }
+				catch (Exception e) { Log.Warning("[RimCoop] Could not pack diagnostic trace: " + e.GetType().Name); }
+				while (lockOperationDetails.Count > TickTraceBuffer.Window / LockDigestInterval)
+					lockOperationDetails.Remove(lockOperationDetails.Keys.Min());
+			}
 			while (lockDigests.Count > 64) lockDigests.Remove(lockDigests.Keys.Min());
 			while (lockDigestDetails.Count > 64) lockDigestDetails.Remove(lockDigestDetails.Keys.Min());
 		} else if (lockClient != null && client != null) {
 #if RIMCOOP_QA
-			// Exercises the resync path: report a deliberately wrong digest once.
+			// Exercises the fault path: report a deliberately wrong digest once.
 			if (!lockForcedDesync && GenCommandLine.CommandLineArgPassed("rimcoopforcedesync") && tick >= 600) {
 				lockForcedDesync = true;
 				digest = (digest[0] == 'A' ? 'B' : 'A') + digest.Substring(1);
@@ -1197,40 +1375,27 @@ public static partial class Session {
 			}
 #endif
 			byte[]? detail = null;
-			try { detail = DesyncDetail.Pack(lockLastDetail); } catch { }
-			try { client.Send(Kind.Desync, LockstepWire.Desync(tick, digest, detail)); } catch (Exception e) { Log.Warning("[RimCoop] Digest send failed: " + e.Message); }
+			try { detail = ThingTrace.Enabled ? PackDiagnosticTrace(tick) : DesyncDetail.Pack(lockLastDetail); } catch { }
+			try { client.Send(Kind.Desync, LockstepWire.PostTickDigest(checkpointReceiver.LastRevision, executingSequence, tick, digest, detail)); } catch (Exception e) { Log.Warning("[RimCoop] Digest send failed: " + e.Message); }
 		}
-	}
-
-	/// <summary>
-	/// Diagnosis for the breakdown: the pawn's carried mass summed the way the game sums it, before RimCoop's
-	/// rounding (CrossPlatformMass), as the exact bits of the float. When two computers' bits differ here, their
-	/// float arithmetic disagrees (e.g. Windows x64 against a Mac on ARM).
-	/// </summary>
-	static string RawMassBits(Pawn pawn) {
-		try {
-			if (pawn.inventory == null || pawn.Faction != Faction.OfPlayer) return "";
-			float sum = 0f;
-			if (pawn.apparel != null) foreach (var a in pawn.apparel.WornApparel) sum += a.GetStatValue(StatDefOf.Mass, true, 1);
-			if (pawn.equipment != null) foreach (var e in pawn.equipment.AllEquipmentListForReading) sum += e.GetStatValue(StatDefOf.Mass, true, 1);
-			for (int i = 0; i < pawn.inventory.innerContainer.Count; i++) { var t = pawn.inventory.innerContainer[i]; sum += t.stackCount * t.GetStatValue(StatDefOf.Mass); }
-			return " mass" + BitConverter.ToInt32(BitConverter.GetBytes(sum), 0).ToString("X8");
-		} catch { return ""; }
 	}
 
 	// Covers every map (players may look at different maps; the current map is per player) plus
 	// colony-wide state that commands change without moving pawns.
-	static string LockstepDigest(int tick) {
+	static string LockstepDigest(int tick, bool postTick = true) {
 		var parts = new List<string> { "tick=" + tick };
+		// Checkpoint RNG arrives in RandSync. Compare the stream after simulation,
+		// before the next commit installs its boundary state.
+		if (postTick) parts.Add("rand=" + CurrentRandSeed() + ":" + CurrentRandIterations());
 		var detail = new List<string>();
 		int totalThings = 0;
-		foreach (var map in Find.Maps) {
-			var view = Capture(map);
+		foreach (var map in Find.Maps.OrderBy(m => m.uniqueID)) {
+			var pawns = map.mapPawns.AllPawnsSpawned.OrderBy(p => p.thingIDNumber).Select(CapturePawnState).ToArray();
 			string m = "map" + map.uniqueID + ".";
-			var byId = new Dictionary<int, Pawn>();
-			foreach (var pawn in map.mapPawns.AllPawnsSpawned) byId[pawn.thingIDNumber] = pawn;
-			foreach (var p in view.Pawns.OrderBy(p => p.Id))
-				detail.Add(m + "pawn." + p.Id + "=" + p.X + "," + p.Z + " " + p.Job + " hp" + (int)Math.Round(p.Health * 1000f) + (p.Drafted ? " drafted" : "") + (p.Downed ? " downed" : "") + (p.Dead ? " dead" : "") + " r" + p.Relation + (byId.TryGetValue(p.Id, out var live) ? RawMassBits(live) : ""));
+			var pawnDetails = new List<string>();
+			var thingDetails = new List<string>();
+			foreach (var p in pawns)
+				pawnDetails.Add(m + "pawn." + p.Id + "=" + p.X + "," + p.Z + " " + p.Job + " hp" + (int)Math.Round(p.Health * 1000f) + (p.Drafted ? " drafted" : "") + (p.Downed ? " downed" : "") + (p.Dead ? " dead" : "") + " r" + p.Relation);
 			// Motes are pictures (floating text, smoke): many appear only where a player's camera looks
 			// (MoteMaker checks ShouldSpawnMotesAt), so they are left out of the comparison.
 			// One pass over the map's things (the digest runs every second of game time): count per def, then list in a fixed order.
@@ -1246,7 +1411,16 @@ public static partial class Session {
 			}
 			var defNames = new List<string>(defCounts.Keys);
 			defNames.Sort(StringComparer.Ordinal);
-			foreach (var name in defNames) detail.Add(m + "things." + name + "=" + defCounts[name]);
+			foreach (var name in defNames) thingDetails.Add(m + "things." + name + "=" + defCounts[name]);
+			detail.AddRange(pawnDetails);
+			detail.AddRange(thingDetails);
+			if (ThingTrace.Enabled) {
+				try {
+					ThingTrace.Snapshot(map, detail);
+					foreach (var pawn in map.mapPawns.AllPawnsSpawned)
+						detail.Add(m + "state.pawn." + pawn.thingIDNumber + "=" + ThingTrace.PawnState(pawn));
+				} catch (Exception e) { detail.Add(m + "state.error=" + e.GetType().Name); }
+			}
 			foreach (var g in map.designationManager.AllDesignations.GroupBy(d => d.def.defName).OrderBy(g => g.Key, StringComparer.Ordinal))
 				detail.Add(m + "designations." + g.Key + "=" + g.Count());
 			foreach (var z in map.zoneManager.AllZones.OrderBy(z => z.ID))
@@ -1256,11 +1430,17 @@ public static partial class Session {
 			foreach (var b in map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().Where(b => b.billStack.Count > 0).OrderBy(b => b.thingIDNumber))
 				detail.Add(m + "bills." + b.thingIDNumber + "=" + string.Join(",", b.billStack.Bills.Select(x => x.recipe.defName)));
 			totalThings += things;
-			parts.Add("map=" + map.uniqueID + " pawns=" + SyncDigest.Pawns(view.Pawns) + " things=" + things
+			string pawnsHash = SyncDigest.Pawns(pawns);
+			string thingsHash = SyncDigest.Combine(thingDetails.ToArray());
+			string mapHash = SyncDigest.Combine(pawnsHash, thingsHash, "things=" + things
 				+ " zones=" + map.zoneManager.AllZones.Count + ":" + map.zoneManager.AllZones.Sum(z => z.CellCount)
 				+ " designations=" + map.designationManager.AllDesignations.Count
 				+ " areas=" + map.areaManager.AllAreas.Count + ":" + map.areaManager.AllAreas.Sum(a => a.TrueCount)
 				+ " bills=" + map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().Sum(b => b.billStack.Count));
+			detail.Add(m + "hash.pawns=" + pawnsHash);
+			detail.Add(m + "hash.things=" + thingsHash);
+			detail.Add(m + "hash=" + mapHash);
+			parts.Add("map=" + map.uniqueID + ":" + mapHash);
 		}
 		var research = Find.ResearchManager.GetProject();
 		parts.Add("research=" + (research?.defName ?? "-") + ":" + (research == null ? 0 : (int)Find.ResearchManager.GetProgress(research)));
@@ -1285,7 +1465,6 @@ public static partial class Session {
 			foreach (var fa in Find.FactionManager.AllFactionsListForReading) if (!fa.IsPlayer && !fa.Hidden) detail.Add("faction." + fa.loadID + " " + fa.def.defName + "=" + fa.PlayerGoodwill + " " + fa.PlayerRelationKind);
 		} catch (Exception e) { detail.Add("detail.error=" + e.GetType().Name); }
 		detail.AddRange(settingsDetail);
-		try { ThingTrace.Flush(tick, LockDigestInterval, detail); } catch (Exception e) { detail.Add("trace.error=" + e.GetType().Name); }
 		foreach (var part in parts) if (!part.StartsWith("map=", StringComparison.Ordinal)) { int eq = part.IndexOf('='); detail.Add("colony." + (eq < 0 ? part : part.Substring(0, eq) + "=" + part.Substring(eq + 1))); }
 		lockLastDetail = string.Join("\n", detail);
 #if RIMCOOP_QA
@@ -1296,7 +1475,7 @@ public static partial class Session {
 			Log.Message("[RimCoop QA THINGS " + (lockHost != null ? "HOST" : "CLIENT") + "] total=" + current.listerThings.AllThings.Count(t => !t.Destroyed) + " destroyed=" + current.listerThings.AllThings.Count(t => t.Destroyed) + " top=" + top);
 		}
 		// Rand is reported for diagnostics only; it is synchronised per batch and consumed by UI.
-		Log.Message("[RimCoop QA DIGEST " + (lockHost != null ? "HOST" : "CLIENT") + "] tick=" + tick + " rand=" + CurrentRandSeed() + ":" + CurrentRandIterations() + " map=all/" + Find.Maps.Count + " pawns=" + digest.Substring(0, 12) + " things=" + totalThings);
+		if (postTick) Log.Message("[RimCoop QA DIGEST " + (lockHost != null ? "HOST" : "CLIENT") + "] tick=" + tick + " rand=" + CurrentRandSeed() + ":" + CurrentRandIterations() + " map=all/" + Find.Maps.Count + " pawns=" + digest.Substring(0, 12) + " things=" + totalThings);
 		// Desync diagnostics: the hashed parts plus a per-pawn, per-area and per-zone breakdown, so the
 		// QA scorer can name what differs at the first mismatching tick.
 		if (GenCommandLine.CommandLineArgPassed("rimcoopdigestparts")) {
@@ -1330,46 +1509,92 @@ public static partial class Session {
 		return digest;
 	}
 
-	static void LockstepCompareDigest(int tick, string digest, byte[]? guestDetail = null) {
-		if (lockHost == null) return;
-		if (!lockDigests.TryGetValue(tick, out string? mine) || mine == digest) return;
+	static void LockstepCompareDigest(Peer peer, int tick, long sequence, string digest, byte[] guestDetail) {
+		if (lockHost == null || lockHost.Phase == LockPhase.Faulted || !lockDigests.TryGetValue(tick, out var sample)) return;
+		if (sample.sequence != sequence) {
+			FaultHost("Applied command sequence mismatch at tick " + tick + ": " + sample.sequence + " vs " + sequence);
+			return;
+		}
+		string mine = sample.hash;
+		if (mine == digest) { if (!verifiedTicks.TryGetValue(peer, out int prior) || tick > prior) verifiedTicks[peer] = tick; return; }
 		SyncWarning = "DESYNC at tick " + tick;
 		DevJournal.NoteDesync(tick, null);
 #if RIMCOOP_QA
 		RandCallTrace.Dump("HOST");
 #endif
 		Log.Error("[RimCoop] DESYNC at tick " + tick + ": host " + mine + ", peer " + digest);
+		var report = new List<string>();
 		try {
-			string guest = guestDetail == null ? "" : DesyncDetail.Unpack(guestDetail);
+			string guest = DesyncDetail.Unpack(guestDetail);
 			if (guest.Length > 0 && lockDigestDetails.TryGetValue(tick, out string? hostDetail)) {
-				var diff = DesyncDetail.Diff(hostDetail, guest);
+				var diff = DesyncDetail.Diff(WithoutOperations(hostDetail), WithoutOperations(guest));
 				DevJournal.NoteDesync(tick, diff.FirstOrDefault());
-				Log.Warning("[RimCoop] Desync differences at tick " + tick + (diff.Count == 0 ? ": none in the breakdown (only the hashed settings or pawn fields differ)" : ":\n  " + string.Join("\n  ", diff)));
+				report.Add(diff.Count == 0 ? "No differences in the available state breakdown." : "State differences:");
+				report.AddRange(diff);
 				var cause = DesyncCause.Find(hostDetail, guest);
-				if (cause != null) { Log.Warning("[RimCoop] Desync cause at tick " + tick + ": " + cause); NoteDesyncCause(cause); }
-			} else Log.Warning("[RimCoop] No desync breakdown for tick " + tick + ".");
-		} catch (Exception e) { Log.Warning("[RimCoop] Desync breakdown failed: " + e.Message); }
-		LockstepScheduleResync("digest mismatch at tick " + tick);
+				if (cause != null) {
+					report.Add("Earliest differing object event in the journal: " + cause);
+					NoteDesyncCause(cause);
+				}
+
+				if (ThingTrace.Enabled && lockOperationDetails.TryGetValue(tick, out var hostPacked) &&
+				    hostPacked.Length > 0 && guest.Contains("\noperation.")) {
+					string hostTrace = DesyncDetail.Unpack(hostPacked);
+					var operations = OperationDifferences(hostTrace, guest);
+					if (operations.Count > 0) {
+						report.Add("Recorded operation differences (limited trace window):");
+						report.AddRange(operations);
+					}
+					if (!string.IsNullOrEmpty(CoopLog.Folder)) {
+						System.IO.File.WriteAllText(System.IO.Path.Combine(CoopLog.Folder, "Last desync host.txt"), "tick=" + tick + "\n" + hostTrace);
+						System.IO.File.WriteAllText(System.IO.Path.Combine(CoopLog.Folder, "Last desync guest.txt"), "tick=" + tick + "\n" + guest);
+					}
+				}
+			} else report.Add("No comparable state breakdown received.");
+		} catch (Exception e) { report.Add("Could not complete the breakdown: " + e.Message); }
+		long revision = lockExpectCheckpoint.TryGetValue(peer, out long loaded) ? loaded : checkpointRevision;
+		CoopLog.RecordDesync(tick, revision, lockPeerKeys.TryGetValue(peer, out var key) ? key : "peer", mine, digest, report);
+		FaultHost("State mismatch at tick " + tick);
 	}
 
-	// One recovery path for digest mismatches, Step gaps and missing acknowledgements: pause,
-	// capture a fresh checkpoint, reload it on the host, and restart every guest from it.
+	static string WithoutOperations(string detail) =>
+		string.Join("\n", detail.Split('\n').Where(line => !line.StartsWith("operation.", StringComparison.Ordinal)));
+
+	static List<string> OperationDifferences(string host, string guest) {
+		string[] hostLines = host.Split('\n').Where(IsOperationEvent).ToArray();
+		string[] guestLines = guest.Split('\n').Where(IsOperationEvent).ToArray();
+		int firstTick = 0;
+		if (host.Contains("\noperation.partial=1") && hostLines.Length > 0) firstTick = OperationTick(hostLines[0]) + 1;
+		if (guest.Contains("\noperation.partial=1") && guestLines.Length > 0) firstTick = Math.Max(firstTick, OperationTick(guestLines[0]) + 1);
+		return DesyncDetail.Diff(
+			string.Join("\n", hostLines.Where(line => OperationTick(line) >= firstTick)),
+			string.Join("\n", guestLines.Where(line => OperationTick(line) >= firstTick)), 12);
+	}
+
+	static bool IsOperationEvent(string line) => OperationTick(line) >= 0;
+
+	static int OperationTick(string line) =>
+		line.StartsWith("operation.", StringComparison.Ordinal) && line.Length > 21 && line[20] == '.' &&
+		int.TryParse(line.Substring(10, 10), out int tick) ? tick : -1;
+
+	// Existing explicit recovery path and world-transition checkpoint handling.
 	internal static void RequestResync(string reason) => LockstepScheduleResync(reason);
 
-	/// <summary>A guest whose copy of the game changed outside the shared simulation (ModWindowWatch) asks the host for a fresh checkpoint.</summary>
-	internal static void GuestRequestResync(string reason) {
-		var clientState = lockClient;
-		if (clientState == null || client == null) return;
-		double now = Time.realtimeSinceStartup;
-		if (lockResyncRequestedAt > 0 && now - lockResyncRequestedAt < 15) return;
-		lockResyncRequestedAt = now;
-		Log.Warning("[RimCoop] Requesting a resync from the host: " + reason);
-		try { client.Send(Kind.ResyncRequest, LockstepWire.ResyncRequest(clientState.Tick)); }
-		catch (Exception e) { Log.Warning("[RimCoop] Resync request failed: " + e.Message); }
+	/// <summary>Stops a guest whose state changed outside the shared simulation.</summary>
+	internal static void StopGuestForExternalChange(string reason) {
+		if (lockClient != null) FaultGuest(lockClient, reason);
 	}
 
+#if RIMCOOP_QA
+	internal static void GuestRequestResync(string reason) {
+		if (client == null || lockClient == null) return;
+		Log.Message("[RimCoop QA] " + reason);
+		client.Send(Kind.ResyncRequest, LockstepWire.ResyncRequest(lockClient.Tick));
+	}
+#endif
+
 	static void LockstepScheduleResync(string reason, bool urgent = false) {
-		if (lockHost == null) return;
+		if (lockHost == null || lockHost.Phase == LockPhase.Faulted) return;
 		if (GravshipCutscene.Running) { lockResyncDeferred = reason; return; }
 		if (lockHostReloadPending || checkpointCaptureQueued || worldBusy) return;
 		// The host is in a window that changes only its own copy (HostOnlyWindows): the resync waits for it.
@@ -1381,6 +1606,7 @@ public static partial class Session {
 			return;
 		}
 		lockResyncDeferred = "";
+		lockResyncInProgress = reason;
 		lockNextResyncAt = now + ResyncCooldownSeconds;
 		HoldReason("HoldResync");
 		lockHost.Phase = LockPhase.Paused;

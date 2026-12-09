@@ -7,7 +7,7 @@ namespace RimCoop {
 public static partial class Session {
  static void QueueNativeCheckpoint(){
   checkpointWaiting.RemoveWhere(p=>!p.Connected);
-  if(checkpointCaptureQueued||checkpointWaiting.Count==0||server==null||worldBusy||Current.ProgramState!=ProgramState.Playing)return;
+  if(checkpointCaptureQueued||lockHostReloadPending||checkpointWaiting.Count==0||server==null||worldBusy||Current.ProgramState!=ProgramState.Playing)return;
   // Not in the middle of a gravship cutscene: such a save holds a half-done takeoff or landing (it broke both games once).
   if(GravshipCutscene.Running)return;
   // Snapshot the waiters now: the capture runs in a LongEvent and its world barrier must not
@@ -17,9 +17,16 @@ public static partial class Session {
   if(targets.Length==0){LockstepResumeIfIdle();return;}
   LockstepBeforeCheckpointCapture();
   checkpointCaptureQueued=true;
+  var captureServer=server;
+  var captureGame=Current.Game;
   Log.Message("[RimCoop] Saving the colony for "+targets.Length+" joining player(s)…");CoopLog.Write("NET","Saving the colony for "+targets.Length+" joining player(s)");
   LongEventHandler.QueueLongEvent(()=>{
+   if(!ReferenceEquals(server,captureServer))return;
    try{
+    if(!ReferenceEquals(Current.Game,captureGame)){
+     foreach(var peer in targets)if(peer.Connected)checkpointWaiting.Add(peer);
+     return;
+    }
     var clock=System.Diagnostics.Stopwatch.StartNew();
     byte[] data=NativeGameCheckpoint.Capture();
     long captureMs=clock.ElapsedMilliseconds;
@@ -28,7 +35,7 @@ public static partial class Session {
     LockstepPreSendCheckpoint(targets,data);
     Log.Message("[RimCoop] Captured native game checkpoint for "+targets.Length+" client(s), "+data.Length+" bytes in "+captureMs+" ms ("+lockPreSentBytes+" bytes compressed, queued in "+(clock.ElapsedMilliseconds-captureMs)+" ms); reloading the host from it while the guests load it.");
    }
-   catch(Exception e){Log.Error("[RimCoop] Could not capture native client game: "+e);foreach(var peer in targets){try{peer.Send(Kind.Error,Wire.Payload(w=>Wire.Text(w,"Could not prepare native game copy")));}catch{}peer.Dispose();}LockstepResumeIfIdle();}
+   catch(Exception e){lockResyncInProgress="";Log.Error("[RimCoop] Could not capture native client game: "+e);foreach(var peer in targets){try{peer.Send(Kind.Error,Wire.Payload(w=>Wire.Text(w,"Could not prepare native game copy")));}catch{}peer.Dispose();}LockstepResumeIfIdle();}
    finally{checkpointCaptureQueued=false;QueueNativeCheckpoint();}
   },"RimCoopNativeGameCheckpoint",false,null);
  }
@@ -48,7 +55,11 @@ public static partial class Session {
 #endif
   // A new checkpoint replaces the local game on first join and on every later reload (another
   // peer joining restarts the clock for everyone from the same save).
-  lockClient=null;lockClientPending=true;lockLoadCompleted=false;lockRandReady=false;
+  if(lockClientPending)throw new System.IO.InvalidDataException("Received another checkpoint while the previous checkpoint was loading");
+  lockClient=null;lockClientCheckpointVerified=false;lockClientPending=true;lockLoadCompleted=false;lockRandReady=false;
+  lockClientPreviousGame=Current.Game;
+  lockClientLoadDeadline=UnityEngine.Time.realtimeSinceStartup+120;
+  ClearGuestSteps();
   lockFilthPayload=null;lockPatherPayload=null;
   try{nativeClientLoaded=true;NativeGameCheckpoint.Load(data);Status="Loading native shared colony";}catch{nativeClientLoaded=false;throw;}
  }

@@ -110,6 +110,7 @@ static class ExplosionEffectRandPatch {
   var visualChance = AccessTools.Field(typeof(DamageDef), "explosionCellEffecterChance");
   var replacement = AccessTools.Method(typeof(ExplosionEffectRandPatch), nameof(VisualChance));
   var code = new List<CodeInstruction>(instructions);
+  OrderDamageTargets(code);
   int index = code.FindIndex(i => i.LoadsField(visualChance)) + 1;
   if (index <= 0 || index >= code.Count || !code[index].Calls(chance)) {
    Log.Warning("[RimCoop] Could not identify the explosion effect random draw.");
@@ -122,6 +123,30 @@ static class ExplosionEffectRandPatch {
   original.blocks.Clear();
   original.operand = replacement;
   return code;
+ }
+
+ static void OrderDamageTargets(List<CodeInstruction> code) {
+  var targets = AccessTools.Field(typeof(DamageWorker), "thingsToAffect");
+  var add = AccessTools.Method(typeof(List<Thing>), nameof(List<Thing>.Add));
+  var orderedAdd = AccessTools.Method(typeof(ExplosionEffectRandPatch), nameof(AddDamageTarget));
+  for (int i = 2; i < code.Count; i++) {
+   if (!code[i - 2].LoadsField(targets) || !code[i - 1].IsLdloc() || !code[i].Calls(add)) continue;
+   code[i].opcode = OpCodes.Call;
+   code[i].operand = orderedAdd;
+   return;
+  }
+  Log.Warning("[RimCoop] Could not identify the explosion damage target list.");
+ }
+
+ // DamageWorker copies the cell's live ThingGrid list before applying damage.
+ // Different insertion histories otherwise assign the same RNG draws to
+ // different targets. Order only the scratch list, keeping cover and damage rules.
+ static void AddDamageTarget(List<Thing> targets, Thing target) {
+  int index = targets.Count;
+  if (Session.InSimulation) {
+   while (index > 0 && targets[index - 1].thingIDNumber > target.thingIDNumber) index--;
+  }
+  targets.Insert(index, target);
  }
 
  static bool VisualChance(float chance, Explosion explosion, IntVec3 cell) {
