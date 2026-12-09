@@ -706,6 +706,8 @@ main() {
 	fi
 	# Cheap diagnostics always; the expensive traces only with QA_TRACE=full.
 	local trace="-rimcoopdigestparts -rimcooprandsites"
+	# QA_TRACE=rand: only the per-tick Rand call sites (a small trace for a mini test; "full" also logs every job, path, plant and mood line and reaches the game's 10 000-message log limit within minutes).
+	[[ "${QA_TRACE:-}" == "rand" ]] && trace="$trace -rimcooprandsitesfull"
 	[[ "${QA_TRACE:-}" == "full" ]] && trace="$trace -rimcooppathtrace -rimcoopjobtrace -rimcoopplanttrace -rimcoopmoodtrace -rimcooprandsitesfull"
 	[[ "${QA_TRACE:-}" == "off" || ( -n "$soak" && -z "${QA_TRACE:-}" ) ]] && trace=""
 	[[ -n "$soak" ]] && trace="$trace -rimcoopqalongrun"

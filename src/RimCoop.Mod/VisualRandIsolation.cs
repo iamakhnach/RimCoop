@@ -28,7 +28,10 @@ static class VisualRandIsolation {
 		// Sound playback picks samples, pitch and volume with Rand, and whether a sound plays at all
 		// depends on the camera, the map in view and the volume settings of each player.
 		"Verse.Sound.SoundStarter", "Verse.Sound.SubSoundDef", "Verse.Sound.Sustainer",
-		"Verse.Sound.SampleOneShot", "Verse.Sound.SampleSustainer"
+		"Verse.Sound.SampleOneShot", "Verse.Sound.SampleSustainer",
+		// Until 0.34.0 SubSustainer was missing: a sustained sound (the camp's ambient loop, started when the long event of
+		// entering a new map finished) drew from the shared stream on the guest and not on the host (see docs/DESYNC-ANALYSIS.md).
+		"Verse.Sound.SubSustainer"
 	};
 
 	// Single methods of gameplay types that are visual only and draw from Rand after (or depending on) a
