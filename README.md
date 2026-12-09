@@ -120,7 +120,9 @@
 - Журнал RimCoop: `<папка данных игры>/RimCoop/Logs/RimCoop <дата время>.log`, один файл на запуск,
   хранятся последние 20. На Mac это `~/Library/Application Support/Ludeon Studios/RimWorld/RimCoop/Logs`
   (или `~/Library/Application Support/RimWorld/RimCoop/Logs`), на Windows
-  `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\RimCoop\Logs`.
+  `%USERPROFILE%\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\RimCoop\Logs`, на Linux и Steam Deck
+  `~/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/RimCoop/Logs` (при запуске Windows-версии через
+  Proton: тот же путь, что на Windows, внутри `~/.local/share/Steam/steamapps/compatdata/294100/pfx/drive_c/users/steamuser`).
 - Полный журнал игры: `Player.log` в папке логов RimWorld.
 - На хосте при первом несовпадении контрольных сумм создаётся `RimCoop <дата время> Desyncs.md` в той же папке. В него попадают только расхождения состояния с тиком, checkpoint, дайджестами сторон и доступными отличиями. Паузы, сетевые разрывы и обычные ресинхронизации остаются в общем журнале.
 

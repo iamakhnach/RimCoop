@@ -22,7 +22,7 @@ namespace RimCoop {
 /// </summary>
 internal static class CrossPlatformMath {
  static readonly Harmony harmony = new Harmony("stickeers.rimcoop.math");
- internal static int PatchedMethods, RewrittenCalls;
+ internal static int PatchedMethods, RewrittenCalls, StructReturns;
  static readonly Dictionary<MethodBase, MethodInfo?> replacements = new Dictionary<MethodBase, MethodInfo?>();
 
  static MethodInfo? Replacement(MethodBase called) {
@@ -69,7 +69,7 @@ internal static class CrossPlatformMath {
      bool hit = false;
      try { foreach (var called in IlCalls.Of(method)) if (Replacement(called) != null) { hit = true; break; } } catch { }
      if (!hit) continue;
-     try { harmony.Patch(method, transpiler: transpiler); PatchedMethods++; }
+     try { harmony.Patch(method, transpiler: transpiler); PatchedMethods++; if (PatchSafety.ReturnsStruct(method)) StructReturns++; }
      catch (Exception e) { failed++; Log.Warning("[RimCoop] Could not give " + type.FullName + "." + method.Name + " the shared math: " + e.GetBaseException().Message); }
     }
    }

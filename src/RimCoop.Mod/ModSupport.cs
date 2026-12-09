@@ -70,6 +70,7 @@ internal static class ModSupport {
   ModDeterminism.Install();
   // The same sines and powers on Windows and on a Mac (CrossPlatformMath.cs).
   CrossPlatformMath.Install();
+  PlatformCheck.Run();
  }
 
 
