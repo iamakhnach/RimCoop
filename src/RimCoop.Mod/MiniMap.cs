@@ -306,12 +306,13 @@ internal static class MiniMap {
 
   Widgets.DrawWindowBackground(panel);
   HeaderRow(new Rect(panel.x + Pad, panel.y + 4f, side, Header - 6f), panel, width);
+  if (!settings.miniMapCollapsed) Widgets.DrawBoxSolid(new Rect(panel.x + Pad, panel.y + Header - 5f, side, 1f), new Color(1f, 1f, 1f, 0.11f));
   if (!settings.miniMapCollapsed) {
    var r = new Rect(panel.x + Pad, panel.y + Header, side, height);
    Picture(map, r, players);
    Frame(r);
    var tiles = new Rect(r.x, r.yMax + Space, side, Tiles);
-   Stats(tiles);
+   Stats(map, tiles);
    var bar = new Rect(r.x, tiles.yMax + Space, side, Bar);
    Tools(map, bar);
    if (card > 0f) Chips(CoopUi.Section(new Rect(r.x, bar.yMax + Space, side, card), CoopUi.T("Players", roster.Count)), roster, players);
@@ -384,35 +385,90 @@ static bool Button(Rect r, string label, string tip) {
   settings.miniMapTop = Mathf.Clamp(at.y, 0f, Math.Max(0f, UI.screenHeight - panel.height));
  }
 
- /// <summary>Over the picture: a thin frame (pulsing red while enemies are in sight) and the north mark.</summary>
+ static Texture2D? shade;
+
+ // Darkening towards the edges of the picture, so the dots in the middle stand out and the map sits in the panel.
+ static Texture2D Shade() {
+  if (shade != null) return shade;
+  const int n = 64;
+  var data = new Color32[n * n];
+  for (int y = 0; y < n; y++)
+   for (int x = 0; x < n; x++) {
+    float edge = Mathf.Min(Mathf.Min(x, n - 1 - x), Mathf.Min(y, n - 1 - y)) / (n * 0.12f);
+    float dark = Mathf.Clamp01(1f - edge);
+    data[y * n + x] = new Color32(0, 0, 0, (byte)(110f * dark * dark));
+   }
+  shade = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+  shade.SetPixels32(data);
+  shade.Apply(false);
+  return shade;
+ }
+
+ /// <summary>Over the picture: a frame (pulsing red while enemies are in sight) and the north mark.</summary>
  static void Frame(Rect r) {
-  GUI.color = enemyCount > 0 ? new Color(CoopUi.Bad.r, CoopUi.Bad.g, CoopUi.Bad.b, 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup * 1.6f, 1f)) : new Color(1f, 1f, 1f, 0.2f);
+  GUI.color = new Color(0f, 0f, 0f, 0.7f);
+  Widgets.DrawBox(r.ExpandedBy(3f), 2);
+  GUI.color = enemyCount > 0 ? new Color(CoopUi.Bad.r, CoopUi.Bad.g, CoopUi.Bad.b, 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup * 1.6f, 1f))
+   : new Color(CoopUi.Accent.r, CoopUi.Accent.g, CoopUi.Accent.b, 0.55f);
   Widgets.DrawBox(r.ExpandedBy(1f), enemyCount > 0 ? 2 : 1);
   GUI.color = Color.white;
-  var north = new Rect(r.center.x - 9f, r.y + 3f, 18f, 16f);
-  Widgets.DrawBoxSolid(north, new Color(0f, 0f, 0f, 0.55f));
+  var north = new Rect(r.center.x - 10f, r.y + 3f, 20f, 20f);
+  GUI.color = new Color(0f, 0f, 0f, 0.6f);
+  GUI.DrawTexture(north, Circle(false));
   Text.Font = GameFont.Tiny;
   Text.Anchor = TextAnchor.MiddleCenter;
+  GUI.color = CoopUi.Accent;
   Widgets.Label(north, CoopUi.T("MiniMap.North"));
+  GUI.color = Color.white;
   Text.Anchor = TextAnchor.UpperLeft;
  }
 
- /// <summary>Three figures at a glance, as in the session window: colonists, enemies, zoom.</summary>
- static void Stats(Rect r) {
+ /// <summary>What lies under the mouse: the ground or the building and the cell, along the lower edge.</summary>
+ static void Readout(Map map, Rect r, float x, float z) {
+  var cell = new IntVec3((int)x, 0, (int)z);
+  if (!cell.InBounds(map) || cell.Fogged(map)) return;
+  string text = (cell.GetEdifice(map)?.LabelCap ?? map.terrainGrid.TerrainAt(cell).LabelCap.ToString()) + "  " + cell.x + ", " + cell.z;
+  Text.Font = GameFont.Tiny;
+  float width = Mathf.Min(Text.CalcSize(text).x + 12f, r.width - 8f);
+  var box = new Rect(r.x + 4f, r.yMax - 22f, width, 18f);
+  Widgets.DrawBoxSolid(box, new Color(0.06f, 0.07f, 0.08f, 0.82f));
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(box, text.Truncate(width - 6f));
+  Text.Anchor = TextAnchor.UpperLeft;
+  Text.Font = GameFont.Small;
+ }
+
+ /// <summary>Three figures at a glance, as in the session window: colonists, enemies, zoom. Each is also a button:
+ /// to the colonists, to the next enemy, to the next zoom.</summary>
+ static void Stats(Map map, Rect r) {
   float w = (r.width - 12f) / 3f;
-  void Tile(int i, string label, string value, Color color) {
+  bool Tile(int i, string label, string value, Color color, Color stripe, string tip) {
    var tile = new Rect(r.x + i * (w + 6f), r.y, w, r.height);
    CoopUi.Panel(tile);
+   if (Mouse.IsOver(tile)) Widgets.DrawBoxSolid(tile, new Color(1f, 1f, 1f, 0.06f));
+   Widgets.DrawBoxSolid(new Rect(tile.x, tile.y, tile.width, 3f), stripe);
    Text.Anchor = TextAnchor.UpperCenter;
    Text.Font = GameFont.Medium; GUI.color = color;
-   Widgets.Label(new Rect(tile.x, tile.y + 3f, tile.width, 30f), value);
+   Widgets.Label(new Rect(tile.x, tile.y + 5f, tile.width, 30f), value);
    Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(tile.x, tile.y + 30f, tile.width, 18f), label.Truncate(tile.width - 4f));
+   Widgets.Label(new Rect(tile.x, tile.y + 31f, tile.width, 18f), label.Truncate(tile.width - 4f));
    GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft;
+   TooltipHandler.TipRegion(tile, tip);
+   var ev = Event.current;
+   if (ev.type != EventType.MouseDown || ev.button != 0 || !Mouse.IsOver(tile)) return false;
+   ev.Use();
+   return true;
   }
-  Tile(0, CoopUi.T("MiniMap.Colonists"), colonistCount.ToString(), CoopUi.Good);
-  Tile(1, CoopUi.T("MiniMap.Enemies"), enemyCount.ToString(), enemyCount > 0 ? CoopUi.Bad : Color.white);
-  Tile(2, CoopUi.T("MiniMap.Zoom"), "×" + MiniMapView.Zooms[Mathf.Clamp(Settings.miniMapZoom, 0, MiniMapView.Zooms.Length - 1)], Color.white);
+  var calm = new Color(1f, 1f, 1f, 0.16f);
+  if (Tile(0, CoopUi.T("MiniMap.Colonists"), colonistCount.ToString(), CoopUi.Good, CoopUi.Good, CoopUi.T("MiniMap.HomeTip"))) Home(map);
+  if (Tile(1, CoopUi.T("MiniMap.Enemies"), enemyCount.ToString(), enemyCount > 0 ? CoopUi.Bad : Color.white, enemyCount > 0 ? CoopUi.Bad : calm, CoopUi.T("MiniMap.EnemyTip"))) NextEnemy(map);
+  int level = Mathf.Clamp(Settings.miniMapZoom, 0, MiniMapView.Zooms.Length - 1);
+  if (Tile(2, CoopUi.T("MiniMap.Zoom"), "×" + MiniMapView.Zooms[level], Color.white, calm, CoopUi.T("MiniMap.ZoomCycleTip"))) {
+   anchored = false;
+   Zoom(level == MiniMapView.Zooms.Length - 1 ? -level : 1);
+  }
+  // The stripe of the zoom tile fills up with the level.
+  Widgets.DrawBoxSolid(new Rect(r.x + 2f * (w + 6f), r.y, w * (level + 1) / MiniMapView.Zooms.Length, 3f), CoopUi.Accent);
  }
 
  static void Zoom(int step) {
@@ -501,8 +557,10 @@ static bool Button(Rect r, string label, string tip) {
    Draw(at, 7f, color);
   }
 
+  GUI.DrawTexture(r, Shade());
   if (wider) Inset(map, view, seen, players);
 
+  if (over && !onInset) { var (x, z) = view.ToMap((mouse.x - r.x) / r.width, (mouse.y - r.y) / r.height); Readout(map, r, x, z); }
   if (pingMode) { GUI.color = Color.yellow; Widgets.DrawBox(r, 2); GUI.color = Color.white; }
   if (hovered.Length > 0) TooltipHandler.TipRegion(r, new TipSignal(hovered, 0x4D4D5450));
 

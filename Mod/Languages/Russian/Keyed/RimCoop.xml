@@ -968,6 +968,7 @@
   <RimCoop.MiniMap.Title>Карта</RimCoop.MiniMap.Title>
   <RimCoop.MiniMap.Help>Щелчок или перетаскивание по карте — переместить камеру.\nПравый щелчок — пинг для всех.\nКолесо мыши — масштаб.\nЗа эту строку панель можно перетащить.</RimCoop.MiniMap.Help>
   <RimCoop.MiniMap.SizeTip>Размер мини-карты</RimCoop.MiniMap.SizeTip>
+  <RimCoop.MiniMap.ZoomCycleTip>Следующий масштаб</RimCoop.MiniMap.ZoomCycleTip>
   <RimCoop.MiniMap.ResizeTip>Потяните, чтобы увеличить или уменьшить мини-карту</RimCoop.MiniMap.ResizeTip>
   <RimCoop.MiniMap.CollapseTip>Свернуть или развернуть</RimCoop.MiniMap.CollapseTip>
   <RimCoop.MiniMap.ZoomOutTip>Отдалить</RimCoop.MiniMap.ZoomOutTip>
