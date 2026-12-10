@@ -282,11 +282,11 @@
   <RimCoop.OpenLogsTip>RimCoop writes a readable log of every session (orders, refusals, errors, desyncs) to this folder, one file per game launch. Send the newest file when something goes wrong.</RimCoop.OpenLogsTip>
 
   <!-- Mod list: co-op compatibility tag (ModCompatBadges.cs) -->
-  <RimCoop.ModCompat.Tag.Native>OK</RimCoop.ModCompat.Tag.Native>
-  <RimCoop.ModCompat.Tag.Limited>OK*</RimCoop.ModCompat.Tag.Limited>
+  <RimCoop.ModCompat.Tag.Native>✓</RimCoop.ModCompat.Tag.Native>
+  <RimCoop.ModCompat.Tag.Limited>✓*</RimCoop.ModCompat.Tag.Limited>
   <RimCoop.ModCompat.Tag.NeedsWork>!</RimCoop.ModCompat.Tag.NeedsWork>
-  <RimCoop.ModCompat.Tag.Unsupported>X</RimCoop.ModCompat.Tag.Unsupported>
-  <RimCoop.ModCompat.Tag.XmlOnly>OK?</RimCoop.ModCompat.Tag.XmlOnly>
+  <RimCoop.ModCompat.Tag.Unsupported>×</RimCoop.ModCompat.Tag.Unsupported>
+  <RimCoop.ModCompat.Tag.XmlOnly>✓?</RimCoop.ModCompat.Tag.XmlOnly>
   <RimCoop.ModCompat.Tag.Unchecked>?</RimCoop.ModCompat.Tag.Unchecked>
   <RimCoop.ModCompat.Tag.Suspicious>?!</RimCoop.ModCompat.Tag.Suspicious>
   <RimCoop.ModCompat.Header>RimCoop: co-op compatibility</RimCoop.ModCompat.Header>
@@ -314,7 +314,7 @@
   <RimCoop.ModCompat.Status.MpApi>Not checked, but supports the Multiplayer API: synchronized through RimCoop</RimCoop.ModCompat.Status.MpApi>
   <RimCoop.ModCompat.MpApiNote>The mod supports the Multiplayer mod's API: RimCoop carries out its sync declarations itself.</RimCoop.ModCompat.MpApiNote>
   <RimCoop.ModCompat.ScanFixed>Randomness and clock calls RimCoop makes identical for everyone by itself: {0}.</RimCoop.ModCompat.ScanFixed>
-  <RimCoop.ModCompat.Tag.ScanOk>OK</RimCoop.ModCompat.Tag.ScanOk>
+  <RimCoop.ModCompat.Tag.ScanOk>✓</RimCoop.ModCompat.Tag.ScanOk>
   <RimCoop.ModCompat.Status.ScanOk>Works in co-op: the automatic check found no cause of desync</RimCoop.ModCompat.Status.ScanOk>
   <RimCoop.ModCompat.ScanIncomplete>Part of the mod's code could not be read, so it is not marked OK.</RimCoop.ModCompat.ScanIncomplete>
   <RimCoop.ModCompat.ScanLimit>The automatic check looks for known causes of desync in the mod's code. It does not model logic that depends on save data: if a desync still happens, the RimCoop log shows where.</RimCoop.ModCompat.ScanLimit>

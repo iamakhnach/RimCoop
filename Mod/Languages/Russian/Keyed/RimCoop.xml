@@ -282,11 +282,11 @@
   <RimCoop.OpenLogsTip>RimCoop пишет понятный журнал каждой сессии (приказы, отказы, ошибки, рассинхроны) в эту папку, по файлу на каждый запуск игры. Если что-то пошло не так, пришлите самый новый файл.</RimCoop.OpenLogsTip>
 
   <!-- Mod list: co-op compatibility tag (ModCompatBadges.cs) -->
-  <RimCoop.ModCompat.Tag.Native>OK</RimCoop.ModCompat.Tag.Native>
-  <RimCoop.ModCompat.Tag.Limited>OK*</RimCoop.ModCompat.Tag.Limited>
+  <RimCoop.ModCompat.Tag.Native>✓</RimCoop.ModCompat.Tag.Native>
+  <RimCoop.ModCompat.Tag.Limited>✓*</RimCoop.ModCompat.Tag.Limited>
   <RimCoop.ModCompat.Tag.NeedsWork>!</RimCoop.ModCompat.Tag.NeedsWork>
-  <RimCoop.ModCompat.Tag.Unsupported>X</RimCoop.ModCompat.Tag.Unsupported>
-  <RimCoop.ModCompat.Tag.XmlOnly>OK?</RimCoop.ModCompat.Tag.XmlOnly>
+  <RimCoop.ModCompat.Tag.Unsupported>×</RimCoop.ModCompat.Tag.Unsupported>
+  <RimCoop.ModCompat.Tag.XmlOnly>✓?</RimCoop.ModCompat.Tag.XmlOnly>
   <RimCoop.ModCompat.Tag.Unchecked>?</RimCoop.ModCompat.Tag.Unchecked>
   <RimCoop.ModCompat.Tag.Suspicious>?!</RimCoop.ModCompat.Tag.Suspicious>
   <RimCoop.ModCompat.Header>RimCoop: совместимость с кооперативом</RimCoop.ModCompat.Header>
@@ -314,7 +314,7 @@
   <RimCoop.ModCompat.Status.MpApi>Не проверен, но поддерживает Multiplayer API: синхронизируется через RimCoop</RimCoop.ModCompat.Status.MpApi>
   <RimCoop.ModCompat.MpApiNote>Мод поддерживает API мода Multiplayer: RimCoop выполняет его объявления синхронизации сам.</RimCoop.ModCompat.MpApiNote>
   <RimCoop.ModCompat.ScanFixed>Вызовов случайности и времени, которые RimCoop сам делает одинаковыми у всех: {0}.</RimCoop.ModCompat.ScanFixed>
-  <RimCoop.ModCompat.Tag.ScanOk>OK</RimCoop.ModCompat.Tag.ScanOk>
+  <RimCoop.ModCompat.Tag.ScanOk>✓</RimCoop.ModCompat.Tag.ScanOk>
   <RimCoop.ModCompat.Status.ScanOk>Работает в кооперативе: автопроверка не нашла причин рассинхрона</RimCoop.ModCompat.Status.ScanOk>
   <RimCoop.ModCompat.ScanIncomplete>Часть кода мода прочитать не удалось, поэтому оценка «OK» не ставится.</RimCoop.ModCompat.ScanIncomplete>
   <RimCoop.ModCompat.ScanLimit>Автопроверка ищет известные причины рассинхрона в коде мода. Логику, зависящую от данных сохранения, она не моделирует: если рассинхрон всё же случится, журнал RimCoop покажет место.</RimCoop.ModCompat.ScanLimit>

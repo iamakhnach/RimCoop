@@ -115,20 +115,53 @@ internal static class ModCompatBook {
   _ => CoopUi.Bad,
  };
 
+ /// <summary>The mark at the end of a mod's row: a filled pill in the verdict's colour; a click opens the report.</summary>
  internal static void DrawBadge(Rect row, ModMetaData mod) {
   var info = InfoOf(mod);
-  var color = ColorOf(info.Status);
   var box = new Rect(row.xMax - BadgeWidth + 2f, row.y + (row.height - 18f) / 2f, BadgeWidth - 4f, 18f);
+  Pill(box, info.Status, Mouse.IsOver(box));
+  TooltipHandler.TipRegion(box, () => Tooltip(mod), 0x52434D00 ^ mod.GetHashCode());
+  if (Widgets.ButtonInvisible(box)) OpenReport(mod);
+ }
+
+ static void Pill(Rect box, ModCompatStatus status, bool over) {
+  var color = ColorOf(status);
   var font = Text.Font; var anchor = Text.Anchor; var guiColor = GUI.color;
-  Widgets.DrawBoxSolid(box, new Color(color.r, color.g, color.b, 0.18f));
+  float shade = over ? 0.65f : 0.45f;
+  Widgets.DrawBoxSolid(box, new Color(color.r * shade, color.g * shade, color.b * shade, 0.95f));
   GUI.color = color;
   Widgets.DrawBox(box);
+  GUI.color = Color.white;
   Text.Font = GameFont.Tiny;
   Text.Anchor = TextAnchor.MiddleCenter;
-  Widgets.Label(box, CoopUi.T("ModCompat.Tag." + info.Status));
+  Widgets.Label(box, CoopUi.T("ModCompat.Tag." + status));
   Text.Font = font; Text.Anchor = anchor; GUI.color = guiColor;
-  if (Mouse.IsOver(box)) Widgets.DrawHighlight(box);
-  TooltipHandler.TipRegion(box, () => Tooltip(mod), 0x52434D00 ^ mod.GetHashCode());
+ }
+
+ static void OpenReport(ModMetaData mod) => Find.WindowStack.Add(new Dialog_MessageBox(Tooltip(mod), title: mod.Name));
+
+ internal const float CardHeight = 62f;
+
+ /// <summary>The verdict for the chosen mod, in words, under its description.</summary>
+ internal static void DrawCard(Rect r, ModMetaData mod) {
+  var info = InfoOf(mod);
+  var color = ColorOf(info.Status);
+  var font = Text.Font; var anchor = Text.Anchor; var wrap = Text.WordWrap; var guiColor = GUI.color;
+  CoopUi.Panel(r);
+  Widgets.DrawBoxSolid(new Rect(r.x, r.y, 4f, r.height), color);
+  Pill(new Rect(r.x + 14f, r.y + (r.height - 28f) / 2f, 40f, 28f), info.Status, false);
+  var button = new Rect(r.xMax - 108f, r.y + (r.height - 30f) / 2f, 100f, 30f);
+  float width = button.x - r.x - 74f;
+  Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = false;
+  Text.Font = GameFont.Tiny; GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(r.x + 66f, r.y + 8f, width, 20f), CoopUi.T("ModCompat.Header").Truncate(width));
+  Text.Font = GameFont.Small; GUI.color = color;
+  string status = CoopUi.T("ModCompat.Status." + info.Status);
+  var line = new Rect(r.x + 66f, r.y + 30f, width, 24f);
+  Widgets.Label(line, status.Truncate(width));
+  GUI.color = guiColor; Text.WordWrap = wrap; Text.Font = font; Text.Anchor = anchor;
+  TooltipHandler.TipRegion(line, status);
+  if (Widgets.ButtonText(button, CoopUi.T("Dup.Details"))) OpenReport(mod);
  }
 
  static string Tooltip(ModMetaData mod) {
@@ -430,6 +463,24 @@ static class ModRowCompatBadgePatch {
  static void Postfix(Rect __state, ModMetaData mod) {
   if (mod == null) return;
   try { ModCompatBook.DrawBadge(__state, mod); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod compatibility tag failed: " + e, 0x52434D01); }
+ }
+}
+
+/// <summary>Takes a strip off the bottom of the chosen mod's information and puts the co-op verdict there.</summary>
+[HarmonyPatch(typeof(Page_ModsConfig), "DoModInfo")]
+static class ModInfoCompatCardPatch {
+ // The page's "save and close" button lies over the bottom of this area.
+ const float ButtonsHeight = 46f;
+
+ static void Prefix(ref Rect r, ModMetaData mod, out Rect __state) {
+  __state = r;
+  if (mod != null) r.height -= ModCompatBook.CardHeight + ButtonsHeight + 8f;
+ }
+
+ static void Postfix(Rect __state, ModMetaData mod) {
+  if (mod == null) return;
+  try { ModCompatBook.DrawCard(new Rect(__state.x, __state.yMax - ButtonsHeight - ModCompatBook.CardHeight, __state.width, ModCompatBook.CardHeight), mod); }
+  catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod compatibility card failed: " + e, 0x52434D02); }
  }
 }
 }
