@@ -12,10 +12,10 @@ using Verse;
 namespace RimCoop {
 [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoTimespeedControls))]
 internal static class BatteryHud {
- internal const float RowHeight = 39f;
- const float Width = 116f, Height = 33f;
+ internal const float RowHeight = 46f;
+ const float Width = 122f, Height = 40f;
  const float IconWidth = 49f, IconHeight = 27f;   // the drawing's own size
- const float IconScale = 0.7f;                    // and how large it is on screen
+ const float IconScale = 0.6f;                    // and how large it is on screen
  const int LowPercent = 20, RearmPercent = 25;
  const int CriticalPercent = 10, EmptyPercent = 5;
  // one colour per number of lit bars, from the last one to a full battery
@@ -74,22 +74,22 @@ internal static class BatteryHud {
   var edge = Edge;
   if (Low(r)) edge = new Color(Red.r, Red.g, Red.b, 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup, 1f));
   Widgets.DrawBoxSolidWithOutline(panel, Color.clear, edge);
-  var icon = new Rect(panel.x + 5f, panel.y + (Height - IconHeight * IconScale) / 2f, IconWidth * IconScale, IconHeight * IconScale);
+  var icon = new Rect(panel.x + 7f, panel.y + (Height - IconHeight * IconScale) / 2f, IconWidth * IconScale, IconHeight * IconScale);
   DrawBattery(icon, r);
 
   // the level, and under it where the power comes from
   string note = Note(r);
-  float x = icon.xMax + 5f, width = panel.xMax - x - 3f;
+  float x = icon.xMax + 8f, width = panel.xMax - x - 4f;
   Text.WordWrap = false;
   Text.Anchor = TextAnchor.MiddleLeft;
   Text.Font = GameFont.Small;
   GUI.color = color;
-  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y, width, 20f) : new Rect(x, panel.y, width, panel.height),
+  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y + 2f, width, 22f) : new Rect(x, panel.y, width, panel.height),
    r.Percent >= 0 ? r.Percent + "%" : "—");
   if (note.Length > 0) {
    Text.Font = GameFont.Tiny;
    GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(x, panel.y + 16f, width, 16f), note.Truncate(width));
+   Widgets.Label(new Rect(x, panel.y + 20f, width, 18f), note.Truncate(width));
   }
   Text.WordWrap = previousWrap;
   Text.Anchor = previousAnchor;
