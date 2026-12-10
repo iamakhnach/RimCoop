@@ -36,6 +36,8 @@ internal static partial class DevTools {
   "activatehediffgiver", "addinfectionpathway", "visitorgift", "donextgenstep", "generatepocketmap", "applytechprintonproject",
   "removemutatorfromcurrentmaptile", "basegen/ship_populate", "sketchgen/monument/1", "usegenstep/genstep_randomselector",
   "usescatterer/verse.genstep_scattergroup", "usescatterer/verse.genstep_scattergroupprefabs", "usescatterer/rimworld.genstep_scatterlayout",
+  // With the expansions: the first generated different maps on two players, the second throws in the game's code.
+  "regeneratemapwithlandmark", "spawnstatuecraftedby",
  };
 
  static bool Fails(DebugActionNode node) {
@@ -45,6 +47,9 @@ internal static partial class DevTools {
   // Sand and incoming shuttles exist only with their expansions.
   if (!ModsConfig.OdysseyActive && (path.EndsWith("/addsand", StringComparison.Ordinal) || path.EndsWith("/removesand", StringComparison.Ordinal))) return true;
   if (ThingDefOf.ShuttleIncoming == null && path.EndsWith("/spawnshuttle/incoming", StringComparison.Ordinal)) return true;
+  // The game cannot find a child's age for an animal.
+  if (node.parent?.label != null && CheatNames.Normal(node.parent.label) == "spawnchild" &&
+   DefDatabase<PawnKindDef>.GetNamedSilentFail(node.label) is { } kind && !kind.RaceProps.Humanlike) return true;
   // Filling an area works with things, not with creatures.
   return node.parent?.label != null && CheatNames.Normal(node.parent.label).StartsWith("spawnfillarea", StringComparison.Ordinal) &&
    DefDatabase<ThingDef>.GetNamedSilentFail(node.label)?.category == ThingCategory.Pawn;

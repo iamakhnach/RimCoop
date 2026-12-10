@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Собирает docs/CHEATS.md из журналов тестовых игр.
 
-    tools/cheats-doc.py <guest.log с выгрузкой, все DLC> <host.log полного прогона s-dev-cheats без DLC>
+    tools/cheats-doc.py <guest.log с выгрузкой, все DLC> <host.log прогона s-dev-cheats> [ещё host.log ...]
 
 Выгрузка: строки "QA DOC]" (DevTools.QaDumpCheats), прогон: строки "QA CHEAT] N trying".
 """
@@ -40,7 +40,7 @@ for line in lines(sys.argv[1]):
 if not cheats:
     sys.exit('в первом журнале нет строк QA DOC')
 tried = set()
-for line in lines(sys.argv[2]):
+for line in (line for log in sys.argv[2:] for line in lines(log)):
     found = re.search(r'QA CHEAT\] \d+ trying (.*) \(\w+\)', line)
     if found:
         tried.add(normal(found[1].split(' > ')[0]))
@@ -65,6 +65,8 @@ FAILING = {
     'addinfectionpathway': 'ошибка в коде игры (проверено без DLC)',
     'donextgenstep': 'ошибка шага генерации карты',
     'generatepocketmap': 'ошибка генерации на всех трёх проверенных вариантах',
+    'regeneratemapwithlandmark': 'у двух игроков получились разные карты (рассинхрон)',
+    'spawnstatuecraftedby': 'ошибка в коде игры',
 }
 
 OWN = {
@@ -106,11 +108,15 @@ out = ['# Читы игры в окне разработчика RimCoop', '',
        f'| Всего действий в игре | {len(cheats)} |',
        f'| ✅ Есть в окне мода | {len(added)} |',
        f'| ✅ из них запускались в прогоне на двух копиях | {len(added) - len(untested)} |',
-       f'| ⚠️ из них не запускались (в основном нужны DLC) | {len(untested)} |',
+       f'| ⚠️ из них не запускались | {len(untested)} |',
        f'| ❌ Нет среди читов игры в окне | {len(missing)} |', '',
-       '**Про проверку.** Прогон шёл только на базовой игре, без DLC, на Windows не проверялся. «✅ прогнан» значит: чит',
+       '**Про проверку.** Читы прогонялись на базовой игре, а те, что там не показывались, со всеми DLC. На Windows',
+       'не проверялось. «✅ прогнан» значит: чит',
        'выполнялся общей командой, и игры не разошлись; из подменю брались первые два и последний пункт, из списков первый.',
-       'Результат каждого чита глазами не проверялся. После удаления сбойных читов полный прогон не повторялся.', '',
+       'Результат каждого чита глазами не проверялся. Читы базовой игры со всеми DLC повторно не прогонялись.', '',
+       'Многие читы действуют только на подходящую цель (раба, мутанта, животное); прогон целился в колониста,',
+       'и на подходящей цели такие читы не проверялись.', '',
+       '`Spawn Bossgroup`: после вызова одной группы игра отвечает «сейчас недоступно» на остальные.', '',
        '## ✅ Добавлены', '']
 
 for spot, title in PAGES:
@@ -146,6 +152,7 @@ out += ['## Убраны отдельные пункты подменю', '',
         '| Use Gen Step | `GenStep_RandomSelector` | ошибка в коде игры |',
         '| Use Scatterer | `GenStep_ScatterGroup`, `GenStep_ScatterGroupPrefabs`, `GenStep_ScatterLayout` | ошибка в коде игры |',
         '| Spawn fill area | все существа | заполнение площади работает только с предметами |',
+        '| Spawn Child | все животные | игра не может подобрать возраст и пишет ошибку |',
         '| Add Sand, Remove Sand | целиком без Odyssey | без этого DLC ошибка |',
         '| Spawn Shuttle | `Incoming` без нужного DLC | без DLC ошибка |', '',
         '## Что ещё стоит знать', '',

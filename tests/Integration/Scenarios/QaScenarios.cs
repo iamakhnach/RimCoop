@@ -79,6 +79,12 @@ internal static class QaScenarios {
    int from = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatfrom", out var f) ? int.Parse(f) : 0;
    var skip = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatskip", out var k) ? new HashSet<string>(k.Split(',')) : new HashSet<string>();
    var wanted = cheats.Skip(from).Where((_, i) => !skip.Contains((from + i).ToString())).ToList();
+   // -rimcoopqacheatonly=<file>: only the cheats named there, one game label a line.
+   if (GenCommandLine.TryGetCommandLineArg("rimcoopqacheatonly", out var list)) {
+    var named = new HashSet<string>(System.IO.File.ReadAllLines(list), StringComparer.Ordinal);
+    wanted = wanted.Where(entry => named.Contains(entry.Split('\u001f')[2])).ToList();
+    Log.Message("[RimCoop QA CHEAT] " + wanted.Count + " of the named " + named.Count);
+   }
    for (int i = 0; i < wanted.Count; i += 4)
     steps.Add(new PlanStep { Check = "s-dev-cheats", Command = "cheats:" + string.Join("\u001e", wanted.Skip(i).Take(4)), Ticks = 240 });
   }
