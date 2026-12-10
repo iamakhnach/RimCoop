@@ -1,0 +1,411 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimCoop.Core;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+using Verse.Sound;
+
+namespace RimCoop {
+/// <summary>
+/// The co-op minimap: terrain, buildings, colonists, enemies, fires, pings and the other players' cursors.
+/// Click or drag moves the camera, right click pings for everyone, the wheel and +/- zoom. Only reads the
+/// game and only on this player's screen; a ping goes through the same command as Alt + click.
+/// </summary>
+internal static class MiniMap {
+ static readonly float[] Sizes = { 180f, 240f, 320f };
+ const float Pad = 6f, Header = 22f, Bar = 24f, Chip = 20f;
+
+ static bool dragging, moving, pingMode;
+ static Vector2 grab;
+ static Vector2 center;          // what a zoomed view is centred on; held still while the mouse is on the picture
+ static string follow = "";      // the player whose view this camera follows
+ static int enemyIndex;
+
+ static RimCoopSettings Settings => RimCoopSettings.Current;
+ internal static bool Wanted => Settings.showMiniMap && CoopChat.Active && Find.CurrentMap != null && !WorldRendererUtility.WorldSelected;
+
+ // ---- the picture of the ground ----
+
+ static Texture2D? picture;
+ static Color32[] pixels = Array.Empty<Color32>();
+ static Map? pictured;
+ static int row;
+ static float nextPass;
+ const float PassInterval = 1.5f;
+ const int SlicesPerPass = 10;
+
+ /// <summary>Every frame: a few rows of the picture, so that a large map never costs one long frame.</summary>
+ internal static void Update() {
+  if (!Wanted || Settings.miniMapCollapsed) return;
+  var map = Find.CurrentMap;
+  var size = map.Size;
+  if (picture == null || pictured != map) {
+   if (picture != null) UnityEngine.Object.Destroy(picture);
+   picture = new Texture2D(size.x, size.z, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+   pixels = new Color32[size.x * size.z];
+   pictured = map; row = 0;
+   center = new Vector2(Find.CameraDriver.MapPosition.x, Find.CameraDriver.MapPosition.z);
+   follow = "";
+   Rows(map, size.z);
+  } else if (row > 0 || Time.realtimeSinceStartup >= nextPass) Rows(map, size.z / SlicesPerPass + 1);
+  Follow(map);
+ }
+
+ static void Rows(Map map, int count) {
+  var size = map.Size;
+  for (int end = Math.Min(size.z, row + count); row < end; row++)
+   for (int x = 0; x < size.x; x++) pixels[row * size.x + x] = CellColor(map, x, row);
+  if (row < size.z) return;
+  picture!.SetPixels32(pixels);
+  picture.Apply(false);
+  row = 0;
+  nextPass = Time.realtimeSinceStartup + PassInterval;
+ }
+
+ static bool Raised(Map map, int x, int z) {
+  var cell = new IntVec3(x, 0, z);
+  if (!cell.InBounds(map) || map.fogGrid.IsFogged(cell)) return false;
+  var edifice = map.edificeGrid[cell];
+  return edifice != null && edifice.def.passability == Traversability.Impassable;
+ }
+
+ // Light from the north west: raised cells are bright on that side and cast a shadow to the south east.
+ static Color32 CellColor(Map map, int x, int z) {
+  var cell = new IntVec3(x, 0, z);
+  if (map.fogGrid.IsFogged(cell)) return new Color32(24, 23, 26, 255);
+  var edifice = map.edificeGrid[cell];
+  Color color;
+  if (edifice != null && edifice.def.building != null && edifice.def.building.isNaturalRock)
+   color = Color.Lerp(edifice.def.graphicData?.color ?? Color.gray, new Color(0.35f, 0.33f, 0.31f), 0.45f);
+  else if (edifice != null && edifice.def.passability == Traversability.Impassable) color = Color.Lerp(edifice.DrawColor, new Color(0.86f, 0.82f, 0.74f), 0.55f);
+  else if (edifice != null) color = Color.Lerp(edifice.DrawColor, new Color(0.65f, 0.55f, 0.4f), 0.55f);
+  else {
+   color = TilePreview.ColorFor(map.terrainGrid.TerrainAt(cell));
+   var plant = cell.GetPlant(map);
+   if (plant != null && plant.def.plant.IsTree) color = Color.Lerp(color, new Color(0.13f, 0.27f, 0.12f), 0.6f);
+  }
+  bool raised = edifice != null && edifice.def.passability == Traversability.Impassable;
+  float light = raised ? (Raised(map, x - 1, z + 1) ? 1f : 1.22f) * (Raised(map, x + 1, z - 1) ? 1f : 0.82f) : Raised(map, x - 1, z + 1) ? 0.7f : 1f;
+  color *= light;
+  color.a = 1f;
+  return color;
+ }
+
+ // ---- markers ----
+
+ struct Mark { public Vector2 At; public Color Color; public float Size; public string Name; }
+ static readonly List<Mark> marks = new List<Mark>();
+ static float nextMarks;
+ static Map? marked;
+
+ static void Collect(Map map) {
+  if (marked == map && Time.realtimeSinceStartup < nextMarks) return;
+  marked = map; nextMarks = Time.realtimeSinceStartup + 0.2f;
+  marks.Clear();
+  foreach (var fire in map.listerThings.ThingsOfDef(ThingDefOf.Fire))
+   if (!fire.Position.Fogged(map)) marks.Add(new Mark { At = Center(fire.Position), Color = new Color(1f, 0.55f, 0.1f), Size = 5f, Name = "" });
+  foreach (var p in map.mapPawns.AllPawnsSpawned) {
+   if (p.Position.Fogged(map)) continue;
+   var mark = new Mark { At = Center(p.Position), Size = 7f, Name = p.LabelShortCap };
+   if (Hostile(p)) { mark.Color = new Color(1f, 0.25f, 0.2f); mark.Size = 8f; }
+   else if (p.IsColonist) mark.Color = new Color(0.45f, 1f, 0.45f);
+   else if (p.Faction == Faction.OfPlayer) { mark.Color = new Color(0.85f, 0.75f, 0.45f); mark.Size = 5f; }
+   else if (p.RaceProps.Humanlike) mark.Color = new Color(0.45f, 0.75f, 1f);
+   else continue;
+   marks.Add(mark);
+  }
+ }
+
+ static Vector2 Center(IntVec3 c) => new Vector2(c.x + 0.5f, c.z + 0.5f);
+ static bool Hostile(Pawn p) => !p.Downed && !p.IsPsychologicallyInvisible() && p.HostileTo(Faction.OfPlayer);
+
+ // Cursors arrive up to 20 times a second; the dot eases toward the latest one.
+ static readonly Dictionary<string, Vector2> eased = new Dictionary<string, Vector2>();
+ static Vector2 Eased(CursorInfo c) {
+  var target = new Vector2(c.X, c.Z);
+  string key = c.Name + "@" + c.Map;
+  if (!eased.TryGetValue(key, out var at)) at = target;
+  if (Event.current.type == EventType.Repaint) at = Vector2.Lerp(at, target, 1f - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 16f));
+  if (eased.Count > 64) eased.Clear();
+  return eased[key] = at;
+ }
+
+ static Texture2D? disc, ring;
+ /// <summary>A smooth white circle with a dark rim, or a thin ring.</summary>
+ static Texture2D Circle(bool hollow) {
+  var cached = hollow ? ring : disc;
+  if (cached != null) return cached;
+  const int n = 32;
+  var data = new Color32[n * n];
+  for (int y = 0; y < n; y++)
+   for (int x = 0; x < n; x++) {
+    float d = Mathf.Sqrt((x - 15.5f) * (x - 15.5f) + (y - 15.5f) * (y - 15.5f));
+    float alpha = Mathf.Clamp01(15.5f - d) * (hollow ? Mathf.Clamp01(d - 10.5f) : 1f);
+    byte shade = hollow ? (byte)255 : (byte)Mathf.Lerp(255f, 20f, Mathf.Clamp01(d - 11f));
+    data[y * n + x] = new Color32(shade, shade, shade, (byte)(alpha * 255f));
+   }
+  var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+  tex.SetPixels32(data);
+  tex.Apply(false);
+  if (hollow) ring = tex; else disc = tex;
+  return tex;
+ }
+
+ static void Draw(Vector2 at, float size, Color color, bool hollow = false) {
+  GUI.color = color;
+  GUI.DrawTexture(new Rect(at.x - size / 2f, at.y - size / 2f, size, size), Circle(hollow));
+  GUI.color = Color.white;
+ }
+
+ static Vector2 Place(Rect r, MiniMapView view, Vector2 cell) {
+  var (u, v) = view.ToPicture(cell.x, cell.y);
+  return new Vector2(r.x + u * r.width, r.y + v * r.height);
+ }
+
+ static Color ColorOf(string name) {
+  foreach (var c in Session.OtherCursors) if (c.Name == name) return Session.CursorColor(c.Color);
+  return Color.yellow;
+ }
+
+ // ---- the panel ----
+
+ internal static void OnGUI() {
+  if (!Wanted || !Settings.miniMapCollapsed && pictured != Find.CurrentMap) return;
+  var map = Find.CurrentMap;
+  var settings = Settings;
+  var font = Text.Font;
+  var anchor = Text.Anchor;
+  float side = Sizes[Mathf.Clamp(settings.miniMapSize, 0, Sizes.Length - 1)];
+  float height = side * map.Size.z / map.Size.x;
+  var players = Session.OtherCursors.ToList();
+  float full = settings.miniMapCollapsed ? Header + Pad : Header + height + Bar + players.Count * Chip + 2f * Pad + 4f;
+  float width = side + 2f * Pad;
+  var panel = new Rect(Mathf.Clamp(UI.screenWidth - width - settings.miniMapRight, 0f, Math.Max(0f, UI.screenWidth - width)),
+   Mathf.Clamp(settings.miniMapTop, 0f, Math.Max(0f, UI.screenHeight - full)), width, full);
+
+  Widgets.DrawBoxSolid(panel, new Color(0.07f, 0.075f, 0.085f, 0.92f));
+  GUI.color = new Color(CoopUi.Accent.r, CoopUi.Accent.g, CoopUi.Accent.b, 0.55f);
+  Widgets.DrawBox(panel);
+  GUI.color = Color.white;
+
+  HeaderRow(new Rect(panel.x + Pad, panel.y + 2f, side, Header), panel, width);
+  if (!settings.miniMapCollapsed) {
+   var r = new Rect(panel.x + Pad, panel.y + Header + 2f, side, height);
+   Picture(map, r, players);
+   Tools(map, new Rect(r.x, r.yMax + 4f, side, Bar - 2f));
+   Chips(new Rect(r.x, r.yMax + Bar + 4f, side, Chip), players);
+  }
+  // Nothing under the panel gets its clicks or the wheel.
+  var ev = Event.current;
+  if ((ev.type == EventType.MouseDown || ev.type == EventType.ScrollWheel) && Mouse.IsOver(panel)) ev.Use();
+  Text.Font = font;
+  Text.Anchor = anchor;
+ }
+
+ static void Save() { try { Settings.Write(); } catch (Exception e) { Log.WarningOnce("[RimCoop] Could not save the minimap settings: " + e.Message, 0x4D4D4150); } }
+
+ static bool Button(Rect r, string label, string tip, bool on = false) {
+  TooltipHandler.TipRegion(r, tip);
+  Widgets.DrawBoxSolid(r, new Color(1f, 1f, 1f, on ? 0.24f : Mouse.IsOver(r) ? 0.14f : 0.06f));
+  Text.Font = GameFont.Tiny;
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, label);
+  Text.Anchor = TextAnchor.UpperLeft;
+  if (!Widgets.ButtonInvisible(r)) return false;
+  SoundDefOf.Click.PlayOneShotOnCamera();
+  return true;
+ }
+
+ static void HeaderRow(Rect r, Rect panel, float width) {
+  var settings = Settings;
+  var collapse = new Rect(r.xMax - 20f, r.y + 1f, 20f, 18f);
+  var resize = new Rect(collapse.x - 24f, collapse.y, 22f, 18f);
+  var title = new Rect(r.x, r.y, resize.x - r.x - 4f, r.height);
+
+  GUI.color = CoopUi.Accent;
+  Text.Font = GameFont.Tiny;
+  Text.Anchor = TextAnchor.MiddleLeft;
+  int zoom = MiniMapView.Zooms[Mathf.Clamp(settings.miniMapZoom, 0, MiniMapView.Zooms.Length - 1)];
+  Widgets.Label(title, CoopUi.T("MiniMap.Title") + (zoom > 1 ? "  ×" + zoom : ""));
+  Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = Color.white;
+  TooltipHandler.TipRegion(title, CoopUi.T("MiniMap.Help"));
+
+  if (Button(resize, new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"))) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; Save(); }
+  if (Button(collapse, settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"))) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = ""; dragging = false; Save(); }
+
+  // The title bar moves the panel.
+  var ev = Event.current;
+  if (ev.type == EventType.MouseDown && ev.button == 0 && Mouse.IsOver(title)) { moving = true; grab = ev.mousePosition - new Vector2(panel.x, panel.y); ev.Use(); }
+  if (!moving) return;
+  if (!Input.GetMouseButton(0)) { moving = false; Save(); return; }
+  var at = ev.mousePosition - grab;
+  settings.miniMapRight = Mathf.Clamp(UI.screenWidth - width - at.x, 0f, Math.Max(0f, UI.screenWidth - width));
+  settings.miniMapTop = Mathf.Clamp(at.y, 0f, Math.Max(0f, UI.screenHeight - panel.height));
+ }
+
+ static void Zoom(int step) {
+  int level = Mathf.Clamp(Settings.miniMapZoom + step, 0, MiniMapView.Zooms.Length - 1);
+  if (level == Settings.miniMapZoom) return;
+  Settings.miniMapZoom = level;
+  Save();
+ }
+
+ static void Picture(Map map, Rect r, List<CursorInfo> players) {
+  var ev = Event.current;
+  bool over = Mouse.IsOver(r);
+  var camera = Find.CameraDriver.MapPosition;
+  if (!over && !dragging && ev.type == EventType.Repaint) center = new Vector2(camera.x, camera.z);
+  var view = MiniMapView.At(map.Size.x, map.Size.z, Settings.miniMapZoom, center.x, center.y);
+
+  GUI.DrawTextureWithTexCoords(r, picture!, new Rect(view.X / map.Size.x, view.Z / map.Size.z, view.Width / map.Size.x, view.Height / map.Size.z));
+
+  bool Inside(Vector2 p) => p.x >= r.x && p.x <= r.xMax && p.y >= r.y && p.y <= r.yMax;
+  Vector2 Edge(Vector2 p) => new Vector2(Mathf.Clamp(p.x, r.x + 4f, r.xMax - 4f), Mathf.Clamp(p.y, r.y + 4f, r.yMax - 4f));
+
+  Collect(map);
+  var mouse = ev.mousePosition;
+  string hovered = "";
+  foreach (var m in marks) {
+   var at = Place(r, view, m.At);
+   if (!Inside(at)) continue;
+   Draw(at, m.Size, m.Color);
+   if (over && m.Name.Length > 0 && (at - mouse).sqrMagnitude < 36f) hovered = m.Name;
+  }
+
+  // What this camera sees.
+  var seen = Find.CameraDriver.CurrentViewRect;
+  var a = Place(r, view, new Vector2(seen.minX, seen.maxZ + 1));
+  var b = Place(r, view, new Vector2(seen.maxX + 1, seen.minZ));
+  var frame = Rect.MinMaxRect(Mathf.Max(a.x, r.x), Mathf.Max(a.y, r.y), Mathf.Min(b.x, r.xMax), Mathf.Min(b.y, r.yMax));
+  if (frame.width > 2f && frame.height > 2f) { GUI.color = new Color(1f, 1f, 1f, 0.85f); Widgets.DrawBox(frame); GUI.color = Color.white; }
+
+  // The other players: a ring where each one looks and a dot with the name where their mouse is.
+  foreach (var c in players) {
+   if (c.World || c.Map != map.uniqueID) continue;
+   var color = Session.CursorColor(c.Color);
+   var looks = Place(r, view, new Vector2(c.CamX, c.CamZ));
+   if (Inside(looks)) Draw(looks, 16f, new Color(color.r, color.g, color.b, 0.75f), hollow: true);
+   var at = Place(r, view, Eased(c));
+   bool inside = Inside(at);
+   at = Edge(at);
+   Draw(at, inside ? 12f : 9f, Color.black);
+   Draw(at, inside ? 10f : 7f, color);
+   if (!inside) continue;
+   Text.Font = GameFont.Tiny;
+   var label = Text.CalcSize(c.Name);
+   var text = new Rect(Mathf.Clamp(at.x - label.x / 2f, r.x, r.xMax - label.x), at.y + 4f > r.yMax - 16f ? at.y - 20f : at.y + 4f, label.x, 18f);
+   GUI.color = Color.black;
+   Widgets.Label(new Rect(text.x + 1f, text.y + 1f, text.width, text.height), c.Name);
+   GUI.color = color;
+   Widgets.Label(text, c.Name);
+   GUI.color = Color.white;
+  }
+
+  foreach (var (cell, author, age) in CoopChat.PingsOn(map)) {
+   var at = Edge(Place(r, view, Center(cell)));
+   var color = ColorOf(author);
+   float phase = (age * 1.5f) % 1f;
+   Draw(at, 8f + 22f * phase, new Color(color.r, color.g, color.b, 1f - phase), hollow: true);
+   Draw(at, 7f, color);
+  }
+
+  if (pingMode) { GUI.color = Color.yellow; Widgets.DrawBox(r, 2); GUI.color = Color.white; }
+  if (hovered.Length > 0) TooltipHandler.TipRegion(r, new TipSignal(hovered, 0x4D4D5450));
+
+  (float x, float z) Under() => view.ToMap((mouse.x - r.x) / r.width, (mouse.y - r.y) / r.height);
+
+  if (ev.type == EventType.ScrollWheel && over) { Zoom(ev.delta.y > 0f ? -1 : 1); ev.Use(); }
+  if (ev.type == EventType.MouseDown && over) {
+   var (x, z) = Under();
+   if (ev.button == 1 || ev.button == 0 && (pingMode || ev.alt)) { CoopChat.SendPing(map, new IntVec3((int)x, 0, (int)z)); pingMode = false; }
+   else if (ev.button == 0) { dragging = true; follow = ""; Jump(x, z); }
+   ev.Use();
+  }
+  if (!dragging) return;
+  if (!Input.GetMouseButton(0)) { dragging = false; return; }
+  if (ev.type == EventType.Repaint) { var (x, z) = Under(); Jump(x, z); }
+ }
+
+ static void Jump(float x, float z) => Find.CameraDriver.JumpToCurrentMapLoc(new Vector3(x, 0f, z));
+
+ static void JumpTo(IntVec3 cell) {
+  follow = "";
+  center = Center(cell);
+  Find.CameraDriver.JumpToCurrentMapLoc(cell);
+ }
+
+ static void Tools(Map map, Rect r) {
+  float small = 24f, wide = (r.width - 2f * small - 4f * 3f) / 3f, x = r.x;
+  Rect Next(float w) { var rect = new Rect(x, r.y, w, r.height); x += w + 3f; return rect; }
+  if (Button(Next(small), "-", CoopUi.T("MiniMap.ZoomOutTip"))) Zoom(-1);
+  if (Button(Next(small), "+", CoopUi.T("MiniMap.ZoomInTip"))) Zoom(1);
+  if (Button(Next(wide), CoopUi.T("MiniMap.Home"), CoopUi.T("MiniMap.HomeTip"))) Home(map);
+  if (Button(Next(wide), CoopUi.T("MiniMap.Enemy"), CoopUi.T("MiniMap.EnemyTip"))) NextEnemy(map);
+  if (Button(Next(wide), CoopUi.T("MiniMap.Ping"), CoopUi.T("MiniMap.PingTip"), pingMode)) pingMode = !pingMode;
+ }
+
+ // The colonist closest to the middle of all colonists: the camera never lands between two outposts.
+ static void Home(Map map) {
+  var colonists = map.mapPawns.FreeColonistsSpawned;
+  if (colonists.Count == 0) { JumpTo(map.Center); return; }
+  var middle = new Vector2((float)colonists.Average(p => p.Position.x), (float)colonists.Average(p => p.Position.z));
+  JumpTo(colonists.OrderBy(p => (Center(p.Position) - middle).sqrMagnitude).First().Position);
+ }
+
+ static void NextEnemy(Map map) {
+  var enemies = map.mapPawns.AllPawnsSpawned.Where(p => !p.Position.Fogged(map) && Hostile(p)).ToList();
+  if (enemies.Count == 0) { Messages.Message(CoopUi.T("MiniMap.NoEnemies"), MessageTypeDefOf.RejectInput, false); return; }
+  JumpTo(enemies[enemyIndex++ % enemies.Count].Position);
+ }
+
+ /// <summary>A line per player: click looks where they look, right click follows them until clicked again.</summary>
+ static void Chips(Rect r, List<CursorInfo> players) {
+  foreach (var c in players) {
+   var row = new Rect(r.x, r.y, r.width, Chip - 2f);
+   bool followed = follow == c.Name;
+   Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, followed ? 0.2f : Mouse.IsOver(row) ? 0.12f : 0.04f));
+   Draw(new Vector2(row.x + 9f, row.center.y), 9f, Session.CursorColor(c.Color));
+   Text.Font = GameFont.Tiny;
+   Text.Anchor = TextAnchor.MiddleLeft;
+   var map = Find.Maps.FirstOrDefault(m => m.uniqueID == c.Map);
+   string where = c.World ? CoopUi.T("MiniMap.OnWorld") : map != Find.CurrentMap ? CoopUi.T("MiniMap.OtherMap") : followed ? CoopUi.T("MiniMap.Following") : "";
+   Widgets.Label(new Rect(row.x + 18f, row.y, row.width - 18f, row.height), (c.Name + (where.Length > 0 ? " · " + where : "")).Truncate(row.width - 20f));
+   Text.Anchor = TextAnchor.UpperLeft;
+   TooltipHandler.TipRegion(row, CoopUi.T("MiniMap.PlayerTip", c.Name));
+   var ev = Event.current;
+   if (ev.type == EventType.MouseDown && Mouse.IsOver(row)) {
+    if (ev.button == 1) follow = followed ? "" : c.Name;
+    else if (ev.button == 0) { follow = ""; if (!c.World && map != null) CameraJumper.TryJump(new GlobalTargetInfo(new IntVec3((int)c.CamX, 0, (int)c.CamZ), map)); }
+    ev.Use();
+   }
+   r.y += Chip;
+  }
+ }
+
+ // Following ends when the player leaves this map, or this player moves the camera with the keys.
+ static void Follow(Map map) {
+  if (follow.Length == 0) return;
+  var c = Session.OtherCursors.FirstOrDefault(o => o.Name == follow);
+  bool own = KeyBindingDefOf.MapDolly_Left.IsDown || KeyBindingDefOf.MapDolly_Right.IsDown || KeyBindingDefOf.MapDolly_Up.IsDown || KeyBindingDefOf.MapDolly_Down.IsDown;
+  if (own || c == null || c.World || c.Map != map.uniqueID) { follow = ""; return; }
+  var now = Find.CameraDriver.MapPosition;
+  var to = Vector2.Lerp(new Vector2(now.x, now.z), new Vector2(c.CamX, c.CamZ), 1f - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 6f));
+  Jump(to.x, to.y);
+ }
+}
+
+[HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceUpdate))]
+static class MiniMapUpdatePatch {
+ static void Postfix() => MiniMap.Update();
+}
+
+[HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceOnGUI_AfterMainTabs))]
+static class MiniMapOverlayPatch {
+ static void Postfix() => MiniMap.OnGUI();
+}
+}

@@ -963,4 +963,23 @@
   <RimCoop.Dev.Hint.mental>Puts the chosen pawn into this mental state.</RimCoop.Dev.Hint.mental>
   <RimCoop.Dev.Hint.inspire>Gives the pawn this inspiration.</RimCoop.Dev.Hint.inspire>
   <RimCoop.Dev.Hint.ideo>Converts the pawn to this ideoligion.</RimCoop.Dev.Hint.ideo>
+  <RimCoop.Settings.ShowMiniMap>Show the minimap</RimCoop.Settings.ShowMiniMap>
+  <RimCoop.Settings.ShowMiniMapTip>A map of the colony with the players' cursors, pings and quick jumps. Only on your screen.</RimCoop.Settings.ShowMiniMapTip>
+  <RimCoop.MiniMap.Title>Map</RimCoop.MiniMap.Title>
+  <RimCoop.MiniMap.Help>Click or drag on the map to move the camera.\nRight click pings for everyone.\nThe mouse wheel zooms.\nDrag this line to move the panel.</RimCoop.MiniMap.Help>
+  <RimCoop.MiniMap.SizeTip>Minimap size</RimCoop.MiniMap.SizeTip>
+  <RimCoop.MiniMap.CollapseTip>Collapse or expand</RimCoop.MiniMap.CollapseTip>
+  <RimCoop.MiniMap.ZoomOutTip>Zoom out</RimCoop.MiniMap.ZoomOutTip>
+  <RimCoop.MiniMap.ZoomInTip>Zoom in</RimCoop.MiniMap.ZoomInTip>
+  <RimCoop.MiniMap.Home>Home</RimCoop.MiniMap.Home>
+  <RimCoop.MiniMap.HomeTip>To the colonists</RimCoop.MiniMap.HomeTip>
+  <RimCoop.MiniMap.Enemy>Enemy</RimCoop.MiniMap.Enemy>
+  <RimCoop.MiniMap.EnemyTip>To the next enemy</RimCoop.MiniMap.EnemyTip>
+  <RimCoop.MiniMap.NoEnemies>No enemies in sight.</RimCoop.MiniMap.NoEnemies>
+  <RimCoop.MiniMap.Ping>Ping</RimCoop.MiniMap.Ping>
+  <RimCoop.MiniMap.PingTip>Press, then click the minimap. Faster: right click on the map.</RimCoop.MiniMap.PingTip>
+  <RimCoop.MiniMap.OnWorld>on the planet</RimCoop.MiniMap.OnWorld>
+  <RimCoop.MiniMap.OtherMap>on another map</RimCoop.MiniMap.OtherMap>
+  <RimCoop.MiniMap.Following>following</RimCoop.MiniMap.Following>
+  <RimCoop.MiniMap.PlayerTip>{0}: click to look there, right click to follow their camera.</RimCoop.MiniMap.PlayerTip>
 </LanguageData>

@@ -963,4 +963,23 @@
   <RimCoop.Dev.Hint.mental>Вызывает этот срыв у выбранной пешки.</RimCoop.Dev.Hint.mental>
   <RimCoop.Dev.Hint.inspire>Даёт пешке это вдохновение.</RimCoop.Dev.Hint.inspire>
   <RimCoop.Dev.Hint.ideo>Переводит пешку в эту идеологию.</RimCoop.Dev.Hint.ideo>
+  <RimCoop.Settings.ShowMiniMap>Показывать мини-карту</RimCoop.Settings.ShowMiniMap>
+  <RimCoop.Settings.ShowMiniMapTip>Карта колонии с курсорами игроков, пингами и быстрым переходом. Только на вашем экране.</RimCoop.Settings.ShowMiniMapTip>
+  <RimCoop.MiniMap.Title>Карта</RimCoop.MiniMap.Title>
+  <RimCoop.MiniMap.Help>Щелчок или перетаскивание по карте — переместить камеру.\nПравый щелчок — пинг для всех.\nКолесо мыши — масштаб.\nЗа эту строку панель можно перетащить.</RimCoop.MiniMap.Help>
+  <RimCoop.MiniMap.SizeTip>Размер мини-карты</RimCoop.MiniMap.SizeTip>
+  <RimCoop.MiniMap.CollapseTip>Свернуть или развернуть</RimCoop.MiniMap.CollapseTip>
+  <RimCoop.MiniMap.ZoomOutTip>Отдалить</RimCoop.MiniMap.ZoomOutTip>
+  <RimCoop.MiniMap.ZoomInTip>Приблизить</RimCoop.MiniMap.ZoomInTip>
+  <RimCoop.MiniMap.Home>Дом</RimCoop.MiniMap.Home>
+  <RimCoop.MiniMap.HomeTip>К колонистам</RimCoop.MiniMap.HomeTip>
+  <RimCoop.MiniMap.Enemy>Враг</RimCoop.MiniMap.Enemy>
+  <RimCoop.MiniMap.EnemyTip>К следующему врагу</RimCoop.MiniMap.EnemyTip>
+  <RimCoop.MiniMap.NoEnemies>Врагов не видно.</RimCoop.MiniMap.NoEnemies>
+  <RimCoop.MiniMap.Ping>Пинг</RimCoop.MiniMap.Ping>
+  <RimCoop.MiniMap.PingTip>Нажмите, затем щёлкните по мини-карте. Быстрее: правый щелчок по карте.</RimCoop.MiniMap.PingTip>
+  <RimCoop.MiniMap.OnWorld>на планете</RimCoop.MiniMap.OnWorld>
+  <RimCoop.MiniMap.OtherMap>на другой карте</RimCoop.MiniMap.OtherMap>
+  <RimCoop.MiniMap.Following>следим</RimCoop.MiniMap.Following>
+  <RimCoop.MiniMap.PlayerTip>{0}: щелчок — посмотреть туда же, правый щелчок — следить за камерой.</RimCoop.MiniMap.PlayerTip>
 </LanguageData>

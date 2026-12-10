@@ -79,6 +79,12 @@ internal static class CoopChat {
   return null;
  }
 
+ /// <summary>The pings still showing on a map, with their age in seconds (for the minimap).</summary>
+ internal static IEnumerable<(IntVec3 cell, string author, float age)> PingsOn(Map map) {
+  float now = Time.realtimeSinceStartup;
+  foreach (var p in pings) if (p.Map == map.uniqueID && now - p.At <= PingSeconds) yield return (p.Cell, p.Author, now - p.At);
+ }
+
  internal static void Clear() { lines.Clear(); pings.Clear(); }
 #if RIMCOOP_QA
  /// <summary>UI tour: a message in the history without the network.</summary>

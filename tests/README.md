@@ -473,6 +473,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 - `mod scan finds player-local state and knows interface code by name`
 - `mod scan flags randomness outside Rand, wall-clock time and threads only`
 - `shipped mod compatibility list is valid and has Russian and English notes for every mod`
+- `minimap view stays on the map and maps points both ways`
 - `mod compatibility texts exist in both languages`
 - `settings values without a file of their own change the compatibility fingerprint, independent of order`
 - `a connection by address is encrypted and an altered record ends it`
