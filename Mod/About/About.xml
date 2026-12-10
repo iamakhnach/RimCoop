@@ -3,7 +3,7 @@
   <name>RimCoop</name>
   <author>STICKEERS</author>
   <packageId>stickeers.rimcoop</packageId>
-  <modVersion>0.48.0</modVersion>
+  <modVersion>0.49.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
