@@ -46,6 +46,14 @@ public static partial class Session {
   }
  }
 
+ /// <summary>Which of the three steps (saving, sending, loading) the hold is at; -1 when it is not about the colony.</summary>
+ internal static int PauseStep {
+  get {
+   string stage = codedStage.Split(Arg)[0];
+   return stage == "@StageSaving" ? 0 : stage == "@StageReloading" || stage == "@StageReloadSending" || stage == "@StageSending" ? 1 : stage == "@StageWaitingLoad" ? 2 : -1;
+  }
+ }
+
  /// <summary>Host: remembers why the clock is about to be held (the first reason wins until it clears).</summary>
  static void HoldReason(string key) { if (lockPauseReason.Length == 0) lockPauseReason = Coded(key); }
 
@@ -257,44 +265,84 @@ public sealed class CoopPauseWindow : Window {
   absorbInputAroundWindow = false; preventCameraMotion = false; forcePause = false; draggable = true;
   layer = WindowLayer.Super; soundAppear = null; soundClose = null;
  }
- public override Vector2 InitialSize => new Vector2(500f, 232f);
+ const float Width = 580f;
+ float height = 250f;
+ public override Vector2 InitialSize => new Vector2(Width, height);
  protected override void SetInitialSizeAndPosition() {
   windowRect = new Rect((UI.screenWidth - InitialSize.x) / 2f, 70f, InitialSize.x, InitialSize.y).Rounded();
  }
+
  public override void DoWindowContents(Rect rect) {
   if (Session.PauseTitle.Length == 0) { Close(false); return; }
-  // An exact desync cause takes a block of its own under the progress; the window grows for it.
-  float causeHeight = 0f;
-  if (Session.PauseCause.Length > 0) {
-   Text.Font = GameFont.Small;
-   causeHeight = Text.CalcHeight(Session.PauseCause, rect.width) + 8f;
-   float wanted = 232f + causeHeight;
-   if (Math.Abs(windowRect.height - wanted) > 1f) windowRect.height = wanted;
-  } else if (windowRect.height > 233f) windowRect.height = 232f;
-  float textWidth = rect.width - 126f;
-  LoadingMascot.Draw(new Rect(rect.xMax - 114f, 10f, 114f, 70f), Session.PauseMascotScene);
+  float width = rect.width, textWidth = width - 126f;
+  LoadingMascot.Draw(new Rect(rect.xMax - 114f, 0f, 114f, 70f), Session.PauseMascotScene);
   Text.Font = GameFont.Medium;
   Widgets.Label(new Rect(0f, 0f, textWidth, 32f), CoopUi.T("PausedTitle"));
+  float y = 36f;
+  y += CoopUi.Colored(new Rect(0f, y, textWidth, 60f), Session.LocalizeLines(Session.PauseTitle), CoopUi.Accent);
+  y = Mathf.Max(y + 8f, 74f);
+
+  // The way back to the game: saving, sending, loading.
+  int step = Session.PauseStep;
+  if (step >= 0) {
+   float w = (width - 12f) / 3f;
+   for (int i = 0; i < 3; i++) {
+    var cell = new Rect(i * (w + 6f), y, w, 30f);
+    var color = i < step ? CoopUi.Good : i == step ? CoopUi.Accent : CoopUi.Subtle;
+    Widgets.DrawBoxSolid(cell, i == step ? new Color(color.r, color.g, color.b, 0.16f) : new Color(1f, 1f, 1f, 0.04f));
+    Widgets.DrawBoxSolid(new Rect(cell.x, cell.yMax - 3f, cell.width, 3f), i <= step ? color : new Color(1f, 1f, 1f, 0.1f));
+    Text.Font = GameFont.Small; Text.Anchor = TextAnchor.MiddleCenter; GUI.color = color;
+    Widgets.Label(cell, (i < step ? "✓ " : (i + 1) + ". ") + CoopUi.T("Pause.Step" + i));
+    GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+   }
+   y += 40f;
+  }
+
   Text.Font = GameFont.Small;
-  GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(0f, 36f, textWidth, 24f), Session.LocalizeLines(Session.PauseTitle).Truncate(textWidth));
-  GUI.color = Color.white;
-  Widgets.Label(new Rect(0f, 60f, textWidth, 24f), Session.LocalizeLines(Session.PauseStage).Truncate(textWidth));
-  if (Session.PauseProgress >= 0f) Widgets.FillableBar(new Rect(0f, 88f, rect.width, 14f), Mathf.Clamp01(Session.PauseProgress));
-  if (Session.Hosting && Session.HostSendDetail.Length > 0) {
-   GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(0f, 108f + causeHeight, rect.width, rect.height - 134f - causeHeight), Session.HostSendDetail);
-  } else if (!Session.Hosting && Session.JoinDetail.Length > 0) {
-   GUI.color = Session.JoinStalled ? CoopUi.Warn : CoopUi.Subtle;
-   Widgets.Label(new Rect(0f, 108f + causeHeight, rect.width, rect.height - 134f - causeHeight), Session.JoinDetail);
+  string stage = Session.LocalizeLines(Session.PauseStage);
+  float stageHeight = Text.CalcHeight(stage, width);
+  Widgets.Label(new Rect(0f, y, width, stageHeight), stage);
+  y += stageHeight + 6f;
+  if (Session.PauseProgress >= 0f) {
+   var bar = new Rect(0f, y, width, 12f);
+   Widgets.DrawBoxSolid(bar, new Color(1f, 1f, 1f, 0.07f));
+   Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(Session.PauseProgress), bar.height), CoopUi.Accent);
+   y += 20f;
   }
-  if (causeHeight > 0f) {
-   GUI.color = CoopUi.Warn;
-   Widgets.Label(new Rect(0f, 106f, rect.width, causeHeight), Session.PauseCause);
+
+  string detail = Session.Hosting ? Session.HostSendDetail : Session.JoinDetail;
+  if (detail.Length > 0)
+   y += CoopUi.Colored(new Rect(0f, y, width, 80f), detail, !Session.Hosting && Session.JoinStalled ? CoopUi.Warn : CoopUi.Subtle) + 6f;
+
+  // An exact desync cause gets a card of its own: what differs, then the game code that did it.
+  if (Session.PauseCause.Length > 0) {
+   var parts = Session.PauseCause.Split(new[] { '\n' }, 2);
+   float inner = width - 2f * CoopUi.CardPad - 4f;
+   Text.Font = GameFont.Small;
+   float what = Text.CalcHeight(parts[0], inner);
+   Text.Font = GameFont.Tiny;
+   float code = parts.Length > 1 ? Text.CalcHeight(parts[1], inner) + 6f : 0f;
+   var card = new Rect(0f, y + 4f, width, CoopUi.CardHead + what + code + 18f);
+   CoopUi.Panel(card);
+   Widgets.DrawBoxSolid(new Rect(card.x, card.y, 4f, card.height), CoopUi.Warn);
+   CoopUi.CardTitle(card, CoopUi.T("Pause.CauseTitle"));
+   float x = card.x + CoopUi.CardPad + 4f, top = card.y + CoopUi.CardHead + 8f;
+   Text.Font = GameFont.Small;
+   Widgets.Label(new Rect(x, top, inner, what), parts[0]);
+   if (parts.Length > 1) {
+    Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
+    Widgets.Label(new Rect(x, top + what + 6f, inner, code), parts[1]);
+    GUI.color = Color.white;
+   }
+   y = card.yMax + 4f;
   }
+
+  Text.Font = GameFont.Small;
   GUI.color = CoopUi.Subtle;
-  Widgets.Label(new Rect(0f, rect.height - 22f, rect.width, 22f), CoopUi.T("PausedWaiting", (int)Session.PauseSeconds));
+  Widgets.Label(new Rect(0f, y + 6f, width, 22f), CoopUi.T("PausedWaiting", (int)Session.PauseSeconds));
   GUI.color = Color.white;
+  height = y + 28f + 2f * Margin;
+  if (Math.Abs(windowRect.height - height) > 1f) windowRect.height = height;
  }
 }
 }

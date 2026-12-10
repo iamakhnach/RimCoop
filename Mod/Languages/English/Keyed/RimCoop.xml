@@ -798,4 +798,8 @@
   <RimCoop.Dev.MapPart.3>Generation</RimCoop.Dev.MapPart.3>
   <RimCoop.Dev.WorldPart.0>Factions</RimCoop.Dev.WorldPart.0>
   <RimCoop.Dev.WorldPart.1>Ideoligion and anomaly</RimCoop.Dev.WorldPart.1>
+  <RimCoop.Pause.Step0>Saving</RimCoop.Pause.Step0>
+  <RimCoop.Pause.Step1>Sending</RimCoop.Pause.Step1>
+  <RimCoop.Pause.Step2>Loading</RimCoop.Pause.Step2>
+  <RimCoop.Pause.CauseTitle>What differs</RimCoop.Pause.CauseTitle>
 </LanguageData>
