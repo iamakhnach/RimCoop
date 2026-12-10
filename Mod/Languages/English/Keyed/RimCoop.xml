@@ -793,6 +793,7 @@
   <RimCoop.Dev.GameBack>Back</RimCoop.Dev.GameBack>
   <RimCoop.Dev.GameRan>Done: {0}</RimCoop.Dev.GameRan>
   <RimCoop.Dev.GameMissing>This action is not available now, or the target is gone.</RimCoop.Dev.GameMissing>
+  <RimCoop.Dev.GameClock>"{0}" moves the game clock, which cannot be shared in co-op.</RimCoop.Dev.GameClock>
   <RimCoop.Dev.GameNeedsChoice>“{0}” asks for a further choice, which co-op cannot share.</RimCoop.Dev.GameNeedsChoice>
   <RimCoop.Dev.GameFirst>First click: whom or from where</RimCoop.Dev.GameFirst>
   <RimCoop.Dev.GameSecond>Second click: where to or on whom</RimCoop.Dev.GameSecond>

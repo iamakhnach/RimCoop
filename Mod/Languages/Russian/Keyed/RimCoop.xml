@@ -793,6 +793,7 @@
   <RimCoop.Dev.GameBack>Назад</RimCoop.Dev.GameBack>
   <RimCoop.Dev.GameRan>Выполнено: {0}</RimCoop.Dev.GameRan>
   <RimCoop.Dev.GameMissing>Это действие сейчас недоступно или цель уже исчезла.</RimCoop.Dev.GameMissing>
+  <RimCoop.Dev.GameClock>«{0}» переводит игровое время, в кооперативе это не передаётся.</RimCoop.Dev.GameClock>
   <RimCoop.Dev.GameNeedsChoice>«{0}» просит выбрать что-то ещё, в кооперативе это не передаётся.</RimCoop.Dev.GameNeedsChoice>
   <RimCoop.Dev.GameFirst>Первый щелчок: кого или откуда</RimCoop.Dev.GameFirst>
   <RimCoop.Dev.GameSecond>Второй щелчок: куда или на кого</RimCoop.Dev.GameSecond>

@@ -46,7 +46,7 @@ internal static partial class DevTools {
   new[] { "world.1", "addprecept", "removeprecept", "removeritualobligation", "triggerdateritual", "add5daystoobligationtimer", "maxdevelopmentpoints",
    "adddevelopmentpoint", "cleardevelopmentpoints", "setanomalylevel", "discoverallentities", "simulatesanguophagemeeting", "resetbossgroupcooldown",
    "resetbossgroupkilledpawns" },
-  new[] { "research", "addtechprinttoproject", "applytechprintonproject" },
+  new[] { "research", "applytechprintonproject" },
   new[] { "minds", "mentalbreak", "stopmentalstate" },
   // Only looking at the game: nothing to share.
   new[] { "", "checkreachability", "comparelineofsight", "hsvatposition", "generatelandmarkscreenshots" },

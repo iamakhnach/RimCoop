@@ -27,6 +27,9 @@ internal static partial class DevTools {
   "tryplacedirectstackof25", "spawnpawn", "explosion", "lightningstrike", "addgas", "finishallresearch", "changeweather",
   "destroy", "kill", "teleport", "resurrect", "tendbleedinghediffs", "destroyfire", "growplanttomaturity", "mentalstate", "inspiration", "doincident",
  };
+ // These end in a game window that is not shared: "add techprint" then does nothing, and the styling and caravan
+ // windows would open for every player and change only that player's game.
+ static readonly HashSet<string> Broken = new HashSet<string>(StringComparer.Ordinal) { "addtechprinttoproject", "changestyle", "forcereformincurrentmap" };
  internal static Vector3? CheatMouse;
  internal static CellRect? CheatRect;
  /// <summary>The action started the game's targeting cursor during a shared run: waiting for a point.</summary>
@@ -68,7 +71,10 @@ internal static partial class DevTools {
   return node;
  }
 
+ // A co-op step covers an agreed range of ticks: a cheat that moves the clock would stop the whole session.
  static bool Shared(DebugActionNode node) =>
+  !(Session.LockstepControllingClock && CheatNames.Normal(node.label) == "incrementtime") &&
+  !Broken.Contains(CheatNames.Normal(node.label)) &&
   node.actionType != DebugActionType.ToolWorld && !Unshared.Any(word => node.label.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0);
 
  /// <summary>The actions at a place in the tree; at the top each knows its spot (outside the simulation: only reads).</summary>
@@ -233,13 +239,20 @@ internal static partial class DevTools {
    if (node == null || !Shared(node) || !node.VisibleNow) return CoopUi.T("Dev.GameMissing");
    DebugTools.curTool = null;
    CheatWindows = new List<Window>();
+   int tick = Find.TickManager.TicksGame;
    if (node.actionType == DebugActionType.ToolMapForPawns && node.pawnAction != null) {
     var pawns = map.thingGrid.ThingsListAt(run.First).OfType<Pawn>().Where(p => run.Pawn == 0 || p.thingIDNumber == run.Pawn).ToList();
     if (pawns.Count == 0) return CoopUi.T("Dev.GameMissing");
     foreach (var pawn in pawns) node.pawnAction(pawn);
    } else if (node.action != null) node.action();
    else return CoopUi.T("Dev.GameMissing");
-   return Follow(c, run, name);
+   var failure = Follow(c, run, name);
+   // Any other cheat that moved the clock is put back, for the same reason as "Increment time".
+   if (Session.LockstepControllingClock && Find.TickManager.TicksGame != tick) {
+    Find.TickManager.DebugSetTicksGame(tick);
+    return CoopUi.T("Dev.GameClock", name);
+   }
+   return failure;
   } finally {
    CheatMouse = null;
    CheatRect = null;
