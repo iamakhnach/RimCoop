@@ -203,6 +203,8 @@ internal static class MiniMapDetail {
   var def = thing.def;
   bool plant = thing is Plant;
   if (!plant && def.category != ThingCategory.Building && def.category != ThingCategory.Item) return;
+  // Grass and other wild undergrowth only clutter a small map: trees and what grows in the fields stay.
+  if (plant && !def.plant.IsTree && !(map.zoneManager.ZoneAt(thing.Position) is Zone_Growing)) return;
   var graphic = thing.Graphic;
   if (graphic == null || def.drawerType == DrawerType.None) return;
   var data = def.graphicData;
