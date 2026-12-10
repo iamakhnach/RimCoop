@@ -177,7 +177,7 @@ internal static class ModCompatBook {
   if (info.Self) { sb.Append("\n\n").Append(CoopUi.T("ModCompat.Self")); return sb.ToString(); }
   if (info.Official) { sb.Append("\n\n").Append(CoopUi.T("ModCompat.Official")); return sb.ToString(); }
   if (info.Entry != null) {
-   string note = info.Entry.Note(LanguageDatabase.activeLanguage?.folderName ?? "English");
+   string note = info.Entry.Note(Session.LanguageName(LanguageDatabase.activeLanguage?.folderName ?? "English"));
    if (note.Length > 0) sb.Append("\n\n").Append(note);
    sb.Append("\n\n").Append(CoopUi.T("ModCompat.Listed").Colorize(CoopUi.Subtle));
   } else if (info.TranslationOnly) {

@@ -347,7 +347,7 @@ internal sealed class ModCatalogWindow : Window {
   float width = area.width - 16f;
   string verdict = T("ModCompat.Status." + item.Entry.Status);
   if (!item.ForThisGame) verdict += "\n" + CoopUi.T("Catalog.OtherVersion", VersionControl.CurrentMajor + "." + VersionControl.CurrentMinor);
-  string compat = item.Entry.Note(LanguageDatabase.activeLanguage?.folderName ?? "English");
+  string compat = item.Entry.Note(Session.LanguageName(LanguageDatabase.activeLanguage?.folderName ?? "English"));
   string text = item.Description.Length > 0 ? item.Description : mod?.Description ?? T("Catalog.NoDescription");
   float a = Text.CalcHeight(verdict, width), b = Text.CalcHeight(compat, width), c = Text.CalcHeight(text, width);
   Widgets.BeginScrollView(area, ref textScroll, new Rect(0f, 0f, width, a + b + c + 24f));
