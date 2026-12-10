@@ -132,6 +132,10 @@ internal static partial class DevTools {
  internal static CheatQuestion? Question;
  internal static List<Window>? CheatWindows;
  internal static bool RectWanted;
+#if RIMCOOP_QA
+ /// <summary>The cheat sweep: every list takes its first usable entry.</summary>
+ internal static bool QaAutoPick;
+#endif
 
  internal static void GameAction(List<string> path, Map map, IntVec3 cell, Pawn? pawn, int points = NoPoint, IntVec3? second = null) =>
   SendCheat(new CheatRun { Path = path, MapId = map.uniqueID, First = cell, Second = second ?? cell, Pawn = pawn?.thingIDNumber ?? 0, Points = points });
@@ -187,6 +191,12 @@ internal static partial class DevTools {
     CheatWindows!.Clear();
     var options = OptionsOf(window);
     if (options.Count == 0) return CoopUi.T("Dev.GameNeedsChoice", name);
+#if RIMCOOP_QA
+    if (QaAutoPick && chosen >= run.Choices.Count && options.FindIndex(o => o.run != null) is var pick && pick >= 0) {
+     run.Choices.Add((pick, options[pick].label));
+     Log.Message("[RimCoop QA CHEAT] choice " + options[pick].label);
+    }
+#endif
     if (chosen >= run.Choices.Count) { Ask(c, run, "list", options.Select(o => o.label).ToList()); Tell(c, "Dev.GameMore", name); return null; }
     var (index, label) = run.Choices[chosen++];
     if (index < 0 || index >= options.Count || options[index].label != label) index = options.FindIndex(o => o.label == label);

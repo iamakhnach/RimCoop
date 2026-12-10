@@ -65,6 +65,15 @@ internal static class QaScenarios {
   foreach (string name in new[] { "s-id-deathrest", "s-camp-wander", "s-wild-spawn" })
    if (only?.Contains(name) == true)
     steps.Add(new PlanStep { Check = name, Command = name, Ticks = 600 });
+  if (only?.Contains("s-dev-cheats") == true) {
+   var cheats = DevTools.QaCheats().Select((entry, i) => i + "\u001f" + entry).ToList();
+   Log.Message("[RimCoop QA CHEAT] " + cheats.Count + " runs");
+   int from = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatfrom", out var f) ? int.Parse(f) : 0;
+   var skip = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatskip", out var k) ? new HashSet<string>(k.Split(',')) : new HashSet<string>();
+   var wanted = cheats.Skip(from).Where((_, i) => !skip.Contains((from + i).ToString())).ToList();
+   for (int i = 0; i < wanted.Count; i += 4)
+    steps.Add(new PlanStep { Check = "s-dev-cheats", Command = "cheats:" + string.Join("\u001e", wanted.Skip(i).Take(4)), Ticks = 240 });
+  }
   foreach (var pack in Packs)
    foreach (var sweep in Sweeps) {
     string check = "s-" + pack + "-" + sweep;
@@ -163,7 +172,8 @@ internal static class QaScenarios {
   string step = what.Substring(4);
   if (!applied.Add(step)) return null;
   try {
-   string? error = step.StartsWith("sweep:", StringComparison.Ordinal) ? Sweep(step.Substring(6)) : Handmade1(step);
+   string? error = step.StartsWith("cheats:", StringComparison.Ordinal) ? Cheats(step.Substring(7))
+    : step.StartsWith("sweep:", StringComparison.Ordinal) ? Sweep(step.Substring(6)) : Handmade1(step);
    if (error != null) errors[step] = error;
    Log.Message("[RimCoop QA SCEN] setup " + step + " at tick " + Find.TickManager.TicksGame + ": " + (error ?? "ok"));
    return null;
@@ -661,6 +671,16 @@ internal static class QaScenarios {
   return thing;
  }
 
+ static string? Cheats(string entries) {
+  foreach (var entry in entries.Split('\u001e')) {
+   if (Map == null) { Log.Message("[RimCoop QA CHEAT] no map left, not run: " + entry.Split('\u001f')[0]); return null; }
+   var colonist = Colonists.FirstOrDefault();
+   if (colonist == null) colonist = Colonist();
+   DevTools.QaCheat(entry, Map, colonist, FreeCell(colonist.Position, 3, 3, 8f, 30f));
+  }
+  return null;
+ }
+
  static string? Sweep(string arg) {
   var p = arg.Split(':');
   if (p.Length != 3 || !int.TryParse(p[2], out int chunk)) return "bad sweep " + arg;
@@ -906,6 +926,8 @@ internal static class QaScenarios {
  /// <summary>Called every frame by the probe on the guest; true when every scenario has run.</summary>
  internal static bool Step(float now, Action<string, bool, string> check) {
   if (index < 0) {
+   // The cheat list is read from the loaded game.
+   if (Current.ProgramState != ProgramState.Playing || Find.CurrentMap == null) return false;
    index = 0; phase = "setup"; at = now;
    Log.Message("[RimCoop QA CMD] scenarios: " + Plan.Count + " steps in " + CheckNames.Count() + " scenarios");
   }
