@@ -163,7 +163,9 @@ cd tests/RimCoop.LockstepTests && dotnet run -c Release       # тесты locks
 tools/build-and-install.sh                                    # собрать и поставить в Mods и в ~/Downloads/RimCoop
 ```
 
-Папку с игрой можно указать через `RIMWORLD_DIR`. Правила работы с репозиторием описаны в
+Игру `tools/build-and-install.sh` ищет в библиотеках Steam сам (другую папку можно указать через `RIMWORLD_DIR`).
+Сборке нужны библиотеки 1.6: если в установленной игре их нет (1.7), берётся копия из `QA/games`, иначе укажите
+`RimWorldManaged`. Правила работы с репозиторием описаны в
 [`CLAUDE.md`](CLAUDE.md), история изменений в [`CHANGELOG.md`](CHANGELOG.md), устройство lockstep в
 [`docs/LOCKSTEP.md`](docs/LOCKSTEP.md). Сторонние компоненты и их лицензии перечислены в
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

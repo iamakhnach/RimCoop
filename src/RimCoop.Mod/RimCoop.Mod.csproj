@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>RimCoop</AssemblyName><RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed</RimWorldManaged></PropertyGroup>
+<PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>RimCoop</AssemblyName><RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorldMac.app/Contents/Resources/Data/Managed</RimWorldManaged></PropertyGroup>
 <PropertyGroup Condition="'$(Qa)' == 'true'"><DefineConstants>$(DefineConstants);RIMCOOP_QA</DefineConstants></PropertyGroup><ItemGroup Condition="'$(Qa)' == 'true'">
   <Compile Include="../../tests/Integration/**/*.cs" Exclude="../../tests/Integration/**/obj/**;../../tests/Integration/**/bin/**" />
 </ItemGroup>
