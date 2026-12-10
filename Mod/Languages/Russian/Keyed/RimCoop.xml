@@ -983,5 +983,7 @@
   <RimCoop.MiniMap.Following>следим</RimCoop.MiniMap.Following>
   <RimCoop.MiniMap.PlayerTip>{0}: щелчок — посмотреть туда же, правый щелчок — следить за камерой.</RimCoop.MiniMap.PlayerTip>
   <RimCoop.MiniMap.North>С</RimCoop.MiniMap.North>
-  <RimCoop.MiniMap.Counts>Колонистов на виду: {0}, врагов: {1}</RimCoop.MiniMap.Counts>
+  <RimCoop.MiniMap.Colonists>колонистов</RimCoop.MiniMap.Colonists>
+  <RimCoop.MiniMap.Enemies>врагов</RimCoop.MiniMap.Enemies>
+  <RimCoop.MiniMap.Zoom>масштаб</RimCoop.MiniMap.Zoom>
 </LanguageData>
