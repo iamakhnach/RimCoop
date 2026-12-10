@@ -12,18 +12,21 @@ using Verse;
 namespace RimCoop {
 [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoTimespeedControls))]
 internal static class BatteryHud {
- internal const float RowHeight = 46f;
- const float Width = 128f, Height = 40f;
- const int LowPercent = 15, RearmPercent = 20;
- static readonly Color Green = new Color32(149, 192, 113, 255);
- static readonly Color Amber = new Color32(230, 187, 94, 255);
- static readonly Color Orange = new Color32(232, 147, 84, 255);
+ internal const float RowHeight = 61f;
+ const float Width = 128f, Height = 55f;
+ const float IconWidth = 31f, IconHeight = 51f;
+ const int LowPercent = 20, RearmPercent = 25;
+ const int CriticalPercent = 10, EmptyPercent = 5;
+ // one colour per number of lit bars, from the last one to a full battery
+ static readonly Color[] Bars = {
+  new Color32(193, 39, 45, 255), new Color32(247, 148, 29, 255), new Color32(255, 221, 21, 255),
+  new Color32(140, 198, 63, 255), new Color32(0, 148, 68, 255),
+ };
  static readonly Color Red = new Color32(232, 108, 99, 255);
- static readonly Color Unavailable = new Color32(154, 158, 163, 255);
+ static readonly Color Mark = new Color32(214, 38, 52, 255);   // the bolt and the exclamation mark
  static readonly Color Fill = new Color(0.08f, 0.09f, 0.10f, 0.78f);
  static readonly Color Edge = new Color(1f, 1f, 1f, 0.16f);
- static readonly Color Track = new Color32(28, 32, 36, 255);
- static Texture2D? bolt;
+ static Texture2D? bolt, shell;
  static bool warned;
 
  static bool Wanted => RimCoopSettings.Current.showBatteryCharge && Current.ProgramState == ProgramState.Playing;
@@ -60,7 +63,7 @@ internal static class BatteryHud {
  }
 
  static void Draw(Rect panel, PowerReading r) {
-  var color = ChargeColor(r);
+  var color = r.Percent < 0 ? CoopUi.Subtle : Low(r) ? Red : r.Percent <= 40 ? Bars[1] : Color.white;
   var previousColor = GUI.color;
   var previousFont = Text.Font;
   var previousAnchor = Text.Anchor;
@@ -70,34 +73,22 @@ internal static class BatteryHud {
   var edge = Edge;
   if (Low(r)) edge = new Color(Red.r, Red.g, Red.b, 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup, 1f));
   Widgets.DrawBoxSolidWithOutline(panel, Color.clear, edge);
-
-  // the battery: outline, cap, fill, and a bolt while charging
-  var body = new Rect(panel.x + 9f, panel.y + 10f, 34f, 20f);
-  Widgets.DrawBoxSolidWithOutline(body, Track, color, 2);
-  Widgets.DrawBoxSolid(new Rect(body.xMax, body.y + 6f, 3f, 8f), color);
-  if (r.Percent > 0)
-   Widgets.DrawBoxSolid(new Rect(body.x + 3f, body.y + 3f, Mathf.Max(1f, Mathf.Round((body.width - 6f) * r.Percent / 100f)), body.height - 6f), color);
-  if (r.Source == PowerSource.Charging) {
-   var at = new Rect(body.center.x - 6f, body.y + 1f, 12f, 18f);
-   GUI.color = new Color(0f, 0f, 0f, 0.85f);
-   GUI.DrawTexture(at.ExpandedBy(1.5f), Bolt());
-   GUI.color = Color.white;
-   GUI.DrawTexture(at, Bolt());
-  }
+  var icon = new Rect(panel.x + 6f, panel.y + 2f, IconWidth, IconHeight);
+  DrawBattery(icon, r);
 
   // the level, and under it where the power comes from
   string note = Note(r);
-  float x = body.xMax + 10f, width = panel.xMax - x - 5f;
+  float x = icon.xMax + 8f, width = panel.xMax - x - 4f;
   Text.WordWrap = false;
   Text.Anchor = TextAnchor.MiddleLeft;
   Text.Font = GameFont.Small;
-  GUI.color = r.Percent >= 0 && r.Percent <= 30 ? color : Color.white;
-  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y + 2f, width, 22f) : new Rect(x, panel.y, width, panel.height),
+  GUI.color = color;
+  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y + 8f, width, 22f) : new Rect(x, panel.y, width, panel.height),
    r.Percent >= 0 ? r.Percent + "%" : "—");
   if (note.Length > 0) {
    Text.Font = GameFont.Tiny;
    GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(x, panel.y + 20f, width, 18f), note.Truncate(width));
+   Widgets.Label(new Rect(x, panel.y + 29f, width, 18f), note.Truncate(width));
   }
   Text.WordWrap = previousWrap;
   Text.Anchor = previousAnchor;
@@ -126,13 +117,64 @@ internal static class BatteryHud {
   return text + "\n\n" + CoopUi.T("Battery.TipSettings");
  }
 
- static Color ChargeColor(PowerReading r) {
-  if (r.Percent < 0) return Unavailable;
-  if (r.Source == PowerSource.Charging) return Green;
-  if (r.Percent <= LowPercent) return Red;
-  if (r.Percent <= 30) return Orange;
-  if (r.Percent <= 60) return Amber;
-  return Green;
+ /// <summary>An upright white battery. Running on its own it shows up to five bars (one red one from 20%),
+ /// an exclamation mark from 10% and only a red bolt from 5%; while charging, a dark bolt over the bars.</summary>
+ static void DrawBattery(Rect icon, PowerReading r) {
+  GUI.DrawTexture(icon, Shell());
+  if (r.Percent < 0) return;
+  bool charging = r.Source == PowerSource.Charging;
+  bool onItsOwn = !charging && r.Source != PowerSource.Plugged && r.Source != PowerSource.Full;
+  if (onItsOwn && r.Percent <= EmptyPercent) {
+   DrawBolt(icon, Mark);
+   return;
+  }
+  if (onItsOwn && r.Percent <= CriticalPercent) {
+   Widgets.DrawBoxSolid(new Rect(icon.x + 7f, icon.y + 39.5f, 17f, 5f), Bars[0]);
+   Widgets.DrawBoxSolid(new Rect(icon.x + 13.5f, icon.y + 15f, 4f, 13f), Mark);
+   Widgets.DrawBoxSolid(new Rect(icon.x + 13.5f, icon.y + 31f, 4f, 4f), Mark);
+   return;
+  }
+  int lit = r.Percent == 0 ? 0 : Mathf.Min(Bars.Length, (r.Percent + 19) / 20);
+  for (int i = 0; i < lit; i++) Widgets.DrawBoxSolid(new Rect(icon.x + 7f, icon.y + 39.5f - 7f * i, 17f, 5f), Bars[lit - 1]);
+  if (charging) DrawBolt(icon, new Color(0.14f, 0.12f, 0.13f, 1f));
+ }
+
+ static void DrawBolt(Rect icon, Color color) {
+  var at = new Rect(icon.center.x - 8f, icon.y + 16f, 16f, 24f);
+  GUI.color = Color.white;
+  GUI.DrawTexture(at.ExpandedBy(2f), Bolt());
+  GUI.color = color;
+  GUI.DrawTexture(at, Bolt());
+  GUI.color = Color.white;
+ }
+
+ /// <summary>The empty battery: a white inside, a thick dark outline with the cap, and a thin white
+ /// rim so the outline reads on a dark screen. Drawn from rounded rectangles, four pixels per point.</summary>
+ static Texture2D Shell() {
+  if (shell != null) return shell;
+  const int scale = 4, w = (int)IconWidth * scale, h = (int)IconHeight * scale;
+  // distance to a rounded rectangle, negative inside; y grows upwards
+  float Box(Vector2 p, float x0, float y0, float x1, float y1, float round) {
+   float dx = Mathf.Abs(p.x - (x0 + x1) / 2f) - ((x1 - x0) / 2f - round), dy = Mathf.Abs(p.y - (y0 + y1) / 2f) - ((y1 - y0) / 2f - round);
+   float ox = Mathf.Max(dx, 0f), oy = Mathf.Max(dy, 0f);
+   return Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(dx, dy), 0f) - round;
+  }
+  var dark = new Color(0.14f, 0.12f, 0.13f, 1f);
+  var pixels = new Color32[w * h];
+  for (int y = 0; y < h; y++)
+   for (int x = 0; x < w; x++) {
+    var p = new Vector2((x + 0.5f) / scale, (y + 0.5f) / scale);
+    float outline = Mathf.Min(Box(p, 1.5f, 1.5f, 29.5f, 44.5f, 5.5f), Box(p, 9.5f, 43f, 21.5f, 49.5f, 2f));
+    float inside = Box(p, 4.5f, 4.5f, 26.5f, 41.5f, 2.5f);
+    var c = Color.Lerp(Color.white, dark, Mathf.Clamp01(0.5f - outline * scale));
+    c = Color.Lerp(c, Color.white, Mathf.Clamp01(0.5f - inside * scale));
+    c.a = Mathf.Clamp01(0.5f - (outline - 1.2f) * scale);
+    pixels[y * w + x] = c;
+   }
+  shell = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+  shell.SetPixels32(pixels);
+  shell.Apply(false);
+  return shell;
  }
 
  static Texture2D Bolt() {
