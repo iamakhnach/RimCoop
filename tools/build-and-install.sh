@@ -19,23 +19,21 @@ find_game() {
 GAME="${RIMWORLD_DIR:-$(find_game || true)}"
 [ -n "$GAME" ] && [ -d "$GAME" ] || { echo "RimWorld not found in the Steam libraries: set RIMWORLD_DIR to the game folder"; exit 1; }
 echo "Game: $GAME"
-# Game Mods folder: some Mac installs keep it inside the app bundle.
-if [ -d "$GAME/RimWorldMac.app/Mods" ]; then MODS="$GAME/RimWorldMac.app/Mods"; else MODS="$GAME/Mods"; fi
+MODS="$GAME/Mods"
 [ -d "$MODS" ] || { echo "Mods folder not found: $MODS (set RIMWORLD_DIR)"; exit 1; }
 
-# The mod compiles against the 1.6 (Unity) assemblies. A 1.7 install has none, so the test copy in QA is used.
+# The mod compiles against the libraries of RimWorld 1.7 itself.
 find_managed() {
   local dir
-  for dir in "${RimWorldManaged:-}" "$GAME/RimWorldMac.app/Contents/Resources/Data/Managed" \
-      "$GAME/RimWorldLinux_Data/Managed" "$GAME/RimWorldWin64_Data/Managed" \
-      "$ROOT/../../QA/games/RimWorldMac.app/Contents/Resources/Data/Managed"; do
-    [ -n "$dir" ] && [ -f "$dir/UnityEngine.CoreModule.dll" ] && [ -f "$dir/Assembly-CSharp.dll" ] && { echo "$dir"; return 0; }
+  for dir in "${RimWorldManaged:-}" "$GAME/RimWorld.app/Contents/MacOS" "$GAME" \
+      "$ROOT/../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS"; do
+    [ -n "$dir" ] && [ -f "$dir/Waylith.UnityCompat.dll" ] && [ -f "$dir/Assembly-CSharp.dll" ] && { echo "$dir"; return 0; }
   done
   return 1
 }
 MANAGED="$(find_managed || true)"
-[ -n "$MANAGED" ] || { echo "RimWorld 1.6 assemblies not found: set RimWorldManaged to a 1.6 .../Managed folder"; exit 1; }
-echo "Assemblies: $MANAGED"
+[ -n "$MANAGED" ] || { echo "RimWorld 1.7 libraries not found: set RimWorldManaged to the folder with Assembly-CSharp.dll"; exit 1; }
+echo "Libraries: $MANAGED"
 
 dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
 

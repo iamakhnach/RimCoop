@@ -1,11 +1,25 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><TargetFramework>net472</TargetFramework><AssemblyName>RimCoop</AssemblyName><RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorldMac.app/Contents/Resources/Data/Managed</RimWorldManaged></PropertyGroup>
+<!-- RimWorld 1.7 runs on its own .NET (10) with its own engine, so the mod compiles against the game's libraries only,
+     the framework ones included: no reference assemblies of ours, and an SDK older than the game's runtime is enough. -->
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>RimCoop</AssemblyName><NoStdLib>true</NoStdLib><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+<RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
 <PropertyGroup Condition="'$(Qa)' == 'true'"><DefineConstants>$(DefineConstants);RIMCOOP_QA</DefineConstants></PropertyGroup><ItemGroup Condition="'$(Qa)' == 'true'">
   <Compile Include="../../tests/Integration/**/*.cs" Exclude="../../tests/Integration/**/obj/**;../../tests/Integration/**/bin/**" />
 </ItemGroup>
-<ItemGroup><PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all"/><PackageReference Include="Lib.Harmony" Version="2.4.1"/><ProjectReference Include="../RimCoop.Core/RimCoop.Core.csproj"/><ProjectReference Include="../Multiplayer.Bridge/Multiplayer.Bridge.csproj"/></ItemGroup>
-<ItemGroup><Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(RimWorldManaged)/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference><Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference><Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(RimWorldManaged)/com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference><Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>$(RimWorldManaged)/UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference><Reference Include="UnityEngine.CoreModule"><HintPath>$(RimWorldManaged)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference><Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(RimWorldManaged)/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference><Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(RimWorldManaged)/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference><Reference Include="UnityEngine.IMGUIModule"><HintPath>$(RimWorldManaged)/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference></ItemGroup>
+<!-- Harmony comes from the Harmony mod at run time. -->
+<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/><ProjectReference Include="../RimCoop.Core/RimCoop.Core.csproj"/><ProjectReference Include="../Multiplayer.Bridge/Multiplayer.Bridge.csproj"/></ItemGroup>
+<ItemGroup>
+  <Reference Include="$(RimWorldManaged)/System*.dll" Private="false"/>
+  <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="UnityStubs"><HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith"><HintPath>$(RimWorldManaged)/Waylith.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.UnityCompat"><HintPath>$(RimWorldManaged)/Waylith.UnityCompat.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.Windowing"><HintPath>$(RimWorldManaged)/Waylith.Windowing.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(RimWorldManaged)/com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="mscorlib"><HintPath>$(RimWorldManaged)/mscorlib.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Microsoft.Win32.Registry"><HintPath>$(RimWorldManaged)/Microsoft.Win32.Registry.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup>
 <Target Name="PackageMod" AfterTargets="Build" Condition="'$(Qa)' != 'true'"><ItemGroup><ModFiles Include="$(TargetDir)RimCoop.dll;$(TargetDir)RimCoop.Core.dll;$(TargetDir)Multiplayer.dll;../../lib/0MultiplayerAPI.dll"/></ItemGroup><Copy SourceFiles="@(ModFiles)" DestinationFolder="../../Mod/Assemblies"/>
-<Copy SourceFiles="$(TargetDir)0Harmony.dll" DestinationFolder="../../Mod/1.6/Assemblies"/>
 <Delete Files="../../Mod/Assemblies/0Harmony.dll"/>
 </Target></Project>

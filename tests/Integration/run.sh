@@ -4,7 +4,7 @@
 #
 # Usage (from the repository root, Мод/RimCoop in the project folder):
 #   tests/Integration/run.sh              build the QA DLL, run host + guest, score the logs
-#   tests/Integration/run.sh --no-build   reuse src/RimCoop.Mod/bin/QA/net472
+#   tests/Integration/run.sh --no-build   reuse src/RimCoop.Mod/bin/QA/net9.0
 #   tests/Integration/run.sh --selftest   check that the scorer fails on known-bad logs (no game needed)
 #   tests/Integration/run.sh --score DIR  score host.log/guest.log already in DIR
 #   tests/Integration/run.sh --takeover  the host is killed mid-game; the guest continues its saved copy as host.
@@ -28,14 +28,13 @@
 # (cp -c) into $QA_ROOT, and both instances use their own -savedatafolder profiles there.
 # QA/games contains reusable game copies. Each QA/results/runs/<time> contains logs,
 # screenshots, the verdict and the dedicated profiles of that run.
-# Environment: RIMWORLD_APP (1.6 source), QA_ROOT (default: QA in the project folder, next to Мод).
+# Environment: QA_ROOT (default: QA in the project folder, next to Мод).
 #              QA_TIMEOUT seconds for the whole scenario (default 900).
 #              QA_STALL_SECONDS (default 240, 0 = off): a run whose game log goes silent or whose lockstep tick
 #                stays frozen this long fails at once as "stalled", with stall.txt and stack samples in the run folder.
 #              QA_KEEP_RUNS (default 10, 0 = keep everything): older runs lose profiles and big logs are gzipped.
 #              The game is cloned once into QA/games (QA_GAMES) and both instances run from that one copy, also
 #              when QA_ROOT points elsewhere: QA_ROOT only moves results and profiles.
-#              QA_MANAGED: folder with the 1.6 reference assemblies when no QA/games/RimWorldMac.app exists.
 #              QA_RTT_MS, QA_JITTER_MS: optional loopback frame delay for the paired simulation.
 #              QA_EXPECT_LOCKSTEP_FAULT=gap|digest|checkpoint verifies both clocks stop on an injected fault.
 #              QA_GUEST_ARCH=x86_64 runs the guest of the paired simulation under Rosetta (cross-architecture check).
@@ -52,22 +51,14 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-RIMWORLD_APP="${RIMWORLD_APP:-$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app}"
 QA_ROOT="${QA_ROOT:-$(cd "$ROOT/../.." && pwd)/QA}"
 # One game copy for everything: the shared QA/games next to Мод, whatever QA_ROOT is. A different QA_ROOT
 # only moves results and profiles; it never creates another copy of the game. QA_GAMES overrides it on purpose.
 QA_GAMES="${QA_GAMES:-$(cd "$ROOT/../.." && pwd)/QA/games}"
 QA_RESULTS="$QA_ROOT/results"
-# The 1.7 runtime uses 1.6 reference assemblies, as the shipped mod does.
-QA_GAME="${QA_GAME:-1.6}"
 STEAM_GAME="$HOME/Library/Application Support/Steam/steamapps/common/RimWorld"
-GAME_16="$QA_GAMES/RimWorldMac.app"
 GAME_17="$QA_GAMES/RimWorld17"
-BUILD_APP=""
-if [[ "$QA_GAME" == "1.7" ]]; then
-	BUILD_APP="$GAME_16"
-	RIMWORLD_APP="$GAME_17/RimWorld.app"
-fi
+RIMWORLD_APP="$GAME_17/RimWorld.app"
 QA_ARGS="$*"
 CURRENT_RUN=""
 QA_TIMEOUT_SET="${QA_TIMEOUT:-}"
@@ -563,19 +554,6 @@ wait_for() { # file pattern seconds pid
 	return 1
 }
 
-stage_reference_assemblies() {
-	local dest="${BUILD_APP:-$GAME_16}/Contents/Resources/Data/Managed" src=""
-	[[ -f "$dest/Assembly-CSharp.dll" ]] && return 0
-	if [[ -n "${QA_MANAGED:-}" && -f "$QA_MANAGED/Assembly-CSharp.dll" ]]; then src="$QA_MANAGED"
-	else
-		src=$(ls -dt "$QA_RESULTS"/isolated/*/RimWorldMac.app/Contents/Resources/Data/Managed "$QA_RESULTS"/isolated/*/games/RimWorldMac.app/Contents/Resources/Data/Managed \
-			"$HOME/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorldMac.app/Contents/Resources/Data/Managed" 2>/dev/null | head -1)
-	fi
-	[[ -n "$src" && -f "$src/Assembly-CSharp.dll" ]] || return 0
-	mkdir -p "$dest" && cp -cR "$src/." "$dest/" 2>/dev/null || cp -R "$src/." "$dest/"
-	echo "Reference assemblies staged from $src"
-}
-
 # QA_DLC=1: the test games also run Royalty, Ideology, Biotech, Anomaly and Odyssey (abilities, psycasts).
 DLC_MODS=""
 [[ -n "${QA_DLC:-}" ]] && DLC_MODS="$(dlc_mods_lines)"
@@ -723,42 +701,28 @@ main() {
 	if command -v caffeinate > /dev/null; then caffeinate -dis -w $$ & QA_AWAKE_PID=$!; disown "$QA_AWAKE_PID" 2>/dev/null; fi
 	selftest > /dev/null || { echo "RESULT: FAIL (scorer selftest)"; exit 1; }
 	mkdir -p "$QA_GAMES" "$QA_RESULTS" || exit 1
-	if [[ "$QA_GAME" == "1.7" && ! -d "$GAME_17" ]]; then
+	if [[ ! -d "$GAME_17" ]]; then
 		cp -cR "$STEAM_GAME" "$GAME_17" 2>/dev/null || cp -R "$STEAM_GAME" "$GAME_17"
 		rm -rf "$GAME_17/Mods"; mkdir -p "$GAME_17/Mods"
 	fi
-	if [[ "$QA_GAME" == "1.6" && -d "$GAME_16" ]]; then RIMWORLD_APP="$GAME_16"; fi
 	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
-	# The mod compiles against the 1.6 reference assemblies (RimWorldMac.app/.../Managed). The Steam copy is
-	# 1.7 now, so stage them once from QA_MANAGED or from the newest 1.6 copy kept in an earlier run.
-	stage_reference_assemblies
 	if [[ "${1:-}" != "--no-build" ]]; then
-		[[ -d "${BUILD_APP:-$RIMWORLD_APP}/Contents/Resources/Data/Managed" ]] ||
-			{ echo "RESULT: FAIL (RimWorld 1.6 reference assemblies missing at ${BUILD_APP:-$RIMWORLD_APP})"; exit 1; }
-		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=${BUILD_APP:-$RIMWORLD_APP}/Contents/Resources/Data/Managed" -v q --nologo > "$QA_RESULTS/build.log" 2>&1 \
+		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/MacOS" -v q --nologo > "$QA_RESULTS/build.log" 2>&1 \
 			|| { echo "RESULT: FAIL (QA build failed, see $QA_RESULTS/build.log)"; exit 1; }
 	fi
-	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net472"
+	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net9.0"
 	[[ -f "$qa/RimCoop.dll" ]] || { echo "RESULT: FAIL (no QA build in $qa)"; exit 1; }
 
-	local app="$GAME_16" gamedir
-	if [[ "$QA_GAME" == "1.7" ]]; then app="$RIMWORLD_APP"; gamedir="$GAME_17"; else gamedir="$app"; fi
-	if [[ ! -d "$app" ]]; then cp -cR "$RIMWORLD_APP" "$app" 2>/dev/null || cp -R "$RIMWORLD_APP" "$app"; fi
+	local app="$RIMWORLD_APP" gamedir="$GAME_17"
 	local mod="$gamedir/Mods/RimCoop"
 	rm -rf "$mod"; mkdir -p "$mod"
-	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies" "$mod/1.6/Assemblies"
-	cp "$ROOT/Mod/LoadFolders.xml" "$mod/"
+	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
 	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$mod/Assemblies/"
-	cp "$qa/0Harmony.dll" "$mod/1.6/Assemblies/"
 	qa_mods_lines
-	if [[ "$QA_GAME" == "1.7" ]]; then
-		rm -rf "$gamedir/Mods/Harmony"; cp -R "$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077" "$gamedir/Mods/Harmony" || { echo "RESULT: FAIL (Harmony mod 2009463077 not found)"; exit 1; }
-		PRE_MODS="    <li>brrainz.harmony</li>"$'\n'"$PRE_MODS"
-	fi
+	rm -rf "$gamedir/Mods/Harmony"; cp -R "$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077" "$gamedir/Mods/Harmony" || { echo "RESULT: FAIL (Harmony mod 2009463077 not found)"; exit 1; }
+	PRE_MODS="    <li>brrainz.harmony</li>"$'\n'"$PRE_MODS"
 	qa_mods_install "$gamedir" || { echo "RESULT: FAIL (QA_MODS could not be installed)"; exit 1; }
-	GAME_VERSION=$(grep -o 'RimWorld [0-9][^ ]* rev[0-9]*' "$HOME/Library/Logs/Ludeon Studios/RimWorld by Ludeon Studios/Player.log" 2>/dev/null | head -1 | sed 's/RimWorld //')
-	GAME_VERSION="${GAME_VERSION:-1.6.4871 rev597}"
-	[[ "$QA_GAME" == "1.7" ]] && GAME_VERSION="$(head -1 "$gamedir/Version.txt")"
+	GAME_VERSION="$(head -1 "$gamedir/Version.txt")"
 	local run
 	mkdir -p "$QA_RESULTS/runs" || exit 1
 	run=$(mktemp -d "$QA_RESULTS/runs/$(date +%Y%m%d-%H%M%S).XXXXXX") || exit 1
@@ -772,11 +736,8 @@ main() {
 		exit 1
 	fi
 	profile "$profiles/host"; profile "$profiles/guest"
-	local bin; bin=$(find "$app/Contents/MacOS" -maxdepth 1 -type f -perm -u+x | head -1)
-	if [[ "$QA_GAME" == "1.7" ]]; then
-		# The Waylith engine has no -logFile: it logs to the console. This wrapper sends it to the file -logFile names.
-		local real="$app/Contents/MacOS/RimWorld"
-		bin="$run/run17.sh"
+	# The Waylith engine has no -logFile: it logs to the console. This wrapper sends it to the file -logFile names.
+	local bin="$run/run17.sh" real="$app/Contents/MacOS/RimWorld"
 		cat > "$bin" <<WRAP
 #!/bin/bash
 log=""; args=()
@@ -784,9 +745,8 @@ while [[ \$# -gt 0 ]]; do if [[ "\$1" == "-logFile" ]]; then log="\$2"; shift 2;
 cd "$app/Contents/MacOS"
 exec "$real" "\${args[@]}" > "\${log:-/dev/null}" 2>&1
 WRAP
-		chmod +x "$bin"
-	fi
-	[[ -n "$bin" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
+	chmod +x "$bin"
+	[[ -x "$real" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
 	local window=(-screen-fullscreen 0 -screen-width 1024 -screen-height 720)
 
 	# --ui: one game in Russian, open every RimCoop window in the main menu and save screenshots
@@ -796,7 +756,7 @@ WRAP
 		for lang in ru; do
 			dir="$profiles/ui-$lang"; rm -rf "$dir"; profile "$dir"
 			check_game_slot 0 || exit 1
-			"$bin" "${window[@]}" -savedatafolder="$dir" -logFile "$run/ui-$lang.log" -rimcoopuitour > /dev/null 2>&1 &
+			"$bin" "${window[@]}" -savedatafolder="$dir" -logFile "$run/ui-$lang.log" -rimcoopuitour -rimcoopqashot="$run/ui.png" > /dev/null 2>&1 &
 			pid=$!; PIDS+=("$pid"); disown "$pid"
 			wait_for "$run/ui-$lang.log" '\[RimCoop QA UITOUR DONE\]' 240 "$pid"
 			w=$?
