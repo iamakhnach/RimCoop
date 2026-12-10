@@ -973,7 +973,6 @@
   <RimCoop.MiniMap.CollapseTip>Collapse or expand</RimCoop.MiniMap.CollapseTip>
   <RimCoop.MiniMap.ZoomOutTip>Zoom out</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Zoom in</RimCoop.MiniMap.ZoomInTip>
-  <RimCoop.MiniMap.Home>Home</RimCoop.MiniMap.Home>
   <RimCoop.MiniMap.HomeTip>To the colonists</RimCoop.MiniMap.HomeTip>
   <RimCoop.MiniMap.Enemy>Enemy</RimCoop.MiniMap.Enemy>
   <RimCoop.MiniMap.EnemyTip>To the next enemy</RimCoop.MiniMap.EnemyTip>

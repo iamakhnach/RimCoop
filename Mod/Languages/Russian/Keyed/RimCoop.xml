@@ -973,7 +973,6 @@
   <RimCoop.MiniMap.CollapseTip>Свернуть или развернуть</RimCoop.MiniMap.CollapseTip>
   <RimCoop.MiniMap.ZoomOutTip>Отдалить</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Приблизить</RimCoop.MiniMap.ZoomInTip>
-  <RimCoop.MiniMap.Home>Дом</RimCoop.MiniMap.Home>
   <RimCoop.MiniMap.HomeTip>К колонистам</RimCoop.MiniMap.HomeTip>
   <RimCoop.MiniMap.Enemy>Враг</RimCoop.MiniMap.Enemy>
   <RimCoop.MiniMap.EnemyTip>К следующему врагу</RimCoop.MiniMap.EnemyTip>

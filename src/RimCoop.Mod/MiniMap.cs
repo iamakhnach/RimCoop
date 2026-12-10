@@ -63,7 +63,7 @@ internal static class MiniMap {
   } else if (row > 0 || Time.realtimeSinceStartup >= nextPass) Rows(map, size.z / SlicesPerPass + 1);
   Follow(map);
   Glide(map);
-  if (shown.Width > 0f) MiniMapDetail.Update(map, shown, Close(map));
+  if (shown.Width > 0f) MiniMapDetail.Update(map, shown, Detail(map));
  }
 
  /// <summary>Once a frame: the zoom and the centre of the view move smoothly to where they should be.</summary>
@@ -82,8 +82,11 @@ internal static class MiniMap {
   }
  }
 
- // More than about nine screen pixels to a cell once the zoom has settled: the far chunks would look blocky.
- static bool Close(Map map) => pictureRect.width * TargetZoom / map.Size.x > 4.5f;
+ // How sharp the chunks need to be, by the screen pixels a cell gets once the zoom has settled.
+ static int Detail(Map map) {
+  float pixels = pictureRect.width * Prefs.UIScale * TargetZoom / map.Size.x;
+  return pixels > 20f ? 2 : pixels > 9f ? 1 : 0;
+ }
 
  static bool MouseIn(Rect r) => r.Contains(UI.MousePositionOnUIInverted);
 
@@ -487,7 +490,7 @@ static bool Button(Rect r, string label, string tip) {
   GUI.DrawTextureWithTexCoords(r, picture!, new Rect(view.X / map.Size.x, view.Z / map.Size.z, view.Width / map.Size.x, view.Height / map.Size.z));
 
   shown = view;
-  MiniMapDetail.Draw(map, r, view, Close(map));
+  MiniMapDetail.Draw(map, r, view, Detail(map));
 
   bool Inside(Vector2 p) => p.x >= r.x && p.x <= r.xMax && p.y >= r.y && p.y <= r.yMax;
   Vector2 Edge(Vector2 p) => new Vector2(Mathf.Clamp(p.x, r.x + 4f, r.xMax - 4f), Mathf.Clamp(p.y, r.y + 4f, r.yMax - 4f));
@@ -497,7 +500,7 @@ static bool Button(Rect r, string label, string tip) {
   var seen = Find.CameraDriver.CurrentViewRect;
   // Zoomed in further than the screen: the screen's frame cannot fit, so a small whole map shows where all of it is.
   bool wider = view.Width < map.Size.x && (seen.Width > view.Width * 0.95f || seen.Height > view.Height * 0.95f);
-  float insetWidth = r.width * 0.36f;
+  float insetWidth = Mathf.Min(r.width * 0.36f, 190f);
   insetRect = wider ? new Rect(r.xMax - insetWidth - 4f, r.yMax - insetWidth * map.Size.z / map.Size.x - 4f, insetWidth, insetWidth * map.Size.z / map.Size.x) : default;
   bool onInset = wider && insetRect.Contains(mouse);
   string hovered = "";
@@ -611,11 +614,10 @@ static bool Button(Rect r, string label, string tip) {
  }
 
  static void Tools(Map map, Rect r) {
-  float small = 26f, wide = (r.width - 2f * small - 4f * 4f) / 3f, x = r.x;
+  float small = 26f, wide = (r.width - 2f * small - 3f * 4f) / 2f, x = r.x;
   Rect Next(float w) { var rect = new Rect(x, r.y, w, r.height); x += w + 4f; return rect; }
   if (Button(Next(small), "-", CoopUi.T("MiniMap.ZoomOutTip"))) { anchored = false; Zoom(-1); }
   if (Button(Next(small), "+", CoopUi.T("MiniMap.ZoomInTip"))) { anchored = false; Zoom(1); }
-  if (Button(Next(wide), CoopUi.T("MiniMap.Home"), CoopUi.T("MiniMap.HomeTip"))) Home(map);
   // Red while there are enemies, the main-action gold while a ping is being placed.
   var enemy = Next(wide);
   if (enemyCount == 0) { if (Button(enemy, CoopUi.T("MiniMap.Enemy"), CoopUi.T("MiniMap.EnemyTip"))) NextEnemy(map); }

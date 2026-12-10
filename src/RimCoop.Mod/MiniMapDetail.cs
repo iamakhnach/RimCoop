@@ -27,6 +27,10 @@ internal static class MiniMapDetail {
  }
  static readonly Level far = new Level { Scale = 8, Chunk = 16, Terrain = 128, Atlas = 256, Sprite = 64 };
  static readonly Level near = new Level { Scale = 16, Chunk = 16, Terrain = 256, Atlas = 512, Sprite = 128 };
+ static readonly Level closest = new Level { Scale = 32, Chunk = 8, Terrain = 512, Atlas = 1024, Sprite = 256 };
+ // From coarse to fine; a finer one is drawn over the coarser ones, which show while it is being made.
+ static readonly Level[] levels = { far, near, closest };
+ static readonly int[] kept = { 300, 100, 140 };
  static Map? drawn;
  static int sinceRefresh;
 
@@ -40,9 +44,9 @@ internal static class MiniMapDetail {
  }
 
  /// <summary>Draws missing chunks for up to a few milliseconds a frame, then keeps the visible ones fresh.</summary>
- internal static void Update(Map map, MiniMapView view, bool close) {
-  if (map != drawn) { Drop(far, far.Pieces.Keys); Drop(near, near.Pieces.Keys); drawn = map; }
-  var level = close ? near : far;
+ internal static void Update(Map map, MiniMapView view, int detail) {
+  if (map != drawn) { foreach (var each in levels) Drop(each, each.Pieces.Keys); drawn = map; }
+  var level = levels[detail];
   var visible = Visible(level, view).ToList();
   var watch = System.Diagnostics.Stopwatch.StartNew();
   bool made = false;
@@ -52,7 +56,7 @@ internal static class MiniMapDetail {
    made = true;
    if (watch.ElapsedMilliseconds >= 10) break;
   }
-  if (level.Pieces.Count > (close ? 100 : 300)) Drop(level, level.Pieces.Keys.Except(visible));
+  if (level.Pieces.Count > kept[detail]) Drop(level, level.Pieces.Keys.Except(visible));
   if (made || ++sinceRefresh < 6) return;
   // Everything is there: look at the one checked longest ago and redraw it only if the map there has changed.
   sinceRefresh = 0;
@@ -79,11 +83,9 @@ internal static class MiniMapDetail {
   return hash;
  }
 
- internal static void Draw(Map map, Rect r, MiniMapView view, bool close) {
+ internal static void Draw(Map map, Rect r, MiniMapView view, int detail) {
   if (map != drawn) return;
-  // The far chunks stay underneath while the near ones appear.
-  Draw(far, r, view);
-  if (close) Draw(near, r, view);
+  for (int i = 0; i <= detail; i++) Draw(levels[i], r, view);
   GUI.color = Color.white;
  }
 
@@ -98,8 +100,14 @@ internal static class MiniMapDetail {
    var (u0, v0) = view.ToPicture(left, top);
    var (u1, v1) = view.ToPicture(right, bottom);
    GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((now - piece.Born) / Fade));
-   GUI.DrawTextureWithTexCoords(Rect.MinMaxRect(r.x + u0 * r.width, r.y + v0 * r.height, r.x + u1 * r.width, r.y + v1 * r.height), piece.Texture,
-    new Rect((left - x0) / w, (bottom - z0) / h, (right - left) / w, (top - bottom) / h));
+   var to = Rect.MinMaxRect(r.x + u0 * r.width, r.y + v0 * r.height, r.x + u1 * r.width, r.y + v1 * r.height);
+   var from = new Rect((left - x0) / w, (bottom - z0) / h, (right - left) / w, (top - bottom) / h);
+   // Neighbouring chunks overlap by a fraction of a pixel, or the coarse picture shows through as a seam.
+   const float overlap = 0.6f;
+   float du = from.width * overlap / to.width, dv = from.height * overlap / to.height;
+   to.width += overlap; to.height += overlap;
+   from = new Rect(from.x, from.y - dv, from.width + du, from.height + dv);
+   GUI.DrawTextureWithTexCoords(to, piece.Texture, from);
   }
  }
 
@@ -223,7 +231,6 @@ internal static class MiniMapDetail {
   var table = Noise();
   var white = new Color32(222, 228, 234, 255);
   float cells = 1f / Scale;
-  int step = 8 / Math.Min(8, Scale);
   for (int py = 0; py < height; py++) {
    float wz = z0 + (py + 0.5f) * cells;
    int nz = (z0 * 8 + py * 8 / Scale) & (NoiseSize - 1), tz = (z0 * Scale + py) & mask;
@@ -267,6 +274,13 @@ internal static class MiniMapDetail {
    // The game's link atlas: sixteen tiles by neighbours, each with a margin around the cell.
    sprites.Add(new Sprite { Texture = atlas, Size = level.Atlas, X = cell.x + 0.5f, Z = cell.z + 0.5f, Width = 1f, Height = 1f, Tint = thing.DrawColor, Layer = 1f,
     Part = new Rect((links % 4) * 0.25f + 0.03125f, (links / 4) * 0.25f + 0.03125f, 0.1875f, 0.1875f) });
+   // As the game does for rock: where a block of four is solid, the notch between the tiles is filled in.
+   if (data.linkType == LinkDrawerType.CornerFiller)
+    for (int dx = -1; dx <= 1; dx += 2)
+     for (int dz = -1; dz <= 1; dz += 2)
+      if (Linked(map, thing, cell + new IntVec3(dx, 0, 0)) && Linked(map, thing, cell + new IntVec3(0, 0, dz)) && Linked(map, thing, cell + new IntVec3(dx, 0, dz)))
+       sprites.Add(new Sprite { Texture = atlas, Size = level.Atlas, X = cell.x + 0.5f + dx * 0.5f, Z = cell.z + 0.5f + dz * 0.5f, Width = 0.5f, Height = 0.5f,
+        Tint = thing.DrawColor, Layer = 1.1f, Part = new Rect(0.5f, 0.6f, 0f, 0f) });
    return;
   }
   var texture = Pixels(graphic.MatAt(thing.Rotation, thing)?.mainTexture, level.Sprite);
