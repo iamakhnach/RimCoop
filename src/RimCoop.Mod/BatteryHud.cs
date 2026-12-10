@@ -12,9 +12,10 @@ using Verse;
 namespace RimCoop {
 [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoTimespeedControls))]
 internal static class BatteryHud {
- internal const float RowHeight = 46f;
- const float Width = 136f, Height = 40f;
- const float IconWidth = 49f, IconHeight = 27f;
+ internal const float RowHeight = 39f;
+ const float Width = 116f, Height = 33f;
+ const float IconWidth = 49f, IconHeight = 27f;   // the drawing's own size
+ const float IconScale = 0.7f;                    // and how large it is on screen
  const int LowPercent = 20, RearmPercent = 25;
  const int CriticalPercent = 10, EmptyPercent = 5;
  // one colour per number of lit bars, from the last one to a full battery
@@ -73,22 +74,22 @@ internal static class BatteryHud {
   var edge = Edge;
   if (Low(r)) edge = new Color(Red.r, Red.g, Red.b, 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup, 1f));
   Widgets.DrawBoxSolidWithOutline(panel, Color.clear, edge);
-  var icon = new Rect(panel.x + 6f, panel.y + 6.5f, IconWidth, IconHeight);
+  var icon = new Rect(panel.x + 5f, panel.y + (Height - IconHeight * IconScale) / 2f, IconWidth * IconScale, IconHeight * IconScale);
   DrawBattery(icon, r);
 
   // the level, and under it where the power comes from
   string note = Note(r);
-  float x = icon.xMax + 8f, width = panel.xMax - x - 4f;
+  float x = icon.xMax + 5f, width = panel.xMax - x - 3f;
   Text.WordWrap = false;
   Text.Anchor = TextAnchor.MiddleLeft;
   Text.Font = GameFont.Small;
   GUI.color = color;
-  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y + 2f, width, 22f) : new Rect(x, panel.y, width, panel.height),
+  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y, width, 20f) : new Rect(x, panel.y, width, panel.height),
    r.Percent >= 0 ? r.Percent + "%" : "—");
   if (note.Length > 0) {
    Text.Font = GameFont.Tiny;
    GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(x, panel.y + 20f, width, 18f), note.Truncate(width));
+   Widgets.Label(new Rect(x, panel.y + 16f, width, 16f), note.Truncate(width));
   }
   Text.WordWrap = previousWrap;
   Text.Anchor = previousAnchor;
@@ -131,8 +132,8 @@ internal static class BatteryHud {
   }
   if (onItsOwn && r.Percent <= CriticalPercent) {
    Bar(icon, 0, Bars[0]);
-   Widgets.DrawBoxSolid(new Rect(icon.x + 20f, icon.y + 7f, 4f, 8f), Mark);
-   Widgets.DrawBoxSolid(new Rect(icon.x + 20f, icon.y + 17f, 4f, 3.5f), Mark);
+   Part(icon, 20f, 7f, 4f, 8f, Mark);
+   Part(icon, 20f, 17f, 4f, 3.5f, Mark);
    return;
   }
   int lit = r.Percent == 0 ? 0 : Mathf.Min(Bars.Length, (r.Percent + 19) / 20);
@@ -140,11 +141,16 @@ internal static class BatteryHud {
   if (charging) DrawBolt(icon, new Color(0.14f, 0.12f, 0.13f, 1f));
  }
 
- static void Bar(Rect icon, int index, Color color) =>
-  Widgets.DrawBoxSolid(new Rect(icon.x + 4.5f + 7.5f * index, icon.y + 4.5f, 6f, 18f), color);
+ static void Bar(Rect icon, int index, Color color) => Part(icon, 4.5f + 7.5f * index, 4.5f, 6f, 18f, color);
+
+ /// <summary>A box given in the drawing's own coordinates.</summary>
+ static Rect At(Rect icon, float x, float y, float width, float height) =>
+  new Rect(icon.x + x * IconScale, icon.y + y * IconScale, width * IconScale, height * IconScale);
+
+ static void Part(Rect icon, float x, float y, float width, float height, Color color) => Widgets.DrawBoxSolid(At(icon, x, y, width, height), color);
 
  static void DrawBolt(Rect icon, Color color) {
-  var at = new Rect(icon.x + 16f, icon.y + 4.5f, 12f, 18f);
+  var at = At(icon, 16f, 4.5f, 12f, 18f);
   GUI.color = Color.white;
   GUI.DrawTexture(at.ExpandedBy(1.5f), Bolt());
   GUI.color = color;
