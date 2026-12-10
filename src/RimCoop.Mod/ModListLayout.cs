@@ -79,10 +79,12 @@ internal static class ModListLayout {
  [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
  static class Frame {
   // The page draws into a lower rectangle, which leaves the top for the title.
-  static void Prefix(ref Rect __0){
+  static void Prefix(Page_ModsConfig __instance,ref Rect __0){
    var font=Text.Font;Text.Font=GameFont.Medium;
    Widgets.Label(new Rect(__0.x,__0.y-4f,300f,TitleHeight),"Mods".Translate());
    Text.Font=font;
+   if(Widgets.ButtonText(new Rect(__0.x+Lists()-220f,__0.y,220f,30f),CoopUi.T("ModList.DisableAll")))
+    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance)));
    __0.yMin+=TitleHeight;
    // Where the page puts them: the lists' names at 40, the lists from 70 to 40 above the bottom.
    float height=__0.height-34f-36f;
@@ -91,6 +93,19 @@ internal static class ModListLayout {
    Widgets.DrawMenuSection(new Rect(__0.x+Details(),__0.y,__0.width-Details(),__0.height-36f));
   }
  }
+
+ static readonly FieldInfo? ListsChanged=AccessTools.Field(typeof(Page_ModsConfig),"modListsDirty");
+
+ /// <summary>
+ /// Turns off every mod in the page's list except the game with its expansions, Harmony and RimCoop, without
+ /// which this window would lose the button. As with any change here, it is kept only by "save and close".
+ /// </summary>
+ static void DisableAll(Page_ModsConfig page){
+  foreach(var mod in ModLister.AllInstalledMods.Where(m=>m.Active&&!m.Official&&!Needed(m.PackageIdNonUnique)).ToList())mod.Active=false;
+  ListsChanged?.SetValue(page,true);
+ }
+
+ static bool Needed(string id)=>string.Equals(id,"brrainz.harmony",StringComparison.OrdinalIgnoreCase)||string.Equals(id,"stickeers.rimcoop",StringComparison.OrdinalIgnoreCase);
 
  /// <summary>The names of the two lists, inside their panels, with the number of mods and a line under them.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]

@@ -991,4 +991,6 @@
   <RimCoop.MiniMap.Enemies>врагов</RimCoop.MiniMap.Enemies>
   <RimCoop.MiniMap.Zoom>масштаб</RimCoop.MiniMap.Zoom>
   <RimCoop.MiniMap.Downed>без сознания или ранен</RimCoop.MiniMap.Downed>
+  <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
+  <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
 </LanguageData>
