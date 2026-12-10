@@ -37,7 +37,7 @@ internal static class ModCompatBook {
   }
  }
 
- sealed class Info {
+ internal sealed class Info {
   public ModCompatEntry? Entry;
   public bool Official, Self, HasCode, TranslationOnly, Active, Scanned;
   public ModScanResult? Scan;
@@ -46,7 +46,7 @@ internal static class ModCompatBook {
  static readonly Dictionary<ModMetaData, Info> infos = new Dictionary<ModMetaData, Info>();
  static int scanFrame = -1;
 
- static Info InfoOf(ModMetaData mod) {
+ internal static Info InfoOf(ModMetaData mod) {
   if (!infos.TryGetValue(mod, out var info)) {
    info = new Info { Official = mod.Official, Self = string.Equals(mod.PackageIdNonUnique, "stickeers.rimcoop", StringComparison.OrdinalIgnoreCase) };
    if (!info.Official && !info.Self) {
@@ -472,13 +472,16 @@ static class ModInfoCompatCardPatch {
  // The page's "save and close" button lies over the bottom of this area.
  const float ButtonsHeight = 46f;
 
+ // RimCoop's own page needs no verdict about RimCoop.
+ static bool Shown(ModMetaData mod) => mod != null && !ModCompatBook.InfoOf(mod).Self;
+
  static void Prefix(ref Rect r, ModMetaData mod, out Rect __state) {
   __state = r;
-  if (mod != null) r.height -= ModCompatBook.CardHeight + ButtonsHeight + 8f;
+  if (Shown(mod)) r.height -= ModCompatBook.CardHeight + ButtonsHeight + 8f;
  }
 
  static void Postfix(Rect __state, ModMetaData mod) {
-  if (mod == null) return;
+  if (!Shown(mod)) return;
   try { ModCompatBook.DrawCard(new Rect(__state.x, __state.yMax - ButtonsHeight - ModCompatBook.CardHeight, __state.width, ModCompatBook.CardHeight), mod); }
   catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod compatibility card failed: " + e, 0x52434D02); }
  }
