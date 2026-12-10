@@ -86,7 +86,7 @@ internal static class CoopChat {
 #endif
 
  internal static string Format(Line l) =>
-  l.Clock.Colorize(ColoredText.SubtleGrayColor) + " " + l.Author.Colorize(l.Mine ? ColoredText.FactionColor_Ally : ColoredText.NameColor) + ": " + l.Text;
+  l.Author.Colorize(ChatUi.ColorOf(l.Author, l.Mine)) + "  " + l.Text;
 
  // ---- drawing ----
 
@@ -161,17 +161,20 @@ internal static class CoopChat {
   if (recent.Count == 0 || Find.WindowStack.IsOpen<Dialog_CoopChat>()) return;
   Text.Font = GameFont.Small;
   const float width = 520f;
-  var heights = recent.Select(l => Text.CalcHeight(Format(l), width - 12f) + 4f).ToList();
-  float y = UI.screenHeight - 120f - heights.Sum();
+  var heights = recent.Select(l => Text.CalcHeight(Format(l), width - 22f) + 8f).ToList();
+  float y = UI.screenHeight - 120f - heights.Sum() - 3f * recent.Count;
   for (int i = 0; i < recent.Count; i++) {
    var l = recent[i];
    float alpha = Mathf.Clamp01((LineSeconds - (now - l.At)) / 3f);
-   var rect = new Rect(12f, y, width, heights[i]);
-   GUI.color = new Color(0f, 0f, 0f, 0.45f * alpha);
+   var rect = new Rect(12f, y, Mathf.Min(width, Text.CalcSize(l.Author + "  " + l.Text).x + 28f), heights[i]);
+   GUI.color = new Color(0.06f, 0.07f, 0.08f, 0.78f * alpha);
    GUI.DrawTexture(rect, BaseContent.WhiteTex);
+   var color = ChatUi.ColorOf(l.Author, l.Mine);
+   GUI.color = new Color(color.r, color.g, color.b, alpha);
+   GUI.DrawTexture(new Rect(rect.x, rect.y, 3f, rect.height), BaseContent.WhiteTex);
    GUI.color = new Color(1f, 1f, 1f, alpha);
-   Widgets.Label(new Rect(rect.x + 6f, rect.y + 2f, rect.width - 12f, rect.height), Format(l));
-   y += heights[i];
+   Widgets.Label(new Rect(rect.x + 13f, rect.y + 4f, width - 22f, rect.height), Format(l));
+   y += heights[i] + 3f;
   }
   GUI.color = Color.white;
  }
@@ -188,45 +191,26 @@ internal sealed class Dialog_CoopChat : Window {
  string text = "";
  bool focused, follow = true;
  Vector2 scroll;
- int seen, recall = -1;
- public override Vector2 InitialSize => new Vector2(560f, 340f);
+ string seen = "";
+ int recall = -1;
+ readonly List<ChatUi.Message> messages = new List<ChatUi.Message>();
+ public override Vector2 InitialSize => new Vector2(560f, 400f);
  public Dialog_CoopChat() { closeOnClickedOutside = true; doCloseX = true; absorbInputAroundWindow = false; preventCameraMotion = false; forcePause = false; draggable = true; resizeable = true; }
  protected override void SetInitialSizeAndPosition() { windowRect = new Rect(12f, UI.screenHeight - InitialSize.y - 80f, InitialSize.x, InitialSize.y); }
 
  public override void DoWindowContents(Rect inRect) {
   Text.Font = GameFont.Small;
-  var lines = CoopChat.Lines;
+  GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(inRect.x, inRect.y, inRect.width - 30f, 24f), CoopUi.T("Chat"));
+  GUI.color = Color.white;
   var hint = new Rect(inRect.x, inRect.yMax - 18f, inRect.width, 18f);
-  var input = new Rect(inRect.x, hint.y - 34f, inRect.width - 110f, 32f);
-  var list = new Rect(inRect.x, inRect.y, inRect.width, input.y - inRect.y - 6f);
-  float width = list.width - 20f;
-  var heights = new float[lines.Count];
-  float total = 0f;
-  for (int i = 0; i < lines.Count; i++) { heights[i] = Text.CalcHeight(CoopChat.Format(lines[i]), width) + 2f; total += heights[i]; }
-  float height = Math.Max(list.height, total);
-  float bottom = Math.Max(0f, height - list.height);
+  var input = new Rect(inRect.x, hint.y - 34f, inRect.width - 118f, 32f);
+  var list = new Rect(inRect.x, inRect.y + 30f, inRect.width, input.y - inRect.y - 38f);
+  messages.Clear();
+  foreach (var l in CoopChat.Lines) messages.Add(new ChatUi.Message { Author = l.Author, Text = l.Text, Clock = l.Clock, Mine = l.Mine });
   // Pinned to the newest message while following (new messages, a resized window); the wheel or the bar
   // moves it up and that ends following until the player scrolls back down.
-  if (follow) { scroll.y = bottom; seen = CoopChat.Received; }
-  Widgets.BeginScrollView(list, ref scroll, new Rect(0f, 0f, width, height));
-  if (lines.Count == 0) { GUI.color = CoopUi.Subtle; Widgets.Label(new Rect(0f, 0f, width, 30f), "RimCoop.ChatEmpty".Translate()); GUI.color = Color.white; }
-  float y = height - total;
-  for (int i = 0; i < lines.Count; i++) {
-   var row = new Rect(0f, y, width, heights[i]);
-   // Only the rows in view are drawn: the history keeps up to 300 messages.
-   if (row.yMax >= scroll.y && row.y <= scroll.y + list.height) {
-    if (lines[i].Mine) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.04f));
-    Widgets.Label(row, CoopChat.Format(lines[i]));
-   }
-   y += heights[i];
-  }
-  Widgets.EndScrollView();
-  follow = scroll.y >= bottom - 4f;
-  if (follow) seen = CoopChat.Received;
-  else if (CoopChat.Received != seen) {
-   var jump = new Rect(list.center.x - 90f, list.yMax - 30f, 180f, 26f);
-   if (Widgets.ButtonText(jump, "RimCoop.ChatNewBelow".Translate())) { scroll.y = bottom; follow = true; seen = CoopChat.Received; }
-  }
+  ChatUi.History(list, messages, ref scroll, ref follow, ref seen, CoopChat.Received.ToString());
 
   var ev = Event.current;
   bool send = ev.type == EventType.KeyDown && (ev.keyCode == KeyCode.Return || ev.keyCode == KeyCode.KeypadEnter);
@@ -242,7 +226,7 @@ internal sealed class Dialog_CoopChat : Window {
   string typed = Widgets.TextField(input, text, CoopChat.MaxLength);
   if (typed != text) { text = typed; recall = -1; }
   if (!focused) { UI.FocusControl("RimCoopChatInput", this); focused = true; }
-  if (Widgets.ButtonText(new Rect(inRect.xMax - 100f, input.y, 100f, 32f), "RimCoop.ChatSend".Translate()) || send) {
+  if (CoopUi.PrimaryButton(new Rect(inRect.xMax - 110f, input.y, 110f, 32f), "RimCoop.ChatSend".Translate()) || send) {
    if (text.Trim().Length > 0) { CoopChat.Send(text); text = ""; recall = -1; follow = true; }
    else Close();
   }

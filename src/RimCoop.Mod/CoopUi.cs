@@ -71,7 +71,8 @@ internal static class CoopUi {
   GUI.color = enabled ? new Color(0.93f, 0.80f, 0.52f, over ? 1f : 0.7f) : CardEdge;
   Widgets.DrawBox(r);
   GUI.color = enabled ? Color.white : Subtle;
-  Text.Font = GameFont.Medium;
+  Text.Font = r.height < 34f ? GameFont.Small : GameFont.Medium;
+  if (Text.CalcSize(label).x > r.width - 12f) Text.Font = GameFont.Small;
   Text.Anchor = TextAnchor.MiddleCenter;
   Widgets.Label(r, label);
   Text.Anchor = TextAnchor.UpperLeft;

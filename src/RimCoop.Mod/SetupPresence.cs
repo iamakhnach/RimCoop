@@ -145,7 +145,7 @@ public static partial class Session {
   if (!lobbyExpanded) return;
   var s = Lobby;
   var area = new Rect(r.x, y, r.width, BarChat - 4f);
-  Widgets.DrawMenuSection(area);
+  CoopUi.Panel(area);
   var inner = area.ContractedBy(6f);
   hostBarChat.Draw(new Rect(inner.x, inner.y, inner.width, inner.height - 34f), new Rect(inner.x, inner.yMax - 28f, inner.width, 28f), (IList<LobbyLine>?)s?.Chat ?? new List<LobbyLine>(), ref lobbyInput);
  }
