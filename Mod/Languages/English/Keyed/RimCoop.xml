@@ -443,7 +443,7 @@
   <RimCoop.MapPreview.Mountains>Mountains</RimCoop.MapPreview.Mountains>
   <RimCoop.MapPreview.Water>Water</RimCoop.MapPreview.Water>
   <RimCoop.MapPreview.Size>Map size</RimCoop.MapPreview.Size>
-  <RimCoop.MapPreview.Note>Ruins, plants and animals are not shown in the preview.</RimCoop.MapPreview.Note>
+  <RimCoop.MapPreview.Note>Ruins, plants and animals are not shown. Ruins may move some geysers.</RimCoop.MapPreview.Note>
   <RimCoop.MapPreview.PickDone>This variant is picked</RimCoop.MapPreview.PickDone>
   <RimCoop.MapPreview.ViewTerrain>Terrain</RimCoop.MapPreview.ViewTerrain>
   <RimCoop.MapPreview.ViewSoil>Fertility</RimCoop.MapPreview.ViewSoil>
@@ -458,7 +458,8 @@
   <RimCoop.MapPreview.WaterShort>Water</RimCoop.MapPreview.WaterShort>
   <RimCoop.MapPreview.Rock>Rock</RimCoop.MapPreview.Rock>
   <RimCoop.MapPreview.Cell>{0} · fertility {1}</RimCoop.MapPreview.Cell>
-  <RimCoop.MapPreview.Hover>Point at the map to see the ground of a cell.</RimCoop.MapPreview.Hover>
+  <RimCoop.MapPreview.Hover>Red marks: steam geysers. Point at a cell to see its ground.</RimCoop.MapPreview.Hover>
+  <RimCoop.MapPreview.Geysers>Geysers</RimCoop.MapPreview.Geysers>
   <RimCoop.MapPreview.CardMap>On this map</RimCoop.MapPreview.CardMap>
   <RimCoop.MapPreview.CardClimate>Climate</RimCoop.MapPreview.CardClimate>
   <RimCoop.MapPreview.CardTile>World tile</RimCoop.MapPreview.CardTile>

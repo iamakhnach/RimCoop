@@ -33,11 +33,20 @@ namespace RimCoop {
 internal static class TilePreview {
  internal static bool Generating;
 
+ // The geyser step runs too, on a map without a single thing: these stand in for the rock it would find
+ // there (RocksFromGrid: rock above elevation 0.7 outside caves, a roof from 0.728) and for what it does
+ // to it (GeyserPatches).
+ internal static Result? Running;
+ internal static readonly HashSet<IntVec3> Cleared = new HashSet<IntVec3>();
+ internal static bool RockAt(IntVec3 c) => !Cleared.Contains(c) && (MapGenerator.Elevation?[c] ?? 0f) > 0.7f && (MapGenerator.Caves?[c] ?? 0f) <= 0f;
+ internal static bool RoofAt(IntVec3 c) => (MapGenerator.Elevation?[c] ?? 0f) > 0.728f;
+ static readonly FieldInfo usedSpots = AccessTools.Field(typeof(GenStep_Scatterer), "usedSpots");
+
  static readonly Action clearWorkingData = AccessTools.MethodDelegate<Action>(AccessTools.Method(typeof(MapGenerator), "ClearWorkingData"));
  static readonly AccessTools.FieldRef<WorldObject, PlanetTile> objectTile = AccessTools.FieldRefAccess<WorldObject, PlanetTile>("tile");
  static readonly FieldInfo[] idCounters = typeof(UniqueIDsManager).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(f => f.FieldType == typeof(int)).ToArray();
  static readonly HashSet<Type> terrainSteps = new HashSet<Type> {
-  typeof(GenStep_ElevationFertility), typeof(GenStep_MutatorPostElevationFertility), typeof(GenStep_Terrain), typeof(GenStep_MutatorPostTerrain),
+  typeof(GenStep_ElevationFertility), typeof(GenStep_MutatorPostElevationFertility), typeof(GenStep_Terrain), typeof(GenStep_MutatorPostTerrain), typeof(GenStep_ScatterGeysers),
  };
  static readonly Dictionary<TerrainDef, Color> colors = new Dictionary<TerrainDef, Color>();
  static readonly Color Mountain = new Color(0.36f, 0.34f, 0.31f), MountainHigh = new Color(0.24f, 0.23f, 0.21f);
@@ -52,6 +61,8 @@ internal static class TilePreview {
   public Texture2D? Texture; public string? Error; public float Millis; public int Mountain, Water, Cells;
   /// <summary>The same map painted by how well things grow on it, and the cells of each kind of ground.</summary>
   public Texture2D? Fertility; public int Rich, Normal, Poor;
+  /// <summary>Where the game will put steam geysers (their lower left cell).</summary>
+  public readonly List<IntVec3> Geysers = new List<IntVec3>();
   /// <summary>Per cell (index z * width + x): the terrain and whether rock stands there (for checks).</summary>
   public TerrainDef?[] Terrain = Array.Empty<TerrainDef?>(); public bool[] Rock = Array.Empty<bool>();
  }
@@ -68,6 +79,8 @@ internal static class TilePreview {
   var savedBeingGenerated = MapGenerator.mapBeingGenerated;
   var savedState = Current.ProgramState;
   Generating = true;
+  Running = result;
+  Cleared.Clear();
   // As GenerateMap does: while a map is initializing, terrain changes skip their in-game effects
   // (water bodies, map drawing, room updates) that a map under construction does not have yet.
   Current.ProgramState = ProgramState.MapInitializing;
@@ -102,7 +115,11 @@ internal static class TilePreview {
     Rand.PushState(Gen.HashCombineInt(seed, part + earlier));
     try { def.genStep.Generate(map, default); }
     catch (Exception e) { Log.Warning("[RimCoop] Map preview: step " + def.defName + " failed: " + e); }
-    finally { Rand.PopState(); }
+    finally {
+     Rand.PopState();
+     // The step object belongs to the game: a step that failed half way must not keep its spots.
+     if (def.genStep is GenStep_Scatterer) (usedSpots.GetValue(def.genStep) as System.Collections.IList)?.Clear();
+    }
    }
    result.Texture = Draw(map, result);
   } catch (Exception e) {
@@ -116,6 +133,8 @@ internal static class TilePreview {
    Rand.PopState();
    Current.ProgramState = savedState;
    Generating = false;
+   Running = null;
+   Cleared.Clear();
   }
   result.Millis = (float)watch.Elapsed.TotalMilliseconds;
   return result;
@@ -150,7 +169,7 @@ internal static class TilePreview {
    float e = elevation?[c] ?? 0f;
    int index = c.z * size.x + c.x;
    result.Terrain[index] = map.terrainGrid.TerrainAt(c);
-   if (!waterTile && e > 0.7f && (caves?[c] ?? 0f) <= 0f) { color = Color.Lerp(Mountain, MountainHigh, Mathf.InverseLerp(0.7f, 1.2f, e)); result.Mountain++; result.Rock[index] = true; kind = 4; }
+   if (!waterTile && !Cleared.Contains(c) && e > 0.7f && (caves?[c] ?? 0f) <= 0f) { color = Color.Lerp(Mountain, MountainHigh, Mathf.InverseLerp(0.7f, 1.2f, e)); result.Mountain++; result.Rock[index] = true; kind = 4; }
    else {
     var terrain = result.Terrain[index];
     color = terrain == null ? Color.black : ColorOf(terrain);
@@ -226,6 +245,33 @@ static class TilePreviewComponentsPatch {
   // As the game's FillComponents ends: the river and lake mutators read these.
   __instance.roadInfo = __instance.GetComponent<RoadInfo>();
   __instance.waterInfo = __instance.GetComponent<WaterInfo>();
+  return false;
+ }
+}
+
+/// <summary>The game's geyser step on a preview map: it takes the same random numbers and the same spots, but
+/// places nothing, only writes down where each geyser goes.</summary>
+[HarmonyPatch(typeof(GenStep_ScatterThings))]
+static class GeyserPatches {
+ delegate bool Rotation(GenStep_ScatterThings step, IntVec3 loc, Map map, out Rot4 rot);
+ static readonly Rotation rotation = AccessTools.MethodDelegate<Rotation>(AccessTools.Method(typeof(GenStep_ScatterThings), "TryGetRandomValidRotation"));
+
+ [HarmonyPatch("CanScatterAt"), HarmonyPrefix]
+ static bool CanScatter(GenStep_ScatterThings __instance, IntVec3 loc, ref bool __result) {
+  if (!TilePreview.Generating || !(__instance is GenStep_ScatterGeysers)) return true;
+  bool free = !TilePreview.RoofAt(loc);
+  foreach (var c in GenAdj.OccupiedRect(loc, __instance.thingDef.defaultPlacingRot, __instance.thingDef.size)) free &= c.x < MapGenerator.mapBeingGenerated.Size.x && c.z < MapGenerator.mapBeingGenerated.Size.z && !TilePreview.RockAt(c);
+  if (free) return true;
+  __result = false;
+  return false;
+ }
+
+ [HarmonyPatch("ScatterAt"), HarmonyPrefix]
+ static bool Scatter(GenStep_ScatterThings __instance, IntVec3 loc, Map map) {
+  if (!TilePreview.Generating || !(__instance is GenStep_ScatterGeysers)) return true;
+  if (!rotation(__instance, loc, map, out _)) return false;
+  if (__instance.clearSpaceSize > 0) foreach (var c in GridShapeMaker.IrregularLump(loc, map, __instance.clearSpaceSize)) TilePreview.Cleared.Add(c);
+  TilePreview.Running?.Geysers.Add(loc);
   return false;
  }
 }
@@ -313,6 +359,7 @@ internal sealed class TilePreviewWindow : Window {
   }
   else if (result!.Texture != null) {
    GUI.DrawTexture(picture, soilView ? result.Fertility! : result.Texture, ScaleMode.ScaleToFit);
+   Geysers(picture, result);
    UnderCursor(picture, result);
   }
   else Centered(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"), CoopUi.Bad);
@@ -340,6 +387,7 @@ internal sealed class TilePreviewWindow : Window {
    (CoopUi.T("MapPreview.SoilPoor"), Share(result?.Poor ?? 0)),
    (CoopUi.T("MapPreview.Mountains"), Share(result?.Mountain ?? 0)),
    (CoopUi.T("MapPreview.Water"), Share(result?.Water ?? 0)),
+   (CoopUi.T("MapPreview.Geysers"), counted ? result!.Geysers.Count.ToString() : "—"),
    (CoopUi.T("MapPreview.Size"), counted ? result!.Texture!.width + "×" + result.Texture.height : "—"),
   });
   if (info != null) {
@@ -404,12 +452,33 @@ internal sealed class TilePreviewWindow : Window {
   Text.Font = GameFont.Small;
  }
 
+ static readonly Color GeyserMark = new Color(1f, 0.32f, 0.22f);
+
+ /// <summary>Where the picture of the map lies inside its frame, and the width of one cell there.</summary>
+ static Rect Drawn(Rect picture, TilePreview.Result map, out float scale) {
+  int width = map.Texture!.width, height = map.Texture.height;
+  scale = Mathf.Min(picture.width / width, picture.height / height);
+  return new Rect(picture.center.x - width * scale / 2f, picture.center.y - height * scale / 2f, width * scale, height * scale);
+ }
+
+ static Rect GeyserRect(Rect drawn, float scale, IntVec3 g) =>
+  new Rect(drawn.x + (g.x + 1f) * scale - 7f, drawn.yMax - (g.z + 1f) * scale - 7f, 14f, 14f);
+
+ static void Geysers(Rect picture, TilePreview.Result map) {
+  var drawn = Drawn(picture, map, out float scale);
+  foreach (var g in map.Geysers) {
+   var mark = GeyserRect(drawn, scale, g);
+   Widgets.DrawBoxSolid(mark, new Color(0f, 0f, 0f, 0.85f));
+   Widgets.DrawBoxSolid(mark.ContractedBy(2f), Color.white);
+   Widgets.DrawBoxSolid(mark.ContractedBy(4f), GeyserMark);
+  }
+ }
+
  /// <summary>The ground of the cell under the mouse, in a corner of the picture.</summary>
  static void UnderCursor(Rect picture, TilePreview.Result map) {
   if (!Mouse.IsOver(picture)) return;
+  var drawn = Drawn(picture, map, out float scale);
   int width = map.Texture!.width, height = map.Texture.height;
-  float scale = Mathf.Min(picture.width / width, picture.height / height);
-  var drawn = new Rect(picture.center.x - width * scale / 2f, picture.center.y - height * scale / 2f, width * scale, height * scale);
   var mouse = Event.current.mousePosition;
   if (!drawn.Contains(mouse)) return;
   int cx = Mathf.Clamp((int)((mouse.x - drawn.x) / scale), 0, width - 1);
@@ -418,6 +487,7 @@ internal sealed class TilePreviewWindow : Window {
   var terrain = map.Terrain[i];
   string text = map.Rock[i] ? CoopUi.T("MapPreview.Rock") : terrain == null ? "—"
    : CoopUi.T("MapPreview.Cell", terrain.LabelCap, terrain.fertility.ToStringPercent());
+  if (map.Geysers.Any(g => GeyserRect(drawn, scale, g).Contains(mouse))) text = ThingDefOf.SteamGeyser.LabelCap;
   var box = new Rect(drawn.x + 6f, drawn.yMax - 32f, Mathf.Min(drawn.width - 12f, Text.CalcSize(text).x + 20f), 26f);
   Widgets.DrawBoxSolid(box, new Color(0f, 0f, 0f, 0.75f));
   Centered(box, text.Truncate(box.width - 8f), Color.white);
