@@ -205,6 +205,8 @@ internal static class MiniMapDetail {
   if (!plant && def.category != ThingCategory.Building && def.category != ThingCategory.Item) return;
   // Grass and other wild undergrowth only clutter a small map: trees and what grows in the fields stay.
   if (plant && !def.plant.IsTree && !(map.zoneManager.ZoneAt(thing.Position) is Zone_Growing)) return;
+  // Nor the loose rock and slag chunks scattered everywhere.
+  if (def.thingCategories != null && def.thingCategories.Any(c => c == ThingCategoryDefOf.StoneChunks || c == ThingCategoryDefOf.Chunks)) return;
   var graphic = thing.Graphic;
   if (graphic == null || def.drawerType == DrawerType.None) return;
   var data = def.graphicData;
