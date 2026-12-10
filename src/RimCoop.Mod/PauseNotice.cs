@@ -19,6 +19,8 @@ public static partial class Session {
  /// <summary>The exact cause of the desync behind this resync, in the player's language ("" when none was found).</summary>
  internal static string PauseCause = "";
  static string lockPauseCause = "", codedCause = "";
+ /// <summary>The newest exact cause this player was told about; kept after the resync, for the report.</summary>
+ internal static string LastDesyncCause = "";
  internal static float PauseProgress = -1f;
  static float pauseSince = -1f;
  static string lockPauseReason = "";
@@ -135,7 +137,8 @@ public static partial class Session {
  /// <summary>Host: a desync whose first differing event is known; shown in the resync window to everyone.</summary>
  static void NoteDesyncCause(DesyncCause c) {
   lockPauseCause = string.Join(Arg.ToString(), new[] { "@!", c.Op.ToString(), c.Def, c.Side, c.X + "," + c.Z, c.Tick.ToString(CultureInfo.InvariantCulture), c.OutsideSim ? "1" : "0", c.Via.Replace('\n', ' ') });
-  CoopConsole.Advise("resyncCause", DescribeCause(lockPauseCause), 5);
+  LastDesyncCause = DescribeCause(lockPauseCause);
+  CoopConsole.Advise("resyncCause", LastDesyncCause, 5);
  }
 
  /// <summary>The coded cause in this player's language: object label from its def, action, side, game code.</summary>
@@ -172,7 +175,7 @@ public static partial class Session {
 #endif
   codedTitle = title; codedStage = stage;
   PauseTitle = Decoded(title); PauseStage = Decoded(stage); PauseProgress = progress;
-  if (cause != codedCause) { codedCause = cause; PauseCause = DescribeCause(cause); if (PauseCause.Length > 0) Log.Message("[RimCoop] Desync cause shown to players: " + PauseCause.Replace("\n", " "));
+  if (cause != codedCause) { codedCause = cause; PauseCause = DescribeCause(cause); if (PauseCause.Length > 0) LastDesyncCause = PauseCause; if (PauseCause.Length > 0) Log.Message("[RimCoop] Desync cause shown to players: " + PauseCause.Replace("\n", " "));
   }
   string key = PauseTitle + " | " + (progress >= 0f ? PauseStage.Split(':')[0] : PauseStage);
   if (key != lastLoggedPause) {

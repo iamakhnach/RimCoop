@@ -54,6 +54,8 @@ public sealed class CoopMod : Mod {
  }
 
  static Type[] deferredPatches=Array.Empty<Type>();
+ /// <summary>The result of patching, for the diagnostics report.</summary>
+ internal static int PatchesApplied,PatchesEmpty,PatchesFailed;
 
  /// <summary>
  /// The patches, applied once the game has loaded (StaticConstructorOnStartup: main thread, defs,
@@ -66,6 +68,7 @@ public sealed class CoopMod : Mod {
  /// </summary>
  internal static void ApplyDeferredPatches(){
   var (applied,empty,failed)=PatchClasses(deferredPatches);
+  PatchesApplied=applied;PatchesEmpty=empty;PatchesFailed=failed;
   Log.Message("[RimCoop] Patch classes applied "+applied+", empty "+empty+", failed "+failed+".");
   ModSupport.InitDeferred();
  }

@@ -809,4 +809,25 @@
   <RimCoop.Stat.Speed>speed</RimCoop.Stat.Speed>
   <RimCoop.Stat.Tps>ticks a second</RimCoop.Stat.Tps>
   <RimCoop.Stat.Desyncs>desyncs</RimCoop.Stat.Desyncs>
+  <RimCoop.Report.Findings>Findings</RimCoop.Report.Findings>
+  <RimCoop.Report.Build>Build and system</RimCoop.Report.Build>
+  <RimCoop.Report.Session>Session and sync</RimCoop.Report.Session>
+  <RimCoop.Report.Players>Players and connection</RimCoop.Report.Players>
+  <RimCoop.Report.Settings>Mod settings</RimCoop.Report.Settings>
+  <RimCoop.Report.Mods>Mods in load order</RimCoop.Report.Mods>
+  <RimCoop.Report.Events>Events and advice</RimCoop.Report.Events>
+  <RimCoop.Report.Log>End of the log</RimCoop.Report.Log>
+  <RimCoop.Report.Save>Save to file</RimCoop.Report.Save>
+  <RimCoop.Report.Saved>Report saved: {0}</RimCoop.Report.Saved>
+  <RimCoop.Report.Clean>No obvious problems.</RimCoop.Report.Clean>
+  <RimCoop.Report.PatchesFailed>{0} patches failed. Some features do not work.</RimCoop.Report.PatchesFailed>
+  <RimCoop.Report.ClockFaulted>The shared clock stopped after an error.</RimCoop.Report.ClockFaulted>
+  <RimCoop.Report.Desyncs>{0} desyncs this session.</RimCoop.Report.Desyncs>
+  <RimCoop.Report.BadLink>Poor connection with {0}.</RimCoop.Report.BadLink>
+  <RimCoop.Report.RiskyMods>Mods that may desync — {0}</RimCoop.Report.RiskyMods>
+  <RimCoop.Report.Errors>{0} errors in the events.</RimCoop.Report.Errors>
+  <RimCoop.Stat.Players>players</RimCoop.Stat.Players>
+  <RimCoop.Stat.Speed>speed</RimCoop.Stat.Speed>
+  <RimCoop.Stat.Tps>ticks a second</RimCoop.Stat.Tps>
+  <RimCoop.Stat.Desyncs>desyncs</RimCoop.Stat.Desyncs>
 </LanguageData>

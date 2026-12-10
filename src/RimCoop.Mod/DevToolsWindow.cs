@@ -259,7 +259,7 @@ internal sealed partial class DevToolsWindow : Window {
      def => ((ResearchProjectDef)def).IsFinished ? T("Dev.Finished") : T("Dev.Complete"),
      CanRun, def => !((ResearchProjectDef)def).IsFinished);
     break;
-   case Page.Diagnostics: ScrollPage(r, 310f, Diagnostics); break;
+   case Page.Diagnostics: Diagnostics(r); break;
    case Page.Journal: Journal(r); break;
    case Page.PawnTools:
     int pawnPart = SectionBar(r, "Dev.PawnPart", 5);
@@ -664,46 +664,70 @@ internal sealed partial class DevToolsWindow : Window {
   else Find.Targeter.BeginTargeting(parms, apply, highlight, targetValidator: null);
  }
 
+ List<DiagReport.Line> report = new List<DiagReport.Line>();
+ float[] reportHeights = Array.Empty<float>();
+ float reportAt = -10f, reportWidth, reportTotal;
+ Vector2 reportScroll;
+
+ /// <summary>The whole report, refreshed every two seconds, with buttons to copy or save it.</summary>
  void Diagnostics(Rect r) {
-  var map = Find.CurrentMap;
-  CoopUi.Panel(new Rect(r.x, r.y, r.width, 170f));
-  string version = VersionControl.CurrentVersionStringWithRev;
-  string tick = Find.TickManager.TicksGame.ToString();
-  string mapId = map == null ? "—" : map.uniqueID.ToString();
-  string mods = LoadedModManager.RunningModsListForReading.Count.ToString();
-  Metric(new Rect(r.x, r.y, r.width, 31f), T("Dev.Tick"), tick);
-  Metric(new Rect(r.x, r.y + 34f, r.width, 31f), T("Dev.MapId"), mapId);
-  Metric(new Rect(r.x, r.y + 68f, r.width, 31f), T("Dev.Mods"), mods);
-  Metric(new Rect(r.x, r.y + 102f, r.width, 31f), "RimWorld", version);
-  var (desyncs, resyncs) = CoopLog.SyncCounts;
-  string sync = Session.InCoopSession ? CoopUi.T("Dev.SyncCounts", desyncs, resyncs) : "—";
-  Metric(new Rect(r.x, r.y + 136f, r.width, 31f), T("Dev.Sync"), sync);
-
-  var inspect = new Rect(r.x, r.y + 179f, r.width, 34f);
-  if (Button(inspect, T("Dev.Inspect"), enabled: VisibleMap != null)) {
-   copied = false;
-   Aim(new TargetingParameters {
-    canTargetPawns = true, canTargetBuildings = true, canTargetItems = true, canTargetPlants = true,
-    mapObjectTargetsMustBeAutoAttackable = false
-   }, "Dev.PickThing", (target, _) => inspected = target.Thing, repeat: false);
-  }
-
   string? objectInfo = inspected != null && !inspected.Destroyed
    ? inspected.def.defName + "  #" + inspected.thingIDNumber + "  ·  " + inspected.PositionHeld
     + "  ·  " + T("Dev.MapId") + " " + (inspected.MapHeld?.uniqueID.ToString() ?? "—")
    : null;
-  var details = new Rect(r.x, r.y + 216f, r.width, 24f);
-  Label(details, objectInfo ?? T("Dev.InspectHint"), Widgets.SeparatorLabelColor, GameFont.Tiny);
-  if (objectInfo != null) TooltipHandler.TipRegion(details, objectInfo);
-
-  if (Button(new Rect(r.x, r.y + 253f, r.width, 36f), T(copied ? "Dev.ReportCopied" : "Dev.CopyReport"))) {
-   GUIUtility.systemCopyBuffer = string.Join("\n", new[] {
-    "RimCoop — " + Role, "RimWorld " + version, "RimCoop " + T("Dev.Protocol") + " " + Wire.Version,
-    T("Dev.Tick") + " " + tick, T("Dev.MapId") + " " + mapId, T("Dev.Mods") + " " + mods,
-    T("Dev.Sync") + " " + sync, objectInfo ?? ""
-   }).TrimEnd();
+  float w = (r.width - 18f) / 4f;
+  if (Button(new Rect(r.x, r.y, w, 32f), T(copied ? "Dev.ReportCopied" : "Dev.CopyReport"))) {
+   GUIUtility.systemCopyBuffer = DiagReport.AsText(DiagReport.Build(objectInfo));
    copied = true;
   }
+  if (Button(new Rect(r.x + w + 6f, r.y, w, 32f), T("Report.Save"))) {
+   try {
+    string file = System.IO.Path.Combine(CoopLog.Folder, "RimCoop report " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture) + ".txt");
+    System.IO.File.WriteAllText(file, DiagReport.AsText(DiagReport.Build(objectInfo)));
+    Messages.Message(CoopUi.T("Report.Saved", System.IO.Path.GetFileName(file)), RimWorld.MessageTypeDefOf.SilentInput, false);
+   } catch (Exception e) { Log.Warning("[RimCoop] Could not save the report: " + e.Message); }
+  }
+  if (Button(new Rect(r.x + 2f * (w + 6f), r.y, w, 32f), T("OpenLogs"))) CoopLog.OpenFolder();
+  if (Button(new Rect(r.x + 3f * (w + 6f), r.y, w, 32f), T("Dev.Inspect"), enabled: VisibleMap != null)) {
+   copied = false;
+   Aim(new TargetingParameters {
+    canTargetPawns = true, canTargetBuildings = true, canTargetItems = true, canTargetPlants = true,
+    mapObjectTargetsMustBeAutoAttackable = false
+   }, "Dev.PickThing", (target, _) => { inspected = target.Thing; reportAt = -10f; }, repeat: false);
+  }
+
+  var area = new Rect(r.x, r.y + 40f, r.width, r.height - 40f);
+  Widgets.DrawBoxSolid(area, RowFill);
+  var inner = area.ContractedBy(8f);
+  float width = inner.width - 16f;
+  var font = Text.Font; var anchor = Text.Anchor; var wrap = Text.WordWrap;
+  Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = true;
+  if (Time.realtimeSinceStartup - reportAt > 2f || Math.Abs(width - reportWidth) > 1f) {
+   reportAt = Time.realtimeSinceStartup; reportWidth = width;
+   report = DiagReport.Build(objectInfo);
+   reportHeights = new float[report.Count];
+   reportTotal = 0f;
+   Text.Font = GameFont.Small;
+   for (int i = 0; i < report.Count; i++) {
+    reportHeights[i] = report[i].Head ? 34f : Text.CalcHeight(report[i].Text, width) + 2f;
+    reportTotal += reportHeights[i];
+   }
+  }
+  Widgets.BeginScrollView(inner, ref reportScroll, new Rect(0f, 0f, width, reportTotal));
+  float y = 0f;
+  for (int i = 0; i < report.Count; i++) {
+   float h = reportHeights[i];
+   if (y + h >= reportScroll.y && y <= reportScroll.y + inner.height) {
+    Text.Font = GameFont.Small;
+    GUI.color = report[i].Color;
+    Widgets.Label(new Rect(0f, report[i].Head ? y + 8f : y, width, h), report[i].Text);
+    if (report[i].Head) { GUI.color = new Color(1f, 1f, 1f, 0.12f); Widgets.DrawLineHorizontal(0f, y + 31f, width); }
+    GUI.color = Color.white;
+   }
+   y += h;
+  }
+  Widgets.EndScrollView();
+  Text.Font = font; Text.Anchor = anchor; Text.WordWrap = wrap;
  }
 
  void ScrollPage(Rect r, float height, Action<Rect> draw) {

@@ -809,4 +809,25 @@
   <RimCoop.Stat.Speed>скорость</RimCoop.Stat.Speed>
   <RimCoop.Stat.Tps>тиков в секунду</RimCoop.Stat.Tps>
   <RimCoop.Stat.Desyncs>рассинхронов</RimCoop.Stat.Desyncs>
+  <RimCoop.Report.Findings>Что не так</RimCoop.Report.Findings>
+  <RimCoop.Report.Build>Сборка и система</RimCoop.Report.Build>
+  <RimCoop.Report.Session>Сессия и синхронизация</RimCoop.Report.Session>
+  <RimCoop.Report.Players>Игроки и связь</RimCoop.Report.Players>
+  <RimCoop.Report.Settings>Настройки мода</RimCoop.Report.Settings>
+  <RimCoop.Report.Mods>Моды по порядку загрузки</RimCoop.Report.Mods>
+  <RimCoop.Report.Events>События и советы</RimCoop.Report.Events>
+  <RimCoop.Report.Log>Конец журнала</RimCoop.Report.Log>
+  <RimCoop.Report.Save>Сохранить в файл</RimCoop.Report.Save>
+  <RimCoop.Report.Saved>Отчёт сохранён: {0}</RimCoop.Report.Saved>
+  <RimCoop.Report.Clean>Явных проблем не видно.</RimCoop.Report.Clean>
+  <RimCoop.Report.PatchesFailed>Не применились патчи ({0}). Часть функций не работает.</RimCoop.Report.PatchesFailed>
+  <RimCoop.Report.ClockFaulted>Общие часы остановились из-за ошибки.</RimCoop.Report.ClockFaulted>
+  <RimCoop.Report.Desyncs>Рассинхронов за сессию — {0}.</RimCoop.Report.Desyncs>
+  <RimCoop.Report.BadLink>Плохая связь с игроком {0}.</RimCoop.Report.BadLink>
+  <RimCoop.Report.RiskyMods>Моды, которые могут рассинхронить — {0}</RimCoop.Report.RiskyMods>
+  <RimCoop.Report.Errors>Ошибок в событиях — {0}.</RimCoop.Report.Errors>
+  <RimCoop.Stat.Players>игроков</RimCoop.Stat.Players>
+  <RimCoop.Stat.Speed>скорость</RimCoop.Stat.Speed>
+  <RimCoop.Stat.Tps>тиков в секунду</RimCoop.Stat.Tps>
+  <RimCoop.Stat.Desyncs>рассинхронов</RimCoop.Stat.Desyncs>
 </LanguageData>
