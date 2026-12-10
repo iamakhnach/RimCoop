@@ -42,8 +42,16 @@ internal static class TilePreview {
  static readonly Dictionary<TerrainDef, Color> colors = new Dictionary<TerrainDef, Color>();
  static readonly Color Mountain = new Color(0.36f, 0.34f, 0.31f), MountainHigh = new Color(0.24f, 0.23f, 0.21f);
 
+ /// <summary>The colours of the fertility view, in the order of its legend.</summary>
+ internal static readonly (string Key, Color Color)[] Soils = {
+  ("SoilRich", new Color(0.55f, 0.88f, 0.30f)), ("SoilNormal", new Color(0.31f, 0.56f, 0.25f)), ("SoilPoor", new Color(0.72f, 0.61f, 0.25f)),
+  ("SoilNone", new Color(0.47f, 0.40f, 0.37f)), ("Rock", new Color(0.21f, 0.21f, 0.22f)), ("Water", new Color(0.17f, 0.31f, 0.52f)),
+ };
+
  internal sealed class Result {
   public Texture2D? Texture; public string? Error; public float Millis; public int Mountain, Water, Cells;
+  /// <summary>The same map painted by how well things grow on it, and the cells of each kind of ground.</summary>
+  public Texture2D? Fertility; public int Rich, Normal, Poor;
   /// <summary>Per cell (index z * width + x): the terrain and whether rock stands there (for checks).</summary>
   public TerrainDef?[] Terrain = Array.Empty<TerrainDef?>(); public bool[] Rock = Array.Empty<bool>();
  }
@@ -130,26 +138,39 @@ internal static class TilePreview {
 
  static Texture2D Draw(Map map, Result result) {
   var size = map.Size;
-  var tex = new Texture2D(size.x, size.z, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
   var pixels = new Color32[size.x * size.z];
+  var soil = new Color32[pixels.Length];
   result.Terrain = new TerrainDef?[pixels.Length]; result.Rock = new bool[pixels.Length];
   var elevation = MapGenerator.Elevation;
   var caves = MapGenerator.Caves;
   bool waterTile = map.TileInfo.WaterCovered;
   foreach (var c in map.AllCells) {
    Color color;
+   int kind;   // index in Soils
    float e = elevation?[c] ?? 0f;
    int index = c.z * size.x + c.x;
    result.Terrain[index] = map.terrainGrid.TerrainAt(c);
-   if (!waterTile && e > 0.7f && (caves?[c] ?? 0f) <= 0f) { color = Color.Lerp(Mountain, MountainHigh, Mathf.InverseLerp(0.7f, 1.2f, e)); result.Mountain++; result.Rock[index] = true; }
+   if (!waterTile && e > 0.7f && (caves?[c] ?? 0f) <= 0f) { color = Color.Lerp(Mountain, MountainHigh, Mathf.InverseLerp(0.7f, 1.2f, e)); result.Mountain++; result.Rock[index] = true; kind = 4; }
    else {
     var terrain = result.Terrain[index];
     color = terrain == null ? Color.black : ColorOf(terrain);
-    if (terrain != null && terrain.IsWater) result.Water++;
+    float fertility = terrain?.fertility ?? 0f;
+    if (terrain != null && terrain.IsWater) { result.Water++; kind = 5; }
+    else if (fertility > 1.05f) { result.Rich++; kind = 0; }
+    else if (fertility >= 0.95f) { result.Normal++; kind = 1; }
+    else if (fertility > 0f) { result.Poor++; kind = 2; }
+    else kind = 3;
    }
    pixels[index] = color;
+   soil[index] = Soils[kind].Color;
    result.Cells++;
   }
+  result.Fertility = Picture(size, soil);
+  return Picture(size, pixels);
+ }
+
+ static Texture2D Picture(IntVec3 size, Color32[] pixels) {
+  var tex = new Texture2D(size.x, size.z, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
   tex.SetPixels32(pixels);
   tex.Apply(false);
   return tex;
@@ -215,8 +236,17 @@ internal sealed class TilePreviewWindow : Window {
  int shown;               // the variant on screen
  int generatedFor = -1;   // the variant the texture shows
  TilePreview.Result? result;
+ bool soilView;           // the picture shows fertility instead of the terrain
 
- public override Vector2 InitialSize => new Vector2(560f, Mathf.Min(780f, UI.screenHeight - 20f));
+ const float Header = 62f, TabHeight = 30f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
+ const float Around = Header + TabHeight + 6f + 6f + LegendHeight + 4f + NavHeight;   // everything above and below the map
+
+ public override Vector2 InitialSize {
+  get {
+   float height = Mathf.Min(720f, UI.screenHeight - 20f);
+   return new Vector2(height - 2f * Margin - Around + Between + SideWidth + 2f * Margin, height);
+  }
+ }
 
  internal TilePreviewWindow(PlanetTile tile) {
   this.tile = tile;
@@ -237,15 +267,13 @@ internal sealed class TilePreviewWindow : Window {
   Log.Message("[RimCoop] Map preview of tile " + tile + ", variant " + shown + ": " + result.Millis.ToString("F0") + " ms" + (result.Error != null ? ", error " + result.Error : "") + ".");
  }
 
- const float Header = 62f, NavHeight = 40f, StatHeight = 50f, NoteHeight = 22f, PickHeight = 42f;
- const float Footer = 8f + NavHeight + 8f + StatHeight + 4f + NoteHeight + 6f + PickHeight;
-
  public override void DoWindowContents(Rect inRect) {
   int chosen = RerolledMapSeeds.Get()?.Count(tile) ?? 0;
   // A guest on the copied starting site page only looks: the variant is the host's to pick.
   bool guest = SetupMirror.Active;
   bool hasMap = MapReroll.HasMap(tile);
   bool ready = !hasMap && generatedFor == shown && result != null;
+  var info = Find.WorldGrid[tile];
 
   // header: title, what kind of tile it is, and whether the variant on screen is the picked one
   var (badge, color) = guest ? (CoopUi.T("MapPreview.GuestBadge"), CoopUi.Warn)
@@ -260,7 +288,6 @@ internal sealed class TilePreviewWindow : Window {
   GUI.color = new Color(color.r, color.g, color.b, 0.7f);
   Widgets.DrawBox(badgeRect);
   Centered(badgeRect, badge, color);
-  var info = Find.WorldGrid[tile];
   if (info != null) {
    string about = info.PrimaryBiome.LabelCap;
    if (info.hilliness != Hilliness.Undefined) about += " · " + info.hilliness.GetLabelCap();
@@ -269,9 +296,13 @@ internal sealed class TilePreviewWindow : Window {
    GUI.color = Color.white;
   }
 
-  // the map in a frame
-  float side = Mathf.Min(inRect.width, inRect.height - Header - Footer);
-  var frame = new Rect(inRect.x + (inRect.width - side) / 2f, inRect.y + Header, side, side);
+  // left: the view switch, the map, its legend, browsing
+  float side = inRect.width - SideWidth - Between;
+  float y = inRect.y + Header;
+  int tab = CoopUi.Tabs(new Rect(inRect.x, y, side, TabHeight), new[] { CoopUi.T("MapPreview.ViewTerrain"), CoopUi.T("MapPreview.ViewSoil") }, soilView ? 1 : 0);
+  if (tab >= 0) soilView = tab == 1;
+  y += TabHeight + 6f;
+  var frame = new Rect(inRect.x, y, side, side);
   var picture = frame.ContractedBy(6f);
   CoopUi.Panel(frame);
   Widgets.DrawBoxSolid(picture, new Color(0.08f, 0.08f, 0.08f));
@@ -280,43 +311,116 @@ internal sealed class TilePreviewWindow : Window {
    LoadingMascot.Draw(new Rect(picture.x, picture.center.y - 60f, picture.width, 88f), LoadingMascot.Scene.Map);
    Centered(new Rect(picture.x, picture.center.y + 34f, picture.width, 26f), CoopUi.T("MapPreview.Making"), CoopUi.Subtle);
   }
-  else if (result!.Texture != null) GUI.DrawTexture(picture, result.Texture, ScaleMode.ScaleToFit);
+  else if (result!.Texture != null) {
+   GUI.DrawTexture(picture, soilView ? result.Fertility! : result.Texture, ScaleMode.ScaleToFit);
+   UnderCursor(picture, result);
+  }
   else Centered(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"), CoopUi.Bad);
-
-  // browsing: previous, the variant on screen, next
-  float y = frame.yMax + 8f;
-  const float navWidth = 150f;
+  y = frame.yMax + 6f;
+  var legend = new Rect(inRect.x, y, side, LegendHeight);
+  if (soilView) Legend(legend);
+  else Centered(legend, CoopUi.T("MapPreview.Hover"), CoopUi.Subtle, GameFont.Tiny);
+  y += LegendHeight + 4f;
+  const float navWidth = 140f;
   if (CoopUi.SecondaryButton(new Rect(inRect.x, y, navWidth, NavHeight), "◀ " + CoopUi.T("MapPreview.Previous"), shown > 0)) shown--;
   Text.Font = GameFont.Medium;
-  Centered(new Rect(inRect.x + navWidth, y, inRect.width - 2f * navWidth, NavHeight),
+  Centered(new Rect(inRect.x + navWidth, y, side - 2f * navWidth, NavHeight),
    shown == 0 ? CoopUi.T("MapPreview.Original") : CoopUi.T("MapPreview.Variant", shown), CoopUi.Accent);
   Text.Font = GameFont.Small;
-  if (CoopUi.SecondaryButton(new Rect(inRect.xMax - navWidth, y, navWidth, NavHeight), CoopUi.T("MapPreview.Next") + " ▶", shown < MapReroll.MaxVariant)) shown++;
-  y += NavHeight + 8f;
+  if (CoopUi.SecondaryButton(new Rect(inRect.x + side - navWidth, y, navWidth, NavHeight), CoopUi.T("MapPreview.Next") + " ▶", shown < MapReroll.MaxVariant)) shown++;
 
-  // numbers of the map on screen
+  // right: what is on this map, the tile's climate, its stone and features
+  float x = inRect.x + side + Between;
   bool counted = ready && result!.Texture != null && result.Cells > 0;
-  float tileWidth = (inRect.width - 2f * 8f) / 3f;
-  Stat(new Rect(inRect.x, y, tileWidth, StatHeight), CoopUi.T("MapPreview.Mountains"),
-   counted ? Mathf.RoundToInt(100f * result!.Mountain / result.Cells) + "%" : "—");
-  Stat(new Rect(inRect.x + tileWidth + 8f, y, tileWidth, StatHeight), CoopUi.T("MapPreview.Water"),
-   counted ? Mathf.RoundToInt(100f * result!.Water / result.Cells) + "%" : "—");
-  Stat(new Rect(inRect.x + 2f * (tileWidth + 8f), y, tileWidth, StatHeight), CoopUi.T("MapPreview.Size"),
-   counted ? result!.Texture!.width + "×" + result.Texture.height : "—");
-  y += StatHeight + 4f;
-  Centered(new Rect(inRect.x, y, inRect.width, NoteHeight), CoopUi.T(guest ? "MapPreview.GuestPickTip" : "MapPreview.Note"), CoopUi.Subtle, GameFont.Tiny);
-  y += NoteHeight + 6f;
+  string Share(int cells) => counted ? (100f * cells / result!.Cells).ToString("0") + "%" : "—";
+  y = inRect.y + Header;
+  y = Card(x, y, CoopUi.T("MapPreview.CardMap"), new[] {
+   (CoopUi.T("MapPreview.SoilRich"), Share(result?.Rich ?? 0)),
+   (CoopUi.T("MapPreview.SoilNormal"), Share(result?.Normal ?? 0)),
+   (CoopUi.T("MapPreview.SoilPoor"), Share(result?.Poor ?? 0)),
+   (CoopUi.T("MapPreview.Mountains"), Share(result?.Mountain ?? 0)),
+   (CoopUi.T("MapPreview.Water"), Share(result?.Water ?? 0)),
+   (CoopUi.T("MapPreview.Size"), counted ? result!.Texture!.width + "×" + result.Texture.height : "—"),
+  });
+  if (info != null) {
+   y = Card(x, y + 8f, CoopUi.T("MapPreview.CardClimate"), new[] {
+    (CoopUi.T("MapPreview.Temperature"), info.temperature.ToStringTemperature()),
+    (CoopUi.T("MapPreview.Growing"), GrowingPeriod(tile)),
+    (CoopUi.T("MapPreview.Rainfall"), info.rainfall.ToString("F0") + " mm"),
+   });
+   var features = info.Mutators.Select(m => (string)m.LabelCap).Distinct().ToList();
+   Card(x, y + 8f, CoopUi.T("MapPreview.CardTile"), new[] {
+    (CoopUi.T("MapPreview.Stone"), Find.World.NaturalRockTypesIn(tile).Select(d => d.label).ToCommaList().CapitalizeFirst()),
+    (CoopUi.T("MapPreview.Features"), features.Count == 0 ? "—" : features.ToCommaList()),
+   });
+  }
 
-  var pick = new Rect(inRect.x, y, inRect.width, PickHeight);
+  var pick = new Rect(x, inRect.yMax - PickHeight, SideWidth, PickHeight);
+  Centered(new Rect(x, pick.y - 40f, SideWidth, 36f), CoopUi.T(guest ? "MapPreview.GuestPickTip" : "MapPreview.Note"), CoopUi.Subtle, GameFont.Tiny);
   string pickLabel = CoopUi.T(shown == chosen && !guest ? "MapPreview.PickDone" : "MapPreview.Pick");
   if (CoopUi.PrimaryButton(pick, pickLabel, shown != chosen && !hasMap && !guest)) MapReroll.Send(tile, shown);
   if (guest) TooltipHandler.TipRegion(pick, CoopUi.T("MapPreview.GuestPickTip"));
  }
 
- static void Stat(Rect r, string label, string value) {
-  CoopUi.Panel(r);
-  Centered(new Rect(r.x, r.y + 4f, r.width, 18f), label, CoopUi.Subtle, GameFont.Tiny);
-  Centered(new Rect(r.x, r.y + 22f, r.width, 24f), value, Color.white);
+ /// <summary>A card of "name: value" lines; a value too long for its line goes under the name. Returns its bottom.</summary>
+ static float Card(float x, float y, string header, (string Name, string Value)[] lines) {
+  float width = SideWidth - 2f * CoopUi.CardPad;
+  var heights = lines.Select(l => Text.CalcSize(l.Name).x + Text.CalcSize(l.Value).x + 12f <= width ? 22f : 22f + Text.CalcHeight(l.Value, width)).ToArray();
+  var card = new Rect(x, y, SideWidth, CoopUi.CardHead + 4f + heights.Sum() + 6f);
+  CoopUi.Panel(card);
+  CoopUi.CardTitle(card, header);
+  float line = y + CoopUi.CardHead + 4f;
+  for (int i = 0; i < lines.Length; i++) {
+   var r = new Rect(x + CoopUi.CardPad, line, width, heights[i]);
+   GUI.color = CoopUi.Subtle;
+   Widgets.Label(new Rect(r.x, r.y, width, 22f), lines[i].Name);
+   GUI.color = Color.white;
+   if (heights[i] > 22f) Widgets.Label(new Rect(r.x, r.y + 22f, width, heights[i] - 22f), lines[i].Value);
+   else {
+    Text.Anchor = TextAnchor.UpperRight;
+    Widgets.Label(r, lines[i].Value);
+    Text.Anchor = TextAnchor.UpperLeft;
+   }
+   line += heights[i];
+  }
+  return card.yMax;
+ }
+
+ /// <summary>The game's text without the brackets it comes in when it names dates.</summary>
+ static string GrowingPeriod(PlanetTile tile) {
+  string text = Zone_Growing.GrowingQuadrumsDescription(tile).Trim();
+  return text.StartsWith("(") && text.EndsWith(")") ? text.Substring(1, text.Length - 2) : text;
+ }
+
+ static void Legend(Rect r) {
+  float width = r.width / TilePreview.Soils.Length;
+  Text.Font = GameFont.Tiny;
+  for (int i = 0; i < TilePreview.Soils.Length; i++) {
+   var (key, color) = TilePreview.Soils[i];
+   float x = r.x + i * width;
+   Widgets.DrawBoxSolid(new Rect(x, r.y + 6f, 10f, 10f), color);
+   Widgets.Label(new Rect(x + 14f, r.y + 2f, width - 14f, 20f), CoopUi.T("MapPreview." + key + "Short").Truncate(width - 14f));
+  }
+  Text.Font = GameFont.Small;
+ }
+
+ /// <summary>The ground of the cell under the mouse, in a corner of the picture.</summary>
+ static void UnderCursor(Rect picture, TilePreview.Result map) {
+  if (!Mouse.IsOver(picture)) return;
+  int width = map.Texture!.width, height = map.Texture.height;
+  float scale = Mathf.Min(picture.width / width, picture.height / height);
+  var drawn = new Rect(picture.center.x - width * scale / 2f, picture.center.y - height * scale / 2f, width * scale, height * scale);
+  var mouse = Event.current.mousePosition;
+  if (!drawn.Contains(mouse)) return;
+  int cx = Mathf.Clamp((int)((mouse.x - drawn.x) / scale), 0, width - 1);
+  int cz = Mathf.Clamp((int)((drawn.yMax - mouse.y) / scale), 0, height - 1);
+  int i = cz * width + cx;
+  var terrain = map.Terrain[i];
+  string text = map.Rock[i] ? CoopUi.T("MapPreview.Rock") : terrain == null ? "—"
+   : CoopUi.T("MapPreview.Cell", terrain.LabelCap, terrain.fertility.ToStringPercent());
+  var box = new Rect(drawn.x + 6f, drawn.yMax - 32f, Mathf.Min(drawn.width - 12f, Text.CalcSize(text).x + 20f), 26f);
+  Widgets.DrawBoxSolid(box, new Color(0f, 0f, 0f, 0.75f));
+  Centered(box, text.Truncate(box.width - 8f), Color.white);
  }
 
  static void Centered(Rect r, string text, Color color, GameFont? font = null) {
@@ -332,6 +436,10 @@ internal sealed class TilePreviewWindow : Window {
 
  public override void PostClose() { base.PostClose(); Free(); }
 
- void Free() { if (result?.Texture != null) UnityEngine.Object.Destroy(result.Texture); result = null; }
+ void Free() {
+  if (result?.Texture != null) UnityEngine.Object.Destroy(result.Texture);
+  if (result?.Fertility != null) UnityEngine.Object.Destroy(result.Fertility);
+  result = null;
+ }
 }
 }

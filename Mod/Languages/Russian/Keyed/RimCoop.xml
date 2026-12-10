@@ -445,6 +445,28 @@
   <RimCoop.MapPreview.Size>Размер карты</RimCoop.MapPreview.Size>
   <RimCoop.MapPreview.Note>Руины, растения и животные на превью не показаны.</RimCoop.MapPreview.Note>
   <RimCoop.MapPreview.PickDone>Этот вариант уже выбран</RimCoop.MapPreview.PickDone>
+  <RimCoop.MapPreview.ViewTerrain>Местность</RimCoop.MapPreview.ViewTerrain>
+  <RimCoop.MapPreview.ViewSoil>Плодородие</RimCoop.MapPreview.ViewSoil>
+  <RimCoop.MapPreview.SoilRich>Богатая почва</RimCoop.MapPreview.SoilRich>
+  <RimCoop.MapPreview.SoilNormal>Обычная почва</RimCoop.MapPreview.SoilNormal>
+  <RimCoop.MapPreview.SoilPoor>Бедная почва</RimCoop.MapPreview.SoilPoor>
+  <RimCoop.MapPreview.SoilRichShort>Богатая</RimCoop.MapPreview.SoilRichShort>
+  <RimCoop.MapPreview.SoilNormalShort>Обычная</RimCoop.MapPreview.SoilNormalShort>
+  <RimCoop.MapPreview.SoilPoorShort>Бедная</RimCoop.MapPreview.SoilPoorShort>
+  <RimCoop.MapPreview.SoilNoneShort>Пустая</RimCoop.MapPreview.SoilNoneShort>
+  <RimCoop.MapPreview.RockShort>Горы</RimCoop.MapPreview.RockShort>
+  <RimCoop.MapPreview.WaterShort>Вода</RimCoop.MapPreview.WaterShort>
+  <RimCoop.MapPreview.Rock>Скала</RimCoop.MapPreview.Rock>
+  <RimCoop.MapPreview.Cell>{0} · плодородие {1}</RimCoop.MapPreview.Cell>
+  <RimCoop.MapPreview.Hover>Наведите на карту, чтобы узнать почву в клетке.</RimCoop.MapPreview.Hover>
+  <RimCoop.MapPreview.CardMap>На этой карте</RimCoop.MapPreview.CardMap>
+  <RimCoop.MapPreview.CardClimate>Климат</RimCoop.MapPreview.CardClimate>
+  <RimCoop.MapPreview.CardTile>Клетка планеты</RimCoop.MapPreview.CardTile>
+  <RimCoop.MapPreview.Temperature>Средняя температура</RimCoop.MapPreview.Temperature>
+  <RimCoop.MapPreview.Growing>Сезон посевов</RimCoop.MapPreview.Growing>
+  <RimCoop.MapPreview.Rainfall>Осадки</RimCoop.MapPreview.Rainfall>
+  <RimCoop.MapPreview.Stone>Камень</RimCoop.MapPreview.Stone>
+  <RimCoop.MapPreview.Features>Особенности</RimCoop.MapPreview.Features>
   <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>

@@ -445,6 +445,28 @@
   <RimCoop.MapPreview.Size>Map size</RimCoop.MapPreview.Size>
   <RimCoop.MapPreview.Note>Ruins, plants and animals are not shown in the preview.</RimCoop.MapPreview.Note>
   <RimCoop.MapPreview.PickDone>This variant is picked</RimCoop.MapPreview.PickDone>
+  <RimCoop.MapPreview.ViewTerrain>Terrain</RimCoop.MapPreview.ViewTerrain>
+  <RimCoop.MapPreview.ViewSoil>Fertility</RimCoop.MapPreview.ViewSoil>
+  <RimCoop.MapPreview.SoilRich>Rich soil</RimCoop.MapPreview.SoilRich>
+  <RimCoop.MapPreview.SoilNormal>Normal soil</RimCoop.MapPreview.SoilNormal>
+  <RimCoop.MapPreview.SoilPoor>Poor soil</RimCoop.MapPreview.SoilPoor>
+  <RimCoop.MapPreview.SoilRichShort>Rich</RimCoop.MapPreview.SoilRichShort>
+  <RimCoop.MapPreview.SoilNormalShort>Normal</RimCoop.MapPreview.SoilNormalShort>
+  <RimCoop.MapPreview.SoilPoorShort>Poor</RimCoop.MapPreview.SoilPoorShort>
+  <RimCoop.MapPreview.SoilNoneShort>Barren</RimCoop.MapPreview.SoilNoneShort>
+  <RimCoop.MapPreview.RockShort>Rock</RimCoop.MapPreview.RockShort>
+  <RimCoop.MapPreview.WaterShort>Water</RimCoop.MapPreview.WaterShort>
+  <RimCoop.MapPreview.Rock>Rock</RimCoop.MapPreview.Rock>
+  <RimCoop.MapPreview.Cell>{0} · fertility {1}</RimCoop.MapPreview.Cell>
+  <RimCoop.MapPreview.Hover>Point at the map to see the ground of a cell.</RimCoop.MapPreview.Hover>
+  <RimCoop.MapPreview.CardMap>On this map</RimCoop.MapPreview.CardMap>
+  <RimCoop.MapPreview.CardClimate>Climate</RimCoop.MapPreview.CardClimate>
+  <RimCoop.MapPreview.CardTile>World tile</RimCoop.MapPreview.CardTile>
+  <RimCoop.MapPreview.Temperature>Average temperature</RimCoop.MapPreview.Temperature>
+  <RimCoop.MapPreview.Growing>Growing period</RimCoop.MapPreview.Growing>
+  <RimCoop.MapPreview.Rainfall>Rainfall</RimCoop.MapPreview.Rainfall>
+  <RimCoop.MapPreview.Stone>Stone</RimCoop.MapPreview.Stone>
+  <RimCoop.MapPreview.Features>Features</RimCoop.MapPreview.Features>
   <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
