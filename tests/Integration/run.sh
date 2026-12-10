@@ -86,7 +86,7 @@ dlc_mods_lines() {
 pack_loaded() { local packs=",${QA_PACKS:-royalty,ideology,biotech,anomaly,odyssey},"; [[ "$1" == core || "$packs" == *",$1,"* ]]; }
 
 # --scenarios: desync scenarios (tests/Integration/Scenarios/QaScenarios.cs). Sweeps are named s-<pack>-<what>.
-SCENARIO_CHECKS="s-fire s-explosion s-blood s-filth s-raid s-predator s-disease s-mental s-lightning s-crops s-tame-hunt s-mechanitor s-babies s-slaves s-install-race s-hauling s-roof-collapse"
+SCENARIO_CHECKS="s-fire s-explosion s-blood s-filth s-raid s-predator s-disease s-mental s-lightning s-crops s-tame-hunt s-mechanitor s-babies s-slaves s-install-race s-hauling s-roof-collapse s-dev-droppod"
 pack_loaded biotech && SCENARIO_CHECKS+=" s-beam-target"
 for _pack in core royalty ideology biotech anomaly odyssey; do pack_loaded "$_pack" || continue; for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
@@ -716,7 +716,7 @@ main() {
 	local app="$RIMWORLD_APP" gamedir="$GAME_17"
 	local mod="$gamedir/Mods/RimCoop"
 	rm -rf "$mod"; mkdir -p "$mod"
-	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
+	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures Cheats; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
 	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$mod/Assemblies/"
 	qa_mods_lines
 	rm -rf "$gamedir/Mods/Harmony"; cp -R "$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077" "$gamedir/Mods/Harmony" || { echo "RESULT: FAIL (Harmony mod 2009463077 not found)"; exit 1; }

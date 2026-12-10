@@ -37,7 +37,7 @@ internal static class QaScenarios {
  internal static readonly string[] Sweeps = { "incidents", "conditions", "creatures", "buildings", "items", "abilities" };
  static readonly string[] Handmade = {
   "s-fire", "s-explosion", "s-blood", "s-filth", "s-raid", "s-predator", "s-disease", "s-mental",
-  "s-lightning", "s-crops", "s-tame-hunt", "s-mechanitor", "s-babies", "s-slaves", "s-install-race", "s-hauling", "s-roof-collapse", "s-beam-target",
+  "s-lightning", "s-crops", "s-tame-hunt", "s-mechanitor", "s-babies", "s-slaves", "s-install-race", "s-hauling", "s-roof-collapse", "s-beam-target", "s-dev-droppod",
  };
 
  sealed class PlanStep {
@@ -471,6 +471,26 @@ internal static class QaScenarios {
     var poisoned = Colonists.First();
     poisoned.health.AddHediff(HediffMaker.MakeHediff(HediffDefOf.FoodPoisoning, poisoned));
     return null;
+   }
+   case "s-dev-droppod": {
+    // The game's cheat "Drop pod raid at location": it ends by arming the game's own targeting cursor. The
+    // shared command carries the sender's cell, so the raid must land there at once on every player.
+    var faction = Find.FactionManager.AllFactionsListForReading.Where(f => f.HostileTo(Faction.OfPlayer) && f.def.humanlikeFaction && !f.temporary && !f.Hidden)
+     .OrderBy(f => f.loadID).FirstOrDefault() ?? throw new Exception("no hostile humanlike faction");
+    var cell = FreeCell(near, 3, 3, 12f, 30f);
+    string choices = string.Join("\u001e", new[] { faction.Name + " (" + faction.def.defName + ")", "100 points", "1 tile radius" }
+     .Select(label => "-1\u001d" + label));
+    string? failure = HostOrders.Apply(new Intent {
+     Action = ActionKind.Dialog, Value = (int)DialogSync.Op.Mod, Def = "dev.game", Map = map.uniqueID.ToString(),
+     Option = DevTools.OnePoint + "|" + cell.x + "|" + cell.z + "|" + cell.x + "|" + cell.z + "|Drop pod raid at location...|" + choices,
+    });
+    bool aiming = Find.Targeter.IsTargeting;
+    if (aiming) Find.Targeter.StopTargeting();
+    int pods = map.listerThings.AllThings.Count(t => t.def.defName == "DropPodIncoming" && t.Position.InHorDistOf(cell, 6f));
+    Log.Message("[RimCoop QA SCEN] s-dev-droppod cell " + cell + " pods " + pods + " targeting " + aiming + " result " + (failure ?? "ok"));
+    if (failure != null) return "developer raid refused: " + failure;
+    if (aiming) return "the raid left a local targeting cursor on this player";
+    return pods > 0 ? null : "no drop pod appeared at the chosen cell";
    }
    case "s-raid": {
     var faction = Find.FactionManager.AllFactionsListForReading.Where(f => f.HostileTo(Faction.OfPlayer) && f.def.humanlikeFaction && !f.temporary && !f.Hidden)

@@ -458,6 +458,8 @@ static class GizmoTargeterPatch {
   AccessTools.GetDeclaredMethods(typeof(Targeter)).Where(m => m.Name == nameof(Targeter.BeginTargeting) && m.GetParameters().Any(p => p.ParameterType == typeof(Action<LocalTargetInfo>) && p.Name == "action"));
 
  static bool Prefix(ref Action<LocalTargetInfo> action) {
+  // A shared cheat that aims with the game's cursor ("Drop pod raid at location") gets the sender's cell instead.
+  if (DevTools.CheatWindows != null) { DevTools.CheatAim = action; return false; }
   var replay = GizmoInput.Replaying;
   if (replay != null) {
    if (replay.Target is LocalTargetInfo target && action != null) { replay.Used = true; action(target); }

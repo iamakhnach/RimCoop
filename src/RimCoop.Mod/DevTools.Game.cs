@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using HarmonyLib;
 using LudeonTK;
 using RimCoop.Core;
@@ -28,6 +29,8 @@ internal static partial class DevTools {
  };
  internal static Vector3? CheatMouse;
  internal static CellRect? CheatRect;
+ /// <summary>The action started the game's targeting cursor during a shared run: waiting for a point.</summary>
+ internal static Action<LocalTargetInfo>? CheatAim;
 
  /// <summary>"rect": the action asks for a rectangle; "two": for a second click. Read from what its method does.</summary>
  static string? PointsOf(DebugActionNode node) {
@@ -187,14 +190,21 @@ internal static partial class DevTools {
     continue;
    }
    var tool = DebugTools.curTool;
-   if (tool == null) break;
+   var aim = CheatAim;
+   if (tool == null && aim == null) break;
    if (clicks.Count == 0) {
     if (clicked) break;   // such a tool arms itself again for the next use
     Ask(c, run, "point"); Tell(c, "Dev.GameMore", name); return null;
    }
-   DebugTools.curTool = null;
-   CheatMouse = clicks.Dequeue().ToVector3Shifted();
+   var cell = clicks.Dequeue();
+   CheatMouse = cell.ToVector3Shifted();
    clicked = true;
+   if (aim != null) {
+    CheatAim = null;
+    aim(cell);
+    continue;
+   }
+   DebugTools.curTool = null;
    ((Action)AccessTools.Field(typeof(DebugTool), "clickAction").GetValue(tool))();
   }
   Tell(c, "Dev.GameRan", name);
@@ -234,6 +244,7 @@ internal static partial class DevTools {
    CheatMouse = null;
    CheatRect = null;
    CheatWindows = null;
+   CheatAim = null;
    RectWanted = false;
    DebugTools.curTool = previousTool;
    mapIndex.SetValue(game, previousMap);
@@ -255,6 +266,20 @@ static class CheatWindowPatch {
   if (!(window is FloatMenu) && !name.StartsWith("Dialog_Debug", StringComparison.Ordinal) && !name.StartsWith("Dialog_Dev", StringComparison.Ordinal)) return true;
   DevTools.CheatWindows.Add(window);
   return false;
+ }
+}
+
+/// <summary>
+/// The game's search for a drop pod cell never ends with a radius under 5: its step is then zero. "Drop pod raid at
+/// location" offers such radii, and a shared run would freeze every player, so a cheat searches at least 5 cells out.
+/// </summary>
+[HarmonyPatch]
+static class CheatDropRadiusPatch {
+ static MethodBase TargetMethod() => AccessTools.GetDeclaredMethods(typeof(DropCellFinder))
+  .Single(m => m.Name == nameof(DropCellFinder.TryFindDropSpotNear) && m.GetParameters().Length > 5 && m.GetParameters()[5].ParameterType == typeof(int));
+
+ static void Prefix(ref int __5) {
+  if (DevTools.CheatWindows != null && __5 >= 0 && __5 < 5) __5 = 5;
  }
 }
 
