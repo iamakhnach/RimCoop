@@ -74,6 +74,7 @@ internal static class SettingsPanel {
    End(ref y, "Settings.Player");
 
    Begin(ref y, "Settings.Screen");
+   Check(r, ref y, "Settings.MenuWallpaper", "Settings.MenuWallpaperTip", ref settings.menuWallpaper);
    Check(r, ref y, "Settings.ShowCursors", "Settings.ShowCursorsTip", ref settings.showCursors);
    Check(r, ref y, "Settings.ShowStrip", "Settings.ShowStripTip", ref settings.showPlayerStrip);
    Check(r, ref y, "Settings.ShowMiniMap", "Settings.ShowMiniMapTip", ref settings.showMiniMap);

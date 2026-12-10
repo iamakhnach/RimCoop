@@ -963,6 +963,8 @@
   <RimCoop.Dev.Hint.mental>Вызывает этот срыв у выбранной пешки.</RimCoop.Dev.Hint.mental>
   <RimCoop.Dev.Hint.inspire>Даёт пешке это вдохновение.</RimCoop.Dev.Hint.inspire>
   <RimCoop.Dev.Hint.ideo>Переводит пешку в эту идеологию.</RimCoop.Dev.Hint.ideo>
+  <RimCoop.Settings.MenuWallpaper>Обои RimCoop в главном меню</RimCoop.Settings.MenuWallpaper>
+  <RimCoop.Settings.MenuWallpaperTip>Выключите, чтобы вернуть фон игры. Только на вашем экране.</RimCoop.Settings.MenuWallpaperTip>
   <RimCoop.Settings.ShowMiniMap>Показывать мини-карту</RimCoop.Settings.ShowMiniMap>
   <RimCoop.Settings.ShowMiniMapTip>Карта колонии с курсорами игроков, пингами и быстрым переходом. Только на вашем экране.</RimCoop.Settings.ShowMiniMapTip>
   <RimCoop.MiniMap.Title>Карта</RimCoop.MiniMap.Title>
