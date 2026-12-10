@@ -180,8 +180,6 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>This player only: other players' cursors and selection frames on the map, and the strip with their names.</summary>
  public bool showCursors = true, showPlayerStrip = true;
  public bool showBatteryCharge = true;
- /// <summary>This player only: RimCoop's picture behind the main menu.</summary>
- public bool menuWallpaper = true;
  /// <summary>This player only: the minimap, its size and zoom, and its place (from the right and top edges).</summary>
  public bool showMiniMap = true, miniMapCollapsed;
  public int miniMapSize = 1, miniMapZoom;
@@ -193,7 +191,6 @@ public sealed class RimCoopSettings : ModSettings {
  public bool desyncLogs = true;
  public override void ExposeData() {
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
-  Scribe_Values.Look(ref menuWallpaper, "menuWallpaper", true);
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
   Scribe_Values.Look(ref frameTickBudgetMs, "frameTickBudgetMs", 8f);

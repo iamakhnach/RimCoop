@@ -963,8 +963,6 @@
   <RimCoop.Dev.Hint.mental>Puts the chosen pawn into this mental state.</RimCoop.Dev.Hint.mental>
   <RimCoop.Dev.Hint.inspire>Gives the pawn this inspiration.</RimCoop.Dev.Hint.inspire>
   <RimCoop.Dev.Hint.ideo>Converts the pawn to this ideoligion.</RimCoop.Dev.Hint.ideo>
-  <RimCoop.Settings.MenuWallpaper>RimCoop wallpaper in the main menu</RimCoop.Settings.MenuWallpaper>
-  <RimCoop.Settings.MenuWallpaperTip>Turn off to get the game's own background back. Only on your screen.</RimCoop.Settings.MenuWallpaperTip>
   <RimCoop.Settings.ShowMiniMap>Show the minimap</RimCoop.Settings.ShowMiniMap>
   <RimCoop.Settings.ShowMiniMapTip>A map of the colony with the players' cursors, pings and quick jumps. Only on your screen.</RimCoop.Settings.ShowMiniMapTip>
   <RimCoop.MiniMap.Title>Map</RimCoop.MiniMap.Title>
