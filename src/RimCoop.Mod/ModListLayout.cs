@@ -18,8 +18,9 @@ namespace RimCoop {
 /// </summary>
 internal static class ModListLayout {
  const float MaxExtra=90f,MaxHeight=1000f,TitleHeight=38f;
- // The room between the two lists for their panels' edges (the game leaves 4 points).
- const float Gap=14f,Padding=10f;
+ // The room between the two lists' panels (the game leaves 4 points between the lists), the padding of the
+ // chosen mod's panel and of the lists inside theirs.
+ const float Gap=10f,Padding=10f,ListPadding=6f;
  // What the panels add to the window's width besides the wider lists, so the description keeps its room.
  const float PanelsWidth=Gap-4f+2f*Padding;
  static float Extra=>Mathf.Clamp(Mathf.Floor((UI.screenWidth-Page.StandardSize.x-PanelsWidth-40f)/2f),0f,MaxExtra);
@@ -27,11 +28,13 @@ internal static class ModListLayout {
  // Stand-ins for the numbers written into the page's drawing code.
  static float Column()=>250f+Extra;
  static float SecondColumn()=>Column()+Gap;
- static float Lists()=>2f*Column()+Gap+4f;
+ static float Lists()=>2f*Column()+Gap;
  static float Details()=>Lists()+17f;
  static float SearchWidth()=>Lists()-154f;
  static float SortButton()=>Lists()-150f;
- static float BottomButton()=>150f+2f*Extra/3f;
+ static float Row()=>Column()-2f*ListPadding;
+ // Three buttons and the 4 points between them fill the lists' width; the game's row adds 16 to each.
+ static float BottomButton()=>(Lists()-8f)/3f-16f;
 
  static IEnumerable<CodeInstruction> Replace(IEnumerable<CodeInstruction> code,Dictionary<float,string> numbers){
   foreach(var instruction in code){
@@ -45,9 +48,16 @@ internal static class ModListLayout {
 
  [HarmonyPatch]
  static class Columns {
-  static IEnumerable<MethodBase> TargetMethods()=>new[]{"DoWindowContents","DoModList","DoDraggedMods"}.Select(n=>(MethodBase)AccessTools.Method(typeof(Page_ModsConfig),n));
+  static IEnumerable<MethodBase> TargetMethods()=>new[]{"DoWindowContents","DoDraggedMods"}.Select(n=>(MethodBase)AccessTools.Method(typeof(Page_ModsConfig),n));
   static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)=>Replace(code,new Dictionary<float,string>{
    {250f,nameof(Column)},{254f,nameof(SecondColumn)},{354f,nameof(SearchWidth)},{358f,nameof(SortButton)},{508f,nameof(Lists)},{525f,nameof(Details)}});
+ }
+
+ /// <summary>The rows of a list, kept off the edges of its panel.</summary>
+ [HarmonyPatch(typeof(Page_ModsConfig),"DoModList")]
+ static class Rows {
+  static void Prefix(ref Rect __0){__0.x+=ListPadding;__0.width-=2f*ListPadding;}
+  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)=>Replace(code,new Dictionary<float,string>{{250f,nameof(Row)}});
  }
 
  [HarmonyPatch(typeof(Page_ModsConfig),"DoBottomButtons")]
@@ -65,36 +75,50 @@ internal static class ModListLayout {
   }
  }
 
- /// <summary>The title and the panels behind the lists and the chosen mod; the numbers of mods over them.</summary>
+ /// <summary>The title and the panels behind the lists and the chosen mod.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
  static class Frame {
-  static readonly FieldInfo? Disabled=AccessTools.Field(typeof(Page_ModsConfig),"filteredInactiveModListOrderCached");
-  static readonly FieldInfo? Enabled=AccessTools.Field(typeof(Page_ModsConfig),"filteredActiveModListOrderCached");
-
   // The page draws into a lower rectangle, which leaves the top for the title.
-  static void Prefix(ref Rect __0,out Rect __state){
+  static void Prefix(ref Rect __0){
    var font=Text.Font;Text.Font=GameFont.Medium;
    Widgets.Label(new Rect(__0.x,__0.y-4f,300f,TitleHeight),"Mods".Translate());
    Text.Font=font;
    __0.yMin+=TitleHeight;
-   __state=__0;
    // Where the page puts them: the lists' names at 40, the lists from 70 to 40 above the bottom.
-   float height=__0.height-40f-36f+4f;
-   Widgets.DrawMenuSection(new Rect(__0.x-4f,__0.y+36f,Column()+8f,height));
-   Widgets.DrawMenuSection(new Rect(__0.x+SecondColumn()-4f,__0.y+36f,Column()+8f,height));
+   float height=__0.height-34f-36f;
+   Widgets.DrawMenuSection(new Rect(__0.x,__0.y+34f,Column(),height));
+   Widgets.DrawMenuSection(new Rect(__0.x+SecondColumn(),__0.y+34f,Column(),height));
    Widgets.DrawMenuSection(new Rect(__0.x+Details(),__0.y,__0.width-Details(),__0.height-36f));
   }
+ }
 
-  static void Postfix(Rect __state){
-   Count(__state.x,__state.y,Disabled);
-   Count(__state.x+SecondColumn(),__state.y,Enabled);
+ /// <summary>The names of the two lists, inside their panels, with the number of mods and a line under them.</summary>
+ [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
+ static class Headers {
+  static readonly FieldInfo? Disabled=AccessTools.Field(typeof(Page_ModsConfig),"filteredInactiveModListOrderCached");
+  static readonly FieldInfo? Enabled=AccessTools.Field(typeof(Page_ModsConfig),"filteredActiveModListOrderCached");
+
+  // The method's only labels of translated text are those two names.
+  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code){
+   var label=AccessTools.Method(typeof(Widgets),nameof(Widgets.Label),new[]{typeof(Rect),typeof(TaggedString)});
+   var header=AccessTools.Method(typeof(Headers),nameof(Header));
+   foreach(var instruction in code){
+    if(instruction.Calls(label))instruction.operand=header;
+    yield return instruction;
+   }
   }
 
-  static void Count(float x,float y,FieldInfo? list){
-   if(!(list?.GetValue(null) is ICollection mods))return;
+  static void Header(Rect rect,TaggedString name){
    var anchor=Text.Anchor;var color=GUI.color;
-   Text.Anchor=TextAnchor.UpperRight;GUI.color=Color.gray;
-   Widgets.Label(new Rect(x,y+40f,Column()-6f,30f),mods.Count.ToString());
+   var line=new Rect(rect.x+10f,36f+rect.y-40f,rect.width-20f,28f);
+   Text.Anchor=TextAnchor.MiddleLeft;
+   Widgets.Label(line,name);
+   if((rect.x<1f?Disabled:Enabled)?.GetValue(null) is ICollection mods){
+    Text.Anchor=TextAnchor.MiddleRight;GUI.color=Color.gray;
+    Widgets.Label(line,mods.Count.ToString());
+   }
+   GUI.color=new Color(1f,1f,1f,0.2f);
+   Widgets.DrawLineHorizontal(rect.x+1f,line.yMax+2f,rect.width-2f);
    Text.Anchor=anchor;GUI.color=color;
   }
  }

@@ -150,14 +150,16 @@ internal static class ModCompatBook {
   CoopUi.Panel(r);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 4f, r.height), color);
   Pill(new Rect(r.x + 12f, r.y + (r.height - 28f) / 2f, 32f, 28f), info.Status, false);
-  var button = new Rect(r.xMax - 108f, r.y + (r.height - 30f) / 2f, 100f, 30f);
-  float left = r.x + 52f, width = button.x - left - 2f;
+  var button = new Rect(r.xMax - 108f, r.yMax - 38f, 100f, 30f);
+  float left = r.x + 52f, width = button.x - left - 8f;
   Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = false;
-  Text.Font = GameFont.Tiny; GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(left, r.y + 6f, width, 20f), CoopUi.T("ModCompat.Header").Truncate(width));
+  // The title has the whole width: the button stands beside the verdict under it.
+  Text.Font = GameFont.Small; GUI.color = CoopUi.Accent;
+  float title = r.xMax - left - 8f;
+  Widgets.Label(new Rect(left, r.y + 7f, title, 24f), CoopUi.T("ModCompat.Header").Truncate(title));
   // A long verdict takes two lines of the small print instead of being cut off.
   string status = CoopUi.T("ModCompat.Status." + info.Status);
-  var line = new Rect(left, r.y + 28f, width, r.height - 32f);
+  var line = new Rect(left, r.y + 32f, width, r.height - 34f);
   Text.Font = GameFont.Small; GUI.color = color;
   if (Text.CalcSize(status).x > width) Text.Font = GameFont.Tiny;
   Text.WordWrap = true; Text.Anchor = TextAnchor.MiddleLeft;
