@@ -1018,6 +1018,10 @@
   <RimCoop.Catalog.OpenPage>Страница в Steam</RimCoop.Catalog.OpenPage>
   <RimCoop.Catalog.Enable>Включить</RimCoop.Catalog.Enable>
   <RimCoop.Catalog.Disable>Отключить</RimCoop.Catalog.Disable>
-  <RimCoop.Catalog.EnableTip>Изменение сохранится после «Сохранить и закрыть» в окне модов. Зависимости и порядок проверьте там же.</RimCoop.Catalog.EnableTip>
+  <RimCoop.Catalog.EnableTip>Изменение сохранится после «Сохранить и закрыть» в окне модов. Нужные моды включаются вместе с ним.</RimCoop.Catalog.EnableTip>
   <RimCoop.Catalog.NoDescription>Описания нет.</RimCoop.Catalog.NoDescription>
+  <RimCoop.Catalog.AlsoSubscribed>Подписка и на нужный мод: {0}</RimCoop.Catalog.AlsoSubscribed>
+  <RimCoop.Catalog.FetchRequired>Скачать нужные моды ({0})</RimCoop.Catalog.FetchRequired>
+  <RimCoop.Catalog.Downloads>Скачивается нужный мод «{0}». Включите его после загрузки.</RimCoop.Catalog.Downloads>
+  <RimCoop.Catalog.NotInstalled>Нужный мод «{0}» не установлен, скачать его из Мастерской нельзя.</RimCoop.Catalog.NotInstalled>
 </LanguageData>

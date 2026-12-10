@@ -36,6 +36,11 @@ internal static class CatalogData {
  static readonly List<CallResult<SteamUGCQueryCompleted_t>> queries = new List<CallResult<SteamUGCQueryCompleted_t>>();
  static readonly HttpClient web = new HttpClient { Timeout = TimeSpan.FromSeconds(20), MaxResponseContentBufferSize = 8 * 1024 * 1024 };
  static int waiting;
+ // What the Workshop lists as required by a mod, and the names of everything it has answered about.
+ static readonly Dictionary<ulong, ulong[]> required = new Dictionary<ulong, ulong[]>();
+ static readonly Dictionary<ulong, string> titles = new Dictionary<ulong, string>();
+ // The mods of the subscription in progress, and those among them whose requirements are still asked for.
+ static readonly HashSet<ulong> taken = new HashSet<ulong>(), awaited = new HashSet<ulong>();
  internal static bool Failed;
  internal static bool Waiting => waiting > 0;
 
@@ -52,16 +57,21 @@ internal static class CatalogData {
   }
  }
 
- /// <summary>Asks the Workshop about the mods it has not answered for yet (50 at a time, Steam's limit).</summary>
+ /// <summary>Asks the Workshop about the mods it has not answered for yet.</summary>
  internal static void Ask() {
   if (!SteamManager.Initialized || waiting > 0) return;
-  var missing = Items.Where(i => i.Title.Length == 0).Select(i => new PublishedFileId_t(i.Id)).ToList();
   Failed = false;
+  Query(Items.Where(i => i.Title.Length == 0).Select(i => i.Id).ToList());
+ }
+
+ /// <summary>Details of the given mods, 50 at a time (Steam's limit).</summary>
+ static void Query(List<ulong> ids) {
   try {
-   for (int from = 0; from < missing.Count; from += 50) {
-    var batch = missing.Skip(from).Take(50).ToArray();
+   for (int from = 0; from < ids.Count; from += 50) {
+    var batch = ids.Skip(from).Take(50).Select(id => new PublishedFileId_t(id)).ToArray();
     var query = SteamUGC.CreateQueryUGCDetailsRequest(batch, (uint)batch.Length);
     SteamUGC.SetReturnLongDescription(query, true);
+    SteamUGC.SetReturnChildren(query, true);
     SteamUGC.SetLanguage(query, LanguageDatabase.activeLanguage?.folderName.StartsWith("Russian") == true ? "russian" : "english");
     var call = SteamUGC.SendQueryUGCRequest(query);
     var answer = CallResult<SteamUGCQueryCompleted_t>.Create(Answered);
@@ -72,13 +82,51 @@ internal static class CatalogData {
   } catch (Exception e) { Failed = true; Log.Warning("[RimCoop] Mod catalog: the Workshop could not be asked: " + e.Message); }
  }
 
+ /// <summary>Subscribes to a mod and to everything it requires, and what those require.</summary>
+ internal static void Subscribe(ulong id) {
+  if (!SteamManager.Initialized) return;
+  if (awaited.Count == 0) taken.Clear();
+  Take(id, false);
+ }
+
+ static void Take(ulong id, bool dependency) {
+  if (!taken.Add(id)) return;
+  var file = new PublishedFileId_t(id);
+  if ((SteamUGC.GetItemState(file) & (uint)EItemState.k_EItemStateSubscribed) == 0) {
+   SteamUGC.SubscribeItem(file);
+   if (dependency && titles.ContainsKey(id)) Told(id);
+  }
+  if (required.TryGetValue(id, out var more)) { foreach (var next in more) Take(next, true); return; }
+  awaited.Add(id);
+  Query(new List<ulong> { id });
+ }
+
+ static void Told(ulong id) => Messages.Message(CoopUi.T("Catalog.AlsoSubscribed", titles[id]), MessageTypeDefOf.NeutralEvent, false);
+
+ /// <summary>The Workshop mods a mod requires that this computer is not subscribed to.</summary>
+ internal static List<ulong> Missing(ulong id) =>
+  SteamManager.Initialized && required.TryGetValue(id, out var more)
+   ? more.Where(m => (SteamUGC.GetItemState(new PublishedFileId_t(m)) & (uint)EItemState.k_EItemStateSubscribed) == 0).ToList()
+   : new List<ulong>();
+
  static void Answered(SteamUGCQueryCompleted_t result, bool ioFailure) {
   waiting = Math.Max(0, waiting - 1);
   try {
-   if (ioFailure || result.m_eResult != EResult.k_EResultOK) { Failed = true; return; }
+   if (ioFailure || result.m_eResult != EResult.k_EResultOK) { Failed = true; awaited.Clear(); return; }
    for (uint i = 0; i < result.m_unNumResultsReturned; i++) {
     if (!SteamUGC.GetQueryUGCResult(result.m_handle, i, out var d) || d.m_eResult != EResult.k_EResultOK) continue;
-    var item = Items.FirstOrDefault(x => x.Id == d.m_nPublishedFileId.m_PublishedFileId);
+    ulong id = d.m_nPublishedFileId.m_PublishedFileId;
+    titles[id] = Plain(d.m_rgchTitle);
+    var children = new PublishedFileId_t[d.m_unNumChildren];
+    if (children.Length == 0 || SteamUGC.GetQueryUGCChildren(result.m_handle, i, children, (uint)children.Length))
+     required[id] = children.Select(c => c.m_PublishedFileId).ToArray();
+    // A requirement asked for during a subscription: name it and follow its own requirements.
+    if (awaited.Remove(id)) {
+     var item0 = Items.FirstOrDefault(x => x.Id == id);
+     if (item0 == null) Told(id);
+     if (required.TryGetValue(id, out var more)) foreach (var next in more) Take(next, true);
+    }
+    var item = Items.FirstOrDefault(x => x.Id == id);
     if (item == null) continue;
     item.Title = Plain(d.m_rgchTitle);
     item.Description = Plain(d.m_rgchDescription);
@@ -222,6 +270,31 @@ internal sealed class ModCatalogWindow : Window {
   if (picture != null) GUI.DrawTexture(r, picture, ScaleMode.ScaleToFit);
  }
 
+ /// <summary>
+ /// Turns a mod on together with what it requires. A requirement that is not installed is subscribed to. When
+ /// something else had to be turned on, the list is put in order as the "sort mods" button would.
+ /// </summary>
+ void Enable(ModMetaData mod) {
+  var seen = new HashSet<ModMetaData>();
+  bool added = false;
+  void With(ModMetaData one) {
+   if (!seen.Add(one)) return;
+   one.Active = true;
+   foreach (var need in one.Dependencies) {
+    if (need.IsSatisfied) continue;
+    var found = installed.FirstOrDefault(m => string.Equals(m.PackageIdNonUnique, need.packageId, StringComparison.OrdinalIgnoreCase));
+    if (found != null) { added = true; With(found); continue; }
+    var url = Regex.Match(need.steamWorkshopUrl ?? "", @"(?:id=|CommunityFilePage/)(\d+)");
+    if (url.Success && ulong.TryParse(url.Groups[1].Value, out var id) && SteamManager.Initialized) {
+     CatalogData.Subscribe(id);
+     Messages.Message(CoopUi.T("Catalog.Downloads", need.displayName ?? need.packageId), MessageTypeDefOf.CautionInput, false);
+    } else Messages.Message(CoopUi.T("Catalog.NotInstalled", need.displayName ?? need.packageId), MessageTypeDefOf.RejectInput, false);
+   }
+  }
+  With(mod);
+  if (added) ModsConfig.TrySortMods();
+ }
+
  void DrawDetails(Rect r, CatalogItem item) {
   var mod = Installed(item);
   uint state = State(item);
@@ -248,14 +321,23 @@ internal sealed class ModCatalogWindow : Window {
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("Catalog.UnsubscribeConfirm", item.Name), () => { SteamUGC.UnsubscribeItem(id); installedAt = -10f; }, true));
    }
   } else if (mod == null && SteamManager.Initialized) {
-   if (CoopUi.PrimaryButton(first, T("Catalog.Subscribe"))) SteamUGC.SubscribeItem(new PublishedFileId_t(item.Id));
+   if (CoopUi.PrimaryButton(first, T("Catalog.Subscribe"))) CatalogData.Subscribe(item.Id);
   } else CoopUi.SecondaryButton(first, T(mod != null || subscribed ? "Catalog.IsInstalled" : "Catalog.Subscribe"), false);
   if (CoopUi.SecondaryButton(second, T("Catalog.OpenPage")))
    Application.OpenURL(SteamManager.Initialized ? "steam://url/CommunityFilePage/" + item.Id : "https://steamcommunity.com/sharedfiles/filedetails/?id=" + item.Id);
   y = first.yMax + 6f;
+  // Subscribed or installed, but something it needs is not: offer to fetch it.
+  var missing = (subscribed || mod != null) ? CatalogData.Missing(item.Id) : new List<ulong>();
+  if (missing.Count > 0) {
+   var fetch = new Rect(r.x, y, r.width, 32f);
+   if (CoopUi.PrimaryButton(fetch, CoopUi.T("Catalog.FetchRequired", missing.Count.ToString()))) { foreach (var need in missing) CatalogData.Subscribe(need); }
+   y = fetch.yMax + 6f;
+  }
   if (mod != null && !needed) {
    var toggle = new Rect(r.x, y, r.width, 32f);
-   if (CoopUi.SecondaryButton(toggle, T(mod.Active ? "Catalog.Disable" : "Catalog.Enable"))) mod.Active = !mod.Active;
+   if (CoopUi.SecondaryButton(toggle, T(mod.Active ? "Catalog.Disable" : "Catalog.Enable"))) {
+    if (mod.Active) mod.Active = false; else Enable(mod);
+   }
    TooltipHandler.TipRegion(toggle, T("Catalog.EnableTip"));
    y = toggle.yMax + 6f;
   }

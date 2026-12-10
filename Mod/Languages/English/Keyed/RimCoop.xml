@@ -1018,6 +1018,10 @@
   <RimCoop.Catalog.OpenPage>Steam page</RimCoop.Catalog.OpenPage>
   <RimCoop.Catalog.Enable>Enable</RimCoop.Catalog.Enable>
   <RimCoop.Catalog.Disable>Disable</RimCoop.Catalog.Disable>
-  <RimCoop.Catalog.EnableTip>The change is kept after "Save and close" in the mod window. Check dependencies and order there.</RimCoop.Catalog.EnableTip>
+  <RimCoop.Catalog.EnableTip>The change is kept after "Save and close" in the mod window. The mods it requires are enabled with it.</RimCoop.Catalog.EnableTip>
   <RimCoop.Catalog.NoDescription>No description.</RimCoop.Catalog.NoDescription>
+  <RimCoop.Catalog.AlsoSubscribed>Also subscribed to a required mod: {0}</RimCoop.Catalog.AlsoSubscribed>
+  <RimCoop.Catalog.FetchRequired>Download required mods ({0})</RimCoop.Catalog.FetchRequired>
+  <RimCoop.Catalog.Downloads>Downloading the required mod "{0}". Enable it once it is here.</RimCoop.Catalog.Downloads>
+  <RimCoop.Catalog.NotInstalled>The required mod "{0}" is not installed and has no Workshop link.</RimCoop.Catalog.NotInstalled>
 </LanguageData>
