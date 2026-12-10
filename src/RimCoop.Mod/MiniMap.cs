@@ -60,7 +60,7 @@ internal static class MiniMap {
   } else if (row > 0 || Time.realtimeSinceStartup >= nextPass) Rows(map, size.z / SlicesPerPass + 1);
   Follow(map);
   Glide(map);
-  if (shown.Width > 0f) MiniMapDetail.Update(map, shown);
+  if (shown.Width > 0f) MiniMapDetail.Update(map, shown, Close(map));
  }
 
  /// <summary>Once a frame: the zoom and the centre of the view move smoothly to where they should be.</summary>
@@ -78,6 +78,9 @@ internal static class MiniMap {
    center = Vector2.Lerp(center, new Vector2(camera.x, camera.z), step);
   }
  }
+
+ // More than about nine screen pixels to a cell once the zoom has settled: the far chunks would look blocky.
+ static bool Close(Map map) => pictureRect.width * TargetZoom / map.Size.x > 4.5f;
 
  static bool MouseIn(Rect r) => r.Contains(UI.MousePositionOnUIInverted);
 
@@ -402,7 +405,7 @@ static bool Button(Rect r, string label, string tip) {
   GUI.DrawTextureWithTexCoords(r, picture!, new Rect(view.X / map.Size.x, view.Z / map.Size.z, view.Width / map.Size.x, view.Height / map.Size.z));
 
   shown = view;
-  MiniMapDetail.Draw(map, r, view);
+  MiniMapDetail.Draw(map, r, view, Close(map));
 
   bool Inside(Vector2 p) => p.x >= r.x && p.x <= r.xMax && p.y >= r.y && p.y <= r.yMax;
   Vector2 Edge(Vector2 p) => new Vector2(Mathf.Clamp(p.x, r.x + 4f, r.xMax - 4f), Mathf.Clamp(p.y, r.y + 4f, r.yMax - 4f));

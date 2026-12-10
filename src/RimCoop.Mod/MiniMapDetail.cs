@@ -14,48 +14,64 @@ namespace RimCoop {
 /// one-pixel-a-cell picture, which shows through until a chunk has faded in. Only reads the game.
 /// </summary>
 internal static class MiniMapDetail {
- const int Chunk = 24, Scale = 8, Reach = 5;
- // A terrain texture repeats every 16 cells here: 8 pixels a cell, the same as the chunks.
- const int TerrainPixels = 128, AtlasPixels = 256, SpritePixels = 64;
+ const int Reach = 5;
  const float Fade = 0.25f;
 
  sealed class Piece { public Texture2D Texture = null!; public float Born, At; }
- static readonly Dictionary<(int x, int z), Piece> pieces = new Dictionary<(int, int), Piece>();
+
+ /// <summary>One sharpness: how many pixels a cell gets, how many cells a chunk covers and how large the
+ /// game's textures are read for it. A terrain texture repeats every 16 cells.</summary>
+ sealed class Level {
+  public int Scale, Chunk, Terrain, Atlas, Sprite;
+  public readonly Dictionary<(int x, int z), Piece> Pieces = new Dictionary<(int, int), Piece>();
+ }
+ static readonly Level far = new Level { Scale = 8, Chunk = 24, Terrain = 128, Atlas = 256, Sprite = 64 };
+ static readonly Level near = new Level { Scale = 16, Chunk = 16, Terrain = 256, Atlas = 512, Sprite = 128 };
  static Map? drawn;
  static int sinceRefresh;
 
- static void Reset() {
-  foreach (var p in pieces.Values) UnityEngine.Object.Destroy(p.Texture);
-  pieces.Clear();
+ static void Drop(Level level, IEnumerable<(int, int)> keys) {
+  foreach (var key in keys.ToList()) { UnityEngine.Object.Destroy(level.Pieces[key].Texture); level.Pieces.Remove(key); }
  }
 
- static IEnumerable<(int x, int z)> Visible(MiniMapView view) {
-  for (int z = (int)(view.Z / Chunk); z <= (int)((view.Z + view.Height - 0.01f) / Chunk); z++)
-   for (int x = (int)(view.X / Chunk); x <= (int)((view.X + view.Width - 0.01f) / Chunk); x++) yield return (x, z);
+ static IEnumerable<(int x, int z)> Visible(Level level, MiniMapView view) {
+  for (int z = (int)(view.Z / level.Chunk); z <= (int)((view.Z + view.Height - 0.01f) / level.Chunk); z++)
+   for (int x = (int)(view.X / level.Chunk); x <= (int)((view.X + view.Width - 0.01f) / level.Chunk); x++) yield return (x, z);
  }
 
- internal static void Update(Map map, MiniMapView view) {
-  if (map != drawn) { Reset(); drawn = map; }
-  var visible = Visible(view).ToList();
-  int made = 0;
+ /// <summary>Draws missing chunks for up to a few milliseconds a frame, then keeps the visible ones fresh.</summary>
+ internal static void Update(Map map, MiniMapView view, bool close) {
+  if (map != drawn) { Drop(far, far.Pieces.Keys); Drop(near, near.Pieces.Keys); drawn = map; }
+  var level = close ? near : far;
+  var visible = Visible(level, view).ToList();
+  var watch = System.Diagnostics.Stopwatch.StartNew();
+  bool made = false;
   foreach (var key in visible) {
-   if (pieces.ContainsKey(key)) continue;
-   Render(map, key);
-   if (++made >= 3) return;
+   if (level.Pieces.ContainsKey(key)) continue;
+   Render(map, level, key);
+   made = true;
+   if (watch.ElapsedMilliseconds >= 10) break;
   }
-  if (made > 0 || ++sinceRefresh < 3) return;
-  // Everything is there: bring the oldest one up to date.
+  if (level.Pieces.Count > 96) Drop(level, level.Pieces.Keys.Except(visible));
+  if (made || ++sinceRefresh < 3) return;
   sinceRefresh = 0;
-  var stale = visible.OrderBy(k => pieces.TryGetValue(k, out var p) ? p.At : 0f).FirstOrDefault();
-  if (pieces.TryGetValue(stale, out var old) && Time.realtimeSinceStartup - old.At > 2f) Render(map, stale);
+  var stale = visible.OrderBy(k => level.Pieces.TryGetValue(k, out var p) ? p.At : 0f).FirstOrDefault();
+  if (level.Pieces.TryGetValue(stale, out var old) && Time.realtimeSinceStartup - old.At > 2f) Render(map, level, stale);
  }
 
- internal static void Draw(Map map, Rect r, MiniMapView view) {
+ internal static void Draw(Map map, Rect r, MiniMapView view, bool close) {
   if (map != drawn) return;
+  // The far chunks stay underneath while the near ones appear.
+  Draw(far, r, view);
+  if (close) Draw(near, r, view);
+  GUI.color = Color.white;
+ }
+
+ static void Draw(Level level, Rect r, MiniMapView view) {
   float now = Time.realtimeSinceStartup;
-  foreach (var key in Visible(view)) {
-   if (!pieces.TryGetValue(key, out var piece)) continue;
-   float x0 = key.x * Chunk, z0 = key.z * Chunk, w = piece.Texture.width / (float)Scale, h = piece.Texture.height / (float)Scale;
+  foreach (var key in Visible(level, view)) {
+   if (!level.Pieces.TryGetValue(key, out var piece)) continue;
+   float x0 = key.x * level.Chunk, z0 = key.z * level.Chunk, w = piece.Texture.width / (float)level.Scale, h = piece.Texture.height / (float)level.Scale;
    float left = Mathf.Max(x0, view.X), right = Mathf.Min(x0 + w, view.X + view.Width);
    float bottom = Mathf.Max(z0, view.Z), top = Mathf.Min(z0 + h, view.Z + view.Height);
    if (right <= left || top <= bottom) continue;
@@ -65,7 +81,6 @@ internal static class MiniMapDetail {
    GUI.DrawTextureWithTexCoords(Rect.MinMaxRect(r.x + u0 * r.width, r.y + v0 * r.height, r.x + u1 * r.width, r.y + v1 * r.height), piece.Texture,
     new Rect((left - x0) / w, (bottom - z0) / h, (right - left) / w, (top - bottom) / h));
   }
-  GUI.color = Color.white;
  }
 
  // ---- the game's textures, read back once ----
@@ -92,6 +107,23 @@ internal static class MiniMapDetail {
   return read[(source, size)] = data;
  }
 
+ /// <summary>A smooth sample between four texture pixels, so that nothing turns into blocks when magnified.
+ /// Colour is weighted by opacity: the empty surroundings of a picture do not darken its edge.</summary>
+ static Color32 Sample(Color32[] data, int size, float x, float y, bool wrap) {
+  x -= 0.5f; y -= 0.5f;
+  int x0 = Mathf.FloorToInt(x), y0 = Mathf.FloorToInt(y);
+  float fx = x - x0, fy = y - y0;
+  int x1 = x0 + 1, y1 = y0 + 1;
+  if (wrap) { x0 &= size - 1; x1 &= size - 1; y0 &= size - 1; y1 &= size - 1; }
+  else { x0 = Mathf.Clamp(x0, 0, size - 1); x1 = Mathf.Clamp(x1, 0, size - 1); y0 = Mathf.Clamp(y0, 0, size - 1); y1 = Mathf.Clamp(y1, 0, size - 1); }
+  Color32 a = data[y0 * size + x0], b = data[y0 * size + x1], c = data[y1 * size + x0], d = data[y1 * size + x1];
+  float wa = (1f - fx) * (1f - fy) * a.a, wb = fx * (1f - fy) * b.a, wc = (1f - fx) * fy * c.a, wd = fx * fy * d.a;
+  float sum = wa + wb + wc + wd;
+  if (sum <= 0f) return default;
+  return new Color32((byte)((a.r * wa + b.r * wb + c.r * wc + d.r * wd) / sum), (byte)((a.g * wa + b.g * wb + c.g * wc + d.g * wd) / sum),
+   (byte)((a.b * wa + b.b * wb + c.b * wc + d.b * wd) / sum), (byte)sum);
+ }
+
  // ---- one chunk ----
 
  /// <summary>A picture to lay on the chunk: where (in cells), how big, which part of its texture, tinted how.</summary>
@@ -100,13 +132,14 @@ internal static class MiniMapDetail {
   public float Layer;
  }
 
- static void Render(Map map, (int x, int z) key) {
-  int x0 = key.x * Chunk, z0 = key.z * Chunk;
-  int w = Math.Min(Chunk, map.Size.x - x0), h = Math.Min(Chunk, map.Size.z - z0);
+ static void Render(Map map, Level level, (int x, int z) key) {
+  int Scale = level.Scale;
+  int x0 = key.x * level.Chunk, z0 = key.z * level.Chunk;
+  int w = Math.Min(level.Chunk, map.Size.x - x0), h = Math.Min(level.Chunk, map.Size.z - z0);
   if (w <= 0 || h <= 0) return;
   int width = w * Scale, height = h * Scale;
   var pixels = new Color32[width * height];
-  Ground(map, x0, z0, width, height, pixels);
+  Ground(map, level, x0, z0, width, height, pixels);
 
   var sprites = new List<Sprite>();
   var seen = new HashSet<Thing>();
@@ -116,18 +149,18 @@ internal static class MiniMapDetail {
     if (!cell.InBounds(map) || map.fogGrid.IsFogged(cell)) continue;
     foreach (var thing in map.thingGrid.ThingsListAtFast(cell)) {
      if (!seen.Add(thing)) continue;
-     try { Add(map, thing, sprites); }
+     try { Add(map, level, thing, sprites); }
      catch (Exception e) { Log.WarningOnce("[RimCoop] Minimap: cannot draw " + thing.def.defName + ": " + e.Message, thing.def.shortHash); }
     }
    }
   // Low things first; of two plants the southern one covers the northern one.
   sprites.Sort((a, b) => a.Layer != b.Layer ? a.Layer.CompareTo(b.Layer) : b.Z.CompareTo(a.Z));
-  foreach (var s in sprites) Lay(pixels, width, height, x0, z0, s);
-  Fog(map, x0, z0, width, height, pixels);
+  foreach (var s in sprites) Lay(pixels, width, height, x0, z0, Scale, s);
+  Fog(map, x0, z0, width, height, Scale, pixels);
 
-  if (!pieces.TryGetValue(key, out var piece)) {
+  if (!level.Pieces.TryGetValue(key, out var piece)) {
    var tex = new Texture2D(width, height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };
-   pieces[key] = piece = new Piece { Texture = tex, Born = Time.realtimeSinceStartup };
+   level.Pieces[key] = piece = new Piece { Texture = tex, Born = Time.realtimeSinceStartup };
   }
   piece.Texture.SetPixels32(pixels);
   piece.Texture.Apply(true);
@@ -136,17 +169,18 @@ internal static class MiniMapDetail {
 
  struct Soil { public Color32[]? Texture; public Color Tint; }
 
- static Soil SoilAt(Map map, int x, int z) {
+ static Soil SoilAt(Map map, Level level, int x, int z) {
   var def = map.terrainGrid.TerrainAt(new IntVec3(Mathf.Clamp(x, 0, map.Size.x - 1), 0, Mathf.Clamp(z, 0, map.Size.z - 1)));
   // Water is drawn by a shader of its own: its flat colour here.
   if (def.IsWater) return new Soil { Tint = MiniMap.Ground(def) };
-  var data = Pixels(def.graphic?.MatSingle?.mainTexture, TerrainPixels);
+  var data = Pixels(def.graphic?.MatSingle?.mainTexture, level.Terrain);
   return new Soil { Texture = data, Tint = data == null ? MiniMap.Ground(def) : def.graphic!.color };
  }
 
- static void Ground(Map map, int x0, int z0, int width, int height, Color32[] pixels) {
+ static void Ground(Map map, Level level, int x0, int z0, int width, int height, Color32[] pixels) {
+  int Scale = level.Scale, size = level.Terrain;
   var soils = new Dictionary<(int, int), Soil>();
-  Soil At(int x, int z) { if (!soils.TryGetValue((x, z), out var s)) soils[(x, z)] = s = SoilAt(map, x, z); return s; }
+  Soil At(int x, int z) { if (!soils.TryGetValue((x, z), out var s)) soils[(x, z)] = s = SoilAt(map, level, x, z); return s; }
   for (int py = 0; py < height; py++)
    for (int px = 0; px < width; px++) {
     float wx = x0 + (px + 0.5f) / Scale, wz = z0 + (py + 0.5f) / Scale;
@@ -155,7 +189,7 @@ internal static class MiniMapDetail {
     var soil = At(Mathf.FloorToInt(jx), Mathf.FloorToInt(jz));
     Color color = soil.Tint;
     if (soil.Texture != null) {
-     var t = soil.Texture[(((int)(wz * Scale)) & (TerrainPixels - 1)) * TerrainPixels + (((int)(wx * Scale)) & (TerrainPixels - 1))];
+     var t = Sample(soil.Texture, size, wx * Scale, wz * Scale, wrap: true);
      color = new Color(t.r / 255f * color.r, t.g / 255f * color.g, t.b / 255f * color.b, 1f);
     } else color *= 0.93f + 0.14f * Mathf.PerlinNoise(wx * 0.6f, wz * 0.9f);
     float snow = Mathf.Clamp01(map.snowGrid.GetDepth(new IntVec3(Mathf.Min((int)wx, map.Size.x - 1), 0, Mathf.Min((int)wz, map.Size.z - 1))));
@@ -165,7 +199,7 @@ internal static class MiniMapDetail {
    }
  }
 
- static void Add(Map map, Thing thing, List<Sprite> sprites) {
+ static void Add(Map map, Level level, Thing thing, List<Sprite> sprites) {
   var def = thing.def;
   bool plant = thing is Plant;
   if (!plant && def.category != ThingCategory.Building && def.category != ThingCategory.Item) return;
@@ -173,19 +207,19 @@ internal static class MiniMapDetail {
   if (graphic == null || def.drawerType == DrawerType.None) return;
   var data = def.graphicData;
   if (data != null && data.linkType != LinkDrawerType.None && def.category == ThingCategory.Building) {
-   var atlas = Pixels(graphic.MatSingleFor(thing)?.mainTexture, AtlasPixels);
+   var atlas = Pixels(graphic.MatSingleFor(thing)?.mainTexture, level.Atlas);
    if (atlas == null) return;
    var cell = thing.Position;
    int links = (Linked(map, thing, cell + IntVec3.North) ? 1 : 0) | (Linked(map, thing, cell + IntVec3.East) ? 2 : 0)
     | (Linked(map, thing, cell + IntVec3.South) ? 4 : 0) | (Linked(map, thing, cell + IntVec3.West) ? 8 : 0);
    // The game's link atlas: sixteen tiles by neighbours, each with a margin around the cell.
-   sprites.Add(new Sprite { Texture = atlas, Size = AtlasPixels, X = cell.x + 0.5f, Z = cell.z + 0.5f, Width = 1f, Height = 1f, Tint = thing.DrawColor, Layer = 1f,
+   sprites.Add(new Sprite { Texture = atlas, Size = level.Atlas, X = cell.x + 0.5f, Z = cell.z + 0.5f, Width = 1f, Height = 1f, Tint = thing.DrawColor, Layer = 1f,
     Part = new Rect((links % 4) * 0.25f + 0.03125f, (links / 4) * 0.25f + 0.03125f, 0.1875f, 0.1875f) });
    return;
   }
-  var texture = Pixels(graphic.MatAt(thing.Rotation, thing)?.mainTexture, SpritePixels);
+  var texture = Pixels(graphic.MatAt(thing.Rotation, thing)?.mainTexture, level.Sprite);
   if (texture == null) return;
-  var sprite = new Sprite { Texture = texture, Size = SpritePixels, Tint = thing.DrawColor, Part = new Rect(0f, 0f, 1f, 1f) };
+  var sprite = new Sprite { Texture = texture, Size = level.Sprite, Tint = thing.DrawColor, Part = new Rect(0f, 0f, 1f, 1f) };
   if (thing is Plant p) {
    float size = def.plant.visualSizeRange.LerpThroughRange(p.Growth);
    int id = thing.thingIDNumber;
@@ -213,7 +247,7 @@ internal static class MiniMapDetail {
   return false;
  }
 
- static void Lay(Color32[] pixels, int width, int height, int x0, int z0, in Sprite s) {
+ static void Lay(Color32[] pixels, int width, int height, int x0, int z0, int Scale, in Sprite s) {
   bool sideways = (s.Turn & 1) == 1;
   float w = sideways ? s.Height : s.Width, h = sideways ? s.Width : s.Height;
   float left = (s.X - w / 2f - x0) * Scale, bottom = (s.Z - h / 2f - z0) * Scale;
@@ -228,8 +262,7 @@ internal static class MiniMapDetail {
     else if (s.Turn == 2) (u, v) = (1f - u, 1f - v);
     else if (s.Turn == 3) (u, v) = (v, 1f - u);
     if (s.Flip) u = 1f - u;
-    int tx = Mathf.Clamp((int)((s.Part.x + u * s.Part.width) * s.Size), 0, s.Size - 1), ty = Mathf.Clamp((int)((s.Part.y + v * s.Part.height) * s.Size), 0, s.Size - 1);
-    var t = s.Texture[ty * s.Size + tx];
+    var t = Sample(s.Texture, s.Size, (s.Part.x + u * s.Part.width) * s.Size, (s.Part.y + v * s.Part.height) * s.Size, wrap: false);
     if (t.a < 8) continue;
     float a = t.a / 255f;
     var under = pixels[py * width + px];
@@ -238,7 +271,7 @@ internal static class MiniMapDetail {
  }
 
  /// <summary>Unexplored cells are dark, as in the game, with a soft edge.</summary>
- static void Fog(Map map, int x0, int z0, int width, int height, Color32[] pixels) {
+ static void Fog(Map map, int x0, int z0, int width, int height, int Scale, Color32[] pixels) {
   float Hidden(int x, int z) {
    var cell = new IntVec3(Mathf.Clamp(x, 0, map.Size.x - 1), 0, Mathf.Clamp(z, 0, map.Size.z - 1));
    return map.fogGrid.IsFogged(cell) ? 1f : 0f;
