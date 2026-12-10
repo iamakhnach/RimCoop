@@ -12,21 +12,18 @@ using Verse;
 namespace RimCoop {
 [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoTimespeedControls))]
 internal static class BatteryHud {
- internal const float RowHeight = 46f;
- const float Width = 122f, Height = 40f;
- const float IconWidth = 49f, IconHeight = 27f;   // the drawing's own size
- const float IconScale = 0.6f;                    // and how large it is on screen
+ internal const float RowHeight = 28f;
+ const float Width = 92f, Height = 24f;
+ const float IconWidth = 30f, IconHeight = 18f;
  const int LowPercent = 20, RearmPercent = 25;
  const int CriticalPercent = 10, EmptyPercent = 5;
- // one colour per number of lit bars, from the last one to a full battery
+ // one colour per number of lit bars, from the last one to a full battery; muted, like the game's own icons
  static readonly Color[] Bars = {
-  new Color32(193, 39, 45, 255), new Color32(247, 148, 29, 255), new Color32(255, 221, 21, 255),
-  new Color32(140, 198, 63, 255), new Color32(0, 148, 68, 255),
+  new Color32(176, 68, 56, 255), new Color32(190, 124, 56, 255), new Color32(190, 167, 70, 255),
+  new Color32(142, 162, 74, 255), new Color32(105, 148, 76, 255),
  };
  static readonly Color Red = new Color32(232, 108, 99, 255);
- static readonly Color Mark = new Color32(214, 38, 52, 255);   // the bolt and the exclamation mark
- static readonly Color Fill = new Color(0.08f, 0.09f, 0.10f, 0.78f);
- static readonly Color Edge = new Color(1f, 1f, 1f, 0.16f);
+ static readonly Color Mark = new Color32(210, 82, 68, 255);   // the exclamation mark and the empty bolt
  static Texture2D? bolt, shell;
  static bool warned;
 
@@ -42,7 +39,7 @@ internal static class BatteryHud {
   if (!BatteryCharge.Present) return;
 
   var reading = BatteryCharge.Reading;
-  var panel = new Rect(7f, 5f, Width, Height);
+  var panel = new Rect(7f, 6f, Width, Height);
   if (Event.current.type == EventType.Repaint) {
    Draw(panel, reading);
    WarnWhenLow(reading);
@@ -63,52 +60,24 @@ internal static class BatteryHud {
   Messages.Message(CoopUi.T("Battery.Low", r.Percent), MessageTypeDefOf.CautionInput, historical: false);
  }
 
+ // A row of the game's own resource list: a small icon and a number, no frame around them.
  static void Draw(Rect panel, PowerReading r) {
-  var color = r.Percent < 0 ? CoopUi.Subtle : Low(r) ? Red : r.Percent <= 40 ? Bars[1] : Color.white;
   var previousColor = GUI.color;
   var previousFont = Text.Font;
   var previousAnchor = Text.Anchor;
-  var previousWrap = Text.WordWrap;
   GUI.color = Color.white;
-  Widgets.DrawBoxSolid(panel, Fill);
-  var edge = Edge;
-  if (Low(r)) edge = new Color(Red.r, Red.g, Red.b, 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup, 1f));
-  Widgets.DrawBoxSolidWithOutline(panel, Color.clear, edge);
-  var icon = new Rect(panel.x + 7f, panel.y + (Height - IconHeight * IconScale) / 2f, IconWidth * IconScale, IconHeight * IconScale);
+  var icon = new Rect(panel.x, panel.y + 3f, IconWidth, IconHeight);
   DrawBattery(icon, r);
-
-  // the level, and under it where the power comes from
-  string note = Note(r);
-  float x = icon.xMax + 8f, width = panel.xMax - x - 4f;
-  Text.WordWrap = false;
-  Text.Anchor = TextAnchor.MiddleLeft;
   Text.Font = GameFont.Small;
-  GUI.color = color;
-  Widgets.Label(note.Length > 0 ? new Rect(x, panel.y + 2f, width, 22f) : new Rect(x, panel.y, width, panel.height),
-   r.Percent >= 0 ? r.Percent + "%" : "—");
-  if (note.Length > 0) {
-   Text.Font = GameFont.Tiny;
-   GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(x, panel.y + 20f, width, 18f), note.Truncate(width));
-  }
-  Text.WordWrap = previousWrap;
+  Text.Anchor = TextAnchor.MiddleLeft;
+  GUI.color = r.Percent < 0 ? CoopUi.Subtle : Low(r) ? Red : Color.white;
+  Widgets.Label(new Rect(icon.xMax + 7f, panel.y, panel.xMax - icon.xMax - 7f, panel.height), r.Percent >= 0 ? r.Percent + "%" : "—");
   Text.Anchor = previousAnchor;
   Text.Font = previousFont;
   GUI.color = previousColor;
  }
 
  static string Clock(int minutes) => minutes / 60 + ":" + (minutes % 60).ToString("00");
-
- /// <summary>The short line under the percentage.</summary>
- static string Note(PowerReading r) {
-  switch (r.Source) {
-   case PowerSource.Battery: return r.Minutes > 0 ? CoopUi.T("Battery.NoteLeft", Clock(r.Minutes)) : CoopUi.T("Battery.NoteBattery");
-   case PowerSource.Charging: return r.Minutes > 0 ? CoopUi.T("Battery.NoteToFull", Clock(r.Minutes)) : CoopUi.T("Battery.NoteCharging");
-   case PowerSource.Plugged: return CoopUi.T("Battery.NotePlugged");
-   case PowerSource.Full: return CoopUi.T("Battery.NoteFull");
-   default: return "";
-  }
- }
 
  static string Tip(PowerReading r) {
   if (r.Percent < 0) return CoopUi.T("Battery.Unavailable");
@@ -118,8 +87,8 @@ internal static class BatteryHud {
   return text + "\n\n" + CoopUi.T("Battery.TipSettings");
  }
 
- /// <summary>A white battery lying on its side. Running on its own it shows up to five bars (one red one
- /// from 20%), an exclamation mark from 10% and only a red bolt from 5%; while charging, a dark bolt over
+ /// <summary>A small metal battery on its side. Running on its own it shows up to five bars (one red one
+ /// from 20%), an exclamation mark from 10% and only a red bolt from 5%; while charging, a white bolt over
  /// the bars.</summary>
  static void DrawBattery(Rect icon, PowerReading r) {
   GUI.DrawTexture(icon, Shell());
@@ -132,34 +101,28 @@ internal static class BatteryHud {
   }
   if (onItsOwn && r.Percent <= CriticalPercent) {
    Bar(icon, 0, Bars[0]);
-   Part(icon, 20f, 7f, 4f, 8f, Mark);
-   Part(icon, 20f, 17f, 4f, 3.5f, Mark);
+   Widgets.DrawBoxSolid(new Rect(icon.x + 13f, icon.y + 4f, 2f, 6f), Mark);
+   Widgets.DrawBoxSolid(new Rect(icon.x + 13f, icon.y + 12f, 2f, 2f), Mark);
    return;
   }
   int lit = r.Percent == 0 ? 0 : Mathf.Min(Bars.Length, (r.Percent + 19) / 20);
   for (int i = 0; i < lit; i++) Bar(icon, i, Bars[lit - 1]);
-  if (charging) DrawBolt(icon, new Color(0.14f, 0.12f, 0.13f, 1f));
+  if (charging) DrawBolt(icon, Color.white);
  }
 
- static void Bar(Rect icon, int index, Color color) => Part(icon, 4.5f + 7.5f * index, 4.5f, 6f, 18f, color);
-
- /// <summary>A box given in the drawing's own coordinates.</summary>
- static Rect At(Rect icon, float x, float y, float width, float height) =>
-  new Rect(icon.x + x * IconScale, icon.y + y * IconScale, width * IconScale, height * IconScale);
-
- static void Part(Rect icon, float x, float y, float width, float height, Color color) => Widgets.DrawBoxSolid(At(icon, x, y, width, height), color);
+ static void Bar(Rect icon, int index, Color color) => Widgets.DrawBoxSolid(new Rect(icon.x + 4f + 4f * index, icon.y + 4f, 3f, 10f), color);
 
  static void DrawBolt(Rect icon, Color color) {
-  var at = At(icon, 16f, 4.5f, 12f, 18f);
-  GUI.color = Color.white;
+  var at = new Rect(icon.x + 9.5f, icon.y + 3f, 8f, 12f);
+  GUI.color = new Color(0.05f, 0.05f, 0.05f, 1f);
   GUI.DrawTexture(at.ExpandedBy(1.5f), Bolt());
   GUI.color = color;
   GUI.DrawTexture(at, Bolt());
   GUI.color = Color.white;
  }
 
- /// <summary>The empty battery: a white inside, a thin dark outline with the cap, and a hairline white
- /// rim so the outline reads on a dark screen. Drawn from rounded rectangles, four pixels per point.</summary>
+ /// <summary>The empty battery: a dark outline, a grey metal case with the cap and a dark inside. Drawn
+ /// from rounded rectangles, four pixels per point.</summary>
  static Texture2D Shell() {
   if (shell != null) return shell;
   const int scale = 4, w = (int)IconWidth * scale, h = (int)IconHeight * scale;
@@ -169,16 +132,19 @@ internal static class BatteryHud {
    float ox = Mathf.Max(dx, 0f), oy = Mathf.Max(dy, 0f);
    return Mathf.Sqrt(ox * ox + oy * oy) + Mathf.Min(Mathf.Max(dx, dy), 0f) - round;
   }
-  var dark = new Color(0.14f, 0.12f, 0.13f, 1f);
+  var outline = new Color(0.07f, 0.07f, 0.07f, 1f);
+  var metal = new Color(0.64f, 0.64f, 0.62f, 1f);
+  var dark = new Color(0.17f, 0.17f, 0.17f, 1f);
   var pixels = new Color32[w * h];
   for (int y = 0; y < h; y++)
    for (int x = 0; x < w; x++) {
     var p = new Vector2((x + 0.5f) / scale, (y + 0.5f) / scale);
-    float outline = Mathf.Min(Box(p, 1.5f, 1.5f, 42.5f, 25.5f, 5.5f), Box(p, 41f, 8.5f, 47.5f, 18.5f, 2f));
-    float inside = Box(p, 3f, 3f, 41f, 24f, 4f);
-    var c = Color.Lerp(Color.white, dark, Mathf.Clamp01(0.5f - outline * scale));
-    c = Color.Lerp(c, Color.white, Mathf.Clamp01(0.5f - inside * scale));
-    c.a = Mathf.Clamp01(0.5f - (outline - 0.6f) * scale);
+    float all = Mathf.Min(Box(p, 1f, 1f, 26f, 17f, 3f), Box(p, 25f, 5f, 29.5f, 13f, 1.5f));
+    float body = Mathf.Min(Box(p, 2f, 2f, 25f, 16f, 2f), Box(p, 24f, 6f, 28.5f, 12f, 1f));
+    float inside = Box(p, 3.5f, 3.5f, 23.5f, 14.5f, 1f);
+    var c = Color.Lerp(outline, metal, Mathf.Clamp01(0.5f - body * scale));
+    c = Color.Lerp(c, dark, Mathf.Clamp01(0.5f - inside * scale));
+    c.a = Mathf.Clamp01(0.5f - all * scale);
     pixels[y * w + x] = c;
    }
   shell = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
