@@ -23,7 +23,11 @@ namespace RimCoop {
 ///    names (PawnNameDatabaseSolid) in place and takes the first unused one. Every pawn the host or the
 ///    guest had generated before (in their own games, before the session) moved that order, so new
 ///    pawns got different names on each peer, and with them different relatives, backstories, traits
-///    and gear (QA scenario s-royalty-abilities: thing IDs and pawn masses went apart).
+///    and gear (QA scenario s-royalty-abilities: thing IDs and pawn masses went apart);
+///  - map generation does it too: SymbolResolver_SingleThing shuffles four rotations before it looks for a
+///    place (an ancient shrine's crate landed in another cell), SymbolResolver_EdgeThing does the same for
+///    things put along a wall. One object elsewhere moves every later piece of junk and plant, so a map the
+///    game made during play came out different (QA: Regenerate Map With Landmark, several maps in a row).
 /// While the shared simulation runs, each list is put back into the game's original order right before
 /// the method shuffles it, so the result depends on the shared Rand only. A shuffle of a fixed order is
 /// as random as the vanilla one; single player is not touched.
@@ -37,6 +41,10 @@ static class StaticShuffleDeterminism {
  static readonly FieldInfo mapSingleEdgeCellsSize = AccessTools.Field(typeof(CellFinder), "mapSingleEdgeCellsSize");
  static readonly FieldInfo ingestCardinals = AccessTools.Field(typeof(Toils_Ingest), "cardinals");
  static readonly FieldInfo ingestDiagonals = AccessTools.Field(typeof(Toils_Ingest), "diagonals");
+ static readonly System.Type singleThing = AccessTools.TypeByName("RimWorld.BaseGen.SymbolResolver_SingleThing");
+ static readonly System.Type edgeThing = AccessTools.TypeByName("RimWorld.BaseGen.SymbolResolver_EdgeThing");
+ static readonly FieldInfo singleThingRotations = AccessTools.Field(singleThing, "tmpRotations");
+ static readonly FieldInfo edgeThingRotations = AccessTools.Field(edgeThing, "randomRotations");
 
  static IEnumerable<MethodBase> TargetMethods() {
   yield return AccessTools.Method(typeof(GenAdj), nameof(GenAdj.AdjacentCells8WayRandomized));
@@ -44,9 +52,13 @@ static class StaticShuffleDeterminism {
    if (m.Name == nameof(CellFinder.TryFindRandomAdjacentCell) || m.Name == nameof(CellFinder.TryFindRandomEdgeCellWith)) yield return m;
   yield return AccessTools.Method(typeof(Toils_Ingest), nameof(Toils_Ingest.TryFindAdjacentIngestionPlaceSpot));
   yield return AccessTools.Method(typeof(PawnBioAndNameGenerator), "TryGetRandomUnusedSolidName");
+  // Only the overload that shuffles: it then calls the other one while walking the shuffled rotations.
+  foreach (var m in AccessTools.GetDeclaredMethods(singleThing))
+   if (m.Name == "FindBestSpawnCellForNonItem" && m.GetParameters()[2].ParameterType == typeof(Rot4?).MakeByRefType()) yield return m;
+  yield return AccessTools.Method(edgeThing, "Resolve");
  }
 
- static void Prefix(MethodBase __originalMethod) {
+ static void Prefix(MethodBase __originalMethod, object __instance) {
   if (!Session.InSimulation) return;
   switch (__originalMethod.Name) {
    case nameof(GenAdj.AdjacentCells8WayRandomized):
@@ -60,6 +72,13 @@ static class StaticShuffleDeterminism {
     // Both caches are rebuilt from CellRect.EdgeCells (a fixed order) when they look stale.
     mapEdgeCells.SetValue(null, null);
     mapSingleEdgeCellsSize.SetValue(null, IntVec3.Invalid);
+    break;
+   case "FindBestSpawnCellForNonItem":
+    if (singleThingRotations.GetValue(null) is Rot4[] rotations)
+     new[] { Rot4.North, Rot4.South, Rot4.West, Rot4.East }.CopyTo(rotations, 0);
+    break;
+   case "Resolve":
+    if (edgeThingRotations.GetValue(__instance) is List<int> edge) { edge.Clear(); edge.AddRange(new[] { 0, 1, 2, 3 }); }
     break;
    case "TryGetRandomUnusedSolidName":
     ResetSolidNames();

@@ -36,8 +36,8 @@ internal static partial class DevTools {
   "activatehediffgiver", "addinfectionpathway", "visitorgift", "donextgenstep", "generatepocketmap", "applytechprintonproject",
   "removemutatorfromcurrentmaptile", "basegen/ship_populate", "sketchgen/monument/1", "usegenstep/genstep_randomselector",
   "usescatterer/verse.genstep_scattergroup", "usescatterer/verse.genstep_scattergroupprefabs", "usescatterer/rimworld.genstep_scatterlayout",
-  // With the expansions: the first generated different maps on two players, the second throws in the game's code.
-  "regeneratemapwithlandmark", "spawnstatuecraftedby",
+  // With the expansions this throws in the game's code.
+  "spawnstatuecraftedby",
  };
 
  static bool Fails(DebugActionNode node) {

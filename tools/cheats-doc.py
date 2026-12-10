@@ -65,7 +65,6 @@ FAILING = {
     'addinfectionpathway': 'ошибка в коде игры (проверено без DLC)',
     'donextgenstep': 'ошибка шага генерации карты',
     'generatepocketmap': 'ошибка генерации на всех трёх проверенных вариантах',
-    'regeneratemapwithlandmark': 'у двух игроков получились разные карты (рассинхрон)',
     'spawnstatuecraftedby': 'ошибка в коде игры',
 }
 
