@@ -73,6 +73,7 @@ internal static class QaScenarios {
   if (only?.Contains("s-step-loop") == true) steps.Add(new PlanStep { Check = "s-step-loop", Command = "tickfault:100", Ticks = 900 });
   if (only?.Contains("s-dev-cheats") == true) {
    var cheats = DevTools.QaCheats().Select((entry, i) => i + "\u001f" + entry).ToList();
+   DevTools.QaDumpCheats();
    Log.Message("[RimCoop QA CHEAT] " + cheats.Count + " runs");
    foreach (var entry in cheats) Log.Message("[RimCoop QA CHEAT] listed " + string.Join(" > ", entry.Split('\u001f').Skip(2)));
    int from = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatfrom", out var f) ? int.Parse(f) : 0;

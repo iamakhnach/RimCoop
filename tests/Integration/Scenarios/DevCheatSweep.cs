@@ -31,6 +31,23 @@ internal static partial class DevTools {
   return found.OrderBy(e => e.Contains("\u001fDestroy Map") ? 1 : 0).ToList();
  }
 
+ /// <summary>Every cheat of the game with what the window does with it, one log line each (source of docs/CHEATS.md).</summary>
+ internal static void QaDumpCheats() {
+  var root = ActionsRoot(true);
+  if (root == null) return;
+  root.TrySetupChildren();
+  foreach (var node in root.children) {
+   string name = CheatNames.Normal(node.label), spot = SpotOf(node.label, node.category);
+   string verdict = OwnTools.Contains(name) ? "own" : spot.Length == 0 ? "category"
+    : Unshared.Any(word => node.label.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0) ? "local"
+    : node.actionType == DebugActionType.ToolWorld ? "world"
+    : Broken.Contains(name) || Fails(node) ? "failing" : name == "incrementtime" ? "clock"
+    : !node.VisibleNow ? "hidden" : node.childGetter == null && node.children.Count == 0 && node.action == null && node.pawnAction == null ? "empty" : "yes";
+   string shown = CheatNames.Of(node.LabelNow);
+   Log.Message("[RimCoop QA DOC] " + string.Join("\t", verdict, node.category, spot, node.label, shown, name).Replace("\n", " "));
+  }
+ }
+
  /// <summary>Runs one sweep entry on this peer, inside a shared command.</summary>
  internal static void QaCheat(string entry, Map map, Pawn colonist, IntVec3 free) {
   var parts = entry.Split('\u001f');
