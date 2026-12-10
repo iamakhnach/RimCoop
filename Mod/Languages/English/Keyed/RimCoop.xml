@@ -986,4 +986,5 @@
   <RimCoop.MiniMap.Colonists>colonists</RimCoop.MiniMap.Colonists>
   <RimCoop.MiniMap.Enemies>enemies</RimCoop.MiniMap.Enemies>
   <RimCoop.MiniMap.Zoom>zoom</RimCoop.MiniMap.Zoom>
+  <RimCoop.MiniMap.Downed>downed</RimCoop.MiniMap.Downed>
 </LanguageData>

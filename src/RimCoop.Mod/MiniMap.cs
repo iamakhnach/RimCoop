@@ -22,7 +22,7 @@ internal static class MiniMap {
  static bool dragging, moving, pingMode;
  static Vector2 grab;
  static Vector2 center;          // what a zoomed view is centred on; held still while the mouse is on the picture
- static string follow = "";      // the player whose view this camera follows
+ static int follow = -1;         // the colour (place in the session) of the player whose view this camera follows
  static int enemyIndex;
 
  static RimCoopSettings Settings => RimCoopSettings.Current;
@@ -49,7 +49,7 @@ internal static class MiniMap {
    pixels = new Color32[size.x * size.z];
    pictured = map; row = 0;
    center = new Vector2(Find.CameraDriver.MapPosition.x, Find.CameraDriver.MapPosition.z);
-   follow = "";
+   follow = -1;
    Rows(map, size.z);
   } else if (row > 0 || Time.realtimeSinceStartup >= nextPass) Rows(map, size.z / SlicesPerPass + 1);
   Follow(map);
@@ -68,7 +68,8 @@ internal static class MiniMap {
 
  static bool Raised(Map map, int x, int z) {
   var cell = new IntVec3(x, 0, z);
-  if (!cell.InBounds(map) || map.fogGrid.IsFogged(cell)) return false;
+  if (!cell.InBounds(map)) return false;
+  if (map.fogGrid.IsFogged(cell)) return true;
   var edifice = map.edificeGrid[cell];
   return edifice != null && edifice.def.passability == Traversability.Impassable;
  }
@@ -98,8 +99,14 @@ internal static class MiniMap {
  // Light from the north west: raised cells are bright on that side and cast a shadow to the south east.
  static Color32 CellColor(Map map, int x, int z) {
   var cell = new IntVec3(x, 0, z);
-  // Unexplored cells are the insides of mountains: slate with a faint grain, not a black hole.
-  if (map.fogGrid.IsFogged(cell)) return (x * 7 + z * 13) % 11 < 3 ? new Color32(58, 60, 70, 255) : new Color32(52, 54, 63, 255);
+  // Unexplored cells are the insides of mountains: warm stone in soft patches, lit along the north west slopes.
+  if (map.fogGrid.IsFogged(cell)) {
+   var stone = Color.Lerp(Rgb(62, 56, 54), Rgb(96, 87, 78), Mathf.PerlinNoise(x * 0.085f, z * 0.085f));
+   stone *= 0.92f + 0.16f * Mathf.PerlinNoise(x * 0.37f + 40f, z * 0.37f + 40f);
+   stone *= !Raised(map, x - 2, z + 2) ? 1.4f : !Raised(map, x + 2, z - 2) ? 0.7f : 1f;
+   stone.a = 1f;
+   return stone;
+  }
   var edifice = map.edificeGrid[cell];
   bool rock = edifice != null && edifice.def.building != null && edifice.def.building.isNaturalRock;
   bool raised = edifice != null && edifice.def.passability == Traversability.Impassable;
@@ -121,7 +128,9 @@ internal static class MiniMap {
 
  // ---- markers ----
 
- struct Mark { public Vector2 At; public Color Color; public float Size; public string Name; }
+ struct Mark { public Vector2 At; public Color Color; public float Size; public string Name; public int Rank; public bool Drafted; }
+ // Rank decides what is drawn on top, and who pulses.
+ const int Colonist = 1, Enemy = 2, Hurt = 3;
  static int colonistCount, enemyCount;
  static readonly List<Mark> marks = new List<Mark>();
  static float nextMarks;
@@ -137,13 +146,20 @@ internal static class MiniMap {
   foreach (var p in map.mapPawns.AllPawnsSpawned) {
    if (p.Position.Fogged(map)) continue;
    var mark = new Mark { At = Center(p.Position), Size = 7f, Name = p.LabelShortCap };
-   if (Hostile(p)) { mark.Color = new Color(1f, 0.25f, 0.2f); mark.Size = 8f; enemyCount++; }
-   else if (p.IsColonist) { mark.Color = new Color(0.45f, 1f, 0.45f); colonistCount++; }
+   if (Hostile(p)) { mark.Color = new Color(1f, 0.25f, 0.2f); mark.Size = 8f; mark.Rank = Enemy; enemyCount++; }
+   else if (p.IsColonist) {
+    mark.Color = p.Downed ? new Color(1f, 0.6f, 0.1f) : new Color(0.45f, 1f, 0.45f);
+    mark.Rank = p.Downed ? Hurt : Colonist;
+    mark.Drafted = p.Drafted;
+    if (p.Downed) mark.Name += " — " + CoopUi.T("MiniMap.Downed");
+    colonistCount++;
+   }
    else if (p.Faction == Faction.OfPlayer) { mark.Color = new Color(0.85f, 0.75f, 0.45f); mark.Size = 5f; }
    else if (p.RaceProps.Humanlike) mark.Color = new Color(0.92f, 0.92f, 0.92f);
    else continue;
    marks.Add(mark);
   }
+  marks.Sort((a, b) => a.Rank.CompareTo(b.Rank));
  }
 
  static Vector2 Center(IntVec3 c) => new Vector2(c.x + 0.5f, c.z + 0.5f);
@@ -235,7 +251,8 @@ internal static class MiniMap {
   float side = Sizes[Mathf.Clamp(settings.miniMapSize, 0, Sizes.Length - 1)];
   float height = side * map.Size.z / map.Size.x;
   var players = Session.OtherCursors.ToList();
-  float card = players.Count > 0 ? CoopUi.CardHead + 4f + players.Count * Chip + 6f : 0f;
+  var roster = Session.Players;
+  float card = roster.Count > 0 ? CoopUi.CardHead + 4f + roster.Count * Chip + 6f : 0f;
   float full = settings.miniMapCollapsed ? Header + 4f : Header + height + Space + Tiles + Space + Bar + (card > 0f ? Space + card : 0f) + Pad;
   float width = side + 2f * Pad;
   var panel = new Rect(Mathf.Clamp(UI.screenWidth - width - settings.miniMapRight, 0f, Math.Max(0f, UI.screenWidth - width)),
@@ -251,7 +268,7 @@ internal static class MiniMap {
    Stats(tiles);
    var bar = new Rect(r.x, tiles.yMax + Space, side, Bar);
    Tools(map, bar);
-   if (card > 0f) Chips(CoopUi.Section(new Rect(r.x, bar.yMax + Space, side, card), CoopUi.T("Players", players.Count)), players);
+   if (card > 0f) Chips(CoopUi.Section(new Rect(r.x, bar.yMax + Space, side, card), CoopUi.T("Players", roster.Count)), roster, players);
   }
   // Nothing under the panel gets its clicks or the wheel.
   var ev = Event.current;
@@ -285,7 +302,7 @@ static bool Button(Rect r, string label, string tip) {
   TooltipHandler.TipRegion(title, CoopUi.T("MiniMap.Help"));
 
   if (Button(resize, new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"))) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; Save(); }
-  if (Button(collapse, settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"))) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = ""; dragging = false; Save(); }
+  if (Button(collapse, settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"))) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = -1; dragging = false; Save(); }
 
   // The title bar moves the panel.
   var ev = Event.current;
@@ -350,9 +367,13 @@ static bool Button(Rect r, string label, string tip) {
   Collect(map);
   var mouse = ev.mousePosition;
   string hovered = "";
+  float beat = (Time.realtimeSinceStartup * 1.1f) % 1f;
   foreach (var m in marks) {
    var at = Place(r, view, m.At);
-   if (!Inside(at)) continue;
+   // Enemies and downed colonists outside a zoomed view stay on its edge, so the direction is clear.
+   if (!Inside(at)) { if (m.Rank < Enemy) continue; at = Edge(at); }
+   if (m.Rank >= Enemy) Draw(at, m.Size + 12f * beat, new Color(m.Color.r, m.Color.g, m.Color.b, 0.9f * (1f - beat)), hollow: true);
+   if (m.Drafted) Draw(at, m.Size + 7f, Color.white, hollow: true);
    Draw(at, m.Size, m.Color);
    if (over && m.Name.Length > 0 && (at - mouse).sqrMagnitude < 36f) hovered = m.Name;
   }
@@ -363,6 +384,13 @@ static bool Button(Rect r, string label, string tip) {
   var b = Place(r, view, new Vector2(seen.maxX + 1, seen.minZ));
   var frame = Rect.MinMaxRect(Mathf.Max(a.x, r.x), Mathf.Max(a.y, r.y), Mathf.Min(b.x, r.xMax), Mathf.Min(b.y, r.yMax));
   if (frame.width > 2f && frame.height > 2f) { GUI.color = new Color(1f, 1f, 1f, 0.85f); Widgets.DrawBox(frame); GUI.color = Color.white; }
+  // A faint frame under the mouse: where a click would take the camera.
+  if (over && !dragging && !pingMode) {
+   float w = Mathf.Min((seen.Width) / view.Width * r.width, r.width), h = Mathf.Min((seen.Height) / view.Height * r.height, r.height);
+   GUI.color = new Color(1f, 1f, 1f, 0.35f);
+   Widgets.DrawBox(new Rect(Mathf.Clamp(mouse.x - w / 2f, r.x, r.xMax - w), Mathf.Clamp(mouse.y - h / 2f, r.y, r.yMax - h), w, h));
+   GUI.color = Color.white;
+  }
 
   // The other players: a ring where each one looks and a dot with the name where their mouse is.
   foreach (var c in players) {
@@ -404,7 +432,7 @@ static bool Button(Rect r, string label, string tip) {
   if (ev.type == EventType.MouseDown && over) {
    var (x, z) = Under();
    if (ev.button == 1 || ev.button == 0 && (pingMode || ev.alt)) { CoopChat.SendPing(map, new IntVec3((int)x, 0, (int)z)); pingMode = false; }
-   else if (ev.button == 0) { dragging = true; follow = ""; Jump(x, z); }
+   else if (ev.button == 0) { dragging = true; follow = -1; Jump(x, z); }
    ev.Use();
   }
   if (!dragging) return;
@@ -415,7 +443,7 @@ static bool Button(Rect r, string label, string tip) {
  static void Jump(float x, float z) => Find.CameraDriver.JumpToCurrentMapLoc(new Vector3(x, 0f, z));
 
  static void JumpTo(IntVec3 cell) {
-  follow = "";
+  follow = -1;
   center = Center(cell);
   Find.CameraDriver.JumpToCurrentMapLoc(cell);
  }
@@ -456,17 +484,21 @@ static bool Button(Rect r, string label, string tip) {
  }
 
  /// <summary>A line per player, drawn like the session window's: click looks where they look, right click follows them until clicked again.</summary>
- static void Chips(Rect r, List<CursorInfo> players) {
-  foreach (var c in players) {
+ static void Chips(Rect r, IReadOnlyList<RosterEntry> roster, List<CursorInfo> players) {
+  // A player's place in the session is also the colour of their cursor.
+  for (int i = 0; i < roster.Count; i++, r.y += Chip) {
+   var player = roster[i];
+   var c = player.You ? null : players.FirstOrDefault(o => o.Color == i);
    var row = new Rect(r.x, r.y, r.width, Chip - 3f);
-   bool followed = follow == c.Name;
-   var color = Session.CursorColor(c.Color);
+   bool followed = c != null && follow == c.Color;
+   var color = Session.CursorColor((byte)i);
    Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.24f));
-   if (followed || Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, followed ? 0.1f : 0.06f));
+   if (followed || c != null && Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, followed ? 0.1f : 0.06f));
    Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), color);
    Widgets.DrawBoxSolid(new Rect(row.x + 8f, row.center.y - 5f, 10f, 10f), color);
-   var map = Find.Maps.FirstOrDefault(m => m.uniqueID == c.Map);
-   var (state, tint) = c.World ? (CoopUi.T("MiniMap.OnWorld"), CoopUi.Subtle) : map != Find.CurrentMap ? (CoopUi.T("MiniMap.OtherMap"), CoopUi.Subtle)
+   var map = c == null ? null : Find.Maps.FirstOrDefault(m => m.uniqueID == c.Map);
+   var (state, tint) = c == null ? player.State == RosterState.Playing ? (CoopUi.T("StatePlaying"), CoopUi.Good) : (CoopUi.T(player.State == RosterState.Loading ? "StateLoading" : "StateConnecting"), CoopUi.Warn)
+    : c.World ? (CoopUi.T("MiniMap.OnWorld"), CoopUi.Subtle) : map != Find.CurrentMap ? (CoopUi.T("MiniMap.OtherMap"), CoopUi.Subtle)
     : followed ? (CoopUi.T("MiniMap.Following"), CoopUi.Accent) : (CoopUi.T("StatePlaying"), CoopUi.Good);
    Text.Font = GameFont.Tiny;
    float right = Text.CalcSize(state).x + 6f;
@@ -476,25 +508,26 @@ static bool Button(Rect r, string label, string tip) {
    GUI.color = Color.white;
    Text.Font = GameFont.Small;
    Text.Anchor = TextAnchor.MiddleLeft;
-   Widgets.Label(new Rect(row.x + 24f, row.y, row.width - right - 28f, row.height), c.Name.Truncate(row.width - right - 28f));
+   string name = player.Name + (player.You ? " " + CoopUi.T("You") : "");
+   Widgets.Label(new Rect(row.x + 24f, row.y, row.width - right - 28f, row.height), name.Truncate(row.width - right - 28f));
    Text.Anchor = TextAnchor.UpperLeft;
-   TooltipHandler.TipRegion(row, CoopUi.T("MiniMap.PlayerTip", c.Name));
+   if (c == null) continue;
+   TooltipHandler.TipRegion(row, CoopUi.T("MiniMap.PlayerTip", player.Name));
    var ev = Event.current;
    if (ev.type == EventType.MouseDown && Mouse.IsOver(row)) {
-    if (ev.button == 1) follow = followed ? "" : c.Name;
-    else if (ev.button == 0) { follow = ""; if (!c.World && map != null) CameraJumper.TryJump(new GlobalTargetInfo(new IntVec3((int)c.CamX, 0, (int)c.CamZ), map)); }
+    if (ev.button == 1) follow = followed ? -1 : c.Color;
+    else if (ev.button == 0) { follow = -1; if (!c.World && map != null) CameraJumper.TryJump(new GlobalTargetInfo(new IntVec3((int)c.CamX, 0, (int)c.CamZ), map)); }
     ev.Use();
    }
-   r.y += Chip;
   }
  }
 
  // Following ends when the player leaves this map, or this player moves the camera with the keys.
  static void Follow(Map map) {
-  if (follow.Length == 0) return;
-  var c = Session.OtherCursors.FirstOrDefault(o => o.Name == follow);
+  if (follow < 0) return;
+  var c = Session.OtherCursors.FirstOrDefault(o => o.Color == follow);
   bool own = KeyBindingDefOf.MapDolly_Left.IsDown || KeyBindingDefOf.MapDolly_Right.IsDown || KeyBindingDefOf.MapDolly_Up.IsDown || KeyBindingDefOf.MapDolly_Down.IsDown;
-  if (own || c == null || c.World || c.Map != map.uniqueID) { follow = ""; return; }
+  if (own || c == null || c.World || c.Map != map.uniqueID) { follow = -1; return; }
   var now = Find.CameraDriver.MapPosition;
   var to = Vector2.Lerp(new Vector2(now.x, now.z), new Vector2(c.CamX, c.CamZ), 1f - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 6f));
   Jump(to.x, to.y);

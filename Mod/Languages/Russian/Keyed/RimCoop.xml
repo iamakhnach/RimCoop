@@ -986,4 +986,5 @@
   <RimCoop.MiniMap.Colonists>колонистов</RimCoop.MiniMap.Colonists>
   <RimCoop.MiniMap.Enemies>врагов</RimCoop.MiniMap.Enemies>
   <RimCoop.MiniMap.Zoom>масштаб</RimCoop.MiniMap.Zoom>
+  <RimCoop.MiniMap.Downed>без сознания или ранен</RimCoop.MiniMap.Downed>
 </LanguageData>
