@@ -439,7 +439,12 @@
   <RimCoop.MapPreview.HasMap>На этом тайле уже есть карта.</RimCoop.MapPreview.HasMap>
   <RimCoop.MapPreview.Making>Строим превью…</RimCoop.MapPreview.Making>
   <RimCoop.MapPreview.Failed>Не удалось построить превью: {0}</RimCoop.MapPreview.Failed>
-  <RimCoop.MapPreview.Stats>Горы {0}%, вода {1}%. Без руин, растений и животных.</RimCoop.MapPreview.Stats>
+  <RimCoop.MapPreview.GuestBadge>Только просмотр</RimCoop.MapPreview.GuestBadge>
+  <RimCoop.MapPreview.Mountains>Горы</RimCoop.MapPreview.Mountains>
+  <RimCoop.MapPreview.Water>Вода</RimCoop.MapPreview.Water>
+  <RimCoop.MapPreview.Size>Размер карты</RimCoop.MapPreview.Size>
+  <RimCoop.MapPreview.Note>Руины, растения и животные на превью не показаны.</RimCoop.MapPreview.Note>
+  <RimCoop.MapPreview.PickDone>Этот вариант уже выбран</RimCoop.MapPreview.PickDone>
   <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>

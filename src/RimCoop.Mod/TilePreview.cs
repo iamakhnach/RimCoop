@@ -216,7 +216,7 @@ internal sealed class TilePreviewWindow : Window {
  int generatedFor = -1;   // the variant the texture shows
  TilePreview.Result? result;
 
- public override Vector2 InitialSize => new Vector2(560f, 680f);
+ public override Vector2 InitialSize => new Vector2(560f, Mathf.Min(780f, UI.screenHeight - 20f));
 
  internal TilePreviewWindow(PlanetTile tile) {
   this.tile = tile;
@@ -237,38 +237,97 @@ internal sealed class TilePreviewWindow : Window {
   Log.Message("[RimCoop] Map preview of tile " + tile + ", variant " + shown + ": " + result.Millis.ToString("F0") + " ms" + (result.Error != null ? ", error " + result.Error : "") + ".");
  }
 
+ const float Header = 62f, NavHeight = 40f, StatHeight = 50f, NoteHeight = 22f, PickHeight = 42f;
+ const float Footer = 8f + NavHeight + 8f + StatHeight + 4f + NoteHeight + 6f + PickHeight;
+
  public override void DoWindowContents(Rect inRect) {
   int chosen = RerolledMapSeeds.Get()?.Count(tile) ?? 0;
-  float y = inRect.y;
-  Text.Font = GameFont.Medium;
-  Widgets.Label(new Rect(inRect.x, y, inRect.width - 30f, 32f), CoopUi.T("MapPreview.Title"));
-  Text.Font = GameFont.Small;
-  y += 34f;
-  string variant = shown == 0 ? CoopUi.T("MapPreview.Original") : CoopUi.T("MapPreview.Variant", shown);
   // A guest on the copied starting site page only looks: the variant is the host's to pick.
-  string state = SetupMirror.Active ? CoopUi.T("MapPreview.GuestLooks") : shown == chosen ? CoopUi.T("MapPreview.Chosen") : CoopUi.T("MapPreview.NotChosen");
-  Widgets.Label(new Rect(inRect.x, y, inRect.width, 24f), variant + " · " + state);
-  y += 28f;
-  float side = Mathf.Min(inRect.width, inRect.height - (y - inRect.y) - 80f);
-  var picture = new Rect(inRect.x + (inRect.width - side) / 2f, y, side, side);
-  Widgets.DrawBoxSolid(picture, new Color(0.1f, 0.1f, 0.1f));
-  if (MapReroll.HasMap(tile)) Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.HasMap"));
-  else if (generatedFor != shown || result == null) {
-   Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.Making"));
-   LoadingMascot.Draw(new Rect(picture.x, picture.center.y - 44f, picture.width, 88f), LoadingMascot.Scene.Map);
+  bool guest = SetupMirror.Active;
+  bool hasMap = MapReroll.HasMap(tile);
+  bool ready = !hasMap && generatedFor == shown && result != null;
+
+  // header: title, what kind of tile it is, and whether the variant on screen is the picked one
+  var (badge, color) = guest ? (CoopUi.T("MapPreview.GuestBadge"), CoopUi.Warn)
+   : shown == chosen ? (CoopUi.T("MapPreview.Chosen").CapitalizeFirst(), CoopUi.Good)
+   : (CoopUi.T("MapPreview.NotChosen").CapitalizeFirst(), CoopUi.Subtle);
+  float badgeWidth = Text.CalcSize(badge).x + 24f;
+  var badgeRect = new Rect(inRect.xMax - 34f - badgeWidth, inRect.y + 2f, badgeWidth, 28f);
+  Text.Font = GameFont.Medium;
+  Widgets.Label(new Rect(inRect.x, inRect.y, badgeRect.x - inRect.x - 8f, 32f), CoopUi.T("MapPreview.Title"));
+  Text.Font = GameFont.Small;
+  Widgets.DrawBoxSolid(badgeRect, new Color(color.r, color.g, color.b, 0.16f));
+  GUI.color = new Color(color.r, color.g, color.b, 0.7f);
+  Widgets.DrawBox(badgeRect);
+  Centered(badgeRect, badge, color);
+  var info = Find.WorldGrid[tile];
+  if (info != null) {
+   string about = info.PrimaryBiome.LabelCap;
+   if (info.hilliness != Hilliness.Undefined) about += " · " + info.hilliness.GetLabelCap();
+   GUI.color = CoopUi.Subtle;
+   Widgets.Label(new Rect(inRect.x, inRect.y + 32f, inRect.width, 24f), about.Truncate(inRect.width));
+   GUI.color = Color.white;
   }
-  else if (result.Texture != null) GUI.DrawTexture(picture, result.Texture, ScaleMode.ScaleToFit);
-  else Widgets.Label(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"));
-  y = picture.yMax + 8f;
-  if (result?.Texture != null && result.Cells > 0)
-   Widgets.Label(new Rect(inRect.x, y, inRect.width, 24f), CoopUi.T("MapPreview.Stats", Mathf.RoundToInt(100f * result.Mountain / result.Cells), Mathf.RoundToInt(100f * result.Water / result.Cells)).Colorize(CoopUi.Subtle));
-  y += 30f;
-  float w = (inRect.width - 20f) / 3f;
-  if (Widgets.ButtonText(new Rect(inRect.x, y, w, 34f), "◀ " + CoopUi.T("MapPreview.Previous"), active: shown > 0)) shown--;
-  if (Widgets.ButtonText(new Rect(inRect.x + w + 10f, y, w, 34f), CoopUi.T("MapPreview.Next") + " ▶")) shown++;
-  var pick = new Rect(inRect.x + 2f * (w + 10f), y, w, 34f);
-  if (Widgets.ButtonText(pick, CoopUi.T("MapPreview.Pick"), active: shown != chosen && !MapReroll.HasMap(tile) && !SetupMirror.Active)) MapReroll.Send(tile, shown);
-  if (SetupMirror.Active) TooltipHandler.TipRegion(pick, CoopUi.T("MapPreview.GuestPickTip"));
+
+  // the map in a frame
+  float side = Mathf.Min(inRect.width, inRect.height - Header - Footer);
+  var frame = new Rect(inRect.x + (inRect.width - side) / 2f, inRect.y + Header, side, side);
+  var picture = frame.ContractedBy(6f);
+  CoopUi.Panel(frame);
+  Widgets.DrawBoxSolid(picture, new Color(0.08f, 0.08f, 0.08f));
+  if (hasMap) Centered(picture.ContractedBy(10f), CoopUi.T("MapPreview.HasMap"), CoopUi.Warn);
+  else if (!ready) {
+   LoadingMascot.Draw(new Rect(picture.x, picture.center.y - 60f, picture.width, 88f), LoadingMascot.Scene.Map);
+   Centered(new Rect(picture.x, picture.center.y + 34f, picture.width, 26f), CoopUi.T("MapPreview.Making"), CoopUi.Subtle);
+  }
+  else if (result!.Texture != null) GUI.DrawTexture(picture, result.Texture, ScaleMode.ScaleToFit);
+  else Centered(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"), CoopUi.Bad);
+
+  // browsing: previous, the variant on screen, next
+  float y = frame.yMax + 8f;
+  const float navWidth = 150f;
+  if (CoopUi.SecondaryButton(new Rect(inRect.x, y, navWidth, NavHeight), "◀ " + CoopUi.T("MapPreview.Previous"), shown > 0)) shown--;
+  Text.Font = GameFont.Medium;
+  Centered(new Rect(inRect.x + navWidth, y, inRect.width - 2f * navWidth, NavHeight),
+   shown == 0 ? CoopUi.T("MapPreview.Original") : CoopUi.T("MapPreview.Variant", shown), CoopUi.Accent);
+  Text.Font = GameFont.Small;
+  if (CoopUi.SecondaryButton(new Rect(inRect.xMax - navWidth, y, navWidth, NavHeight), CoopUi.T("MapPreview.Next") + " ▶", shown < MapReroll.MaxVariant)) shown++;
+  y += NavHeight + 8f;
+
+  // numbers of the map on screen
+  bool counted = ready && result!.Texture != null && result.Cells > 0;
+  float tileWidth = (inRect.width - 2f * 8f) / 3f;
+  Stat(new Rect(inRect.x, y, tileWidth, StatHeight), CoopUi.T("MapPreview.Mountains"),
+   counted ? Mathf.RoundToInt(100f * result!.Mountain / result.Cells) + "%" : "—");
+  Stat(new Rect(inRect.x + tileWidth + 8f, y, tileWidth, StatHeight), CoopUi.T("MapPreview.Water"),
+   counted ? Mathf.RoundToInt(100f * result!.Water / result.Cells) + "%" : "—");
+  Stat(new Rect(inRect.x + 2f * (tileWidth + 8f), y, tileWidth, StatHeight), CoopUi.T("MapPreview.Size"),
+   counted ? result!.Texture!.width + "×" + result.Texture.height : "—");
+  y += StatHeight + 4f;
+  Centered(new Rect(inRect.x, y, inRect.width, NoteHeight), CoopUi.T(guest ? "MapPreview.GuestPickTip" : "MapPreview.Note"), CoopUi.Subtle, GameFont.Tiny);
+  y += NoteHeight + 6f;
+
+  var pick = new Rect(inRect.x, y, inRect.width, PickHeight);
+  string pickLabel = CoopUi.T(shown == chosen && !guest ? "MapPreview.PickDone" : "MapPreview.Pick");
+  if (CoopUi.PrimaryButton(pick, pickLabel, shown != chosen && !hasMap && !guest)) MapReroll.Send(tile, shown);
+  if (guest) TooltipHandler.TipRegion(pick, CoopUi.T("MapPreview.GuestPickTip"));
+ }
+
+ static void Stat(Rect r, string label, string value) {
+  CoopUi.Panel(r);
+  Centered(new Rect(r.x, r.y + 4f, r.width, 18f), label, CoopUi.Subtle, GameFont.Tiny);
+  Centered(new Rect(r.x, r.y + 22f, r.width, 24f), value, Color.white);
+ }
+
+ static void Centered(Rect r, string text, Color color, GameFont? font = null) {
+  var previous = Text.Font;
+  if (font != null) Text.Font = font.Value;
+  Text.Anchor = TextAnchor.MiddleCenter;
+  GUI.color = color;
+  Widgets.Label(r, text);
+  GUI.color = Color.white;
+  Text.Anchor = TextAnchor.UpperLeft;
+  Text.Font = previous;
  }
 
  public override void PostClose() { base.PostClose(); Free(); }

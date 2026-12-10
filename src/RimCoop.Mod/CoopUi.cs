@@ -85,6 +85,24 @@ internal static class CoopUi {
   return true;
  }
 
+ /// <summary>A plain button of the same shape as <see cref="PrimaryButton"/>, for the actions beside it.</summary>
+ internal static bool SecondaryButton(Rect r, string label, bool enabled = true) {
+  bool over = enabled && Mouse.IsOver(r);
+  Widgets.DrawBoxSolid(r, over ? new Color(1f, 1f, 1f, 0.11f) : CardFill);
+  GUI.color = over ? new Color(Accent.r, Accent.g, Accent.b, 0.8f) : CardEdge;
+  Widgets.DrawBox(r);
+  GUI.color = enabled ? Color.white : new Color(Subtle.r, Subtle.g, Subtle.b, 0.6f);
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, label);
+  Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = Color.white;
+  if (!enabled) return false;
+  MouseoverSounds.DoRegion(r);
+  if (!Widgets.ButtonInvisible(r)) return false;
+  Click();
+  return true;
+ }
+
  /// <summary>A button that ends something: red-tinted, so it is not pressed by habit.</summary>
  internal static bool DangerButton(Rect r, string label) {
   Widgets.DrawBoxSolid(r, new Color(Bad.r, Bad.g, Bad.b, Mouse.IsOver(r) ? 0.34f : 0.2f));

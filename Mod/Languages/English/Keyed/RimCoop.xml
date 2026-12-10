@@ -439,7 +439,12 @@
   <RimCoop.MapPreview.HasMap>This tile already has a map.</RimCoop.MapPreview.HasMap>
   <RimCoop.MapPreview.Making>Making the preview…</RimCoop.MapPreview.Making>
   <RimCoop.MapPreview.Failed>The preview could not be made: {0}</RimCoop.MapPreview.Failed>
-  <RimCoop.MapPreview.Stats>Mountains {0}%, water {1}%. Without ruins, plants and animals.</RimCoop.MapPreview.Stats>
+  <RimCoop.MapPreview.GuestBadge>View only</RimCoop.MapPreview.GuestBadge>
+  <RimCoop.MapPreview.Mountains>Mountains</RimCoop.MapPreview.Mountains>
+  <RimCoop.MapPreview.Water>Water</RimCoop.MapPreview.Water>
+  <RimCoop.MapPreview.Size>Map size</RimCoop.MapPreview.Size>
+  <RimCoop.MapPreview.Note>Ruins, plants and animals are not shown in the preview.</RimCoop.MapPreview.Note>
+  <RimCoop.MapPreview.PickDone>This variant is picked</RimCoop.MapPreview.PickDone>
   <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
