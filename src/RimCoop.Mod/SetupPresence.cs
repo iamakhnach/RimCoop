@@ -111,8 +111,9 @@ public static partial class Session {
   }
   for (int i = 0; i < rows.Count; i++) {
    var row = new Rect(r.x, y, r.width, BarRow - 2f);
-   if (i % 2 == 1) Widgets.DrawLightHighlight(row);
-   GUI.color = rows[i].color; GUI.DrawTexture(new Rect(row.x + 4f, row.y + 7f, 9f, 9f), BaseContent.WhiteTex);
+   Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.22f));
+   Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), rows[i].color);
+   GUI.color = rows[i].color; GUI.DrawTexture(new Rect(row.x + 9f, row.y + 7f, 9f, 9f), BaseContent.WhiteTex);
    GUI.color = Color.white; Widgets.Label(new Rect(row.x + 20f, row.y + 1f, row.width * 0.5f, 22f), rows[i].name.Truncate(row.width * 0.5f - 20f));
    GUI.color = rows[i].stateColor; Text.Anchor = TextAnchor.UpperRight; Text.Font = GameFont.Tiny;
    Widgets.Label(new Rect(row.x + row.width * 0.45f, row.y + 3f, row.width * 0.55f - 4f, 20f), rows[i].doing.Truncate(row.width * 0.55f - 4f));
@@ -125,13 +126,12 @@ public static partial class Session {
   string ip = LocalAddresses().FirstOrDefault() ?? "?";
   string address = ip + ":" + lobbyPort;
   var card = new Rect(r.x, y, r.width, 112f);
-  Widgets.DrawBoxSolid(card, new Color(0f, 0f, 0f, 0.28f));
-  GUI.color = new Color(1f, 1f, 1f, 0.12f); Widgets.DrawBox(card); GUI.color = Color.white;
+  CoopUi.Panel(card);
   var c = card.ContractedBy(8f);
   InviteRow(new Rect(c.x, c.y, c.width, 30f), CoopUi.T("Address"), address);
   InviteRow(new Rect(c.x, c.y + 34f, c.width, 30f), CoopUi.T("RoomCode"), lobbyCode);
   var all = new Rect(c.x, c.y + 70f, c.width, 26f);
-  if (Widgets.ButtonText(all, CoopUi.T("CopyInvite"))) {
+  if (CoopUi.PrimaryButton(all, CoopUi.T("CopyInvite"))) {
    string invite = CoopUi.T("InviteText", ip, lobbyPort + " · " + lobbyCode);
    GUIUtility.systemCopyBuffer = invite;
    Messages.Message(CoopUi.T("Copied", invite), MessageTypeDefOf.SilentInput, false);
@@ -161,8 +161,8 @@ public static partial class Session {
   var rect = new Rect((UI.screenWidth - w) / 2f, 60f, w, 40f);
   Find.WindowStack.ImmediateWindow(0x52435057, rect, WindowLayer.Super, () => {
    var r = rect.AtZero();
-   Widgets.DrawBoxSolid(r, new Color(0.08f, 0.08f, 0.08f, 0.92f));
-   GUI.color = CoopUi.Warn; Widgets.DrawBox(r);
+   Widgets.DrawBoxSolid(r, new Color(0.08f, 0.09f, 0.1f, 0.95f));
+   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 4f, r.height), CoopUi.Warn);
    Text.Anchor = TextAnchor.MiddleCenter; Widgets.Label(r, text); Text.Anchor = TextAnchor.UpperLeft;
    GUI.color = Color.white;
   }, false, false, 0f);

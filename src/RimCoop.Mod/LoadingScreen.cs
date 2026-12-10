@@ -122,7 +122,7 @@ public sealed class Window_CoopLoading : Window {
   Widgets.DrawBoxSolid(new Rect(center.x - 340f, center.y - 250f, 680f, 500f), new Color(0.35f, 0.28f, 0.14f, 0.05f + 0.03f * pulse));
   float w = Math.Min(620f, rect.width - 60f), h = 400f;
   var panel = new Rect(center.x - w / 2f, center.y - h / 2f, w, h);
-  Widgets.DrawMenuSection(panel);
+  CoopUi.Panel(panel);
   var r = panel.ContractedBy(26f);
   LoadingMascot.Draw(new Rect(r.center.x - 100f, r.y - 6f, 200f, 130f), LoadingMascot.Scene.World);
   float y = r.y + 134f;
@@ -148,7 +148,7 @@ public sealed class Window_CoopLoading : Window {
   Widgets.Label(new Rect(r.x, y, r.width, 40f), T("Loading.SetupHint"));
   Text.Font = GameFont.Small; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
   float by = panel.yMax - 22f - 32f;
-  if (Widgets.ButtonText(new Rect(panel.center.x - 186f, by, 180f, 32f), T("Loading.SetupChat"))) LoadingScreen.Hide(what);
+  if (CoopUi.PrimaryButton(new Rect(panel.center.x - 186f, by, 180f, 32f), T("Loading.SetupChat"))) LoadingScreen.Hide(what);
   if (Widgets.ButtonText(new Rect(panel.center.x + 6f, by, 180f, 32f), T("Loading.Leave")))
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("Loading.LeaveConfirm"), Session.Stop, true));
  }
@@ -166,7 +166,7 @@ public sealed class Window_CoopLoading : Window {
   if (artHeight < 38f) artHeight = 0f;
   float w = Math.Min(680f, rect.width - 60f), h = 420f + artHeight;
   var panel = new Rect((rect.width - w) / 2f, (rect.height - h) / 2f, w, h);
-  Widgets.DrawMenuSection(panel);
+  CoopUi.Panel(panel);
   var r = panel.ContractedBy(22f);
   var stage = Session.JoinStage;
   var scene = stage switch {
