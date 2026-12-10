@@ -982,4 +982,6 @@
   <RimCoop.MiniMap.OtherMap>на другой карте</RimCoop.MiniMap.OtherMap>
   <RimCoop.MiniMap.Following>следим</RimCoop.MiniMap.Following>
   <RimCoop.MiniMap.PlayerTip>{0}: щелчок — посмотреть туда же, правый щелчок — следить за камерой.</RimCoop.MiniMap.PlayerTip>
+  <RimCoop.MiniMap.North>С</RimCoop.MiniMap.North>
+  <RimCoop.MiniMap.Counts>Колонистов на виду: {0}, врагов: {1}</RimCoop.MiniMap.Counts>
 </LanguageData>

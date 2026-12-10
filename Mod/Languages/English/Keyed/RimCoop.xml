@@ -982,4 +982,6 @@
   <RimCoop.MiniMap.OtherMap>on another map</RimCoop.MiniMap.OtherMap>
   <RimCoop.MiniMap.Following>following</RimCoop.MiniMap.Following>
   <RimCoop.MiniMap.PlayerTip>{0}: click to look there, right click to follow their camera.</RimCoop.MiniMap.PlayerTip>
+  <RimCoop.MiniMap.North>N</RimCoop.MiniMap.North>
+  <RimCoop.MiniMap.Counts>Colonists in sight: {0}, enemies: {1}</RimCoop.MiniMap.Counts>
 </LanguageData>
