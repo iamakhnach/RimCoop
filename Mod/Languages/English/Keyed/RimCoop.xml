@@ -804,11 +804,8 @@
   <RimCoop.Pause.CauseTitle>What differs</RimCoop.Pause.CauseTitle>
   <RimCoop.Peek.Menu>The host is choosing from a menu</RimCoop.Peek.Menu>
   <RimCoop.Peek.Window>The host opened a window</RimCoop.Peek.Window>
-  <RimCoop.Peek.Hint>Read only, the host chooses.</RimCoop.Peek.Hint>
-  <RimCoop.Stat.Players>players</RimCoop.Stat.Players>
-  <RimCoop.Stat.Speed>speed</RimCoop.Stat.Speed>
-  <RimCoop.Stat.Tps>ticks a second</RimCoop.Stat.Tps>
-  <RimCoop.Stat.Desyncs>desyncs</RimCoop.Stat.Desyncs>
+  <RimCoop.Peek.Choice>Choosing an option</RimCoop.Peek.Choice>
+  <RimCoop.Peek.ReadOnly>read only</RimCoop.Peek.ReadOnly>
   <RimCoop.Report.Findings>Findings</RimCoop.Report.Findings>
   <RimCoop.Report.Build>Build and system</RimCoop.Report.Build>
   <RimCoop.Report.Session>Session and sync</RimCoop.Report.Session>
@@ -830,4 +827,25 @@
   <RimCoop.Stat.Speed>speed</RimCoop.Stat.Speed>
   <RimCoop.Stat.Tps>ticks a second</RimCoop.Stat.Tps>
   <RimCoop.Stat.Desyncs>desyncs</RimCoop.Stat.Desyncs>
+  <RimCoop.Peek.Win.Page_ScenarioEditor>Scenario editor</RimCoop.Peek.Win.Page_ScenarioEditor>
+  <RimCoop.Peek.Win.Dialog_CreateXenotype>Xenotype editor</RimCoop.Peek.Win.Dialog_CreateXenotype>
+  <RimCoop.Peek.Win.Dialog_AnomalySettings>Anomaly settings</RimCoop.Peek.Win.Dialog_AnomalySettings>
+  <RimCoop.Peek.Win.Dialog_AdvancedGameConfig>Advanced settings</RimCoop.Peek.Win.Dialog_AdvancedGameConfig>
+  <RimCoop.Peek.Win.Dialog_FactionDuringLanding>Factions</RimCoop.Peek.Win.Dialog_FactionDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeosDuringLanding>Ideoligions</RimCoop.Peek.Win.Dialog_IdeosDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Load>Load an ideoligion</RimCoop.Peek.Win.Dialog_IdeoList_Load>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Save>Save the ideoligion</RimCoop.Peek.Win.Dialog_IdeoList_Save>
+  <RimCoop.Peek.Win.Dialog_ChooseMemes>Choose memes</RimCoop.Peek.Win.Dialog_ChooseMemes>
+  <RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>Name and symbol</RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>
+  <RimCoop.Peek.Win.Dialog_ReformIdeo>Reform the ideoligion</RimCoop.Peek.Win.Dialog_ReformIdeo>
+  <RimCoop.Peek.Win.Dialog_EditIdeoDescription>Description</RimCoop.Peek.Win.Dialog_EditIdeoDescription>
+  <RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>Appearance</RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>
+  <RimCoop.Peek.Win.Dialog_EditPrecept>Edit a precept</RimCoop.Peek.Win.Dialog_EditPrecept>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Load>Load a scenario</RimCoop.Peek.Win.Dialog_ScenarioList_Load>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Save>Save the scenario</RimCoop.Peek.Win.Dialog_ScenarioList_Save>
+  <RimCoop.Peek.Win.Dialog_XenotypeList_Load>Load a xenotype</RimCoop.Peek.Win.Dialog_XenotypeList_Load>
+  <RimCoop.Peek.Win.Dialog_ViewGenes>Genes</RimCoop.Peek.Win.Dialog_ViewGenes>
+  <RimCoop.Peek.Win.Dialog_InfoCard>Information card</RimCoop.Peek.Win.Dialog_InfoCard>
+  <RimCoop.Peek.Win.Dialog_MessageBox>Message</RimCoop.Peek.Win.Dialog_MessageBox>
+  <RimCoop.Peek.Win.TilePreviewWindow>Tile preview</RimCoop.Peek.Win.TilePreviewWindow>
 </LanguageData>

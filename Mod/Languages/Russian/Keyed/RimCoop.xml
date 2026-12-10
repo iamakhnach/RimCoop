@@ -804,11 +804,8 @@
   <RimCoop.Pause.CauseTitle>Что разошлось</RimCoop.Pause.CauseTitle>
   <RimCoop.Peek.Menu>Хост выбирает из меню</RimCoop.Peek.Menu>
   <RimCoop.Peek.Window>Хост открыл окно</RimCoop.Peek.Window>
-  <RimCoop.Peek.Hint>Только для просмотра, выбирает хост.</RimCoop.Peek.Hint>
-  <RimCoop.Stat.Players>игроков</RimCoop.Stat.Players>
-  <RimCoop.Stat.Speed>скорость</RimCoop.Stat.Speed>
-  <RimCoop.Stat.Tps>тиков в секунду</RimCoop.Stat.Tps>
-  <RimCoop.Stat.Desyncs>рассинхронов</RimCoop.Stat.Desyncs>
+  <RimCoop.Peek.Choice>Выбор варианта</RimCoop.Peek.Choice>
+  <RimCoop.Peek.ReadOnly>только просмотр</RimCoop.Peek.ReadOnly>
   <RimCoop.Report.Findings>Что не так</RimCoop.Report.Findings>
   <RimCoop.Report.Build>Сборка и система</RimCoop.Report.Build>
   <RimCoop.Report.Session>Сессия и синхронизация</RimCoop.Report.Session>
@@ -830,4 +827,25 @@
   <RimCoop.Stat.Speed>скорость</RimCoop.Stat.Speed>
   <RimCoop.Stat.Tps>тиков в секунду</RimCoop.Stat.Tps>
   <RimCoop.Stat.Desyncs>рассинхронов</RimCoop.Stat.Desyncs>
+  <RimCoop.Peek.Win.Page_ScenarioEditor>Редактор сценариев</RimCoop.Peek.Win.Page_ScenarioEditor>
+  <RimCoop.Peek.Win.Dialog_CreateXenotype>Редактор ксенотипа</RimCoop.Peek.Win.Dialog_CreateXenotype>
+  <RimCoop.Peek.Win.Dialog_AnomalySettings>Настройки аномалии</RimCoop.Peek.Win.Dialog_AnomalySettings>
+  <RimCoop.Peek.Win.Dialog_AdvancedGameConfig>Расширенные настройки</RimCoop.Peek.Win.Dialog_AdvancedGameConfig>
+  <RimCoop.Peek.Win.Dialog_FactionDuringLanding>Фракции</RimCoop.Peek.Win.Dialog_FactionDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeosDuringLanding>Идеолигии мира</RimCoop.Peek.Win.Dialog_IdeosDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Load>Загрузка идеолигии</RimCoop.Peek.Win.Dialog_IdeoList_Load>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Save>Сохранение идеолигии</RimCoop.Peek.Win.Dialog_IdeoList_Save>
+  <RimCoop.Peek.Win.Dialog_ChooseMemes>Выбор мемов</RimCoop.Peek.Win.Dialog_ChooseMemes>
+  <RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>Название и символ идеолигии</RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>
+  <RimCoop.Peek.Win.Dialog_ReformIdeo>Реформа идеолигии</RimCoop.Peek.Win.Dialog_ReformIdeo>
+  <RimCoop.Peek.Win.Dialog_EditIdeoDescription>Описание идеолигии</RimCoop.Peek.Win.Dialog_EditIdeoDescription>
+  <RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>Внешний вид последователей</RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>
+  <RimCoop.Peek.Win.Dialog_EditPrecept>Правка предписания</RimCoop.Peek.Win.Dialog_EditPrecept>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Load>Загрузка сценария</RimCoop.Peek.Win.Dialog_ScenarioList_Load>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Save>Сохранение сценария</RimCoop.Peek.Win.Dialog_ScenarioList_Save>
+  <RimCoop.Peek.Win.Dialog_XenotypeList_Load>Загрузка ксенотипа</RimCoop.Peek.Win.Dialog_XenotypeList_Load>
+  <RimCoop.Peek.Win.Dialog_ViewGenes>Гены</RimCoop.Peek.Win.Dialog_ViewGenes>
+  <RimCoop.Peek.Win.Dialog_InfoCard>Карточка сведений</RimCoop.Peek.Win.Dialog_InfoCard>
+  <RimCoop.Peek.Win.Dialog_MessageBox>Сообщение</RimCoop.Peek.Win.Dialog_MessageBox>
+  <RimCoop.Peek.Win.TilePreviewWindow>Превью карты клетки</RimCoop.Peek.Win.TilePreviewWindow>
 </LanguageData>
