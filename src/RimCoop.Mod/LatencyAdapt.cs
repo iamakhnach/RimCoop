@@ -18,6 +18,7 @@ public static partial class Session {
  static string clockStatus = "";
 
  internal static string ClockStatus => clockStatus;
+ internal static double TicksPerSecond => actualTps;
  internal static bool ClockFaulted => lockHost?.Phase == LockPhase.Faulted || lockClient?.Phase == LockPhase.Faulted;
 
  internal static string ClockReadout() {

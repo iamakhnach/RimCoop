@@ -805,4 +805,8 @@
   <RimCoop.Peek.Menu>Хост выбирает из меню</RimCoop.Peek.Menu>
   <RimCoop.Peek.Window>Хост открыл окно</RimCoop.Peek.Window>
   <RimCoop.Peek.Hint>Только для просмотра, выбирает хост.</RimCoop.Peek.Hint>
+  <RimCoop.Stat.Players>игроков</RimCoop.Stat.Players>
+  <RimCoop.Stat.Speed>скорость</RimCoop.Stat.Speed>
+  <RimCoop.Stat.Tps>тиков в секунду</RimCoop.Stat.Tps>
+  <RimCoop.Stat.Desyncs>рассинхронов</RimCoop.Stat.Desyncs>
 </LanguageData>

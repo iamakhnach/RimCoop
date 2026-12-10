@@ -805,4 +805,8 @@
   <RimCoop.Peek.Menu>The host is choosing from a menu</RimCoop.Peek.Menu>
   <RimCoop.Peek.Window>The host opened a window</RimCoop.Peek.Window>
   <RimCoop.Peek.Hint>Read only, the host chooses.</RimCoop.Peek.Hint>
+  <RimCoop.Stat.Players>players</RimCoop.Stat.Players>
+  <RimCoop.Stat.Speed>speed</RimCoop.Stat.Speed>
+  <RimCoop.Stat.Tps>ticks a second</RimCoop.Stat.Tps>
+  <RimCoop.Stat.Desyncs>desyncs</RimCoop.Stat.Desyncs>
 </LanguageData>

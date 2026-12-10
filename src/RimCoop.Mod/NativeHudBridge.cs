@@ -28,18 +28,18 @@ public sealed class MainButtonWorker_Coop : MainButtonWorker_ToggleTab {
 
 /// <summary>The co-op tab: who is playing, the invitation, what guests may do, and leaving.</summary>
 public sealed class MainTabWindow_Coop : MainTabWindow {
- const float PlayerRowH = 47f, SectionHead = 24f;
+ const float PlayerRowH = 47f, SectionHead = 24f, StatsH = 54f;
  Vector2 scroll;
 
  static float PlayersHeight => SectionHead + 2f * Gap + Math.Max(1, Session.Players.Count) * PlayerRowH;
- static float InviteHeight => SectionHead + 2f * Gap + 34f + 30f + 6f + 28f;
+ static float InviteHeight => SectionHead + 2f * Gap + 34f + 30f + 6f + 34f;
  static float RightsHeight => SectionHead + 2f * Gap + 5 * 30f;
  static float TipsHeight => SectionHead + 2f * Gap + 108f;
  static float ButtonsHeight => ButtonHeight * 2f + 8f;
 
  public override Vector2 RequestedTabSize {
   get {
-   float h = 2f * Margin + 40f + 24f + PlayersHeight + 12f + (Session.Hosting ? InviteHeight + 12f + RightsHeight : TipsHeight) + 16f + ButtonsHeight;
+   float h = 2f * Margin + 40f + 22f + StatsH + 10f + PlayersHeight + 12f + (Session.Hosting ? InviteHeight + 12f + RightsHeight : TipsHeight) + 16f + ButtonsHeight;
    return new Vector2(480f, Math.Min(h, UI.screenHeight - 35f - 40f));
   }
  }
@@ -64,11 +64,11 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   GUI.color = Subtle;
   Text.Font = GameFont.Tiny;
   string who = Session.Hosting ? T("SessionYouHost") : T("SessionYouGuest", Session.Players.FirstOrDefault(p => p.Host)?.Name ?? T("RoleHost"));
-  string clock = Session.ClockReadout();
-  if (clock.Length > 0) who += " · " + clock;
   Widgets.Label(new Rect(rect.x, y, rect.width, 18f), who.Truncate(rect.width));
   Text.Font = GameFont.Small; GUI.color = Color.white;
-  y += 24f;
+  y += 22f;
+  Stats(new Rect(rect.x, y, rect.width, StatsH));
+  y += StatsH + 10f;
 
   // The sections scroll when the screen is too low for all of them.
   float by = rect.yMax - ButtonsHeight;
@@ -87,7 +87,7 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    string ip = Session.LocalAddresses().FirstOrDefault() ?? "—";
    CopyRow(new Rect(invite.x, invite.y, invite.width, 34f), T("Address"), ip + ":" + Session.HostPort, big: true);
    CopyRow(new Rect(invite.x, invite.y + 36f, invite.width, 30f), T("RoomCode"), Session.HostCode, big: true);
-   if (Widgets.ButtonText(new Rect(invite.x, invite.yMax - 28f, invite.width, 28f), T("CopyInvite"))) {
+   if (PrimaryButton(new Rect(invite.x, invite.yMax - 32f, invite.width, 32f), T("CopyInvite"))) {
     string inviteText = T("InviteText", ip, Session.HostPort + " · " + Session.HostCode);
     GUIUtility.systemCopyBuffer = inviteText;
     Messages.Message(T("Copied", inviteText), MessageTypeDefOf.SilentInput, false);
@@ -130,11 +130,44 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   if (dev && Widgets.ButtonText(new Rect(rect.x, by, half, ButtonHeight), T("Dev.Open"))) DevToolsWindow.Open();
   if (Widgets.ButtonText(console, T("Console.Open"))) Find.WindowStack.Add(new CoopMenuWindow(false, true));
   var leave = new Rect(rect.x, rect.yMax - ButtonHeight, rect.width, ButtonHeight);
-  bool clicked = Widgets.ButtonText(leave, Session.Hosting ? T("StopHosting") : T("LeaveSession"), true, true, Bad);
+  bool clicked = DangerButton(leave, Session.Hosting ? T("StopHosting") : T("LeaveSession"));
   if (clicked && Session.Hosting)
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("StopHostingConfirm"), () => { Session.Stop(); Close(); }, true));
   else if (clicked)
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("LeaveSessionConfirm"), () => { Session.Stop(); Close(); GenScene.GoToMainMenu(); }, true));
+ }
+
+ /// <summary>Four figures at a glance: players, speed, ticks a second, desyncs.</summary>
+ static void Stats(Rect r) {
+  var speed = Find.TickManager.CurTimeSpeed;
+  var (desyncs, _) = CoopLog.SyncCounts;
+  float w = (r.width - 18f) / 4f;
+  void Tile(int i, string label, string value, Color color) {
+   var tile = new Rect(r.x + i * (w + 6f), r.y, w, r.height);
+   Panel(tile);
+   Text.Anchor = TextAnchor.UpperCenter;
+   Text.Font = GameFont.Medium; GUI.color = color;
+   Widgets.Label(new Rect(tile.x, tile.y + 4f, tile.width, 30f), value);
+   Text.Font = GameFont.Tiny; GUI.color = Subtle;
+   Widgets.Label(new Rect(tile.x, tile.y + 33f, tile.width, 18f), label.Truncate(tile.width - 4f));
+   GUI.color = Color.white; Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft;
+  }
+  Tile(0, T("Stat.Players"), Math.Max(1, Session.Players.Count).ToString(), Color.white);
+  Tile(1, T("Stat.Speed"), speed == TimeSpeed.Paused ? "II" : "×" + (int)speed, speed == TimeSpeed.Paused ? Warn : Color.white);
+  Tile(2, T("Stat.Tps"), Session.TicksPerSecond.ToString("F0"), Color.white);
+  Tile(3, T("Stat.Desyncs"), desyncs.ToString(), desyncs == 0 ? Good : Warn);
+ }
+
+ static bool DangerButton(Rect r, string label) {
+  Widgets.DrawBoxSolid(r, new Color(Bad.r, Bad.g, Bad.b, Mouse.IsOver(r) ? 0.34f : 0.2f));
+  var color = GUI.color;
+  GUI.color = new Color(Bad.r, Bad.g, Bad.b, 0.8f);
+  Widgets.DrawBox(r);
+  GUI.color = color;
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, label);
+  Text.Anchor = TextAnchor.UpperLeft;
+  return Widgets.ButtonInvisible(r);
  }
 
  /// <summary>The session state as a framed badge with a coloured dot, right-aligned.</summary>
@@ -154,8 +187,9 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
  /// <summary>A player: the colour of their cursor on the map, name, role with the ping coloured by quality, state.</summary>
  static void Player(Rect r, RosterEntry p, int index) {
   const float firstLine = 27f;
-  if (p.You) Widgets.DrawBoxSolid(r, new Color(1f, 1f, 1f, 0.05f));
-  else if (index % 2 == 1) Widgets.DrawLightHighlight(r);
+  var row = new Rect(r.x, r.y, r.width, r.height - 3f);
+  Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.24f));
+  Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), Session.CursorColor((byte)index));
   GUI.color = Session.CursorColor((byte)index);
   GUI.DrawTexture(new Rect(r.x + 6f, r.y + firstLine / 2f - 5f, 10f, 10f), BaseContent.WhiteTex);
   GUI.color = Color.white;
