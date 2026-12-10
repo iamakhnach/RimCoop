@@ -55,7 +55,8 @@ internal static partial class DevTools {
   string kind = parts[1], name = string.Join(" > ", parts.Skip(2));
   var cell = kind == "cell" || kind == "pawn" ? colonist.Position : free;
   // A complex needs a real rectangle: a tiny one is a bad input, not a broken cheat.
-  int side = name.StartsWith("Spawn Complex", StringComparison.Ordinal) ? 40 : 2;
+  // -rimcoopqacheatsmall keeps the tiny one, to see the message the player gets.
+  int side = name.StartsWith("Spawn Complex", StringComparison.Ordinal) && !GenCommandLine.CommandLineArgPassed("rimcoopqacheatsmall") ? 40 : 2;
   var second = (cell + new IntVec3(side, 0, side)).ClampInsideMap(map);
   int points = kind == "rect" ? Rectangle : kind == "two" ? TwoPoints : OnePoint;
   Log.Message("[RimCoop QA CHEAT] " + number + " trying " + name + " (" + kind + ")");

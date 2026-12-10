@@ -476,7 +476,7 @@ internal sealed partial class DevToolsWindow : Window {
    PawnKindDef kind => WithDescription(T("Dev.Hint.Pawn"), kind.race?.description),
    _ => def.defName
   };
-  return name + "\n\n" + hint;
+  return name + "\n\n" + hint + (def is DevEntry { Warning: { } warning } ? "\n\n" + warning : "");
  }
 
  static string WithDescription(string hint, string? description) =>

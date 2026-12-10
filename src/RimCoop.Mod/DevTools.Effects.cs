@@ -15,6 +15,8 @@ internal sealed class DevEntry : Def {
  /// <summary>One of the game's own actions, with the spot of the window it is listed in.</summary>
  internal bool Game;
  internal string Spot = "";
+ /// <summary>A limitation of the game's action the player should know before using it.</summary>
+ internal string? Warning;
 }
 
 internal static partial class DevTools {

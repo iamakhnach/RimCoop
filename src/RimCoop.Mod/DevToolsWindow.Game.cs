@@ -144,7 +144,7 @@ internal sealed partial class DevToolsWindow {
    area => DevTools.GameAction(full, map, new IntVec3(area.minX, 0, area.minZ), null, DevTools.Rectangle, new IntVec3(area.maxX, 0, area.maxZ))), repeat: false);
   else if (entry.Kind == "two") Aim(TargetingParameters.ForCell(), "Dev.GameFirst", (t, map) => {
    var first = t.Cell;
-   Aim(TargetingParameters.ForCell(), "Dev.GameSecond", (second, current) => { if (current == map) DevTools.GameAction(full, map, first, null, DevTools.TwoPoints, second.Cell); }, repeat: false);
+   Aim(TargetingParameters.ForCell(), DevTools.IsComplex(full) ? "Dev.GameSecondComplex" : "Dev.GameSecond", (second, current) => { if (current == map) DevTools.GameAction(full, map, first, null, DevTools.TwoPoints, second.Cell); }, repeat: false);
   }, repeat: false);
   else if (entry.Kind == "cell") Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.GameAction(full, map, t.Cell, null, DevTools.OnePoint));
   else if (entry.Kind == "pawn") Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (t, map) => { if (t.Thing is Pawn pawn) DevTools.GameAction(full, map, pawn.Position, pawn, DevTools.OnePoint); });

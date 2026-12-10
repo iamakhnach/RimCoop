@@ -797,6 +797,11 @@
   <RimCoop.Dev.GameClock>«{0}» переводит игровое время, в кооперативе это не передаётся.</RimCoop.Dev.GameClock>
   <RimCoop.Dev.GameNeedsChoice>«{0}» просит выбрать что-то ещё, в кооперативе это не передаётся.</RimCoop.Dev.GameNeedsChoice>
   <RimCoop.Dev.GameFirst>Первый щелчок: кого или откуда</RimCoop.Dev.GameFirst>
+  <RimCoop.Dev.Warn.Complex>Нужен прямоугольник примерно {0}×{0} или больше</RimCoop.Dev.Warn.Complex>
+  <RimCoop.Dev.Warn.ComplexSmall>Прямоугольник {0}×{1} мал для комплекса: игре нужно примерно {2}×{2}.</RimCoop.Dev.Warn.ComplexSmall>
+  <RimCoop.Dev.Warn.BossNote>Обычным путём сейчас нельзя, чит всё равно вызовет</RimCoop.Dev.Warn.BossNote>
+  <RimCoop.Dev.Warn.Boss>Игра сейчас не дала бы вызвать эту группу сама: {0}\nЧит вызовет её всё равно.</RimCoop.Dev.Warn.Boss>
+  <RimCoop.Dev.GameSecondComplex>Второй угол: комплексу нужно примерно 40×40 клеток или больше</RimCoop.Dev.GameSecondComplex>
   <RimCoop.Dev.GameSecond>Второй щелчок: куда или на кого</RimCoop.Dev.GameSecond>
   <RimCoop.Dev.Error.UnknownSwitch>Неизвестный переключатель</RimCoop.Dev.Error.UnknownSwitch>
   <RimCoop.Dev.Error.Command>Неверная или устаревшая команда</RimCoop.Dev.Error.Command>

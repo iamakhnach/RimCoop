@@ -797,6 +797,11 @@
   <RimCoop.Dev.GameClock>"{0}" moves the game clock, which cannot be shared in co-op.</RimCoop.Dev.GameClock>
   <RimCoop.Dev.GameNeedsChoice>“{0}” asks for a further choice, which co-op cannot share.</RimCoop.Dev.GameNeedsChoice>
   <RimCoop.Dev.GameFirst>First click: whom or from where</RimCoop.Dev.GameFirst>
+  <RimCoop.Dev.Warn.Complex>Needs a rectangle of about {0}×{0} or larger</RimCoop.Dev.Warn.Complex>
+  <RimCoop.Dev.Warn.ComplexSmall>A {0}×{1} rectangle is too small for a complex: the game needs about {2}×{2}.</RimCoop.Dev.Warn.ComplexSmall>
+  <RimCoop.Dev.Warn.BossNote>Not allowed normally right now; the cheat calls it anyway</RimCoop.Dev.Warn.BossNote>
+  <RimCoop.Dev.Warn.Boss>The game itself would not call this group now: {0}\nThe cheat calls it anyway.</RimCoop.Dev.Warn.Boss>
+  <RimCoop.Dev.GameSecondComplex>Second corner: a complex needs about 40×40 cells or more</RimCoop.Dev.GameSecondComplex>
   <RimCoop.Dev.GameSecond>Second click: where to or on whom</RimCoop.Dev.GameSecond>
   <RimCoop.Dev.Error.UnknownSwitch>Unknown switch</RimCoop.Dev.Error.UnknownSwitch>
   <RimCoop.Dev.Error.Command>Invalid command</RimCoop.Dev.Error.Command>

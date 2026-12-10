@@ -90,9 +90,38 @@ internal static partial class DevTools {
   foreach (var label in path) {
    if (node == null) return null;
    node.TrySetupChildren();
-   node = node.children.FirstOrDefault(n => n.label == label);
+   // The game rewrites some labels after use (boss groups): a list opened before that still names the old one.
+   node = node.children.FirstOrDefault(n => n.label == label) ?? node.children.FirstOrDefault(n => Unmarked(n.label) == Unmarked(label));
   }
   return node;
+ }
+
+ /// <summary>The game's mark of a boss group it would not allow now; the cheat calls it anyway.</summary>
+ const string NotNow = " [NO]";
+
+ static string Unmarked(string label) {
+  if (label.EndsWith(NotNow, StringComparison.Ordinal)) label = label.Substring(0, label.Length - NotNow.Length);
+  int called = label.IndexOf(" (times called:", StringComparison.Ordinal);
+  return called < 0 ? label : label.Substring(0, called);
+ }
+
+ /// <summary>A building complex fails in the game's code when its rectangle has no room for enough rooms.</summary>
+ const int ComplexSide = 40;
+
+ internal static bool IsComplex(List<string> path) => path.Count > 0 && CheatNames.Normal(path[0]) == "spawncomplex";
+
+ static void Warn(DevEntry entry, List<string> path, string label) {
+  if (IsComplex(new List<string>(path) { label })) {
+   entry.Warning = CoopUi.T("Dev.Warn.Complex", ComplexSide);
+   entry.Note = entry.Warning;
+  }
+  if (path.Count == 0 || CheatNames.Normal(path[0]) != "spawnbossgroup" || !label.EndsWith(NotNow, StringComparison.Ordinal)) return;
+  var boss = DefDatabase<BossgroupDef>.GetNamedSilentFail(Unmarked(label));
+  var caller = PawnsFinder.AllMaps_FreeColonists.FirstOrDefault();
+  string reason = boss != null && caller != null ? boss.Worker.CanResolve(caller).Reason ?? "" : "";
+  entry.label = CheatNames.Of(Unmarked(label));
+  entry.Note = CoopUi.T("Dev.Warn.BossNote");
+  entry.Warning = CoopUi.T("Dev.Warn.Boss", reason);
  }
 
  // A co-op step covers an agreed range of ticks: a cheat that moves the clock would stop the whole session.
@@ -124,6 +153,7 @@ internal static partial class DevTools {
     entry.Spot = spot;
     // Inside a list the entries are just choices; at the top each says what it will ask for.
     entry.Note = path.Count == 0 || kind != "run" ? CoopUi.T("Dev.Note." + kind) : "";
+    Warn(entry, path, child.label);
     list.Add(entry);
 #if RIMCOOP_QA
     if (path.Count == 0 && !entry.label.Any(c => c >= 'а' && c <= 'я')) Log.Message("[RimCoop QA CHEATNAME] " + child.label);
@@ -287,6 +317,10 @@ internal static partial class DevTools {
     return CoopUi.T("Dev.GameClock", name);
    }
    return failure;
+  } catch (Exception) when (IsComplex(run.Path) && run.Points == TwoPoints &&
+   Math.Min(Math.Abs(run.Second.x - run.First.x), Math.Abs(run.Second.z - run.First.z)) + 1 < ComplexSide) {
+   var area = CellRect.FromLimits(run.First, run.Second);
+   return CoopUi.T("Dev.Warn.ComplexSmall", area.Width, area.Height, ComplexSide);
   } finally {
    CheatMouse = null;
    CheatRect = null;
