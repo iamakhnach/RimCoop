@@ -991,6 +991,12 @@
   <RimCoop.MiniMap.Enemies>enemies</RimCoop.MiniMap.Enemies>
   <RimCoop.MiniMap.Zoom>zoom</RimCoop.MiniMap.Zoom>
   <RimCoop.MiniMap.Downed>downed</RimCoop.MiniMap.Downed>
+  <RimCoop.ModCompat.Required>Required: RimCoop does not work without it</RimCoop.ModCompat.Required>
+  <RimCoop.Harmony.Enabled>RimCoop requires the Harmony mod. It has been enabled and moved to the top of the list. Restart the game now?</RimCoop.Harmony.Enabled>
+  <RimCoop.Harmony.Missing>RimCoop requires the Harmony mod, which is not installed. Subscribe to it in the Steam Workshop and restart the game.</RimCoop.Harmony.Missing>
+  <RimCoop.Harmony.Restart>Restart</RimCoop.Harmony.Restart>
+  <RimCoop.Harmony.Later>Later</RimCoop.Harmony.Later>
+  <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
   <RimCoop.Catalog.Open>RimCoop catalog</RimCoop.Catalog.Open>

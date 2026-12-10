@@ -158,7 +158,7 @@ internal static class ModCompatBook {
   float title = r.xMax - left - 8f;
   Widgets.Label(new Rect(left, r.y + 7f, title, 24f), CoopUi.T("ModCompat.Header").Truncate(title));
   // A long verdict takes two lines of the small print instead of being cut off.
-  string status = CoopUi.T("ModCompat.Status." + info.Status);
+  string status = CoopUi.T(IsHarmony(mod) ? "ModCompat.Required" : "ModCompat.Status." + info.Status);
   var line = new Rect(left, r.y + 32f, width, r.height - 34f);
   Text.Font = GameFont.Small; GUI.color = color;
   if (Text.CalcSize(status).x > width) Text.Font = GameFont.Tiny;
@@ -174,6 +174,7 @@ internal static class ModCompatBook {
   var sb = new StringBuilder();
   sb.Append(CoopUi.T("ModCompat.Header").Colorize(ColoredText.TipSectionTitleColor)).Append('\n');
   sb.Append(CoopUi.T("ModCompat.Status." + info.Status).Colorize(ColorOf(info.Status)));
+  if (IsHarmony(mod)) sb.Append("\n\n").Append(CoopUi.T("ModCompat.Required"));
   if (info.Self) { sb.Append("\n\n").Append(CoopUi.T("ModCompat.Self")); return sb.ToString(); }
   if (info.Official) { sb.Append("\n\n").Append(CoopUi.T("ModCompat.Official")); return sb.ToString(); }
   if (info.Entry != null) {
@@ -207,6 +208,7 @@ internal static class ModCompatBook {
   return sb.ToString();
  }
  const int MaxRiskLines = 8;
+ static bool IsHarmony(ModMetaData mod) => mod.SamePackageId(HarmonyWithRimCoop.Harmony, true);
 }
 
 /// <summary>Static look at a loaded mod's code: its Harmony patches, its windows and its risky calls.</summary>

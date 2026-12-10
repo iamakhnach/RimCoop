@@ -991,6 +991,12 @@
   <RimCoop.MiniMap.Enemies>врагов</RimCoop.MiniMap.Enemies>
   <RimCoop.MiniMap.Zoom>масштаб</RimCoop.MiniMap.Zoom>
   <RimCoop.MiniMap.Downed>без сознания или ранен</RimCoop.MiniMap.Downed>
+  <RimCoop.ModCompat.Required>Обязателен: без него RimCoop не работает</RimCoop.ModCompat.Required>
+  <RimCoop.Harmony.Enabled>Для RimCoop обязателен мод Harmony. Он включён и поставлен в начало списка. Перезапустить игру сейчас?</RimCoop.Harmony.Enabled>
+  <RimCoop.Harmony.Missing>Для RimCoop обязателен мод Harmony, а он не установлен. Подпишитесь на него в Мастерской Steam и перезапустите игру.</RimCoop.Harmony.Missing>
+  <RimCoop.Harmony.Restart>Перезапустить</RimCoop.Harmony.Restart>
+  <RimCoop.Harmony.Later>Позже</RimCoop.Harmony.Later>
+  <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
   <RimCoop.Catalog.Open>Каталог RimCoop</RimCoop.Catalog.Open>
