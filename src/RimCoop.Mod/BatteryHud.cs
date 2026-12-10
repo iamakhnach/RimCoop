@@ -141,7 +141,7 @@ internal static class BatteryHud {
  }
 
  static void Bar(Rect icon, int index, Color color) =>
-  Widgets.DrawBoxSolid(new Rect(icon.x + 5.5f + 7f * index, icon.y + 6f, 5f, 15f), color);
+  Widgets.DrawBoxSolid(new Rect(icon.x + 4.5f + 7.5f * index, icon.y + 4.5f, 6f, 18f), color);
 
  static void DrawBolt(Rect icon, Color color) {
   var at = new Rect(icon.x + 16f, icon.y + 4.5f, 12f, 18f);
@@ -152,7 +152,7 @@ internal static class BatteryHud {
   GUI.color = Color.white;
  }
 
- /// <summary>The empty battery: a white inside, a thick dark outline with the cap, and a thin white
+ /// <summary>The empty battery: a white inside, a thin dark outline with the cap, and a hairline white
  /// rim so the outline reads on a dark screen. Drawn from rounded rectangles, four pixels per point.</summary>
  static Texture2D Shell() {
   if (shell != null) return shell;
@@ -169,10 +169,10 @@ internal static class BatteryHud {
    for (int x = 0; x < w; x++) {
     var p = new Vector2((x + 0.5f) / scale, (y + 0.5f) / scale);
     float outline = Mathf.Min(Box(p, 1.5f, 1.5f, 42.5f, 25.5f, 5.5f), Box(p, 41f, 8.5f, 47.5f, 18.5f, 2f));
-    float inside = Box(p, 4.5f, 4.5f, 39.5f, 22.5f, 2.5f);
+    float inside = Box(p, 3f, 3f, 41f, 24f, 4f);
     var c = Color.Lerp(Color.white, dark, Mathf.Clamp01(0.5f - outline * scale));
     c = Color.Lerp(c, Color.white, Mathf.Clamp01(0.5f - inside * scale));
-    c.a = Mathf.Clamp01(0.5f - (outline - 1.2f) * scale);
+    c.a = Mathf.Clamp01(0.5f - (outline - 0.6f) * scale);
     pixels[y * w + x] = c;
    }
   shell = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
