@@ -31,6 +31,8 @@ internal static class MiniMap {
  // ---- the picture of the ground ----
 
  static Texture2D? picture;
+ static MiniMapView shown;
+ static float shownSide;
  static Color32[] pixels = Array.Empty<Color32>();
  static Map? pictured;
  static int row;
@@ -47,11 +49,12 @@ internal static class MiniMap {
    if (picture != null) UnityEngine.Object.Destroy(picture);
    picture = new Texture2D(size.x, size.z, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
    pixels = new Color32[size.x * size.z];
-   pictured = map; row = 0;
+   pictured = map; row = 0; shownSide = 0f;
    center = new Vector2(Find.CameraDriver.MapPosition.x, Find.CameraDriver.MapPosition.z);
    follow = -1;
    Rows(map, size.z);
   } else if (row > 0 || Time.realtimeSinceStartup >= nextPass) Rows(map, size.z / SlicesPerPass + 1);
+  if (shownSide > 0f && shown.Width > 0f) MiniMapDetail.Update(map, shown, shownSide);
   Follow(map);
  }
 
@@ -77,7 +80,7 @@ internal static class MiniMap {
  // A map's own palette: the game's ground textures average to nearly the same brown, so the kinds of ground
  // get clearly different colours. Built floors keep their own.
  static readonly Dictionary<TerrainDef, Color> ground = new Dictionary<TerrainDef, Color>();
- static Color Ground(TerrainDef def) {
+ internal static Color Ground(TerrainDef def) {
   if (ground.TryGetValue(def, out var color)) return color;
   string name = def.defName;
   if (def.IsWater) color = def.passability == Traversability.Impassable || name.Contains("Deep") ? Rgb(46, 98, 158) : Rgb(74, 140, 188);
@@ -94,7 +97,12 @@ internal static class MiniMap {
   return ground[def] = color;
  }
 
- static Color Rgb(byte r, byte g, byte b) => new Color32(r, g, b, 255);
+ internal static Color Rgb(byte r, byte g, byte b) => new Color32(r, g, b, 255);
+
+ internal static Color EdificeColor(Building edifice) {
+  if (edifice.def.building != null && edifice.def.building.isNaturalRock) return Color.Lerp(edifice.def.graphicData?.color ?? Color.gray, Rgb(104, 104, 114), 0.6f);
+  return edifice.def.passability == Traversability.Impassable ? Color.Lerp(edifice.DrawColor, Rgb(236, 226, 200), 0.7f) : Color.Lerp(edifice.DrawColor, Rgb(214, 150, 80), 0.65f);
+ }
 
  // Light from the north west: raised cells are bright on that side and cast a shadow to the south east.
  static Color32 CellColor(Map map, int x, int z) {
@@ -108,12 +116,9 @@ internal static class MiniMap {
    return stone;
   }
   var edifice = map.edificeGrid[cell];
-  bool rock = edifice != null && edifice.def.building != null && edifice.def.building.isNaturalRock;
   bool raised = edifice != null && edifice.def.passability == Traversability.Impassable;
   Color color;
-  if (rock) color = Color.Lerp(edifice!.def.graphicData?.color ?? Color.gray, Rgb(104, 104, 114), 0.6f);
-  else if (raised) color = Color.Lerp(edifice!.DrawColor, Rgb(236, 226, 200), 0.7f);
-  else if (edifice != null) color = Color.Lerp(edifice.DrawColor, Rgb(214, 150, 80), 0.65f);
+  if (edifice != null) color = EdificeColor(edifice);
   else {
    color = Ground(map.terrainGrid.TerrainAt(cell));
    var plant = cell.GetPlant(map);
@@ -360,6 +365,9 @@ static bool Button(Rect r, string label, string tip) {
   var view = MiniMapView.At(map.Size.x, map.Size.z, Settings.miniMapZoom, center.x, center.y);
 
   GUI.DrawTextureWithTexCoords(r, picture!, new Rect(view.X / map.Size.x, view.Z / map.Size.z, view.Width / map.Size.x, view.Height / map.Size.z));
+
+  shown = view; shownSide = r.width;
+  MiniMapDetail.Draw(map, r, view);
 
   bool Inside(Vector2 p) => p.x >= r.x && p.x <= r.xMax && p.y >= r.y && p.y <= r.yMax;
   Vector2 Edge(Vector2 p) => new Vector2(Mathf.Clamp(p.x, r.x + 4f, r.xMax - 4f), Mathf.Clamp(p.y, r.y + 4f, r.yMax - 4f));
