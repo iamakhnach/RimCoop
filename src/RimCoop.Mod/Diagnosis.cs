@@ -30,6 +30,7 @@ public static partial class Session {
    string r = reason ?? "";
    string kind;
    if (r.StartsWith("peer acknowledgement timeout", StringComparison.Ordinal)) { kind = "Ack"; diagAckTimeouts.Add(now); }
+   else if (r.StartsWith("Step ", StringComparison.Ordinal)) kind = "Step";
    else if (r.StartsWith("digest mismatch", StringComparison.Ordinal)) kind = "Digest";
    else if (r.StartsWith("peer requested resync", StringComparison.Ordinal)) kind = "Peer";
    else if (r.IndexOf("outside the shared simulation", StringComparison.Ordinal) >= 0 || r.StartsWith("the host finished", StringComparison.Ordinal)) kind = "Window";

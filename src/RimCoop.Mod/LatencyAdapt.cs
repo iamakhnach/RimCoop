@@ -247,7 +247,7 @@ public static partial class Session {
  internal static void LockstepPumpClient() {
   var state = lockClient;
   if (state == null || client == null) { if (guestSteps.Count > 0) ClearGuestSteps(); return; }
-  if (!lockClientCheckpointVerified || state.Phase == LockPhase.Faulted || state.Phase == LockPhase.Resync) return;
+  if (!lockClientCheckpointVerified || state.Phase == LockPhase.Faulted || state.Phase == LockPhase.Resync || state == lockBrokenClient) return;
   SendGuestProgress(state);
   if (guestSteps.Count == 0) { guestPrimed = false; guestPlayAcc = 0; return; }
   double now = Time.realtimeSinceStartupAsDouble;
@@ -291,7 +291,7 @@ public static partial class Session {
     played++;
    }
   } catch (Exception e) {
-   FaultGuest(state, "Step " + state.NextBatch + " failed at tick " + state.Tick + ": " + e.Message);
+   ReportGuestStepError(state, "Step " + state.NextBatch + " failed at tick " + state.Tick + ": " + e.GetType().Name + ": " + e.Message);
    return;
   } finally {
    // Local edits are checked once before playback. The next check only needs the final shared baseline.

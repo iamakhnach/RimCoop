@@ -176,6 +176,7 @@
   <RimCoop.Diag.ResyncPeer>Гость сам запросил пересинхронизацию: его игра разошлась с хостом (пропущенный ход или изменение вне общего расчёта, например окно мода). Подробности в журнале RimCoop у гостя.</RimCoop.Diag.ResyncPeer>
   <RimCoop.Diag.ResyncWindow>Окно или действие мода изменило игру только у одного игрока, поэтому игру пришлось синхронизировать заново ({1}).</RimCoop.Diag.ResyncWindow>
   <RimCoop.Diag.ResyncInternal>Внутренняя ошибка хоста при выпуске ходов, игра синхронизируется заново. Если повторяется, пришлите журнал RimCoop.</RimCoop.Diag.ResyncInternal>
+  <RimCoop.Diag.ResyncStep>В игре произошла ошибка во время общего расчёта, поэтому все загружают игру хоста заново. Если повторится, пришлите журнал RimCoop ({1}).</RimCoop.Diag.ResyncStep>
   <RimCoop.Diag.ResyncOther>Игра синхронизируется заново: {1}.</RimCoop.Diag.ResyncOther>
   <RimCoop.Desync.Cause>Причина найдена: «{0}» {1} {2} (клетка {3}, тик {4}).</RimCoop.Desync.Cause>
   <RimCoop.Desync.CauseVia>Код игры: {0}</RimCoop.Desync.CauseVia>

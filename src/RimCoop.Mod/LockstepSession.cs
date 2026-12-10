@@ -82,6 +82,11 @@ public static partial class Session {
 	// was ignored and the peers played different games for 48 s).
 	static string lockResyncDeferred = "";
 	static string lockResyncInProgress = "";
+	/// <summary>Host: a shared step failed and the repairing resync is not scheduled yet.</summary>
+	static string lockStepFailure = "";
+	static readonly StepFailureBudget lockStepFailures = new StepFailureBudget();
+	/// <summary>Guest: a step failed in this clock; it plays nothing more until the host's checkpoint replaces it.</summary>
+	static LockstepClient? lockBrokenClient;
 	static bool lockGravshipRecoveryPending;
 	const double ResyncCooldownSeconds = 15;
 	static double lockStallSince;
@@ -233,6 +238,9 @@ public static partial class Session {
 		lockNextResyncAt = 0;
 		lockResyncDeferred = "";
 		lockResyncInProgress = "";
+		lockStepFailure = "";
+		lockStepFailures.Clear();
+		lockBrokenClient = null;
 		lockGravshipRecoveryPending = false;
 		lockStallSince = 0;
 		lockSimDepth = 0;
@@ -740,6 +748,10 @@ public static partial class Session {
 			}
 			return;
 		}
+		if (lockStepFailure.Length > 0) {
+			if (!HostOnlyWindows.AnyOpen && !lockHostReloadPending && !checkpointCaptureQueued) RepairFailedStep();
+			return;
+		}
 		if (host.Phase != LockPhase.Running) { lockAccumulator = 0; lockStallSince = 0; return; }
 		if (!GravshipCutscene.Running && lockResyncDeferred.Length > 0 && Time.realtimeSinceStartup >= lockNextResyncAt) {
 			LockstepScheduleResync(lockResyncDeferred + ", deferred by the resync cooldown");
@@ -876,9 +888,38 @@ public static partial class Session {
 			if (ticks > 0) NoteStepIssued(host.Tick);
 			return true;
 		} catch (Exception e) {
-			FaultHost("Step " + batch.BatchId + " at tick " + batch.FromTick + " failed: " + e);
+			RecoverFromStepError("Step " + batch.BatchId + " at tick " + batch.FromTick + " failed: " + e);
 			return false;
 		}
+	}
+
+	/// <summary>
+	/// The game threw inside the shared step, on this host or on a guest. The host's game is the one that goes on:
+	/// the clock holds, and everyone reloads it.
+	/// </summary>
+	static void RecoverFromStepError(string reason) {
+		if (lockHost == null || lockHost.Phase == LockPhase.Faulted || lockStepFailure.Length > 0 || lockResyncInProgress.Length > 0) return;
+		if (!lockStepFailures.Take(Time.realtimeSinceStartup)) {
+			FaultHost(reason + "\nThe error came back after " + StepFailureBudget.Max + " resyncs.");
+			return;
+		}
+		Log.Warning("[RimCoop] " + reason);
+		CoopLog.Write("DESYNC", reason + "\n" + ClockDiagnostic());
+		int end = reason.IndexOf('\n');
+		lockStepFailure = end < 0 ? reason : reason.Substring(0, end);
+		HoldReason("HoldResync");
+		lockHost.Phase = LockPhase.Paused;
+		lockAccumulator = 0;
+		lockStallSince = 0;
+		// The failed step may have moved the clock past the tick a waiting order was assigned to.
+		for (int i = 0; i < lockQueue.Count; i++) lockQueue[i] = (lockQueue[i].command, null);
+	}
+
+	static void RepairFailedStep() {
+		string reason = lockStepFailure;
+		lockStepFailure = "";
+		if (guests.Any(guest => guest.Connected)) LockstepScheduleResync(reason, urgent: true);
+		else lockHost = new LockstepHost(Find.TickManager.TicksGame) { Phase = LockPhase.Running, Window = LockWindow };
 	}
 
 	static void PublishStep(StepBatch batch, byte[] payload) {
@@ -940,8 +981,16 @@ public static partial class Session {
 		try { ticksThisFrame(Find.TickManager) = 0; } catch { }
 	}
 
+#if RIMCOOP_QA
+	/// <summary>How many of the next shared ticks throw, set on every peer by the s-step-recovery scenario.</summary>
+	internal static int QaTickFaults;
+#endif
+
 	/// <summary>One shared simulation tick, identical on host and guests, followed by the digest check.</summary>
 	static void RunSharedTick() {
+#if RIMCOOP_QA
+		if (QaTickFaults > 0) { QaTickFaults--; throw new InvalidOperationException("QA tick fault"); }
+#endif
 		long start = System.Diagnostics.Stopwatch.GetTimestamp();
 		try { ticksThisFrame(Find.TickManager)++; } catch { }
 #if RIMCOOP_QA
@@ -1180,7 +1229,7 @@ public static partial class Session {
 
 	static void ReceiveStep(Frame frame) {
 		var clientState = lockClient;
-		if (clientState == null || clientState.Phase == LockPhase.Faulted) return;
+		if (clientState == null || clientState.Phase == LockPhase.Faulted || clientState == lockBrokenClient) return;
 		StepBatch batch;
 		try { batch = LockstepWire.Decode(frame.Payload); }
 		catch (Exception e) { FaultGuest(clientState, "Invalid step: " + e.Message); return; }
@@ -1225,6 +1274,14 @@ public static partial class Session {
 		Log.Warning("[RimCoop] Lockstep fault at tick " + state.Tick + ": " + reason);
 		ClearGuestSteps();
 		if (client != null && client.Connected) client.Send(Kind.LockState, LockstepWire.Lock(LockPhase.Faulted, reason));
+	}
+
+	static void ReportGuestStepError(LockstepClient state, string reason) {
+		lockBrokenClient = state;
+		Log.Warning("[RimCoop] " + reason);
+		CoopLog.Write("DESYNC", reason + "\n" + ClockDiagnostic());
+		ClearGuestSteps();
+		if (client != null && client.Connected) client.Send(Kind.LockState, LockstepWire.Lock(LockPhase.Resync, reason.Length > 512 ? reason.Substring(0, 512) : reason));
 	}
 
 	// ---- frames ----------------------------------------------------------------------
@@ -1282,6 +1339,8 @@ public static partial class Session {
 			case Kind.LockState:
 				LockstepWire.Lock(frame.Payload, out LockPhase reportedPhase, out string faultReason);
 				if (reportedPhase == LockPhase.Faulted && !lockWaiting.Contains(peer)) FaultHost(faultReason);
+				// From a guest, "resync" says that a step failed in its game.
+				if (reportedPhase == LockPhase.Resync && !lockWaiting.Contains(peer)) RecoverFromStepError(faultReason);
 				return true;
 			default:
 				return false;

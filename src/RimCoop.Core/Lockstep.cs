@@ -218,6 +218,26 @@ public static class LockstepWire {
 }
 
 /// <summary>
+/// A shared step that fails is repaired by reloading every player from the host's game. An error the reload does not
+/// cure comes back at once, so after <see cref="Max"/> repairs within <see cref="WindowSeconds"/> the session stops
+/// instead of reloading forever.
+/// </summary>
+public sealed class StepFailureBudget {
+ public const int Max = 3;
+ public const double WindowSeconds = 300;
+ readonly List<double> times = new List<double>();
+
+ public bool Take(double now) {
+  times.RemoveAll(time => now - time >= WindowSeconds);
+  if (times.Count >= Max) return false;
+  times.Add(now);
+  return true;
+ }
+
+ public void Clear() => times.Clear();
+}
+
+/// <summary>
 /// Host-side clock. Owns the authoritative tick and the backpressure window: no new batch is
 /// issued while the slowest peer is more than <see cref="Window"/> ticks behind.
 /// </summary>

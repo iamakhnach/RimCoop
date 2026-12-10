@@ -65,6 +65,12 @@ internal static class QaScenarios {
   foreach (string name in new[] { "s-id-deathrest", "s-camp-wander", "s-wild-spawn" })
    if (only?.Contains(name) == true)
     steps.Add(new PlanStep { Check = name, Command = name, Ticks = 600 });
+  if (only?.Contains("s-step-recovery") == true) {
+   steps.Add(new PlanStep { Check = "s-step-recovery", Command = "tickfault:1", Ticks = 900 });
+   steps.Add(new PlanStep { Check = "s-step-recovery", Command = "tickfault:0", Ticks = 600 });
+  }
+  // An error that every resync meets again: the session must stop after the allowed repairs.
+  if (only?.Contains("s-step-loop") == true) steps.Add(new PlanStep { Check = "s-step-loop", Command = "tickfault:100", Ticks = 900 });
   if (only?.Contains("s-dev-cheats") == true) {
    var cheats = DevTools.QaCheats().Select((entry, i) => i + "\u001f" + entry).ToList();
    Log.Message("[RimCoop QA CHEAT] " + cheats.Count + " runs");
@@ -173,7 +179,8 @@ internal static class QaScenarios {
   string step = what.Substring(4);
   if (!applied.Add(step)) return null;
   try {
-   string? error = step.StartsWith("cheats:", StringComparison.Ordinal) ? Cheats(step.Substring(7))
+   string? error = step.StartsWith("tickfault:", StringComparison.Ordinal) ? TickFault(step.Substring(10))
+    : step.StartsWith("cheats:", StringComparison.Ordinal) ? Cheats(step.Substring(7))
     : step.StartsWith("sweep:", StringComparison.Ordinal) ? Sweep(step.Substring(6)) : Handmade1(step);
    if (error != null) errors[step] = error;
    Log.Message("[RimCoop QA SCEN] setup " + step + " at tick " + Find.TickManager.TicksGame + ": " + (error ?? "ok"));
@@ -672,6 +679,11 @@ internal static class QaScenarios {
   return thing;
  }
 
+ static string? TickFault(string count) {
+  Session.QaTickFaults = int.Parse(count);
+  return null;
+ }
+
  static string? Cheats(string entries) {
   foreach (var entry in entries.Split('\u001e')) {
    if (Map == null) { Log.Message("[RimCoop QA CHEAT] no map left, not run: " + entry.Split('\u001f')[0]); return null; }
@@ -918,7 +930,7 @@ internal static class QaScenarios {
  }
 
  // ---- the driver (guest, real time) ----
- static int index = -1, startTick, resyncsAtStart, lastTick;
+ static int index = -1, startTick, resyncsAtStart, resyncsAtSetup, lastTick;
  static float at, stalledSince;
  static bool resent;
  static bool FocusedInstall(PlanStep step) => step.Check == "s-install-race" && GenCommandLine.CommandLineArgPassed("rimcoopqafocused");
@@ -943,6 +955,7 @@ internal static class QaScenarios {
     Log.ResetMessageCount();
     if (s.Command.Length == 0) { Report(s.Check, check, "nothing in this pack"); index++; return false; }
     if (FocusedInstall(s)) Session.SendNativeSpeed(0);
+    resyncsAtSetup = Session.QaResyncs;
     DialogSync.SubmitQa("scen:run:" + s.Command);
     phase = "wait-setup"; at = now; resent = false;
     return false;
@@ -989,7 +1002,9 @@ internal static class QaScenarios {
     // Give the host's digest check of the last ticks time to arrive before counting resyncs.
     if (now - at < 4f) return false;
     int resyncs = Session.QaResyncs - resyncsAtStart;
-    if (resyncs > 0) Problem(s.Check, s.Command + ": " + resyncs + " resync(s) between tick " + startTick + " and " + tm.TicksGame + (string.IsNullOrEmpty(Session.SyncWarning) ? "" : " (" + Session.SyncWarning + ")"));
+    // The forced tick error repairs itself while the command is still being set up, before the run begins.
+    if (s.Command == "tickfault:1") resyncs = Session.QaResyncs - resyncsAtSetup;
+    if (resyncs != (s.Command == "tickfault:1" ? 1 : 0)) Problem(s.Check, s.Command + ": " + resyncs + " resync(s) between tick " + startTick + " and " + tm.TicksGame + (string.IsNullOrEmpty(Session.SyncWarning) ? "" : " (" + Session.SyncWarning + ")"));
     if (errors.TryGetValue(s.Command, out string? err)) Problem(s.Check, s.Command + ": " + err);
     stepCount[s.Check] = (stepCount.TryGetValue(s.Check, out int n) ? n : 0) + 1;
     Log.Message("[RimCoop QA SCEN] done " + s.Command + " ticks " + startTick + "-" + tm.TicksGame + " resyncs " + resyncs);

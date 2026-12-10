@@ -176,6 +176,7 @@
   <RimCoop.Diag.ResyncPeer>A guest asked for a resync itself: its game drifted from the host (a missed step or a change outside the shared calculation, for example a mod window). See the guest's RimCoop log for details.</RimCoop.Diag.ResyncPeer>
   <RimCoop.Diag.ResyncWindow>A mod window or action changed the game for one player only, so the game had to be synchronized again ({1}).</RimCoop.Diag.ResyncWindow>
   <RimCoop.Diag.ResyncInternal>Internal host error while issuing ticks; the game is synchronizing again. If it repeats, send the RimCoop log.</RimCoop.Diag.ResyncInternal>
+  <RimCoop.Diag.ResyncStep>The game hit an error during the shared simulation, so everyone reloads the host's game. If it happens again, send the RimCoop log ({1}).</RimCoop.Diag.ResyncStep>
   <RimCoop.Diag.ResyncOther>The game is synchronizing again: {1}.</RimCoop.Diag.ResyncOther>
   <RimCoop.Desync.Cause>Cause found: "{0}" {1} {2} (cell {3}, tick {4}).</RimCoop.Desync.Cause>
   <RimCoop.Desync.CauseVia>Game code: {0}</RimCoop.Desync.CauseVia>

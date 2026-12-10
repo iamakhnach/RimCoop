@@ -562,6 +562,14 @@ Check("Linux battery is read from sysfs and device batteries are skipped",()=>{
   Supply("BAT1","Battery","101");Assert(LinuxBattery.ReadPercent(root)==100);
  }finally{Directory.Delete(root,true);}
 });
+Check("a failed shared step is repaired a few times, then the session stops",()=>{
+ var budget=new StepFailureBudget();
+ for(int i=0;i<StepFailureBudget.Max;i++)if(!budget.Take(10+i))throw new Exception("repair refused too early");
+ if(budget.Take(20))throw new Exception("repairs never stop");
+ if(!budget.Take(10+StepFailureBudget.WindowSeconds))throw new Exception("old failures are never forgotten");
+ budget.Clear();
+ if(!budget.Take(0))throw new Exception("a new session starts with old failures");
+});
 Check("battery state is read from pmset, Windows and sysfs",()=>{
  PowerReading Mac(string source,string line)=>PowerReading.FromPmset("Now drawing from '"+source+"'\n -InternalBattery-0 (id=1)\t"+line+" present: true\n");
  var r=Mac("Battery Power","55%; discharging; 3:20 remaining");Assert(r.Percent==55&&r.Source==PowerSource.Battery&&r.Minutes==200);
