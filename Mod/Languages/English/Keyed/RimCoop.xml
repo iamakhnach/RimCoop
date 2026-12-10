@@ -460,6 +460,9 @@
   <RimCoop.MapPreview.Cell>{0} · fertility {1}</RimCoop.MapPreview.Cell>
   <RimCoop.MapPreview.Hover>Red marks: steam geysers. Point at a cell to see its ground.</RimCoop.MapPreview.Hover>
   <RimCoop.MapPreview.Geysers>Geysers</RimCoop.MapPreview.Geysers>
+  <RimCoop.MapPreview.HideGeysers>Hide geysers</RimCoop.MapPreview.HideGeysers>
+  <RimCoop.MapPreview.ShowGeysers>Show geysers</RimCoop.MapPreview.ShowGeysers>
+  <RimCoop.MapPreview.HoverPlain>Point at a cell to see its ground.</RimCoop.MapPreview.HoverPlain>
   <RimCoop.MapPreview.CardMap>On this map</RimCoop.MapPreview.CardMap>
   <RimCoop.MapPreview.CardClimate>Climate</RimCoop.MapPreview.CardClimate>
   <RimCoop.MapPreview.CardTile>World tile</RimCoop.MapPreview.CardTile>

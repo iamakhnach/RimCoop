@@ -283,6 +283,7 @@ internal sealed class TilePreviewWindow : Window {
  int generatedFor = -1;   // the variant the texture shows
  TilePreview.Result? result;
  bool soilView;           // the picture shows fertility instead of the terrain
+ static bool showGeysers = true;   // kept while the game runs: the player's own view, nothing shared
 
  const float Header = 62f, TabHeight = 30f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
  const float Around = Header + TabHeight + 6f + 6f + LegendHeight + 4f + NavHeight;   // everything above and below the map
@@ -345,8 +346,10 @@ internal sealed class TilePreviewWindow : Window {
   // left: the view switch, the map, its legend, browsing
   float side = inRect.width - SideWidth - Between;
   float y = inRect.y + Header;
-  int tab = CoopUi.Tabs(new Rect(inRect.x, y, side, TabHeight), new[] { CoopUi.T("MapPreview.ViewTerrain"), CoopUi.T("MapPreview.ViewSoil") }, soilView ? 1 : 0);
+  const float toggleWidth = 170f;
+  int tab = CoopUi.Tabs(new Rect(inRect.x, y, side - toggleWidth - 6f, TabHeight), new[] { CoopUi.T("MapPreview.ViewTerrain"), CoopUi.T("MapPreview.ViewSoil") }, soilView ? 1 : 0);
   if (tab >= 0) soilView = tab == 1;
+  if (CoopUi.SecondaryButton(new Rect(inRect.x + side - toggleWidth, y, toggleWidth, TabHeight), CoopUi.T(showGeysers ? "MapPreview.HideGeysers" : "MapPreview.ShowGeysers"))) showGeysers = !showGeysers;
   y += TabHeight + 6f;
   var frame = new Rect(inRect.x, y, side, side);
   var picture = frame.ContractedBy(6f);
@@ -359,14 +362,14 @@ internal sealed class TilePreviewWindow : Window {
   }
   else if (result!.Texture != null) {
    GUI.DrawTexture(picture, soilView ? result.Fertility! : result.Texture, ScaleMode.ScaleToFit);
-   Geysers(picture, result);
+   if (showGeysers) Geysers(picture, result);
    UnderCursor(picture, result);
   }
   else Centered(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"), CoopUi.Bad);
   y = frame.yMax + 6f;
   var legend = new Rect(inRect.x, y, side, LegendHeight);
   if (soilView) Legend(legend);
-  else Centered(legend, CoopUi.T("MapPreview.Hover"), CoopUi.Subtle, GameFont.Tiny);
+  else Centered(legend, CoopUi.T(showGeysers ? "MapPreview.Hover" : "MapPreview.HoverPlain"), CoopUi.Subtle, GameFont.Tiny);
   y += LegendHeight + 4f;
   const float navWidth = 140f;
   if (CoopUi.SecondaryButton(new Rect(inRect.x, y, navWidth, NavHeight), "◀ " + CoopUi.T("MapPreview.Previous"), shown > 0)) shown--;
@@ -487,7 +490,7 @@ internal sealed class TilePreviewWindow : Window {
   var terrain = map.Terrain[i];
   string text = map.Rock[i] ? CoopUi.T("MapPreview.Rock") : terrain == null ? "—"
    : CoopUi.T("MapPreview.Cell", terrain.LabelCap, terrain.fertility.ToStringPercent());
-  if (map.Geysers.Any(g => GeyserRect(drawn, scale, g).Contains(mouse))) text = ThingDefOf.SteamGeyser.LabelCap;
+  if (showGeysers && map.Geysers.Any(g => GeyserRect(drawn, scale, g).Contains(mouse))) text = ThingDefOf.SteamGeyser.LabelCap;
   var box = new Rect(drawn.x + 6f, drawn.yMax - 32f, Mathf.Min(drawn.width - 12f, Text.CalcSize(text).x + 20f), 26f);
   Widgets.DrawBoxSolid(box, new Color(0f, 0f, 0f, 0.75f));
   Centered(box, text.Truncate(box.width - 8f), Color.white);

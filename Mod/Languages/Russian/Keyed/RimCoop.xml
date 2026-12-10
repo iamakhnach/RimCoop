@@ -460,6 +460,9 @@
   <RimCoop.MapPreview.Cell>{0} · плодородие {1}</RimCoop.MapPreview.Cell>
   <RimCoop.MapPreview.Hover>Красные метки: паровые гейзеры. Наведите на клетку, чтобы узнать почву.</RimCoop.MapPreview.Hover>
   <RimCoop.MapPreview.Geysers>Гейзеры</RimCoop.MapPreview.Geysers>
+  <RimCoop.MapPreview.HideGeysers>Скрыть гейзеры</RimCoop.MapPreview.HideGeysers>
+  <RimCoop.MapPreview.ShowGeysers>Показать гейзеры</RimCoop.MapPreview.ShowGeysers>
+  <RimCoop.MapPreview.HoverPlain>Наведите на клетку, чтобы узнать почву.</RimCoop.MapPreview.HoverPlain>
   <RimCoop.MapPreview.CardMap>На этой карте</RimCoop.MapPreview.CardMap>
   <RimCoop.MapPreview.CardClimate>Климат</RimCoop.MapPreview.CardClimate>
   <RimCoop.MapPreview.CardTile>Клетка планеты</RimCoop.MapPreview.CardTile>
