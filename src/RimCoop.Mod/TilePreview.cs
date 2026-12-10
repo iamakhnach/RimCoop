@@ -287,7 +287,7 @@ internal sealed class TilePreviewWindow : Window {
  float sideHeight;
  List<(string Header, List<(string Name, string Value)> Lines)>? about;
  float aboutAt;           // when the tile's description was last read
- static bool showGeysers = true;   // kept while the game runs: the player's own view, nothing shared
+ static bool showGeysers;          // kept while the game runs: the player's own view, nothing shared
 
  const float Header = 62f, TabHeight = 30f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
  const float Around = Header + TabHeight + 6f + 6f + LegendHeight + 4f + NavHeight;   // everything above and below the map
