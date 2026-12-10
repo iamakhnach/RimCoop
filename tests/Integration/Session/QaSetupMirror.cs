@@ -33,7 +33,7 @@ static class QaSetupMirror {
  static float next, pageSince, joinedAt = -1f, started = -1f;
  static string lastPage = "";
  static int stage;
- static bool randomized;
+ static bool randomized, hostShot;
  static Window? peeked;
  static readonly HashSet<string> peekedPages = new HashSet<string>();
 
@@ -60,6 +60,8 @@ static class QaSetupMirror {
   next = now + 2f;
   if (page == null) return;
   if (page is Page_ConfigureStartingPawns) {
+   // -rimcoopqashot on the host: one screenshot of the pawns page with the co-op lobby panel.
+   if (!hostShot && now - pageSince > 20f && GenCommandLine.TryGetCommandLineArg("rimcoopqashot", out string shotFile)) { hostShot = true; ScreenCapture.CaptureScreenshot(shotFile); Log.Message("[RimCoop QA SETUP HOST] screenshot " + shotFile); }
    var pawns = Find.GameInitData.startingAndOptionalPawns;
    if (!randomized && now - pageSince > 12f) { randomized = true; StartingPawnUtility.RandomizePawn(0); Log.Message("[RimCoop QA SETUP HOST] randomized pawn 0"); }
    if (start && randomized && !started2 && now - pageSince > 45f) {

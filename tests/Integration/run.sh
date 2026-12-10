@@ -747,7 +747,7 @@ exec "$real" "\${args[@]}" > "\${log:-/dev/null}" 2>&1
 WRAP
 	chmod +x "$bin"
 	[[ -x "$real" ]] || { echo "RESULT: FAIL (game executable not found)"; exit 1; }
-	local window=(-screen-fullscreen 0 -screen-width 1024 -screen-height 720)
+	local window=(-screen-fullscreen 0 -screen-width "${QA_WIDTH:-1024}" -screen-height "${QA_HEIGHT:-720}")
 
 	# --ui: one game in Russian, open every RimCoop window in the main menu and save screenshots
 	# (tour-ru-*.png) into the run folder.
