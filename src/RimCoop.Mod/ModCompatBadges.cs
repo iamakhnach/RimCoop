@@ -12,7 +12,7 @@ using Verse;
 
 namespace RimCoop {
 /// <summary>
-/// Co-op compatibility of every mod, shown in the game's mod list: a small coloured sign at the end of
+/// Co-op compatibility of every mod, shown in the game's mod list: a short coloured tag at the end of
 /// each row and a tooltip with the explanation. Mods RimCoop has checked come from
 /// Mod/Compat/ModCompat.xml; for the others the verdict is automatic: translation-only packs → Native, other packs without assemblies → XmlOnly; an
 /// active mod's assemblies are scanned (Harmony patches, own windows, calls that desynchronize inside
@@ -102,7 +102,7 @@ internal static class ModCompatBook {
 
  // ---- drawing ----
 
- internal const float BadgeWidth = 20f;
+ internal const float BadgeWidth = 34f;
 
  internal static Color ColorOf(ModCompatStatus s) => s switch {
   ModCompatStatus.Native => CoopUi.Good,
@@ -115,24 +115,27 @@ internal static class ModCompatBook {
   _ => CoopUi.Bad,
  };
 
- /// <summary>The mark at the end of a mod's row: only the sign in the verdict's colour, so the name keeps its room.
- /// Pointing at it shows the explanation, a click opens the report.</summary>
+ /// <summary>The mark at the end of a mod's row: a filled pill in the verdict's colour; a click opens the report.</summary>
  internal static void DrawBadge(Rect row, ModMetaData mod) {
   var info = InfoOf(mod);
-  var box = new Rect(row.xMax - BadgeWidth, row.y + 2f, BadgeWidth, row.height - 4f);
-  var color = ColorOf(info.Status);
-  if (Mouse.IsOver(box)) Widgets.DrawBoxSolid(box, new Color(color.r, color.g, color.b, 0.25f));
-  Sign(box, info.Status, GameFont.Tiny);
+  var box = new Rect(row.xMax - BadgeWidth + 2f, row.y + (row.height - 18f) / 2f, BadgeWidth - 4f, 18f);
+  Pill(box, info.Status, Mouse.IsOver(box));
   TooltipHandler.TipRegion(box, () => Tooltip(mod), 0x52434D00 ^ mod.GetHashCode());
   if (Widgets.ButtonInvisible(box)) OpenReport(mod);
  }
 
- static void Sign(Rect box, ModCompatStatus status, GameFont size) {
-  var font = Text.Font; var anchor = Text.Anchor; var wrap = Text.WordWrap; var guiColor = GUI.color;
-  GUI.color = ColorOf(status);
-  Text.Font = size; Text.Anchor = TextAnchor.MiddleCenter; Text.WordWrap = false;
+ static void Pill(Rect box, ModCompatStatus status, bool over) {
+  var color = ColorOf(status);
+  var font = Text.Font; var anchor = Text.Anchor; var guiColor = GUI.color;
+  float shade = over ? 0.65f : 0.45f;
+  Widgets.DrawBoxSolid(box, new Color(color.r * shade, color.g * shade, color.b * shade, 0.95f));
+  GUI.color = color;
+  Widgets.DrawBox(box);
+  GUI.color = Color.white;
+  Text.Font = GameFont.Tiny;
+  Text.Anchor = TextAnchor.MiddleCenter;
   Widgets.Label(box, CoopUi.T("ModCompat.Tag." + status));
-  Text.Font = font; Text.Anchor = anchor; Text.WordWrap = wrap; GUI.color = guiColor;
+  Text.Font = font; Text.Anchor = anchor; GUI.color = guiColor;
  }
 
  static void OpenReport(ModMetaData mod) => Find.WindowStack.Add(new Dialog_MessageBox(Tooltip(mod), title: mod.Name));
@@ -146,9 +149,9 @@ internal static class ModCompatBook {
   var font = Text.Font; var anchor = Text.Anchor; var wrap = Text.WordWrap; var guiColor = GUI.color;
   CoopUi.Panel(r);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 4f, r.height), color);
-  Sign(new Rect(r.x + 10f, r.y, 28f, r.height), info.Status, GameFont.Medium);
+  Pill(new Rect(r.x + 12f, r.y + (r.height - 28f) / 2f, 32f, 28f), info.Status, false);
   var button = new Rect(r.xMax - 108f, r.y + (r.height - 30f) / 2f, 100f, 30f);
-  float left = r.x + 46f, width = button.x - left - 8f;
+  float left = r.x + 52f, width = button.x - left - 2f;
   Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = false;
   Text.Font = GameFont.Tiny; GUI.color = CoopUi.Accent;
   Widgets.Label(new Rect(left, r.y + 6f, width, 20f), CoopUi.T("ModCompat.Header").Truncate(width));
@@ -452,7 +455,7 @@ internal static class ModScanner {
 
 // ---- patches ----
 
-/// <summary>Leaves room for the sign at the end of each mod row, then draws it.</summary>
+/// <summary>Leaves room for the tag at the end of each mod row, then draws it.</summary>
 [HarmonyPatch(typeof(Page_ModsConfig), "DoModRow")]
 static class ModRowCompatBadgePatch {
  static void Prefix(ref Rect r, out Rect __state) {
