@@ -562,6 +562,28 @@ Check("Linux battery is read from sysfs and device batteries are skipped",()=>{
   Supply("BAT1","Battery","101");Assert(LinuxBattery.ReadPercent(root)==100);
  }finally{Directory.Delete(root,true);}
 });
+Check("battery state is read from pmset, Windows and sysfs",()=>{
+ PowerReading Mac(string source,string line)=>PowerReading.FromPmset("Now drawing from '"+source+"'\n -InternalBattery-0 (id=1)\t"+line+" present: true\n");
+ var r=Mac("Battery Power","55%; discharging; 3:20 remaining");Assert(r.Percent==55&&r.Source==PowerSource.Battery&&r.Minutes==200);
+ r=Mac("AC Power","47%; charging; 1:12 remaining");Assert(r.Source==PowerSource.Charging&&r.Minutes==72);
+ r=Mac("AC Power","100%; charged; 0:00 remaining");Assert(r.Percent==100&&r.Source==PowerSource.Full&&r.Minutes==-1);
+ r=Mac("AC Power","80%; AC attached; not charging");Assert(r.Source==PowerSource.Plugged);
+ r=Mac("Battery Power","90%; discharging; (no estimate)");Assert(r.Source==PowerSource.Battery&&r.Minutes==-1);
+ Assert(PowerReading.FromPmset("Now drawing from 'AC Power'\n").Percent==-1);
+ r=PowerReading.FromWindows(0,0,40,5400);Assert(r.Percent==40&&r.Source==PowerSource.Battery&&r.Minutes==90);
+ r=PowerReading.FromWindows(1,8,40,uint.MaxValue);Assert(r.Source==PowerSource.Charging&&r.Minutes==-1);
+ Assert(PowerReading.FromWindows(1,128,255,uint.MaxValue).Percent==-1);
+ Assert(PowerReading.FromWindows(0,0,255,uint.MaxValue).Percent==-1);
+ var root=Directory.CreateTempSubdirectory("rimcoop-power-state").FullName;
+ try{
+  var d=Directory.CreateDirectory(Path.Combine(root,"BAT1")).FullName;
+  void Value(string name,string value)=>File.WriteAllText(Path.Combine(d,name),value+"\n");
+  Value("type","Battery");Value("capacity","50");Value("status","Discharging");Value("charge_now","3000000");Value("charge_full","6000000");Value("current_now","1500000");
+  r=LinuxBattery.Read(root);Assert(r.Source==PowerSource.Battery&&r.Minutes==120);
+  Value("status","Charging");Value("current_now","3000000");r=LinuxBattery.Read(root);Assert(r.Source==PowerSource.Charging&&r.Minutes==60);
+  Value("status","Full");Assert(LinuxBattery.Read(root).Minutes==-1);
+ }finally{Directory.Delete(root,true);}
+});
 Console.WriteLine($"{passed} checks passed");
 sealed class Fragmented(byte[] data):MemoryStream(data){public override int Read(byte[] buffer,int offset,int count)=>base.Read(buffer,offset,Math.Min(1,count));}
 

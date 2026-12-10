@@ -610,6 +610,20 @@
   <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
   <RimCoop.Battery.Charge>Device battery charge</RimCoop.Battery.Charge>
   <RimCoop.Battery.Unavailable>Battery level unavailable</RimCoop.Battery.Unavailable>
+  <RimCoop.Battery.Low>Battery almost empty: {0}%. Plug in the charger.</RimCoop.Battery.Low>
+  <RimCoop.Battery.NoteLeft>{0} left</RimCoop.Battery.NoteLeft>
+  <RimCoop.Battery.NoteBattery>on battery</RimCoop.Battery.NoteBattery>
+  <RimCoop.Battery.NoteToFull>full in {0}</RimCoop.Battery.NoteToFull>
+  <RimCoop.Battery.NoteCharging>charging</RimCoop.Battery.NoteCharging>
+  <RimCoop.Battery.NotePlugged>plugged in</RimCoop.Battery.NotePlugged>
+  <RimCoop.Battery.NoteFull>charged</RimCoop.Battery.NoteFull>
+  <RimCoop.Battery.TipBattery>Running on battery.</RimCoop.Battery.TipBattery>
+  <RimCoop.Battery.TipCharging>Charging.</RimCoop.Battery.TipCharging>
+  <RimCoop.Battery.TipPlugged>Plugged in, the battery is not charging.</RimCoop.Battery.TipPlugged>
+  <RimCoop.Battery.TipFull>The battery is full and the device is plugged in.</RimCoop.Battery.TipFull>
+  <RimCoop.Battery.TipLeft>About {0} left (h:mm).</RimCoop.Battery.TipLeft>
+  <RimCoop.Battery.TipToFull>About {0} until full (h:mm).</RimCoop.Battery.TipToFull>
+  <RimCoop.Battery.TipSettings>The panel can be hidden in the mod settings.</RimCoop.Battery.TipSettings>
   <RimCoop.Settings.HostNote>These apply when you host. The same switches are in the co-op window, in the host tab.</RimCoop.Settings.HostNote>
   <RimCoop.Settings.SteamVisibility>Who sees the game in Steam</RimCoop.Settings.SteamVisibility>
   <RimCoop.Settings.DevAccess>Who may use the tools</RimCoop.Settings.DevAccess>

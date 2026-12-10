@@ -193,6 +193,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 ## Полный список RimCoop.Checks
 
 - `Linux battery is read from sysfs and device batteries are skipped`
+- `battery state is read from pmset, Windows and sysfs`
 - `snapshot roundtrip with Unicode and identities`
 - `pawn digest is order-independent and detects gameplay state changes`
 - `diagnostic journal bounds work per tick and preserves chronological order`

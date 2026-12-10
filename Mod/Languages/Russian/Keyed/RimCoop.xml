@@ -610,6 +610,20 @@
   <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
   <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>
   <RimCoop.Battery.Unavailable>Уровень заряда недоступен</RimCoop.Battery.Unavailable>
+  <RimCoop.Battery.Low>Батарея почти разряжена: {0}%. Подключите зарядку.</RimCoop.Battery.Low>
+  <RimCoop.Battery.NoteLeft>ещё {0}</RimCoop.Battery.NoteLeft>
+  <RimCoop.Battery.NoteBattery>от батареи</RimCoop.Battery.NoteBattery>
+  <RimCoop.Battery.NoteToFull>до 100% {0}</RimCoop.Battery.NoteToFull>
+  <RimCoop.Battery.NoteCharging>зарядка</RimCoop.Battery.NoteCharging>
+  <RimCoop.Battery.NotePlugged>от сети</RimCoop.Battery.NotePlugged>
+  <RimCoop.Battery.NoteFull>заряжен</RimCoop.Battery.NoteFull>
+  <RimCoop.Battery.TipBattery>Работает от батареи.</RimCoop.Battery.TipBattery>
+  <RimCoop.Battery.TipCharging>Идёт зарядка.</RimCoop.Battery.TipCharging>
+  <RimCoop.Battery.TipPlugged>Подключено к сети, батарея не заряжается.</RimCoop.Battery.TipPlugged>
+  <RimCoop.Battery.TipFull>Батарея заряжена, устройство подключено к сети.</RimCoop.Battery.TipFull>
+  <RimCoop.Battery.TipLeft>Хватит примерно на {0} (ч:мин).</RimCoop.Battery.TipLeft>
+  <RimCoop.Battery.TipToFull>До полной зарядки примерно {0} (ч:мин).</RimCoop.Battery.TipToFull>
+  <RimCoop.Battery.TipSettings>Скрыть панель можно в настройках мода.</RimCoop.Battery.TipSettings>
   <RimCoop.Settings.HostNote>Действуют, когда вы хост. Те же переключатели есть в окне кооператива, на вкладке хоста.</RimCoop.Settings.HostNote>
   <RimCoop.Settings.SteamVisibility>Кто видит игру в Steam</RimCoop.Settings.SteamVisibility>
   <RimCoop.Settings.DevAccess>Кто может пользоваться инструментами</RimCoop.Settings.DevAccess>
