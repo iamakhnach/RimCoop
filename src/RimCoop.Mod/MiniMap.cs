@@ -174,7 +174,7 @@ internal static class MiniMap {
 
  // ---- markers ----
 
- struct Mark { public Vector2 At; public Color Color; public float Size; public string Name; public int Rank; public bool Drafted; }
+ struct Mark { public Vector2 At; public Color Color; public float Size; public string Name; public int Rank; public bool Drafted, Animal; }
  // Rank decides what is drawn on top, and who pulses.
  const int Colonist = 1, Enemy = 2, Hurt = 3;
  static int colonistCount, enemyCount;
@@ -199,6 +199,14 @@ internal static class MiniMap {
     mark.Drafted = p.Drafted;
     if (p.Downed) mark.Name += " — " + CoopUi.T("MiniMap.Downed");
     colonistCount++;
+   }
+   else if (p.RaceProps.Animal) {
+    // A hostile one is above, among the enemies, and shows whatever the switch says.
+    if (!Settings.miniMapAnimals) continue;
+    bool tame = p.Faction == Faction.OfPlayer;
+    mark.Color = tame ? new Color(0.9f, 0.76f, 0.4f) : new Color(0.76f, 0.62f, 0.95f);
+    mark.Size = tame ? 6f : 5f;
+    mark.Animal = true;
    }
    else if (p.Faction == Faction.OfPlayer) { mark.Color = new Color(0.85f, 0.75f, 0.45f); mark.Size = 5f; }
    else if (p.RaceProps.Humanlike) mark.Color = new Color(0.92f, 0.92f, 0.92f);
@@ -598,7 +606,8 @@ static bool Button(Rect r, string label, string tip) {
    Widgets.DrawBox(box);
    GUI.color = Color.white;
   }
-  foreach (var m in marks) Draw(Place(r, whole, m.At), 4f, m.Color);
+  // Animals would only speckle so small a map.
+  foreach (var m in marks) if (!m.Animal) Draw(Place(r, whole, m.At), 4f, m.Color);
   foreach (var c in players)
    if (!c.World && c.Map == map.uniqueID) Draw(Place(r, whole, Eased(c)), 6f, Session.CursorColor(c.Color));
   Box(view.X, view.Z, view.X + view.Width, view.Z + view.Height, new Color(1f, 0.85f, 0.3f, 0.95f));
@@ -614,7 +623,7 @@ static bool Button(Rect r, string label, string tip) {
  }
 
  static void Tools(Map map, Rect r) {
-  float small = 26f, wide = (r.width - 2f * small - 3f * 4f) / 2f, x = r.x;
+  float small = 26f, wide = (r.width - 2f * small - 4f * 4f) / 3f, x = r.x;
   Rect Next(float w) { var rect = new Rect(x, r.y, w, r.height); x += w + 4f; return rect; }
   if (Button(Next(small), "-", CoopUi.T("MiniMap.ZoomOutTip"))) { anchored = false; Zoom(-1); }
   if (Button(Next(small), "+", CoopUi.T("MiniMap.ZoomInTip"))) { anchored = false; Zoom(1); }
@@ -631,6 +640,15 @@ static bool Button(Rect r, string label, string tip) {
    TooltipHandler.TipRegion(ping, CoopUi.T("MiniMap.PingTip"));
    if (CoopUi.PrimaryButton(ping, CoopUi.T("MiniMap.Ping"))) pingMode = false;
   }
+  // Gold while the animals are shown.
+  var animals = Next(wide);
+  bool on = Settings.miniMapAnimals, pressed;
+  if (!on) pressed = Button(animals, CoopUi.T("MiniMap.Animals"), CoopUi.T("MiniMap.AnimalsTip"));
+  else {
+   TooltipHandler.TipRegion(animals, CoopUi.T("MiniMap.AnimalsTip"));
+   pressed = CoopUi.PrimaryButton(animals, CoopUi.T("MiniMap.Animals"));
+  }
+  if (pressed) { Settings.miniMapAnimals = !on; nextMarks = 0f; Save(); }
  }
 
  // The colonist closest to the middle of all colonists: the camera never lands between two outposts.
