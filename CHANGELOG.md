@@ -2,6 +2,7 @@
 
 ## 0.44.0 — протокол 65
 
+- **Убраны остальные читы, дававшие ошибки**: Activate HediffGiver, Add Infection Pathway, Visitor Gift, Do Next Gen Step, Generate Pocket Map, Apply techprint on project, Remove Mutator From Current Map Tile, BaseGen ship_populate, SketchGen Monument 1, часть Use Scatterer и Use Gen Step, заполнение площади существами; без нужного DLC также песок и прилетающий шаттл.
 - **Батарея в стиле игры**: без тёмной панели, одной строкой над списком ресурсов — маленький серый значок с приглушёнными делениями и процент. Оставшееся время перенесено в подсказку при наведении. Пороги 20, 10 и 5% прежние.
 - Обводка значка батареи стала тоньше, деления крупнее.
 - **Настенная лампа без стены больше не обрывает сессию** (появляется после чита «Spawn unminified thing»).

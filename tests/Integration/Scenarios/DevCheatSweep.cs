@@ -27,7 +27,8 @@ internal static partial class DevTools {
    }
   }
   Walk(new List<string>(), 0);
-  return found;
+  // Destroying the colony's map ends what can be tested, so it goes last.
+  return found.OrderBy(e => e.Contains("\u001fDestroy Map") ? 1 : 0).ToList();
  }
 
  /// <summary>Runs one sweep entry on this peer, inside a shared command.</summary>

@@ -30,6 +30,25 @@ internal static partial class DevTools {
  // These end in a game window that is not shared: "add techprint" then does nothing, and the styling and caravan
  // windows would open for every player and change only that player's game.
  static readonly HashSet<string> Broken = new HashSet<string>(StringComparer.Ordinal) { "addtechprinttoproject", "changestyle", "forcereformincurrentmap" };
+ // These failed in the sweep of every cheat on two copies (s-dev-cheats): an error from the game's own code, or an
+ // end that cannot be shared. Each is a name or the end of a path in the cheat tree.
+ static readonly string[] Failing = {
+  "activatehediffgiver", "addinfectionpathway", "visitorgift", "donextgenstep", "generatepocketmap", "applytechprintonproject",
+  "removemutatorfromcurrentmaptile", "basegen/ship_populate", "sketchgen/monument/1", "usegenstep/genstep_randomselector",
+  "usescatterer/verse.genstep_scattergroup", "usescatterer/verse.genstep_scattergroupprefabs", "usescatterer/rimworld.genstep_scatterlayout",
+ };
+
+ static bool Fails(DebugActionNode node) {
+  var path = "/" + CheatNames.Normal(node.label);
+  for (var up = node.parent; up != null; up = up.parent) path = "/" + CheatNames.Normal(up.label ?? "") + path;
+  if (Failing.Any(end => path.EndsWith("/" + end, StringComparison.Ordinal))) return true;
+  // Sand and incoming shuttles exist only with their expansions.
+  if (!ModsConfig.OdysseyActive && (path.EndsWith("/addsand", StringComparison.Ordinal) || path.EndsWith("/removesand", StringComparison.Ordinal))) return true;
+  if (ThingDefOf.ShuttleIncoming == null && path.EndsWith("/spawnshuttle/incoming", StringComparison.Ordinal)) return true;
+  // Filling an area works with things, not with creatures.
+  return node.parent?.label != null && CheatNames.Normal(node.parent.label).StartsWith("spawnfillarea", StringComparison.Ordinal) &&
+   DefDatabase<ThingDef>.GetNamedSilentFail(node.label)?.category == ThingCategory.Pawn;
+ }
  internal static Vector3? CheatMouse;
  internal static CellRect? CheatRect;
  /// <summary>The action started the game's targeting cursor during a shared run: waiting for a point.</summary>
@@ -74,7 +93,7 @@ internal static partial class DevTools {
  // A co-op step covers an agreed range of ticks: a cheat that moves the clock would stop the whole session.
  static bool Shared(DebugActionNode node) =>
   !(Session.LockstepControllingClock && CheatNames.Normal(node.label) == "incrementtime") &&
-  !Broken.Contains(CheatNames.Normal(node.label)) &&
+  !Broken.Contains(CheatNames.Normal(node.label)) && !Fails(node) &&
   node.actionType != DebugActionType.ToolWorld && !Unshared.Any(word => node.label.IndexOf(word, StringComparison.OrdinalIgnoreCase) >= 0);
 
  /// <summary>The actions at a place in the tree; at the top each knows its spot (outside the simulation: only reads).</summary>

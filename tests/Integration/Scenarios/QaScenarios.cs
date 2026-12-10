@@ -68,6 +68,7 @@ internal static class QaScenarios {
   if (only?.Contains("s-dev-cheats") == true) {
    var cheats = DevTools.QaCheats().Select((entry, i) => i + "\u001f" + entry).ToList();
    Log.Message("[RimCoop QA CHEAT] " + cheats.Count + " runs");
+   foreach (var entry in cheats) Log.Message("[RimCoop QA CHEAT] listed " + string.Join(" > ", entry.Split('\u001f').Skip(2)));
    int from = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatfrom", out var f) ? int.Parse(f) : 0;
    var skip = GenCommandLine.TryGetCommandLineArg("rimcoopqacheatskip", out var k) ? new HashSet<string>(k.Split(',')) : new HashSet<string>();
    var wanted = cheats.Skip(from).Where((_, i) => !skip.Contains((from + i).ToString())).ToList();
@@ -676,7 +677,9 @@ internal static class QaScenarios {
    if (Map == null) { Log.Message("[RimCoop QA CHEAT] no map left, not run: " + entry.Split('\u001f')[0]); return null; }
    var colonist = Colonists.FirstOrDefault();
    if (colonist == null) colonist = Colonist();
-   DevTools.QaCheat(entry, Map, colonist, FreeCell(colonist.Position, 3, 3, 8f, 30f));
+   // A cheat that throws must not take the rest of its group with it.
+   try { DevTools.QaCheat(entry, Map, colonist, FreeCell(colonist.Position, 3, 3, 8f, 30f)); }
+   catch (Exception e) { Log.Message("[RimCoop QA CHEAT] " + entry.Split('\u001f')[0] + " threw " + e.GetType().Name + " at " + e.StackTrace?.Split('\n').FirstOrDefault(l => l.Contains(" at "))?.Trim()); }
   }
   return null;
  }
