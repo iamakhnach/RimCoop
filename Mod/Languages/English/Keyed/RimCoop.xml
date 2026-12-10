@@ -231,6 +231,7 @@
   <RimCoop.MainMenuLobby>Co-op lobby ({0})</RimCoop.MainMenuLobby>
   <RimCoop.MainMenuConnected>Co-op · connected</RimCoop.MainMenuConnected>
   <RimCoop.MessagePrefix>Co-op: </RimCoop.MessagePrefix>
+  <RimCoop.HostBar.Copied>Copied!</RimCoop.HostBar.Copied>
   <RimCoop.HostBar.Title>Co-op lobby</RimCoop.HostBar.Title>
   <RimCoop.HostBar.ShowChat>Chat ▾</RimCoop.HostBar.ShowChat>
   <RimCoop.HostBar.HideChat>Chat ▴</RimCoop.HostBar.HideChat>

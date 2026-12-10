@@ -7,6 +7,7 @@ using RimWorld;
 using RimWorld.Planet;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace RimCoop {
 /// <summary>
@@ -66,81 +67,146 @@ public static partial class Session {
   return CoopUi.T("StateInLobby");
  }
 
- const float BarRow = 24f, BarChat = 240f;
+ const float BarHead = 52f, BarRow = 38f, BarWaiting = 40f, BarInvite = 154f, BarChat = 244f;
  static readonly LobbyChatView hostBarChat = new LobbyChatView("RimCoopHostBarChat");
+ static readonly Color BarWell = new Color(0f, 0f, 0f, 0.28f);
+ static LobbyLine? barChatRead;
+ static double inviteCopiedAt = -100;
 
  internal static float HostBarHeight() {
-  float h = 30f + 4f;                              // title
-  h += (1 + guests.Count(g => g.Connected)) * BarRow + 6f; // players
-  h += 118f;                                      // invitation card
-  if (HostOnSitePage) h += 32f;                   // tile preview
-  if (lobbyExpanded) h += BarChat;                // chat
+  int connected = guests.Count(g => g.Connected);
+  float h = BarHead + (1 + connected) * BarRow;
+  if (connected == 0) h += BarWaiting;
+  h += 4f + BarInvite;
+  if (HostOnSitePage) h += 38f;
+  if (lobbyExpanded) h += BarChat;
   return h;
  }
 
- /// <summary>Host bar: one line of the invitation card — a small label, the value in a large font, a copy button.</summary>
- static void InviteRow(Rect r, string label, string value) {
+ /// <summary>Host bar: the title, how many are in the lobby, and the chat toggle with the number of unread lines.</summary>
+ static void BarHeader(Rect r) {
+  var button = new Rect(r.xMax - 96f, r.y + 5f, 96f, 28f);
+  Text.Font = GameFont.Medium; GUI.color = CoopUi.Accent;
+  Widgets.Label(new Rect(r.x, r.y, r.width - 104f, 30f), CoopUi.T("HostBar.Title"));
   Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle;
-  Widgets.Label(new Rect(r.x, r.y + 8f, 70f, 20f), label);
-  // The whole address with its port: a smaller font rather than a cut-off port.
-  float room = r.width - 102f;
-  Text.Font = GameFont.Medium;
-  if (Text.CalcSize(value).x > room) Text.Font = GameFont.Small;
-  GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(r.x + 72f, r.y + (Text.Font == GameFont.Small ? 6f : 0f), r.width - 72f - 30f, 32f), value.Truncate(room));
+  Widgets.Label(new Rect(r.x, r.y + 28f, r.width - 104f, 18f), CoopUi.T("Players", 1 + guests.Count(g => g.Connected)));
   Text.Font = GameFont.Small; GUI.color = Color.white;
-  CoopUi.CopyButton(new Rect(r.xMax - 24f, r.y + 5f, 22f, 22f), value);
+  if (CoopUi.SecondaryButton(button, CoopUi.T(lobbyExpanded ? "HostBar.HideChat" : "HostBar.ShowChat"))) lobbyExpanded = !lobbyExpanded;
+
+  var chat = Lobby?.Chat;
+  int count = chat?.Count ?? 0;
+  if (lobbyExpanded) barChatRead = count > 0 ? chat![count - 1] : null;
+  int unread = count - 1 - (barChatRead == null || chat == null ? -1 : chat.LastIndexOf(barChatRead));
+  if (!lobbyExpanded && unread > 0) {
+   var badge = new Rect(button.x - 8f, button.y - 5f, 20f, 18f);
+   Widgets.DrawBoxSolid(badge, CoopUi.Warn);
+   Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter; GUI.color = Color.black;
+   Widgets.Label(badge, unread.ToString());
+   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  }
+  Widgets.DrawBoxSolid(new Rect(r.x, r.y + BarHead - 5f, r.width, 1f), new Color(1f, 1f, 1f, 0.11f));
+  Widgets.DrawBoxSolid(new Rect(r.x, r.y + BarHead - 6f, 56f, 3f), CoopUi.Accent);
  }
 
- /// <summary>Host bar: title and chat toggle, players with their colour and state, sharing the screen, the invitation (copy), the tile preview, the chat.</summary>
+ /// <summary>Host bar: a player card — the initial on the player's colour, the name, and a tag with the role or state.</summary>
+ static void BarPlayer(Rect r, string name, bool you, Color color, string tag, Color tagColor) {
+  CoopUi.Panel(r);
+  var avatar = new Rect(r.x + 4f, r.y + 4f, r.height - 8f, r.height - 8f);
+  Widgets.DrawBoxSolid(avatar, color);
+  Text.Anchor = TextAnchor.MiddleCenter; GUI.color = new Color(0.08f, 0.08f, 0.08f);
+  Widgets.Label(avatar, name.Length > 0 ? name.Substring(0, 1).ToUpper() : "?");
+
+  Text.Font = GameFont.Tiny;
+  float tagWidth = Math.Min(Text.CalcSize(tag).x + 14f, r.width * 0.52f);
+  var pill = new Rect(r.xMax - tagWidth - 6f, r.y + 7f, tagWidth, r.height - 14f);
+  Widgets.DrawBoxSolid(pill, new Color(tagColor.r, tagColor.g, tagColor.b, 0.16f));
+  GUI.color = tagColor;
+  Widgets.Label(pill, tag.Truncate(tagWidth - 8f));
+  TooltipHandler.TipRegion(pill, tag);
+
+  Text.Font = GameFont.Small; Text.Anchor = TextAnchor.MiddleLeft; GUI.color = Color.white;
+  float x = avatar.xMax + 8f, room = pill.x - x - 6f;
+  string suffix = you ? " " + CoopUi.T("You") : "";
+  float suffixWidth = you ? Text.CalcSize(suffix).x : 0f;
+  string shown = name.Truncate(room - suffixWidth);
+  Widgets.Label(new Rect(x, r.y, room - suffixWidth, r.height), shown);
+  if (you) {
+   GUI.color = CoopUi.Subtle;
+   Widgets.Label(new Rect(x + Math.Min(Text.CalcSize(shown).x, room - suffixWidth), r.y, suffixWidth + 2f, r.height), suffix);
+  }
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+ }
+
+ /// <summary>Host bar: a clickable field of the invitation — label, value and the copy icon; a click anywhere copies.</summary>
+ static void InviteField(Rect r, string label, string value, string shown, bool large) {
+  bool over = Mouse.IsOver(r);
+  Widgets.DrawBoxSolid(r, BarWell);
+  if (over) Widgets.DrawBoxSolid(r, new Color(1f, 1f, 1f, 0.06f));
+  Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleLeft; GUI.color = CoopUi.Subtle;
+  Widgets.Label(new Rect(r.x + 10f, r.y, 90f, r.height), label);
+  // The whole address with its port: a smaller font rather than a cut-off port.
+  float room = r.width - 100f - 34f;
+  Text.Font = large ? GameFont.Medium : GameFont.Small;
+  if (Text.CalcSize(shown).x > room) Text.Font = GameFont.Small;
+  Text.Anchor = TextAnchor.MiddleRight; GUI.color = large ? CoopUi.Accent : Color.white;
+  Widgets.Label(new Rect(r.x + 100f, r.y, room, r.height), shown.Truncate(room));
+  Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft;
+  GUI.color = over ? Color.white : CoopUi.Subtle;
+  GUI.DrawTexture(new Rect(r.xMax - 26f, r.center.y - 9f, 18f, 18f), TexButton.Copy);
+  GUI.color = Color.white;
+  TooltipHandler.TipRegion(r, CoopUi.T("CopyTip"));
+  MouseoverSounds.DoRegion(r);
+  if (Widgets.ButtonInvisible(r)) CopyFromBar(value);
+ }
+
+ static void CopyFromBar(string text) {
+  CoopUi.Click();
+  GUIUtility.systemCopyBuffer = text;
+  Rand.PushState();
+  try { Messages.Message(CoopUi.T("Copied", text.Replace('\n', ' ')), MessageTypeDefOf.SilentInput, false); } finally { Rand.PopState(); }
+ }
+
+ /// <summary>Host bar: title and chat toggle, player cards with their colour and state, the invitation (copy), the tile preview, the chat.</summary>
  internal static void DrawHostBar(Rect r) {
-  float y = r.y;
-  Text.Font = GameFont.Medium; GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(r.x, y, r.width - 110f, 30f), CoopUi.T("HostBar.Title"));
-  GUI.color = Color.white; Text.Font = GameFont.Small;
-  var chat = new Rect(r.xMax - 104f, y + 2f, 104f, 26f);
-  int unread = Lobby?.Chat.Count ?? 0;
-  if (Widgets.ButtonText(chat, CoopUi.T(lobbyExpanded ? "HostBar.HideChat" : "HostBar.ShowChat") + (unread > 0 && !lobbyExpanded ? " (" + unread + ")" : ""))) lobbyExpanded = !lobbyExpanded;
-  y += 34f;
-  // Players.
-  var rows = new List<(string name, string doing, Color color, Color stateColor)> { (PlayerName + " " + CoopUi.T("You"), CoopUi.T("RoleHost"), CursorColor(0), CoopUi.Subtle) };
+  BarHeader(r);
+  float y = r.y + BarHead;
+  BarPlayer(new Rect(r.x, y, r.width, BarRow - 4f), PlayerName, true, CursorColor(0), CoopUi.T("RoleHost"), CoopUi.Accent);
+  y += BarRow;
+  bool alone = true;
   foreach (var p in guests.Where(g => g.Connected)) {
-   string doing = GuestDoing(p);
-   bool busy = guestSetup.TryGetValue(p, out var g) && g.World == "generating";
-   rows.Add((NameOf(p), doing, CursorColor((byte)(guests.IndexOf(p) + 1)), busy ? CoopUi.Warn : CoopUi.Good));
-  }
-  for (int i = 0; i < rows.Count; i++) {
-   var row = new Rect(r.x, y, r.width, BarRow - 2f);
-   Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.22f));
-   Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), rows[i].color);
-   GUI.color = rows[i].color; GUI.DrawTexture(new Rect(row.x + 9f, row.y + 7f, 9f, 9f), BaseContent.WhiteTex);
-   GUI.color = Color.white; Widgets.Label(new Rect(row.x + 20f, row.y + 1f, row.width * 0.5f, 22f), rows[i].name.Truncate(row.width * 0.5f - 20f));
-   GUI.color = rows[i].stateColor; Text.Anchor = TextAnchor.UpperRight; Text.Font = GameFont.Tiny;
-   Widgets.Label(new Rect(row.x + row.width * 0.45f, row.y + 3f, row.width * 0.55f - 4f, 20f), rows[i].doing.Truncate(row.width * 0.55f - 4f));
-   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   bool busy = guestSetup.TryGetValue(p, out var g) && (g.World == "generating" || g.World == "bad");
+   BarPlayer(new Rect(r.x, y, r.width, BarRow - 4f), NameOf(p), false, CursorColor((byte)(guests.IndexOf(p) + 1)), GuestDoing(p), busy ? CoopUi.Warn : CoopUi.Good);
    y += BarRow;
+   alone = false;
   }
-  y += 6f;
-  // The invitation card: the address with its port and the room code, large, each with a copy button,
+  if (alone) {
+   Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleCenter; GUI.color = CoopUi.Subtle;
+   Widgets.Label(new Rect(r.x, y, r.width, BarWaiting - 4f), CoopUi.T("WaitingForFriends"));
+   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   y += BarWaiting;
+  }
+  y += 4f;
+
+  // The invitation card: the room code (large) and the address with its port, each copied by a click,
   // and the whole invitation text to paste into a messenger.
   string ip = LocalAddresses().FirstOrDefault() ?? "?";
-  string address = ip + ":" + lobbyPort;
-  var card = new Rect(r.x, y, r.width, 112f);
+  var card = new Rect(r.x, y, r.width, BarInvite - 6f);
   CoopUi.Panel(card);
   var c = card.ContractedBy(8f);
-  InviteRow(new Rect(c.x, c.y, c.width, 30f), CoopUi.T("Address"), address);
-  InviteRow(new Rect(c.x, c.y + 34f, c.width, 30f), CoopUi.T("RoomCode"), lobbyCode);
-  var all = new Rect(c.x, c.y + 70f, c.width, 26f);
-  if (CoopUi.PrimaryButton(all, CoopUi.T("CopyInvite"))) {
-   string invite = CoopUi.T("InviteText", ip, lobbyPort + " · " + lobbyCode);
-   GUIUtility.systemCopyBuffer = invite;
-   Messages.Message(CoopUi.T("Copied", invite), MessageTypeDefOf.SilentInput, false);
+  string code = lobbyCode.Length == 6 ? lobbyCode.Substring(0, 3) + " " + lobbyCode.Substring(3) : lobbyCode;
+  InviteField(new Rect(c.x, c.y, c.width, 50f), CoopUi.T("RoomCode"), lobbyCode, code, true);
+  InviteField(new Rect(c.x, c.y + 54f, c.width, 34f), CoopUi.T("Address"), ip + ":" + lobbyPort, ip + ":" + lobbyPort, false);
+  bool copied = Time.realtimeSinceStartup - inviteCopiedAt < 2;
+  if (CoopUi.PrimaryButton(new Rect(c.x, c.yMax - 34f, c.width, 34f), CoopUi.T(copied ? "HostBar.Copied" : "CopyInvite"))) {
+   CopyFromBar(CoopUi.T("InviteText", ip, lobbyPort + " · " + lobbyCode));
+   inviteCopiedAt = Time.realtimeSinceStartup;
   }
-  y += 118f;
+  y += BarInvite;
+
   if (HostOnSitePage) {
    var tile = Find.WorldInterface?.SelectedTile ?? PlanetTile.Invalid;
-   if (Widgets.ButtonText(new Rect(r.x, y, r.width, 28f), CoopUi.T("SetupTilePreview"), active: tile.Valid) && tile.Valid) MapReroll.OpenPreview(tile);
-   y += 32f;
+   if (CoopUi.SecondaryButton(new Rect(r.x, y, r.width, 32f), CoopUi.T("SetupTilePreview"), tile.Valid)) MapReroll.OpenPreview(tile);
+   y += 38f;
   }
   if (!lobbyExpanded) return;
   var s = Lobby;

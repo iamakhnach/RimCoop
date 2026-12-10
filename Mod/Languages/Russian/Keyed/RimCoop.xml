@@ -231,6 +231,7 @@
   <RimCoop.MainMenuLobby>Кооп-лобби ({0})</RimCoop.MainMenuLobby>
   <RimCoop.MainMenuConnected>Кооп · подключено</RimCoop.MainMenuConnected>
   <RimCoop.MessagePrefix>Кооп: </RimCoop.MessagePrefix>
+  <RimCoop.HostBar.Copied>Скопировано!</RimCoop.HostBar.Copied>
   <RimCoop.HostBar.Title>Кооп-лобби</RimCoop.HostBar.Title>
   <RimCoop.HostBar.ShowChat>Чат ▾</RimCoop.HostBar.ShowChat>
   <RimCoop.HostBar.HideChat>Чат ▴</RimCoop.HostBar.HideChat>

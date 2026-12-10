@@ -90,8 +90,8 @@ internal sealed class Window_HostSetupBar : Window {
   doCloseX=false;doCloseButton=false;preventCameraMotion=false;draggable=true;drawShadow=false;forcePause=false;soundAppear=null;soundClose=null;
  }
  float height=150f;
- public override Vector2 InitialSize=>new Vector2(340f,height);
- protected override float Margin=>10f;
+ public override Vector2 InitialSize=>new Vector2(360f,height);
+ protected override float Margin=>12f;
  protected override void SetInitialSizeAndPosition()=>windowRect=new Rect(UI.screenWidth-InitialSize.x-8f,8f,InitialSize.x,InitialSize.y);
  public override void DoWindowContents(Rect rect){
   float want=Session.HostBarHeight()+Margin*2f;
