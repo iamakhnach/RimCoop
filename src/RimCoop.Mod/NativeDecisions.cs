@@ -184,6 +184,8 @@ public sealed class RimCoopSettings : ModSettings {
  public bool showMiniMap = true, miniMapCollapsed;
  public int miniMapSize = 1, miniMapZoom;
  public float miniMapRight = 12f, miniMapTop = 40f;
+ // The picture width set by dragging the corner; 0 means the S, M or L chosen by the button.
+ public float miniMapSide;
  /// <summary>This computer: keep a desync log and write it to files when the games differ.</summary>
  public bool desyncLogs = true;
  public override void ExposeData() {
@@ -218,6 +220,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref miniMapZoom, "miniMapZoom", 0);
   Scribe_Values.Look(ref miniMapRight, "miniMapRight", 12f);
   Scribe_Values.Look(ref miniMapTop, "miniMapTop", 40f);
+  Scribe_Values.Look(ref miniMapSide, "miniMapSide", 0f);
  }
 }
 

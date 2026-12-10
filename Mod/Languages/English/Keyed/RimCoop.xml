@@ -968,6 +968,7 @@
   <RimCoop.MiniMap.Title>Map</RimCoop.MiniMap.Title>
   <RimCoop.MiniMap.Help>Click or drag on the map to move the camera.\nRight click pings for everyone.\nThe mouse wheel zooms.\nDrag this line to move the panel.</RimCoop.MiniMap.Help>
   <RimCoop.MiniMap.SizeTip>Minimap size</RimCoop.MiniMap.SizeTip>
+  <RimCoop.MiniMap.ResizeTip>Drag to make the minimap larger or smaller</RimCoop.MiniMap.ResizeTip>
   <RimCoop.MiniMap.CollapseTip>Collapse or expand</RimCoop.MiniMap.CollapseTip>
   <RimCoop.MiniMap.ZoomOutTip>Zoom out</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Zoom in</RimCoop.MiniMap.ZoomInTip>

@@ -17,7 +17,7 @@ internal static class MiniMapDetail {
  const int Reach = 5;
  const float Fade = 0.25f;
 
- sealed class Piece { public Texture2D Texture = null!; public float Born, At; }
+ sealed class Piece { public Texture2D Texture = null!; public float Born, At; public int Signature; }
 
  /// <summary>One sharpness: how many pixels a cell gets, how many cells a chunk covers and how large the
  /// game's textures are read for it. A terrain texture repeats every 16 cells.</summary>
@@ -25,7 +25,7 @@ internal static class MiniMapDetail {
   public int Scale, Chunk, Terrain, Atlas, Sprite;
   public readonly Dictionary<(int x, int z), Piece> Pieces = new Dictionary<(int, int), Piece>();
  }
- static readonly Level far = new Level { Scale = 8, Chunk = 24, Terrain = 128, Atlas = 256, Sprite = 64 };
+ static readonly Level far = new Level { Scale = 8, Chunk = 16, Terrain = 128, Atlas = 256, Sprite = 64 };
  static readonly Level near = new Level { Scale = 16, Chunk = 16, Terrain = 256, Atlas = 512, Sprite = 128 };
  static Map? drawn;
  static int sinceRefresh;
@@ -52,11 +52,31 @@ internal static class MiniMapDetail {
    made = true;
    if (watch.ElapsedMilliseconds >= 10) break;
   }
-  if (level.Pieces.Count > 96) Drop(level, level.Pieces.Keys.Except(visible));
-  if (made || ++sinceRefresh < 3) return;
+  if (level.Pieces.Count > (close ? 100 : 300)) Drop(level, level.Pieces.Keys.Except(visible));
+  if (made || ++sinceRefresh < 6) return;
+  // Everything is there: look at the one checked longest ago and redraw it only if the map there has changed.
   sinceRefresh = 0;
-  var stale = visible.OrderBy(k => level.Pieces.TryGetValue(k, out var p) ? p.At : 0f).FirstOrDefault();
-  if (level.Pieces.TryGetValue(stale, out var old) && Time.realtimeSinceStartup - old.At > 2f) Render(map, level, stale);
+  var stale = visible.OrderBy(k => level.Pieces.TryGetValue(k, out var p) ? p.At : float.MaxValue).FirstOrDefault();
+  if (!level.Pieces.TryGetValue(stale, out var old) || Time.realtimeSinceStartup - old.At < 1.5f) return;
+  if (Signature(map, level, stale) != old.Signature) Render(map, level, stale);
+  else old.At = Time.realtimeSinceStartup;
+ }
+
+ /// <summary>What a chunk shows, as a number: ground, snow, fog and buildings around it.</summary>
+ static int Signature(Map map, Level level, (int x, int z) key) {
+  int hash = 17;
+  int x0 = key.x * level.Chunk, z0 = key.z * level.Chunk;
+  for (int z = Math.Max(0, z0 - 2); z < Math.Min(map.Size.z, z0 + level.Chunk + 2); z++)
+   for (int x = Math.Max(0, x0 - 2); x < Math.Min(map.Size.x, x0 + level.Chunk + 2); x++) {
+    var cell = new IntVec3(x, 0, z);
+    unchecked {
+     hash = hash * 31 + map.terrainGrid.TerrainAt(cell).shortHash;
+     hash = hash * 31 + (map.fogGrid.IsFogged(cell) ? 1 : 0) + 2 * (int)(map.snowGrid.GetDepth(cell) * 5f);
+     var edifice = cell.GetEdifice(map);
+     if (edifice != null) hash = hash * 31 + edifice.thingIDNumber;
+    }
+   }
+  return hash;
  }
 
  internal static void Draw(Map map, Rect r, MiniMapView view, bool close) {
@@ -165,6 +185,7 @@ internal static class MiniMapDetail {
   piece.Texture.SetPixels32(pixels);
   piece.Texture.Apply(true);
   piece.At = Time.realtimeSinceStartup;
+  piece.Signature = Signature(map, level, key);
  }
 
  struct Soil { public Color32[]? Texture; public Color Tint; }
@@ -177,26 +198,57 @@ internal static class MiniMapDetail {
   return new Soil { Texture = data, Tint = data == null ? MiniMap.Ground(def) : def.graphic!.color };
  }
 
+ // How far the border between two grounds strays from the cell edge, tabulated: eight samples a cell, repeating.
+ const int NoiseSize = 256;
+ static float[]? noise;
+
+ static float[] Noise() {
+  if (noise != null) return noise;
+  noise = new float[NoiseSize * NoiseSize];
+  for (int y = 0; y < NoiseSize; y++)
+   for (int x = 0; x < NoiseSize; x++) noise[y * NoiseSize + x] = (Mathf.PerlinNoise(x / 8f * 1.3f, y / 8f * 1.3f) - 0.5f) * 0.9f;
+  return noise;
+ }
+
  static void Ground(Map map, Level level, int x0, int z0, int width, int height, Color32[] pixels) {
-  int Scale = level.Scale, size = level.Terrain;
-  var soils = new Dictionary<(int, int), Soil>();
-  Soil At(int x, int z) { if (!soils.TryGetValue((x, z), out var s)) soils[(x, z)] = s = SoilAt(map, level, x, z); return s; }
-  for (int py = 0; py < height; py++)
+  int Scale = level.Scale, size = level.Terrain, mask = size - 1;
+  int w = width / Scale + 2, h = height / Scale + 2;
+  var soils = new Soil[w * h];
+  var snow = new float[w * h];
+  for (int z = 0; z < h; z++)
+   for (int x = 0; x < w; x++) {
+    soils[z * w + x] = SoilAt(map, level, x0 + x - 1, z0 + z - 1);
+    snow[z * w + x] = Mathf.Clamp01(map.snowGrid.GetDepth(new IntVec3(Mathf.Clamp(x0 + x - 1, 0, map.Size.x - 1), 0, Mathf.Clamp(z0 + z - 1, 0, map.Size.z - 1))));
+   }
+  var table = Noise();
+  var white = new Color32(222, 228, 234, 255);
+  float cells = 1f / Scale;
+  int step = 8 / Math.Min(8, Scale);
+  for (int py = 0; py < height; py++) {
+   float wz = z0 + (py + 0.5f) * cells;
+   int nz = (z0 * 8 + py * 8 / Scale) & (NoiseSize - 1), tz = (z0 * Scale + py) & mask;
    for (int px = 0; px < width; px++) {
-    float wx = x0 + (px + 0.5f) / Scale, wz = z0 + (py + 0.5f) / Scale;
+    float wx = x0 + (px + 0.5f) * cells;
+    int nx = (x0 * 8 + px * 8 / Scale) & (NoiseSize - 1);
     // The border between two grounds wanders instead of following the cells, as the game blends them.
-    float jx = wx + (Mathf.PerlinNoise(wx * 1.3f, wz * 1.3f) - 0.5f) * 0.9f, jz = wz + (Mathf.PerlinNoise(wx * 1.3f + 17f, wz * 1.3f + 17f) - 0.5f) * 0.9f;
-    var soil = At(Mathf.FloorToInt(jx), Mathf.FloorToInt(jz));
-    Color color = soil.Tint;
-    if (soil.Texture != null) {
-     var t = Sample(soil.Texture, size, wx * Scale, wz * Scale, wrap: true);
-     color = new Color(t.r / 255f * color.r, t.g / 255f * color.g, t.b / 255f * color.b, 1f);
-    } else color *= 0.93f + 0.14f * Mathf.PerlinNoise(wx * 0.6f, wz * 0.9f);
-    float snow = Mathf.Clamp01(map.snowGrid.GetDepth(new IntVec3(Mathf.Min((int)wx, map.Size.x - 1), 0, Mathf.Min((int)wz, map.Size.z - 1))));
-    if (snow > 0.02f) color = Color.Lerp(color, MiniMap.Rgb(222, 228, 234), snow * 0.9f);
-    color.a = 1f;
+    int cx = Mathf.Clamp((int)(wx + table[nz * NoiseSize + nx] - x0 + 1f), 0, w - 1);
+    int cz = Mathf.Clamp((int)(wz + table[((nz + 133) & (NoiseSize - 1)) * NoiseSize + ((nx + 71) & (NoiseSize - 1))] - z0 + 1f), 0, h - 1);
+    int at = cz * w + cx;
+    var tint = soils[at].Tint;
+    var texture = soils[at].Texture;
+    Color32 color;
+    if (texture != null) {
+     // The texture is read at the chunk's own density, so a pixel of it is a pixel here.
+     var t = texture[tz * size + ((x0 * Scale + px) & mask)];
+     color = new Color32((byte)(t.r * tint.r), (byte)(t.g * tint.g), (byte)(t.b * tint.b), 255);
+    } else {
+     float light = 1f + table[((nz * 3) & (NoiseSize - 1)) * NoiseSize + nx] * 0.15f;
+     color = new Color32((byte)Mathf.Min(255f, tint.r * light * 255f), (byte)Mathf.Min(255f, tint.g * light * 255f), (byte)Mathf.Min(255f, tint.b * light * 255f), 255);
+    }
+    if (snow[at] > 0.02f) color = Color32.Lerp(color, white, snow[at] * 0.9f);
     pixels[py * width + px] = color;
    }
+  }
  }
 
  static void Add(Map map, Level level, Thing thing, List<Sprite> sprites) {
@@ -260,18 +312,23 @@ internal static class MiniMapDetail {
 
  /// <summary>Unexplored cells are dark, as in the game, with a soft edge.</summary>
  static void Fog(Map map, int x0, int z0, int width, int height, int Scale, Color32[] pixels) {
-  float Hidden(int x, int z) {
-   var cell = new IntVec3(Mathf.Clamp(x, 0, map.Size.x - 1), 0, Mathf.Clamp(z, 0, map.Size.z - 1));
-   return map.fogGrid.IsFogged(cell) ? 1f : 0f;
-  }
+  int w = width / Scale + 2, h = height / Scale + 2;
+  var hidden = new float[w * h];
+  bool any = false;
+  for (int z = 0; z < h; z++)
+   for (int x = 0; x < w; x++) {
+    var cell = new IntVec3(Mathf.Clamp(x0 + x - 1, 0, map.Size.x - 1), 0, Mathf.Clamp(z0 + z - 1, 0, map.Size.z - 1));
+    if (map.fogGrid.IsFogged(cell)) { hidden[z * w + x] = 1f; any = true; }
+   }
+  if (!any) return;
+  var dark = new Color32(30, 27, 25, 255);
   for (int py = 0; py < height; py++)
    for (int px = 0; px < width; px++) {
-    float gx = x0 + (px + 0.5f) / Scale - 0.5f, gz = z0 + (py + 0.5f) / Scale - 0.5f;
-    int x = Mathf.FloorToInt(gx), z = Mathf.FloorToInt(gz);
+    float gx = (px + 0.5f) / Scale + 0.5f, gz = (py + 0.5f) / Scale + 0.5f;
+    int x = (int)gx, z = (int)gz, i = z * w + x;
     float fx = gx - x, fz = gz - z;
-    float amount = Mathf.Lerp(Mathf.Lerp(Hidden(x, z), Hidden(x + 1, z), fx), Mathf.Lerp(Hidden(x, z + 1), Hidden(x + 1, z + 1), fx), fz);
-    if (amount <= 0f) continue;
-    pixels[py * width + px] = Color32.Lerp(pixels[py * width + px], new Color32(30, 27, 25, 255), amount);
+    float amount = Mathf.Lerp(Mathf.Lerp(hidden[i], hidden[i + 1], fx), Mathf.Lerp(hidden[i + w], hidden[i + w + 1], fx), fz);
+    if (amount > 0f) pixels[py * width + px] = amount >= 1f ? dark : Color32.Lerp(pixels[py * width + px], dark, amount);
    }
  }
 }

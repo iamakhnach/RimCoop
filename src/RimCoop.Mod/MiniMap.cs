@@ -19,7 +19,10 @@ internal static class MiniMap {
  static readonly float[] Sizes = { 180f, 240f, 320f };
  const float Pad = 10f, Header = 38f, Tiles = 50f, Bar = 30f, Chip = 28f, Space = 8f;
 
- static bool dragging, moving, pingMode;
+ static bool dragging, moving, resizing, pingMode;
+ static float resizeFrom;
+ static Vector2 resizeAt;
+ static Rect insetRect;          // the whole-map overview shown while the screen is wider than the minimap
  static Vector2 grab;
  static Vector2 center;          // what a zoomed view is centred on; held still while the mouse is on the picture
  static int follow = -1;         // the colour (place in the session) of the player whose view this camera follows
@@ -73,7 +76,7 @@ internal static class MiniMap {
    var held = MiniMapView.Zoomed(map.Size.x, map.Size.z, zoomNow, anchorCell.x + (0.5f - anchorAt.x) * w, anchorCell.y + (anchorAt.y - 0.5f) * h);
    center = new Vector2(held.X + held.Width / 2f, held.Z + held.Height / 2f);
    if (zoomNow == target) anchored = false;
-  } else if (!dragging && !MouseIn(pictureRect)) {
+  } else if (MouseIn(insetRect) || !dragging && !MouseIn(pictureRect)) {
    var camera = Find.CameraDriver.MapPosition;
    center = Vector2.Lerp(center, new Vector2(camera.x, camera.z), step);
   }
@@ -288,11 +291,14 @@ internal static class MiniMap {
   var settings = Settings;
   var font = Text.Font;
   var anchor = Text.Anchor;
-  float side = Sizes[Mathf.Clamp(settings.miniMapSize, 0, Sizes.Length - 1)];
-  float height = side * map.Size.z / map.Size.x;
   var players = Session.OtherCursors.ToList();
   var roster = Session.Players;
   float card = roster.Count > 0 ? CoopUi.CardHead + 4f + roster.Count * Chip + 6f : 0f;
+  // Everything but the picture: what is left of the screen's height limits how large it can be dragged.
+  float around = Header + Space + Tiles + Space + Bar + (card > 0f ? Space + card : 0f) + Pad;
+  float largest = Mathf.Max(SmallestSide, Mathf.Min(UI.screenWidth - 2f * Pad, (UI.screenHeight - around) * map.Size.x / map.Size.z));
+  float side = Mathf.Clamp(settings.miniMapSide > 0f ? settings.miniMapSide : Sizes[Mathf.Clamp(settings.miniMapSize, 0, Sizes.Length - 1)], SmallestSide, largest);
+  float height = side * map.Size.z / map.Size.x;
   float full = settings.miniMapCollapsed ? Header + 4f : Header + height + Space + Tiles + Space + Bar + (card > 0f ? Space + card : 0f) + Pad;
   float width = side + 2f * Pad;
   var panel = new Rect(Mathf.Clamp(UI.screenWidth - width - settings.miniMapRight, 0f, Math.Max(0f, UI.screenWidth - width)),
@@ -311,12 +317,34 @@ internal static class MiniMap {
    if (card > 0f) Chips(CoopUi.Section(new Rect(r.x, bar.yMax + Space, side, card), CoopUi.T("Players", roster.Count)), roster, players);
   }
   panelRect = panel;
-  if (settings.miniMapCollapsed) pictureRect = default;
+  if (settings.miniMapCollapsed) pictureRect = insetRect = default;
+  else Grip(panel, side, largest, (float)map.Size.z / map.Size.x);
   // Nothing under the panel gets its clicks or the wheel.
   var ev = Event.current;
   if ((ev.type == EventType.MouseDown || ev.type == EventType.ScrollWheel) && Mouse.IsOver(panel)) ev.Use();
   Text.Font = font;
   Text.Anchor = anchor;
+ }
+
+ const float SmallestSide = 200f;
+
+ /// <summary>The corner at the lower left: pulling it away from the panel makes the minimap larger.
+ /// The panel's right edge and top stay where they are.</summary>
+ static void Grip(Rect panel, float side, float largest, float aspect) {
+  var grip = new Rect(panel.x + 2f, panel.yMax - 18f, 16f, 16f);
+  bool hot = resizing || Mouse.IsOver(grip);
+  var color = new Color(1f, 1f, 1f, hot ? 0.95f : 0.5f);
+  for (int row = 0; row < 3; row++)
+   for (int column = 0; column <= row; column++) Widgets.DrawBoxSolid(new Rect(grip.x + 2f + column * 5f, grip.y + 2f + row * 5f, 3f, 3f), color);
+  TooltipHandler.TipRegion(grip, CoopUi.T("MiniMap.ResizeTip"));
+  var ev = Event.current;
+  if (ev.type == EventType.MouseDown && ev.button == 0 && Mouse.IsOver(grip)) { resizing = true; resizeFrom = side; resizeAt = UI.MousePositionOnUIInverted; ev.Use(); }
+  if (!resizing) return;
+  if (!Input.GetMouseButton(0)) { resizing = false; Save(); return; }
+  var by = UI.MousePositionOnUIInverted - resizeAt;
+  // Left or down, whichever was pulled further.
+  float across = -by.x, down = by.y / aspect;
+  Settings.miniMapSide = Mathf.Clamp(resizeFrom + (Mathf.Abs(across) > Mathf.Abs(down) ? across : down), SmallestSide, largest);
  }
 
  static void Save() { try { Settings.Write(); } catch (Exception e) { Log.WarningOnce("[RimCoop] Could not save the minimap settings: " + e.Message, 0x4D4D4150); } }
@@ -343,7 +371,7 @@ static bool Button(Rect r, string label, string tip) {
   Text.Font = GameFont.Small;
   TooltipHandler.TipRegion(title, CoopUi.T("MiniMap.Help"));
 
-  if (Button(resize, new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"))) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; Save(); }
+  if (Button(resize, new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"))) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; settings.miniMapSide = 0f; Save(); }
   if (Button(collapse, settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"))) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = -1; dragging = false; Save(); }
 
   // The title bar moves the panel.
@@ -410,6 +438,12 @@ static bool Button(Rect r, string label, string tip) {
 
   Collect(map);
   var mouse = ev.mousePosition;
+  var seen = Find.CameraDriver.CurrentViewRect;
+  // Zoomed in further than the screen: the screen's frame cannot fit, so a small whole map shows where all of it is.
+  bool wider = view.Width < map.Size.x && (seen.Width > view.Width * 0.95f || seen.Height > view.Height * 0.95f);
+  float insetWidth = r.width * 0.36f;
+  insetRect = wider ? new Rect(r.xMax - insetWidth - 4f, r.yMax - insetWidth * map.Size.z / map.Size.x - 4f, insetWidth, insetWidth * map.Size.z / map.Size.x) : default;
+  bool onInset = wider && insetRect.Contains(mouse);
   string hovered = "";
   float beat = (Time.realtimeSinceStartup * 1.1f) % 1f;
   foreach (var m in marks) {
@@ -423,13 +457,12 @@ static bool Button(Rect r, string label, string tip) {
   }
 
   // What this camera sees.
-  var seen = Find.CameraDriver.CurrentViewRect;
   var a = Place(r, view, new Vector2(seen.minX, seen.maxZ + 1));
   var b = Place(r, view, new Vector2(seen.maxX + 1, seen.minZ));
   var frame = Rect.MinMaxRect(Mathf.Max(a.x, r.x), Mathf.Max(a.y, r.y), Mathf.Min(b.x, r.xMax), Mathf.Min(b.y, r.yMax));
   if (frame.width > 2f && frame.height > 2f) { GUI.color = new Color(1f, 1f, 1f, 0.85f); Widgets.DrawBox(frame); GUI.color = Color.white; }
   // A faint frame under the mouse: where a click would take the camera.
-  if (over && !dragging && !pingMode) {
+  if (over && !onInset && !dragging && !pingMode) {
    float w = Mathf.Min((seen.Width) / view.Width * r.width, r.width), h = Mathf.Min((seen.Height) / view.Height * r.height, r.height);
    GUI.color = new Color(1f, 1f, 1f, 0.35f);
    Widgets.DrawBox(new Rect(Mathf.Clamp(mouse.x - w / 2f, r.x, r.xMax - w), Mathf.Clamp(mouse.y - h / 2f, r.y, r.yMax - h), w, h));
@@ -445,7 +478,8 @@ static bool Button(Rect r, string label, string tip) {
    var at = Place(r, view, Eased(c));
    bool inside = Inside(at);
    at = Edge(at);
-   if (!inside) { Draw(at, 9f, color); continue; }
+   // Pinned to the edge only while there is no overview to show where they really are.
+   if (!inside) { if (!wider) Draw(at, 9f, color); continue; }
    GUI.color = color;
    GUI.DrawTexture(new Rect(at.x - 1f, at.y - 1f, 18f, 18f), Pointer());
    GUI.color = Color.white;
@@ -467,10 +501,14 @@ static bool Button(Rect r, string label, string tip) {
    Draw(at, 7f, color);
   }
 
+  if (wider) Inset(map, view, seen, players);
+
   if (pingMode) { GUI.color = Color.yellow; Widgets.DrawBox(r, 2); GUI.color = Color.white; }
   if (hovered.Length > 0) TooltipHandler.TipRegion(r, new TipSignal(hovered, 0x4D4D5450));
 
-  (float x, float z) Under() => view.ToMap((mouse.x - r.x) / r.width, (mouse.y - r.y) / r.height);
+  (float x, float z) Under() => onInset
+   ? MiniMapView.Zoomed(map.Size.x, map.Size.z, 1f, 0f, 0f).ToMap((mouse.x - insetRect.x) / insetRect.width, (mouse.y - insetRect.y) / insetRect.height)
+   : view.ToMap((mouse.x - r.x) / r.width, (mouse.y - r.y) / r.height);
 
   if (ev.type == EventType.ScrollWheel && over) { Wheel(ev); ev.Use(); }
   if (ev.type == EventType.MouseDown && over) {
@@ -482,6 +520,28 @@ static bool Button(Rect r, string label, string tip) {
   if (!dragging) return;
   if (!Input.GetMouseButton(0)) { dragging = false; return; }
   if (ev.type == EventType.Repaint) { var (x, z) = Under(); Jump(x, z); }
+ }
+
+ /// <summary>The whole map in a corner: white is the screen, yellow is the part the minimap shows.</summary>
+ static void Inset(Map map, MiniMapView view, CellRect seen, List<CursorInfo> players) {
+  var r = insetRect;
+  var whole = MiniMapView.Zoomed(map.Size.x, map.Size.z, 1f, 0f, 0f);
+  Widgets.DrawBoxSolid(r.ExpandedBy(2f), new Color(0.08f, 0.09f, 0.1f, 1f));
+  GUI.DrawTexture(r, picture!);
+  void Box(float minX, float minZ, float maxX, float maxZ, Color color) {
+   var a = Place(r, whole, new Vector2(minX, maxZ));
+   var b = Place(r, whole, new Vector2(maxX, minZ));
+   var box = Rect.MinMaxRect(Mathf.Max(a.x, r.x), Mathf.Max(a.y, r.y), Mathf.Min(b.x, r.xMax), Mathf.Min(b.y, r.yMax));
+   if (box.width < 2f || box.height < 2f) return;
+   GUI.color = color;
+   Widgets.DrawBox(box);
+   GUI.color = Color.white;
+  }
+  foreach (var m in marks) Draw(Place(r, whole, m.At), 4f, m.Color);
+  foreach (var c in players)
+   if (!c.World && c.Map == map.uniqueID) Draw(Place(r, whole, Eased(c)), 6f, Session.CursorColor(c.Color));
+  Box(view.X, view.Z, view.X + view.Width, view.Z + view.Height, new Color(1f, 0.85f, 0.3f, 0.95f));
+  Box(seen.minX, seen.minZ, seen.maxX + 1, seen.maxZ + 1, new Color(1f, 1f, 1f, 0.9f));
  }
 
  static void Jump(float x, float z) => Find.CameraDriver.JumpToCurrentMapLoc(new Vector3(x, 0f, z));
