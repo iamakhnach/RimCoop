@@ -158,9 +158,6 @@ internal static class MiniMap {
   if (edifice != null) color = EdificeColor(edifice);
   else {
    color = Ground(map.terrainGrid.TerrainAt(cell));
-   var plant = cell.GetPlant(map);
-   if (plant != null && plant.def.plant.IsTree) color = Color.Lerp(color, Rgb(34, 78, 36), 0.75f);
-   else if (plant != null && map.zoneManager.ZoneAt(cell) is Zone_Growing) color = Color.Lerp(color, Rgb(104, 142, 62), 0.4f);
    color = Color.Lerp(color, Rgb(232, 238, 242), Mathf.Clamp01(map.snowGrid.GetDepth(cell)) * 0.85f);
   }
   float light = raised ? (Raised(map, x - 1, z + 1) ? 1f : 1.3f) * (Raised(map, x + 1, z - 1) ? 1f : 0.75f) : Raised(map, x - 1, z + 1) ? 0.68f : 1f;

@@ -9,8 +9,8 @@ using Thing = Verse.Thing;
 
 namespace RimCoop {
 /// <summary>
-/// The minimap drawn with the game's own pictures: terrain textures, linked rock and walls, plants, buildings
-/// and items, composed on the processor in square chunks. Only chunks in view, a few a frame, over the
+/// The minimap drawn with the game's own pictures: terrain textures, linked rock and walls and the other
+/// buildings, composed on the processor in square chunks. Only chunks in view, a few a frame, over the
 /// one-pixel-a-cell picture, which shows through until a chunk has faded in. Only reads the game.
 /// </summary>
 internal static class MiniMapDetail {
@@ -128,7 +128,7 @@ internal static class MiniMapDetail {
 
  /// <summary>A picture to lay on the chunk: where (in cells), how big, which part of its texture, tinted how.</summary>
  struct Sprite {
-  public Color32[] Texture; public int Size; public float X, Z, Width, Height; public Rect Part; public Color Tint; public int Turn; public bool Flip;
+  public Color32[] Texture; public int Size; public float X, Z, Width, Height; public Rect Part; public Color Tint; public int Turn;
   public float Layer;
  }
 
@@ -153,7 +153,7 @@ internal static class MiniMapDetail {
      catch (Exception e) { Log.WarningOnce("[RimCoop] Minimap: cannot draw " + thing.def.defName + ": " + e.Message, thing.def.shortHash); }
     }
    }
-  // Low things first; of two plants the southern one covers the northern one.
+  // Walls and rock first, other buildings over them.
   sprites.Sort((a, b) => a.Layer != b.Layer ? a.Layer.CompareTo(b.Layer) : b.Z.CompareTo(a.Z));
   foreach (var s in sprites) Lay(pixels, width, height, x0, z0, Scale, s);
   Fog(map, x0, z0, width, height, Scale, pixels);
@@ -201,12 +201,8 @@ internal static class MiniMapDetail {
 
  static void Add(Map map, Level level, Thing thing, List<Sprite> sprites) {
   var def = thing.def;
-  bool plant = thing is Plant;
-  if (!plant && def.category != ThingCategory.Building && def.category != ThingCategory.Item) return;
-  // Grass and other wild undergrowth only clutter a small map: trees and what grows in the fields stay.
-  if (plant && !def.plant.IsTree && !(map.zoneManager.ZoneAt(thing.Position) is Zone_Growing)) return;
-  // Nor the loose rock and slag chunks scattered everywhere.
-  if (def.thingCategories != null && def.thingCategories.Any(c => c == ThingCategoryDefOf.StoneChunks || c == ThingCategoryDefOf.Chunks)) return;
+  // The land and what stands built on it: no plants, items or chunks, which only clutter a small map.
+  if (def.category != ThingCategory.Building) return;
   var graphic = thing.Graphic;
   if (graphic == null || def.drawerType == DrawerType.None) return;
   var data = def.graphicData;
@@ -224,23 +220,12 @@ internal static class MiniMapDetail {
   var texture = Pixels(graphic.MatAt(thing.Rotation, thing)?.mainTexture, level.Sprite);
   if (texture == null) return;
   var sprite = new Sprite { Texture = texture, Size = level.Sprite, Tint = thing.DrawColor, Part = new Rect(0f, 0f, 1f, 1f) };
-  if (thing is Plant p) {
-   float size = def.plant.visualSizeRange.LerpThroughRange(p.Growth);
-   int id = thing.thingIDNumber;
-   sprite.Width = sprite.Height = size * graphic.drawSize.x;
-   sprite.X = thing.Position.x + 0.5f + ((id * 31 % 13) - 6) * 0.025f;
-   sprite.Z = thing.Position.z + 0.5f + Mathf.Max(0f, sprite.Height - 1f) * 0.35f + ((id * 17 % 11) - 5) * 0.025f;
-   sprite.Tint = Color.white;
-   sprite.Flip = (id & 1) == 0;
-   sprite.Layer = 3f;
-  } else {
-   var center = thing.TrueCenter();
-   var size = graphic.drawSize;
-   if (graphic.ShouldDrawRotated) sprite.Turn = thing.Rotation.AsInt;
-   else if (thing.Rotation.IsHorizontal) size = new Vector2(size.y, size.x);
-   sprite.X = center.x; sprite.Z = center.z; sprite.Width = size.x; sprite.Height = size.y;
-   sprite.Layer = def.category == ThingCategory.Item ? 2f : 1.5f;
-  }
+  var center = thing.TrueCenter();
+  var size = graphic.drawSize;
+  if (graphic.ShouldDrawRotated) sprite.Turn = thing.Rotation.AsInt;
+  else if (thing.Rotation.IsHorizontal) size = new Vector2(size.y, size.x);
+  sprite.X = center.x; sprite.Z = center.z; sprite.Width = size.x; sprite.Height = size.y;
+  sprite.Layer = 1.5f;
   sprites.Add(sprite);
  }
 
@@ -265,7 +250,6 @@ internal static class MiniMapDetail {
     if (s.Turn == 1) (u, v) = (1f - v, u);
     else if (s.Turn == 2) (u, v) = (1f - u, 1f - v);
     else if (s.Turn == 3) (u, v) = (v, 1f - u);
-    if (s.Flip) u = 1f - u;
     var t = Sample(s.Texture, s.Size, (s.Part.x + u * s.Part.width) * s.Size, (s.Part.y + v * s.Part.height) * s.Size, wrap: false);
     if (t.a < 8) continue;
     float a = t.a / 255f;
