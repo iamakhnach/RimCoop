@@ -993,4 +993,31 @@
   <RimCoop.MiniMap.Downed>downed</RimCoop.MiniMap.Downed>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.Catalog.Open>RimCoop catalog</RimCoop.Catalog.Open>
+  <RimCoop.Catalog.Title>Mods for co-op</RimCoop.Catalog.Title>
+  <RimCoop.Catalog.Honest>Mods from RimCoop's compatibility list. Some were checked by code only and on 1.6: read each mod's note.</RimCoop.Catalog.Honest>
+  <RimCoop.Catalog.NoSteam>Steam is not running: only names and RimCoop's notes are shown.</RimCoop.Catalog.NoSteam>
+  <RimCoop.Catalog.Loading>Loading descriptions from the Workshop…</RimCoop.Catalog.Loading>
+  <RimCoop.Catalog.Failed>The Workshop did not answer. Open the catalog again.</RimCoop.Catalog.Failed>
+  <RimCoop.Catalog.All>All</RimCoop.Catalog.All>
+  <RimCoop.Catalog.Full>Work</RimCoop.Catalog.Full>
+  <RimCoop.Catalog.Limited>With limits</RimCoop.Catalog.Limited>
+  <RimCoop.Catalog.Installed>Installed</RimCoop.Catalog.Installed>
+  <RimCoop.Catalog.Search>Search mods</RimCoop.Catalog.Search>
+  <RimCoop.Catalog.Choose>Choose a mod on the left</RimCoop.Catalog.Choose>
+  <RimCoop.Catalog.CardFull>Works in co-op</RimCoop.Catalog.CardFull>
+  <RimCoop.Catalog.CardLimited>With limits</RimCoop.Catalog.CardLimited>
+  <RimCoop.Catalog.OtherVersion>No version for {0}</RimCoop.Catalog.OtherVersion>
+  <RimCoop.Catalog.IsActive>Enabled</RimCoop.Catalog.IsActive>
+  <RimCoop.Catalog.IsInstalled>Installed</RimCoop.Catalog.IsInstalled>
+  <RimCoop.Catalog.Downloading>Downloading…</RimCoop.Catalog.Downloading>
+  <RimCoop.Catalog.Subscribers>Subscribers: {0}</RimCoop.Catalog.Subscribers>
+  <RimCoop.Catalog.Subscribe>Subscribe</RimCoop.Catalog.Subscribe>
+  <RimCoop.Catalog.Unsubscribe>Unsubscribe</RimCoop.Catalog.Unsubscribe>
+  <RimCoop.Catalog.UnsubscribeConfirm>Unsubscribe from "{0}"? Steam will remove its files.</RimCoop.Catalog.UnsubscribeConfirm>
+  <RimCoop.Catalog.OpenPage>Steam page</RimCoop.Catalog.OpenPage>
+  <RimCoop.Catalog.Enable>Enable</RimCoop.Catalog.Enable>
+  <RimCoop.Catalog.Disable>Disable</RimCoop.Catalog.Disable>
+  <RimCoop.Catalog.EnableTip>The change is kept after "Save and close" in the mod window. Check dependencies and order there.</RimCoop.Catalog.EnableTip>
+  <RimCoop.Catalog.NoDescription>No description.</RimCoop.Catalog.NoDescription>
 </LanguageData>

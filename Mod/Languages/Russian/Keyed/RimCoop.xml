@@ -993,4 +993,31 @@
   <RimCoop.MiniMap.Downed>без сознания или ранен</RimCoop.MiniMap.Downed>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.Catalog.Open>Каталог RimCoop</RimCoop.Catalog.Open>
+  <RimCoop.Catalog.Title>Моды для кооператива</RimCoop.Catalog.Title>
+  <RimCoop.Catalog.Honest>Моды из списка совместимости RimCoop. Часть проверена только по коду и на 1.6: читайте заметку у мода.</RimCoop.Catalog.Honest>
+  <RimCoop.Catalog.NoSteam>Steam не запущен: видны только названия и заметки RimCoop.</RimCoop.Catalog.NoSteam>
+  <RimCoop.Catalog.Loading>Загружаю описания из Мастерской…</RimCoop.Catalog.Loading>
+  <RimCoop.Catalog.Failed>Мастерская не ответила. Откройте каталог ещё раз.</RimCoop.Catalog.Failed>
+  <RimCoop.Catalog.All>Все</RimCoop.Catalog.All>
+  <RimCoop.Catalog.Full>Работают</RimCoop.Catalog.Full>
+  <RimCoop.Catalog.Limited>С ограничениями</RimCoop.Catalog.Limited>
+  <RimCoop.Catalog.Installed>Установленные</RimCoop.Catalog.Installed>
+  <RimCoop.Catalog.Search>Поиск мода</RimCoop.Catalog.Search>
+  <RimCoop.Catalog.Choose>Выберите мод слева</RimCoop.Catalog.Choose>
+  <RimCoop.Catalog.CardFull>Работает в коопе</RimCoop.Catalog.CardFull>
+  <RimCoop.Catalog.CardLimited>С ограничениями</RimCoop.Catalog.CardLimited>
+  <RimCoop.Catalog.OtherVersion>Нет версии для {0}</RimCoop.Catalog.OtherVersion>
+  <RimCoop.Catalog.IsActive>Включён</RimCoop.Catalog.IsActive>
+  <RimCoop.Catalog.IsInstalled>Установлен</RimCoop.Catalog.IsInstalled>
+  <RimCoop.Catalog.Downloading>Скачивается…</RimCoop.Catalog.Downloading>
+  <RimCoop.Catalog.Subscribers>Подписчиков: {0}</RimCoop.Catalog.Subscribers>
+  <RimCoop.Catalog.Subscribe>Подписаться</RimCoop.Catalog.Subscribe>
+  <RimCoop.Catalog.Unsubscribe>Отписаться</RimCoop.Catalog.Unsubscribe>
+  <RimCoop.Catalog.UnsubscribeConfirm>Отписаться от мода «{0}»? Steam удалит его файлы.</RimCoop.Catalog.UnsubscribeConfirm>
+  <RimCoop.Catalog.OpenPage>Страница в Steam</RimCoop.Catalog.OpenPage>
+  <RimCoop.Catalog.Enable>Включить</RimCoop.Catalog.Enable>
+  <RimCoop.Catalog.Disable>Отключить</RimCoop.Catalog.Disable>
+  <RimCoop.Catalog.EnableTip>Изменение сохранится после «Сохранить и закрыть» в окне модов. Зависимости и порядок проверьте там же.</RimCoop.Catalog.EnableTip>
+  <RimCoop.Catalog.NoDescription>Описания нет.</RimCoop.Catalog.NoDescription>
 </LanguageData>
