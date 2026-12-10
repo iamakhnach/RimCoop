@@ -44,7 +44,7 @@ public sealed class CoopMenuWindow : Window {
  }
 
  bool InLobby => (Session.Hosting && Session.LobbyActive) || (Session.Connected && Session.Lobby != null && Session.CurrentStage == Session.Stage.Lobby);
- public override Vector2 InitialSize => new Vector2(680f, Math.Min(UI.screenHeight - 40f, 900f));
+ public override Vector2 InitialSize => new Vector2(700f, Math.Min(UI.screenHeight - 40f, 860f));
  static Vector2 LobbySize => new Vector2(Math.Min(1100f, UI.screenWidth - 40f), Math.Min(720f, UI.screenHeight - 40f));
 
  static string NewRoomCode() {
@@ -64,27 +64,48 @@ public sealed class CoopMenuWindow : Window {
    return;
   }
   if (windowRect.width > InitialSize.x + 1f) windowRect = new Rect((UI.screenWidth - InitialSize.x) / 2f, (UI.screenHeight - InitialSize.y) / 2f, InitialSize.x, InitialSize.y);
-  float y = Title(rect, T("WindowTitle"), T("WindowSubtitle"));
-  var body = new Rect(rect.x, rect.y + y + 32f, rect.width, rect.height - y - 32f);
-  var tabs = new List<TabRecord> {
-   new TabRecord(T("TabHost"), () => { joinTab = false; consoleTab = false; error = ""; }, !joinTab && !consoleTab),
-   new TabRecord(T("TabJoin"), () => { joinTab = true; consoleTab = false; error = ""; }, joinTab && !consoleTab),
-   new TabRecord(T("TabConsole"), () => { consoleTab = true; error = ""; }, consoleTab),
-  };
-  Widgets.DrawMenuSection(body);
-  TabDrawer.DrawTabs(body, tabs, 1, 200f);
-  var inner = body.ContractedBy(16f);
+  Title(rect, T("WindowTitle"), T("WindowSubtitle"));
+  string version = Session.OwnVersion();
+  if (version.Length > 0) {
+   Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.UpperRight; GUI.color = Subtle;
+   Widgets.Label(new Rect(rect.xMax - 200f, rect.y + 10f, 170f, 20f), "RimCoop " + version);
+   GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
+  }
+  int chosen = consoleTab ? 2 : joinTab ? 1 : 0;
+  int clicked = Tabs(new Rect(rect.x, rect.y + 68f, rect.width, 36f), new[] { T("TabHost"), T("TabJoin"), T("TabConsole") }, chosen);
+  if (clicked >= 0) { consoleTab = clicked == 2; if (clicked < 2) joinTab = clicked == 1; error = ""; }
+  var inner = new Rect(rect.x, rect.y + 116f, rect.width, rect.height - 116f);
   if (!consoleTab && Session.DuplicateWarning.Length > 0) {
-   float h = Colored(new Rect(inner.x, inner.y, inner.width, 120f), Session.DuplicateWarning, Warn) + 8f;
+   float h = DrawDuplicateBanner(inner) + 10f;
    inner = new Rect(inner.x, inner.y + h, inner.width, inner.height - h);
   }
   if (consoleTab) DrawConsole(inner); else if (joinTab) DrawJoin(inner); else DrawHost(inner);
+ }
+
+ /// <summary>A second copy of the mod: one short line and what to do; the paths are behind "Details".</summary>
+ static float DrawDuplicateBanner(Rect r) {
+  bool workshop = Session.DuplicateWorkshopId.Length > 0;
+  float buttons = workshop ? 288f : 140f, textWidth = r.width - buttons - 34f;
+  string title = T("Dup.Title", Session.DuplicateCount), fix = T(workshop ? "Dup.FixWorkshop" : "Dup.FixFolder");
+  float height = Math.Max(54f, 30f + Text.CalcHeight(fix, textWidth) + 8f);
+  var box = new Rect(r.x, r.y, r.width, height);
+  Widgets.DrawBoxSolid(box, new Color(Warn.r, Warn.g, Warn.b, 0.10f));
+  Widgets.DrawBoxSolid(new Rect(box.x, box.y, 4f, box.height), Warn);
+  Colored(new Rect(box.x + 16f, box.y + 6f, textWidth, 24f), title, Warn);
+  Widgets.Label(new Rect(box.x + 16f, box.y + 28f, textWidth, height - 28f), fix);
+  var details = new Rect(box.xMax - 140f, box.y + (height - 30f) / 2f, 130f, 30f);
+  if (Widgets.ButtonText(details, T("Dup.Details"))) Find.WindowStack.Add(new Dialog_MessageBox(Session.DuplicateWarning));
+  if (workshop && Widgets.ButtonText(new Rect(details.x - 148f, details.y, 140f, 30f), T("Dup.Workshop")))
+   Application.OpenURL("steam://url/CommunityFilePage/" + Session.DuplicateWorkshopId);
+  return height;
  }
 
  // ---- host ----
 
  Vector2 hostScroll;
  float hostHeight = 800f;
+ readonly float[] hostCards = new float[3];
+ const float MainHeight = 46f;
 
  /// <summary>The address friends type for joining by IP: the host's own one if typed, else the first one found.</summary>
  internal static string InviteAddress() {
@@ -98,28 +119,37 @@ public sealed class CoopMenuWindow : Window {
   var cfg = RimCoopSettings.Current;
   bool inGame = Current.ProgramState == ProgramState.Playing;
   bool steamUp = SteamTransport.Available;
-  var outer = new Rect(r.x, r.y, r.width, r.height - ButtonHeight - 58f);
+  var outer = new Rect(r.x, r.y, r.width, r.height - MainHeight - 12f - (error.Length > 0 ? 46f : 0f));
   var view = new Rect(0f, 0f, outer.width - 16f, Math.Max(outer.height, hostHeight));
   Widgets.BeginScrollView(outer, ref hostScroll, view);
-  float w = view.width, y = 0f;
+  const float pad = CardPad;
+  float w = view.width - 2f * pad, y = 0f;
+  // Card frames use the heights measured in the previous frame.
+  for (int i = 0, top = 0; i < hostCards.Length; top += (int)hostCards[i] + 10, i++)
+   if (hostCards[i] > 0f) Panel(new Rect(0f, top, view.width, hostCards[i]));
   bool before = cfg.allowSteam, beforeIp = cfg.allowIp, beforeAuto = cfg.autoAdmitKnown, beforeAsk = cfg.askNewGuests;
   int beforeVis = cfg.steamVisibility; string beforeAddr = cfg.customAddress;
 
-  y += Hint(new Rect(0f, y, w, 60f), inGame ? T("HostIntroInGame") : T("HostIntro")) + 12f;
-  CopyRow(new Rect(0f, y, w - 110f, 36f), T("RoomCode"), code, big: true);
-  if (Widgets.ButtonText(new Rect(w - 100f, y + 3f, 100f, 30f), T("NewCode"))) code = NewRoomCode();
+  CardTitle(new Rect(0f, y, view.width, 0f), T("RoomCode"));
+  y += CardHead + 8f;
+  y += Hint(new Rect(pad, y, w, 60f), inGame ? T("HostIntroInGame") : T("HostIntro")) + 10f;
+  CopyRow(new Rect(pad, y, w - 110f, 36f), T("RoomCode"), code, big: true);
+  if (Widgets.ButtonText(new Rect(pad + w - 100f, y + 3f, 100f, 30f), T("NewCode"))) code = NewRoomCode();
   y += 40f;
-  y += Hint(new Rect(132f, y, w - 132f, 40f), T("RoomCodeHint")) + 12f;
+  y += Hint(new Rect(pad + 132f, y, w - 132f, 40f), T("RoomCodeHint")) + 10f;
+  hostCards[0] = y;
+  float cardTop = y + 10f;
+  y = cardTop;
 
   // How friends connect.
-  GUI.color = Accent; Widgets.Label(new Rect(0f, y, w, 24f), T("Host.Ways")); GUI.color = Color.white; y += 26f;
-  var steamRow = new Rect(0f, y, 260f, 28f);
+  CardTitle(new Rect(0f, y, view.width, 0f), T("Host.Ways")); y += CardHead + 8f;
+  var steamRow = new Rect(pad, y, 260f, 28f);
   bool steamOn = cfg.allowSteam && steamUp;
   Widgets.CheckboxLabeled(steamRow, T("Host.ViaSteam"), ref steamOn, disabled: !steamUp, placeCheckboxNearText: true);
   if (steamUp) cfg.allowSteam = steamOn;
-  if (!steamUp) Colored(new Rect(270f, y + 3f, w - 270f, 24f), T("Host.SteamOff"), Subtle);
+  if (!steamUp) Colored(new Rect(pad + 270f, y + 3f, w - 270f, 24f), T("Host.SteamOff"), Subtle);
   else if (cfg.allowSteam) {
-   if (Widgets.ButtonText(new Rect(270f, y, w - 270f, 28f), VisibilityLabel(cfg.steamVisibility))) {
+   if (Widgets.ButtonText(new Rect(pad + 270f, y, w - 270f, 28f), VisibilityLabel(cfg.steamVisibility))) {
     var options = new List<FloatMenuOption>();
     foreach (int v in new[] { SteamTransport.VisibleJoin, SteamTransport.VisibleAsk, SteamTransport.InviteOnly }) {
      int chosen = v;
@@ -129,12 +159,12 @@ public sealed class CoopMenuWindow : Window {
    }
   }
   y += 30f;
-  if (steamUp && cfg.allowSteam) y += Hint(new Rect(24f, y, w - 24f, 60f), T(cfg.steamVisibility == SteamTransport.VisibleJoin ? "Host.SteamJoinHint" : cfg.steamVisibility == SteamTransport.VisibleAsk ? "Host.SteamAskHint" : "Host.SteamInviteHint")) + 8f;
+  if (steamUp && cfg.allowSteam) y += Hint(new Rect(pad + 24f, y, w - 24f, 60f), T(cfg.steamVisibility == SteamTransport.VisibleJoin ? "Host.SteamJoinHint" : cfg.steamVisibility == SteamTransport.VisibleAsk ? "Host.SteamAskHint" : "Host.SteamInviteHint")) + 8f;
 
-  Widgets.CheckboxLabeled(new Rect(0f, y, 260f, 28f), T("Host.ViaIp"), ref cfg.allowIp, placeCheckboxNearText: true);
+  Widgets.CheckboxLabeled(new Rect(pad, y, 260f, 28f), T("Host.ViaIp"), ref cfg.allowIp, placeCheckboxNearText: true);
   y += 32f;
   if (cfg.allowIp) {
-   float x = 24f, iw = w - 24f;
+   float x = pad + 24f, iw = w - 24f;
    GUI.color = Subtle; Widgets.Label(new Rect(x, y + 3f, 106f, 24f), T("Port")); GUI.color = Color.white;
    port = Digits(Widgets.TextField(new Rect(x + 108f, y, 100f, 28f), port), 5);
    Hint(new Rect(x + 220f, y + 3f, iw - 220f, 40f), T("PortHint"));
@@ -153,36 +183,40 @@ public sealed class CoopMenuWindow : Window {
    if (kind != JoinHelpers.Kind.Empty) { Text.Font = GameFont.Tiny; Colored(new Rect(x + 132f, y, iw - 132f, 20f), JoinHelpers.KindText(kind), JoinHelpers.KindColor(kind)); Text.Font = GameFont.Small; y += 20f; }
    y += Hint(new Rect(x, y, iw, 80f), T("Host.OwnAddressHint")) + 8f;
   }
-  if (!cfg.allowIp && !(cfg.allowSteam && steamUp)) y += Colored(new Rect(0f, y, w, 40f), T("Host.NoWay"), Bad) + 8f;
-  y += 6f;
+  if (!cfg.allowIp && !(cfg.allowSteam && steamUp)) y += Colored(new Rect(pad, y, w, 40f), T("Host.NoWay"), Bad) + 8f;
+  y += 4f;
+  hostCards[1] = y - cardTop;
+  cardTop = y + 10f;
+  y = cardTop;
 
   // Who enters.
-  GUI.color = Accent; Widgets.Label(new Rect(0f, y, w, 24f), T("Host.Admission")); GUI.color = Color.white; y += 26f;
-  Widgets.CheckboxLabeled(new Rect(0f, y, w, 28f), T("Host.AutoKnown"), ref cfg.autoAdmitKnown, placeCheckboxNearText: true);
+  CardTitle(new Rect(0f, y, view.width, 0f), T("Host.Admission")); y += CardHead + 8f;
+  Widgets.CheckboxLabeled(new Rect(pad, y, w, 28f), T("Host.AutoKnown"), ref cfg.autoAdmitKnown, placeCheckboxNearText: true);
   y += 28f;
   int knownCount = HostAdmission.KnownCount;
-  float kh = Hint(new Rect(24f, y + 2f, w - 24f - 150f, 40f), T("Host.KnownCount", knownCount));
-  if (knownCount > 0 && Widgets.ButtonText(new Rect(w - 140f, y, 140f, 26f), T("Host.ForgetKnown")))
+  float kh = Hint(new Rect(pad + 24f, y + 2f, w - 24f - 150f, 40f), T("Host.KnownCount", knownCount));
+  if (knownCount > 0 && Widgets.ButtonText(new Rect(pad + w - 140f, y, 140f, 26f), T("Host.ForgetKnown")))
    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("Host.ForgetKnownConfirm", knownCount), HostAdmission.ForgetAll, true));
   y += Math.Max(28f, kh + 4f);
-  Widgets.CheckboxLabeled(new Rect(0f, y, w, 28f), T("Host.AskNew"), ref cfg.askNewGuests, placeCheckboxNearText: true);
+  Widgets.CheckboxLabeled(new Rect(pad, y, w, 28f), T("Host.AskNew"), ref cfg.askNewGuests, placeCheckboxNearText: true);
   y += 28f;
-  y += Hint(new Rect(24f, y, w - 24f, 60f), T(cfg.askNewGuests ? "Host.AskNewHint" : "Host.NoAskHint")) + 8f;
-  if (cfg.steamVisibility == SteamTransport.VisibleAsk && cfg.allowSteam && steamUp && !cfg.askNewGuests) y += Colored(new Rect(0f, y, w, 40f), T("Host.AskNeeded"), Warn) + 6f;
+  y += Hint(new Rect(pad + 24f, y, w - 24f, 60f), T(cfg.askNewGuests ? "Host.AskNewHint" : "Host.NoAskHint")) + 8f;
+  if (cfg.steamVisibility == SteamTransport.VisibleAsk && cfg.allowSteam && steamUp && !cfg.askNewGuests) y += Colored(new Rect(pad, y, w, 40f), T("Host.AskNeeded"), Warn) + 6f;
   bool hideBefore = cfg.hideSetup;
-  Widgets.CheckboxLabeled(new Rect(0f, y, w, 28f), T("Host.HideSetup"), ref cfg.hideSetup, placeCheckboxNearText: true);
+  Widgets.CheckboxLabeled(new Rect(pad, y, w, 28f), T("Host.HideSetup"), ref cfg.hideSetup, placeCheckboxNearText: true);
   y += 28f;
-  y += Hint(new Rect(24f, y, w - 24f, 60f), T("Host.HideSetupHint")) + 8f;
+  y += Hint(new Rect(pad + 24f, y, w - 24f, 60f), T("Host.HideSetupHint")) + 8f;
   if (hideBefore != cfg.hideSetup) try { cfg.Write(); } catch { }
-  hostHeight = y + 10f;
+  hostCards[2] = y - cardTop;
+  hostHeight = y + 6f;
   Widgets.EndScrollView();
 
   if (before != cfg.allowSteam || beforeIp != cfg.allowIp || beforeAuto != cfg.autoAdmitKnown || beforeAsk != cfg.askNewGuests || beforeVis != cfg.steamVisibility || beforeAddr != cfg.customAddress)
    try { cfg.Write(); } catch { }
 
   bool canHost = cfg.allowIp || (cfg.allowSteam && steamUp);
-  if (error.Length > 0) Colored(new Rect(r.x, r.yMax - ButtonHeight - 50f, r.width, 44f), Session.LocalizeLines(error), Bad);
-  if (BigButton(new Rect(r.x + r.width / 2f - 150f, r.yMax - ButtonHeight, 300f, ButtonHeight), inGame ? T("HostColony") : T("OpenLobby"), canHost)) {
+  if (error.Length > 0) Colored(new Rect(r.x, r.yMax - MainHeight - 50f, r.width, 44f), Session.LocalizeLines(error), Bad);
+  if (PrimaryButton(new Rect(r.x, r.yMax - MainHeight, r.width, MainHeight), inGame ? T("HostColony") : T("OpenLobby"), canHost)) {
    int p = DefaultPort;
    if (cfg.allowIp && (!int.TryParse(port, out p) || p < 1024 || p > 65535)) { error = T("BadPort"); return; }
    try { Session.Host("0.0.0.0", p, code); error = ""; }
@@ -258,40 +292,50 @@ public sealed class CoopMenuWindow : Window {
 
  // ---- join ----
 
+ Vector2 joinScroll;
+ float joinHeight = 500f, addressCard;
+
  void DrawJoin(Rect r) {
   bool inGame = Current.ProgramState == ProgramState.Playing;
-  float y = r.y;
   bool busy = Session.Busy || Session.CurrentStage == Session.Stage.Retrying || (Session.Connected && !InLobby);
-  if (SteamTransport.Available) y = DrawSteamFriends(new Rect(r.x, y, r.width, 150f), busy || inGame) + 10f;
-  y += Hint(new Rect(r.x, y, r.width, 60f), T(SteamTransport.Available ? "JoinIntroSteam" : "JoinIntro")) + 10f;
+  // The main button stays at the bottom; everything above it scrolls on a small screen.
+  var outer = new Rect(r.x, r.y, r.width, r.height - MainHeight - 12f);
+  var view = new Rect(0f, 0f, outer.width - (joinHeight > outer.height ? 16f : 0f), Math.Max(outer.height, joinHeight));
+  Widgets.BeginScrollView(outer, ref joinScroll, view);
+  float y = 0f;
+  if (SteamTransport.Available) y = DrawSteamFriends(new Rect(0f, 0f, view.width, 0f), busy || inGame) + 10f;
 
+  // Joining by address.
+  float top = y, x = CardPad, w = view.width - 2f * CardPad;
+  if (addressCard > 0f) Panel(new Rect(0f, top, view.width, addressCard));
+  CardTitle(new Rect(0f, top, view.width - 200f, 0f), T("JoinByAddress"));
   // An invitation copied from the host (or any message with an address and a code).
-  var paste = new Rect(r.x, y, 230f, 30f);
+  var paste = new Rect(view.width - CardPad - 190f, top + 3f, 190f, 24f);
   TooltipHandler.TipRegion(paste, T("JoinPasteTip"));
   if (Widgets.ButtonText(paste, T("JoinPaste")) && !busy) PasteInvite();
-  if (pasteNote.Length > 0) Colored(new Rect(paste.xMax + 10f, y + 5f, r.width - paste.width - 10f, 24f), pasteNote.Truncate(r.width - paste.width - 10f), pasteNoteColor);
-  y += 38f;
+  y = top + CardHead + 8f;
+  if (pasteNote.Length > 0) y += Colored(new Rect(x, y, w, 40f), pasteNote, pasteNoteColor) + 6f;
 
   var recent = JoinHelpers.RecentHosts();
   if (recent.Count > 0) {
-   GUI.color = Subtle; Widgets.Label(new Rect(r.x, y, r.width, 24f), T("JoinRecent")); GUI.color = Color.white;
+   GUI.color = Subtle; Widgets.Label(new Rect(x, y, w, 24f), T("JoinRecent")); GUI.color = Color.white;
    y += 24f;
    for (int i = 0; i < recent.Count && i < 3; i++) {
     var h = recent[i];
-    var row = new Rect(r.x, y, r.width, 26f);
-    if (i % 2 == 1) Widgets.DrawLightHighlight(row);
+    var row = new Rect(x, y, w, 28f);
+    Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.22f));
     Widgets.DrawHighlightIfMouseover(row);
     string label = h.Address + (SteamTransport.TryParseAddress(h.Address, out _) ? "" : ":" + h.Port);
-    Widgets.Label(new Rect(row.x + 6f, row.y + 3f, row.width * 0.5f, 24f), label.Truncate(row.width * 0.5f));
+    Widgets.Label(new Rect(row.x + 8f, row.y + 4f, row.width * 0.5f, 24f), label.Truncate(row.width * 0.5f));
     GUI.color = Subtle;
-    Widgets.Label(new Rect(row.x + row.width * 0.5f, row.y + 3f, row.width * 0.5f - 130f, 24f), (h.When == DateTime.MinValue ? "" : h.When.ToString("g")).Truncate(row.width * 0.5f - 130f));
+    Widgets.Label(new Rect(row.x + row.width * 0.5f, row.y + 4f, row.width * 0.5f - 130f, 24f), (h.When == DateTime.MinValue ? "" : h.When.ToString("g")).Truncate(row.width * 0.5f - 130f));
     GUI.color = Color.white;
     // A click on the row fills the fields; "Join" goes in at once: a host that knows this player lets it in
     // without the code (or asks its player), the code typed below is sent too.
     var fill = new Rect(row.x, row.y, row.width - 130f, row.height);
     TooltipHandler.TipRegion(fill, T("JoinRecentFill"));
     if (Widgets.ButtonInvisible(fill) && !busy) { JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = ""; }
-    var go = new Rect(row.xMax - 124f, row.y + 1f, 96f, 24f);
+    var go = new Rect(row.xMax - 126f, row.y + 2f, 96f, 24f);
     TooltipHandler.TipRegion(go, T("JoinRecentGoTip"));
     if (Widgets.ButtonText(go, T("Join"), active: !busy && !inGame) && !busy && !inGame) {
      JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = "";
@@ -302,50 +346,52 @@ public sealed class CoopMenuWindow : Window {
       if (RimCoopSettings.Current.rememberHosts) JoinHelpers.Remember(h.Address, h.Port);
      } catch (Exception e) { error = e.Message; }
     }
-    var remove = new Rect(row.xMax - 24f, row.y + 2f, 22f, 22f);
+    var remove = new Rect(row.xMax - 25f, row.y + 3f, 22f, 22f);
     TooltipHandler.TipRegion(remove, T("JoinRecentForget"));
     if (Widgets.ButtonImage(remove, TexButton.Delete)) JoinHelpers.Forget(h);
-    y += 28f;
+    y += 30f;
    }
-   y += 6f;
+   y += 8f;
   }
 
-  const float labelW = 150f;
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, labelW, 24f), T("HostAddress")); GUI.color = Color.white;
-  string typed = Widgets.TextField(new Rect(r.x + labelW + 2f, y, r.width - labelW - 2f, 28f), JoinAddress ?? "").Trim();
+  const float labelW = 130f;
+  float fx = x + labelW, fw = w - labelW;
+  GUI.color = Subtle; Widgets.Label(new Rect(x, y + 4f, labelW, 24f), T("HostAddress")); GUI.color = Color.white;
+  var field = new Rect(fx, y, fw, 30f);
+  TooltipHandler.TipRegion(field, T(SteamTransport.Available ? "JoinIntroSteam" : "JoinIntro"));
+  string typed = Widgets.TextField(field, JoinAddress ?? "").Trim();
   if (typed != JoinAddress) { JoinAddress = typed; JoinHelpers.ResetProbe(); }
-  y += 30f;
+  y += 32f;
   var (address, portInAddress) = JoinHelpers.SplitPort(JoinAddress ?? "");
   var kind = JoinHelpers.Classify(address);
   bool steam = kind == JoinHelpers.Kind.Steam;
   if (kind != JoinHelpers.Kind.Empty) {
    string note = JoinHelpers.KindText(kind) + (portInAddress != null ? " · " + T("JoinPortFromAddress", portInAddress) : "");
    Text.Font = GameFont.Tiny;
-   Colored(new Rect(r.x + labelW + 4f, y, r.width - labelW - 4f, 20f), note.Truncate(r.width - labelW - 4f), JoinHelpers.KindColor(kind));
+   Colored(new Rect(fx + 2f, y, fw - 2f, 20f), note.Truncate(fw - 2f), JoinHelpers.KindColor(kind));
    Text.Font = GameFont.Small;
   }
-  y += 22f;
+  y += 24f;
   if (!steam) {
-   GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, labelW, 24f), T("Port")); GUI.color = Color.white;
-   if (portInAddress != null) { GUI.color = Subtle; Widgets.Label(new Rect(r.x + labelW + 2f, y + 3f, 100f, 24f), portInAddress); GUI.color = Color.white; }
+   GUI.color = Subtle; Widgets.Label(new Rect(x, y + 4f, labelW, 24f), T("Port")); GUI.color = Color.white;
+   if (portInAddress != null) { GUI.color = Subtle; Widgets.Label(new Rect(fx, y + 4f, 100f, 24f), portInAddress); GUI.color = Color.white; }
    else {
-    string port = Digits(Widgets.TextField(new Rect(r.x + labelW + 2f, y, 100f, 28f), JoinPort ?? ""), 5);
+    string port = Digits(Widgets.TextField(new Rect(fx, y, 110f, 30f), JoinPort ?? ""), 5);
     if (port != JoinPort) { JoinPort = port; JoinHelpers.ResetProbe(); }
-    if (JoinPort != JoinHelpers.DefaultPort.ToString() && Widgets.ButtonText(new Rect(r.x + labelW + 110f, y, 110f, 28f), T("JoinPortDefault", JoinHelpers.DefaultPort))) { JoinPort = JoinHelpers.DefaultPort.ToString(); JoinHelpers.ResetProbe(); }
+    if (JoinPort != JoinHelpers.DefaultPort.ToString() && Widgets.ButtonText(new Rect(fx + 118f, y + 1f, 110f, 28f), T("JoinPortDefault", JoinHelpers.DefaultPort))) { JoinPort = JoinHelpers.DefaultPort.ToString(); JoinHelpers.ResetProbe(); }
    }
-   y += 36f;
+   y += 40f;
   }
   string effectivePort = portInAddress ?? JoinPort ?? "";
-  GUI.color = Subtle; Widgets.Label(new Rect(r.x, y + 3f, labelW, 24f), T("RoomCode")); GUI.color = Color.white;
+  GUI.color = Subtle; Widgets.Label(new Rect(x, y + 6f, labelW, 24f), T("RoomCode")); GUI.color = Color.white;
   Text.Font = GameFont.Medium;
-  JoinCode = Digits(Widgets.TextField(new Rect(r.x + labelW + 2f, y, 140f, 34f), JoinCode), 6);
+  JoinCode = Digits(Widgets.TextField(new Rect(fx, y, 140f, 36f), JoinCode), 6);
   Text.Font = GameFont.Small;
-  Hint(new Rect(r.x + labelW + 152f, y, r.width - labelW - 152f, 40f), T("JoinCodeOptional"));
-  y += 42f;
-  var remember = new Rect(r.x, y, r.width, 26f);
+  y += Math.Max(42f, Hint(new Rect(fx + 150f, y, fw - 150f, 60f), T("JoinCodeOptional")) + 6f);
+  var remember = new Rect(x, y, w, 26f);
   Widgets.CheckboxLabeled(remember, T("JoinRememberHosts"), ref RimCoopSettings.Current.rememberHosts, placeCheckboxNearText: true);
   TooltipHandler.TipRegion(remember, T("JoinRememberHostsTip"));
-  y += 30f;
+  y += 32f;
 
   // What is still missing, in one line; the join button works once nothing is.
   string problem = kind == JoinHelpers.Kind.Empty ? T("NeedAddress")
@@ -356,11 +402,11 @@ public sealed class CoopMenuWindow : Window {
   // Does the host answer at all? (Address and port only: the code and the mods are checked when joining.)
   if (!steam) {
    bool canProbe = kind != JoinHelpers.Kind.Empty && kind != JoinHelpers.Kind.Bad && JoinHelpers.ValidPort(effectivePort) && !busy;
-   var check = new Rect(r.x, y, 200f, 28f);
+   var check = new Rect(x, y, 200f, 28f);
    TooltipHandler.TipRegion(check, T("JoinCheckTip"));
    if (Widgets.ButtonText(check, T("JoinCheck"), active: canProbe) && canProbe) JoinHelpers.StartProbe(address, int.Parse(effectivePort));
    string target = address + ":" + effectivePort;
-   var area = new Rect(check.xMax + 10f, y, r.width - check.width - 10f, 60f);
+   var area = new Rect(check.xMax + 10f, y, w - check.width - 10f, 60f);
    switch (JoinHelpers.ProbeState) {
     case JoinHelpers.Probe.Checking: Status(new Rect(area.x, y + 2f, area.width, 24f), T("JoinChecking", JoinHelpers.ProbeTarget), Warn); y += 34f; break;
     case JoinHelpers.Probe.Answers when JoinHelpers.ProbeTarget == target: Status(new Rect(area.x, y + 2f, area.width, 24f), T("JoinCheckOk", target), Good); y += 34f; break;
@@ -368,7 +414,9 @@ public sealed class CoopMenuWindow : Window {
     default: y += 34f; break;
    }
   }
-  y += Hint(new Rect(r.x, y, r.width, 60f), T("SameModsHint")) + 8f;
+  y += 6f;
+  addressCard = y - top;
+  y += 10f;
 
   if (busy) {
    var (text, color) = StageText();
@@ -378,30 +426,40 @@ public sealed class CoopMenuWindow : Window {
     _ => LoadingMascot.Scene.Signal,
    };
    const float mascotWidth = 76f;
-   float statusWidth = r.width - mascotWidth - 8f;
-   float mascotHeight = Mathf.Clamp(r.yMax - ButtonHeight - y - 4f, 0f, 58f);
-   LoadingMascot.Draw(new Rect(r.xMax - mascotWidth, y, mascotWidth, mascotHeight), scene);
-   Status(new Rect(r.x, y, statusWidth, 24f), text, color);
+   float statusWidth = view.width - mascotWidth - 8f;
+   LoadingMascot.Draw(new Rect(view.width - mascotWidth, y, mascotWidth, 58f), scene);
+   float start = y;
+   Status(new Rect(0f, y, statusWidth, 24f), text, color);
    y += 26f;
    if (Session.JoinDetail.Length > 0 && Session.CurrentStage != Session.Stage.Retrying) {
-    if (Session.JoinFraction >= 0f) { Widgets.FillableBar(new Rect(r.x + 16f, y, statusWidth - 16f, 14f), Session.JoinFraction); y += 20f; }
-    y += Colored(new Rect(r.x + 16f, y, statusWidth - 16f, 96f), Session.JoinDetail, Session.JoinStalled ? Warn : Subtle) + 4f;
+    if (Session.JoinFraction >= 0f) { Widgets.FillableBar(new Rect(16f, y, statusWidth - 16f, 14f), Session.JoinFraction); y += 20f; }
+    y += Colored(new Rect(16f, y, statusWidth - 16f, 96f), Session.JoinDetail, Session.JoinStalled ? Warn : Subtle) + 4f;
    }
-   if (Session.CurrentStage == Session.Stage.Retrying && Session.Status.Length > 0) Hint(new Rect(r.x + 16f, y, statusWidth - 16f, 60f), Session.Localize(Session.Status));
-  } else if (error.Length > 0) Colored(new Rect(r.x, y, r.width, 44f), Session.LocalizeLines(error), Bad);
+   if (Session.CurrentStage == Session.Stage.Retrying && Session.Status.Length > 0) y += Hint(new Rect(16f, y, statusWidth - 16f, 60f), Session.Localize(Session.Status)) + 4f;
+   y = Math.Max(y, start + 60f);
+  } else if (error.Length > 0) y += Colored(new Rect(0f, y, view.width, 200f), Session.LocalizeLines(error), Bad) + 6f;
   else if (Session.JoinRefused.Length > 0) {
    bool fixable = Session.ModDiff != null && Session.HostModList != null;
-   float bottom = r.yMax - ButtonHeight - 10f - (fixable ? 40f : 0f);
-   Colored(new Rect(r.x, y, r.width, bottom - y), T("JoinRefused") + "\n" + RefusalText(), Bad);
-   if (fixable && Widgets.ButtonText(new Rect(r.x, bottom, Math.Min(r.width, 420f), 34f), T("ModSync.Open")))
-    Find.WindowStack.Add(new Dialog_ModSync(Session.HostModList!, Session.ModDiff!));
-  } else if (problem.Length > 0 && kind != JoinHelpers.Kind.Empty) Colored(new Rect(r.x, r.yMax - ButtonHeight - 28f, r.width, 24f), problem, Subtle);
+   if (fixable) {
+    if (Widgets.ButtonText(new Rect(0f, y, Math.Min(view.width, 420f), 34f), T("ModSync.Open")))
+     Find.WindowStack.Add(new Dialog_ModSync(Session.HostModList!, Session.ModDiff!));
+    y += 40f;
+   }
+   y += Colored(new Rect(0f, y, view.width, 2000f), T("JoinRefused") + "\n" + RefusalText(), Bad) + 6f;
+  } else if (problem.Length > 0 && kind != JoinHelpers.Kind.Empty) y += Colored(new Rect(0f, y, view.width, 40f), problem, Subtle) + 6f;
+  else {
+   Text.Font = GameFont.Tiny;
+   y += Hint(new Rect(CardPad, y, view.width - 2f * CardPad, 60f), T(inGame ? "JoinFromMenu" : "SameModsHint")) + 6f;
+   Text.Font = GameFont.Small;
+  }
+  joinHeight = y;
+  Widgets.EndScrollView();
 
-  var button = new Rect(r.x + r.width / 2f - 150f, r.yMax - ButtonHeight, 300f, ButtonHeight);
+  var button = new Rect(r.x, r.yMax - MainHeight, r.width, MainHeight);
   bool enter = joinOnEnter; joinOnEnter = false;
-  if (inGame) { Hint(new Rect(r.x, button.y - 30f, r.width, 28f), T("JoinFromMenu")); BigButton(button, T("Join"), false); return; }
+  if (inGame) { TooltipHandler.TipRegion(button, T("JoinFromMenu")); PrimaryButton(button, T("Join"), false); return; }
   if (busy) { if (BigButton(button, T("Cancel"))) Session.Stop(); return; }
-  if (!BigButton(button, T("Join"), problem.Length == 0) && !(enter && problem.Length == 0)) return;
+  if (!PrimaryButton(button, T("Join"), problem.Length == 0) && !(enter && problem.Length == 0)) return;
   int p = 0;
   if (!steam) p = int.Parse(effectivePort);
   try {
@@ -464,28 +522,33 @@ public sealed class CoopMenuWindow : Window {
  /// <summary>Friends in RimWorld and what they are doing; those hosting have a Join button. Returns the y below.</summary>
  float DrawSteamFriends(Rect r, bool disabled) {
   var playing = SteamFriendsNow().Where(f => f.InRimWorld).ToList();
-  float height = 34f + Math.Max(1, Math.Min(3, playing.Count)) * 32f;
+  const float rowHeight = 34f;
+  float height = CardHead + 4f + CardPad + Math.Max(1, Math.Min(3, playing.Count)) * rowHeight;
   var box = Section(new Rect(r.x, r.y, r.width, height), T("SteamFriendsHosting"));
-  if (playing.Count == 0) { Hint(new Rect(box.x, box.y + 4f, box.width, 28f), T("SteamNoneHosting")); return box.yMax; }
+  float bottom = r.y + height;
+  if (playing.Count == 0) { Hint(new Rect(box.x, box.y + 4f, box.width, 28f), T("SteamNoneHosting")); return bottom; }
   // Three rows are visible; the rest are reached by scrolling.
-  var outer = new Rect(box.x, box.y, box.width, Math.Min(3, playing.Count) * 32f);
-  var view = new Rect(0f, 0f, outer.width - (playing.Count > 3 ? 16f : 0f), playing.Count * 32f);
+  var outer = new Rect(box.x, box.y, box.width, Math.Min(3, playing.Count) * rowHeight);
+  var view = new Rect(0f, 0f, outer.width - (playing.Count > 3 ? 16f : 0f), playing.Count * rowHeight);
   Widgets.BeginScrollView(outer, ref friendsScroll, view);
   float y = 0f;
   foreach (var f in playing) {
-   float nameWidth = (view.width - 150f) * 0.5f;
-   Widgets.Label(new Rect(4f, y + 5f, nameWidth - 8f, 24f), f.Name.Truncate(nameWidth - 8f));
+   Widgets.DrawBoxSolid(new Rect(0f, y + 1f, view.width, rowHeight - 3f), new Color(0f, 0f, 0f, 0.22f));
+   // Green: this friend is hosting and can be joined.
+   Widgets.DrawBoxSolid(new Rect(8f, y + 12f, 8f, 8f), f.Hosting ? Good : Subtle);
+   float nameWidth = (view.width - 180f) * 0.5f;
+   Widgets.Label(new Rect(26f, y + 6f, nameWidth, 24f), f.Name.Truncate(nameWidth));
    GUI.color = Subtle;
-   Widgets.Label(new Rect(nameWidth, y + 5f, nameWidth, 24f), FriendState(f).Truncate(nameWidth));
+   Widgets.Label(new Rect(34f + nameWidth, y + 6f, nameWidth, 24f), FriendState(f).Truncate(nameWidth));
    GUI.color = Color.white;
-   if (f.Hosting && Widgets.ButtonText(new Rect(view.width - 140f, y, 140f, 28f), T("Join"), active: !disabled) && !disabled) {
+   if (f.Hosting && Widgets.ButtonText(new Rect(view.width - 134f, y + 3f, 130f, 26f), T("Join"), active: !disabled) && !disabled) {
     JoinAddress = SteamTransport.AddressPrefix + f.Id; JoinCode = f.Code;
     try { RimCoopSettings.Current.Write(); Session.Join(JoinAddress, 0, f.Code); error = ""; } catch (Exception e) { error = e.Message; }
    }
-   y += 32f;
+   y += rowHeight;
   }
   Widgets.EndScrollView();
-  return box.yMax;
+  return bottom;
  }
 
  /// <summary>The host's invitation through Steam: a menu of friends, each gets a message with a Join button.</summary>
@@ -509,7 +572,7 @@ public sealed class CoopMenuWindow : Window {
   float top = rect.y + 70f, h = rect.height - 70f, left = 340f;
 
   // Invite and players.
-  float inviteHeight = SteamTransport.Available ? 226f : 190f;
+  float inviteHeight = SteamTransport.Available ? 242f : 206f;
   var invite = Section(new Rect(rect.x, top, left, inviteHeight), T("InviteFriends"));
   float y = invite.y;
   CopyRow(new Rect(invite.x, y, invite.width, 36f), T("RoomCode"), state?.Code ?? code, big: true); y += 40f;
@@ -565,7 +628,7 @@ public sealed class CoopMenuWindow : Window {
   float mw = rect.width - side - 16f;
   string what = !string.IsNullOrEmpty(state.Save) ? T("HostPickedSave", state.Save) : state.PageType.Length > 0 && state.Page.Length > 0 ? T("HostIsOn", state.Page) : T("HostChoosing");
   var page = Section(new Rect(rect.x, top, mw, h), what);
-  if (SetupMirror.CanShow(state) && Widgets.ButtonText(new Rect(page.xMax - 200f, top - 4f, 200f, 26f), T("SetupMirrorOpen"))) SetupMirror.Resume();
+  if (SetupMirror.CanShow(state) && Widgets.ButtonText(new Rect(rect.x + mw - 208f, top + 3f, 200f, 24f), T("SetupMirrorOpen"))) SetupMirror.Resume();
   if (state.PageType.Length == 0) DrawHostChoiceCopy(page, state);
   else {
    float y = page.y + 8f;

@@ -75,6 +75,9 @@ public static partial class Session {
 
  /// <summary>Set when more than one copy of RimCoop is installed (Mods folder and Steam Workshop, or a development copy); shown in the co-op window.</summary>
  internal static string DuplicateWarning = "";
+ internal static int DuplicateCount;
+ /// <summary>The Workshop item of the second copy ("" when none comes from the Workshop).</summary>
+ internal static string DuplicateWorkshopId = "";
  static bool duplicatesChecked;
 
  /// <summary>Once, in the main menu: finds a second installed copy of this mod. Two copies get different ids
@@ -87,6 +90,9 @@ public static partial class Session {
    if (copies.Count < 2) return;
    string list = string.Join("; ", copies.Select(m => (m.Source == ContentSource.SteamWorkshop ? F("Diag.SourceWorkshop") : F("Diag.SourceFolder")) + " " + m.RootDir.FullName + " (" + m.ModVersion + (m.Active ? ", " + F("Diag.Active") : "") + ")"));
    DuplicateWarning = F("Diag.DuplicateOwn", copies.Count, list);
+   DuplicateCount = copies.Count;
+   var workshop = copies.FirstOrDefault(m => m.Source == ContentSource.SteamWorkshop);
+   DuplicateWorkshopId = workshop != null && ulong.TryParse(workshop.RootDir.Name, out _) ? workshop.RootDir.Name : "";
    CoopConsole.Advise("duplicateOwn", DuplicateWarning, 3600);
   } catch (Exception e) { Log.Warning("[RimCoop] Could not check for a second copy of RimCoop: " + e.Message); }
  }

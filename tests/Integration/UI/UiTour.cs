@@ -49,7 +49,13 @@ static class UiTour {
    case 12: Shot("7-resync-cause"); break;
    case 13: CloseAll(); Session.QaShowPause("", "", -1f); ChatSample(); Find.WindowStack.Add(new Dialog_CoopChat()); break;
    case 14: Shot("8-chat"); break;
-   case 15: CloseAll(); CoopChat.Clear(); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
+   case 15:
+    CloseAll(); CoopChat.Clear();
+    Session.DuplicateWarning = "QA: sample of the second-copy warning"; Session.DuplicateCount = 2; Session.DuplicateWorkshopId = "1";
+    Find.WindowStack.Add(new CoopMenuWindow(join: true));
+    break;
+   case 16: Shot("9-join-two-copies"); break;
+   case 17: CloseAll(); Session.DuplicateWarning = ""; Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
   }
  }
 

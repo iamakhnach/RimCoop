@@ -56,7 +56,7 @@ public static partial class Session {
   try { Wire.LocalModList = ModListWire.Encode(info); } catch { Wire.LocalModList = Array.Empty<byte>(); }
  }
 
- static string OwnVersion() {
+ internal static string OwnVersion() {
   try { return LoadedModManager.RunningModsListForReading.FirstOrDefault(m => m.PackageId.StartsWith(ModListDiff.RimCoopId, StringComparison.OrdinalIgnoreCase))?.ModMetaData?.ModVersion ?? ""; } catch { return ""; }
  }
 

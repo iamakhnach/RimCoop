@@ -206,6 +206,12 @@
   <RimCoop.Diag.SourceWorkshop>Мастерская Steam:</RimCoop.Diag.SourceWorkshop>
   <RimCoop.Diag.SourceFolder>Папка:</RimCoop.Diag.SourceFolder>
   <RimCoop.Diag.Active>включена</RimCoop.Diag.Active>
+  <RimCoop.Dup.Title>Установлено копий RimCoop: {0}</RimCoop.Dup.Title>
+  <RimCoop.Dup.FixWorkshop>Отпишитесь от мода в Мастерской и перезапустите игру, иначе вход может не пройти.</RimCoop.Dup.FixWorkshop>
+  <RimCoop.Dup.FixFolder>Оставьте в Mods одну копию и перезапустите игру, иначе вход может не пройти.</RimCoop.Dup.FixFolder>
+  <RimCoop.Dup.Details>Подробнее</RimCoop.Dup.Details>
+  <RimCoop.Dup.Workshop>В Мастерскую</RimCoop.Dup.Workshop>
+  <RimCoop.JoinByAddress>Подключение по адресу</RimCoop.JoinByAddress>
   <RimCoop.PausedWaiting>Ждём {0} с · продолжится само</RimCoop.PausedWaiting>
   <RimCoop.HoldJoining>Подключается игрок</RimCoop.HoldJoining>
   <RimCoop.HoldResync>Синхронизируем игру у всех</RimCoop.HoldResync>

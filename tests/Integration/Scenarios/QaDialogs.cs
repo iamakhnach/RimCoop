@@ -164,8 +164,10 @@ internal static class QaDialogs {
   try {
    var args = Environment.GetCommandLineArgs();
    int i = Array.IndexOf(args, "-logFile");
-   if (i < 0 || i + 1 >= args.Length) return;
-   string dir = Path.GetDirectoryName(args[i + 1]) ?? "";
+   // The 1.7 wrapper keeps -logFile to itself, so the run folder also comes with -rimcoopqashot=<file in it>.
+   string log = i >= 0 && i + 1 < args.Length ? args[i + 1] : GenCommandLine.TryGetCommandLineArg("rimcoopqashot", out var shot) ? shot : "";
+   if (log.Length == 0) return;
+   string dir = Path.GetDirectoryName(log) ?? "";
    if (dir.Length == 0) return;
    string path = Path.Combine(dir, (prefix ? (Session.Hosting ? "host-" : "guest-") : "") + name + ".png");
    ScreenCapture.CaptureScreenshot(path);

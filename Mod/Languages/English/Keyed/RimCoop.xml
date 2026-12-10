@@ -206,6 +206,12 @@
   <RimCoop.Diag.SourceWorkshop>Steam Workshop:</RimCoop.Diag.SourceWorkshop>
   <RimCoop.Diag.SourceFolder>Folder:</RimCoop.Diag.SourceFolder>
   <RimCoop.Diag.Active>active</RimCoop.Diag.Active>
+  <RimCoop.Dup.Title>{0} copies of RimCoop are installed</RimCoop.Dup.Title>
+  <RimCoop.Dup.FixWorkshop>Unsubscribe from the Workshop one and restart the game, or joining may fail.</RimCoop.Dup.FixWorkshop>
+  <RimCoop.Dup.FixFolder>Keep one copy in Mods and restart the game, or joining may fail.</RimCoop.Dup.FixFolder>
+  <RimCoop.Dup.Details>Details</RimCoop.Dup.Details>
+  <RimCoop.Dup.Workshop>Open Workshop</RimCoop.Dup.Workshop>
+  <RimCoop.JoinByAddress>Join by address</RimCoop.JoinByAddress>
   <RimCoop.PausedWaiting>Waiting {0} s · it continues by itself</RimCoop.PausedWaiting>
   <RimCoop.HoldJoining>A player is joining</RimCoop.HoldJoining>
   <RimCoop.HoldResync>Re-synchronizing the game for everyone</RimCoop.HoldResync>
