@@ -283,6 +283,10 @@ internal sealed class TilePreviewWindow : Window {
  int generatedFor = -1;   // the variant the texture shows
  TilePreview.Result? result;
  bool soilView;           // the picture shows fertility instead of the terrain
+ Vector2 sideScroll;
+ float sideHeight;
+ List<(string Header, List<(string Name, string Value)> Lines)>? about;
+ float aboutAt;           // when the tile's description was last read
  static bool showGeysers = true;   // kept while the game runs: the player's own view, nothing shared
 
  const float Header = 62f, TabHeight = 30f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
@@ -383,8 +387,12 @@ internal sealed class TilePreviewWindow : Window {
   float x = inRect.x + side + Between;
   bool counted = ready && result!.Texture != null && result.Cells > 0;
   string Share(int cells) => counted ? (100f * cells / result!.Cells).ToString("0") + "%" : "—";
-  y = inRect.y + Header;
-  y = Card(x, y, CoopUi.T("MapPreview.CardMap"), new[] {
+  var list = new Rect(x, inRect.y + Header, SideWidth, inRect.height - Header - PickHeight - 48f);
+  bool scrolls = sideHeight > list.height;
+  float width = SideWidth - (scrolls ? 18f : 0f);
+  var view = new Rect(0f, 0f, width, sideHeight);
+  Widgets.BeginScrollView(list, ref sideScroll, view);
+  y = Card(0f, width, CoopUi.T("MapPreview.CardMap"), new List<(string, string)> {
    (CoopUi.T("MapPreview.SoilRich"), Share(result?.Rich ?? 0)),
    (CoopUi.T("MapPreview.SoilNormal"), Share(result?.Normal ?? 0)),
    (CoopUi.T("MapPreview.SoilPoor"), Share(result?.Poor ?? 0)),
@@ -392,19 +400,14 @@ internal sealed class TilePreviewWindow : Window {
    (CoopUi.T("MapPreview.Water"), Share(result?.Water ?? 0)),
    (CoopUi.T("MapPreview.Geysers"), counted ? result!.Geysers.Count.ToString() : "—"),
    (CoopUi.T("MapPreview.Size"), counted ? result!.Texture!.width + "×" + result.Texture.height : "—"),
-  });
+  }, 0f);
   if (info != null) {
-   y = Card(x, y + 8f, CoopUi.T("MapPreview.CardClimate"), new[] {
-    (CoopUi.T("MapPreview.Temperature"), info.temperature.ToStringTemperature()),
-    (CoopUi.T("MapPreview.Growing"), GrowingPeriod(tile)),
-    (CoopUi.T("MapPreview.Rainfall"), info.rainfall.ToString("F0") + " mm"),
-   });
-   var features = info.Mutators.Select(m => (string)m.LabelCap).Distinct().ToList();
-   Card(x, y + 8f, CoopUi.T("MapPreview.CardTile"), new[] {
-    (CoopUi.T("MapPreview.Stone"), Find.World.NaturalRockTypesIn(tile).Select(d => d.label).ToCommaList().CapitalizeFirst()),
-    (CoopUi.T("MapPreview.Features"), features.Count == 0 ? "—" : features.ToCommaList()),
-   });
+   // Some values follow the game's date (grazing, winter travel); once a second is enough.
+   if (about == null || Time.realtimeSinceStartup - aboutAt > 1f) { about = About(tile, info); aboutAt = Time.realtimeSinceStartup; }
+   foreach (var (header, lines) in about) y = Card(0f, width, header, lines, y + 8f);
   }
+  sideHeight = y;
+  Widgets.EndScrollView();
 
   var pick = new Rect(x, inRect.yMax - PickHeight, SideWidth, PickHeight);
   Centered(new Rect(x, pick.y - 40f, SideWidth, 36f), CoopUi.T(guest ? "MapPreview.GuestPickTip" : "MapPreview.Note"), CoopUi.Subtle, GameFont.Tiny);
@@ -413,28 +416,72 @@ internal sealed class TilePreviewWindow : Window {
   if (guest) TooltipHandler.TipRegion(pick, CoopUi.T("MapPreview.GuestPickTip"));
  }
 
- /// <summary>A card of "name: value" lines; a value too long for its line goes under the name. Returns its bottom.</summary>
- static float Card(float x, float y, string header, (string Name, string Value)[] lines) {
-  float width = SideWidth - 2f * CoopUi.CardPad;
-  var heights = lines.Select(l => Text.CalcSize(l.Name).x + Text.CalcSize(l.Value).x + 12f <= width ? 22f : 22f + Text.CalcHeight(l.Value, width)).ToArray();
-  var card = new Rect(x, y, SideWidth, CoopUi.CardHead + 4f + heights.Sum() + 6f);
+ /// <summary>A card of "name: value" lines; a value too long for its line goes under the name, a line
+ /// without a name is a paragraph. Returns its bottom.</summary>
+ static float Card(float x, float cardWidth, string header, List<(string Name, string Value)> lines, float y) {
+  float width = cardWidth - 2f * CoopUi.CardPad;
+  bool Beside((string Name, string Value) l) => l.Name.Length > 0 && Text.CalcSize(l.Name).x + Text.CalcSize(l.Value).x + 12f <= width;
+  var heights = lines.Select(l => Beside(l) ? 22f
+   : (l.Name.Length > 0 ? Text.CalcHeight(l.Name, width) : 0f) + Text.CalcHeight(l.Value, width) + 2f).ToArray();
+  var card = new Rect(x, y, cardWidth, CoopUi.CardHead + 4f + heights.Sum() + 6f);
   CoopUi.Panel(card);
   CoopUi.CardTitle(card, header);
   float line = y + CoopUi.CardHead + 4f;
-  for (int i = 0; i < lines.Length; i++) {
+  for (int i = 0; i < lines.Count; i++) {
+   var (name, value) = lines[i];
    var r = new Rect(x + CoopUi.CardPad, line, width, heights[i]);
+   float nameHeight = Beside(lines[i]) ? 22f : name.Length > 0 ? Text.CalcHeight(name, width) : 0f;
    GUI.color = CoopUi.Subtle;
-   Widgets.Label(new Rect(r.x, r.y, width, 22f), lines[i].Name);
+   if (name.Length > 0) Widgets.Label(new Rect(r.x, r.y, width, nameHeight), name);
    GUI.color = Color.white;
-   if (heights[i] > 22f) Widgets.Label(new Rect(r.x, r.y + 22f, width, heights[i] - 22f), lines[i].Value);
-   else {
+   if (Beside(lines[i])) {
     Text.Anchor = TextAnchor.UpperRight;
-    Widgets.Label(r, lines[i].Value);
+    Widgets.Label(r, value);
     Text.Anchor = TextAnchor.UpperLeft;
    }
+   else Widgets.Label(new Rect(r.x, r.y + nameHeight, width, r.height - nameHeight), value);
    line += heights[i];
   }
   return card.yMax;
+ }
+
+ /// <summary>Everything the game's own tile tab says about the tile, in the game's words, with the
+ /// descriptions of its features and biome.</summary>
+ static List<(string, List<(string, string)>)> About(PlanetTile tile, Tile info) {
+  var biome = info.PrimaryBiome;
+  var climate = new List<(string, string)> {
+   ("AvgTemp".Translate(), GenTemperature.GetAverageTemperatureLabel(tile)),
+   ("OutdoorGrowingPeriod".Translate(), GrowingPeriod(tile)),
+   ("Rainfall".Translate(), info.rainfall.ToString("F0") + " mm"),
+   ("AnimalsCanGrazeNow".Translate(), VirtualPlantsUtility.EnvironmentAllowsEatingVirtualPlantsNowAt(tile) ? "Yes".Translate() : "No".Translate()),
+  };
+  var ground = new List<(string, string)>();
+  if (info.hilliness != Hilliness.Undefined) ground.Add(("Terrain".Translate(), info.HillinessLabel.GetLabelCap()));
+  if (info is SurfaceTile surface) {
+   if (surface.Rivers != null && surface.Rivers.Count > 0) ground.Add(("River".Translate(), surface.Rivers.OrderByDescending(r => r.river.degradeThreshold).First().river.LabelCap));
+   if (surface.Roads != null && surface.Roads.Count > 0) ground.Add(("Road".Translate(), surface.Roads.Select(r => r.road.label).Distinct().ToCommaList().CapitalizeFirst()));
+  }
+  if (!Find.World.Impassable(tile)) {
+   var travel = (WorldPathGrid.CalculatedMovementDifficultyAt(tile, false) * Find.WorldGrid.GetRoadMovementDifficultyMultiplier(tile, PlanetTile.Invalid)).ToString("0.#");
+   if (WorldPathGrid.WillWinterEverAffectMovementDifficulty(tile) && WorldPathGrid.GetCurrentWinterMovementDifficultyOffset(tile) < 2f)
+    travel += " (" + "MovementDifficultyOffsetInWinter".Translate("+" + 2f.ToString("0.#")) + ")";
+   ground.Add(("MovementDifficulty".Translate(), travel));
+  }
+  if (biome.canBuildBase) ground.Add(("StoneTypesHere".Translate(), Find.World.NaturalRockTypesIn(tile).Select(d => d.label).ToCommaList().CapitalizeFirst()));
+  ground.Add(("Elevation".Translate(), info.Layer.Def.elevationString.Formatted(info.elevation.ToString("F0"))));
+  ground.Add(("Forageability".Translate(), biome.foragedFood != null && biome.forageability > 0f
+   ? biome.forageability.ToStringPercent() + " (" + biome.foragedFood.label + ")" : "0%"));
+  ground.Add(("AverageDiseaseFrequency".Translate(), (60f / biome.diseaseMtbDays).ToString("F1") + " " + "PerYear".Translate()));
+  if (ModsConfig.BiotechActive) ground.Add(("TilePollution".Translate(), info.pollution.ToStringPercent()));
+  ground.Add(("TimeZone".Translate(), GenDate.TimeZoneAt(Find.WorldGrid.LongLatOf(tile).x).ToStringWithSign()));
+
+  var cards = new List<(string, List<(string, string)>)> { (CoopUi.T("MapPreview.CardClimate"), climate), (CoopUi.T("MapPreview.CardTile"), ground) };
+  var features = new List<(string, string)>();
+  if (ModsConfig.OdysseyActive && info.Landmark != null) features.Add((info.Landmark.name, info.Landmark.def.description ?? ""));
+  foreach (var mutator in info.Mutators) features.Add((mutator.LabelCap, mutator.description ?? ""));
+  if (features.Count > 0) cards.Add((CoopUi.T("MapPreview.CardFeatures"), features));
+  if (!biome.description.NullOrEmpty()) cards.Add((biome.LabelCap, new List<(string, string)> { ("", biome.description) }));
+  return cards;
  }
 
  /// <summary>The game's text without the brackets it comes in when it names dates.</summary>

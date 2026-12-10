@@ -466,11 +466,7 @@
   <RimCoop.MapPreview.CardMap>On this map</RimCoop.MapPreview.CardMap>
   <RimCoop.MapPreview.CardClimate>Climate</RimCoop.MapPreview.CardClimate>
   <RimCoop.MapPreview.CardTile>World tile</RimCoop.MapPreview.CardTile>
-  <RimCoop.MapPreview.Temperature>Average temperature</RimCoop.MapPreview.Temperature>
-  <RimCoop.MapPreview.Growing>Growing period</RimCoop.MapPreview.Growing>
-  <RimCoop.MapPreview.Rainfall>Rainfall</RimCoop.MapPreview.Rainfall>
-  <RimCoop.MapPreview.Stone>Stone</RimCoop.MapPreview.Stone>
-  <RimCoop.MapPreview.Features>Features</RimCoop.MapPreview.Features>
+  <RimCoop.MapPreview.CardFeatures>Features</RimCoop.MapPreview.CardFeatures>
   <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>

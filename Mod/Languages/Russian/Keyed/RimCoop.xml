@@ -466,11 +466,7 @@
   <RimCoop.MapPreview.CardMap>На этой карте</RimCoop.MapPreview.CardMap>
   <RimCoop.MapPreview.CardClimate>Климат</RimCoop.MapPreview.CardClimate>
   <RimCoop.MapPreview.CardTile>Клетка планеты</RimCoop.MapPreview.CardTile>
-  <RimCoop.MapPreview.Temperature>Средняя температура</RimCoop.MapPreview.Temperature>
-  <RimCoop.MapPreview.Growing>Сезон посевов</RimCoop.MapPreview.Growing>
-  <RimCoop.MapPreview.Rainfall>Осадки</RimCoop.MapPreview.Rainfall>
-  <RimCoop.MapPreview.Stone>Камень</RimCoop.MapPreview.Stone>
-  <RimCoop.MapPreview.Features>Особенности</RimCoop.MapPreview.Features>
+  <RimCoop.MapPreview.CardFeatures>Особенности</RimCoop.MapPreview.CardFeatures>
   <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
   <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
   <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>
