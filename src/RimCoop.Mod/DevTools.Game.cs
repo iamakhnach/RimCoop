@@ -226,7 +226,7 @@ internal static partial class DevTools {
   var game = Current.Game;
   var mapIndex = AccessTools.Field(typeof(Game), "currentMapIndex");
   var selected = AccessTools.Field(typeof(Selector), "selected")?.GetValue(Find.Selector) as System.Collections.IList;
-  var previousMap = mapIndex.GetValue(game);
+  var previousMap = Find.CurrentMap;
   var previousSelection = selected?.Cast<object>().ToList();
   var previousTool = DebugTools.curTool;
   try {
@@ -260,7 +260,7 @@ internal static partial class DevTools {
    CheatAim = null;
    RectWanted = false;
    DebugTools.curTool = previousTool;
-   mapIndex.SetValue(game, previousMap);
+   MapContext.Restore(game, previousMap);
    if (selected != null && previousSelection != null) {
     selected.Clear();
     foreach (var item in previousSelection) if (!(item is Thing thing) || !thing.Destroyed) selected.Add(item);
