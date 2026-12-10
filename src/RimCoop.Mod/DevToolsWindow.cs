@@ -23,7 +23,8 @@ internal sealed partial class DevToolsWindow : Window {
  static readonly string[] Factions = { "Dev.FactionColony", "Dev.FactionHostile", "Dev.FactionNone" };
  static readonly ThingCategory[] Categories = { ThingCategory.Item, ThingCategory.Building, ThingCategory.Plant };
  const float RowHeight = 45f;
- readonly List<TabRecord> tabs;
+ static readonly Color RowFill = new Color(0f, 0f, 0f, 0.24f);
+ readonly string[] tabs;
  readonly string[] queries = new string[Pages.Length];
  Page page;
  string countText = "1";
@@ -71,7 +72,7 @@ internal sealed partial class DevToolsWindow : Window {
   int savedPage = RimCoopSettings.Current.devToolsPage;
   page = savedPage >= 0 && savedPage < Pages.Length ? Pages[savedPage] : Page.General;
   for (int g = 0; g < Groups.Length; g++) if (GroupOf(page) == g) groupPage[g] = page;
-  tabs = Groups.Select((group, index) => new TabRecord(T("Dev.Group." + index), () => SelectPage(groupPage[index]), () => GroupOf(page) == index)).ToList();
+  tabs = Groups.Select((group, index) => T("Dev.Group." + index)).ToArray();
   doCloseX = true;
   draggable = true;
   closeOnClickedOutside = false;
@@ -119,13 +120,11 @@ internal sealed partial class DevToolsWindow : Window {
    }
 
    Header(r);
-   int rows = r.width < 780f ? 2 : 1;
-   float tabHeight = TabDrawer.TabHeight + (rows - 1) * (TabDrawer.TabHeight - 1f);
-   var panel = Below(r, 57f + tabHeight);
-   Widgets.DrawMenuSection(panel);
-   TabDrawer.DrawTabs(panel, tabs, rows, null);
+   int current = GroupOf(page);
+   int clicked = CoopUi.Tabs(new Rect(r.x, r.y + 58f, r.width, 34f), tabs, current);
+   if (clicked >= 0) SelectPage(groupPage[clicked]);
    Text.Anchor = TextAnchor.MiddleLeft;
-   DrawPage(panel.ContractedBy(12f));
+   DrawPage(Below(r, 102f));
   } finally {
    Text.Font = oldFont;
    Text.Anchor = oldAnchor;
@@ -182,7 +181,8 @@ internal sealed partial class DevToolsWindow : Window {
  static void Header(Rect r) {
   Label(new Rect(r.x, r.y, r.width - 24f, 31f), T("Dev.Title"), Color.white, GameFont.Medium);
   string status = Session.InCoopSession ? Role + "  ·  " + Access : Role;
-  Label(new Rect(r.x, r.y + 31f, r.width, 20f), status, Widgets.SeparatorLabelColor, GameFont.Tiny);
+  Label(new Rect(r.x, r.y + 31f, r.width, 20f), status, CoopUi.Subtle, GameFont.Tiny);
+  Label(new Rect(r.xMax - 140f, r.y + 6f, 104f, 20f), "RimCoop " + Session.OwnVersion(), CoopUi.Subtle, GameFont.Tiny);
  }
 
  void SelectPage(Page next, bool clearFocus = true) {
@@ -229,7 +229,7 @@ internal sealed partial class DevToolsWindow : Window {
     if (FactionBar(r)) GameCatalog(Below(r, 39f), GameList("pawns"));
     else Catalog(Below(r, 39f), DevTools.Kinds, PickPawn, _ => T("Dev.Place"), VisibleMap != null && CanRun);
     break;
-   case Page.Map: ScrollPage(r, 445f, MapTools); break;
+   case Page.Map: ScrollPage(r, 440f, MapTools); break;
    case Page.Events:
     var map = VisibleMap;
     if (eventsMap != map) {
@@ -278,34 +278,39 @@ internal sealed partial class DevToolsWindow : Window {
  }
 
  static readonly string[] FlagGroups = { "Economy", "World", "Pawns", "Ship" };
- static readonly float FlagsHeight = 84f + FlagGroups.Sum(g => 34f + (float)Math.Ceiling(DevTools.Flags.Count(f => f.Group == g) / 2.0) * 28f) + 8f;
+ const float GodCard = 104f;
+ static float FlagCard(int flags) => CoopUi.CardHead + 14f + (float)Math.Ceiling(flags / 2.0) * 28f;
+ static readonly float FlagsHeight = GodCard + FlagGroups.Sum(g => 10f + FlagCard(DevTools.Flags.Count(f => f.Group == g)));
 
  void Overview(Rect r) {
   bool godMode = DebugSettings.godMode;
+  const float pad = CoopUi.CardPad;
+  CoopUi.Panel(new Rect(r.x, r.y, r.width, GodCard));
   Text.Font = GameFont.Small;
-  var toggle = new Rect(r.x, r.y, r.width, 30f);
-  Widgets.CheckboxLabeled(toggle, T("Dev.GodMode"), ref godMode, disabled: !CanRun, placeCheckboxNearText: true);
+  var toggle = new Rect(r.x + pad, r.y + 10f, r.width - 2f * pad, 30f);
+  Widgets.CheckboxLabeled(toggle, T("Dev.GodMode"), ref godMode, disabled: !CanRun);
   if (godMode != DebugSettings.godMode) DevTools.SetGodMode(godMode);
-  Hint(new Rect(r.x, r.y + 33f, r.width, 32f), T("Dev.GodModeTip"));
-  Separator(r, 72f);
+  Hint(new Rect(r.x + pad, r.y + 46f, r.width - 2f * pad, 50f), T("Dev.GodModeTip"));
 
   // The game's shared switches: one value for every player, changed at the same tick.
-  float y = r.y + 84f, column = (r.width - 12f) / 2f;
+  float y = r.y + GodCard + 10f, column = (r.width - 2f * pad - 24f) / 2f;
   foreach (var group in FlagGroups) {
-   Label(new Rect(r.x, y, r.width, 22f), T("Dev.FlagGroup." + group), Widgets.SeparatorLabelColor);
-   Separator(new Rect(r.x, y, r.width, 0f), 24f);
-   y += 34f;
+   var card = new Rect(r.x, y, r.width, FlagCard(DevTools.Flags.Count(f => f.Group == group)));
+   CoopUi.Panel(card);
+   CoopUi.CardTitle(card, T("Dev.FlagGroup." + group));
+   float top = y + CoopUi.CardHead + 6f;
    int n = 0;
    for (int i = 0; i < DevTools.Flags.Length; i++) {
     if (DevTools.Flags[i].Group != group) continue;
-    var cell = new Rect(r.x + (n % 2) * (column + 12f), y + (n / 2) * 28f, column, 26f);
+    var cell = new Rect(r.x + pad + (n % 2) * (column + 24f), top + (n / 2) * 28f, column, 26f);
     bool on = DevTools.FlagOn(i);
     Text.Font = GameFont.Small;
+    Widgets.DrawHighlightIfMouseover(cell);
     Widgets.CheckboxLabeled(cell, T("Dev.Flag." + DevTools.Flags[i].Name), ref on, disabled: !CanRun);
     if (on != DevTools.FlagOn(i)) DevTools.SetFlag(i, on);
     n++;
    }
-   y += (float)Math.Ceiling(n / 2.0) * 28f;
+   y = card.yMax + 10f;
   }
  }
 
@@ -338,10 +343,20 @@ internal sealed partial class DevToolsWindow : Window {
  }
 
  static int Segments(Rect r, int selected, int count, Func<int, string> label) {
-  float width = (r.width - (count - 1) * 5f) / count;
-  for (int i = 0; i < count; i++)
-   if (Button(new Rect(r.x + i * (width + 5f), r.y, width, 30f), label(i), i == selected)) return i;
-  return selected;
+  var labels = new string[count];
+  for (int i = 0; i < count; i++) {
+   labels[i] = label(i);
+   float width = r.width / count;
+   Text.Font = GameFont.Small;
+   if (WidthOf(labels[i]) > width - 12f) {
+    TooltipHandler.TipRegion(new Rect(r.x + i * width, r.y, width, 30f), labels[i]);
+    labels[i] = labels[i].Truncate(width - 12f);
+   }
+  }
+  Text.Font = GameFont.Small;
+  int clicked = CoopUi.Tabs(new Rect(r.x, r.y, r.width, 30f), labels, selected);
+  Text.Anchor = TextAnchor.MiddleLeft;
+  return clicked < 0 ? selected : clicked;
  }
 
  void Catalog(Rect r, IEnumerable<Def> source, Action<Def> pick, Func<Def, string> action, bool enabled,
@@ -404,7 +419,7 @@ internal sealed partial class DevToolsWindow : Window {
   for (int i = first; i < last; i++) {
    var def = filtered[i];
    var row = new Rect(0f, i * RowHeight, view.width, RowHeight - 3f);
-   if (i % 2 == 0) Widgets.DrawAltRect(row);
+   Widgets.DrawBoxSolid(row, RowFill);
    Widgets.DrawHighlightIfMouseover(row);
    float width = Mathf.Min(126f, row.width * 0.38f);
    float labelX = 9f;
@@ -501,25 +516,30 @@ internal sealed partial class DevToolsWindow : Window {
   float width = (r.width - gap) / 2f;
   var pawns = new Rect(r.x, r.y + 38f, width, r.height - 38f);
   var world = new Rect(pawns.xMax + gap, pawns.y, width, pawns.height);
-  SectionLabel(pawns, "Dev.Tab.Pawns");
-  SectionLabel(world, "Dev.Tab.Map");
+  foreach (var (card, key) in new[] { (pawns, "Dev.Tab.Pawns"), (world, "Dev.Tab.Map") }) {
+   var frame = new Rect(card.x, card.y, card.width, 286f);
+   CoopUi.Panel(frame);
+   CoopUi.CardTitle(frame, T(key));
+  }
+  var pawnRows = new Rect(pawns.x + 10f, pawns.y + 4f, pawns.width - 20f, pawns.height);
+  var worldRows = new Rect(world.x + 10f, world.y + 4f, world.width - 20f, world.height);
 
-  Tool(pawns, 33f, "Dev.Heal", "Dev.PickPawn", enabled, () => TargetThing("heal", true));
-  Tool(pawns, 75f, "Dev.TendBleeding", "Dev.TendBleedingTip", enabled, () => TargetThing("tend", true));
-  Tool(pawns, 117f, "Dev.RestoreNeeds", "Dev.NeedsTip", enabled, () => TargetThing("needs", true));
-  Tool(pawns, 159f, "Dev.Wound", "Dev.WoundTip", enabled, ChooseWound);
-  Tool(pawns, 201f, "Dev.Disease", "Dev.DiseaseTip", enabled && DevTools.Diseases.Count > 0, ChooseDisease);
-  Tool(pawns, 243f, "Dev.Resurrect", "Dev.PickCorpse", enabled, PickCorpse);
+  Tool(pawnRows, 33f, "Dev.Heal", "Dev.PickPawn", enabled, () => TargetThing("heal", true));
+  Tool(pawnRows, 75f, "Dev.TendBleeding", "Dev.TendBleedingTip", enabled, () => TargetThing("tend", true));
+  Tool(pawnRows, 117f, "Dev.RestoreNeeds", "Dev.NeedsTip", enabled, () => TargetThing("needs", true));
+  Tool(pawnRows, 159f, "Dev.Wound", "Dev.WoundTip", enabled, ChooseWound);
+  Tool(pawnRows, 201f, "Dev.Disease", "Dev.DiseaseTip", enabled && DevTools.Diseases.Count > 0, ChooseDisease);
+  Tool(pawnRows, 243f, "Dev.Resurrect", "Dev.PickCorpse", enabled, PickCorpse);
 
-  Tool(world, 33f, "Dev.Repair", "Dev.PickThing", enabled, () => TargetThing("repair", false));
-  Tool(world, 75f, "Dev.Teleport", "Dev.PickPawn", enabled, PickTeleport);
-  Tool(world, 117f, "Dev.Ignite", "Dev.IgniteTip", enabled, () =>
+  Tool(worldRows, 33f, "Dev.Repair", "Dev.PickThing", enabled, () => TargetThing("repair", false));
+  Tool(worldRows, 75f, "Dev.Teleport", "Dev.PickPawn", enabled, PickTeleport);
+  Tool(worldRows, 117f, "Dev.Ignite", "Dev.IgniteTip", enabled, () =>
    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Ignite(t.Cell, currentMap)));
-  Tool(world, 159f, "Dev.Extinguish", "Dev.FireTip", enabled, () =>
+  Tool(worldRows, 159f, "Dev.Extinguish", "Dev.FireTip", enabled, () =>
    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Extinguish(t.Cell, currentMap)));
-  Tool(world, 201f, "Dev.GrowPlants", "Dev.GrowPlantsTip", enabled, () =>
+  Tool(worldRows, 201f, "Dev.GrowPlants", "Dev.GrowPlantsTip", enabled, () =>
    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.GrowPlants(t.Cell, currentMap)));
-  Tool(world, 243f, "Dev.Weather", "Dev.WeatherTip", enabled, () => ChooseWeather(map!));
+  Tool(worldRows, 243f, "Dev.Weather", "Dev.WeatherTip", enabled, () => ChooseWeather(map!));
 
   if (Button(new Rect(r.x, r.y + 331f, r.width, 35f), T("Dev.AreaOpen"), enabled: enabled))
    ChooseAreaAction();
@@ -570,11 +590,6 @@ internal sealed partial class DevToolsWindow : Window {
    }
    if (previewCells.Count > 0) GenDraw.DrawFieldEdges(previewCells, Color.white);
   }, repeat: false);
- }
-
- static void SectionLabel(Rect r, string key) {
-  Label(new Rect(r.x, r.y, r.width, 22f), T(key), Widgets.SeparatorLabelColor);
-  Separator(r, 24f);
  }
 
  void ChooseWound() {
@@ -651,6 +666,7 @@ internal sealed partial class DevToolsWindow : Window {
 
  void Diagnostics(Rect r) {
   var map = Find.CurrentMap;
+  CoopUi.Panel(new Rect(r.x, r.y, r.width, 170f));
   string version = VersionControl.CurrentVersionStringWithRev;
   string tick = Find.TickManager.TicksGame.ToString();
   string mapId = map == null ? "—" : map.uniqueID.ToString();

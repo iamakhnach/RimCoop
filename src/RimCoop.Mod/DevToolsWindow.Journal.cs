@@ -42,7 +42,8 @@ internal sealed partial class DevToolsWindow {
   for (int i = first; i < last; i++) {
    var entry = shown[i];
    var row = new Rect(0f, i * rowHeight, view.width, rowHeight - 2f);
-   if (i % 2 == 0) Widgets.DrawAltRect(row);
+   Widgets.DrawBoxSolid(row, RowFill);
+   Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), entry.Failed ? CoopUi.Bad : CoopUi.Good);
    var status = JournalStatus(entry);
    Label(new Rect(8f, row.y + 3f, row.width - 144f, 22f), JournalHeader(entry), Color.white);
    Label(new Rect(row.xMax - 130f, row.y + 3f, 122f, 22f), status, entry.Failed ? CoopUi.Bad : CoopUi.Good);
