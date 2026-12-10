@@ -346,7 +346,7 @@
   <RimCoop.Loading.StepSave>Хост сохраняет её для вас</RimCoop.Loading.StepSave>
   <RimCoop.Loading.StepDownload>Скачивание</RimCoop.Loading.StepDownload>
   <RimCoop.Loading.StepLoad>Загрузка у вас</RimCoop.Loading.StepLoad>
-  <RimCoop.Loading.SizeUnknown>станет известно, когда хост сохранит колонию</RimCoop.Loading.SizeUnknown>
+  <RimCoop.Loading.Joining>Подключение к игроку {0}</RimCoop.Loading.Joining>
   <RimCoop.Loading.Downloaded>Скачано</RimCoop.Loading.Downloaded>
   <RimCoop.Loading.Speed>Скорость</RimCoop.Loading.Speed>
   <RimCoop.Loading.Eta>Осталось</RimCoop.Loading.Eta>

@@ -346,7 +346,7 @@
   <RimCoop.Loading.StepSave>The host saves it for you</RimCoop.Loading.StepSave>
   <RimCoop.Loading.StepDownload>Download</RimCoop.Loading.StepDownload>
   <RimCoop.Loading.StepLoad>Loading here</RimCoop.Loading.StepLoad>
-  <RimCoop.Loading.SizeUnknown>known once the host has saved the colony</RimCoop.Loading.SizeUnknown>
+  <RimCoop.Loading.Joining>Joining {0}</RimCoop.Loading.Joining>
   <RimCoop.Loading.Downloaded>Downloaded</RimCoop.Loading.Downloaded>
   <RimCoop.Loading.Speed>Speed</RimCoop.Loading.Speed>
   <RimCoop.Loading.Eta>Remaining</RimCoop.Loading.Eta>

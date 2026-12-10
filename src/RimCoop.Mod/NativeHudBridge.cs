@@ -158,18 +158,6 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   Tile(3, T("Stat.Desyncs"), desyncs.ToString(), desyncs == 0 ? Good : Warn);
  }
 
- static bool DangerButton(Rect r, string label) {
-  Widgets.DrawBoxSolid(r, new Color(Bad.r, Bad.g, Bad.b, Mouse.IsOver(r) ? 0.34f : 0.2f));
-  var color = GUI.color;
-  GUI.color = new Color(Bad.r, Bad.g, Bad.b, 0.8f);
-  Widgets.DrawBox(r);
-  GUI.color = color;
-  Text.Anchor = TextAnchor.MiddleCenter;
-  Widgets.Label(r, label);
-  Text.Anchor = TextAnchor.UpperLeft;
-  return Widgets.ButtonInvisible(r);
- }
-
  /// <summary>The session state as a framed badge with a coloured dot, right-aligned.</summary>
  static void StatusBadge(Rect area, string text, Color color) {
   float w = Math.Min(area.width, Text.CalcSize(text).x + 30f);

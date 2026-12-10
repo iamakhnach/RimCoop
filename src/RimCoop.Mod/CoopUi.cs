@@ -85,6 +85,23 @@ internal static class CoopUi {
   return true;
  }
 
+ /// <summary>A button that ends something: red-tinted, so it is not pressed by habit.</summary>
+ internal static bool DangerButton(Rect r, string label) {
+  Widgets.DrawBoxSolid(r, new Color(Bad.r, Bad.g, Bad.b, Mouse.IsOver(r) ? 0.34f : 0.2f));
+  var color = GUI.color;
+  GUI.color = new Color(Bad.r, Bad.g, Bad.b, 0.8f);
+  Widgets.DrawBox(r);
+  GUI.color = color;
+  var anchor = Text.Anchor;
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, label);
+  Text.Anchor = anchor;
+  MouseoverSounds.DoRegion(r);
+  if (!Widgets.ButtonInvisible(r)) return false;
+  Click();
+  return true;
+ }
+
  /// <summary>Equal-width tabs with the chosen one underlined; returns the index clicked, or -1.</summary>
  internal static int Tabs(Rect r, string[] labels, int chosen) {
   int clicked = -1;
