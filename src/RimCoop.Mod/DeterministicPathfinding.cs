@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace RimCoop {
@@ -57,7 +58,10 @@ static class DeterministicMapUpdatesPatch {
   var maps = Find.Maps;
   for (int i = 0; i < maps.Count; i++) {
    var map = maps[i];
-   map.powerNetManager.UpdatePowerNetsAndConnections_First();
+   // The game calls this from its frame update, where an error is logged and play goes on. Here it runs inside
+   // the shared tick, where an error would stop the session: log it the same way. Every player gets the same one.
+   try { map.powerNetManager.UpdatePowerNetsAndConnections_First(); }
+   catch (Exception e) { Log.ErrorOnce("[RimCoop] Power net update failed: " + e, 0x52C0A1 ^ map.uniqueID); }
    map.regionGrid.UpdateClean();
    map.regionAndRoomUpdater.TryRebuildDirtyRegionsAndRooms();
    map.glowGrid.GlowGridUpdate_First();
@@ -67,6 +71,16 @@ static class DeterministicMapUpdatesPatch {
    curSkyGlow(sky) = target.glow;
   }
  }
+}
+
+/// <summary>
+/// A wall attachment with no wall (a wall lamp spawned by a cheat) has nothing to take power from; the game
+/// reads the missing wall's position and fails.
+/// </summary>
+[HarmonyPatch(typeof(PowerConnectionMaker), nameof(PowerConnectionMaker.TryConnectToAnyPowerNet))]
+static class WallAttachmentPowerPatch {
+ static bool Prefix(CompPower pc) =>
+  !(pc.parent.Spawned && pc.parent.def.building?.isAttachment == true && GenConstruct.GetWallAttachedTo(pc.parent) == null);
 }
 }
 
