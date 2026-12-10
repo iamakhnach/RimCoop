@@ -73,23 +73,47 @@ internal static class MiniMap {
   return edifice != null && edifice.def.passability == Traversability.Impassable;
  }
 
+ // A map's own palette: the game's ground textures average to nearly the same brown, so the kinds of ground
+ // get clearly different colours. Built floors keep their own.
+ static readonly Dictionary<TerrainDef, Color> ground = new Dictionary<TerrainDef, Color>();
+ static Color Ground(TerrainDef def) {
+  if (ground.TryGetValue(def, out var color)) return color;
+  string name = def.defName;
+  if (def.IsWater) color = def.passability == Traversability.Impassable || name.Contains("Deep") ? Rgb(38, 82, 128) : Rgb(66, 126, 168);
+  else if (name.Contains("Lava")) color = Rgb(214, 92, 34);
+  else if (name.Contains("Ice") || name.Contains("Snow")) color = Rgb(196, 214, 224);
+  else if (name.Contains("Marsh") || name.Contains("Mud")) color = Rgb(94, 104, 74);
+  else if (name.Contains("Sand")) color = Rgb(196, 170, 112);
+  else if (name.EndsWith("_Rough") || name.EndsWith("_RoughHewn")) color = Rgb(128, 126, 122);
+  else if (def.BuildableByPlayer) color = Color.Lerp(TilePreview.ColorFor(def), Rgb(190, 160, 120), 0.4f);
+  else if (def.fertility >= 1.2f) color = Rgb(82, 112, 54);
+  else if (def.fertility >= 0.95f) color = Rgb(116, 128, 70);
+  else if (def.fertility >= 0.5f) color = Rgb(150, 132, 90);
+  else color = TilePreview.ColorFor(def);
+  return ground[def] = color;
+ }
+
+ static Color Rgb(byte r, byte g, byte b) => new Color32(r, g, b, 255);
+
  // Light from the north west: raised cells are bright on that side and cast a shadow to the south east.
  static Color32 CellColor(Map map, int x, int z) {
   var cell = new IntVec3(x, 0, z);
-  if (map.fogGrid.IsFogged(cell)) return new Color32(24, 23, 26, 255);
+  // Unexplored cells are the insides of mountains: slate with a faint grain, not a black hole.
+  if (map.fogGrid.IsFogged(cell)) return (x * 7 + z * 13) % 11 < 3 ? new Color32(58, 60, 70, 255) : new Color32(52, 54, 63, 255);
   var edifice = map.edificeGrid[cell];
-  Color color;
-  if (edifice != null && edifice.def.building != null && edifice.def.building.isNaturalRock)
-   color = Color.Lerp(edifice.def.graphicData?.color ?? Color.gray, new Color(0.35f, 0.33f, 0.31f), 0.45f);
-  else if (edifice != null && edifice.def.passability == Traversability.Impassable) color = Color.Lerp(edifice.DrawColor, new Color(0.86f, 0.82f, 0.74f), 0.55f);
-  else if (edifice != null) color = Color.Lerp(edifice.DrawColor, new Color(0.65f, 0.55f, 0.4f), 0.55f);
-  else {
-   color = TilePreview.ColorFor(map.terrainGrid.TerrainAt(cell));
-   var plant = cell.GetPlant(map);
-   if (plant != null && plant.def.plant.IsTree) color = Color.Lerp(color, new Color(0.13f, 0.27f, 0.12f), 0.6f);
-  }
+  bool rock = edifice != null && edifice.def.building != null && edifice.def.building.isNaturalRock;
   bool raised = edifice != null && edifice.def.passability == Traversability.Impassable;
-  float light = raised ? (Raised(map, x - 1, z + 1) ? 1f : 1.22f) * (Raised(map, x + 1, z - 1) ? 1f : 0.82f) : Raised(map, x - 1, z + 1) ? 0.7f : 1f;
+  Color color;
+  if (rock) color = Color.Lerp(edifice!.def.graphicData?.color ?? Color.gray, Rgb(104, 104, 114), 0.6f);
+  else if (raised) color = Color.Lerp(edifice!.DrawColor, Rgb(236, 226, 200), 0.7f);
+  else if (edifice != null) color = Color.Lerp(edifice.DrawColor, Rgb(214, 150, 80), 0.65f);
+  else {
+   color = Ground(map.terrainGrid.TerrainAt(cell));
+   var plant = cell.GetPlant(map);
+   if (plant != null) color = plant.def.plant.IsTree ? Color.Lerp(color, Rgb(34, 78, 36), 0.75f) : Color.Lerp(color, Rgb(104, 142, 62), 0.3f);
+   color = Color.Lerp(color, Rgb(232, 238, 242), Mathf.Clamp01(map.snowGrid.GetDepth(cell)) * 0.85f);
+  }
+  float light = raised ? (Raised(map, x - 1, z + 1) ? 1f : 1.3f) * (Raised(map, x + 1, z - 1) ? 1f : 0.75f) : Raised(map, x - 1, z + 1) ? 0.68f : 1f;
   color *= light;
   color.a = 1f;
   return color;
@@ -114,7 +138,7 @@ internal static class MiniMap {
    if (Hostile(p)) { mark.Color = new Color(1f, 0.25f, 0.2f); mark.Size = 8f; }
    else if (p.IsColonist) mark.Color = new Color(0.45f, 1f, 0.45f);
    else if (p.Faction == Faction.OfPlayer) { mark.Color = new Color(0.85f, 0.75f, 0.45f); mark.Size = 5f; }
-   else if (p.RaceProps.Humanlike) mark.Color = new Color(0.45f, 0.75f, 1f);
+   else if (p.RaceProps.Humanlike) mark.Color = new Color(0.92f, 0.92f, 0.92f);
    else continue;
    marks.Add(mark);
   }
@@ -153,6 +177,33 @@ internal static class MiniMap {
   tex.Apply(false);
   if (hollow) ring = tex; else disc = tex;
   return tex;
+ }
+
+ static Texture2D? pointer;
+ /// <summary>A mouse pointer, white with a dark outline, its tip in the top left corner.</summary>
+ static Texture2D Pointer() {
+  if (pointer != null) return pointer;
+  var shape = new[] { new Vector2(3f, 3f), new Vector2(3f, 40f), new Vector2(13f, 31f), new Vector2(20f, 45f), new Vector2(28f, 41f), new Vector2(21f, 28f), new Vector2(34f, 28f) };
+  const int n = 48;
+  var data = new Color32[n * n];
+  for (int y = 0; y < n; y++)
+   for (int x = 0; x < n; x++) {
+    var p = new Vector2(x + 0.5f, y + 0.5f);
+    bool inside = false;
+    float edge = float.MaxValue;
+    for (int a = 0, b = shape.Length - 1; a < shape.Length; b = a++) {
+     if (shape[a].y > p.y != shape[b].y > p.y && p.x < (shape[b].x - shape[a].x) * (p.y - shape[a].y) / (shape[b].y - shape[a].y) + shape[a].x) inside = !inside;
+     var side = shape[b] - shape[a];
+     edge = Mathf.Min(edge, (p - shape[a] - side * Mathf.Clamp01(Vector2.Dot(p - shape[a], side) / side.sqrMagnitude)).magnitude);
+    }
+    byte shade = inside && edge > 3f ? (byte)255 : (byte)15;
+    byte alpha = (byte)(255f * (inside ? 1f : Mathf.Clamp01(2.5f - edge)));
+    data[(n - 1 - y) * n + x] = new Color32(shade, shade, shade, alpha);
+   }
+  pointer = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+  pointer.SetPixels32(data);
+  pointer.Apply(false);
+  return pointer;
  }
 
  static void Draw(Vector2 at, float size, Color color, bool hollow = false) {
@@ -293,12 +344,13 @@ internal static class MiniMap {
    var at = Place(r, view, Eased(c));
    bool inside = Inside(at);
    at = Edge(at);
-   Draw(at, inside ? 12f : 9f, Color.black);
-   Draw(at, inside ? 10f : 7f, color);
-   if (!inside) continue;
+   if (!inside) { Draw(at, 9f, color); continue; }
+   GUI.color = color;
+   GUI.DrawTexture(new Rect(at.x - 1f, at.y - 1f, 18f, 18f), Pointer());
+   GUI.color = Color.white;
    Text.Font = GameFont.Tiny;
    var label = Text.CalcSize(c.Name);
-   var text = new Rect(Mathf.Clamp(at.x - label.x / 2f, r.x, r.xMax - label.x), at.y + 4f > r.yMax - 16f ? at.y - 20f : at.y + 4f, label.x, 18f);
+   var text = new Rect(Mathf.Clamp(at.x + 8f, r.x, r.xMax - label.x), at.y + 15f > r.yMax - 16f ? at.y - 18f : at.y + 15f, label.x, 18f);
    GUI.color = Color.black;
    Widgets.Label(new Rect(text.x + 1f, text.y + 1f, text.width, text.height), c.Name);
    GUI.color = color;
