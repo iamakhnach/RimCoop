@@ -34,6 +34,8 @@ static class QaSetupMirror {
  static string lastPage = "";
  static int stage;
  static bool randomized;
+ static Window? peeked;
+ static readonly HashSet<string> peekedPages = new HashSet<string>();
 
  internal static void Update() {
   if (host) Host();
@@ -74,6 +76,14 @@ static class QaSetupMirror {
    if (!previewed && now - pageSince > 6f) { previewed = true; Log.Message("[RimCoop QA SETUP HOST] opening the tile preview at " + now.ToString("F1")); MapReroll.OpenPreview(Find.WorldInterface.SelectedTile); }
    if (now - pageSince < 60f) return;
   }
+  // A drop-down menu and a window the guest cannot rebuild: it must receive them as text.
+  if ((page is Page_SelectStoryteller || page is Page_CreateWorldParams) && now - pageSince > 4f && peekedPages.Add(type)) {
+   peeked = page is Page_SelectStoryteller
+    ? new FloatMenu(new List<FloatMenuOption> { new FloatMenuOption("QA menu one", null), new FloatMenuOption("QA menu two", null) }) { vanishIfMouseDistant = false }
+    : (Window)new Dialog_MessageBox("QA window text");
+   Find.WindowStack.Add(peeked);
+  }
+  if (peeked != null && now - pageSince > 11f) { Find.WindowStack.TryRemove(peeked, false); peeked = null; }
   // Each page stays 14 s so the guest can look at it, then the host moves on.
   if (now - pageSince < 14f) return;
   if (page is Page_SelectStartingSite && !Find.WorldInterface.SelectedTile.Valid) { Find.WorldInterface.SelectedTile = TileFinder.RandomStartingTile(); return; }

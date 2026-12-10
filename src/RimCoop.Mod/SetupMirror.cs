@@ -56,6 +56,7 @@ internal static class SetupMirror {
 
  /// <summary>The host's dialog above the page, as the guest's own read-only copy.</summary>
  static void SyncOverlay(LobbyState s) {
+  HostPeek.Sync(mirror == null ? "" : s.Peek);
   if (!Overlays.Contains(s.Overlay) || mirror == null) { CloseOverlay(); return; }
   if (overlay == null || overlayType != s.Overlay || !Find.WindowStack.IsOpen(overlay)) {
    CloseOverlay();
@@ -139,6 +140,10 @@ internal static class SetupMirror {
  internal static void CaptureHost(LobbyState s, Window? page) {
   if (page != null) {
    var top = Find.WindowStack?.Windows.LastOrDefault(w => !IgnoredOverlay(w));
+   // What guests cannot rebuild they get as text; a menu counts even above a dialog they can.
+   var above = Find.WindowStack?.Windows.LastOrDefault(w => !(w is ImmediateWindow) && w.GetType().Assembly != typeof(SetupMirror).Assembly);
+   if (above != null && !ReferenceEquals(above, page) && (above is FloatMenu || !Overlays.Contains(above.GetType().FullName ?? "")))
+    s.Peek = HostPeek.Capture(page);
    if (top != null && !ReferenceEquals(top, page)) {
     s.Overlay = Clip(top.GetType().FullName ?? top.GetType().Name, 250);
     if (Overlays.Contains(s.Overlay)) Session.CaptureFields(top, s.OverlayFields);
@@ -677,6 +682,7 @@ internal static class SetupMirror {
 
  static void CloseMirror() {
   CloseOverlay();
+  HostPeek.Close();
   var m = mirror;
   mirror = null; mirrorType = "";
   if (m != null && Find.WindowStack != null && Find.WindowStack.IsOpen(m)) Find.WindowStack.TryRemove(m, false);

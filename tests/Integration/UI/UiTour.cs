@@ -57,7 +57,9 @@ static class UiTour {
    case 16: Shot("9-join-two-copies"); break;
    case 17: CloseAll(); Session.DuplicateWarning = ""; Find.WindowStack.Add(new Page_ModsConfig()); break;
    case 18: Shot("10-mods"); break;
-   case 19: CloseAll(); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
+   case 19: CloseAll(); HostPeek.Sync("menu\nСообщество\nСурово\nЭкстремально трудно\nПотеря всего"); break;
+   case 20: Shot("11-host-menu"); break;
+   case 21: HostPeek.Close(); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
   }
  }
 

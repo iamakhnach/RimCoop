@@ -802,4 +802,7 @@
   <RimCoop.Pause.Step1>Sending</RimCoop.Pause.Step1>
   <RimCoop.Pause.Step2>Loading</RimCoop.Pause.Step2>
   <RimCoop.Pause.CauseTitle>What differs</RimCoop.Pause.CauseTitle>
+  <RimCoop.Peek.Menu>The host is choosing from a menu</RimCoop.Peek.Menu>
+  <RimCoop.Peek.Window>The host opened a window</RimCoop.Peek.Window>
+  <RimCoop.Peek.Hint>Read only, the host chooses.</RimCoop.Peek.Hint>
 </LanguageData>

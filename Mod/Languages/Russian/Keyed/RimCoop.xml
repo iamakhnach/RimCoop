@@ -802,4 +802,7 @@
   <RimCoop.Pause.Step1>Отправка</RimCoop.Pause.Step1>
   <RimCoop.Pause.Step2>Загрузка</RimCoop.Pause.Step2>
   <RimCoop.Pause.CauseTitle>Что разошлось</RimCoop.Pause.CauseTitle>
+  <RimCoop.Peek.Menu>Хост выбирает из меню</RimCoop.Peek.Menu>
+  <RimCoop.Peek.Window>Хост открыл окно</RimCoop.Peek.Window>
+  <RimCoop.Peek.Hint>Только для просмотра, выбирает хост.</RimCoop.Peek.Hint>
 </LanguageData>
