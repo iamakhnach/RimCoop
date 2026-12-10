@@ -730,7 +730,7 @@
   <RimCoop.JoinRecentGoTip>Connect now. If the host has let you in before, no code is needed; otherwise the host can let you in.</RimCoop.JoinRecentGoTip>
   <RimCoop.JoinCodeOptional>May stay empty if the host knows you or lets you in.</RimCoop.JoinCodeOptional>
   <RimCoop.JoinRememberHosts>Remember hosts for quick joining</RimCoop.JoinRememberHosts>
-  <RimCoop.JoinRememberHostsTip>A host you joined appears in the list above. If the host lets known players in without the code, next time just press Join.</RimCoop.JoinRememberHostsTip>
+  <RimCoop.JoinRememberHostsTip>A host you joined appears in the list on the Join tab. If the host lets known players in without the code, next time just press Join.</RimCoop.JoinRememberHostsTip>
   <RimCoop.SteamPresence.HostLobby>RimCoop — Hosting a lobby</RimCoop.SteamPresence.HostLobby>
   <RimCoop.SteamPresence.HostColony>RimCoop — Hosting a co-op colony</RimCoop.SteamPresence.HostColony>
   <RimCoop.SteamPresence.GuestLobby>RimCoop — In a co-op lobby</RimCoop.SteamPresence.GuestLobby>

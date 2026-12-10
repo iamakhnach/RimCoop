@@ -730,7 +730,7 @@
   <RimCoop.JoinRecentGoTip>Подключиться сразу. Если хост вас уже впускал, код не нужен; иначе хост может впустить вас сам.</RimCoop.JoinRecentGoTip>
   <RimCoop.JoinCodeOptional>Можно не вводить, если хост вас уже знает или впустит сам.</RimCoop.JoinCodeOptional>
   <RimCoop.JoinRememberHosts>Запоминать хосты для быстрого входа</RimCoop.JoinRememberHosts>
-  <RimCoop.JoinRememberHostsTip>Хост, к которому вы подключились, появится в списке выше. Если хост разрешает знакомым входить без кода, в следующий раз достаточно нажать «Подключиться».</RimCoop.JoinRememberHostsTip>
+  <RimCoop.JoinRememberHostsTip>Хост, к которому вы подключились, появится в списке на вкладке «Подключиться». Если хост разрешает знакомым входить без кода, в следующий раз достаточно нажать «Подключиться».</RimCoop.JoinRememberHostsTip>
   <RimCoop.SteamPresence.HostLobby>RimCoop — Создал лобби</RimCoop.SteamPresence.HostLobby>
   <RimCoop.SteamPresence.HostColony>RimCoop — Ведёт общую колонию</RimCoop.SteamPresence.HostColony>
   <RimCoop.SteamPresence.GuestLobby>RimCoop — В лобби кооператива</RimCoop.SteamPresence.GuestLobby>
