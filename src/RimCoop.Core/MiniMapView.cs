@@ -8,8 +8,12 @@ public readonly struct MiniMapView {
  MiniMapView(float x, float z, float width, float height) { X = x; Z = z; Width = width; Height = height; }
 
  /// <summary>The view at a zoom level around a cell, kept inside the map.</summary>
- public static MiniMapView At(int mapWidth, int mapHeight, int level, float centerX, float centerZ) {
-  float zoom = Zooms[Math.Max(0, Math.Min(Zooms.Length - 1, level))];
+ public static MiniMapView At(int mapWidth, int mapHeight, int level, float centerX, float centerZ) =>
+  Zoomed(mapWidth, mapHeight, Zooms[Math.Max(0, Math.Min(Zooms.Length - 1, level))], centerX, centerZ);
+
+ /// <summary>The same for any magnification, as between two levels while the zoom glides.</summary>
+ public static MiniMapView Zoomed(int mapWidth, int mapHeight, float zoom, float centerX, float centerZ) {
+  zoom = Math.Max(1f, zoom);
   float w = mapWidth / zoom, h = mapHeight / zoom;
   return new MiniMapView(Math.Max(0f, Math.Min(mapWidth - w, centerX - w / 2f)), Math.Max(0f, Math.Min(mapHeight - h, centerZ - h / 2f)), w, h);
  }

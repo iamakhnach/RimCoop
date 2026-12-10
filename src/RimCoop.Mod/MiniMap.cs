@@ -32,7 +32,11 @@ internal static class MiniMap {
 
  static Texture2D? picture;
  static MiniMapView shown;
- static float shownSide;
+ static Rect pictureRect, panelRect;
+ static float zoomNow = 1f, scrolled, steppedAt;
+ static Vector2 anchorCell, anchorAt;   // the cell the wheel zooms around, and where on the picture it stays
+ static bool anchored;
+ static float TargetZoom => MiniMapView.Zooms[Mathf.Clamp(Settings.miniMapZoom, 0, MiniMapView.Zooms.Length - 1)];
  static Color32[] pixels = Array.Empty<Color32>();
  static Map? pictured;
  static int row;
@@ -49,13 +53,58 @@ internal static class MiniMap {
    if (picture != null) UnityEngine.Object.Destroy(picture);
    picture = new Texture2D(size.x, size.z, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
    pixels = new Color32[size.x * size.z];
-   pictured = map; row = 0; shownSide = 0f;
+   pictured = map; row = 0; shown = default; zoomNow = TargetZoom; anchored = false;
    center = new Vector2(Find.CameraDriver.MapPosition.x, Find.CameraDriver.MapPosition.z);
    follow = -1;
    Rows(map, size.z);
   } else if (row > 0 || Time.realtimeSinceStartup >= nextPass) Rows(map, size.z / SlicesPerPass + 1);
-  if (shownSide > 0f && shown.Width > 0f) MiniMapDetail.Update(map, shown, shownSide);
   Follow(map);
+  Glide(map);
+  if (shown.Width > 0f) MiniMapDetail.Update(map, shown);
+ }
+
+ /// <summary>Once a frame: the zoom and the centre of the view move smoothly to where they should be.</summary>
+ static void Glide(Map map) {
+  float step = 1f - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 12f);
+  float target = TargetZoom;
+  zoomNow = Mathf.Abs(zoomNow - target) < 0.01f ? target : zoomNow * Mathf.Pow(target / zoomNow, step);
+  if (anchored) {
+   float w = map.Size.x / zoomNow, h = map.Size.z / zoomNow;
+   var held = MiniMapView.Zoomed(map.Size.x, map.Size.z, zoomNow, anchorCell.x + (0.5f - anchorAt.x) * w, anchorCell.y + (anchorAt.y - 0.5f) * h);
+   center = new Vector2(held.X + held.Width / 2f, held.Z + held.Height / 2f);
+   if (zoomNow == target) anchored = false;
+  } else if (!dragging && !MouseIn(pictureRect)) {
+   var camera = Find.CameraDriver.MapPosition;
+   center = Vector2.Lerp(center, new Vector2(camera.x, camera.z), step);
+  }
+ }
+
+ static bool MouseIn(Rect r) => r.Contains(UI.MousePositionOnUIInverted);
+
+ /// <summary>The wheel or the trackpad over the panel: one level a notch, however finely the device reports it.</summary>
+ internal static void Wheel(Event ev) {
+  var map = pictured;
+  if (map == null || Settings.miniMapCollapsed || !pictureRect.Contains(UI.MousePositionOnUIInverted)) return;
+  if (scrolled * ev.delta.y < 0f) scrolled = 0f;
+  scrolled += ev.delta.y;
+  if (Mathf.Abs(scrolled) < 2.5f || Time.realtimeSinceStartup - steppedAt < 0.18f) return;
+  var at = UI.MousePositionOnUIInverted - pictureRect.position;
+  anchorAt = new Vector2(at.x / pictureRect.width, at.y / pictureRect.height);
+  var (x, z) = shown.ToMap(anchorAt.x, anchorAt.y);
+  anchorCell = new Vector2(x, z);
+  anchored = true;
+  Zoom(scrolled > 0f ? -1 : 1);
+  scrolled = 0f; steppedAt = Time.realtimeSinceStartup;
+ }
+
+ /// <summary>The wheel over the panel belongs to the minimap, not to the game's camera.</summary>
+ internal static void KeepWheel() {
+  var ev = Event.current;
+  if (ev == null || ev.type != EventType.ScrollWheel || !Wanted) return;
+  var mouse = UI.MousePositionOnUIInverted;
+  if (!panelRect.Contains(mouse) || Find.WindowStack.GetWindowAt(mouse) != null) return;
+  Wheel(ev);
+  ev.Use();
  }
 
  static void Rows(Map map, int count) {
@@ -77,31 +126,16 @@ internal static class MiniMap {
   return edifice != null && edifice.def.passability == Traversability.Impassable;
  }
 
- // A map's own palette: the game's ground textures average to nearly the same brown, so the kinds of ground
- // get clearly different colours. Built floors keep their own.
- static readonly Dictionary<TerrainDef, Color> ground = new Dictionary<TerrainDef, Color>();
- internal static Color Ground(TerrainDef def) {
-  if (ground.TryGetValue(def, out var color)) return color;
-  string name = def.defName;
-  if (def.IsWater) color = def.passability == Traversability.Impassable || name.Contains("Deep") ? Rgb(46, 98, 158) : Rgb(74, 140, 188);
-  else if (name.Contains("Lava")) color = Rgb(214, 92, 34);
-  else if (name.Contains("Ice") || name.Contains("Snow")) color = Rgb(196, 214, 224);
-  else if (name.Contains("Marsh") || name.Contains("Mud")) color = Rgb(94, 104, 74);
-  else if (name.Contains("Sand")) color = Rgb(196, 170, 112);
-  else if (name.EndsWith("_Rough") || name.EndsWith("_RoughHewn")) color = Rgb(128, 126, 122);
-  else if (def.BuildableByPlayer) color = Color.Lerp(TilePreview.ColorFor(def), Rgb(190, 160, 120), 0.4f);
-  else if (def.fertility >= 1.2f) color = Rgb(82, 112, 54);
-  else if (def.fertility >= 0.95f) color = Rgb(116, 128, 70);
-  else if (def.fertility >= 0.5f) color = Rgb(150, 132, 90);
-  else color = TilePreview.ColorFor(def);
-  return ground[def] = color;
- }
+ /// <summary>The game's own colour of a terrain (the average of its texture); water, which a shader draws, gets blue.</summary>
+ internal static Color Ground(TerrainDef def) => def.IsWater
+  ? def.passability == Traversability.Impassable || def.defName.Contains("Deep") ? Rgb(48, 78, 108) : Rgb(86, 124, 140)
+  : TilePreview.ColorFor(def);
 
  internal static Color Rgb(byte r, byte g, byte b) => new Color32(r, g, b, 255);
 
- internal static Color EdificeColor(Building edifice) {
-  if (edifice.def.building != null && edifice.def.building.isNaturalRock) return Color.Lerp(edifice.def.graphicData?.color ?? Color.gray, Rgb(104, 104, 114), 0.6f);
-  return edifice.def.passability == Traversability.Impassable ? Color.Lerp(edifice.DrawColor, Rgb(236, 226, 200), 0.7f) : Color.Lerp(edifice.DrawColor, Rgb(214, 150, 80), 0.65f);
+ static Color EdificeColor(Building edifice) {
+  var color = edifice.def.building != null && edifice.def.building.isNaturalRock ? edifice.def.graphicData?.color ?? Color.gray : edifice.DrawColor;
+  return color * 0.8f;
  }
 
  // Light from the north west: raised cells are bright on that side and cast a shadow to the south east.
@@ -275,6 +309,8 @@ internal static class MiniMap {
    Tools(map, bar);
    if (card > 0f) Chips(CoopUi.Section(new Rect(r.x, bar.yMax + Space, side, card), CoopUi.T("Players", roster.Count)), roster, players);
   }
+  panelRect = panel;
+  if (settings.miniMapCollapsed) pictureRect = default;
   // Nothing under the panel gets its clicks or the wheel.
   var ev = Event.current;
   if ((ev.type == EventType.MouseDown || ev.type == EventType.ScrollWheel) && Mouse.IsOver(panel)) ev.Use();
@@ -360,13 +396,12 @@ static bool Button(Rect r, string label, string tip) {
  static void Picture(Map map, Rect r, List<CursorInfo> players) {
   var ev = Event.current;
   bool over = Mouse.IsOver(r);
-  var camera = Find.CameraDriver.MapPosition;
-  if (!over && !dragging && ev.type == EventType.Repaint) center = new Vector2(camera.x, camera.z);
-  var view = MiniMapView.At(map.Size.x, map.Size.z, Settings.miniMapZoom, center.x, center.y);
+  var view = MiniMapView.Zoomed(map.Size.x, map.Size.z, zoomNow, center.x, center.y);
+  pictureRect = r;
 
   GUI.DrawTextureWithTexCoords(r, picture!, new Rect(view.X / map.Size.x, view.Z / map.Size.z, view.Width / map.Size.x, view.Height / map.Size.z));
 
-  shown = view; shownSide = r.width;
+  shown = view;
   MiniMapDetail.Draw(map, r, view);
 
   bool Inside(Vector2 p) => p.x >= r.x && p.x <= r.xMax && p.y >= r.y && p.y <= r.yMax;
@@ -436,7 +471,7 @@ static bool Button(Rect r, string label, string tip) {
 
   (float x, float z) Under() => view.ToMap((mouse.x - r.x) / r.width, (mouse.y - r.y) / r.height);
 
-  if (ev.type == EventType.ScrollWheel && over) { Zoom(ev.delta.y > 0f ? -1 : 1); ev.Use(); }
+  if (ev.type == EventType.ScrollWheel && over) { Wheel(ev); ev.Use(); }
   if (ev.type == EventType.MouseDown && over) {
    var (x, z) = Under();
    if (ev.button == 1 || ev.button == 0 && (pingMode || ev.alt)) { CoopChat.SendPing(map, new IntVec3((int)x, 0, (int)z)); pingMode = false; }
@@ -459,8 +494,8 @@ static bool Button(Rect r, string label, string tip) {
  static void Tools(Map map, Rect r) {
   float small = 26f, wide = (r.width - 2f * small - 4f * 4f) / 3f, x = r.x;
   Rect Next(float w) { var rect = new Rect(x, r.y, w, r.height); x += w + 4f; return rect; }
-  if (Button(Next(small), "-", CoopUi.T("MiniMap.ZoomOutTip"))) Zoom(-1);
-  if (Button(Next(small), "+", CoopUi.T("MiniMap.ZoomInTip"))) Zoom(1);
+  if (Button(Next(small), "-", CoopUi.T("MiniMap.ZoomOutTip"))) { anchored = false; Zoom(-1); }
+  if (Button(Next(small), "+", CoopUi.T("MiniMap.ZoomInTip"))) { anchored = false; Zoom(1); }
   if (Button(Next(wide), CoopUi.T("MiniMap.Home"), CoopUi.T("MiniMap.HomeTip"))) Home(map);
   // Red while there are enemies, the main-action gold while a ping is being placed.
   var enemy = Next(wide);
@@ -540,6 +575,11 @@ static bool Button(Rect r, string label, string tip) {
   var to = Vector2.Lerp(new Vector2(now.x, now.z), new Vector2(c.CamX, c.CamZ), 1f - Mathf.Exp(-Mathf.Min(Time.unscaledDeltaTime, 0.1f) * 6f));
   Jump(to.x, to.y);
  }
+}
+
+[HarmonyPatch(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI))]
+static class MiniMapWheelPatch {
+ static void Prefix() => MiniMap.KeepWheel();
 }
 
 [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceUpdate))]
