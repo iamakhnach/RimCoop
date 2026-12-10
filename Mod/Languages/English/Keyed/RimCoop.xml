@@ -853,4 +853,71 @@
   <RimCoop.Peek.Win.Dialog_InfoCard>Information card</RimCoop.Peek.Win.Dialog_InfoCard>
   <RimCoop.Peek.Win.Dialog_MessageBox>Message</RimCoop.Peek.Win.Dialog_MessageBox>
   <RimCoop.Peek.Win.TilePreviewWindow>Tile preview</RimCoop.Peek.Win.TilePreviewWindow>
+  <RimCoop.Dev.GroupTip.0>Shared game switches and god mode.</RimCoop.Dev.GroupTip.0>
+  <RimCoop.Dev.GroupTip.1>Spawn things, pawns and effects.</RimCoop.Dev.GroupTip.1>
+  <RimCoop.Dev.GroupTip.2>Actions on pawns, objects and the map.</RimCoop.Dev.GroupTip.2>
+  <RimCoop.Dev.GroupTip.3>Events, the world and research.</RimCoop.Dev.GroupTip.3>
+  <RimCoop.Dev.GroupTip.4>Mod diagnostics and the command journal.</RimCoop.Dev.GroupTip.4>
+  <RimCoop.Dev.TabTip.Things>Place an item, building or plant on the map.</RimCoop.Dev.TabTip.Things>
+  <RimCoop.Dev.TabTip.Pawns>Spawn a person, animal or mechanoid.</RimCoop.Dev.TabTip.Pawns>
+  <RimCoop.Dev.TabTip.Effects>Explosions, gas, lightning and other effects.</RimCoop.Dev.TabTip.Effects>
+  <RimCoop.Dev.TabTip.Map>Frequent actions: heal, repair, extinguish, ignite.</RimCoop.Dev.TabTip.Map>
+  <RimCoop.Dev.TabTip.PawnTools>Pawn health, skills, relations and behavior.</RimCoop.Dev.TabTip.PawnTools>
+  <RimCoop.Dev.TabTip.Objects>Object quality, material, color and damage.</RimCoop.Dev.TabTip.Objects>
+  <RimCoop.Dev.TabTip.MapOps>Terrain, conditions, combat and generation.</RimCoop.Dev.TabTip.MapOps>
+  <RimCoop.Dev.TabTip.Minds>Mental states, inspirations and ideoligion.</RimCoop.Dev.TabTip.Minds>
+  <RimCoop.Dev.TabTip.Events>Trigger raids, caravans, diseases and other events.</RimCoop.Dev.TabTip.Events>
+  <RimCoop.Dev.TabTip.World>Factions, ideoligion and anomalies.</RimCoop.Dev.TabTip.World>
+  <RimCoop.Dev.TabTip.Research>Finish research instantly.</RimCoop.Dev.TabTip.Research>
+  <RimCoop.Dev.TabTip.Diagnostics>A report on the mod for troubleshooting.</RimCoop.Dev.TabTip.Diagnostics>
+  <RimCoop.Dev.TabTip.Journal>Who ran which developer commands.</RimCoop.Dev.TabTip.Journal>
+  <RimCoop.Dev.FlagTip.unlimitedPower>Every device has power without generators.</RimCoop.Dev.FlagTip.unlimitedPower>
+  <RimCoop.Dev.FlagTip.fastResearch>Research finishes almost at once.</RimCoop.Dev.FlagTip.fastResearch>
+  <RimCoop.Dev.FlagTip.fastLearning>Colonists’ skills grow much faster.</RimCoop.Dev.FlagTip.fastLearning>
+  <RimCoop.Dev.FlagTip.fastCrafting>Crafting takes moments.</RimCoop.Dev.FlagTip.fastCrafting>
+  <RimCoop.Dev.FlagTip.fastEcology>Plants and animals grow much faster.</RimCoop.Dev.FlagTip.fastEcology>
+  <RimCoop.Dev.FlagTip.fastCaravans>Caravans travel much faster.</RimCoop.Dev.FlagTip.fastCaravans>
+  <RimCoop.Dev.FlagTip.fastMapUnpollution>Pollution is cleared quickly.</RimCoop.Dev.FlagTip.fastMapUnpollution>
+  <RimCoop.Dev.FlagTip.instantRecruit>A prisoner is recruited on the first try.</RimCoop.Dev.FlagTip.instantRecruit>
+  <RimCoop.Dev.FlagTip.instantVisitorsGift>Visitors give their gifts at once.</RimCoop.Dev.FlagTip.instantVisitorsGift>
+  <RimCoop.Dev.FlagTip.noAnimals>No new wild animals appear.</RimCoop.Dev.FlagTip.noAnimals>
+  <RimCoop.Dev.FlagTip.enableStoryteller>The storyteller sends events. Turn off for a quiet game.</RimCoop.Dev.FlagTip.enableStoryteller>
+  <RimCoop.Dev.FlagTip.enableRandomDiseases>Colonists and animals can fall ill on their own.</RimCoop.Dev.FlagTip.enableRandomDiseases>
+  <RimCoop.Dev.FlagTip.enableRandomMentalStates>Unhappy pawns can have mental breaks.</RimCoop.Dev.FlagTip.enableRandomMentalStates>
+  <RimCoop.Dev.FlagTip.enableDamage>Off: nothing and nobody takes damage.</RimCoop.Dev.FlagTip.enableDamage>
+  <RimCoop.Dev.FlagTip.enablePlayerDamage>Off: colonists and colony property cannot be hurt.</RimCoop.Dev.FlagTip.enablePlayerDamage>
+  <RimCoop.Dev.FlagTip.pathThroughWalls>Pawns walk through walls and rock.</RimCoop.Dev.FlagTip.pathThroughWalls>
+  <RimCoop.Dev.FlagTip.allowUndraftedMechOrders>Mechanoids take orders without being drafted.</RimCoop.Dev.FlagTip.allowUndraftedMechOrders>
+  <RimCoop.Dev.FlagTip.alwaysSocialFight>Every insult ends in a fight.</RimCoop.Dev.FlagTip.alwaysSocialFight>
+  <RimCoop.Dev.FlagTip.alwaysDoLovin>Couples always do lovin when they can.</RimCoop.Dev.FlagTip.alwaysDoLovin>
+  <RimCoop.Dev.FlagTip.activateAllIdeoRoles>Roles work without the required number of believers.</RimCoop.Dev.FlagTip.activateAllIdeoRoles>
+  <RimCoop.Dev.FlagTip.activateAllBuildingDemands>The ideoligion demands all its buildings at once.</RimCoop.Dev.FlagTip.activateAllBuildingDemands>
+  <RimCoop.Dev.FlagTip.ignoreGravshipRange>The gravship can fly any distance.</RimCoop.Dev.FlagTip.ignoreGravshipRange>
+  <RimCoop.Dev.FlagTip.fastMonolithRespawn>The monolith returns without the long wait.</RimCoop.Dev.FlagTip.fastMonolithRespawn>
+  <RimCoop.Dev.HealTip>Heals the chosen pawn’s wounds and diseases.</RimCoop.Dev.HealTip>
+  <RimCoop.Dev.ResurrectTip>Brings a pawn back: choose the corpse.</RimCoop.Dev.ResurrectTip>
+  <RimCoop.Dev.RepairTip>Restores an object’s hit points.</RimCoop.Dev.RepairTip>
+  <RimCoop.Dev.TeleportTip>Moves a pawn: pick it, then the cell.</RimCoop.Dev.TeleportTip>
+  <RimCoop.Dev.KillTip>Kills the chosen pawn after a confirmation.</RimCoop.Dev.KillTip>
+  <RimCoop.Dev.DestroyTip>Removes the chosen object after a confirmation.</RimCoop.Dev.DestroyTip>
+  <RimCoop.Dev.AreaOpenTip>Heal, repair, extinguish, clean or remove everything in a rectangle.</RimCoop.Dev.AreaOpenTip>
+  <RimCoop.Dev.FinishResearchTip>Finishes the current project at once.</RimCoop.Dev.FinishResearchTip>
+  <RimCoop.Dev.AllResearchTip>Unlocks every technology at once.</RimCoop.Dev.AllResearchTip>
+  <RimCoop.Dev.CopyReportTip>Copies the report so you can send it.</RimCoop.Dev.CopyReportTip>
+  <RimCoop.Dev.SaveReportTip>Saves the report to the log folder.</RimCoop.Dev.SaveReportTip>
+  <RimCoop.Dev.InspectTip>Shows an object’s ID and position.</RimCoop.Dev.InspectTip>
+  <RimCoop.Dev.JournalAllTip>Show every command.</RimCoop.Dev.JournalAllTip>
+  <RimCoop.Dev.JournalFailuresTip>Show only refused commands.</RimCoop.Dev.JournalFailuresTip>
+  <RimCoop.Dev.JournalCopyTip>Copies the entries shown.</RimCoop.Dev.JournalCopyTip>
+  <RimCoop.Dev.Hint.Thing>Press Place, then pick a cell. Set the amount above.</RimCoop.Dev.Hint.Thing>
+  <RimCoop.Dev.Hint.Pawn>Press Place, then pick a cell. Choose the faction above.</RimCoop.Dev.Hint.Pawn>
+  <RimCoop.Dev.Hint.Event>Triggers the event on the current map after a confirmation.</RimCoop.Dev.Hint.Event>
+  <RimCoop.Dev.Hint.Research>Finishes this project instantly.</RimCoop.Dev.Hint.Research>
+  <RimCoop.Dev.Hint.Choice>Chooses this option for the action.</RimCoop.Dev.Hint.Choice>
+  <RimCoop.Dev.Hint.explosion>An explosion at the chosen cell. Set the radius above.</RimCoop.Dev.Hint.explosion>
+  <RimCoop.Dev.Hint.gas>Releases gas at the chosen spot. Set the radius above.</RimCoop.Dev.Hint.gas>
+  <RimCoop.Dev.Hint.lightning>Lightning strikes the chosen cell.</RimCoop.Dev.Hint.lightning>
+  <RimCoop.Dev.Hint.mental>Puts the chosen pawn into this mental state.</RimCoop.Dev.Hint.mental>
+  <RimCoop.Dev.Hint.inspire>Gives the pawn this inspiration.</RimCoop.Dev.Hint.inspire>
+  <RimCoop.Dev.Hint.ideo>Converts the pawn to this ideoligion.</RimCoop.Dev.Hint.ideo>
 </LanguageData>

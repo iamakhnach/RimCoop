@@ -121,6 +121,8 @@ internal sealed partial class DevToolsWindow : Window {
 
    Header(r);
    int current = GroupOf(page);
+   for (int i = 0; i < tabs.Length; i++)
+    TooltipHandler.TipRegion(new Rect(r.x + i * r.width / tabs.Length, r.y + 58f, r.width / tabs.Length, 34f), T("Dev.GroupTip." + i));
    int clicked = CoopUi.Tabs(new Rect(r.x, r.y + 58f, r.width, 34f), tabs, current);
    if (clicked >= 0) SelectPage(groupPage[clicked]);
    Text.Anchor = TextAnchor.MiddleLeft;
@@ -212,7 +214,10 @@ internal sealed partial class DevToolsWindow : Window {
   var group = Groups[GroupOf(page)];
   if (group.Length > 1) {
    int current = Array.IndexOf(group, page);
-   int chosen = Segments(new Rect(r.x, r.y, Mathf.Min(r.width, 150f * group.Length), r.height), current, group.Length, i => PageLabel(group[i]));
+   float barWidth = Mathf.Min(r.width, 150f * group.Length);
+   for (int i = 0; i < group.Length; i++)
+    TooltipHandler.TipRegion(new Rect(r.x + i * barWidth / group.Length, r.y, barWidth / group.Length, 30f), T("Dev.TabTip." + group[i]));
+   int chosen = Segments(new Rect(r.x, r.y, barWidth, r.height), current, group.Length, i => PageLabel(group[i]));
    if (chosen != current) SelectPage(group[chosen]);
    r = Below(r, 38f);
   }
@@ -306,6 +311,7 @@ internal sealed partial class DevToolsWindow : Window {
     bool on = DevTools.FlagOn(i);
     Text.Font = GameFont.Small;
     Widgets.DrawHighlightIfMouseover(cell);
+    TooltipHandler.TipRegion(cell, T("Dev.FlagTip." + DevTools.Flags[i].Name));
     Widgets.CheckboxLabeled(cell, T("Dev.Flag." + DevTools.Flags[i].Name), ref on, disabled: !CanRun);
     if (on != DevTools.FlagOn(i)) DevTools.SetFlag(i, on);
     n++;
@@ -320,8 +326,10 @@ internal sealed partial class DevToolsWindow : Window {
   var current = new Rect(r.x, r.y, half, 34f);
   if (Button(current, T("Dev.FinishResearch"), enabled: CanRun && project != null))
    DevTools.FinishResearch(project!);
-  if (project != null) TooltipHandler.TipRegion(current, project.LabelCap);
-  if (Button(new Rect(current.xMax + 8f, r.y, half, 34f), T("Dev.AllResearch"), enabled: CanRun))
+  TooltipHandler.TipRegion(current, T("Dev.FinishResearchTip") + (project != null ? "\n" + project.LabelCap : ""));
+  var all = new Rect(current.xMax + 8f, r.y, half, 34f);
+  TooltipHandler.TipRegion(all, T("Dev.AllResearchTip"));
+  if (Button(all, T("Dev.AllResearch"), enabled: CanRun))
    Confirm(T("Dev.AllResearch"), () => DevTools.FinishResearch(true));
  }
 
@@ -448,12 +456,31 @@ internal sealed partial class DevToolsWindow : Window {
     Label(new Rect(labelX, row.y + 2f, labelWidth, 22f), name, Color.white);
     Label(new Rect(labelX, row.y + 23f, labelWidth, 16f), def.defName, Widgets.SeparatorLabelColor, GameFont.Tiny);
    }
-   TooltipHandler.TipRegion(new Rect(0f, row.y, row.width - width - 12f, row.height), note != null ? name : def.defName);
+   var tipArea = new Rect(0f, row.y, row.width - width - 12f, row.height);
+   if (Mouse.IsOver(tipArea)) TooltipHandler.TipRegion(tipArea, RowTip(def, name));
    if (Button(new Rect(row.xMax - width - 7f, row.y + 6f, width, 30f), action(def),
     enabled: enabled && (available == null || available(def)))) pick(def);
   }
   Widgets.EndScrollView();
  }
+
+ /// <summary>The row's tooltip: its full name and, in a few words, what the button will do.</summary>
+ static string RowTip(Def def, string name) {
+  string hint = def switch {
+   DevEntry { Game: true, Kind: "choice" } => T("Dev.Hint.Choice"),
+   DevEntry { Game: true } game => CheatNames.Tip(game.defName) is { Length: > 0 } tip ? tip + "\n" + T("Dev.Note." + game.Kind) : T("Dev.Note." + game.Kind),
+   DevEntry entry => T("Dev.Hint." + entry.Kind),
+   ResearchProjectDef => T("Dev.Hint.Research"),
+   IncidentDef => T("Dev.Hint.Event"),
+   ThingDef thing => WithDescription(T("Dev.Hint.Thing"), thing.description),
+   PawnKindDef kind => WithDescription(T("Dev.Hint.Pawn"), kind.race?.description),
+   _ => def.defName
+  };
+  return name + "\n\n" + hint;
+ }
+
+ static string WithDescription(string hint, string? description) =>
+  string.IsNullOrWhiteSpace(description) ? hint : description + "\n\n" + hint;
 
  void QuantityBar(Rect r) {
   var input = new Rect(r.xMax - 270f, r.y, 72f, 28f);
@@ -524,15 +551,15 @@ internal sealed partial class DevToolsWindow : Window {
   var pawnRows = new Rect(pawns.x + 10f, pawns.y + 4f, pawns.width - 20f, pawns.height);
   var worldRows = new Rect(world.x + 10f, world.y + 4f, world.width - 20f, world.height);
 
-  Tool(pawnRows, 33f, "Dev.Heal", "Dev.PickPawn", enabled, () => TargetThing("heal", true));
+  Tool(pawnRows, 33f, "Dev.Heal", "Dev.HealTip", enabled, () => TargetThing("heal", true));
   Tool(pawnRows, 75f, "Dev.TendBleeding", "Dev.TendBleedingTip", enabled, () => TargetThing("tend", true));
   Tool(pawnRows, 117f, "Dev.RestoreNeeds", "Dev.NeedsTip", enabled, () => TargetThing("needs", true));
   Tool(pawnRows, 159f, "Dev.Wound", "Dev.WoundTip", enabled, ChooseWound);
   Tool(pawnRows, 201f, "Dev.Disease", "Dev.DiseaseTip", enabled && DevTools.Diseases.Count > 0, ChooseDisease);
-  Tool(pawnRows, 243f, "Dev.Resurrect", "Dev.PickCorpse", enabled, PickCorpse);
+  Tool(pawnRows, 243f, "Dev.Resurrect", "Dev.ResurrectTip", enabled, PickCorpse);
 
-  Tool(worldRows, 33f, "Dev.Repair", "Dev.PickThing", enabled, () => TargetThing("repair", false));
-  Tool(worldRows, 75f, "Dev.Teleport", "Dev.PickPawn", enabled, PickTeleport);
+  Tool(worldRows, 33f, "Dev.Repair", "Dev.RepairTip", enabled, () => TargetThing("repair", false));
+  Tool(worldRows, 75f, "Dev.Teleport", "Dev.TeleportTip", enabled, PickTeleport);
   Tool(worldRows, 117f, "Dev.Ignite", "Dev.IgniteTip", enabled, () =>
    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Ignite(t.Cell, currentMap)));
   Tool(worldRows, 159f, "Dev.Extinguish", "Dev.FireTip", enabled, () =>
@@ -541,6 +568,9 @@ internal sealed partial class DevToolsWindow : Window {
    Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.GrowPlants(t.Cell, currentMap)));
   Tool(worldRows, 243f, "Dev.Weather", "Dev.WeatherTip", enabled, () => ChooseWeather(map!));
 
+  TooltipHandler.TipRegion(new Rect(r.x, r.y + 331f, r.width, 35f), T("Dev.AreaOpenTip"));
+  TooltipHandler.TipRegion(new Rect(pawns.x, r.y + 389f, width, 35f), T("Dev.KillTip"));
+  TooltipHandler.TipRegion(new Rect(world.x, r.y + 389f, width, 35f), T("Dev.DestroyTip"));
   if (Button(new Rect(r.x, r.y + 331f, r.width, 35f), T("Dev.AreaOpen"), enabled: enabled))
    ChooseAreaAction();
   Separator(r, 377f);
@@ -676,6 +706,8 @@ internal sealed partial class DevToolsWindow : Window {
     + "  ·  " + T("Dev.MapId") + " " + (inspected.MapHeld?.uniqueID.ToString() ?? "—")
    : null;
   float w = (r.width - 18f) / 4f;
+  var tipKeys = new[] { "Dev.CopyReportTip", "Dev.SaveReportTip", "OpenLogsTip", "Dev.InspectTip" };
+  for (int i = 0; i < tipKeys.Length; i++) TooltipHandler.TipRegion(new Rect(r.x + i * (w + 6f), r.y, w, 32f), T(tipKeys[i]));
   if (Button(new Rect(r.x, r.y, w, 32f), T(copied ? "Dev.ReportCopied" : "Dev.CopyReport"))) {
    GUIUtility.systemCopyBuffer = DiagReport.AsText(DiagReport.Build(objectInfo));
    copied = true;

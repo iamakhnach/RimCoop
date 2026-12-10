@@ -14,6 +14,7 @@ namespace RimCoop {
 /// </summary>
 internal static class CheatNames {
  static Dictionary<string, string>? table;
+ static readonly Dictionary<string, string> tips = new Dictionary<string, string>(StringComparer.Ordinal);
  static Dictionary<string, Def>? defs;
  static LoadedLanguage? language;
 
@@ -30,16 +31,29 @@ internal static class CheatNames {
   language = active;
   table = new Dictionary<string, string>(StringComparer.Ordinal);
   defs = null;
+  tips.Clear();
   string folder = active?.folderName ?? "English";
   if (!folder.StartsWith("Russian", StringComparison.Ordinal)) return;
   try {
    var root = LoadedModManager.GetMod<CoopMod>()?.Content?.RootDir;
    if (root == null) return;
-   foreach (var line in File.ReadAllLines(Path.Combine(Path.Combine(root, "Cheats"), "Russian.txt"))) {
-    int cut = line.IndexOf('=');
-    if (cut > 0 && !line.StartsWith("#", StringComparison.Ordinal)) table[Normal(line.Substring(0, cut))] = line.Substring(cut + 1).Trim();
-   }
+   var folderPath = Path.Combine(root, "Cheats");
+   Read(Path.Combine(folderPath, "Russian.txt"), table);
+   Read(Path.Combine(folderPath, "Russian.tips.txt"), tips);
   } catch (Exception e) { Log.Warning("[RimCoop] Could not read the cheat names: " + e.Message); }
+ }
+
+ static void Read(string file, Dictionary<string, string> into) {
+  foreach (var line in File.ReadAllLines(file)) {
+   int cut = line.IndexOf('=');
+   if (cut > 0 && !line.StartsWith("#", StringComparison.Ordinal)) into[Normal(line.Substring(0, cut))] = line.Substring(cut + 1).Trim();
+  }
+ }
+
+ /// <summary>What the action does; empty when there is no description.</summary>
+ internal static string Tip(string label) {
+  Load();
+  return tips.TryGetValue(Normal(label), out var tip) ? tip : "";
  }
 
  static Def? DefNamed(string name) {

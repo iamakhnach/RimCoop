@@ -8,6 +8,9 @@ internal sealed partial class DevToolsWindow {
 
  void Journal(Rect r) {
   var entries = DevJournal.Entries;
+  TooltipHandler.TipRegion(new Rect(r.x, r.y, 94f, 30f), T("Dev.JournalAllTip"));
+  TooltipHandler.TipRegion(new Rect(r.x + 100f, r.y, 104f, 30f), T("Dev.JournalFailuresTip"));
+  TooltipHandler.TipRegion(new Rect(r.xMax - 174f, r.y, 174f, 30f), T("Dev.JournalCopyTip"));
   if (Button(new Rect(r.x, r.y, 94f, 30f), T("Dev.All"), !journalFailuresOnly)) SetJournalFilter(false);
   if (Button(new Rect(r.x + 100f, r.y, 104f, 30f), T("Dev.JournalFailures"), journalFailuresOnly))
    SetJournalFilter(true);

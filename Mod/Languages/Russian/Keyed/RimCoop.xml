@@ -853,4 +853,71 @@
   <RimCoop.Peek.Win.Dialog_InfoCard>Карточка сведений</RimCoop.Peek.Win.Dialog_InfoCard>
   <RimCoop.Peek.Win.Dialog_MessageBox>Сообщение</RimCoop.Peek.Win.Dialog_MessageBox>
   <RimCoop.Peek.Win.TilePreviewWindow>Превью карты клетки</RimCoop.Peek.Win.TilePreviewWindow>
+  <RimCoop.Dev.GroupTip.0>Общие переключатели игры и режим бога.</RimCoop.Dev.GroupTip.0>
+  <RimCoop.Dev.GroupTip.1>Создание вещей, пешек и эффектов.</RimCoop.Dev.GroupTip.1>
+  <RimCoop.Dev.GroupTip.2>Действия над пешками, объектами и картой.</RimCoop.Dev.GroupTip.2>
+  <RimCoop.Dev.GroupTip.3>События, мир и исследования.</RimCoop.Dev.GroupTip.3>
+  <RimCoop.Dev.GroupTip.4>Диагностика мода и журнал команд.</RimCoop.Dev.GroupTip.4>
+  <RimCoop.Dev.TabTip.Things>Поставить на карту предмет, постройку или растение.</RimCoop.Dev.TabTip.Things>
+  <RimCoop.Dev.TabTip.Pawns>Создать человека, животное или механоида.</RimCoop.Dev.TabTip.Pawns>
+  <RimCoop.Dev.TabTip.Effects>Взрывы, газ, молния и другие эффекты.</RimCoop.Dev.TabTip.Effects>
+  <RimCoop.Dev.TabTip.Map>Частые действия: лечить, чинить, тушить, поджигать.</RimCoop.Dev.TabTip.Map>
+  <RimCoop.Dev.TabTip.PawnTools>Здоровье, навыки, отношения и поведение пешек.</RimCoop.Dev.TabTip.PawnTools>
+  <RimCoop.Dev.TabTip.Objects>Качество, материал, цвет и урон объектов.</RimCoop.Dev.TabTip.Objects>
+  <RimCoop.Dev.TabTip.MapOps>Местность, погодные условия, бой и генерация.</RimCoop.Dev.TabTip.MapOps>
+  <RimCoop.Dev.TabTip.Minds>Психические состояния, вдохновения и религия.</RimCoop.Dev.TabTip.Minds>
+  <RimCoop.Dev.TabTip.Events>Запустить налёт, караван, болезнь и другие события.</RimCoop.Dev.TabTip.Events>
+  <RimCoop.Dev.TabTip.World>Фракции, идеология и аномалии.</RimCoop.Dev.TabTip.World>
+  <RimCoop.Dev.TabTip.Research>Мгновенно завершить исследования.</RimCoop.Dev.TabTip.Research>
+  <RimCoop.Dev.TabTip.Diagnostics>Отчёт о состоянии мода для разбора проблем.</RimCoop.Dev.TabTip.Diagnostics>
+  <RimCoop.Dev.TabTip.Journal>Кто и какие команды разработчика выполнял.</RimCoop.Dev.TabTip.Journal>
+  <RimCoop.Dev.FlagTip.unlimitedPower>Электричества хватает всем приборам без генераторов.</RimCoop.Dev.FlagTip.unlimitedPower>
+  <RimCoop.Dev.FlagTip.fastResearch>Исследования завершаются почти сразу.</RimCoop.Dev.FlagTip.fastResearch>
+  <RimCoop.Dev.FlagTip.fastLearning>Навыки колонистов растут намного быстрее.</RimCoop.Dev.FlagTip.fastLearning>
+  <RimCoop.Dev.FlagTip.fastCrafting>Изготовление вещей занимает мгновения.</RimCoop.Dev.FlagTip.fastCrafting>
+  <RimCoop.Dev.FlagTip.fastEcology>Растения и животные растут гораздо быстрее.</RimCoop.Dev.FlagTip.fastEcology>
+  <RimCoop.Dev.FlagTip.fastCaravans>Караваны ходят по миру намного быстрее.</RimCoop.Dev.FlagTip.fastCaravans>
+  <RimCoop.Dev.FlagTip.fastMapUnpollution>Загрязнение на карте убирается быстро.</RimCoop.Dev.FlagTip.fastMapUnpollution>
+  <RimCoop.Dev.FlagTip.instantRecruit>Пленника вербуют с первой же попытки.</RimCoop.Dev.FlagTip.instantRecruit>
+  <RimCoop.Dev.FlagTip.instantVisitorsGift>Гости сразу дарят подарки.</RimCoop.Dev.FlagTip.instantVisitorsGift>
+  <RimCoop.Dev.FlagTip.noAnimals>Новые дикие животные не появляются.</RimCoop.Dev.FlagTip.noAnimals>
+  <RimCoop.Dev.FlagTip.enableStoryteller>Рассказчик присылает события. Выключите для спокойной игры.</RimCoop.Dev.FlagTip.enableStoryteller>
+  <RimCoop.Dev.FlagTip.enableRandomDiseases>Колонисты и животные могут сами заболеть.</RimCoop.Dev.FlagTip.enableRandomDiseases>
+  <RimCoop.Dev.FlagTip.enableRandomMentalStates>Недовольные пешки могут сорваться.</RimCoop.Dev.FlagTip.enableRandomMentalStates>
+  <RimCoop.Dev.FlagTip.enableDamage>Выключено: никто и ничто не получает урона.</RimCoop.Dev.FlagTip.enableDamage>
+  <RimCoop.Dev.FlagTip.enablePlayerDamage>Выключено: колонисты и вещи колонии неуязвимы.</RimCoop.Dev.FlagTip.enablePlayerDamage>
+  <RimCoop.Dev.FlagTip.pathThroughWalls>Пешки проходят сквозь стены и скалы.</RimCoop.Dev.FlagTip.pathThroughWalls>
+  <RimCoop.Dev.FlagTip.allowUndraftedMechOrders>Механоидам можно приказывать без призыва.</RimCoop.Dev.FlagTip.allowUndraftedMechOrders>
+  <RimCoop.Dev.FlagTip.alwaysSocialFight>Каждая обида кончается дракой.</RimCoop.Dev.FlagTip.alwaysSocialFight>
+  <RimCoop.Dev.FlagTip.alwaysDoLovin>Пары всегда занимаются любовью, когда могут.</RimCoop.Dev.FlagTip.alwaysDoLovin>
+  <RimCoop.Dev.FlagTip.activateAllIdeoRoles>Роли идеологии доступны без нужного числа верующих.</RimCoop.Dev.FlagTip.activateAllIdeoRoles>
+  <RimCoop.Dev.FlagTip.activateAllBuildingDemands>Идеология требует все свои здания сразу.</RimCoop.Dev.FlagTip.activateAllBuildingDemands>
+  <RimCoop.Dev.FlagTip.ignoreGravshipRange>Гравикорабль летит на любое расстояние.</RimCoop.Dev.FlagTip.ignoreGravshipRange>
+  <RimCoop.Dev.FlagTip.fastMonolithRespawn>Монолит появляется снова без долгого ожидания.</RimCoop.Dev.FlagTip.fastMonolithRespawn>
+  <RimCoop.Dev.HealTip>Лечит раны и болезни выбранной пешки.</RimCoop.Dev.HealTip>
+  <RimCoop.Dev.ResurrectTip>Оживляет пешку: выберите её тело.</RimCoop.Dev.ResurrectTip>
+  <RimCoop.Dev.RepairTip>Восстанавливает прочность объекта.</RimCoop.Dev.RepairTip>
+  <RimCoop.Dev.TeleportTip>Переносит пешку: сначала её, потом клетку.</RimCoop.Dev.TeleportTip>
+  <RimCoop.Dev.KillTip>Убивает выбранную пешку после подтверждения.</RimCoop.Dev.KillTip>
+  <RimCoop.Dev.DestroyTip>Удаляет выбранный объект без следа после подтверждения.</RimCoop.Dev.DestroyTip>
+  <RimCoop.Dev.AreaOpenTip>Лечить, чинить, тушить, чистить или удалять сразу всё в прямоугольнике.</RimCoop.Dev.AreaOpenTip>
+  <RimCoop.Dev.FinishResearchTip>Сразу завершает изучаемый сейчас проект.</RimCoop.Dev.FinishResearchTip>
+  <RimCoop.Dev.AllResearchTip>Сразу открывает все технологии.</RimCoop.Dev.AllResearchTip>
+  <RimCoop.Dev.CopyReportTip>Копирует отчёт, чтобы отправить его разработчику.</RimCoop.Dev.CopyReportTip>
+  <RimCoop.Dev.SaveReportTip>Сохраняет отчёт файлом в папку журналов.</RimCoop.Dev.SaveReportTip>
+  <RimCoop.Dev.InspectTip>Показывает ID и координаты объекта на карте.</RimCoop.Dev.InspectTip>
+  <RimCoop.Dev.JournalAllTip>Показать все команды.</RimCoop.Dev.JournalAllTip>
+  <RimCoop.Dev.JournalFailuresTip>Показать только отклонённые команды.</RimCoop.Dev.JournalFailuresTip>
+  <RimCoop.Dev.JournalCopyTip>Копирует показанные записи.</RimCoop.Dev.JournalCopyTip>
+  <RimCoop.Dev.Hint.Thing>«Разместить», затем клетка на карте. Количество задаётся сверху.</RimCoop.Dev.Hint.Thing>
+  <RimCoop.Dev.Hint.Pawn>«Разместить», затем клетка. Фракция выбирается сверху.</RimCoop.Dev.Hint.Pawn>
+  <RimCoop.Dev.Hint.Event>Запускает событие на открытой карте после подтверждения.</RimCoop.Dev.Hint.Event>
+  <RimCoop.Dev.Hint.Research>Мгновенно завершает этот проект.</RimCoop.Dev.Hint.Research>
+  <RimCoop.Dev.Hint.Choice>Выбирает этот вариант для действия.</RimCoop.Dev.Hint.Choice>
+  <RimCoop.Dev.Hint.explosion>Взрыв в выбранной клетке. Радиус задаётся сверху.</RimCoop.Dev.Hint.explosion>
+  <RimCoop.Dev.Hint.gas>Выпускает газ в выбранном месте. Радиус задаётся сверху.</RimCoop.Dev.Hint.gas>
+  <RimCoop.Dev.Hint.lightning>Молния бьёт в выбранную клетку.</RimCoop.Dev.Hint.lightning>
+  <RimCoop.Dev.Hint.mental>Вызывает этот срыв у выбранной пешки.</RimCoop.Dev.Hint.mental>
+  <RimCoop.Dev.Hint.inspire>Даёт пешке это вдохновение.</RimCoop.Dev.Hint.inspire>
+  <RimCoop.Dev.Hint.ideo>Переводит пешку в эту идеологию.</RimCoop.Dev.Hint.ideo>
 </LanguageData>
