@@ -76,7 +76,8 @@ internal static class SettingsPanel {
    Begin(ref y, "Settings.Screen");
    Check(r, ref y, "Settings.ShowCursors", "Settings.ShowCursorsTip", ref settings.showCursors);
    Check(r, ref y, "Settings.ShowStrip", "Settings.ShowStripTip", ref settings.showPlayerStrip);
-   Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
+   BatteryCharge.Refresh();
+   if (BatteryCharge.Present) Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
    End(ref y, "Settings.Screen");
   } else if (tab == 1) {
    Begin(ref y, "Settings.Game");

@@ -12,7 +12,7 @@ using Verse;
 namespace RimCoop {
 [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoTimespeedControls))]
 internal static class BatteryHud {
- const float RowHeight = 28f;
+ internal const float RowHeight = 28f;
  const float Width = 76f;
  static readonly Color Green = new Color32(149, 192, 113, 255);
  static readonly Color Amber = new Color32(230, 187, 94, 255);
@@ -21,16 +21,19 @@ internal static class BatteryHud {
  static readonly Color Unavailable = new Color32(154, 158, 163, 255);
  static readonly Color Track = new Color32(28, 32, 36, 255);
 
- // Use the vanilla HUD's vertical cursor so the calendar, weather, and letters move above this row.
- static void Postfix(float __0, float __1, ref float __2) {
-  if (!RimCoopSettings.Current.showBatteryCharge || Current.ProgramState != ProgramState.Playing) return;
+ static bool Wanted => RimCoopSettings.Current.showBatteryCharge && Current.ProgramState == ProgramState.Playing;
 
-  __2 -= RowHeight;
-  var panel = new Rect(__0 + __1 - Width - 7f, __2 + 2f, Width, RowHeight - 4f).Rounded();
-  if (Event.current.type == EventType.Repaint) {
-   BatteryCharge.Refresh();
-   Draw(panel, BatteryCharge.Percent, BatteryCharge.Label);
-  }
+ /// <summary>The indicator is on screen: wanted, and this computer has a battery.</summary>
+ internal static bool Shown => Wanted && BatteryCharge.Present;
+
+ // Drawn along with the time controls (on the colony and the world map alike), in the top left corner.
+ static void Postfix() {
+  if (!Wanted) return;
+  if (Event.current.type == EventType.Repaint) BatteryCharge.Refresh();
+  if (!BatteryCharge.Present) return;
+
+  var panel = new Rect(7f, 5f, Width, RowHeight - 4f);
+  if (Event.current.type == EventType.Repaint) Draw(panel, BatteryCharge.Percent, BatteryCharge.Label);
   if (Mouse.IsOver(panel))
    TooltipHandler.TipRegion(panel, CoopUi.T(BatteryCharge.Percent >= 0 ? "Battery.Charge" : "Battery.Unavailable"));
  }
@@ -68,12 +71,27 @@ internal static class BatteryHud {
  }
 }
 
+/// <summary>The game's resource list starts below the battery indicator.</summary>
+[HarmonyPatch(typeof(ResourceReadout), nameof(ResourceReadout.ResourceReadoutOnGUI))]
+internal static class BatteryResourceReadoutPatch {
+ static void Prefix(out bool __state) {
+  __state = BatteryHud.Shown;
+  if (__state) Widgets.BeginGroup(new Rect(0f, BatteryHud.RowHeight, UI.screenWidth, UI.screenHeight - BatteryHud.RowHeight));
+ }
+
+ static void Finalizer(bool __state) {
+  if (__state) Widgets.EndGroup();
+ }
+}
+
 internal static class BatteryCharge {
  const float RefreshInterval = 30f;
  static readonly Regex MacCharge = new Regex(@"(?m)^\s*-InternalBattery[^\r\n]*?\s(\d{1,3})%;");
  static Task<int>? pending;
  static float nextRefresh;
 
+ /// <summary>A battery has been read at least once. A desktop computer never reports one.</summary>
+ internal static bool Present { get; private set; }
  internal static int Percent { get; private set; } = -1;
  internal static string Label { get; private set; } = "—";
 
@@ -107,6 +125,7 @@ internal static class BatteryCharge {
 
  static void SetPercent(int percent) {
   Percent = percent >= 0 && percent <= 100 ? percent : -1;
+  if (Percent >= 0) Present = true;
   Label = Percent >= 0 ? Percent.ToString() + "%" : "—";
  }
 
@@ -148,7 +167,10 @@ internal static class BatteryCharge {
 
  static int ReadWindowsCharge() {
   try {
-   return GetSystemPowerStatus(out var status) ? status.BatteryLifePercent : -1;
+   if (!GetSystemPowerStatus(out var status)) return -1;
+   // 128: "no system battery"; 255: the flags are unknown.
+   if (status.BatteryFlag != 255 && (status.BatteryFlag & 128) != 0) return -1;
+   return status.BatteryLifePercent;
   } catch (Exception ex) when (ex is DllNotFoundException || ex is EntryPointNotFoundException) {
    return -1;
   }

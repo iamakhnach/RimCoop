@@ -179,7 +179,7 @@ public sealed class RimCoopSettings : ModSettings {
  public bool rememberHosts = true;
  /// <summary>This player only: other players' cursors and selection frames on the map, and the strip with their names.</summary>
  public bool showCursors = true, showPlayerStrip = true;
- public bool showBatteryCharge;
+ public bool showBatteryCharge = true;
  /// <summary>This computer: keep a desync log and write it to files when the games differ.</summary>
  public bool desyncLogs = true;
  public override void ExposeData() {
@@ -207,7 +207,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref rememberHosts, "rememberHosts", true);
   Scribe_Values.Look(ref showCursors, "showCursors", true);
   Scribe_Values.Look(ref showPlayerStrip, "showPlayerStrip", true);
-  Scribe_Values.Look(ref showBatteryCharge, "showBatteryCharge", false);
+  Scribe_Values.Look(ref showBatteryCharge, "showBatteryCharge", true);
  }
 }
 
