@@ -1310,6 +1310,7 @@ public static partial class Session {
 				LockstepWire.Lock(frame.Payload, out LockPhase phase, out string reason);
 				if (lockClient != null) {
 					if (lockClient.Phase == LockPhase.Faulted && phase != LockPhase.Resync) return true;
+					if (phase == LockPhase.Resync) { ReportGuestDesyncTrace(reason); return true; }
 					lockClient.Phase = phase;
 					if (phase == LockPhase.Faulted) {
 						Log.Warning("[RimCoop] Lockstep fault at tick " + lockClient.Tick + ": " + reason);
@@ -1557,6 +1558,8 @@ public static partial class Session {
 
 	static void LockstepCompareDigest(Peer peer, int tick, long sequence, string digest, byte[] guestDetail) {
 		if (lockHost == null || lockHost.Phase == LockPhase.Faulted || !lockDigests.TryGetValue(tick, out var sample)) return;
+		// A restart is already on its way: later samples of the same divergence add nothing.
+		if (lockResyncInProgress.Length > 0 || lockResyncDeferred.Length > 0) return;
 		if (sample.sequence != sequence) {
 			FaultHost("Applied command sequence mismatch at tick " + tick + ": " + sample.sequence + " vs " + sequence);
 			return;
@@ -1592,7 +1595,17 @@ public static partial class Session {
 		} catch (Exception e) { report.Add("Could not complete the breakdown: " + e.Message); }
 		long revision = lockExpectCheckpoint.TryGetValue(peer, out long loaded) ? loaded : checkpointRevision;
 		CoopLog.RecordDesync(tick, revision, lockPeerKeys.TryGetValue(peer, out var key) ? key : "peer", mine, digest, report);
-		FaultHost("State mismatch at tick " + tick);
+		RecoverFromMismatch(tick);
+	}
+
+	/// <summary>The states differ: every player restarts from a fresh checkpoint of the host's game.</summary>
+	static void RecoverFromMismatch(int tick) {
+		string reason = "State mismatch at tick " + tick;
+		CoopLog.Write("DESYNC", reason + "\n" + ClockDiagnostic());
+		// "Resync" with this reason asks the guest for its trace, while it still has the state that differed.
+		var payload = LockstepWire.Lock(LockPhase.Resync, reason);
+		foreach (var peer in guests) if (peer.Connected) peer.Send(Kind.LockState, payload);
+		LockstepScheduleResync(reason);
 	}
 
 	static string WithoutOperations(string detail) =>
