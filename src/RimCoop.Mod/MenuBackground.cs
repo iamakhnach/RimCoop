@@ -1,21 +1,20 @@
-using System;
+using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace RimCoop {
-/// <summary>RimCoop's menu picture replaces the classic background (Textures/UI/HeroArt/BGPlanet), but a game with
-/// DLCs shows a DLC's own picture. So the classic one is chosen once; later the player's choice in the options stays.</summary>
-[StaticConstructorOnStartup]
-static class MenuBackground {
- static MenuBackground() {
-  try {
-   var settings = RimCoopSettings.Current;
-   if (settings.menuBackgroundChosen) return;
-   Prefs.BackgroundImageExpansion = ExpansionDefOf.Core;
-   Prefs.Save();
-   settings.menuBackgroundChosen = true;
-   settings.Write();
-  } catch (Exception e) { Log.Warning("[RimCoop] The menu background could not be chosen: " + e.Message); }
+/// <summary>RimCoop's picture in the main menu, over whatever background the game's options choose. It is put in only
+/// while the game draws, so with the setting off the game shows its own choice. Hovering a DLC icon still previews it.</summary>
+[HarmonyPatch(typeof(UI_BackgroundMain), nameof(UI_BackgroundMain.BackgroundOnGUI))]
+static class MenuBackgroundPatch {
+ static void Prefix(UI_BackgroundMain __instance, out Texture2D? __state) {
+  __state = __instance.overrideBGImage;
+  if (!RimCoopSettings.Current.menuBackground) return;
+  var picture = ContentFinder<Texture2D>.Get("RimCoop/MenuBackground", false);
+  if (picture != null) __instance.overrideBGImage = picture;
  }
+
+ static void Finalizer(UI_BackgroundMain __instance, Texture2D? __state) => __instance.overrideBGImage = __state!;
 }
 }

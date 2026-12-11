@@ -189,11 +189,11 @@ public sealed class RimCoopSettings : ModSettings {
  public bool miniMapAnimals = true;
  /// <summary>This computer: keep a desync log and write it to files when the games differ.</summary>
  public bool desyncLogs = true;
- /// <summary>This player only: the classic menu background (RimCoop's picture) was chosen once.</summary>
- public bool menuBackgroundChosen;
+ /// <summary>This player only: RimCoop's picture as the main menu background.</summary>
+ public bool menuBackground = true;
  public override void ExposeData() {
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
-  Scribe_Values.Look(ref menuBackgroundChosen, "menuBackgroundChosen", false);
+  Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
   Scribe_Values.Look(ref frameTickBudgetMs, "frameTickBudgetMs", 8f);

@@ -79,6 +79,7 @@ internal static class SettingsPanel {
    Check(r, ref y, "Settings.ShowMiniMap", "Settings.ShowMiniMapTip", ref settings.showMiniMap);
    BatteryCharge.Refresh();
    if (BatteryCharge.Present) Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
+   Check(r, ref y, "Settings.MenuBackground", "Settings.MenuBackgroundTip", ref settings.menuBackground);
    End(ref y, "Settings.Screen");
   } else if (tab == 1) {
    Begin(ref y, "Settings.Game");
