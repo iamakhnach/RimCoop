@@ -1421,4 +1421,19 @@
   <RimCoop.Ui.ItemFilter>Фильтр вещей</RimCoop.Ui.ItemFilter>
   <RimCoop.Ui.DeletePolicyConfirm>Удалить политику «{0}»? Правила игры не позволяют удалить политику, пока она назначена.</RimCoop.Ui.DeletePolicyConfirm>
   <RimCoop.Ui.MedicalOperationLimitReached>Достигнут предел медицинских операций</RimCoop.Ui.MedicalOperationLimitReached>
+  <RimCoop.Ui.NoCare>Без ухода</RimCoop.Ui.NoCare>
+  <RimCoop.Ui.NoMedicine>Без лекарств</RimCoop.Ui.NoMedicine>
+  <RimCoop.Ui.HerbalOrWorse>Травяные или хуже</RimCoop.Ui.HerbalOrWorse>
+  <RimCoop.Ui.NormalOrWorse>Обычные или хуже</RimCoop.Ui.NormalOrWorse>
+  <RimCoop.Ui.BestAvailable>Лучшие из доступных</RimCoop.Ui.BestAvailable>
+  <RimCoop.Ui.Ignore>Игнорировать</RimCoop.Ui.Ignore>
+  <RimCoop.Ui.Flee>Бежать</RimCoop.Ui.Flee>
+  <RimCoop.Ui.CountProductHp>Учитывать прочность продукта, %</RimCoop.Ui.CountProductHp>
+  <RimCoop.Ui.CountProductQuality>Учитывать качество продукта (0–6)</RimCoop.Ui.CountProductQuality>
+  <RimCoop.Ui.IngredientHp>Прочность ингредиента, %</RimCoop.Ui.IngredientHp>
+  <RimCoop.Ui.IngredientQuality>Качество ингредиента (0–6)</RimCoop.Ui.IngredientQuality>
+  <RimCoop.Ui.CarryInInventory>Носить в инвентаре (0–{0})</RimCoop.Ui.CarryInInventory>
+  <RimCoop.Ui.EveryNDays>Раз в N дней (0.1–25)</RimCoop.Ui.EveryNDays>
+  <RimCoop.Ui.OnlyBelowMood>Только при настроении ниже, %</RimCoop.Ui.OnlyBelowMood>
+  <RimCoop.Ui.OnlyBelowRecreation>Только при отдыхе ниже, %</RimCoop.Ui.OnlyBelowRecreation>
 </LanguageData>

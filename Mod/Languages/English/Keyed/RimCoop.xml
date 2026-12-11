@@ -1421,4 +1421,19 @@
   <RimCoop.Ui.ItemFilter>Item filter</RimCoop.Ui.ItemFilter>
   <RimCoop.Ui.DeletePolicyConfirm>Delete policy '{0}'? Native rules prevent deletion while it is assigned.</RimCoop.Ui.DeletePolicyConfirm>
   <RimCoop.Ui.MedicalOperationLimitReached>Medical operation limit reached</RimCoop.Ui.MedicalOperationLimitReached>
+  <RimCoop.Ui.NoCare>No care</RimCoop.Ui.NoCare>
+  <RimCoop.Ui.NoMedicine>No medicine</RimCoop.Ui.NoMedicine>
+  <RimCoop.Ui.HerbalOrWorse>Herbal or worse</RimCoop.Ui.HerbalOrWorse>
+  <RimCoop.Ui.NormalOrWorse>Normal or worse</RimCoop.Ui.NormalOrWorse>
+  <RimCoop.Ui.BestAvailable>Best available</RimCoop.Ui.BestAvailable>
+  <RimCoop.Ui.Ignore>Ignore</RimCoop.Ui.Ignore>
+  <RimCoop.Ui.Flee>Flee</RimCoop.Ui.Flee>
+  <RimCoop.Ui.CountProductHp>Count product HP %</RimCoop.Ui.CountProductHp>
+  <RimCoop.Ui.CountProductQuality>Count product quality (0–6)</RimCoop.Ui.CountProductQuality>
+  <RimCoop.Ui.IngredientHp>Ingredient HP %</RimCoop.Ui.IngredientHp>
+  <RimCoop.Ui.IngredientQuality>Ingredient quality (0–6)</RimCoop.Ui.IngredientQuality>
+  <RimCoop.Ui.CarryInInventory>Carry in inventory (0–{0})</RimCoop.Ui.CarryInInventory>
+  <RimCoop.Ui.EveryNDays>Every N days (0.1–25)</RimCoop.Ui.EveryNDays>
+  <RimCoop.Ui.OnlyBelowMood>Only below mood %</RimCoop.Ui.OnlyBelowMood>
+  <RimCoop.Ui.OnlyBelowRecreation>Only below recreation %</RimCoop.Ui.OnlyBelowRecreation>
 </LanguageData>

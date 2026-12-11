@@ -7,7 +7,7 @@ using Verse;
 namespace RimCoop {
 public sealed class PawnPolicyWindow:Window {
  readonly string scope=Session.ConnectionScope,map=Session.View?.Map??"";Vector2 scroll;string search="";
- static readonly string[] medical={"No care","No medicine","Herbal or worse","Normal or worse","Best available"};static readonly string[] hostility={"Ignore","Attack","Flee"};
+ static string[] medical=>new[]{CoopUi.T("Ui.NoCare"),CoopUi.T("Ui.NoMedicine"),CoopUi.T("Ui.HerbalOrWorse"),CoopUi.T("Ui.NormalOrWorse"),CoopUi.T("Ui.BestAvailable")};static string[] hostility=>new[]{CoopUi.T("Ui.Ignore"),CoopUi.T("Ui.Attack"),CoopUi.T("Ui.Flee")};
  public PawnPolicyWindow(){doCloseX=true;draggable=true;absorbInputAroundWindow=true;}
  public override Vector2 InitialSize=>new Vector2(Math.Min(1150,UI.screenWidth-30),Math.Min(700,UI.screenHeight-30));
  bool Current()=>scope==Session.ConnectionScope&&map==Session.View?.Map&&!Session.HostBusy&&Session.Connected&&Session.View.CanOrder;

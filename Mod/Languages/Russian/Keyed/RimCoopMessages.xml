@@ -702,4 +702,186 @@
   <RimCoop.Msg.UnknownThing_207e>Неизвестная вещь</RimCoop.Msg.UnknownThing_207e>
   <RimCoop.Msg.UnknownPawnKind_f426>Неизвестный вид пешки</RimCoop.Msg.UnknownPawnKind_f426>
   <RimCoop.Msg.NotALivingPawn_89aa>Это не живая пешка</RimCoop.Msg.NotALivingPawn_89aa>
+  <RimCoop.Msg.CheckpointLoadDidNotReplaceThe_8089>Загрузка контрольной точки не создала играбельный мир</RimCoop.Msg.CheckpointLoadDidNotReplaceThe_8089>
+  <RimCoop.Msg.HostingStoppedCouldNotReloadThe_aa16>Хостинг остановлен: не удалось заново загрузить общую контрольную точку</RimCoop.Msg.HostingStoppedCouldNotReloadThe_aa16>
+  <RimCoop.Msg.TheHostClockMovedBeforeThe_b5be>Часы хоста сдвинулись до подтверждения контрольной точки</RimCoop.Msg.TheHostClockMovedBeforeThe_b5be>
+  <RimCoop.Msg.CouldNotLoadTheSharedCheckpoint_143f>Не удалось загрузить общую контрольную точку</RimCoop.Msg.CouldNotLoadTheSharedCheckpoint_143f>
+  <RimCoop.Msg.TimedOutWaitingForTheShared_5e6c>Истекло время ожидания загрузки общей контрольной точки или её состояния ГСЧ</RimCoop.Msg.TimedOutWaitingForTheShared_5e6c>
+  <RimCoop.Msg.CheckpointTick_4556>Тик контрольной точки{SP}</RimCoop.Msg.CheckpointTick_4556>
+  <RimCoop.Msg.TheGameClockMovedOutsideThe_b5ac>Игровые часы вышли за пределы общего планировщика</RimCoop.Msg.TheGameClockMovedOutsideThe_b5ac>
+  <RimCoop.Msg.SharedSimulationIsStopped_9ab7>Общая симуляция остановлена</RimCoop.Msg.SharedSimulationIsStopped_9ab7>
+  <RimCoop.Msg.CheckpointVerificationIsPending_335e>Контрольная точка ещё проверяется</RimCoop.Msg.CheckpointVerificationIsPending_335e>
+  <RimCoop.Msg.InvalidStep_51ab>Недопустимый шаг:{SP}</RimCoop.Msg.InvalidStep_51ab>
+  <RimCoop.Msg.CommitArrivedBeforeCheckpointAcceptance_019b>Подтверждение шага пришло раньше принятия контрольной точки</RimCoop.Msg.CommitArrivedBeforeCheckpointAcceptance_019b>
+  <RimCoop.Msg.StepExceedsTheSimulationSchedulerGranula_45dd>Шаг не укладывается в гранулярность планировщика симуляции</RimCoop.Msg.StepExceedsTheSimulationSchedulerGranula_45dd>
+  <RimCoop.Msg.ConflictingCommittedStep_3019>Конфликтующий подтверждённый шаг{SP}</RimCoop.Msg.ConflictingCommittedStep_3019>
+  <RimCoop.Msg.StepGapAtTick_838d>Пропуск шагов на тике{SP}</RimCoop.Msg.StepGapAtTick_838d>
+  <RimCoop.Msg.GuestAcknowledgedAnUnpublishedStep_9f28>Гость подтвердил неопубликованный шаг</RimCoop.Msg.GuestAcknowledgedAnUnpublishedStep_9f28>
+  <RimCoop.Msg.CheckpointChecksumMismatchAtTick_7e71>Контрольная сумма контрольной точки не совпала на тике{SP}</RimCoop.Msg.CheckpointChecksumMismatchAtTick_7e71>
+  <RimCoop.Msg.CheckpointAcceptanceTickDiffersFromThe_cc16>Тик принятия контрольной точки отличается от загруженного</RimCoop.Msg.CheckpointAcceptanceTickDiffersFromThe_cc16>
+  <RimCoop.Msg.StateMismatchAtTick_deb0>Состояние разошлось на тике{SP}</RimCoop.Msg.StateMismatchAtTick_deb0>
+  <RimCoop.Msg.RecordedOperationDifferencesLimitedTrace_8137>Записанные различия операций (ограниченное окно трассировки):</RimCoop.Msg.RecordedOperationDifferencesLimitedTrace_8137>
+  <RimCoop.Msg.AppliedCommandSequenceMismatchAtTick_c262>Последовательность применённых команд разошлась на тике{SP}</RimCoop.Msg.AppliedCommandSequenceMismatchAtTick_c262>
+  <RimCoop.Msg.NoDifferencesInTheAvailableState_247c>В доступной разбивке состояния различий нет.</RimCoop.Msg.NoDifferencesInTheAvailableState_247c>
+  <RimCoop.Msg.StateDifferences_1567>Различия состояния:</RimCoop.Msg.StateDifferences_1567>
+  <RimCoop.Msg.EarliestDifferingObjectEventInThe_bf4a>Самое раннее расхождение событий объекта в журнале:{SP}</RimCoop.Msg.EarliestDifferingObjectEventInThe_bf4a>
+  <RimCoop.Msg.NoComparableStateBreakdownReceived_d981>Сопоставимая разбивка состояния не получена.</RimCoop.Msg.NoComparableStateBreakdownReceived_d981>
+  <RimCoop.Msg.CouldNotCompleteTheBreakdown_c6c5>Не удалось завершить разбивку:{SP}</RimCoop.Msg.CouldNotCompleteTheBreakdown_c6c5>
+  <RimCoop.Msg.CommittedStepQueueExceededItsCapacity_dc5f>Очередь подтверждённых шагов переполнена на тике{SP}</RimCoop.Msg.CommittedStepQueueExceededItsCapacity_dc5f>
+  <RimCoop.Msg.GameTickDiffersFromCommittedStep_20d4>Тик игры отличается от подтверждённого шага{SP}</RimCoop.Msg.GameTickDiffersFromCommittedStep_20d4>
+  <RimCoop.Msg.ReceivedAnotherCheckpointWhileThePreviou_499e>Получена новая контрольная точка, пока загружалась предыдущая</RimCoop.Msg.ReceivedAnotherCheckpointWhileThePreviou_499e>
+  <RimCoop.Msg.TheSteamConnectionIsGone_6348>Соединение Steam потеряно</RimCoop.Msg.TheSteamConnectionIsGone_6348>
+  <RimCoop.Msg.SteamCouldNotReachTheOther_bba5>Steam не смог связаться с другим игроком (причина{SP}</RimCoop.Msg.SteamCouldNotReachTheOther_bba5>
+  <RimCoop.Msg.SteamRefusedToSend_4801>Steam отказался отправлять (</RimCoop.Msg.SteamRefusedToSend_4801>
+  <RimCoop.Msg.SteamDeliveredNoDataTryingThe_6190>Steam не передал данные; пробуем другой путь</RimCoop.Msg.SteamDeliveredNoDataTryingThe_6190>
+  <RimCoop.Msg.SteamRefusedToOpenAConnection_4dcb>Steam отказался открыть соединение</RimCoop.Msg.SteamRefusedToOpenAConnection_4dcb>
+  <RimCoop.Msg.NoDetailsTheGuestSMod_9fbf>Подробностей нет: список модов гостя не пришёл.</RimCoop.Msg.NoDetailsTheGuestSMod_9fbf>
+  <RimCoop.Msg.TheGuestDidNotSendIts_f468>Гость не прислал список модов (старая версия RimCoop).</RimCoop.Msg.TheGuestDidNotSendIts_f468>
+  <RimCoop.Msg.TheHostSOwnModList_2d82>Список модов хоста ещё не готов, поэтому список гостя сравнить нельзя.</RimCoop.Msg.TheHostSOwnModList_2d82>
+  <RimCoop.Msg.TheListsMatchButTheCompatibility_6d13>Списки совпадают, но хеш совместимости нет (гость{SP}</RimCoop.Msg.TheListsMatchButTheCompatibility_6d13>
+  <RimCoop.Msg.CouldNotReadTheGuestS_8920>Не удалось прочитать список модов гостя:{SP}</RimCoop.Msg.CouldNotReadTheGuestS_8920>
+  <RimCoop.Msg.HostSettingsChecksumMismatchFor_7130>Контрольная сумма настроек хоста не совпала для{SP}</RimCoop.Msg.HostSettingsChecksumMismatchFor_7130>
+  <RimCoop.Msg.HostSettingsElementMismatchFor_5ddb>Элемент настроек хоста не совпал для{SP}</RimCoop.Msg.HostSettingsElementMismatchFor_5ddb>
+  <RimCoop.Msg.TheTransportIsNoLongerAvailable_fbfa>Транспорт больше недоступен</RimCoop.Msg.TheTransportIsNoLongerAvailable_fbfa>
+  <RimCoop.Msg.InvalidArrivalAction_c8bc>Недопустимое действие по прибытии</RimCoop.Msg.InvalidArrivalAction_c8bc>
+  <RimCoop.Msg.TheArrivalOptionIsNoLonger_7fbb>Вариант прибытия больше недоступен</RimCoop.Msg.TheArrivalOptionIsNoLonger_7fbb>
+  <RimCoop.Msg.TheTransportCouldNotLaunch_bdf2>Транспорт не удалось запустить</RimCoop.Msg.TheTransportCouldNotLaunch_bdf2>
+  <RimCoop.Msg.TheCaravanMovedOrIsNo_dc18>Караван ушёл или больше недоступен</RimCoop.Msg.TheCaravanMovedOrIsNo_dc18>
+  <RimCoop.Msg.TheCaravanCannotCampHere_275d>Караван не может разбить здесь лагерь</RimCoop.Msg.TheCaravanCannotCampHere_275d>
+  <RimCoop.Msg.ThisTransportArrivalOptionCannotBe_1374>Этот вариант прибытия транспорта нельзя синхронизировать</RimCoop.Msg.ThisTransportArrivalOptionCannotBe_1374>
+  <RimCoop.Msg.TheThingToInstallIsNo_99f1>Вещи для установки больше нет на этой карте</RimCoop.Msg.TheThingToInstallIsNo_99f1>
+  <RimCoop.Msg.ThisThingAlreadyHasAnInstall_5cf3>У этой вещи уже есть чертёж установки</RimCoop.Msg.ThisThingAlreadyHasAnInstall_5cf3>
+  <RimCoop.Msg.SetupPieceTooLarge_4d1b>Часть настройки слишком велика</RimCoop.Msg.SetupPieceTooLarge_4d1b>
+  <RimCoop.Msg.UnknownPage_ca21>Неизвестная страница{SP}</RimCoop.Msg.UnknownPage_ca21>
+  <RimCoop.Msg.TheHostSPawnsCouldNot_03eb>Не удалось заново прочитать пешек хоста</RimCoop.Msg.TheHostSPawnsCouldNot_03eb>
+  <RimCoop.Msg.DisableOtherMultiplayerModsFirst_c9e7>Сначала отключите другие моды для мультиплеера (</RimCoop.Msg.DisableOtherMultiplayerModsFirst_c9e7>
+  <RimCoop.Msg.PortMustBe102465535_7ec0>Порт должен быть от 1024 до 65535</RimCoop.Msg.PortMustBe102465535_7ec0>
+  <RimCoop.Msg.RoomCodeMustContainExactly6_ced6>Код комнаты должен состоять ровно из 6 цифр</RimCoop.Msg.RoomCodeMustContainExactly6_ced6>
+  <RimCoop.Msg.NativeColonyHostTick_b788>Колония · тик хоста{SP}</RimCoop.Msg.NativeColonyHostTick_b788>
+  <RimCoop.Msg.LiveObserverHostTick_6ea2>Наблюдение · тик хоста{SP}</RimCoop.Msg.LiveObserverHostTick_6ea2>
+  <RimCoop.Msg.CaravanActionChanged_d00f>Действие каравана изменилось</RimCoop.Msg.CaravanActionChanged_d00f>
+  <RimCoop.Msg.InvalidCommandSequence_9286>Недопустимая последовательность команд</RimCoop.Msg.InvalidCommandSequence_9286>
+  <RimCoop.Msg.StepExceedsFrameSize_8b6d>Шаг не помещается в кадр</RimCoop.Msg.StepExceedsFrameSize_8b6d>
+  <RimCoop.Msg.IncompleteCommandRange_bdd7>Неполный диапазон команд</RimCoop.Msg.IncompleteCommandRange_bdd7>
+  <RimCoop.Msg.InvalidReadyCheckpoint_02c5>Недопустимая контрольная точка готовности</RimCoop.Msg.InvalidReadyCheckpoint_02c5>
+  <RimCoop.Msg.InvalidCheckpointProof_621a>Недопустимое подтверждение контрольной точки</RimCoop.Msg.InvalidCheckpointProof_621a>
+  <RimCoop.Msg.InvalidGuestProgress_acd5>Недопустимый прогресс гостя</RimCoop.Msg.InvalidGuestProgress_acd5>
+  <RimCoop.Msg.TooManyGodModePlayers_5c84>Слишком много игроков с режимом бога</RimCoop.Msg.TooManyGodModePlayers_5c84>
+  <RimCoop.Msg.DetailTooLarge_ca57>Подробности слишком велики</RimCoop.Msg.DetailTooLarge_ca57>
+  <RimCoop.Msg.InvalidDesyncDetail_7a53>Недопустимые подробности рассинхронизации</RimCoop.Msg.InvalidDesyncDetail_7a53>
+  <RimCoop.Msg.InvalidDigestCursor_0e87>Недопустимый указатель сводки</RimCoop.Msg.InvalidDigestCursor_0e87>
+  <RimCoop.Msg.SimulationDidNotCompleteTheSealed_2d86>Симуляция не завершила закрытый шаг</RimCoop.Msg.SimulationDidNotCompleteTheSealed_2d86>
+  <RimCoop.Msg.UnexpectedStepTickOrBatchID_87e2>Неожиданный тик шага или номер пакета</RimCoop.Msg.UnexpectedStepTickOrBatchID_87e2>
+  <RimCoop.Msg.InvalidCheatAccess_aa44>Недопустимый доступ к читам</RimCoop.Msg.InvalidCheatAccess_aa44>
+  <RimCoop.Msg.InvalidCursor_d340>Недопустимый курсор</RimCoop.Msg.InvalidCursor_d340>
+  <RimCoop.Msg.InvalidSongTime_d33c>Недопустимое время песни</RimCoop.Msg.InvalidSongTime_d33c>
+  <RimCoop.Msg.InvalidDrag_a49b>Недопустимое перетаскивание</RimCoop.Msg.InvalidDrag_a49b>
+  <RimCoop.Msg.InvalidPlacement_a57a>Недопустимое размещение</RimCoop.Msg.InvalidPlacement_a57a>
+  <RimCoop.Msg.InvalidDefName_2477>Недопустимое имя определения</RimCoop.Msg.InvalidDefName_2477>
+  <RimCoop.Msg.TooManySelectedObjects_00c1>Слишком много выбранных объектов</RimCoop.Msg.TooManySelectedObjects_00c1>
+  <RimCoop.Msg.TooManyCursors_035d>Слишком много курсоров</RimCoop.Msg.TooManyCursors_035d>
+  <RimCoop.Msg.ScreenImageTooLarge_04f0>Изображение экрана слишком велико</RimCoop.Msg.ScreenImageTooLarge_04f0>
+  <RimCoop.Msg.InvalidScreenFrame_e1fe>Недопустимый кадр экрана</RimCoop.Msg.InvalidScreenFrame_e1fe>
+  <RimCoop.Msg.InvalidScreenAcknowledgement_5305>Недопустимое подтверждение экрана</RimCoop.Msg.InvalidScreenAcknowledgement_5305>
+  <RimCoop.Msg.InvalidPoint_bebe>Недопустимая точка</RimCoop.Msg.InvalidPoint_bebe>
+  <RimCoop.Msg.LobbyDataTooLarge_8404>Данные лобби слишком велики</RimCoop.Msg.LobbyDataTooLarge_8404>
+  <RimCoop.Msg.InvalidLobbyData_6dc1>Недопустимые данные лобби</RimCoop.Msg.InvalidLobbyData_6dc1>
+  <RimCoop.Msg.DuplicateModInCompatibilityList_d101>Мод повторяется в списке совместимости:{SP}</RimCoop.Msg.DuplicateModInCompatibilityList_d101>
+  <RimCoop.Msg.DuplicateWorkshopIdInCompatibilityList_6d7a>Номер мастерской повторяется в списке совместимости:{SP}</RimCoop.Msg.DuplicateWorkshopIdInCompatibilityList_6d7a>
+  <RimCoop.Msg.CompatibilityListIsNotValidXML_ad19>Список совместимости не является верным XML:{SP}</RimCoop.Msg.CompatibilityListIsNotValidXML_ad19>
+  <RimCoop.Msg.CompatibilityListMustStartWithModCompat_2cd3>Список совместимости должен начинаться с &lt;ModCompat&gt;</RimCoop.Msg.CompatibilityListMustStartWithModCompat_2cd3>
+  <RimCoop.Msg.CompatibilityEntryWithoutPackageId_2413>Запись совместимости без packageId</RimCoop.Msg.CompatibilityEntryWithoutPackageId_2413>
+  <RimCoop.Msg.NoteWithoutLangFor_2de9>Примечание без языка для{SP}</RimCoop.Msg.NoteWithoutLangFor_2de9>
+  <RimCoop.Msg.TextTooLong_e37e>Текст слишком длинный</RimCoop.Msg.TextTooLong_e37e>
+  <RimCoop.Msg.NotARimCoopConnection_f16a>Это не соединение RimCoop</RimCoop.Msg.NotARimCoopConnection_f16a>
+  <RimCoop.Msg.InvalidModList_815a>Недопустимый список модов</RimCoop.Msg.InvalidModList_815a>
+  <RimCoop.Msg.InvalidRefusal_7970>Недопустимый отказ</RimCoop.Msg.InvalidRefusal_7970>
+  <RimCoop.Msg.InvalidEncryptionSecret_7636>Недопустимый ключ шифрования</RimCoop.Msg.InvalidEncryptionSecret_7636>
+  <RimCoop.Msg.WeakHostKey_8c3d>Слабый ключ хоста</RimCoop.Msg.WeakHostKey_8c3d>
+  <RimCoop.Msg.InvalidEncryptedRecord_d8a9>Недопустимая зашифрованная запись</RimCoop.Msg.InvalidEncryptedRecord_d8a9>
+  <RimCoop.Msg.EncryptedRecordWasAltered_5fa6>Зашифрованная запись была изменена</RimCoop.Msg.EncryptedRecordWasAltered_5fa6>
+  <RimCoop.Msg.InvalidEncryptionHandshake_b2d6>Недопустимое согласование шифрования</RimCoop.Msg.InvalidEncryptionHandshake_b2d6>
+  <RimCoop.Msg.PreviousGameCheckpointTransferIsIncomple_ae3b>Предыдущая передача контрольной точки игры не завершена</RimCoop.Msg.PreviousGameCheckpointTransferIsIncomple_ae3b>
+  <RimCoop.Msg.DesyncDetailTooLarge_54a1>Подробности рассинхронизации слишком велики</RimCoop.Msg.DesyncDetailTooLarge_54a1>
+  <RimCoop.Msg.InvalidTransportProbe_5646>Недопустимая проверка транспорта</RimCoop.Msg.InvalidTransportProbe_5646>
+  <RimCoop.Msg.UnknownSettingsFormat_3cd6>Неизвестный формат настроек</RimCoop.Msg.UnknownSettingsFormat_3cd6>
+  <RimCoop.Msg.SettingsTooLarge_7185>Настройки слишком велики</RimCoop.Msg.SettingsTooLarge_7185>
+  <RimCoop.Msg.UnknownModListFormat_93f5>Неизвестный формат списка модов</RimCoop.Msg.UnknownModListFormat_93f5>
+  <RimCoop.Msg.InvalidModSettings_a8bf>Недопустимые настройки модов</RimCoop.Msg.InvalidModSettings_a8bf>
+  <RimCoop.Msg.InvalidModValues_32e8>Недопустимые значения модов</RimCoop.Msg.InvalidModValues_32e8>
+  <RimCoop.Msg.DuplicateBillIngredient_bbec>Ингредиент счёта повторяется</RimCoop.Msg.DuplicateBillIngredient_bbec>
+  <RimCoop.Msg.DuplicateProductionRecipe_d6ec>Рецепт производства повторяется</RimCoop.Msg.DuplicateProductionRecipe_d6ec>
+  <RimCoop.Msg.InvalidProductionBill_bfb5>Недопустимый счёт производства</RimCoop.Msg.InvalidProductionBill_bfb5>
+  <RimCoop.Msg.TooManyBillIngredients_3e7e>Слишком много ингредиентов счёта</RimCoop.Msg.TooManyBillIngredients_3e7e>
+  <RimCoop.Msg.UnknownBillIngredient_5ed3>Неизвестный ингредиент счёта</RimCoop.Msg.UnknownBillIngredient_5ed3>
+  <RimCoop.Msg.UnknownBillStorageGroup_2dae>Неизвестная группа хранения счёта</RimCoop.Msg.UnknownBillStorageGroup_2dae>
+  <RimCoop.Msg.DuplicatePolicyFilter_6c62>Фильтр политики повторяется</RimCoop.Msg.DuplicatePolicyFilter_6c62>
+  <RimCoop.Msg.InvalidPolicyDrug_112d>Недопустимый препарат политики</RimCoop.Msg.InvalidPolicyDrug_112d>
+  <RimCoop.Msg.DuplicateStorageFilter_93f0>Фильтр хранения повторяется</RimCoop.Msg.DuplicateStorageFilter_93f0>
+  <RimCoop.Msg.InvalidStorageSource_8e4d>Недопустимый источник хранения</RimCoop.Msg.InvalidStorageSource_8e4d>
+  <RimCoop.Msg.InvalidMultiplayerAPICommand_659e>Недопустимая команда Multiplayer API</RimCoop.Msg.InvalidMultiplayerAPICommand_659e>
+  <RimCoop.Msg.MissingPartOfAMultiplayerAPI_d969>Не хватает части команды Multiplayer API</RimCoop.Msg.MissingPartOfAMultiplayerAPI_d969>
+  <RimCoop.Msg.MultiplayerAPIIsNotActive_e68c>Multiplayer API не активен</RimCoop.Msg.MultiplayerAPIIsNotActive_e68c>
+  <RimCoop.Msg.TheModRegisteredNoMethodThe_b9f1>Мод не зарегистрировал метод: искомого метода нет в установленной версии поддерживаемого мода.</RimCoop.Msg.TheModRegisteredNoMethodThe_b9f1>
+  <RimCoop.Msg.InvalidCollectionSize_638c>Недопустимый размер коллекции</RimCoop.Msg.InvalidCollectionSize_638c>
+  <RimCoop.Msg.SynchronizedValueNestedTooDeep_7e8c>Синхронизируемое значение вложено слишком глубоко</RimCoop.Msg.SynchronizedValueNestedTooDeep_7e8c>
+  <RimCoop.Msg.TrailingBytesInASynchronizedCall_f12a>Лишние байты в синхронизируемом вызове</RimCoop.Msg.TrailingBytesInASynchronizedCall_f12a>
+  <RimCoop.Msg.UnknownType_5fda>Неизвестный тип{SP}</RimCoop.Msg.UnknownType_5fda>
+  <RimCoop.Msg.NoConstructorOf_0438>Нет конструктора для{SP}</RimCoop.Msg.NoConstructorOf_0438>
+  <RimCoop.Msg.WatchOfAFieldThatWas_a1bf>Слежение за незарегистрированным полем:{SP}</RimCoop.Msg.WatchOfAFieldThatWas_a1bf>
+  <RimCoop.Msg.CouldNotLoad_d490>Не удалось загрузить{SP}</RimCoop.Msg.CouldNotLoad_d490>
+  <RimCoop.Msg.CouldNotSave_43b6>Не удалось сохранить{SP}</RimCoop.Msg.CouldNotSave_43b6>
+  <RimCoop.Msg.HediffNoLongerExists_2e3a>Этого состояния здоровья больше нет</RimCoop.Msg.HediffNoLongerExists_2e3a>
+  <RimCoop.Msg.JobDriverWithoutAPawn_9982>Исполнитель дела без пешки</RimCoop.Msg.JobDriverWithoutAPawn_9982>
+  <RimCoop.Msg.NoLongerExists_00ff>Больше не существует:{SP}</RimCoop.Msg.NoLongerExists_00ff>
+  <RimCoop.Msg.ThePawnSJobHasChanged_ae41>Дело пешки изменилось</RimCoop.Msg.ThePawnSJobHasChanged_ae41>
+  <RimCoop.Msg.ThisDesignatorCannotBeSynchronized_c467>Этот инструмент нельзя синхронизировать</RimCoop.Msg.ThisDesignatorCannotBeSynchronized_c467>
+  <RimCoop.Msg.UnknownTab_e1e8>Неизвестная вкладка</RimCoop.Msg.UnknownTab_e1e8>
+  <RimCoop.Msg.UnknownWorker_d331>Неизвестный исполнитель</RimCoop.Msg.UnknownWorker_d331>
+  <RimCoop.Msg.WorkerWithoutADef_727a>Исполнитель без определения</RimCoop.Msg.WorkerWithoutADef_727a>
+  <RimCoop.Msg.AllowToolActionFailed_4518>Действие Allow Tool не удалось:{SP}</RimCoop.Msg.AllowToolActionFailed_4518>
+  <RimCoop.Msg.GuestsReloadFromTheHostS_fa2a>Гости перезагрузятся из игры хоста, когда хост закончит</RimCoop.Msg.GuestsReloadFromTheHostS_fa2a>
+  <RimCoop.Msg.StoppingTheSharedSimulation_d04d>Общая симуляция останавливается</RimCoop.Msg.StoppingTheSharedSimulation_d04d>
+  <RimCoop.Msg.BestAvailable_1f00>Лучшая из доступных</RimCoop.Msg.BestAvailable_1f00>
+  <RimCoop.Msg.HerbalOrWorse_43c8>Травяная или хуже</RimCoop.Msg.HerbalOrWorse_43c8>
+  <RimCoop.Msg.NoMedicine_c976>Без лекарств</RimCoop.Msg.NoMedicine_c976>
+  <RimCoop.Msg.NormalOrWorse_9881>Обычная или хуже</RimCoop.Msg.NormalOrWorse_9881>
+  <RimCoop.Msg.Colonists_0d83>Колонисты</RimCoop.Msg.Colonists_0d83>
+  <RimCoop.Msg.Prisoners_5836>Пленники</RimCoop.Msg.Prisoners_5836>
+  <RimCoop.Msg.Slaves_d27b>Рабы</RimCoop.Msg.Slaves_d27b>
+  <RimCoop.Msg.Independent_2285>Независимая</RimCoop.Msg.Independent_2285>
+  <RimCoop.Msg.UnlinkRetainSettings_bd09>Отвязать (сохранить настройки)</RimCoop.Msg.UnlinkRetainSettings_bd09>
+  <RimCoop.Msg.Crop_c5db>Культура</RimCoop.Msg.Crop_c5db>
+  <RimCoop.Msg.None_6eef>Нет</RimCoop.Msg.None_6eef>
+  <RimCoop.Msg.Letter_ee14>Письмо</RimCoop.Msg.Letter_ee14>
+  <RimCoop.Msg.Decisions_af2f>Решения</RimCoop.Msg.Decisions_af2f>
+  <RimCoop.Msg.Object_2883>Объект</RimCoop.Msg.Object_2883>
+  <RimCoop.Msg.Condition_2f49>Состояние</RimCoop.Msg.Condition_2f49>
+  <RimCoop.Msg.Material_d816>Материал</RimCoop.Msg.Material_d816>
+  <RimCoop.Msg.Description_55f8>Описание</RimCoop.Msg.Description_55f8>
+  <RimCoop.Msg.CurrentState_8e20>Текущее состояние</RimCoop.Msg.CurrentState_8e20>
+  <RimCoop.Msg.AdditionalState_4c38>Дополнительное состояние</RimCoop.Msg.AdditionalState_4c38>
+  <RimCoop.Msg.Quality_a60f>Качество</RimCoop.Msg.Quality_a60f>
+  <RimCoop.Msg.Work_0004>Работа</RimCoop.Msg.Work_0004>
+  <RimCoop.Msg.Idle_cc1e>Без дела</RimCoop.Msg.Idle_cc1e>
+  <RimCoop.Msg.Health_3703>Здоровье</RimCoop.Msg.Health_3703>
+  <RimCoop.Msg.Bleeding_756b>Кровотечение</RimCoop.Msg.Bleeding_756b>
+  <RimCoop.Msg.Confirm_04a2>Подтвердить</RimCoop.Msg.Confirm_04a2>
+  <RimCoop.Msg.Cancel_77df>Отмена</RimCoop.Msg.Cancel_77df>
+  <RimCoop.Msg.AnyMechanitor_af41>Любой механитор</RimCoop.Msg.AnyMechanitor_af41>
+  <RimCoop.Msg.SlavesOnly_dd5d>Только рабы</RimCoop.Msg.SlavesOnly_dd5d>
+  <RimCoop.Msg.MechsOnly_df33>Только механоиды</RimCoop.Msg.MechsOnly_df33>
+  <RimCoop.Msg.NonMechsOnly_2ab0>Только не механоиды</RimCoop.Msg.NonMechsOnly_2ab0>
+  <RimCoop.Msg.Anyone_9b56>Любой</RimCoop.Msg.Anyone_9b56>
+  <RimCoop.Msg.Unavailable_2c9c>Недоступно</RimCoop.Msg.Unavailable_2c9c>
+  <RimCoop.Msg.Research_be60>Исследовать</RimCoop.Msg.Research_be60>
+  <RimCoop.Msg.Colony_1758>Колония</RimCoop.Msg.Colony_1758>
+  <RimCoop.Msg.Encounter_225e>Встреча</RimCoop.Msg.Encounter_225e>
+  <RimCoop.Msg.Trade_b081>Торговля</RimCoop.Msg.Trade_b081>
+  <RimCoop.Msg.Trader_4e37>Торговец:{SP}</RimCoop.Msg.Trader_4e37>
+  <RimCoop.Msg.Buy_2b2f>Покупка:{SP}</RimCoop.Msg.Buy_2b2f>
+  <RimCoop.Msg.Caravan_41d1>Караван:{SP}</RimCoop.Msg.Caravan_41d1>
+  <RimCoop.Msg.Choose_78b7>Выбрать</RimCoop.Msg.Choose_78b7>
+  <RimCoop.Msg.AcceptQuest_3cc6>Принять задание</RimCoop.Msg.AcceptQuest_3cc6>
+  <RimCoop.Msg.Applied_a3e4>Выполнено</RimCoop.Msg.Applied_a3e4>
 </LanguageData>

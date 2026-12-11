@@ -33,10 +33,10 @@ public sealed class PolicyEditorWindow:Window {
   }else{
    foreach(var d in state.Drugs.Where(d=>search.Length==0||d.Label.IndexOf(search,StringComparison.OrdinalIgnoreCase)>=0)){if(Widgets.ButtonText(new Rect(0,y,width,30),d.Label+(drug==d.Def?" · "+CoopUi.T("Ui.Editing"):""))){drug=d.Def;fields.Clear();}y+=38;if(drug!=d.Def)continue;
     string[] labels={CoopUi.T("Ui.ForAddiction"),CoopUi.T("Ui.ForRecreation"),CoopUi.T("Ui.Scheduled")};bool[] flags={d.Addiction,d.Joy,d.Scheduled};for(int i=0;i<3;i++){int field=i;if(i==0&&!d.CanAddiction||i==1&&!d.CanJoy)continue;if(Widgets.ButtonText(new Rect(i*180,y,175,28),labels[i]+": "+(flags[i]?CoopUi.T("Ui.On_db3"):CoopUi.T("Ui.Off_da7"))))Send(PolicyEditAction.Drug,d.Def,field,flags[i]?0:1);}y+=38;
-    Numeric(new Rect(0,y,width,30),d.Def+"inventory","Carry in inventory (0–"+d.MaxInventory+")",d.Inventory,1,PolicyEditAction.Drug,3,d.Def);y+=35;
-    Numeric(new Rect(0,y,width,30),d.Def+"days","Every N days (0.1–25)",d.Days,100,PolicyEditAction.Drug,4,d.Def);y+=35;
-    Numeric(new Rect(0,y,width,30),d.Def+"mood","Only below mood %",d.Mood*100,1,PolicyEditAction.Drug,5,d.Def);y+=35;
-    Numeric(new Rect(0,y,width,30),d.Def+"joy","Only below recreation %",d.Recreation*100,1,PolicyEditAction.Drug,6,d.Def);y+=45;
+    Numeric(new Rect(0,y,width,30),d.Def+"inventory",CoopUi.T("Ui.CarryInInventory",d.MaxInventory),d.Inventory,1,PolicyEditAction.Drug,3,d.Def);y+=35;
+    Numeric(new Rect(0,y,width,30),d.Def+"days",CoopUi.T("Ui.EveryNDays"),d.Days,100,PolicyEditAction.Drug,4,d.Def);y+=35;
+    Numeric(new Rect(0,y,width,30),d.Def+"mood",CoopUi.T("Ui.OnlyBelowMood"),d.Mood*100,1,PolicyEditAction.Drug,5,d.Def);y+=35;
+    Numeric(new Rect(0,y,width,30),d.Def+"joy",CoopUi.T("Ui.OnlyBelowRecreation"),d.Recreation*100,1,PolicyEditAction.Drug,6,d.Def);y+=45;
    }
   }
   Widgets.EndScrollView();Widgets.Label(new Rect(0,r.height-40,r.width,35),Session.CommandStatus);
