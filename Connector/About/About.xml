@@ -3,7 +3,7 @@
   <name>RimCoop Connector</name>
   <author>STICKEERS</author>
   <packageId>stickeers.rimcoop.connector</packageId>
-  <modVersion>0.60.0</modVersion>
+  <modVersion>0.61.0</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -26,7 +26,7 @@
     <li>brrainz.harmony</li>
     <li>stickeers.rimcoop</li>
   </loadAfter>
-  <description>Co-op support of other mods for RimCoop. Put it right after RimCoop; both mods must have the same version. In development: for now it only checks that, and the support itself is still inside RimCoop.
+  <description>Co-op support of other mods for RimCoop: mods with the Multiplayer API, Allow Tool, Character Editor and others, the same randomness and time in mods' code, compatibility marks in the mod list. Put it right after RimCoop; both mods must have the same version.
 
-Поддержка сторонних модов для RimCoop. Ставьте сразу после RimCoop; версии обоих модов должны совпадать. В разработке: пока он только проверяет это, а сама поддержка ещё внутри RimCoop.</description>
+Поддержка сторонних модов для RimCoop: моды с Multiplayer API, Allow Tool, Character Editor и другие, одинаковые случайность и время в коде модов, отметки совместимости в списке модов. Ставьте сразу после RimCoop; версии обоих модов должны совпадать.</description>
 </ModMetaData>
