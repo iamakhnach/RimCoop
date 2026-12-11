@@ -348,20 +348,20 @@
 
   <mod packageId="Andromeda.NiceBillTab" steamId="3520130671" status="Limited">
     <name>Nice Bill Tab</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): правки заказов во вкладке, новый заказ с материалом и названием, перетаскивание и вставка синхронизированы. Вставленный заказ встаёт в конец списка. Вставка через Better Workbench Management не разбиралась. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.63): bill edits in the tab, a new bill with its material and name, dragging and pasting are synchronized. A pasted bill goes to the end of the list. Pasting through Better Workbench Management was not examined. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): правки заказов во вкладке, новый заказ с материалом и названием, перетаскивание и вставка синхронизированы. Вставленный заказ встаёт в конец списка. Вставка через Better Workbench Management не разбиралась. Проверено разбором кода и парным прогоном хост + гость на одном Mac (RimWorld 1.7): гость вызвал методы мода, результат совпал у хоста, рассинхрона нет. Нажатия на самой вкладке (правка полей, перетаскивание) и Windows не проверялись.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.63): bill edits in the tab, a new bill with its material and name, dragging and pasting are synchronized. A pasted bill goes to the end of the list. Pasting through Better Workbench Management was not examined. Checked by reading the code and by a paired host + guest run on one Mac (RimWorld 1.7): the guest called the mod's methods, the result matched on the host, no desync. Clicks on the tab itself (editing fields, dragging) and Windows were not checked.</note>
   </mod>
 
   <mod packageId="Andromeda.NiceHealthTab" steamId="3328729902" status="Limited">
     <name>Nice Health Tab</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): пауза и порядок операций, самолечение и еда синхронизированы, добавление и удаление операций идут через общую синхронизацию. Меню разработчика самого мода не синхронизировано: не пользуйтесь им в коопе. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.63): suspending and reordering operations, self-tend and food are synchronized; adding and removing operations use the general synchronization. The mod's own developer menu is not synchronized: do not use it in co-op. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): пауза и порядок операций, самолечение и еда синхронизированы, добавление и удаление операций идут через общую синхронизацию. Меню разработчика самого мода не синхронизировано: не пользуйтесь им в коопе. Проверено разбором кода и парным прогоном хост + гость на одном Mac (RimWorld 1.7): гость вызвал методы мода, результат совпал у хоста, рассинхрона нет. Нажатия на самой вкладке (правка полей, перетаскивание) и Windows не проверялись.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.63): suspending and reordering operations, self-tend and food are synchronized; adding and removing operations use the general synchronization. The mod's own developer menu is not synchronized: do not use it in co-op. Checked by reading the code and by a paired host + guest run on one Mac (RimWorld 1.7): the guest called the mod's methods, the result matched on the host, no desync. Clicks on the tab itself (editing fields, dragging) and Windows were not checked.</note>
   </mod>
 
   <mod packageId="Andromeda.HelpMeBuild" steamId="3534699220" status="Limited">
     <name>Help me build</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): кнопка отправляет одну общую команду, заказы создаются у всех одинаково. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.63): the button sends one shared command, every player gets the same bills. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): кнопка отправляет одну общую команду, заказы создаются у всех одинаково. Проверено разбором кода и парным прогоном хост + гость на одном Mac (RimWorld 1.7): гость вызвал методы мода, результат совпал у хоста, рассинхрона нет. Нажатия на самой вкладке (правка полей, перетаскивание) и Windows не проверялись.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.63): the button sends one shared command, every player gets the same bills. Checked by reading the code and by a paired host + guest run on one Mac (RimWorld 1.7): the guest called the mod's methods, the result matched on the host, no desync. Clicks on the tab itself (editing fields, dragging) and Windows were not checked.</note>
   </mod>
 
   <mod packageId="Andromeda.UsefulMarks" steamId="3506573327" status="Limited">

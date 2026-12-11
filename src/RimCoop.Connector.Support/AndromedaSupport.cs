@@ -163,7 +163,8 @@ internal static class AndromedaSupport {
   if (target == null || !target.Spawned) return;
   object? needed = target is Blueprint_Build blueprint ? blueprintNeeds!.Invoke(null, new object[] { blueprint, blueprint.TotalMaterialCost() })
    : target is Frame frame ? frameNeeds!.Invoke(null, new object[] { frame }) : null;
-  if (needed != null) makeBills!.Invoke(null, new object[] { target.Map, needed, target.Position });
+  if (needed == null) return;
+  makeBills!.Invoke(null, new object[] { target.Map, needed, target.Position });
  }
 
  // ---- Useful Marks -------------------------------------------------------------------------
