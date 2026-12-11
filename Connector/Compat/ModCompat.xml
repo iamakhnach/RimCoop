@@ -346,4 +346,100 @@
     <note lang="English">Synchronized by a Multiplayer Compatibility module — install it (RimCoop loads it without the Multiplayer mod and ships the Multiplayer API 0.6 it needs, since 0.24). Without it the game may desync. Co-op QA run (host and guest, 17 mods): the module loads, the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
 
+  <mod packageId="Andromeda.NiceBillTab" steamId="3520130671" status="Limited">
+    <name>Nice Bill Tab</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): правки заказов во вкладке, новый заказ с материалом и названием, перетаскивание и вставка синхронизированы. Вставленный заказ встаёт в конец списка. Вставка через Better Workbench Management не разбиралась. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.63): bill edits in the tab, a new bill with its material and name, dragging and pasting are synchronized. A pasted bill goes to the end of the list. Pasting through Better Workbench Management was not examined. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.NiceHealthTab" steamId="3328729902" status="Limited">
+    <name>Nice Health Tab</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): пауза и порядок операций, самолечение и еда синхронизированы, добавление и удаление операций идут через общую синхронизацию. Меню разработчика самого мода не синхронизировано: не пользуйтесь им в коопе. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.63): suspending and reordering operations, self-tend and food are synchronized; adding and removing operations use the general synchronization. The mod's own developer menu is not synchronized: do not use it in co-op. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.HelpMeBuild" steamId="3534699220" status="Limited">
+    <name>Help me build</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.63): кнопка отправляет одну общую команду, заказы создаются у всех одинаково. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.63): the button sends one shared command, every player gets the same bills. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.UsefulMarks" steamId="3506573327" status="Limited">
+    <name>Useful Marks</name>
+    <note lang="Russian">Сам объявляет синхронизацию через Multiplayer API. Connector (0.63) оставляет чтение настроек метки локальным. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Declares its own synchronization through the Multiplayer API. The Connector (0.63) keeps reading a mark's settings local. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.StackGap" steamId="3071298014" status="Limited">
+    <name>Stack gap</name>
+    <note lang="Russian">Сам объявляет синхронизацию настроек склада через Multiplayer API. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Declares the synchronization of its storage settings through the Multiplayer API. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.NiceResearchTab" steamId="3773496046" status="Limited">
+    <name>Nice Research Tab</name>
+    <note lang="Russian">Очередь исследований объявлена через Multiplayer API, выбор проекта идёт через общую синхронизацию. Отладочные кнопки мода не проверялись. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">The research queue is declared through the Multiplayer API, picking a project uses the general synchronization. The mod's debug buttons were not checked. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.PackableContainers" steamId="3079237715" status="Limited">
+    <name>Packable Containers</name>
+    <note lang="Russian">Переключатель упаковки объявлен через Multiplayer API, остальное выполняется в симуляции. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">The packing toggle is declared through the Multiplayer API, the rest runs in the simulation. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.NicePlantsMenu" steamId="3685058533" status="Limited">
+    <name>Nice Plants Menu</name>
+    <note lang="Russian">Выбор растения идёт через общую синхронизацию. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Picking a plant uses the general synchronization. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.NoMoreWeaponsBloat" steamId="3069777660" status="Limited">
+    <name>No more weapons bloat</name>
+    <note lang="Russian">Работает внутри общей симуляции; настройки (Mod_*.xml) должны совпадать, RimCoop их сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Runs inside the shared simulation; the settings (Mod_*.xml) must match, RimCoop compares them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.FragileArmor" steamId="3545831987" status="Limited">
+    <name>Fragile Armor</name>
+    <note lang="Russian">Работает внутри общей симуляции; настройки (Mod_*.xml) должны совпадать, RimCoop их сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Runs inside the shared simulation; the settings (Mod_*.xml) must match, RimCoop compares them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.Unburned" steamId="3538336699" status="Limited">
+    <name>Unburned</name>
+    <note lang="Russian">Работает внутри общей симуляции; настройки (Mod_*.xml) должны совпадать, RimCoop их сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Runs inside the shared simulation; the settings (Mod_*.xml) must match, RimCoop compares them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.PawnQuickInfo" steamId="3078081326" status="Limited">
+    <name>Pawn quick info</name>
+    <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.LegendaryBoss" steamId="3538894636" status="Limited">
+    <name>Legendary Boss</name>
+    <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.Busywork" steamId="3775253009" status="Limited">
+    <name>Busywork</name>
+    <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.AmmoReadout" steamId="3788225671" status="Limited">
+    <name>Ammo Readout</name>
+    <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="Andromeda.MilkyWay" steamId="3773448562" status="Limited">
+    <name>Milky Way</name>
+    <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
 </ModCompat>

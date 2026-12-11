@@ -48,6 +48,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
   GearMarkSupport.Register();
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
+  AndromedaSupport.Register();
   if (ModSupport.Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
  }
 

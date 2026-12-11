@@ -97,10 +97,24 @@ Multiplayer API 0.6. Без MP Compat эти моды могут давать р
 Style Inventory, HugsLib): там, где RimCoop поддерживает мод сам, он уступает модулю, чтобы не было двойных команд.
 Модуль для Smarter Construction написан под старую версию мода и не срабатывает — её кэши очищает RimCoop.
 
+## Моды Андромеды (разбор кода, RimWorld 1.7, в кооп-игре не запускались)
+
+| Мод | Что с синхронизацией |
+|---|---|
+| Nice Bill Tab | Connector 0.63: правки, новые заказы, перетаскивание и вставка (вставленный заказ встаёт в конец) |
+| Nice Health Tab | Connector 0.63: пауза и порядок операций; меню разработчика мода не синхронизировано |
+| Help me build | Connector 0.63: кнопка отправляет общую команду |
+| Useful Marks, Stack gap, Packable Containers, Nice Research Tab | объявляют синхронизацию сами (Multiplayer API) |
+| Nice Inventory Tab | поддержан с 0.24, см. таблицу выше |
+| Nice Plants Menu | идёт через общую синхронизацию игры |
+| No more weapons bloat, Fragile Armor, Unburned | симуляция; настройки должны совпадать |
+| Pawn quick info, Legendary Boss, Busywork, Ammo Readout, Milky Way | только интерфейс и отрисовка |
+| Nice Facial Animation, Nice Hands Retexture, Nice Short Female Hairs | без своего кода |
+
 ## Поддерживают Multiplayer API сами
 
 Эти моды объявляют свою синхронизацию сами, RimCoop её выполняет (метка `MP` в окне модов): Combat Extended
-(сборка `MultiplayerCompat`), Fortified Features Framework, Nice Health Tab, Packable Containers, Adaptive Storage
+(сборка `MultiplayerCompat`), Fortified Features Framework, Packable Containers, Adaptive Storage
 Framework. В совместной игре с RimCoop не проверялись (кроме Adaptive Storage — кооп-прогон).
 
 ## Точечные исправления RimCoop без полной проверки мода

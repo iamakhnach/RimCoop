@@ -56,6 +56,9 @@ internal static class GizmoInput {
  internal enum Kind { Replay, LocalUi, Unsupported }
  static readonly Dictionary<string, Kind> kinds = new Dictionary<string, Kind>(StringComparer.Ordinal);
 
+ /// <summary>A button whose action sends its own command (RimCoop Connector): pressed on this computer only.</summary>
+ internal static void ForceLocal(Command c) => kinds[KeyOf(c)] = Kind.LocalUi;
+
  internal static Kind Classify(Command c) {
   string key = KeyOf(c);
   if (kinds.TryGetValue(key, out var known)) return known;
