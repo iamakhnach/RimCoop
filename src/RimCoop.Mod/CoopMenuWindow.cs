@@ -332,18 +332,22 @@ public sealed class CoopMenuWindow : Window {
     Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.22f));
     Widgets.DrawHighlightIfMouseover(row);
     string label = h.Address + (SteamTransport.TryParseAddress(h.Address, out _) ? "" : ":" + h.Port);
-    Widgets.Label(new Rect(row.x + 8f, row.y + 4f, row.width * 0.5f, 24f), label.Truncate(row.width * 0.5f));
-    GUI.color = Subtle;
-    Widgets.Label(new Rect(row.x + row.width * 0.5f, row.y + 4f, row.width * 0.5f - 130f, 24f), (h.When == DateTime.MinValue ? "" : h.When.ToString("g")).Truncate(row.width * 0.5f - 130f));
-    GUI.color = Color.white;
+    // The button names the host, so it is as wide as its text needs, up to half of the row.
+    string goText = JoinText(h.Name);
+    float goWidth = Mathf.Clamp(Text.CalcSize(goText).x + 16f, 96f, row.width * 0.5f);
+    float goX = row.xMax - 30f - goWidth, labelWidth = Math.Min(row.width * 0.5f, goX - row.x - 16f);
+    Widgets.Label(new Rect(row.x + 8f, row.y + 4f, labelWidth, 24f), label.Truncate(labelWidth));
+    float dateWidth = goX - row.x - labelWidth - 16f;
+    string date = h.When == DateTime.MinValue ? "" : h.When.ToString("g");
+    if (dateWidth > 60f) { GUI.color = Subtle; Widgets.Label(new Rect(row.x + labelWidth + 12f, row.y + 4f, dateWidth, 24f), date.Truncate(dateWidth)); GUI.color = Color.white; }
     // A click on the row fills the fields; "Join" goes in at once: a host that knows this player lets it in
     // without the code (or asks its player), the code typed below is sent too.
-    var fill = new Rect(row.x, row.y, row.width - 130f, row.height);
+    var fill = new Rect(row.x, row.y, goX - row.x - 4f, row.height);
     TooltipHandler.TipRegion(fill, T("JoinRecentFill"));
     if (Widgets.ButtonInvisible(fill) && !busy) { JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = ""; }
-    var go = new Rect(row.xMax - 126f, row.y + 2f, 96f, 24f);
+    var go = new Rect(goX, row.y + 2f, goWidth, 24f);
     TooltipHandler.TipRegion(go, T("JoinRecentGoTip"));
-    if (Widgets.ButtonText(go, T("Join"), active: !busy && !inGame) && !busy && !inGame) {
+    if (Widgets.ButtonText(go, goText.Truncate(goWidth - 8f), active: !busy && !inGame) && !busy && !inGame) {
      JoinAddress = h.Address; JoinPort = h.Port; pasteNote = ""; JoinHelpers.ResetProbe(); error = "";
      bool viaSteam = SteamTransport.TryParseAddress(h.Address, out _);
      try {
@@ -465,7 +469,9 @@ public sealed class CoopMenuWindow : Window {
   bool enter = joinOnEnter; joinOnEnter = false;
   if (inGame) { TooltipHandler.TipRegion(button, T("JoinFromMenu")); PrimaryButton(button, T("Join"), false); return; }
   if (busy) { if (BigButton(button, T("Cancel"))) Session.Stop(); return; }
-  if (!PrimaryButton(button, T("Join"), problem.Length == 0) && !(enter && problem.Length == 0)) return;
+  // The typed address is one joined before: say whom the button joins.
+  string joinText = JoinText(JoinHelpers.HostName(recent, address, steam ? "" : effectivePort));
+  if (!PrimaryButton(button, joinText.Truncate(button.width - 16f), problem.Length == 0) && !(enter && problem.Length == 0)) return;
   int p = 0;
   if (!steam) p = int.Parse(effectivePort);
   try {
@@ -476,6 +482,8 @@ public sealed class CoopMenuWindow : Window {
   }
   catch (Exception e) { error = e.Message; }
  }
+
+ static string JoinText(string hostName) => hostName.Length > 0 ? T("JoinTo", hostName) : T("Join");
 
  // Enter on the join tab joins (the window does not close on Enter).
  bool joinOnEnter;

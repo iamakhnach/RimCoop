@@ -95,6 +95,9 @@ public static partial class Session {
   if (frame.Kind != Kind.Roster) return false;
   roster = RosterWire.Decode(frame.Payload, out var cheats);
   HostGuestCheats = cheats;
+  // The list comes every two seconds; the settings are written only when the name is new.
+  var host = roster.FirstOrDefault(e => e.Host);
+  if (host != null && joinTarget != null) JoinHelpers.NameHost(joinTarget.Address, joinTarget.Port, host.Name);
   return true;
  }
 

@@ -33,6 +33,7 @@
   <RimCoop.JoinRecent>Вы подключались раньше</RimCoop.JoinRecent>
   <RimCoop.JoinRecentUse>Выбрать</RimCoop.JoinRecentUse>
   <RimCoop.JoinRecentForget>Убрать из списка</RimCoop.JoinRecentForget>
+  <RimCoop.JoinTo>Подключиться к {0}</RimCoop.JoinTo>
   <RimCoop.JoinPortFromAddress>порт {0} взят из адреса</RimCoop.JoinPortFromAddress>
   <RimCoop.JoinPortDefault>Вернуть {0}</RimCoop.JoinPortDefault>
   <RimCoop.JoinCheck>Проверить связь</RimCoop.JoinCheck>

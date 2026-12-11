@@ -33,6 +33,7 @@
   <RimCoop.JoinRecent>Hosts you joined before</RimCoop.JoinRecent>
   <RimCoop.JoinRecentUse>Use</RimCoop.JoinRecentUse>
   <RimCoop.JoinRecentForget>Remove from the list</RimCoop.JoinRecentForget>
+  <RimCoop.JoinTo>Join {0}</RimCoop.JoinTo>
   <RimCoop.JoinPortFromAddress>port {0} taken from the address</RimCoop.JoinPortFromAddress>
   <RimCoop.JoinPortDefault>Reset to {0}</RimCoop.JoinPortDefault>
   <RimCoop.JoinCheck>Check connection</RimCoop.JoinCheck>

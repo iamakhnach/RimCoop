@@ -102,7 +102,7 @@ internal static class JoinHelpers {
 
  // ---- hosts joined before ----
 
- internal sealed class Recent { public string Address = ""; public string Port = ""; public DateTime When; }
+ internal sealed class Recent { public string Address = ""; public string Port = ""; public DateTime When; public string Name = ""; }
  const int MaxRecent = 5;
 
  internal static List<Recent> RecentHosts() {
@@ -111,23 +111,41 @@ internal static class JoinHelpers {
    var p = line.Split('|');
    if (p.Length < 3 || p[0].Length == 0) continue;
    long.TryParse(p[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out long ticks);
-   list.Add(new Recent { Address = p[0], Port = p[1], When = ticks > 0 ? new DateTime(ticks, DateTimeKind.Utc).ToLocalTime() : DateTime.MinValue });
+   list.Add(new Recent { Address = p[0], Port = p[1], When = ticks > 0 ? new DateTime(ticks, DateTimeKind.Utc).ToLocalTime() : DateTime.MinValue, Name = p.Length > 3 ? string.Join("|", p.Skip(3)) : "" });
   }
   return list;
  }
 
  static void Save(List<Recent> list) {
-  RimCoopSettings.Current.recentHosts = string.Join("\n", list.Take(MaxRecent).Select(r => r.Address + "|" + r.Port + "|" + r.When.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture)));
+  RimCoopSettings.Current.recentHosts = string.Join("\n", list.Take(MaxRecent).Select(r => r.Address + "|" + r.Port + "|" + r.When.ToUniversalTime().Ticks.ToString(CultureInfo.InvariantCulture) + "|" + r.Name));
   try { RimCoopSettings.Current.Write(); } catch (Exception e) { Log.Warning("[RimCoop] Could not save recent hosts: " + e.Message); }
  }
 
  internal static void Remember(string address, string port) {
-  var list = RecentHosts().Where(r => !(r.Address == address && r.Port == port)).ToList();
-  list.Insert(0, new Recent { Address = address, Port = port, When = DateTime.Now });
+  var known = RecentHosts();
+  string name = known.FirstOrDefault(r => r.Address == address && r.Port == port)?.Name ?? "";
+  var list = known.Where(r => !(r.Address == address && r.Port == port)).ToList();
+  list.Insert(0, new Recent { Address = address, Port = port, When = DateTime.Now, Name = name });
   Save(list);
  }
 
  internal static void Forget(Recent recent) => Save(RecentHosts().Where(r => !(r.Address == recent.Address && r.Port == recent.Port)).ToList());
+
+ /// <summary>The host's player name, known once connected: saved with the remembered host.</summary>
+ internal static void NameHost(string address, int port, string name) {
+  if (name.Length == 0) return;
+  var list = RecentHosts();
+  var found = list.FirstOrDefault(r => SameHost(r, address, port.ToString(CultureInfo.InvariantCulture)));
+  if (found == null || found.Name == name) return;
+  found.Name = name;
+  Save(list);
+ }
+
+ /// <summary>The name of a host joined before; empty when this address is not remembered or has no name yet.</summary>
+ internal static string HostName(List<Recent> recent, string address, string port) => recent.FirstOrDefault(r => SameHost(r, address, port))?.Name ?? "";
+
+ // A Steam address has no port.
+ static bool SameHost(Recent r, string address, string port) => r.Address == address && (r.Port == port || SteamTransport.TryParseAddress(address, out _));
 
  // ---- does the host answer? ----
 
