@@ -939,6 +939,59 @@
   <RimCoop.MiniMap.CollapseTip>Свернуть или развернуть</RimCoop.MiniMap.CollapseTip>
   <RimCoop.MiniMap.HideUiTip>Скрыть кнопки и панели: останется только карта</RimCoop.MiniMap.HideUiTip>
   <RimCoop.MiniMap.ShowUiTip>Показать кнопки и панели</RimCoop.MiniMap.ShowUiTip>
+  <RimCoop.MM.Open>Настроить мини-карту…</RimCoop.MM.Open>
+  <RimCoop.MM.OpenTip>Настройки мини-карты (то же по правому клику на заголовке)</RimCoop.MM.OpenTip>
+  <RimCoop.MM.Note>Всё это только на вашем экране и ни на что не влияет в игре. Если спрятать все кнопки, окно настроек открывается правым кликом по заголовку мини-карты или из настроек мода.</RimCoop.MM.Note>
+  <RimCoop.MM.Panel>Окно</RimCoop.MM.Panel>
+  <RimCoop.MM.Picture>Картинка</RimCoop.MM.Picture>
+  <RimCoop.MM.Marks>Отметки</RimCoop.MM.Marks>
+  <RimCoop.MM.Style>Стиль</RimCoop.MM.Style>
+  <RimCoop.MM.Reset>Сбросить</RimCoop.MM.Reset>
+  <RimCoop.MM.Clean>Чистая карта</RimCoop.MM.Clean>
+  <RimCoop.MM.mmTitle>Заголовок «Карта»</RimCoop.MM.mmTitle>
+  <RimCoop.MM.mmBtnSettings>Кнопка настроек «...»</RimCoop.MM.mmBtnSettings>
+  <RimCoop.MM.mmBtnSize>Кнопка размера S/M/L</RimCoop.MM.mmBtnSize>
+  <RimCoop.MM.mmBtnBare>Кнопка «UI» (только карта)</RimCoop.MM.mmBtnBare>
+  <RimCoop.MM.mmBtnCollapse>Кнопка свернуть</RimCoop.MM.mmBtnCollapse>
+  <RimCoop.MM.mmStats>Плитки: колонисты, враги, масштаб</RimCoop.MM.mmStats>
+  <RimCoop.MM.mmTools>Ряд кнопок под картой</RimCoop.MM.mmTools>
+  <RimCoop.MM.mmToolZoom>Кнопки «-» и «+»</RimCoop.MM.mmToolZoom>
+  <RimCoop.MM.mmToolEnemy>Кнопка «Враг»</RimCoop.MM.mmToolEnemy>
+  <RimCoop.MM.mmToolPing>Кнопка «Пинг»</RimCoop.MM.mmToolPing>
+  <RimCoop.MM.mmToolAnimals>Кнопка «Звери»</RimCoop.MM.mmToolAnimals>
+  <RimCoop.MM.mmPlayers>Список игроков</RimCoop.MM.mmPlayers>
+  <RimCoop.MM.miniMapBare>Показывать только картинку</RimCoop.MM.miniMapBare>
+  <RimCoop.MM.mmNorth>Метка севера</RimCoop.MM.mmNorth>
+  <RimCoop.MM.mmReadout>Подпись под мышью (местность и клетка)</RimCoop.MM.mmReadout>
+  <RimCoop.MM.mmCameraFrame>Рамка вашей камеры</RimCoop.MM.mmCameraFrame>
+  <RimCoop.MM.mmHoverFrame>Рамка под мышью</RimCoop.MM.mmHoverFrame>
+  <RimCoop.MM.mmInset>Обзор всей карты в углу</RimCoop.MM.mmInset>
+  <RimCoop.MM.mmShade>Затемнение по краям</RimCoop.MM.mmShade>
+  <RimCoop.MM.mmCursors>Курсоры других игроков</RimCoop.MM.mmCursors>
+  <RimCoop.MM.mmPings>Пинги</RimCoop.MM.mmPings>
+  <RimCoop.MM.mmColonists>Колонисты</RimCoop.MM.mmColonists>
+  <RimCoop.MM.mmEnemies>Враги</RimCoop.MM.mmEnemies>
+  <RimCoop.MM.mmOthers>Гости и прочие</RimCoop.MM.mmOthers>
+  <RimCoop.MM.miniMapAnimals>Звери</RimCoop.MM.miniMapAnimals>
+  <RimCoop.MM.mmFires>Огонь</RimCoop.MM.mmFires>
+  <RimCoop.MM.MapStyle>Стиль карты</RimCoop.MM.MapStyle>
+  <RimCoop.MM.FrameStyle>Рамка</RimCoop.MM.FrameStyle>
+  <RimCoop.MM.MarkerStyle>Форма отметок</RimCoop.MM.MarkerStyle>
+  <RimCoop.MM.MarkerScale>Размер отметок</RimCoop.MM.MarkerScale>
+  <RimCoop.MM.PanelAlpha>Прозрачность окна</RimCoop.MM.PanelAlpha>
+  <RimCoop.MM.MapStyle.Classic>Классика</RimCoop.MM.MapStyle.Classic>
+  <RimCoop.MM.MapStyle.Dark>Тёмная</RimCoop.MM.MapStyle.Dark>
+  <RimCoop.MM.MapStyle.Gray>Чёрно-белая</RimCoop.MM.MapStyle.Gray>
+  <RimCoop.MM.MapStyle.Blueprint>Чертёж</RimCoop.MM.MapStyle.Blueprint>
+  <RimCoop.MM.MapStyle.Sepia>Сепия</RimCoop.MM.MapStyle.Sepia>
+  <RimCoop.MM.MapStyle.Vivid>Яркая</RimCoop.MM.MapStyle.Vivid>
+  <RimCoop.MM.FrameStyle.Accent>Золотая, враги мигают</RimCoop.MM.FrameStyle.Accent>
+  <RimCoop.MM.FrameStyle.Thin>Тонкая</RimCoop.MM.FrameStyle.Thin>
+  <RimCoop.MM.FrameStyle.None>Без рамки</RimCoop.MM.FrameStyle.None>
+  <RimCoop.MM.MarkerStyle.Dot>Точка</RimCoop.MM.MarkerStyle.Dot>
+  <RimCoop.MM.MarkerStyle.Square>Квадрат</RimCoop.MM.MarkerStyle.Square>
+  <RimCoop.MM.MarkerStyle.Diamond>Ромб</RimCoop.MM.MarkerStyle.Diamond>
+  <RimCoop.MM.MarkerStyle.Ring>Кольцо</RimCoop.MM.MarkerStyle.Ring>
   <RimCoop.MiniMap.ZoomOutTip>Отдалить</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Приблизить</RimCoop.MiniMap.ZoomInTip>
   <RimCoop.MiniMap.HomeTip>К колонистам</RimCoop.MiniMap.HomeTip>

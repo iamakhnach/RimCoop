@@ -395,7 +395,7 @@ internal static class QaFeatures {
     var spot = T("craftspot") as Building_WorkTable ?? throw new Exception("no crafting spot: " + Err("craftspot"));
     var utils = AccessTools.TypeByName("NiceBillTab.Utils") ?? throw new Exception("Nice Bill Tab is not loaded");
     var add = AccessTools.Method(utils, "TryAddBillToQueue") ?? throw new Exception("TryAddBillToQueue missing");
-    var recipe = spot.def.AllRecipes.Where(r => r.AvailableNow).OrderBy(r => r.defName).Last();
+    var recipe = spot.def.AllRecipes.Where(r => r.AvailableNow && r.products.Count > 0).OrderBy(r => r.defName).Last();
     ids["newRecipe"] = DefDatabase<RecipeDef>.AllDefsListForReading.IndexOf(recipe);
     AsPlayer(() => add.Invoke(null, new object[] { spot, recipe, 5, spot.Map }));   // "add 5" in the mod's recipe list
     return recipe.defName + " x5 on " + Id(spot);
@@ -426,7 +426,7 @@ internal static class QaFeatures {
     return "selfTend " + (ids["nhtSelfTend"] == 1) + ", food policy " + policy.id + ", operation 0 paused";
    } },
    Verify = () => { var p = EditAddress.FindThing(ids.TryGetValue("nhtPawn", out int id) ? id : -1) as Pawn; bool ok = p != null && p.playerSettings.selfTend == (ids["nhtSelfTend"] == 1) && p.foodRestriction.CurrentFoodPolicy.id == ids["nhtPolicy"] && p.BillStack.Bills.Count > 0 && p.BillStack.Bills[0].suspended; return (ok, "selfTend=" + p?.playerSettings.selfTend + " policy=" + p?.foodRestriction.CurrentFoodPolicy.id + " suspended=" + p?.BillStack.Bills.FirstOrDefault()?.suspended); },
-   State = () => { var p = EditAddress.FindThing(ids.TryGetValue("nhtPawn", out int id) ? id : -1) as Pawn; return p == null ? "-" : p.playerSettings.selfTend + "/" + p.foodRestriction.CurrentFoodPolicy.id + "/" + string.Join(",", p.BillStack.Bills.Select(b => b.recipe.defName + ":" + b.suspended)); },
+   State = () => { var p = Map.mapPawns.FreeColonistsSpawned.OrderBy(x => x.thingIDNumber).Last(); return p == null ? "-" : p.playerSettings.selfTend + "/" + p.foodRestriction.CurrentFoodPolicy.id + "/" + string.Join(",", p.BillStack.Bills.Select(b => b.recipe.defName + ":" + b.suspended)); },
   });
   f.Add(new Feature {
    Name = "f-andromeda-help-me-build", Need = "mod:Andromeda.HelpMeBuild", Setup = "helpbuild",
@@ -434,7 +434,8 @@ internal static class QaFeatures {
     var blueprint = T("helpBlueprint") ?? throw new Exception("no blueprint: " + Err("helpbuild"));
     ids["helpBillsBefore"] = TableBills();
     Select(blueprint);
-    var button = GizmoInput.Track(blueprint).OfType<Command_Action>().FirstOrDefault(c => c.action?.Method.DeclaringType?.FullName?.Contains("AndromedaSupport") == true) ?? throw new Exception("the mod's button is not on the blueprint (or not replaced by RimCoop Connector)");
+    var gizmos = GizmoInput.Track(blueprint).ToList();
+    var button = gizmos.OfType<Command_Action>().FirstOrDefault(c => c.action?.Method.DeclaringType?.FullName?.Contains("AndromedaSupport") == true) ?? throw new Exception("the mod's button is not on the blueprint (or not replaced by RimCoop Connector); mod Active=" + AccessTools.Field(AccessTools.TypeByName("HelpMeBuild.GizmoPatchBlueprint"), "Active")?.GetValue(null) + " cached=" + (AccessTools.Field(AccessTools.TypeByName("HelpMeBuild.GizmoPatchBlueprint"), "cachedIngredients")?.GetValue(null) as System.Collections.ICollection)?.Count + " cost=" + string.Join(",", (blueprint as Blueprint_Build)?.TotalMaterialCost().Select(c => c.thingDef.defName + c.count) ?? new string[0]) + "; gizmos: " + string.Join(" | ", gizmos.Select(g => g.GetType().Name + ":" + (g as Command)?.defaultLabel + ":" + ((g as Command_Action)?.action?.Method.DeclaringType?.FullName))));
     button.ProcessInput(new Event());   // the gizmo grid's press
     return "pressed (kind " + GizmoInput.Classify(button) + ")";
    } },
@@ -1026,7 +1027,7 @@ internal static class QaFeatures {
    case "helpbuild": {
     SpawnNear(Def("TableMachining"), null, near, Faction.OfPlayer);
     var cell = FreeCell(near, 1, 1, 15f, 2f);
-    var blueprint = GenConstruct.PlaceBlueprintForBuild(Def("Battery"), cell, map, Rot4.North, Faction.OfPlayer, null);
+    var blueprint = GenConstruct.PlaceBlueprintForBuild(Def("SolarGenerator"), cell, map, Rot4.North, Faction.OfPlayer, null);
     ids["helpBlueprint"] = blueprint.thingIDNumber;
     return null;
    }

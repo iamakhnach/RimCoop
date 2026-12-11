@@ -43,6 +43,9 @@ internal static class MiniMapDetail {
    for (int x = (int)(view.X / level.Chunk); x <= (int)((view.X + view.Width - 0.01f) / level.Chunk); x++) yield return (x, z);
  }
 
+ /// <summary>The map style changed: every chunk is drawn again.</summary>
+ internal static void Reset() { foreach (var each in levels) Drop(each, each.Pieces.Keys); }
+
  /// <summary>Draws missing chunks for up to a few milliseconds a frame, then keeps the visible ones fresh.</summary>
  internal static void Update(Map map, MiniMapView view, int detail) {
   if (map != drawn) { foreach (var each in levels) Drop(each, each.Pieces.Keys); drawn = map; }
@@ -185,6 +188,7 @@ internal static class MiniMapDetail {
   sprites.Sort((a, b) => a.Layer != b.Layer ? a.Layer.CompareTo(b.Layer) : b.Z.CompareTo(a.Z));
   foreach (var s in sprites) Lay(pixels, width, height, x0, z0, Scale, s);
   Fog(map, x0, z0, width, height, Scale, pixels);
+  if (MiniMap.StyleOn) for (int i = 0; i < pixels.Length; i++) pixels[i] = MiniMap.Styled(pixels[i]);
 
   if (!level.Pieces.TryGetValue(key, out var piece)) {
    var tex = new Texture2D(width, height, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, wrapMode = TextureWrapMode.Clamp };

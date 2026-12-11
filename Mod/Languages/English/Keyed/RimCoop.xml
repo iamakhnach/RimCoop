@@ -939,6 +939,59 @@
   <RimCoop.MiniMap.CollapseTip>Collapse or expand</RimCoop.MiniMap.CollapseTip>
   <RimCoop.MiniMap.HideUiTip>Hide the buttons and panels: only the map stays</RimCoop.MiniMap.HideUiTip>
   <RimCoop.MiniMap.ShowUiTip>Show the buttons and panels</RimCoop.MiniMap.ShowUiTip>
+  <RimCoop.MM.Open>Minimap settings…</RimCoop.MM.Open>
+  <RimCoop.MM.OpenTip>Minimap settings (also right click on the title)</RimCoop.MM.OpenTip>
+  <RimCoop.MM.Note>All of this is only on your screen and changes nothing in the game. If every button is hidden, the settings open with a right click on the minimap title or from the mod settings.</RimCoop.MM.Note>
+  <RimCoop.MM.Panel>Window</RimCoop.MM.Panel>
+  <RimCoop.MM.Picture>Picture</RimCoop.MM.Picture>
+  <RimCoop.MM.Marks>Marks</RimCoop.MM.Marks>
+  <RimCoop.MM.Style>Style</RimCoop.MM.Style>
+  <RimCoop.MM.Reset>Reset</RimCoop.MM.Reset>
+  <RimCoop.MM.Clean>Clean map</RimCoop.MM.Clean>
+  <RimCoop.MM.mmTitle>"Map" title</RimCoop.MM.mmTitle>
+  <RimCoop.MM.mmBtnSettings>Settings button "..."</RimCoop.MM.mmBtnSettings>
+  <RimCoop.MM.mmBtnSize>Size button S/M/L</RimCoop.MM.mmBtnSize>
+  <RimCoop.MM.mmBtnBare>"UI" button (map only)</RimCoop.MM.mmBtnBare>
+  <RimCoop.MM.mmBtnCollapse>Collapse button</RimCoop.MM.mmBtnCollapse>
+  <RimCoop.MM.mmStats>Tiles: colonists, enemies, zoom</RimCoop.MM.mmStats>
+  <RimCoop.MM.mmTools>Row of buttons under the map</RimCoop.MM.mmTools>
+  <RimCoop.MM.mmToolZoom>"-" and "+" buttons</RimCoop.MM.mmToolZoom>
+  <RimCoop.MM.mmToolEnemy>"Enemy" button</RimCoop.MM.mmToolEnemy>
+  <RimCoop.MM.mmToolPing>"Ping" button</RimCoop.MM.mmToolPing>
+  <RimCoop.MM.mmToolAnimals>"Animals" button</RimCoop.MM.mmToolAnimals>
+  <RimCoop.MM.mmPlayers>List of players</RimCoop.MM.mmPlayers>
+  <RimCoop.MM.miniMapBare>Show only the picture</RimCoop.MM.miniMapBare>
+  <RimCoop.MM.mmNorth>North mark</RimCoop.MM.mmNorth>
+  <RimCoop.MM.mmReadout>Label under the mouse (ground and cell)</RimCoop.MM.mmReadout>
+  <RimCoop.MM.mmCameraFrame>Frame of your camera</RimCoop.MM.mmCameraFrame>
+  <RimCoop.MM.mmHoverFrame>Frame under the mouse</RimCoop.MM.mmHoverFrame>
+  <RimCoop.MM.mmInset>Overview of the whole map in the corner</RimCoop.MM.mmInset>
+  <RimCoop.MM.mmShade>Darkening at the edges</RimCoop.MM.mmShade>
+  <RimCoop.MM.mmCursors>Other players' cursors</RimCoop.MM.mmCursors>
+  <RimCoop.MM.mmPings>Pings</RimCoop.MM.mmPings>
+  <RimCoop.MM.mmColonists>Colonists</RimCoop.MM.mmColonists>
+  <RimCoop.MM.mmEnemies>Enemies</RimCoop.MM.mmEnemies>
+  <RimCoop.MM.mmOthers>Visitors and others</RimCoop.MM.mmOthers>
+  <RimCoop.MM.miniMapAnimals>Animals</RimCoop.MM.miniMapAnimals>
+  <RimCoop.MM.mmFires>Fires</RimCoop.MM.mmFires>
+  <RimCoop.MM.MapStyle>Map style</RimCoop.MM.MapStyle>
+  <RimCoop.MM.FrameStyle>Frame</RimCoop.MM.FrameStyle>
+  <RimCoop.MM.MarkerStyle>Mark shape</RimCoop.MM.MarkerStyle>
+  <RimCoop.MM.MarkerScale>Mark size</RimCoop.MM.MarkerScale>
+  <RimCoop.MM.PanelAlpha>Window opacity</RimCoop.MM.PanelAlpha>
+  <RimCoop.MM.MapStyle.Classic>Classic</RimCoop.MM.MapStyle.Classic>
+  <RimCoop.MM.MapStyle.Dark>Dark</RimCoop.MM.MapStyle.Dark>
+  <RimCoop.MM.MapStyle.Gray>Black and white</RimCoop.MM.MapStyle.Gray>
+  <RimCoop.MM.MapStyle.Blueprint>Blueprint</RimCoop.MM.MapStyle.Blueprint>
+  <RimCoop.MM.MapStyle.Sepia>Sepia</RimCoop.MM.MapStyle.Sepia>
+  <RimCoop.MM.MapStyle.Vivid>Vivid</RimCoop.MM.MapStyle.Vivid>
+  <RimCoop.MM.FrameStyle.Accent>Gold, enemies pulse</RimCoop.MM.FrameStyle.Accent>
+  <RimCoop.MM.FrameStyle.Thin>Thin</RimCoop.MM.FrameStyle.Thin>
+  <RimCoop.MM.FrameStyle.None>No frame</RimCoop.MM.FrameStyle.None>
+  <RimCoop.MM.MarkerStyle.Dot>Dot</RimCoop.MM.MarkerStyle.Dot>
+  <RimCoop.MM.MarkerStyle.Square>Square</RimCoop.MM.MarkerStyle.Square>
+  <RimCoop.MM.MarkerStyle.Diamond>Diamond</RimCoop.MM.MarkerStyle.Diamond>
+  <RimCoop.MM.MarkerStyle.Ring>Ring</RimCoop.MM.MarkerStyle.Ring>
   <RimCoop.MiniMap.ZoomOutTip>Zoom out</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Zoom in</RimCoop.MiniMap.ZoomInTip>
   <RimCoop.MiniMap.HomeTip>To the colonists</RimCoop.MiniMap.HomeTip>

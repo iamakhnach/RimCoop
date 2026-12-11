@@ -83,7 +83,9 @@ internal static class AndromedaSupport {
 
  static bool AddBillPrefix(BillStack __instance, Bill bill) {
   if (!deferring || heldBill != null) return true;
+  // The mod reads the bill back from the list to set it up, so it stays there until the finalizer.
   heldStack = __instance; heldBill = bill; bill.billStack = __instance;
+  __instance.Bills.Add(bill);
   return false;
  }
 
@@ -91,7 +93,9 @@ internal static class AndromedaSupport {
   if (!__state) return;
   deferring = false;
   var stack = heldStack; var bill = heldBill; heldStack = null; heldBill = null;
-  if (stack != null && bill != null) stack.AddBill(bill);
+  if (stack == null || bill == null) return;
+  stack.Bills.Remove(bill);
+  stack.AddBill(bill);
  }
 
  /// <summary>Pasting into the middle of the list: shared as an ordinary add, the bill goes to the end.</summary>

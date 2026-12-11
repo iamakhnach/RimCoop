@@ -17,6 +17,9 @@ namespace RimCoop {
 static class ModSubEffecterIsolation {
  static int salt;
 
+ // No mod declares a sub-effecter: nothing to patch (Harmony reports an undefined target otherwise).
+ static bool Prepare() => TargetMethods().Any();
+
  static IEnumerable<MethodBase> TargetMethods() {
   var done = new HashSet<MethodBase>();
   foreach (var pack in LoadedModManager.RunningModsListForReading) {
