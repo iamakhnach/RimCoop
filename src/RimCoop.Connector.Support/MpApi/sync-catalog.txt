@@ -1,0 +1,3 @@
+# RimCoop sync catalogue: what the mods synchronize (see MpCatalog.cs for the format).
+# Made from a dump of Multiplayer Compatibility's registrations (RIMCOOP_DUMP_SYNC); lines starting with #code carry code
+# (transformers, hooks) and are written by hand, not loaded from here.

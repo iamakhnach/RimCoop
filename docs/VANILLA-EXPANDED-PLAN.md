@@ -224,3 +224,20 @@
 | Vehicle Framework (заявлена до 1.6) | 3014915404 | есть | 5 | 11 | 1 | 15 | 34 |
 
 **Без своих сборок (24), по коду кандидатов нет:** Vanilla Animals Expanded, Vanilla Apparel Expanded, Vanilla Armour Expanded, Vanilla Backstories Expanded, Vanilla Base Generation Expanded, Vanilla Brewing Expanded - Coffees and Teas, Vanilla Fishing Expanded - Fishing Treasures AddOn, Vanilla Furniture Expanded - Production, Vanilla Ideology Expanded - Hats and Rags, Vanilla Ideology Expanded - Icons and Symbols, Vanilla Ideology Expanded - Relics and Artifacts, Vanilla Ideology Expanded - Sophian Style, Vanilla Plants Expanded - Succulents, Vanilla Storytellers Expanded - Perry Persistent, Vanilla Vehicles Expanded - Upgrades, Vanilla Weapons Expanded, Vanilla Weapons Expanded - Coilguns, Vanilla Weapons Expanded - Frontier, Vanilla Weapons Expanded - Grenades, Vanilla Weapons Expanded - Heavy Weapons, Vanilla Weapons Expanded - Laser, Vanilla Weapons Expanded - Makeshift, Vanilla Weapons Expanded - Quickdraw, Vanilla Weapons Expanded - Tribal.
+
+
+## Отказ от Multiplayer Compatibility (решение 12.12.2026)
+
+Владелец проекта решил не использовать Multiplayer Compatibility: поддержку модов ведём сами. Оценка объёма: около 590
+регистраций в 73 модулях (простые методы ~190, лямбды и делегаты ~350, обработчики сериализации ~150, замены Rand).
+
+**Порядок.**
+1. Готово (код): `MpCatalog.cs`. Каталог `MpApi/sync-catalog.txt` (встроенный ресурс) загружается при старте, если
+   Multiplayer Compatibility не установлен. Регистрации методов (`M`), делегатов-лямбд (`D`) и полей (`F`) читаются по ключу
+   `Тип::метод(типы)`; нет типа — мод не стоит, молча пропускаем; нет метода при наличии типа — один раз пишем в журнал.
+2. Сделать один раз: запустить игру с Multiplayer Compatibility и модами и переменной `RIMCOOP_DUMP_SYNC=/путь/файл`. Файл
+   со всеми регистрациями (строки `#code` несут код: преобразователи, обработчики, их пишем руками) положить в `sync-catalog.txt`.
+   Так каталог точно совпадает с тем, что делают модули, без угадывания по IL (формы IL слишком разные).
+3. Руками: `RegisterSyncWorker` (~150), преобразователи, пред/пост-вызовы, замены Rand (`PatchPushPopRand` и др. в
+   `ModDeterminism`/`ModEffects`), диалоги и сессии.
+4. После этого убрать плашку «нужен Multiplayer Compatibility» (`NoMpCompat.*`).

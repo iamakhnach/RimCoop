@@ -30,7 +30,7 @@ namespace RimCoop.MpApi {
 /// (IsHosting, IsInMultiplayer, IsExecutingSyncCommand, players, things by id). Dialog node trees, pause
 /// locks, default letter choices and sessions are accepted and ignored (logged once per mod).
 /// </summary>
-internal static class MpBridge {
+internal static partial class MpBridge {
  internal static bool Installed;
  static readonly List<Assembly> apiCopies = new List<Assembly>();
  static readonly Harmony harmony = new Harmony("stickeers.rimcoop.mpapi");
@@ -100,6 +100,7 @@ internal static class MpBridge {
    var enabled = a.GetType("Multiplayer.API.MP")?.GetField("enabled")?.GetValue(null);
    if (enabled is false) Log.Warning("[RimCoop] Multiplayer API " + a.GetName().Version + " was initialized before RimCoop; mods using that copy will not synchronize. Move RimCoop higher in the mod list.");
   }
+  DumpCatalog();
   Log.Message("[RimCoop] Multiplayer API: " + methods.Count + " sync methods, " + fields.Count + " sync fields, " + delegates.Count + " sync delegates registered by mods.");
  }
 

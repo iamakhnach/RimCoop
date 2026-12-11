@@ -26,7 +26,11 @@ public static class ConnectorModule {
    QaCharacterEditor.Update();
 #endif
   };
-  ModHooks.StartupCheck = MpApi.MpBridge.CheckEnabled;
+  ModHooks.StartupCheck = () => {
+   // RimCoop's own list of what mods synchronize, unless Multiplayer Compatibility is there with its own.
+   if (!ModSupport.Active(MultiplayerCompatSupport.PackageId)) MpApi.MpBridge.LoadCatalog();
+   MpApi.MpBridge.CheckEnabled();
+  };
   ModHooks.SimulationBatch = ModDeterminism.BeginBatch;
   ModHooks.SyncedByMod = MpApi.MpBridge.SyncedByMod;
 
