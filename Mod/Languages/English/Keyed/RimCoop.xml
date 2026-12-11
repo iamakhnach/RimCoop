@@ -1030,4 +1030,25 @@
   <RimCoop.Catalog.FetchRequired>Download required mods ({0})</RimCoop.Catalog.FetchRequired>
   <RimCoop.Catalog.Downloads>Downloading the required mod "{0}". Enable it once it is here.</RimCoop.Catalog.Downloads>
   <RimCoop.Catalog.NotInstalled>The required mod "{0}" is not installed and has no Workshop link.</RimCoop.Catalog.NotInstalled>
+  <RimCoop.CE.ViewOnly>Only the host edits</RimCoop.CE.ViewOnly>
+  <RimCoop.CE.List>List</RimCoop.CE.List>
+  <RimCoop.CE.Tabs>Tabs</RimCoop.CE.Tabs>
+  <RimCoop.CE.ToPawn>Camera to pawn</RimCoop.CE.ToPawn>
+  <RimCoop.CE.Windows>Open a window ▾</RimCoop.CE.Windows>
+  <RimCoop.CE.Traits>Traits</RimCoop.CE.Traits>
+  <RimCoop.CE.Abilities>Abilities</RimCoop.CE.Abilities>
+  <RimCoop.CE.Childhood>Childhood</RimCoop.CE.Childhood>
+  <RimCoop.CE.Adulthood>Adulthood</RimCoop.CE.Adulthood>
+  <RimCoop.CE.Genes>Genes</RimCoop.CE.Genes>
+  <RimCoop.CE.Xenotype>Xenotype editor</RimCoop.CE.Xenotype>
+  <RimCoop.CE.Faction>Faction</RimCoop.CE.Faction>
+  <RimCoop.CE.Hediffs>Health</RimCoop.CE.Hediffs>
+  <RimCoop.CE.Weapons>Weapons</RimCoop.CE.Weapons>
+  <RimCoop.CE.Apparel>Apparel</RimCoop.CE.Apparel>
+  <RimCoop.CE.Items>Items</RimCoop.CE.Items>
+  <RimCoop.CE.Thoughts>Thoughts</RimCoop.CE.Thoughts>
+  <RimCoop.CE.Hair>Hair colour</RimCoop.CE.Hair>
+  <RimCoop.CE.Skin>Skin colour</RimCoop.CE.Skin>
+  <RimCoop.CE.Eyes>Eye colour</RimCoop.CE.Eyes>
+  <RimCoop.CE.Find>Find a pawn</RimCoop.CE.Find>
 </LanguageData>

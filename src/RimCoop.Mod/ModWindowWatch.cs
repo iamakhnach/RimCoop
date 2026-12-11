@@ -64,6 +64,35 @@ internal static class ModWindowWatch {
   public List<(object target, string? before)>? Deep;
   public int Commands;
   public bool Swallowed, ReadOnly;
+  /// <summary>The event as it was before a read-only window swallowed it.</summary>
+  public EventType Original;
+  /// <summary>Host in an editor window: the click only looked around, nothing to reload the guests for.</summary>
+  public bool HostCheck, ViewClick;
+ }
+
+ static int viewing;
+ /// <summary>A guest on the copy of the host's colony setup: only the editor mods' windows are made read-only there.</summary>
+ static bool MirrorGuest => !Disabled && Current.ProgramState == ProgramState.Entry && !Session.Hosting && SetupMirror.Active;
+ internal static bool GuestLooking => MirrorGuest || Live && !Session.Hosting;
+ static bool Watches(Info info) => !info.Off && (Live || info.AlwaysResync);
+
+ /// <summary>Around a method that only changes what this player sees (CharacterEditorSupport): a read-only window takes clicks there.</summary>
+ internal static EventType EnterView() {
+  viewing++;
+  var ev = Event.current;
+  var scope = drawing;
+  if (ev == null || scope == null) return EventType.Ignore;
+  if (scope.ReadOnly && scope.Swallowed && ev.type == EventType.Ignore) ev.type = scope.Original;
+  return ev.type;
+ }
+
+ internal static void ExitView(EventType entered) {
+  viewing--;
+  var ev = Event.current;
+  var scope = drawing;
+  if (ev == null || scope == null || !IsInput(entered)) return;
+  if (ev.type == EventType.Used) scope.ViewClick = true;
+  else if (scope.ReadOnly && scope.Swallowed) ev.type = EventType.Ignore;
  }
 
  static readonly Dictionary<Type, Info?> infos = new Dictionary<Type, Info?>();
@@ -197,9 +226,9 @@ internal static class ModWindowWatch {
 
  static void WatchedContents(Window window, Rect rect) {
   Scope? scope = null;
-  if (Live) {
+  if (Live || MirrorGuest) {
    var info = InfoFor(window);
-   if (info != null && !info.Off) scope = Begin(info, window, children.TryGetValue(window, out var inh) ? inh.Instance : null);
+   if (info != null && Watches(info)) scope = Begin(info, window, children.TryGetValue(window, out var inh) ? inh.Instance : null);
   }
   try { window.DoWindowContents(rect); }
   finally { if (scope != null) End(scope, rect); }
@@ -228,9 +257,9 @@ internal static class ModWindowWatch {
   var type = ev.type;
   var scope = new Scope { Info = info, Instance = instance, Parent = parent, ReadOnly = info.Unsafe && !Session.Hosting };
   if (scope.ReadOnly) {
-   if (IsInput(type) && type != EventType.ScrollWheel) { ev.type = EventType.Ignore; scope.Swallowed = true; }
+   if (IsInput(type) && type != EventType.ScrollWheel) { scope.Original = type; ev.type = EventType.Ignore; scope.Swallowed = true; }
   } else if (IsInput(type)) {
-   if (info.AlwaysResync && Session.Hosting && IsCheck(type)) HostDirty(info, parent ?? instance);
+   scope.HostCheck = info.AlwaysResync && Session.Hosting && IsCheck(type);
    try {
     scope.Roots = Roots(info, instance, parent);
     if (IsCheck(type)) scope.Deep = Save(scope.Roots);
@@ -246,6 +275,7 @@ internal static class ModWindowWatch {
 
  static void End(Scope scope, Rect rect) {
   drawing = scope.Previous;
+  if (scope.HostCheck && !scope.ViewClick) HostDirty(scope.Info, scope.Parent ?? scope.Instance);
   // Commands the window's own code sent (orders RimCoop already turns into commands): the change they
   // make arrives with the command, so a difference now is not a write RimCoop missed.
   int sent = Session.SubmittedCommands - scope.Commands;
@@ -263,6 +293,7 @@ internal static class ModWindowWatch {
   }
   if (scope.Swallowed) { var ev = Event.current; if (ev != null) { ev.type = EventType.Used; } }
   if (scope.ReadOnly && Event.current?.type == EventType.Repaint) Banner(rect);
+  if (scope.ReadOnly && CharacterEditorSupport.IsEditor(scope.Instance)) CharacterEditorSupport.GuestPanel((Window)scope.Instance);
  }
 
  static void Banner(Rect rect) {
@@ -283,6 +314,8 @@ internal static class ModWindowWatch {
   var current = drawing;
   if (current == null || children.TryGetValue(window, out _)) return;
   if (window.GetType().Assembly == typeof(ModWindowWatch).Assembly) return;
+  // Info cards only show; menus opened by a view-only method choose what is shown; immediate windows are redrawn by their caller.
+  if (window is Dialog_InfoCard || window is ImmediateWindow || viewing > 0 && window is FloatMenu) return;
   children.Add(window, new Inherited { Info = current.Info, Instance = current.Instance });
  }
 

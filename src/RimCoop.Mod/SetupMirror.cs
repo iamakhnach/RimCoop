@@ -589,7 +589,9 @@ internal static class SetupMirror {
   if (doc == null || doc.pawns.Count == 0) { Log.Warning("[RimCoop] The host's starting pawns could not be read here."); return false; }
   foreach (var ideo in doc.ideos) if (!ideos.ContainsKey(ideo.id)) Adopt(ideo);
   var init = game!.InitData;
+  var before = init.startingAndOptionalPawns.ToList();
   init.startingAndOptionalPawns = doc.pawns;
+  CharacterEditorSupport.FollowPawns(before, doc.pawns);
   init.startingPawnCount = doc.count;
   var possessions = new Dictionary<Pawn, List<ThingDefCount>>();
   foreach (var part in (doc.possessions ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) {

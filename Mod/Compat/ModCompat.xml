@@ -195,8 +195,8 @@
   </mod>
   <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
     <name>Character Editor</name>
-    <note lang="Russian">Редактор меняет пешек, вещи и фракции напрямую, поэтому в кооперативе им пользуется только хост: у гостей его окна открываются только для просмотра. Когда хост закончил править, гости загружают свежую копию игры хоста (несколько секунд).</note>
-    <note lang="English">The editor changes pawns, items and factions directly, so in co-op only the host uses it: guests see its windows view-only. When the host is done editing, guests load a fresh copy of the host's game (a few seconds).</note>
+    <note lang="Russian">Редактор меняет пешек, вещи и фракции напрямую, поэтому в кооперативе правит только хост. Гости могут открыть редактор, смотреть вкладки, пешек и его окна и видят правки хоста: на создании колонии сразу, в игре после загрузки свежей копии (несколько секунд).</note>
+    <note lang="English">The editor changes pawns, items and factions directly, so in co-op only the host edits. Guests can open the editor, look through its tabs, pawns and windows and see the host's edits: at colony setup at once, in game after loading a fresh copy (a few seconds).</note>
   </mod>
 
   <!-- ===== Synchronized by Multiplayer Compatibility modules (install it) ===== -->

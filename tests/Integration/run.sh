@@ -624,6 +624,7 @@ main() {
 	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
 	if [[ "${1:-}" == "--takeover" ]]; then mode="takeover"; shift; fi
+	if [[ "${1:-}" == "--chareditor" ]]; then mode="chareditor"; shift; export QA_MODS="${QA_MODS:-brrainz.harmony void.charactereditor}"; fi
 	if [[ "${1:-}" == "--manual" || "${1:-}" == "--gravship" ]]; then
 		mode="${1#--}"; QA_DLC=1; shift
 		DLC_MODS="$(dlc_mods_lines)"
@@ -784,6 +785,23 @@ WRAP
 		if score_gravship "$run/host.log" "$run/guest.log"; then echo "RESULT: PASS (paired gravship)"; exit 0; fi
 		[[ -f "$run/stall.txt" ]] && echo "Stalled: $(head -1 "$run/stall.txt" | sed 's/^STALL: //')"
 		echo "RESULT: FAIL (paired gravship)"; exit 1
+	fi
+
+	# --chareditor: Character Editor on the starting pawns page: the guest looks around, the host's edit reaches it.
+	if [[ "$mode" == "chareditor" ]]; then
+		check_game_slot 0 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/host" -logFile "$run/host.log" -rimcoopqasetuphost -rimcoopqacehost > /dev/null 2>&1 &
+		local ch=$!; PIDS+=("$ch"); disown "$ch"
+		wait_for "$run/host.log" 'autohost listening' 300 "$ch" || { echo "RESULT: FAIL (host did not open the lobby, see $run/host.log)"; exit 1; }
+		check_game_slot 1 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqasetupguest -rimcoopqaceguest -rimcoopqashot="$run/ce.png" > /dev/null 2>&1 &
+		local cg=$!; PIDS+=("$cg"); disown "$cg"
+		wait_for "$run/guest.log" '\[RimCoop QA CE\] [PF]A[SI]' 900 "$cg"
+		cleanup; sleep 2
+		grep -a -h -o '\[RimCoop QA CE\].*' "$run/host.log" "$run/guest.log"
+		echo "Logs: $run"
+		if grep -aq '\[RimCoop QA CE\] PASS' "$run/guest.log" && grep -aq 'pawns unchanged=True' "$run/guest.log" && ! grep -aq 'ran=False\|opened=False' "$run/guest.log"; then echo "RESULT: PASS (Character Editor)"; exit 0; fi
+		echo "RESULT: FAIL"; exit 1
 	fi
 
 	# --takeover: the host process is killed mid-game; the guest must continue its saved copy as the new host.

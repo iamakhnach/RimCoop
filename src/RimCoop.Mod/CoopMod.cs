@@ -99,6 +99,7 @@ static class PumpPatch { static void Postfix(){Session.Update();Session.UpdateMo
  QaLockstepSmoke.Update();
  UiTour.Update();
  QaSetupMirror.Update();
+ QaCharacterEditor.Update();
  PreviewCheck.Update();
  DevCheck.Update();
  QaPatchCoverage.Update();

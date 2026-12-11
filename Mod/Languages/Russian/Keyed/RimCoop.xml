@@ -1030,4 +1030,25 @@
   <RimCoop.Catalog.FetchRequired>Скачать нужные моды ({0})</RimCoop.Catalog.FetchRequired>
   <RimCoop.Catalog.Downloads>Скачивается нужный мод «{0}». Включите его после загрузки.</RimCoop.Catalog.Downloads>
   <RimCoop.Catalog.NotInstalled>Нужный мод «{0}» не установлен, скачать его из Мастерской нельзя.</RimCoop.Catalog.NotInstalled>
+  <RimCoop.CE.ViewOnly>Правит только хост</RimCoop.CE.ViewOnly>
+  <RimCoop.CE.List>Список</RimCoop.CE.List>
+  <RimCoop.CE.Tabs>Вкладки</RimCoop.CE.Tabs>
+  <RimCoop.CE.ToPawn>Камеру к пешке</RimCoop.CE.ToPawn>
+  <RimCoop.CE.Windows>Открыть окно ▾</RimCoop.CE.Windows>
+  <RimCoop.CE.Traits>Черты</RimCoop.CE.Traits>
+  <RimCoop.CE.Abilities>Способности</RimCoop.CE.Abilities>
+  <RimCoop.CE.Childhood>Детство</RimCoop.CE.Childhood>
+  <RimCoop.CE.Adulthood>Зрелость</RimCoop.CE.Adulthood>
+  <RimCoop.CE.Genes>Гены</RimCoop.CE.Genes>
+  <RimCoop.CE.Xenotype>Редактор ксенотипа</RimCoop.CE.Xenotype>
+  <RimCoop.CE.Faction>Фракция</RimCoop.CE.Faction>
+  <RimCoop.CE.Hediffs>Здоровье</RimCoop.CE.Hediffs>
+  <RimCoop.CE.Weapons>Оружие</RimCoop.CE.Weapons>
+  <RimCoop.CE.Apparel>Одежда</RimCoop.CE.Apparel>
+  <RimCoop.CE.Items>Предметы</RimCoop.CE.Items>
+  <RimCoop.CE.Thoughts>Мысли</RimCoop.CE.Thoughts>
+  <RimCoop.CE.Hair>Цвет волос</RimCoop.CE.Hair>
+  <RimCoop.CE.Skin>Цвет кожи</RimCoop.CE.Skin>
+  <RimCoop.CE.Eyes>Цвет глаз</RimCoop.CE.Eyes>
+  <RimCoop.CE.Find>Найти пешку</RimCoop.CE.Find>
 </LanguageData>
