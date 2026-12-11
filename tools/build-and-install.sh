@@ -41,15 +41,21 @@ echo "Libraries: $MANAGED"
 
 dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
 
+# Whether this About.xml belongs to the mod with that id. A <packageId> inside modDependencies names another mod:
+# RimCoop Connector lists RimCoop there and must not be taken for a copy of it.
+is_mod() {
+  awk -v tag="<packageId>$2</packageId>" '/<modDependencies/{dep=1} !dep && index($0,tag){found=1} /<\/modDependencies/{dep=0} END{exit !found}' "$1" 2>/dev/null
+}
+
 # Copies in the Steam Workshop folder break joining next to the one installed here: say so, never delete them.
 for about in "$GAME"/../../workshop/content/294100/*/About/About.xml; do
-  grep -qs "<packageId>stickeers.rimcoop</packageId>" "$about" && echo "WARNING: a Workshop copy of RimCoop is also installed ($(dirname "$(dirname "$about")")). Unsubscribe from it in Steam."
+  is_mod "$about" stickeers.rimcoop && echo "WARNING: a Workshop copy of RimCoop is also installed ($(dirname "$(dirname "$about")")). Unsubscribe from it in Steam."
 done
 
 # Replace every existing copy of this mod (whatever its folder is called), otherwise create Mods/RimCoop.
 TARGETS=()
 for d in "$MODS"/*/; do
-  grep -qs "<packageId>stickeers.rimcoop</packageId>" "$d/About/About.xml" && TARGETS+=("${d%/}")
+  is_mod "$d/About/About.xml" stickeers.rimcoop && TARGETS+=("${d%/}")
 done
 [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/RimCoop")
 TARGETS+=("$DOWNLOADS")
@@ -68,20 +74,25 @@ done
 
 # RimCoop Connector: when asked for, or when a copy is already installed.
 for d in "$MODS"/*/; do
-  grep -qs "<packageId>stickeers.rimcoop.connector</packageId>" "$d/About/About.xml" && CONNECTOR=1
+  is_mod "$d/About/About.xml" stickeers.rimcoop.connector && CONNECTOR=1
 done
 if [ "$CONNECTOR" = 1 ]; then
   dotnet build "$ROOT/src/RimCoop.Connector/RimCoop.Connector.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
   TARGETS=()
   for d in "$MODS"/*/; do
-    grep -qs "<packageId>stickeers.rimcoop.connector</packageId>" "$d/About/About.xml" && TARGETS+=("${d%/}")
+    is_mod "$d/About/About.xml" stickeers.rimcoop.connector && TARGETS+=("${d%/}")
   done
   [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/RimCoopConnector")
   TARGETS+=("$HOME/Downloads/RimCoopConnector")
   for t in "${TARGETS[@]}"; do
     case "$t" in */Mods/*|"$HOME/Downloads/RimCoopConnector") ;; *) echo "Refusing to touch $t"; exit 1;; esac
     mkdir -p "$t"
+    # The connector is a Workshop item of its own: it keeps its own id, never RimCoop's.
+    if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/Connector/About/PublishedFileId.txt" ]; then
+      cp "$t/About/PublishedFileId.txt" "$ROOT/Connector/About/PublishedFileId.txt"
+    fi
     rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/Connector/" "$t/"
+    [ -f "$ROOT/Connector/About/PublishedFileId.txt" ] && cp "$ROOT/Connector/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
     echo "Installed -> $t"
   done
 fi
