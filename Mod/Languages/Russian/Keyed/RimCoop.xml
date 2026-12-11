@@ -977,4 +977,6 @@
   <RimCoop.Edit.Refused.Off>Хост запретил гостям править.</RimCoop.Edit.Refused.Off>
   <RimCoop.Edit.Refused.Taken>Сейчас правит другой игрок.</RimCoop.Edit.Refused.Taken>
   <RimCoop.Edit.Refused.Busy>Сейчас нельзя: игра занята или у хоста открыт редактор. Попробуйте чуть позже.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.NoConnector.Title>Сторонние моды без RimCoop Connector: {0}</RimCoop.NoConnector.Title>
+  <RimCoop.NoConnector.Text>{0} — без коннектора эти моды не поддерживаются, игра может разойтись. Поставьте RimCoop Connector сразу после RimCoop всем игрокам.</RimCoop.NoConnector.Text>
 </LanguageData>

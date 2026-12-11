@@ -977,4 +977,6 @@
   <RimCoop.Edit.Refused.Off>The host does not let guests edit.</RimCoop.Edit.Refused.Off>
   <RimCoop.Edit.Refused.Taken>Another player is editing now.</RimCoop.Edit.Refused.Taken>
   <RimCoop.Edit.Refused.Busy>Not now: the game is busy or the host has the editor open. Try again shortly.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.NoConnector.Title>Other mods without RimCoop Connector: {0}</RimCoop.NoConnector.Title>
+  <RimCoop.NoConnector.Text>{0} — without the connector these mods are not supported and the games may drift apart. Every player should install RimCoop Connector right after RimCoop.</RimCoop.NoConnector.Text>
 </LanguageData>

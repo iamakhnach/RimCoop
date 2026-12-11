@@ -60,6 +60,8 @@ public sealed class CoopMenuWindow : Window {
   if (InLobby) {
    var size = LobbySize;
    if (Math.Abs(windowRect.width - size.x) > 1f) windowRect = new Rect((UI.screenWidth - size.x) / 2f, (UI.screenHeight - size.y) / 2f, size.x, size.y);
+   float warned = NoConnectorWarning.Draw(new Rect(rect.x, rect.y, rect.width - 28f, rect.height));   // the close button stays clear
+   if (warned > 0f) rect.yMin += warned + 10f;
    if (Session.Hosting) DrawHostLobby(rect); else DrawGuestLobby(rect);
    return;
   }
@@ -78,6 +80,10 @@ public sealed class CoopMenuWindow : Window {
   if (!consoleTab && Session.DuplicateWarning.Length > 0) {
    float h = DrawDuplicateBanner(inner) + 10f;
    inner = new Rect(inner.x, inner.y + h, inner.width, inner.height - h);
+  }
+  if (!consoleTab) {
+   float h = NoConnectorWarning.Draw(inner);
+   if (h > 0f) inner.yMin += h + 10f;
   }
   if (consoleTab) DrawConsole(inner); else if (joinTab) DrawJoin(inner); else DrawHost(inner);
  }

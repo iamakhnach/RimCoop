@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HarmonyLib;
 using Verse;
 
 namespace RimCoop.Connector;
@@ -8,8 +10,8 @@ namespace RimCoop.Connector;
 /// <summary>
 /// RimCoop Connector: co-op support of third-party mods (the code is in RimCoop.Connector.Support).
 /// It works only with RimCoop of exactly its own version, standing right before it in the mod list: other mods
-/// look for the Multiplayer API in their constructors, which run in that order. This file uses the game only,
-/// so it loads and can say what is wrong whatever RimCoop is installed.
+/// look for the Multiplayer API in their constructors, which run in that order. This file uses only the game
+/// and Harmony, so it loads and can say what is wrong whatever RimCoop is installed.
 /// </summary>
 public class ConnectorMod : Mod {
  const string RimCoopId = "stickeers.rimcoop";
@@ -40,10 +42,24 @@ public class ConnectorMod : Mod {
   }
  }
 
- // Translations and windows are ready only after loading.
- static void Complain(string key, params NamedArgument[] args) => LongEventHandler.ExecuteWhenFinished(() => {
-  string text = key.Translate(args);
-  Log.Warning("[RimCoop Connector] " + text);
-  Find.WindowStack.Add(new Dialog_MessageBox(text));
- });
+ static readonly List<(string key, NamedArgument[] args)> complaints = new List<(string, NamedArgument[])>();
+ static bool watching;
+
+ // A window can be opened only once loading has finished: the interface does not exist before that.
+ static void Complain(string key, params NamedArgument[] args) {
+  complaints.Add((key, args));
+  if (watching) return;
+  watching = true;
+  new Harmony("stickeers.rimcoop.connector").Patch(AccessTools.Method(typeof(Root), nameof(Root.Update)), postfix: new HarmonyMethod(typeof(ConnectorMod), nameof(ShowComplaints)));
+ }
+
+ static void ShowComplaints() {
+  if (complaints.Count == 0 || LongEventHandler.AnyEventNowOrWaiting || Find.UIRoot == null || Find.WindowStack == null) return;
+  foreach (var (key, args) in complaints) {
+   string text = key.Translate(args);
+   Find.WindowStack.Add(new Dialog_MessageBox(text));
+   Log.Warning("[RimCoop Connector] " + text);
+  }
+  complaints.Clear();
+ }
 }

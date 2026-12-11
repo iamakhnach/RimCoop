@@ -13,6 +13,9 @@ namespace RimCoop {
 /// (src/RimCoop.Connector.Support/ConnectorModule.cs).
 /// </summary>
 internal static class ModHooks {
+ /// <summary>RimCoop Connector has started.</summary>
+ internal static bool Connected => Register != null;
+
  /// <summary>After the game has loaded and the patches are in place.</summary>
  internal static Action? Register, Rewrite;
  /// <summary>Every frame.</summary>
