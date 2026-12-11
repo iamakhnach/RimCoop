@@ -14,7 +14,7 @@ namespace RimCoop {
 /// <summary>
 /// Co-op compatibility of every mod, shown in the game's mod list: a short coloured tag at the end of
 /// each row and a tooltip with the explanation. Mods RimCoop has checked come from
-/// Mod/Compat/ModCompat.xml; for the others the verdict is automatic: translation-only packs → Native, other packs without assemblies → XmlOnly; an
+/// Connector/Compat/ModCompat.xml; for the others the verdict is automatic: translation-only packs → Native, other packs without assemblies → XmlOnly; an
 /// active mod's assemblies are scanned (Harmony patches, own windows, calls that desynchronize inside
 /// the simulation — randomness outside Verse.Rand, wall-clock time, threads).
 /// </summary>
@@ -27,7 +27,7 @@ internal static class ModCompatBook {
    if (table != null) return table;
    table = ModCompatTable.Empty;
    try {
-    var root = LoadedModManager.GetMod<CoopMod>()?.Content?.RootDir;
+    var root = LoadedModManager.RunningModsListForReading.FirstOrDefault(m => m.assemblies.loadedAssemblies.Contains(typeof(ModCompatBook).Assembly))?.RootDir;
     if (root == null) return table;
     string path = Path.Combine(Path.Combine(root, "Compat"), FileName);
     if (!File.Exists(path)) { Log.Warning("[RimCoop] Mod compatibility list not found: " + path); return table; }

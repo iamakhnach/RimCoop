@@ -9,12 +9,10 @@ using Verse;
 namespace RimCoop {
 /// <summary>
 /// What the support of third-party mods plugs into. RimCoop itself (the game and the DLCs) reaches that
-/// support only through these, and each does nothing when nobody has set it (docs/CONNECTOR-PLAN.md:
-/// the support is moving to a mod of its own). ConnectorModule.cs sets them.
+/// support only through these, and each does nothing when nobody has set it. RimCoop Connector sets them
+/// (src/RimCoop.Connector.Support/ConnectorModule.cs).
 /// </summary>
 internal static class ModHooks {
- /// <summary>In RimCoop's constructor, before the other mods' constructors.</summary>
- internal static Action? Install;
  /// <summary>After the game has loaded and the patches are in place.</summary>
  internal static Action? Register, Rewrite;
  /// <summary>Every frame.</summary>

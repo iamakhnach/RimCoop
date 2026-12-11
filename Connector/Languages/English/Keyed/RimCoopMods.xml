@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.ModCompat.Tag.Native>✓</RimCoop.ModCompat.Tag.Native>
+  <RimCoop.ModCompat.Tag.Limited>✓*</RimCoop.ModCompat.Tag.Limited>
+  <RimCoop.ModCompat.Tag.NeedsWork>!</RimCoop.ModCompat.Tag.NeedsWork>
+  <RimCoop.ModCompat.Tag.Unsupported>×</RimCoop.ModCompat.Tag.Unsupported>
+  <RimCoop.ModCompat.Tag.XmlOnly>✓?</RimCoop.ModCompat.Tag.XmlOnly>
+  <RimCoop.ModCompat.Tag.Unchecked>?</RimCoop.ModCompat.Tag.Unchecked>
+  <RimCoop.ModCompat.Tag.Suspicious>?!</RimCoop.ModCompat.Tag.Suspicious>
+  <RimCoop.ModCompat.Header>RimCoop: co-op compatibility</RimCoop.ModCompat.Header>
+  <RimCoop.ModCompat.Status.Native>Works in co-op as is</RimCoop.ModCompat.Status.Native>
+  <RimCoop.ModCompat.Status.Limited>Works, with limits</RimCoop.ModCompat.Status.Limited>
+  <RimCoop.ModCompat.Status.NeedsWork>Needs RimCoop support: may desync</RimCoop.ModCompat.Status.NeedsWork>
+  <RimCoop.ModCompat.Status.Unsupported>Not supported in co-op</RimCoop.ModCompat.Status.Unsupported>
+  <RimCoop.ModCompat.Status.XmlOnly>Not checked, but has no code: most likely works</RimCoop.ModCompat.Status.XmlOnly>
+  <RimCoop.ModCompat.Status.Unchecked>Not checked: the mod has code</RimCoop.ModCompat.Status.Unchecked>
+  <RimCoop.ModCompat.Status.Suspicious>Not checked: risky calls found in its code</RimCoop.ModCompat.Status.Suspicious>
+  <RimCoop.ModCompat.Self>This is RimCoop itself.</RimCoop.ModCompat.Self>
+  <RimCoop.ModCompat.Official>Base game or official expansion.</RimCoop.ModCompat.Official>
+  <RimCoop.ModCompat.Listed>Verdict from RimCoop's list of checked mods.</RimCoop.ModCompat.Listed>
+  <RimCoop.ModCompat.TranslationOnlyNote>This package contains only localization files and package metadata.</RimCoop.ModCompat.TranslationOnlyNote>
+  <RimCoop.ModCompat.XmlOnlyNote>The mod has no assemblies (.dll), only defs, XML patches and textures. Such mods almost always work when every player has the same files.</RimCoop.ModCompat.XmlOnlyNote>
+  <RimCoop.ModCompat.CodeNote>The mod has code that has not been checked for RimCoop yet. It may work, or it may cause desyncs.</RimCoop.ModCompat.CodeNote>
+  <RimCoop.ModCompat.Inactive>A detailed code check appears once the mod is enabled and the game restarted.</RimCoop.ModCompat.Inactive>
+  <RimCoop.ModCompat.ScanFailed>The automatic code check failed (details in the game log).</RimCoop.ModCompat.ScanFailed>
+  <RimCoop.ModCompat.ScanSummary>Automatic check: {0} entry points into the shared simulation, {1} methods checked on their paths, {2} Harmony patches, {3} own windows.</RimCoop.ModCompat.ScanSummary>
+  <RimCoop.ModCompat.ScanWindows>RimCoop synchronizes the mod's windows itself: changes are sent to everyone, and a window that changes the game in another way becomes read-only for guests.</RimCoop.ModCompat.ScanWindows>
+  <RimCoop.ModCompat.ScanClean>Nothing on the simulation paths gives different results for different players: no player-local state (map on screen, selection, camera, preferences, input), no threads, no files, no randomness or time bypassing RimCoop.</RimCoop.ModCompat.ScanClean>
+  <RimCoop.ModCompat.ScanRisky>Calls on the simulation paths that give different results for different players:</RimCoop.ModCompat.ScanRisky>
+  <RimCoop.ModCompat.ScanMore>…and {0} more</RimCoop.ModCompat.ScanMore>
+  <RimCoop.ModCompat.Tag.MpApi>MP</RimCoop.ModCompat.Tag.MpApi>
+  <RimCoop.ModCompat.Status.MpApi>Not checked, but supports the Multiplayer API: synchronized through RimCoop</RimCoop.ModCompat.Status.MpApi>
+  <RimCoop.ModCompat.MpApiNote>The mod supports the Multiplayer mod's API: RimCoop carries out its sync declarations itself.</RimCoop.ModCompat.MpApiNote>
+  <RimCoop.ModCompat.ScanFixed>Randomness and clock calls RimCoop makes identical for everyone by itself: {0}.</RimCoop.ModCompat.ScanFixed>
+  <RimCoop.ModCompat.Tag.ScanOk>✓</RimCoop.ModCompat.Tag.ScanOk>
+  <RimCoop.ModCompat.Status.ScanOk>Works in co-op: the automatic check found no cause of desync</RimCoop.ModCompat.Status.ScanOk>
+  <RimCoop.ModCompat.ScanIncomplete>Part of the mod's code could not be read, so it is not marked OK.</RimCoop.ModCompat.ScanIncomplete>
+  <RimCoop.ModCompat.ScanLimit>The automatic check looks for known causes of desync in the mod's code. It does not model logic that depends on save data: if a desync still happens, the RimCoop log shows where.</RimCoop.ModCompat.ScanLimit>
+  <RimCoop.ModCompat.SameFiles>Either way, every player needs the same mod versions and mod settings, or joining is refused.</RimCoop.ModCompat.SameFiles>
+  <RimCoop.ModWatch.ReadOnly>View only: the host changes this mod window</RimCoop.ModWatch.ReadOnly>
+  <RimCoop.ModWatch.GuestDrift>{0} changed local game state. The shared simulation has stopped.</RimCoop.ModWatch.GuestDrift>
+  <RimCoop.ModWatch.HostResync>A mod window changed the game outside the synchronization: guests are loading a fresh copy of the host's game.</RimCoop.ModWatch.HostResync>
+  <RimCoop.ModCompat.Required>Required: RimCoop does not work without it</RimCoop.ModCompat.Required>
+  <RimCoop.Catalog.Title>Mods for co-op</RimCoop.Catalog.Title>
+  <RimCoop.Catalog.Honest>Mods from RimCoop's compatibility list. Some were checked by code only and on 1.6: read each mod's note.</RimCoop.Catalog.Honest>
+  <RimCoop.Catalog.NoSteam>Steam is not running: only names and RimCoop's notes are shown.</RimCoop.Catalog.NoSteam>
+  <RimCoop.Catalog.Loading>Loading descriptions from the Workshop…</RimCoop.Catalog.Loading>
+  <RimCoop.Catalog.Failed>The Workshop did not answer. Open the catalog again.</RimCoop.Catalog.Failed>
+  <RimCoop.Catalog.All>All</RimCoop.Catalog.All>
+  <RimCoop.Catalog.Full>Work</RimCoop.Catalog.Full>
+  <RimCoop.Catalog.Limited>With limits</RimCoop.Catalog.Limited>
+  <RimCoop.Catalog.Installed>Installed</RimCoop.Catalog.Installed>
+  <RimCoop.Catalog.Search>Search mods</RimCoop.Catalog.Search>
+  <RimCoop.Catalog.Choose>Choose a mod on the left</RimCoop.Catalog.Choose>
+  <RimCoop.Catalog.CardFull>Works in co-op</RimCoop.Catalog.CardFull>
+  <RimCoop.Catalog.CardLimited>With limits</RimCoop.Catalog.CardLimited>
+  <RimCoop.Catalog.OtherVersion>No version for {0}</RimCoop.Catalog.OtherVersion>
+  <RimCoop.Catalog.IsActive>Enabled</RimCoop.Catalog.IsActive>
+  <RimCoop.Catalog.IsInstalled>Installed</RimCoop.Catalog.IsInstalled>
+  <RimCoop.Catalog.Downloading>Downloading…</RimCoop.Catalog.Downloading>
+  <RimCoop.Catalog.Subscribers>Subscribers: {0}</RimCoop.Catalog.Subscribers>
+  <RimCoop.Catalog.Subscribe>Subscribe</RimCoop.Catalog.Subscribe>
+  <RimCoop.Catalog.Unsubscribe>Unsubscribe</RimCoop.Catalog.Unsubscribe>
+  <RimCoop.Catalog.UnsubscribeConfirm>Unsubscribe from "{0}"? Steam will remove its files.</RimCoop.Catalog.UnsubscribeConfirm>
+  <RimCoop.Catalog.OpenPage>Steam page</RimCoop.Catalog.OpenPage>
+  <RimCoop.Catalog.Enable>Enable</RimCoop.Catalog.Enable>
+  <RimCoop.Catalog.Disable>Disable</RimCoop.Catalog.Disable>
+  <RimCoop.Catalog.EnableTip>The change is kept after "Save and close" in the mod window. The mods it requires are enabled with it.</RimCoop.Catalog.EnableTip>
+  <RimCoop.Catalog.NoDescription>No description.</RimCoop.Catalog.NoDescription>
+  <RimCoop.Catalog.AlsoSubscribed>Also subscribed to a required mod: {0}</RimCoop.Catalog.AlsoSubscribed>
+  <RimCoop.Catalog.FetchRequired>Download required mods ({0})</RimCoop.Catalog.FetchRequired>
+  <RimCoop.Catalog.Downloads>Downloading the required mod "{0}". Enable it once it is here.</RimCoop.Catalog.Downloads>
+  <RimCoop.Catalog.NotInstalled>The required mod "{0}" is not installed and has no Workshop link.</RimCoop.Catalog.NotInstalled>
+  <RimCoop.CE.ViewOnly>Only the host edits</RimCoop.CE.ViewOnly>
+  <RimCoop.CE.List>List</RimCoop.CE.List>
+  <RimCoop.CE.Tabs>Tabs</RimCoop.CE.Tabs>
+  <RimCoop.CE.ToPawn>Camera to pawn</RimCoop.CE.ToPawn>
+  <RimCoop.CE.Windows>Open a window ▾</RimCoop.CE.Windows>
+  <RimCoop.CE.Traits>Traits</RimCoop.CE.Traits>
+  <RimCoop.CE.Abilities>Abilities</RimCoop.CE.Abilities>
+  <RimCoop.CE.Childhood>Childhood</RimCoop.CE.Childhood>
+  <RimCoop.CE.Adulthood>Adulthood</RimCoop.CE.Adulthood>
+  <RimCoop.CE.Genes>Genes</RimCoop.CE.Genes>
+  <RimCoop.CE.Xenotype>Xenotype editor</RimCoop.CE.Xenotype>
+  <RimCoop.CE.Faction>Faction</RimCoop.CE.Faction>
+  <RimCoop.CE.Hediffs>Health</RimCoop.CE.Hediffs>
+  <RimCoop.CE.Weapons>Weapons</RimCoop.CE.Weapons>
+  <RimCoop.CE.Apparel>Apparel</RimCoop.CE.Apparel>
+  <RimCoop.CE.Items>Items</RimCoop.CE.Items>
+  <RimCoop.CE.Thoughts>Thoughts</RimCoop.CE.Thoughts>
+  <RimCoop.CE.Hair>Hair colour</RimCoop.CE.Hair>
+  <RimCoop.CE.Skin>Skin colour</RimCoop.CE.Skin>
+  <RimCoop.CE.Eyes>Eye colour</RimCoop.CE.Eyes>
+  <RimCoop.CE.Find>Find a pawn</RimCoop.CE.Find>
+  <RimCoop.CE.Viewing>View only</RimCoop.CE.Viewing>
+</LanguageData>

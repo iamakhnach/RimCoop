@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using HarmonyLib;
 using Verse;
 
 namespace RimCoop {
@@ -18,6 +19,24 @@ internal static class PatchSafety {
   string key = original?.DeclaringType?.FullName + "." + original?.Name + ":" + e.GetType().Name;
   lock (reported) if (!reported.Add(key)) return;
   Log.Warning("[RimCoop] Exception in " + original?.DeclaringType?.FullName + "." + original?.Name + " (patched by RimCoop): " + e);
+ }
+}
+
+/// <summary>Harmony 3 can enumerate a method without an associated patch record during startup.</summary>
+[PatchEarly]
+[HarmonyPatch(typeof(Harmony), nameof(Harmony.HasAnyPatches))]
+static class HarmonyPatchOwnerLookup {
+ static bool Prepare() => typeof(Harmony).Assembly.GetName().Version?.Major == 3;
+
+ static bool Prefix(string harmonyID, ref bool __result) {
+  __result = false;
+  foreach (var method in Harmony.GetAllPatchedMethods()) {
+   var info = Harmony.GetPatchInfo(method);
+   if (info == null || !info.Owners.Contains(harmonyID)) continue;
+   __result = true;
+   break;
+  }
+  return false;
  }
 }
 }

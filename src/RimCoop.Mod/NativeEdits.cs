@@ -598,7 +598,7 @@ internal static class EditWatch {
  internal static void OnAdd(Window window) {
   var current = Drawing;
   if (current == null || current.Roots.Count == 0 || !Active) return;
-  if (window.GetType().Assembly == typeof(EditWatch).Assembly || children.TryGetValue(window, out _)) return;
+  if (OwnCode.Is(window.GetType().Assembly) || children.TryGetValue(window, out _)) return;
   children.Add(window, current.Roots.Select(r => r.root).ToArray());
  }
 

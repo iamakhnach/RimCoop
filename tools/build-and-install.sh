@@ -1,6 +1,7 @@
 #!/bin/bash
 # Builds RimCoop (Release) and fully replaces the mod in the game's Mods folder and in ~/Downloads/RimCoop.
-# With --connector it also builds RimCoop Connector and installs it to Mods/RimCoopConnector and ~/Downloads/RimCoopConnector.
+# RimCoop Connector (support of third-party mods) is installed with --connector, to Mods/RimCoopConnector and
+# ~/Downloads/RimCoopConnector; once installed it is updated on every run, since both mods must have one version.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DOWNLOADS="$HOME/Downloads/RimCoop"
@@ -65,7 +66,10 @@ for t in "${TARGETS[@]}"; do
   echo "Installed -> $t"
 done
 
-# RimCoop Connector (in development, docs/CONNECTOR-PLAN.md): only when asked for.
+# RimCoop Connector: when asked for, or when a copy is already installed.
+for d in "$MODS"/*/; do
+  grep -qs "<packageId>stickeers.rimcoop.connector</packageId>" "$d/About/About.xml" && CONNECTOR=1
+done
 if [ "$CONNECTOR" = 1 ]; then
   dotnet build "$ROOT/src/RimCoop.Connector/RimCoop.Connector.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
   TARGETS=()

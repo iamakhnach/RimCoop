@@ -166,7 +166,7 @@ internal static class ModWindowWatch {
   Load();
   Info? info = null;
   var assembly = type.Assembly;
-  if (assembly != typeof(ModWindowWatch).Assembly) {
+  if (!OwnCode.Is(assembly)) {
    var owners = new HashSet<Assembly>();
    var mods = ModAssemblies();
    if (mods.ContainsKey(assembly)) owners.Add(assembly);
@@ -315,7 +315,7 @@ internal static class ModWindowWatch {
  internal static void OnAdd(Window window) {
   var current = drawing;
   if (current == null || children.TryGetValue(window, out _)) return;
-  if (window.GetType().Assembly == typeof(ModWindowWatch).Assembly) return;
+  if (OwnCode.Is(window.GetType().Assembly)) return;
   // Info cards only show; menus opened by a view-only method choose what is shown; immediate windows are redrawn by their caller.
   if (window is Dialog_InfoCard || window is ImmediateWindow || viewing > 0 && window is FloatMenu) return;
   children.Add(window, new Inherited { Info = current.Info, Instance = current.Instance });

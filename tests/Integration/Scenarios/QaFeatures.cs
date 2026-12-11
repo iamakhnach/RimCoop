@@ -698,7 +698,7 @@ internal static class QaFeatures {
    Verify = () => (ids["hostOnlyOpen"] == 0 && Session.CommandStatus.StartsWith("Only the host", StringComparison.Ordinal), "open=" + ids["hostOnlyOpen"] + " status=" + Session.CommandStatus),
   });
   // Allow Tool (qa/run.sh --features --allowtool): only when the mod is active in the test games.
-  if (ModSupport.Active(AllowToolSupport.PackageId)) f.AddRange(AllowToolFeatures());
+  if (ModSupport.Active("UnlimitedHugs.AllowTool")) f.AddRange(AllowToolFeatures());
   return f;
  }
 
@@ -1206,7 +1206,7 @@ internal static class QaAllowTool {
  }
 }
 
-[ForMod(AllowToolSupport.PackageId)]
+[ForMod("UnlimitedHugs.AllowTool")]
 [HarmonyPatch]
 static class QaAllowToolDesignatePatch {
  static IEnumerable<MethodBase> TargetMethods() {
@@ -1218,10 +1218,16 @@ static class QaAllowToolDesignatePatch {
  }
 }
 
-[ForMod(AllowToolSupport.PackageId)]
+[ForMod("UnlimitedHugs.AllowTool")]
 [HarmonyPatch]
 static class QaAllowToolAllowAllPatch {
- static MethodBase TargetMethod() => AllowToolSupport.AllowAllMethod!;
+ static MethodBase? Target() {
+  var support = AccessTools.TypeByName("RimCoop.AllowToolSupport");
+  if (support == null) return null;
+  return AccessTools.Field(support, "AllowAllMethod")?.GetValue(null) as MethodBase;
+ }
+ static bool Prepare() => Target() != null;
+ static MethodBase TargetMethod() => Target()!;
  static void Postfix() { if (Session.InSimulation) QaAllowTool.AllowAllRuns++; }
 }
 }

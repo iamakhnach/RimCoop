@@ -24,7 +24,7 @@ internal static class HostPeek {
 
  /// <summary>The text for the guests of what lies above <paramref name="page"/> ("" nothing).</summary>
  internal static string Capture(Window page) {
-  var top = Find.WindowStack?.Windows.LastOrDefault(w => !(w is ImmediateWindow) && w.GetType().Assembly != typeof(HostPeek).Assembly);
+  var top = Find.WindowStack?.Windows.LastOrDefault(w => !(w is ImmediateWindow) && !OwnCode.Is(w.GetType().Assembly));
   if (top == null || ReferenceEquals(top, page)) { target = null; return ""; }
   if (top is FloatMenu menu) {
    target = null;

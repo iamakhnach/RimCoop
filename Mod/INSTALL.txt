@@ -9,6 +9,10 @@ Linux и Steam Deck: папка Mods для ручной установки об
 RimWorld 1.7: install and enable the current Harmony mod (Workshop item 2009463077) above Core and RimCoop.
 RimWorld 1.7: установите и включите актуальный мод Harmony (предмет Мастерской 2009463077) выше Core и RimCoop.
 
+OTHER MODS / СТОРОННИЕ МОДЫ
+RimCoop covers the game and the DLCs. For other mods also install "RimCoop Connector" (folder RimCoopConnector in Mods), put it right after RimCoop, and keep both mods at the same version.
+RimCoop отвечает за игру и DLC. Для сторонних модов поставьте ещё «RimCoop Connector» (папка RimCoopConnector в Mods), расположите сразу после RimCoop и держите обе версии одинаковыми.
+
 PLAY
 1. Host: main menu → "Co-op" → "Host a game" → "Open lobby", then "New colony" or load a save. An open colony can be hosted too (Co-op in the game's menu).
 2. Guests with Steam: main menu → "Co-op" → "Join a friend"; the host appears under "Steam friends hosting co-op" — click "Join". Steam's own "Join game" and the host's Steam invitation work too.

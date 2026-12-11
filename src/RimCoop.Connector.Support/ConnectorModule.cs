@@ -5,15 +5,27 @@ using Verse;
 
 namespace RimCoop {
 /// <summary>
-/// Connects the support of third-party mods to <see cref="ModHooks"/>. Everything named here moves to
-/// RimCoop Connector; RimCoop's own code does not name it.
+/// Connects the support of third-party mods to RimCoop (<see cref="ModHooks"/>). RimCoop Connector calls
+/// <see cref="Start"/> from its constructor, once it knows RimCoop has the same version.
 /// </summary>
-internal static class ConnectorModule {
- internal static void Connect() {
-  ModHooks.Install = MpApi.MpBridge.Install;
+public static class ConnectorModule {
+ /// <summary>Before the other mods' constructors: they look for the Multiplayer API there.</summary>
+ public static void Start() {
+  OwnCode.Add(typeof(ConnectorModule).Assembly);
+  Connect();
+  CoopMod.AddPatches(typeof(ConnectorModule).Assembly);
+  MpApi.MpBridge.Install();
+ }
+
+ static void Connect() {
   ModHooks.Register = Register;
   ModHooks.Rewrite = ModDeterminism.Install;
-  ModHooks.Update = () => { MpApi.MpBridge.Update(); ModWindowWatch.Update(); };
+  ModHooks.Update = () => {
+   MpApi.MpBridge.Update(); ModWindowWatch.Update();
+#if RIMCOOP_QA
+   QaCharacterEditor.Update();
+#endif
+  };
   ModHooks.StartupCheck = MpApi.MpBridge.CheckEnabled;
   ModHooks.SimulationBatch = ModDeterminism.BeginBatch;
   ModHooks.SyncedByMod = MpApi.MpBridge.SyncedByMod;

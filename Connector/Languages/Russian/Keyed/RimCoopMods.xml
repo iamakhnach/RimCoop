@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.ModCompat.Tag.Native>✓</RimCoop.ModCompat.Tag.Native>
+  <RimCoop.ModCompat.Tag.Limited>✓*</RimCoop.ModCompat.Tag.Limited>
+  <RimCoop.ModCompat.Tag.NeedsWork>!</RimCoop.ModCompat.Tag.NeedsWork>
+  <RimCoop.ModCompat.Tag.Unsupported>×</RimCoop.ModCompat.Tag.Unsupported>
+  <RimCoop.ModCompat.Tag.XmlOnly>✓?</RimCoop.ModCompat.Tag.XmlOnly>
+  <RimCoop.ModCompat.Tag.Unchecked>?</RimCoop.ModCompat.Tag.Unchecked>
+  <RimCoop.ModCompat.Tag.Suspicious>?!</RimCoop.ModCompat.Tag.Suspicious>
+  <RimCoop.ModCompat.Header>RimCoop: совместимость с кооперативом</RimCoop.ModCompat.Header>
+  <RimCoop.ModCompat.Status.Native>Работает в кооперативе без доработок</RimCoop.ModCompat.Status.Native>
+  <RimCoop.ModCompat.Status.Limited>Работает, но с ограничениями</RimCoop.ModCompat.Status.Limited>
+  <RimCoop.ModCompat.Status.NeedsWork>Требует доработки RimCoop: возможен рассинхрон</RimCoop.ModCompat.Status.NeedsWork>
+  <RimCoop.ModCompat.Status.Unsupported>Не поддерживается в кооперативе</RimCoop.ModCompat.Status.Unsupported>
+  <RimCoop.ModCompat.Status.XmlOnly>Не проверен, но без кода: скорее всего работает</RimCoop.ModCompat.Status.XmlOnly>
+  <RimCoop.ModCompat.Status.Unchecked>Не проверен: в моде есть код</RimCoop.ModCompat.Status.Unchecked>
+  <RimCoop.ModCompat.Status.Suspicious>Не проверен: в коде есть опасные вызовы</RimCoop.ModCompat.Status.Suspicious>
+  <RimCoop.ModCompat.Self>Это сам RimCoop.</RimCoop.ModCompat.Self>
+  <RimCoop.ModCompat.Official>Основная игра или официальное дополнение.</RimCoop.ModCompat.Official>
+  <RimCoop.ModCompat.Listed>Оценка из списка проверенных модов RimCoop.</RimCoop.ModCompat.Listed>
+  <RimCoop.ModCompat.TranslationOnlyNote>Пакет содержит только файлы локализации и метаданные мода.</RimCoop.ModCompat.TranslationOnlyNote>
+  <RimCoop.ModCompat.XmlOnlyNote>В моде нет сборок (.dll) — только дефы, XML-патчи и текстуры. Такие моды почти всегда работают, если у всех игроков одинаковые файлы.</RimCoop.ModCompat.XmlOnlyNote>
+  <RimCoop.ModCompat.CodeNote>В моде есть код, и на совместимость с RimCoop его ещё не проверяли. Мод может работать, а может вызывать рассинхрон.</RimCoop.ModCompat.CodeNote>
+  <RimCoop.ModCompat.Inactive>Подробная проверка кода появится, когда мод будет включён и игра перезапущена.</RimCoop.ModCompat.Inactive>
+  <RimCoop.ModCompat.ScanFailed>Автопроверка кода не удалась (подробности в журнале игры).</RimCoop.ModCompat.ScanFailed>
+  <RimCoop.ModCompat.ScanSummary>Автопроверка: точек входа в общую симуляцию — {0}, проверено методов на их пути — {1}, патчей Harmony — {2}, собственных окон — {3}.</RimCoop.ModCompat.ScanSummary>
+  <RimCoop.ModCompat.ScanWindows>Окна мода RimCoop синхронизирует сам: изменения отправляются всем, а если окно меняет игру иначе, у гостей оно становится только для чтения.</RimCoop.ModCompat.ScanWindows>
+  <RimCoop.ModCompat.ScanClean>На путях симуляции нет ничего, что даёт разный результат у разных игроков: ни своего состояния игрока (карта на экране, выделение, камера, настройки, ввод), ни потоков, ни файлов, ни случайности и времени мимо RimCoop.</RimCoop.ModCompat.ScanClean>
+  <RimCoop.ModCompat.ScanRisky>На путях симуляции найдены вызовы, которые у разных игроков дают разный результат:</RimCoop.ModCompat.ScanRisky>
+  <RimCoop.ModCompat.ScanMore>…и ещё {0}</RimCoop.ModCompat.ScanMore>
+  <RimCoop.ModCompat.Tag.MpApi>MP</RimCoop.ModCompat.Tag.MpApi>
+  <RimCoop.ModCompat.Status.MpApi>Не проверен, но поддерживает Multiplayer API: синхронизируется через RimCoop</RimCoop.ModCompat.Status.MpApi>
+  <RimCoop.ModCompat.MpApiNote>Мод поддерживает API мода Multiplayer: RimCoop выполняет его объявления синхронизации сам.</RimCoop.ModCompat.MpApiNote>
+  <RimCoop.ModCompat.ScanFixed>Вызовов случайности и времени, которые RimCoop сам делает одинаковыми у всех: {0}.</RimCoop.ModCompat.ScanFixed>
+  <RimCoop.ModCompat.Tag.ScanOk>✓</RimCoop.ModCompat.Tag.ScanOk>
+  <RimCoop.ModCompat.Status.ScanOk>Работает в кооперативе: автопроверка не нашла причин рассинхрона</RimCoop.ModCompat.Status.ScanOk>
+  <RimCoop.ModCompat.ScanIncomplete>Часть кода мода прочитать не удалось, поэтому оценка «OK» не ставится.</RimCoop.ModCompat.ScanIncomplete>
+  <RimCoop.ModCompat.ScanLimit>Автопроверка ищет известные причины рассинхрона в коде мода. Логику, зависящую от данных сохранения, она не моделирует: если рассинхрон всё же случится, журнал RimCoop покажет место.</RimCoop.ModCompat.ScanLimit>
+  <RimCoop.ModCompat.SameFiles>В любом случае у всех игроков должны быть одинаковые версии модов и их настроек, иначе подключиться не получится.</RimCoop.ModCompat.SameFiles>
+  <RimCoop.ModWatch.ReadOnly>Только просмотр: это окно мода меняет хост</RimCoop.ModWatch.ReadOnly>
+  <RimCoop.ModWatch.GuestDrift>{0} изменил локальное состояние игры. Общая симуляция остановлена.</RimCoop.ModWatch.GuestDrift>
+  <RimCoop.ModWatch.HostResync>Окно мода изменило игру в обход синхронизации: гости загружают свежую копию игры хоста.</RimCoop.ModWatch.HostResync>
+  <RimCoop.ModCompat.Required>Обязателен: без него RimCoop не работает</RimCoop.ModCompat.Required>
+  <RimCoop.Catalog.Title>Моды для кооператива</RimCoop.Catalog.Title>
+  <RimCoop.Catalog.Honest>Моды из списка совместимости RimCoop. Часть проверена только по коду и на 1.6: читайте заметку у мода.</RimCoop.Catalog.Honest>
+  <RimCoop.Catalog.NoSteam>Steam не запущен: видны только названия и заметки RimCoop.</RimCoop.Catalog.NoSteam>
+  <RimCoop.Catalog.Loading>Загружаю описания из Мастерской…</RimCoop.Catalog.Loading>
+  <RimCoop.Catalog.Failed>Мастерская не ответила. Откройте каталог ещё раз.</RimCoop.Catalog.Failed>
+  <RimCoop.Catalog.All>Все</RimCoop.Catalog.All>
+  <RimCoop.Catalog.Full>Работают</RimCoop.Catalog.Full>
+  <RimCoop.Catalog.Limited>С ограничениями</RimCoop.Catalog.Limited>
+  <RimCoop.Catalog.Installed>Установленные</RimCoop.Catalog.Installed>
+  <RimCoop.Catalog.Search>Поиск мода</RimCoop.Catalog.Search>
+  <RimCoop.Catalog.Choose>Выберите мод слева</RimCoop.Catalog.Choose>
+  <RimCoop.Catalog.CardFull>Работает в коопе</RimCoop.Catalog.CardFull>
+  <RimCoop.Catalog.CardLimited>С ограничениями</RimCoop.Catalog.CardLimited>
+  <RimCoop.Catalog.OtherVersion>Нет версии для {0}</RimCoop.Catalog.OtherVersion>
+  <RimCoop.Catalog.IsActive>Включён</RimCoop.Catalog.IsActive>
+  <RimCoop.Catalog.IsInstalled>Установлен</RimCoop.Catalog.IsInstalled>
+  <RimCoop.Catalog.Downloading>Скачивается…</RimCoop.Catalog.Downloading>
+  <RimCoop.Catalog.Subscribers>Подписчиков: {0}</RimCoop.Catalog.Subscribers>
+  <RimCoop.Catalog.Subscribe>Подписаться</RimCoop.Catalog.Subscribe>
+  <RimCoop.Catalog.Unsubscribe>Отписаться</RimCoop.Catalog.Unsubscribe>
+  <RimCoop.Catalog.UnsubscribeConfirm>Отписаться от мода «{0}»? Steam удалит его файлы.</RimCoop.Catalog.UnsubscribeConfirm>
+  <RimCoop.Catalog.OpenPage>Страница в Steam</RimCoop.Catalog.OpenPage>
+  <RimCoop.Catalog.Enable>Включить</RimCoop.Catalog.Enable>
+  <RimCoop.Catalog.Disable>Отключить</RimCoop.Catalog.Disable>
+  <RimCoop.Catalog.EnableTip>Изменение сохранится после «Сохранить и закрыть» в окне модов. Нужные моды включаются вместе с ним.</RimCoop.Catalog.EnableTip>
+  <RimCoop.Catalog.NoDescription>Описания нет.</RimCoop.Catalog.NoDescription>
+  <RimCoop.Catalog.AlsoSubscribed>Подписка и на нужный мод: {0}</RimCoop.Catalog.AlsoSubscribed>
+  <RimCoop.Catalog.FetchRequired>Скачать нужные моды ({0})</RimCoop.Catalog.FetchRequired>
+  <RimCoop.Catalog.Downloads>Скачивается нужный мод «{0}». Включите его после загрузки.</RimCoop.Catalog.Downloads>
+  <RimCoop.Catalog.NotInstalled>Нужный мод «{0}» не установлен, скачать его из Мастерской нельзя.</RimCoop.Catalog.NotInstalled>
+  <RimCoop.CE.ViewOnly>Правит только хост</RimCoop.CE.ViewOnly>
+  <RimCoop.CE.List>Список</RimCoop.CE.List>
+  <RimCoop.CE.Tabs>Вкладки</RimCoop.CE.Tabs>
+  <RimCoop.CE.ToPawn>Камеру к пешке</RimCoop.CE.ToPawn>
+  <RimCoop.CE.Windows>Открыть окно ▾</RimCoop.CE.Windows>
+  <RimCoop.CE.Traits>Черты</RimCoop.CE.Traits>
+  <RimCoop.CE.Abilities>Способности</RimCoop.CE.Abilities>
+  <RimCoop.CE.Childhood>Детство</RimCoop.CE.Childhood>
+  <RimCoop.CE.Adulthood>Зрелость</RimCoop.CE.Adulthood>
+  <RimCoop.CE.Genes>Гены</RimCoop.CE.Genes>
+  <RimCoop.CE.Xenotype>Редактор ксенотипа</RimCoop.CE.Xenotype>
+  <RimCoop.CE.Faction>Фракция</RimCoop.CE.Faction>
+  <RimCoop.CE.Hediffs>Здоровье</RimCoop.CE.Hediffs>
+  <RimCoop.CE.Weapons>Оружие</RimCoop.CE.Weapons>
+  <RimCoop.CE.Apparel>Одежда</RimCoop.CE.Apparel>
+  <RimCoop.CE.Items>Предметы</RimCoop.CE.Items>
+  <RimCoop.CE.Thoughts>Мысли</RimCoop.CE.Thoughts>
+  <RimCoop.CE.Hair>Цвет волос</RimCoop.CE.Hair>
+  <RimCoop.CE.Skin>Цвет кожи</RimCoop.CE.Skin>
+  <RimCoop.CE.Eyes>Цвет глаз</RimCoop.CE.Eyes>
+  <RimCoop.CE.Find>Найти пешку</RimCoop.CE.Find>
+  <RimCoop.CE.Viewing>Только просмотр</RimCoop.CE.Viewing>
+</LanguageData>

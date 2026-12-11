@@ -46,13 +46,6 @@ internal static class ModSupport {
  static readonly Dictionary<string, Func<Intent, string?>> handlers = new Dictionary<string, Func<Intent, string?>>(StringComparer.Ordinal);
  static bool registered;
 
- /// <summary>Called once from RimCoop's constructor: the Multiplayer API host, which other mods look for in
- /// their own constructors and static constructors.</summary>
- internal static void Init() {
-  ConnectorModule.Connect();
-  ModHooks.Install?.Invoke();
- }
-
  /// <summary>After the game has loaded and the patches are in place: command handlers and designator hooks of
  /// the active mods, the randomness rewrite, mods whose methods are synchronized whole.</summary>
  internal static void InitDeferred() {

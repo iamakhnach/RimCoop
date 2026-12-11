@@ -4,10 +4,10 @@
 <PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>RimCoop</AssemblyName><NoStdLib>true</NoStdLib><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
 <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
 <PropertyGroup Condition="'$(Qa)' == 'true'"><DefineConstants>$(DefineConstants);RIMCOOP_QA</DefineConstants></PropertyGroup><ItemGroup Condition="'$(Qa)' == 'true'">
-  <Compile Include="../../tests/Integration/**/*.cs" Exclude="../../tests/Integration/**/obj/**;../../tests/Integration/**/bin/**" />
+  <Compile Include="../../tests/Integration/**/*.cs" Exclude="../../tests/Integration/**/obj/**;../../tests/Integration/**/bin/**;../../tests/Integration/Connector/**" />
 </ItemGroup>
 <!-- Harmony comes from the Harmony mod at run time. -->
-<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/><ProjectReference Include="../RimCoop.Core/RimCoop.Core.csproj"/><ProjectReference Include="../Multiplayer.Bridge/Multiplayer.Bridge.csproj"/><ProjectReference Include="../RimCoop.Start/RimCoop.Start.csproj" ReferenceOutputAssembly="false"/></ItemGroup>
+<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/><ProjectReference Include="../RimCoop.Core/RimCoop.Core.csproj"/><ProjectReference Include="../RimCoop.Start/RimCoop.Start.csproj" ReferenceOutputAssembly="false"/></ItemGroup>
 <ItemGroup>
   <Reference Include="$(RimWorldManaged)/System*.dll" Private="false"/>
   <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
@@ -20,6 +20,8 @@
   <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
   <Reference Include="Microsoft.Win32.Registry"><HintPath>$(RimWorldManaged)/Microsoft.Win32.Registry.dll</HintPath><Private>false</Private></Reference>
 </ItemGroup>
-<Target Name="PackageMod" AfterTargets="Build" Condition="'$(Qa)' != 'true'"><ItemGroup><ModFiles Include="$(TargetDir)RimCoop.dll;$(TargetDir)RimCoop.Core.dll;$(TargetDir)Multiplayer.dll;../../lib/0MultiplayerAPI.dll"/></ItemGroup><Copy SourceFiles="@(ModFiles)" DestinationFolder="../../Mod/Assemblies"/>
-<Delete Files="../../Mod/Assemblies/0Harmony.dll"/>
+<!-- RimCoop Connector's support of third-party mods uses RimCoop's own types: the two are built and released together. -->
+<ItemGroup><InternalsVisibleTo Include="RimCoop.Connector.Support"/></ItemGroup>
+<Target Name="PackageMod" AfterTargets="Build" Condition="'$(Qa)' != 'true'"><ItemGroup><ModFiles Include="$(TargetDir)RimCoop.dll;$(TargetDir)RimCoop.Core.dll"/></ItemGroup><Copy SourceFiles="@(ModFiles)" DestinationFolder="../../Mod/Assemblies"/>
+<Delete Files="../../Mod/Assemblies/0Harmony.dll;../../Mod/Assemblies/Multiplayer.dll;../../Mod/Assemblies/0MultiplayerAPI.dll"/>
 </Target></Project>

@@ -42,15 +42,16 @@ public sealed class CoopMod : Mod {
 
  /// <summary>
  /// In RimCoop's constructor only what must be in place before the other mods' constructors and static
- /// constructors: the Multiplayer API host and the [PatchEarly] classes. Everything else waits for
- /// <see cref="ApplyDeferredPatches"/>.
+ /// constructors: the [PatchEarly] classes. Everything else waits for <see cref="ApplyDeferredPatches"/>.
  /// </summary>
- static void ApplyPatches(){
-  var all=typeof(CoopMod).Assembly.GetTypes().Where(t=>t.GetCustomAttributes(typeof(HarmonyPatch),true).Any()&&ModSupport.PatchApplies(t)).OrderBy(t=>t.FullName).ToArray();
+ static void ApplyPatches()=>AddPatches(typeof(CoopMod).Assembly);
+
+ /// <summary>The patch classes of RimCoop or of RimCoop Connector: the early ones now, the rest with the others once the game has loaded.</summary>
+ internal static void AddPatches(System.Reflection.Assembly assembly){
+  var all=assembly.GetTypes().Where(t=>t.GetCustomAttributes(typeof(HarmonyPatch),true).Any()&&ModSupport.PatchApplies(t)).OrderBy(t=>t.FullName).ToArray();
   var early=all.Where(ModSupport.Early).ToArray();
   if(early.Length>0){var (a,e,f)=PatchClasses(early);Log.Message("[RimCoop] Early patch classes applied "+a+", empty "+e+", failed "+f+".");}
-  deferredPatches=all.Where(t=>!ModSupport.Early(t)).ToArray();
-  ModSupport.Init();
+  deferredPatches=deferredPatches.Concat(all.Where(t=>!ModSupport.Early(t))).OrderBy(t=>t.FullName).ToArray();
  }
 
  static Type[] deferredPatches=Array.Empty<Type>();
@@ -99,7 +100,6 @@ static class PumpPatch { static void Postfix(){Session.Update();Session.UpdateGu
  QaLockstepSmoke.Update();
  UiTour.Update();
  QaSetupMirror.Update();
- QaCharacterEditor.Update();
  PreviewCheck.Update();
  DevCheck.Update();
  QaPatchCoverage.Update();

@@ -47,9 +47,10 @@
 - **Читаемый непереведённый текст.** В режиме разработчика игра заменяет латинские буквы в строках без перевода на
   буквы со значками. RimCoop это отключает: текст остаётся обычным и не пересобирается по буквам.
 - **Права гостей:** хост решает, могут ли гости менять скорость, отдавать приказы и управлять колонией.
-- **Моды:** моды с поддержкой Multiplayer API работают сразу, поддерживается Allow Tool, случайность и время
-  в чужих модах делаются детерминированными автоматически. В окне модов у каждого мода есть отметка
-  совместимости. Список проверенных модов: [`docs/MODS.md`](docs/MODS.md).
+- **Моды — через RimCoop Connector.** Сам RimCoop отвечает за игру и DLC. Поддержку сторонних модов даёт
+  отдельный мод **RimCoop Connector**: моды с Multiplayer API, Allow Tool, Character Editor и другие, одинаковые
+  случайность и время в чужом коде, отметки совместимости в окне модов и каталог. Ставится сразу после RimCoop,
+  версии обоих должны совпадать. Список проверенных модов: [`docs/MODS.md`](docs/MODS.md).
 - **Проверка модов при входе.** Если у гостя другие моды, порядок или настройки, RimCoop показывает, что
   именно отличается, и может сделать список как у хоста (моды Мастерской подписываются и скачиваются) и взять
   настройки модов хоста, в том числе модов на HugsLib (по одному моду за пакет, после двух подтверждений),
@@ -158,8 +159,11 @@
 |---|---|
 | `src/RimCoop.Core` | сеть, протокол, lockstep, проверка совместимости; без зависимостей от игры |
 | `src/RimCoop.Mod` | сам мод: патчи Harmony, интерфейс, синхронизация действий |
-| `src/Multiplayer.Bridge` | совместимость с модами, поддерживающими Multiplayer API |
-| `Mod` | файлы мода: `About`, `Defs`, `Languages`, `Compat`; DLL в `Assemblies` появляются при сборке |
+| `src/RimCoop.Connector` | RimCoop Connector: проверка версии и места в списке модов |
+| `src/RimCoop.Connector.Support` | поддержка сторонних модов |
+| `src/Multiplayer.Bridge` | сборка, по которой моды находят Multiplayer API |
+| `Connector` | файлы коннектора: `About`, `Languages`, `Compat` |
+| `Mod` | файлы мода: `About`, `Defs`, `Languages`; DLL в `Assemblies` появляются при сборке |
 | `tests` | проверки `RimCoop.Checks` и тесты `RimCoop.LockstepTests` |
 | `tests/Integration` | прогоны в настоящей игре |
 | `docs` | устройство lockstep, аудит, планы |
@@ -172,6 +176,7 @@ dotnet build src/RimCoop.Mod/RimCoop.Mod.csproj -c Release   # сборка мо
 cd tests/RimCoop.Checks && dotnet run -c Release              # проверки
 cd tests/RimCoop.LockstepTests && dotnet run -c Release       # тесты lockstep
 tools/build-and-install.sh                                    # собрать и поставить в Mods и в ~/Downloads/RimCoop
+tools/build-and-install.sh --connector                        # то же и RimCoop Connector (дальше он обновляется сам)
 ```
 
 Игру `tools/build-and-install.sh` ищет в библиотеках Steam сам (другую папку можно указать через `RIMWORLD_DIR`).

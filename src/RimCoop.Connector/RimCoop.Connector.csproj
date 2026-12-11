@@ -15,4 +15,5 @@
   <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
   <Reference Include="Microsoft.Win32.Registry"><HintPath>$(RimWorldManaged)/Microsoft.Win32.Registry.dll</HintPath><Private>false</Private></Reference>
 </ItemGroup>
+<ItemGroup><ProjectReference Include="../RimCoop.Connector.Support/RimCoop.Connector.Support.csproj" ReferenceOutputAssembly="false"/></ItemGroup>
 <Target Name="PackageConnector" AfterTargets="Build"><Copy SourceFiles="$(TargetDir)RimCoop.Connector.dll" DestinationFolder="../../Connector/Assemblies"/></Target></Project>

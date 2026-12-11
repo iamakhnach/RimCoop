@@ -122,7 +122,7 @@ internal static class SetupMirror {
  static bool ownView;
  /// <summary>While a guest's click on an interactive copy is handled.</summary>
  internal static bool InMirrorClick;
- internal static bool AllowedWhileLooking(Window w) => w is Dialog_InfoCard || w is ImmediateWindow || w.GetType().Name == "Dialog_ViewGenes" || w.GetType().Assembly == typeof(SetupMirror).Assembly;
+ internal static bool AllowedWhileLooking(Window w) => w is Dialog_InfoCard || w is ImmediateWindow || w.GetType().Name == "Dialog_ViewGenes" || OwnCode.Is(w.GetType().Assembly);
 
  // =====================================================================================
  // Host
@@ -134,14 +134,14 @@ internal static class SetupMirror {
   return i < 0 ? "" : "#p" + i;
  }
 
- static bool IgnoredOverlay(Window w) => w is ImmediateWindow || w is FloatMenu || w.GetType().Assembly == typeof(SetupMirror).Assembly;
+ static bool IgnoredOverlay(Window w) => w is ImmediateWindow || w is FloatMenu || OwnCode.Is(w.GetType().Assembly);
 
  /// <summary>Host, with each lobby state: what the guest's copy needs besides the page's own fields.</summary>
  internal static void CaptureHost(LobbyState s, Window? page) {
   if (page != null) {
    var top = Find.WindowStack?.Windows.LastOrDefault(w => !IgnoredOverlay(w));
    // What guests cannot rebuild they get as text; a menu counts even above a dialog they can.
-   var above = Find.WindowStack?.Windows.LastOrDefault(w => !(w is ImmediateWindow) && w.GetType().Assembly != typeof(SetupMirror).Assembly);
+   var above = Find.WindowStack?.Windows.LastOrDefault(w => !(w is ImmediateWindow) && !OwnCode.Is(w.GetType().Assembly));
    if (above != null && !ReferenceEquals(above, page) && (above is FloatMenu || !Overlays.Contains(above.GetType().FullName ?? "")))
     s.Peek = HostPeek.Capture(page);
    if (top != null && !ReferenceEquals(top, page)) {

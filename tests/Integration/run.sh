@@ -567,6 +567,19 @@ qa_mods_lines() {
 	done
 }
 
+# RimCoop Connector, a mod of its own: in the mod list right after RimCoop when the run has third-party mods
+# (QA_CONNECTOR=1 or 0 decides it otherwise).
+qa_connector_wanted() { [[ "${QA_CONNECTOR:-$([[ -n "${QA_MODS:-}" && "${QA_MODS}" != "brrainz.harmony" ]] && echo 1 || echo 0)}" == 1 ]]; }
+qa_connector_install() { # gamedir
+	local target="$1/Mods/RimCoopConnector"
+	rm -rf "$target"
+	qa_connector_wanted || return 0
+	local qa="$ROOT/src/RimCoop.Connector.Support/bin/QA/net9.0" checker="$ROOT/src/RimCoop.Connector/bin/QA/net9.0"
+	mkdir -p "$target/Assemblies" || return 1
+	cp -R "$ROOT/Connector/About" "$ROOT/Connector/Languages" "$ROOT/Connector/Compat" "$target/" || return 1
+	cp "$checker/RimCoop.Connector.dll" "$qa/RimCoop.Connector.Support.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$target/Assemblies/"
+}
+
 # Clones every QA_MODS folder into the test game's Mods folder (found by the packageId in About.xml).
 qa_mods_install() { # app
 	[[ -n "${QA_MODS:-}" ]] || return 0
@@ -583,6 +596,7 @@ profile() { # dir
   <activeMods>
 $PRE_MODS    <li>ludeon.rimworld</li>
 $DLC_MODS    <li>stickeers.rimcoop</li>
+$(qa_connector_wanted && echo "    <li>stickeers.rimcoop.connector</li>")
 $POST_MODS  </activeMods>
   <knownExpansions>
     <li>ludeon.rimworld.royalty</li>
@@ -709,7 +723,7 @@ main() {
 	fi
 	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
 	if [[ "${1:-}" != "--no-build" ]]; then
-		dotnet build "$ROOT/src/RimCoop.Mod/RimCoop.Mod.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/MacOS" -v q --nologo > "$QA_RESULTS/build.log" 2>&1 \
+		dotnet build "$ROOT/src/RimCoop.Connector/RimCoop.Connector.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/MacOS" -v q --nologo > "$QA_RESULTS/build.log" 2>&1 \
 			|| { echo "RESULT: FAIL (QA build failed, see $QA_RESULTS/build.log)"; exit 1; }
 	fi
 	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net9.0"
@@ -718,8 +732,9 @@ main() {
 	local app="$RIMWORLD_APP" gamedir="$GAME_17"
 	local mod="$gamedir/Mods/RimCoop"
 	rm -rf "$mod"; mkdir -p "$mod"
-	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Compat Textures Cheats; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
-	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$mod/Assemblies/"
+	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Textures Cheats; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
+	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$mod/Assemblies/"
+	qa_connector_install "$gamedir" || { echo "RESULT: FAIL (RimCoop Connector could not be installed)"; exit 1; }
 	qa_mods_lines
 	rm -rf "$gamedir/Mods/Harmony"; cp -R "$HOME/Library/Application Support/Steam/steamapps/workshop/content/294100/2009463077" "$gamedir/Mods/Harmony" || { echo "RESULT: FAIL (Harmony mod 2009463077 not found)"; exit 1; }
 	PRE_MODS="    <li>brrainz.harmony</li>"$'\n'"$PRE_MODS"
