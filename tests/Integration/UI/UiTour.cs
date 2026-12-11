@@ -43,7 +43,7 @@ static class UiTour {
     break;
    }
    case 8: Shot("5-settings"); break;
-   case 9: CloseAll(); Session.QaShowPause("A player is joining", "Sending the colony to 1 player: 42% (3.1 / 7.4 MB)", 0.42f); break;
+   case 9: CloseAll(); Session.QaShowJoinPause(); break;
    case 10: Shot("6-pause"); break;
    case 11: CloseAll(); Session.QaShowPause("", "", -1f); Session.QaShowResync(); break;
    case 12: Shot("7-resync-cause"); break;

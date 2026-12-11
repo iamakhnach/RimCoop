@@ -197,6 +197,9 @@ public static partial class Session {
   if (Find.WindowStack.WindowOfType<CoopPauseWindow>() == null) Find.WindowStack.Add(new CoopPauseWindow());
  }
 
+ /// <summary>UI tour: the "a player is joining" window with coded texts, so it shows in this player's language.</summary>
+ internal static void QaShowJoinPause() => QaShowPause(Coded("HoldJoining"), Coded("StageSending", "#1", "42% (3.1 / 7.4 MB)"), 0.42f);
+
  internal static void QaShowPause(string title, string stage, float progress) {
   qaFakePause = title.Length > 0;
   if (title.Length == 0) { ClearPauseNotice(); return; }
