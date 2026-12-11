@@ -29,6 +29,7 @@ internal static class ModFixes {
  internal const string SmarterConstruction = "dhultgren.smarterconstruction";
  internal const string TheNews = "xwe1ss.thenews";
  internal const string AriandelLibrary = "Ariandel.AriandelLibrary";
+ internal const string VehicleFramework = ModMapFixes.VehicleFramework;
 
  internal static IEnumerable<MethodBase> DeclaredMethods(string typeName, params string[] names) {
   var type = AccessTools.TypeByName(typeName);
