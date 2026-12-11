@@ -87,6 +87,8 @@ internal static class LoadingScreen {
   else if (!show) CloseWindow();
  }
 
+ internal static bool WindowShown => window != null && Find.WindowStack != null && Find.WindowStack.IsOpen(window);
+
  internal static void Hide(string what) { hidden = what; CloseWindow(); }
 
  static void CloseWindow() {

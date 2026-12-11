@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
+using RimWorld;
 using Verse;
 
 namespace RimCoop {
@@ -19,9 +20,11 @@ internal static class LoadingMascot {
   if (!poses.TryGetValue(scene, out var pose)) {
    string path = scene == Scene.Map ? "RimCoop/LoadingMascotWithMap" : "RimCoop/LoadingMascots/" + scene;
    pose = ContentFinder<Texture2D>.Get(path, false);
-   poses.Add(scene, pose);
+   // While the game starts the mods' textures are not there yet: not remembered, the file's own picture stands in.
+   if (PlayDataLoader.Loaded) poses.Add(scene, pose);
+   else pose ??= EarlyPose();
   }
-  if (pose == null) fallback ??= ContentFinder<Texture2D>.Get("RimCoop/LoadingMascot", false);
+  if (pose == null && PlayDataLoader.Loaded) fallback ??= ContentFinder<Texture2D>.Get("RimCoop/LoadingMascot", false);
   var texture = pose ?? fallback;
   if (texture == null) return;
 
@@ -51,6 +54,21 @@ internal static class LoadingMascot {
    GUI.matrix = matrix;
    GUI.color = previous;
   }
+ }
+
+ static Texture2D? early;
+ static bool earlyTried;
+ /// <summary>The waiting pose read from the mod's own file, for the loading screen while the game starts.</summary>
+ static Texture2D? EarlyPose() {
+  if (earlyTried) return early;
+  var root = LoadedModManager.GetMod<CoopMod>()?.Content.RootDir;
+  if (root == null) return null;
+  earlyTried = true;
+  try {
+   var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+   if (t.LoadImage(System.IO.File.ReadAllBytes(System.IO.Path.Combine(root, "Textures", "RimCoop", "LoadingMascots", "Signal.png")), true)) early = t;
+  } catch { }
+  return early;
  }
 
  static void DrawEffects(Rect image, Scene scene, float time) {

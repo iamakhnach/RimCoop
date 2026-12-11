@@ -296,6 +296,8 @@
   <RimCoop.SetupTilePreviewGuestTip>Превью собирается на вашем компьютере и ничего не меняет у хоста и других игроков.</RimCoop.SetupTilePreviewGuestTip>
   <RimCoop.SetupTilePreviewNoTile>Сначала выберите клетку на планете.</RimCoop.SetupTilePreviewNoTile>
   <RimCoop.HostChoiceCopyHint>Так это выглядит у хоста. Выбирает хост — новую колонию или сохранение; когда он начнёт, вы увидите его экраны настройки.</RimCoop.HostChoiceCopyHint>
+  <RimCoop.Loading.Brand>Совместная игра RimCoop</RimCoop.Loading.Brand>
+  <RimCoop.Loading.Tip>Совет</RimCoop.Loading.Tip>
   <RimCoop.Loading.Colony>Загружаем колонию хоста</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>Хост создаёт планету</RimCoop.Loading.World>
   <RimCoop.Loading.Map>Хост генерирует карту колонии</RimCoop.Loading.Map>
@@ -567,8 +569,8 @@
   <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу; щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
-  <RimCoop.Settings.MenuBackground>Фоны RimCoop в меню и на загрузке</RimCoop.Settings.MenuBackground>
-  <RimCoop.Settings.MenuBackgroundTip>Картинки мода вместо фона игры в главном меню и на экране загрузки. Выключите, чтобы вернуть фон, выбранный в настройках игры. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
+  <RimCoop.Settings.MenuBackground>Свои экраны RimCoop: фон меню и экраны загрузки</RimCoop.Settings.MenuBackground>
+  <RimCoop.Settings.MenuBackgroundTip>Картинки и экраны мода вместо фона и окошек игры в главном меню и при любой загрузке (создание планеты и карты, загрузка и сохранение). Выключите, чтобы вернуть ванильные. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
   <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>
   <RimCoop.Battery.Unavailable>Уровень заряда недоступен</RimCoop.Battery.Unavailable>
   <RimCoop.Battery.Low>Батарея почти разряжена: {0}%. Подключите зарядку.</RimCoop.Battery.Low>

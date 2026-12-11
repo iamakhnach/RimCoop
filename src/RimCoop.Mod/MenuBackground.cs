@@ -20,32 +20,37 @@ static class MenuBackgroundPatch {
  static void Finalizer(UI_BackgroundMain __instance, Texture2D? __state) => __instance.overrideBGImage = __state!;
 }
 
-/// <summary>Another picture behind the loading boxes. Patched early, so that it is there while the game starts: then
-/// the mods' textures are not loaded yet, and the picture is read from the mod's own file (not under Textures).</summary>
+/// <summary>RimCoop's own loading screen in place of the game's boxes (<see cref="LoadingPanel"/>), over RimCoop's picture.
+/// Patched early, so that it is there while the game starts: then the mods' textures are not loaded yet, and the
+/// picture is read from the mod's own file (not under Textures). If the panel cannot be drawn, the game's own is.</summary>
 [PatchEarly]
 [HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.LongEventsOnGUI))]
 static class LoadingBackgroundPatch {
  internal static bool Drawing;
  static Texture2D? picture;
- static bool tried;
+ static bool tried, failed;
 
- static void Prefix(out (UI_BackgroundMain? background, Texture2D? before) __state) {
-  __state = default;
-  if (!RimCoopSettings.Current.menuBackground || !LongEventHandler.AnyEventNowOrWaiting) return;
+ static bool Prefix() {
+  if (failed || !RimCoopSettings.Current.menuBackground || !LoadingPanel.Usable || !LoadingPanel.HasEvent || LoadingPanel.Hidden) return true;
+  try { LoadingPanel.Draw(); return false; }
+  catch (Exception e) {
+   failed = true;
+   Log.Warning("[RimCoop] The loading screen could not be drawn, the game's own is used: " + e);
+   return true;
+  }
+ }
+
+ /// <summary>The menu's background under RimCoop's picture (the game's own drawing of it).</summary>
+ internal static void DrawBackground() {
   var texture = Picture();
-  if (texture == null) return;
   // The game makes it at the first loading box; made here so the first frame has the picture too.
   UIMenuBackgroundManager.background ??= new UI_BackgroundMain();
   if (UIMenuBackgroundManager.background is not UI_BackgroundMain background) return;
-  __state = (background, background.overrideBGImage);
-  background.overrideBGImage = texture;
+  var before = background.overrideBGImage;
+  if (texture != null) background.overrideBGImage = texture;
   Drawing = true;
- }
-
- static void Finalizer((UI_BackgroundMain? background, Texture2D? before) __state) {
-  if (__state.background == null) return;
-  __state.background.overrideBGImage = __state.before!;
-  Drawing = false;
+  try { background.BackgroundOnGUI(); }
+  finally { background.overrideBGImage = before; Drawing = false; }
  }
 
  static Texture2D? Picture() {
