@@ -484,43 +484,43 @@ public sealed partial class CoopWindow : Window {
   if(Session.Hosting&&Session.LobbyActive){DrawLobby(rect,true);return;}
   if(Session.Connected&&Session.View==null){DrawLobby(rect,false);return;}
   if(Session.Connected&&Session.View!=null&&!connectionPanel&&!Session.LockstepIsGuest){DrawGame(rect);return;}
-  if(connectionPanel&&Widgets.ButtonText(new Rect(rect.width-170,0,140,28),"Return to colony"))connectionPanel=false;
-  Widgets.Label(new Rect(0,0,rect.width-180,30),"RimCoop — multiplayer lobby and colony observer");
+  if(connectionPanel&&Widgets.ButtonText(new Rect(rect.width-170,0,140,28),CoopUi.T("Ui.ReturnToColony")))connectionPanel=false;
+  Widgets.Label(new Rect(0,0,rect.width-180,30),CoopUi.T("Ui.RimCoopMultiplayerLobbyAndColony"));
   float addressWidth=(rect.width-200)*0.7f;
-  Widgets.Label(new Rect(0,35,65,25),"Address");address=Widgets.TextField(new Rect(65,35,addressWidth,28),address);
-  float px=75+addressWidth;Widgets.Label(new Rect(px,35,45,25),"Port");port=Widgets.TextField(new Rect(px+45,35,80,28),port);
-  Widgets.Label(new Rect(0,70,120,25),"Room code (6 digits)");token=SixDigits(Widgets.TextField(new Rect(125,70,rect.width-125,28),token));
+  Widgets.Label(new Rect(0,35,65,25),CoopUi.T("Ui.Address"));address=Widgets.TextField(new Rect(65,35,addressWidth,28),address);
+  float px=75+addressWidth;Widgets.Label(new Rect(px,35,45,25),CoopUi.T("Ui.Port"));port=Widgets.TextField(new Rect(px+45,35,80,28),port);
+  Widgets.Label(new Rect(0,70,120,25),CoopUi.T("Ui.RoomCode6Digits"));token=SixDigits(Widgets.TextField(new Rect(125,70,rect.width-125,28),token));
   float bw=(rect.width-24)/4;
-  if(Widgets.ButtonText(new Rect(0,105,bw,32),Current.ProgramState==ProgramState.Entry?"Host lobby":"Host colony"))Run(()=>Session.Host(address,Port(),Token()));
-  if(Widgets.ButtonText(new Rect(bw+8,105,bw,32),Session.Busy?"Connecting…":"Connect")&&!Session.Busy)Run(()=>Session.Join(address,Port(),Token()));
-  if(Widgets.ButtonText(new Rect((bw+8)*2,105,bw,32),"Disconnect"))Session.Stop();
-  if(Widgets.ButtonText(new Rect((bw+8)*3,105,bw,32),"New code"))token=NewRoomCode();
+  if(Widgets.ButtonText(new Rect(0,105,bw,32),Current.ProgramState==ProgramState.Entry?CoopUi.T("Ui.HostLobby"):CoopUi.T("Ui.HostColony")))Run(()=>Session.Host(address,Port(),Token()));
+  if(Widgets.ButtonText(new Rect(bw+8,105,bw,32),Session.Busy?CoopUi.T("Ui.Connecting"):CoopUi.T("Ui.Connect"))&&!Session.Busy)Run(()=>Session.Join(address,Port(),Token()));
+  if(Widgets.ButtonText(new Rect((bw+8)*2,105,bw,32),CoopUi.T("Ui.Disconnect")))Session.Stop();
+  if(Widgets.ButtonText(new Rect((bw+8)*3,105,bw,32),CoopUi.T("Ui.NewCode")))token=NewRoomCode();
   Widgets.Label(new Rect(0,145,rect.width,45),Session.Status);
-  if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(0,195,rect.width/3-10,25),"Allow pause/speed",ref Session.AllowControl);
-  if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(rect.width/3,195,rect.width/3,25),"Allow pawn orders",ref Session.AllowOrders);
-  if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(rect.width*2/3,195,rect.width/3,25),"Allow colony orders",ref Session.AllowBuild);
-  var v=Session.View;if(v==null){Widgets.Label(new Rect(0,205,rect.width,90),"Host: create a lobby from the main menu before opening New colony or Load save; an already loaded colony can still be hosted. Guest: stay in the main menu and join with the host LAN address, port and room token. Both: enable the same mod list and settings.");return;}
-  Widgets.Label(new Rect(0,230,rect.width,25),"Tick "+v.Tick+" | map "+v.Map+" | "+v.Width+"×"+v.Height+" | pawns "+v.Pawns.Count+" | speed "+v.Speed+(v.ForcedPause?" | "+v.PauseReason:""));
-  if(Session.Connected&&v.CanControl)for(int i=0;i<=3;i++){int s=i;if(Widgets.ButtonText(new Rect(i*75,260,70,28),i==0?"Pause":"Speed "+i))Session.Speed(s);}
-  if(Session.Connected&&(v.CanBuild||v.CanOrder)&&Widgets.ButtonText(new Rect(rect.width-460,260,90,28),"Areas")){mapTab=true;observer.OpenAreas(v.Map);}
-  if(Session.Connected&&v.CanBuild&&Widgets.ButtonText(new Rect(rect.width-365,260,95,28),"Research"))Find.WindowStack.Add(new ResearchWindow());
-  if(Session.Connected&&v.CanOrder&&Widgets.ButtonText(new Rect(rect.width-265,260,105,28),"Assignments"))Find.WindowStack.Add(new WorkWindow());
-  if(Widgets.ButtonText(new Rect(rect.width-150,260,70,28),"Map"))mapTab=true;
-  if(Widgets.ButtonText(new Rect(rect.width-75,260,70,28),"Pawns"))mapTab=false;
-  if(Session.Connected&&Widgets.ButtonText(new Rect(rect.width-120,295,115,28),"Colony info")){mapTab=true;Find.WindowStack.Add(new ColonyInfoWindow((target,x,z)=>observer.Focus(target,x,z)));}
+  if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(0,195,rect.width/3-10,25),CoopUi.T("Ui.AllowPauseSpeed"),ref Session.AllowControl);
+  if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(rect.width/3,195,rect.width/3,25),CoopUi.T("Ui.AllowPawnOrders"),ref Session.AllowOrders);
+  if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(rect.width*2/3,195,rect.width/3,25),CoopUi.T("Ui.AllowColonyOrders"),ref Session.AllowBuild);
+  var v=Session.View;if(v==null){Widgets.Label(new Rect(0,205,rect.width,90),CoopUi.T("Ui.HostCreateALobbyFrom"));return;}
+  Widgets.Label(new Rect(0,230,rect.width,25),CoopUi.T("Ui.Tick")+" "+v.Tick+" | "+CoopUi.T("Ui.Map_377")+" "+v.Map+" | "+v.Width+"×"+v.Height+" | "+CoopUi.T("Ui.Pawns_89c")+" "+v.Pawns.Count+" | "+CoopUi.T("Ui.Speed_92b")+" "+v.Speed+(v.ForcedPause?" | "+v.PauseReason:""));
+  if(Session.Connected&&v.CanControl)for(int i=0;i<=3;i++){int s=i;if(Widgets.ButtonText(new Rect(i*75,260,70,28),i==0?CoopUi.T("Ui.Pause"):CoopUi.T("Ui.Speed")+" "+i))Session.Speed(s);}
+  if(Session.Connected&&(v.CanBuild||v.CanOrder)&&Widgets.ButtonText(new Rect(rect.width-460,260,90,28),CoopUi.T("Ui.Areas"))){mapTab=true;observer.OpenAreas(v.Map);}
+  if(Session.Connected&&v.CanBuild&&Widgets.ButtonText(new Rect(rect.width-365,260,95,28),CoopUi.T("Ui.Research")))Find.WindowStack.Add(new ResearchWindow());
+  if(Session.Connected&&v.CanOrder&&Widgets.ButtonText(new Rect(rect.width-265,260,105,28),CoopUi.T("Ui.Assignments")))Find.WindowStack.Add(new WorkWindow());
+  if(Widgets.ButtonText(new Rect(rect.width-150,260,70,28),CoopUi.T("Ui.Map")))mapTab=true;
+  if(Widgets.ButtonText(new Rect(rect.width-75,260,70,28),CoopUi.T("Ui.Pawns")))mapTab=false;
+  if(Session.Connected&&Widgets.ButtonText(new Rect(rect.width-120,295,115,28),CoopUi.T("Ui.ColonyInfo"))){mapTab=true;Find.WindowStack.Add(new ColonyInfoWindow((target,x,z)=>observer.Focus(target,x,z)));}
   Widgets.Label(new Rect(0,295,rect.width-130,28),Session.CommandStatus);
   if(mapTab){observer.Draw(new Rect(0,330,rect.width,Math.Max(80,rect.height-330)),MapSource!=null?MapSource():Session.Map,v);return;}
   var area=new Rect(0,300,rect.width,Math.Max(80,rect.height-300));var content=new Rect(0,0,area.width-20,Math.Max(area.height,v.Pawns.Count*27+30));
   Widgets.BeginScrollView(area,ref scroll,content);
-  Widgets.Label(new Rect(0,0,content.width,25),"Pawn | coordinates | health | current job (refreshed twice per second)");
+  Widgets.Label(new Rect(0,0,content.width,25),CoopUi.T("Ui.PawnCoordinatesHealthCurrentJob"));
   for(int i=0;i<v.Pawns.Count;i++){var p=v.Pawns[i];Widgets.Label(new Rect(0,30+i*27,content.width,25),p.Name+" ["+p.Id+"] | "+p.X+", "+p.Z+" | "+(p.Health*100).ToString("F0")+"% | "+p.Job);}
   Widgets.EndScrollView();
  }
- void DrawLobby(Rect r,bool host){var state=Session.Lobby;Widgets.Label(new Rect(0,0,r.width-125,35),host?"RimCoop · Pre-game lobby":"RimCoop · Connected to lobby");if(Widgets.ButtonText(new Rect(r.width-120,0,115,28),host?"Close lobby":"Leave"))Session.Stop();if(state==null){Widgets.Label(new Rect(0,44,r.width,40),Session.Status);return;}
+ void DrawLobby(Rect r,bool host){var state=Session.Lobby;Widgets.Label(new Rect(0,0,r.width-125,35),host?CoopUi.T("Ui.RimCoopPreGameLobby"):CoopUi.T("Ui.RimCoopConnectedToLobby"));if(Widgets.ButtonText(new Rect(r.width-120,0,115,28),host?CoopUi.T("Ui.CloseLobby"):CoopUi.T("Ui.Leave")))Session.Stop();if(state==null){Widgets.Label(new Rect(0,44,r.width,40),Session.Status);return;}
   float left=host?Math.Min(400,r.width*0.4f):0;float rightX=host?left+15:0;float rightW=r.width-rightX;
-  if(host){Widgets.Label(new Rect(0,42,left,30),"Players: "+state.Players+" / 9");Widgets.Label(new Rect(0,74,left,38),state.Phase);Widgets.Label(new Rect(0,112,left,40),"Address: "+state.Address+"\nPort: "+state.Port+" · Code: "+state.Code);if(Widgets.ButtonText(new Rect(0,157,left,34),"Create new colony"))Session.CreateNewLobbyGame();Widgets.Label(new Rect(0,196,left,27),"Or select a host save:");var saves=Session.LobbySaves();Widgets.BeginScrollView(new Rect(0,224,left,Math.Max(80,r.height-326)),ref lobbySaveScroll,new Rect(0,0,left-20,saves.Count*34));for(int i=0;i<saves.Count;i++){string save=saves[i];if(Widgets.ButtonText(new Rect(0,i*34,left-26,30),save+(save==state.Save?" · selected":"")))Session.SelectLobbySave(save);}Widgets.EndScrollView();if(Widgets.ButtonText(new Rect(0,r.height-88,left,34),"Load selected save")&&state.Save.Length>0)Session.LoadLobbySave();Widgets.Label(new Rect(0,r.height-50,left,42),"Share the address, port and code with guests.");}
-  else{float mirrorWidth=r.width*0.70f;rightX=mirrorWidth+14;rightW=r.width-rightX;Widgets.Label(new Rect(0,42,mirrorWidth,28),state.Phase+" · "+state.Players+" players");Widgets.Label(new Rect(0,72,mirrorWidth,30),"Host: "+state.Address+":"+state.Port+" · Code: "+state.Code);Widgets.Label(new Rect(0,106,mirrorWidth,28),state.Page);var pageRect=new Rect(0,138,mirrorWidth,Math.Max(100,r.height-194));{Widgets.DrawMenuSection(pageRect);Widgets.Label(new Rect(12,150,mirrorWidth-24,Math.Max(80,pageRect.height-20)),state.Summary);}if(state.Save.Length>0)Widgets.Label(new Rect(0,r.height-48,mirrorWidth,32),"Host save: "+state.Save);}
-  float chatY=42;float chatH=r.height-120;Widgets.Label(new Rect(rightX,chatY,rightW,28),"Discuss the setup with the host");var contentH=Math.Max(chatH,state.Chat.Count*50+10);Widgets.BeginScrollView(new Rect(rightX,chatY+30,rightW,chatH-35),ref lobbyMessagesScroll,new Rect(0,0,rightW-24,contentH));for(int i=0;i<state.Chat.Count;i++){var line=state.Chat[i];float y=i*50;Widgets.Label(new Rect(4,y,rightW-34,20),line.Author);float textH=Math.Min(30,Text.CalcHeight(line.Text,rightW-38));Widgets.Label(new Rect(4,y+20,rightW-34,textH),line.Text);}Widgets.EndScrollView();float inputY=chatY+chatH;string input=Session.LobbyInput;input=Widgets.TextField(new Rect(rightX,inputY,rightW-100,30),input);if(Widgets.ButtonText(new Rect(rightX+rightW-92,inputY,92,30),"Send")){Session.SendLobbyChat(input);input="";}Session.LobbyInput=input;
+  if(host){Widgets.Label(new Rect(0,42,left,30),CoopUi.T("Ui.Players")+" "+state.Players+" / 9");Widgets.Label(new Rect(0,74,left,38),state.Phase);Widgets.Label(new Rect(0,112,left,40),CoopUi.T("Ui.Address_303")+" "+state.Address+"\n"+CoopUi.T("Ui.Port_448")+" "+state.Port+" · "+CoopUi.T("Ui.Code")+" "+state.Code);if(Widgets.ButtonText(new Rect(0,157,left,34),CoopUi.T("Ui.CreateNewColony")))Session.CreateNewLobbyGame();Widgets.Label(new Rect(0,196,left,27),CoopUi.T("Ui.OrSelectAHostSave"));var saves=Session.LobbySaves();Widgets.BeginScrollView(new Rect(0,224,left,Math.Max(80,r.height-326)),ref lobbySaveScroll,new Rect(0,0,left-20,saves.Count*34));for(int i=0;i<saves.Count;i++){string save=saves[i];if(Widgets.ButtonText(new Rect(0,i*34,left-26,30),save+(save==state.Save?" · "+CoopUi.T("Ui.Selected"):"")))Session.SelectLobbySave(save);}Widgets.EndScrollView();if(Widgets.ButtonText(new Rect(0,r.height-88,left,34),CoopUi.T("Ui.LoadSelectedSave"))&&state.Save.Length>0)Session.LoadLobbySave();Widgets.Label(new Rect(0,r.height-50,left,42),CoopUi.T("Ui.ShareTheAddressPortAnd"));}
+  else{float mirrorWidth=r.width*0.70f;rightX=mirrorWidth+14;rightW=r.width-rightX;Widgets.Label(new Rect(0,42,mirrorWidth,28),state.Phase+" · "+state.Players+" "+CoopUi.T("Ui.Players_291"));Widgets.Label(new Rect(0,72,mirrorWidth,30),CoopUi.T("Ui.Host")+" "+state.Address+":"+state.Port+" · "+CoopUi.T("Ui.Code")+" "+state.Code);Widgets.Label(new Rect(0,106,mirrorWidth,28),state.Page);var pageRect=new Rect(0,138,mirrorWidth,Math.Max(100,r.height-194));{Widgets.DrawMenuSection(pageRect);Widgets.Label(new Rect(12,150,mirrorWidth-24,Math.Max(80,pageRect.height-20)),state.Summary);}if(state.Save.Length>0)Widgets.Label(new Rect(0,r.height-48,mirrorWidth,32),CoopUi.T("Ui.HostSave")+" "+state.Save);}
+  float chatY=42;float chatH=r.height-120;Widgets.Label(new Rect(rightX,chatY,rightW,28),CoopUi.T("Ui.DiscussTheSetupWithThe"));var contentH=Math.Max(chatH,state.Chat.Count*50+10);Widgets.BeginScrollView(new Rect(rightX,chatY+30,rightW,chatH-35),ref lobbyMessagesScroll,new Rect(0,0,rightW-24,contentH));for(int i=0;i<state.Chat.Count;i++){var line=state.Chat[i];float y=i*50;Widgets.Label(new Rect(4,y,rightW-34,20),line.Author);float textH=Math.Min(30,Text.CalcHeight(line.Text,rightW-38));Widgets.Label(new Rect(4,y+20,rightW-34,textH),line.Text);}Widgets.EndScrollView();float inputY=chatY+chatH;string input=Session.LobbyInput;input=Widgets.TextField(new Rect(rightX,inputY,rightW-100,30),input);if(Widgets.ButtonText(new Rect(rightX+rightW-92,inputY,92,30),CoopUi.T("Ui.Send"))){Session.SendLobbyChat(input);input="";}Session.LobbyInput=input;
  }
  int Port(){if(!int.TryParse(port,out int p)||p<1024||p>65535)throw new InvalidOperationException("Port must be 1024–65535");return p;}
  string Token(){token=SixDigits(token);if(token.Length!=6)throw new InvalidOperationException("Room code must contain exactly 6 digits");return token;}

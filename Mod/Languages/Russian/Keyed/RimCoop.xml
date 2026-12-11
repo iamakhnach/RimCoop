@@ -1039,4 +1039,386 @@
   <RimCoop.NoConnector.Text>{0} — без коннектора эти моды не поддерживаются, игра может разойтись. Поставьте RimCoop Connector сразу после RimCoop всем игрокам.</RimCoop.NoConnector.Text>
   <RimCoop.NoMpCompat.Title>Моды Vanilla Expanded без Multiplayer Compatibility: {0}</RimCoop.NoMpCompat.Title>
   <RimCoop.NoMpCompat.Text>{0} — часть их синхронизации в совместной игре даёт мод Multiplayer Compatibility. Без него игра может разойтись. Поставьте его после RimCoop Connector у всех игроков.</RimCoop.NoMpCompat.Text>
+  <!-- Окна и панели обзора колонии (зоны, счета, политики, исследования, планета, панель лобби). -->
+  <RimCoop.Ui.AllowedAreasNativeMovementRestrictions>Разрешённые зоны — ограничения передвижения</RimCoop.Ui.AllowedAreasNativeMovementRestrictions>
+  <RimCoop.Ui.WorldChangedOrConnectionUnavailable>Мир изменился или соединение недоступно; откройте зоны заново</RimCoop.Ui.WorldChangedOrConnectionUnavailable>
+  <RimCoop.Ui.WaitingForAllowedAreas>Ожидание разрешённых зон…</RimCoop.Ui.WaitingForAllowedAreas>
+  <RimCoop.Ui.CreateArea>Создать зону</RimCoop.Ui.CreateArea>
+  <RimCoop.Ui.HideOverlay>Скрыть наложение</RimCoop.Ui.HideOverlay>
+  <RimCoop.Ui.BuiltIn>(встроенная)</RimCoop.Ui.BuiltIn>
+  <RimCoop.Ui.Rename>Переименовать</RimCoop.Ui.Rename>
+  <RimCoop.Ui.AddCells>Добавить клетки</RimCoop.Ui.AddCells>
+  <RimCoop.Ui.RemoveCells>Убрать клетки</RimCoop.Ui.RemoveCells>
+  <RimCoop.Ui.Invert>Инвертировать</RimCoop.Ui.Invert>
+  <RimCoop.Ui.Clear>Очистить</RimCoop.Ui.Clear>
+  <RimCoop.Ui.Delete>Удалить</RimCoop.Ui.Delete>
+  <RimCoop.Ui.SetRGBColor>Задать цвет RGB</RimCoop.Ui.SetRGBColor>
+  <RimCoop.Ui.CopyCellsFrom>Копировать клетки из…</RimCoop.Ui.CopyCellsFrom>
+  <RimCoop.Ui.AssignmentsFollowTheGameS>Назначения работают по правилам игры. Призванные пешки и некоторые занятия могут игнорировать назначенную зону.</RimCoop.Ui.AssignmentsFollowTheGameS>
+  <RimCoop.Ui.TemporarilyIgnored>временно игнорируется</RimCoop.Ui.TemporarilyIgnored>
+  <RimCoop.Ui.Unrestricted>Без ограничений</RimCoop.Ui.Unrestricted>
+  <RimCoop.Ui.WorldChangedReopenBuild>Мир изменился; откройте строительство заново</RimCoop.Ui.WorldChangedReopenBuild>
+  <RimCoop.Ui.BuildAvailableOnTheHost>Строительство — доступно на хосте</RimCoop.Ui.BuildAvailableOnTheHost>
+  <RimCoop.Ui.ChooseAMaterial>Выберите материал ·</RimCoop.Ui.ChooseAMaterial>
+  <RimCoop.Ui.Choose>Выбрать</RimCoop.Ui.Choose>
+  <RimCoop.Ui.WorldChangedOrColonyEditing>Мир изменился или правка колонии отключена. Откройте настройки заново.</RimCoop.Ui.WorldChangedOrColonyEditing>
+  <RimCoop.Ui.WaitingForBuildingSettings>Ожидание настроек постройки…</RimCoop.Ui.WaitingForBuildingSettings>
+  <RimCoop.Ui.SharedStorage>общее хранилище:</RimCoop.Ui.SharedStorage>
+  <RimCoop.Ui.HostConfirmation>Подтверждение хоста</RimCoop.Ui.HostConfirmation>
+  <RimCoop.Ui.BuildingSettings>Настройки постройки</RimCoop.Ui.BuildingSettings>
+  <RimCoop.Ui.StorageFilters>Фильтры хранения</RimCoop.Ui.StorageFilters>
+  <RimCoop.Ui.Categories>Категории</RimCoop.Ui.Categories>
+  <RimCoop.Ui.RenameGroup>Переименовать группу</RimCoop.Ui.RenameGroup>
+  <RimCoop.Ui.OpenStorageFiltersToConfigure>Откройте «Фильтры хранения», чтобы настроить это хранилище.</RimCoop.Ui.OpenStorageFiltersToConfigure>
+  <RimCoop.Ui.NoSupportedSettingsForThis>У этой постройки нет поддерживаемых настроек.</RimCoop.Ui.NoSupportedSettingsForThis>
+  <RimCoop.Ui.On>Вкл.</RimCoop.Ui.On>
+  <RimCoop.Ui.Off>Выкл.</RimCoop.Ui.Off>
+  <RimCoop.Ui.Apply>Применить</RimCoop.Ui.Apply>
+  <RimCoop.Ui.Priority>Приоритет:</RimCoop.Ui.Priority>
+  <RimCoop.Ui.AllowAll>Разрешить всё</RimCoop.Ui.AllowAll>
+  <RimCoop.Ui.DisallowAll>Запретить всё</RimCoop.Ui.DisallowAll>
+  <RimCoop.Ui.CopySettings>Копировать настройки…</RimCoop.Ui.CopySettings>
+  <RimCoop.Ui.Special>Особое ·</RimCoop.Ui.Special>
+  <RimCoop.Ui.Allowed>Разрешено</RimCoop.Ui.Allowed>
+  <RimCoop.Ui.Forbidden>Запрещено</RimCoop.Ui.Forbidden>
+  <RimCoop.Ui.CategoryControlsChangeItemTypes>Категории меняют типы вещей; особые условия настраиваются отдельно.</RimCoop.Ui.CategoryControlsChangeItemTypes>
+  <RimCoop.Ui.Mixed>Смешано</RimCoop.Ui.Mixed>
+  <RimCoop.Ui.WorldChangedReopenColonyInformation>Мир изменился; откройте сведения о колонии заново.</RimCoop.Ui.WorldChangedReopenColonyInformation>
+  <RimCoop.Ui.WaitingForColonyInformation>Ожидание сведений о колонии…</RimCoop.Ui.WaitingForColonyInformation>
+  <RimCoop.Ui.ColonyInformationHostTick>Сведения о колонии · тик хоста</RimCoop.Ui.ColonyInformationHostTick>
+  <RimCoop.Ui.SomeEntriesOmittedByTransfer>часть записей опущена из-за лимита передачи</RimCoop.Ui.SomeEntriesOmittedByTransfer>
+  <RimCoop.Ui.Resources>Ресурсы</RimCoop.Ui.Resources>
+  <RimCoop.Ui.Messages>Сообщения</RimCoop.Ui.Messages>
+  <RimCoop.Ui.Letters>Письма</RimCoop.Ui.Letters>
+  <RimCoop.Ui.Alerts>Тревоги</RimCoop.Ui.Alerts>
+  <RimCoop.Ui.Threats>Угрозы</RimCoop.Ui.Threats>
+  <RimCoop.Ui.Read>Прочитано</RimCoop.Ui.Read>
+  <RimCoop.Ui.Details>Подробности</RimCoop.Ui.Details>
+  <RimCoop.Ui.Show>Показать</RimCoop.Ui.Show>
+  <RimCoop.Ui.NativeStoredResourceCountsLoose>Количество ресурсов на складах. Вещи вне хранилищ не учитываются.</RimCoop.Ui.NativeStoredResourceCountsLoose>
+  <RimCoop.Ui.WorldChangedReopenDetails>Мир изменился; откройте подробности заново.</RimCoop.Ui.WorldChangedReopenDetails>
+  <RimCoop.Ui.WaitingForObjectInformation>Ожидание сведений об объекте…</RimCoop.Ui.WaitingForObjectInformation>
+  <RimCoop.Ui.TextTruncated>текст обрезан</RimCoop.Ui.TextTruncated>
+  <RimCoop.Ui.DismissLetter>Закрыть письмо</RimCoop.Ui.DismissLetter>
+  <RimCoop.Ui.Colony>Колония</RimCoop.Ui.Colony>
+  <RimCoop.Ui.Paused>Пауза</RimCoop.Ui.Paused>
+  <RimCoop.Ui.Speed>Скорость</RimCoop.Ui.Speed>
+  <RimCoop.Ui.World>Мир</RimCoop.Ui.World>
+  <RimCoop.Ui.Information>Сведения</RimCoop.Ui.Information>
+  <RimCoop.Ui.Connection>Соединение</RimCoop.Ui.Connection>
+  <RimCoop.Ui.Pause>Пауза</RimCoop.Ui.Pause>
+  <RimCoop.Ui.WorkSchedule>Работа и расписание</RimCoop.Ui.WorkSchedule>
+  <RimCoop.Ui.Pawns>Пешки</RimCoop.Ui.Pawns>
+  <RimCoop.Ui.Map>Карта</RimCoop.Ui.Map>
+  <RimCoop.Ui.Build>Строить</RimCoop.Ui.Build>
+  <RimCoop.Ui.Research>Исследовать</RimCoop.Ui.Research>
+  <RimCoop.Ui.Policies>Политики</RimCoop.Ui.Policies>
+  <RimCoop.Ui.PawnPolicies>Политики пешек</RimCoop.Ui.PawnPolicies>
+  <RimCoop.Ui.Areas>Зоны доступа</RimCoop.Ui.Areas>
+  <RimCoop.Ui.Production>Производство</RimCoop.Ui.Production>
+  <RimCoop.Ui.NoProductionTableIsAvailable>На хосте нет доступного верстака</RimCoop.Ui.NoProductionTableIsAvailable>
+  <RimCoop.Ui.Filters>Фильтры</RimCoop.Ui.Filters>
+  <RimCoop.Ui.Layers>Слои</RimCoop.Ui.Layers>
+  <RimCoop.Ui.Inventory>Инвентарь</RimCoop.Ui.Inventory>
+  <RimCoop.Ui.SelectedObject>Выбранный объект</RimCoop.Ui.SelectedObject>
+  <RimCoop.Ui.Focus>Фокус</RimCoop.Ui.Focus>
+  <RimCoop.Ui.Undraft>Отозвать</RimCoop.Ui.Undraft>
+  <RimCoop.Ui.Draft>Призвать</RimCoop.Ui.Draft>
+  <RimCoop.Ui.Settings>Настройки</RimCoop.Ui.Settings>
+  <RimCoop.Ui.Cancel>Отмена</RimCoop.Ui.Cancel>
+  <RimCoop.Ui.Bills>Счета</RimCoop.Ui.Bills>
+  <RimCoop.Ui.ResourcesInStorage>Ресурсы на складах</RimCoop.Ui.ResourcesInStorage>
+  <RimCoop.Ui.Threats_e3a>угрозы</RimCoop.Ui.Threats_e3a>
+  <RimCoop.Ui.ReturnToColony>Вернуться в колонию</RimCoop.Ui.ReturnToColony>
+  <RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>RimCoop — лобби и обзор колонии</RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>
+  <RimCoop.Ui.Address>Адрес</RimCoop.Ui.Address>
+  <RimCoop.Ui.Port>Порт</RimCoop.Ui.Port>
+  <RimCoop.Ui.RoomCode6Digits>Код комнаты (6 цифр)</RimCoop.Ui.RoomCode6Digits>
+  <RimCoop.Ui.HostLobby>Создать лобби</RimCoop.Ui.HostLobby>
+  <RimCoop.Ui.HostColony>Принять игроков</RimCoop.Ui.HostColony>
+  <RimCoop.Ui.Connecting>Подключение…</RimCoop.Ui.Connecting>
+  <RimCoop.Ui.Connect>Подключиться</RimCoop.Ui.Connect>
+  <RimCoop.Ui.Disconnect>Отключиться</RimCoop.Ui.Disconnect>
+  <RimCoop.Ui.NewCode>Новый код</RimCoop.Ui.NewCode>
+  <RimCoop.Ui.AllowPauseSpeed>Разрешить паузу и скорость</RimCoop.Ui.AllowPauseSpeed>
+  <RimCoop.Ui.AllowPawnOrders>Разрешить приказы пешкам</RimCoop.Ui.AllowPawnOrders>
+  <RimCoop.Ui.AllowColonyOrders>Разрешить приказы колонии</RimCoop.Ui.AllowColonyOrders>
+  <RimCoop.Ui.HostCreateALobbyFrom>Хост: создайте лобби в главном меню до того, как открыть «Новая колония» или «Загрузить»; уже загруженную колонию тоже можно открыть для друзей. Гость: оставайтесь в главном меню и подключайтесь по адресу хоста в сети, порту и коду комнаты. Оба: включите одинаковые моды и настройки.</RimCoop.Ui.HostCreateALobbyFrom>
+  <RimCoop.Ui.Tick>Тик</RimCoop.Ui.Tick>
+  <RimCoop.Ui.Map_377>карта</RimCoop.Ui.Map_377>
+  <RimCoop.Ui.Pawns_89c>пешек</RimCoop.Ui.Pawns_89c>
+  <RimCoop.Ui.Speed_92b>скорость</RimCoop.Ui.Speed_92b>
+  <RimCoop.Ui.Assignments>Назначения</RimCoop.Ui.Assignments>
+  <RimCoop.Ui.ColonyInfo>О колонии</RimCoop.Ui.ColonyInfo>
+  <RimCoop.Ui.PawnCoordinatesHealthCurrentJob>Пешка | координаты | здоровье | текущее дело (обновляется дважды в секунду)</RimCoop.Ui.PawnCoordinatesHealthCurrentJob>
+  <RimCoop.Ui.RimCoopPreGameLobby>RimCoop · Лобби перед игрой</RimCoop.Ui.RimCoopPreGameLobby>
+  <RimCoop.Ui.RimCoopConnectedToLobby>RimCoop · Подключение к лобби</RimCoop.Ui.RimCoopConnectedToLobby>
+  <RimCoop.Ui.CloseLobby>Закрыть лобби</RimCoop.Ui.CloseLobby>
+  <RimCoop.Ui.Leave>Выйти</RimCoop.Ui.Leave>
+  <RimCoop.Ui.Players>Игроки:</RimCoop.Ui.Players>
+  <RimCoop.Ui.Address_303>Адрес:</RimCoop.Ui.Address_303>
+  <RimCoop.Ui.Port_448>Порт:</RimCoop.Ui.Port_448>
+  <RimCoop.Ui.Code>Код:</RimCoop.Ui.Code>
+  <RimCoop.Ui.CreateNewColony>Создать новую колонию</RimCoop.Ui.CreateNewColony>
+  <RimCoop.Ui.OrSelectAHostSave>Или выберите сохранение хоста:</RimCoop.Ui.OrSelectAHostSave>
+  <RimCoop.Ui.Selected>выбрано</RimCoop.Ui.Selected>
+  <RimCoop.Ui.LoadSelectedSave>Загрузить выбранное сохранение</RimCoop.Ui.LoadSelectedSave>
+  <RimCoop.Ui.ShareTheAddressPortAnd>Передайте гостям адрес, порт и код.</RimCoop.Ui.ShareTheAddressPortAnd>
+  <RimCoop.Ui.Players_291>игроков</RimCoop.Ui.Players_291>
+  <RimCoop.Ui.Host>Хост:</RimCoop.Ui.Host>
+  <RimCoop.Ui.HostSave>Сохранение хоста:</RimCoop.Ui.HostSave>
+  <RimCoop.Ui.DiscussTheSetupWithThe>Обсудите настройку с хостом</RimCoop.Ui.DiscussTheSetupWithThe>
+  <RimCoop.Ui.Send>Отправить</RimCoop.Ui.Send>
+  <RimCoop.Ui.MapObjectFilters>Фильтры объектов карты</RimCoop.Ui.MapObjectFilters>
+  <RimCoop.Ui.ColonistsAndNeutralPawns>Колонисты и нейтральные пешки</RimCoop.Ui.ColonistsAndNeutralPawns>
+  <RimCoop.Ui.HostilePawnsAndObjects>Враждебные пешки и объекты</RimCoop.Ui.HostilePawnsAndObjects>
+  <RimCoop.Ui.BuildingsAndFurniture>Постройки и мебель</RimCoop.Ui.BuildingsAndFurniture>
+  <RimCoop.Ui.ItemsAndStacks>Вещи и стопки</RimCoop.Ui.ItemsAndStacks>
+  <RimCoop.Ui.PlantsAndTrees>Растения и деревья</RimCoop.Ui.PlantsAndTrees>
+  <RimCoop.Ui.BlueprintsAndFrames>Чертежи и каркасы</RimCoop.Ui.BlueprintsAndFrames>
+  <RimCoop.Ui.OtherObjects>Прочие объекты</RimCoop.Ui.OtherObjects>
+  <RimCoop.Ui.ShowAll>Показать всё</RimCoop.Ui.ShowAll>
+  <RimCoop.Ui.HideProps>Скрыть декор</RimCoop.Ui.HideProps>
+  <RimCoop.Ui.MapLayers>Слои карты</RimCoop.Ui.MapLayers>
+  <RimCoop.Ui.TerrainTextures>Текстуры местности</RimCoop.Ui.TerrainTextures>
+  <RimCoop.Ui.RoofOverlays>Наложение крыш</RimCoop.Ui.RoofOverlays>
+  <RimCoop.Ui.StockpileAndGrowingZones>Зоны хранения и выращивания</RimCoop.Ui.StockpileAndGrowingZones>
+  <RimCoop.Ui.WorkDesignationsAndForbiddenMarks>Отметки работ и запретов</RimCoop.Ui.WorkDesignationsAndForbiddenMarks>
+  <RimCoop.Ui.CellGrid>Сетка клеток</RimCoop.Ui.CellGrid>
+  <RimCoop.Ui.PawnNames>Имена пешек</RimCoop.Ui.PawnNames>
+  <RimCoop.Ui.WorkMarkKey>Обозначения отметок работ</RimCoop.Ui.WorkMarkKey>
+  <RimCoop.Ui.UUninstallBlueStockpileGreen>U = демонтаж · синий = зона хранения · зелёный = зона выращивания</RimCoop.Ui.UUninstallBlueStockpileGreen>
+  <RimCoop.Ui.OverviewMapMarkers>Метки на обзорной карте</RimCoop.Ui.OverviewMapMarkers>
+  <RimCoop.Ui.HostilePawnsAndThreats>Враждебные пешки и угрозы</RimCoop.Ui.HostilePawnsAndThreats>
+  <RimCoop.Ui.Blueprints>Чертежи</RimCoop.Ui.Blueprints>
+  <RimCoop.Ui.CurrentViewRectangle>Текущая область обзора</RimCoop.Ui.CurrentViewRectangle>
+  <RimCoop.Ui.InCoOpThisItem>В кооперативе этот фильтр вещей пока не синхронизируется, поэтому изменить его здесь нельзя.</RimCoop.Ui.InCoOpThisItem>
+  <RimCoop.Ui.WaitingForCompleteMapSnapshot>Ожидание полного снимка карты…</RimCoop.Ui.WaitingForCompleteMapSnapshot>
+  <RimCoop.Ui.Drafted>Призван</RimCoop.Ui.Drafted>
+  <RimCoop.Ui.Undrafted>Не призван</RimCoop.Ui.Undrafted>
+  <RimCoop.Ui.RetryLast>Повторить</RimCoop.Ui.RetryLast>
+  <RimCoop.Ui.Target>Цель…</RimCoop.Ui.Target>
+  <RimCoop.Ui.Attack>Атаковать</RimCoop.Ui.Attack>
+  <RimCoop.Ui.Stop>Стоп</RimCoop.Ui.Stop>
+  <RimCoop.Ui.SelectAColonistDraftRight>Выберите колониста · Призовите · ПКМ по месту назначения</RimCoop.Ui.SelectAColonistDraftRight>
+  <RimCoop.Ui.InventoryCare>Инвентарь / уход</RimCoop.Ui.InventoryCare>
+  <RimCoop.Ui.ChooseTarget>Выберите цель…</RimCoop.Ui.ChooseTarget>
+  <RimCoop.Ui.Interact>Взаимодействовать</RimCoop.Ui.Interact>
+  <RimCoop.Ui.Select>Выбрать</RimCoop.Ui.Select>
+  <RimCoop.Ui.Orders>Приказы</RimCoop.Ui.Orders>
+  <RimCoop.Ui.Zones>Зоны</RimCoop.Ui.Zones>
+  <RimCoop.Ui.Rotate>Повернуть</RimCoop.Ui.Rotate>
+  <RimCoop.Ui.CancelBuild>Отменить строительство</RimCoop.Ui.CancelBuild>
+  <RimCoop.Ui.ClickACell>щёлкните клетку</RimCoop.Ui.ClickACell>
+  <RimCoop.Ui.ChooseSecondCorner>выберите второй угол</RimCoop.Ui.ChooseSecondCorner>
+  <RimCoop.Ui.ChooseFirstCorner>выберите первый угол</RimCoop.Ui.ChooseFirstCorner>
+  <RimCoop.Ui.Area>зона —</RimCoop.Ui.Area>
+  <RimCoop.Ui.Mode>Режим:</RimCoop.Ui.Mode>
+  <RimCoop.Ui.Auto>авто</RimCoop.Ui.Auto>
+  <RimCoop.Ui.Melee>ближний бой</RimCoop.Ui.Melee>
+  <RimCoop.Ui.Ranged>дальний бой</RimCoop.Ui.Ranged>
+  <RimCoop.Ui.FitMap>Вписать карту</RimCoop.Ui.FitMap>
+  <RimCoop.Ui.Cell>Клетка</RimCoop.Ui.Cell>
+  <RimCoop.Ui.Fogged>туман</RimCoop.Ui.Fogged>
+  <RimCoop.Ui.Roof>крыша</RimCoop.Ui.Roof>
+  <RimCoop.Ui.Mine>шахта</RimCoop.Ui.Mine>
+  <RimCoop.Ui.Growing>зона выращивания</RimCoop.Ui.Growing>
+  <RimCoop.Ui.Stockpile>зона хранения</RimCoop.Ui.Stockpile>
+  <RimCoop.Ui.OverviewClickToFocus>Обзор · щёлкните, чтобы перейти</RimCoop.Ui.OverviewClickToFocus>
+  <RimCoop.Ui.WorldChangedOrPawnOrders>Мир изменился или приказы пешкам отключены. Откройте окно заново.</RimCoop.Ui.WorldChangedOrPawnOrders>
+  <RimCoop.Ui.Pawn>Пешка</RimCoop.Ui.Pawn>
+  <RimCoop.Ui.InventoryAndCare>инвентарь и уход</RimCoop.Ui.InventoryAndCare>
+  <RimCoop.Ui.GearInventory>Снаряжение и инвентарь</RimCoop.Ui.GearInventory>
+  <RimCoop.Ui.FoodHealth>Еда и здоровье</RimCoop.Ui.FoodHealth>
+  <RimCoop.Ui.Interactions>Взаимодействия</RimCoop.Ui.Interactions>
+  <RimCoop.Ui.Operations>Операции</RimCoop.Ui.Operations>
+  <RimCoop.Ui.WaitingForHost>Ожидание хоста…</RimCoop.Ui.WaitingForHost>
+  <RimCoop.Ui.CarriedMass>Масса груза:</RimCoop.Ui.CarriedMass>
+  <RimCoop.Ui.Equipment>Снаряжение ·</RimCoop.Ui.Equipment>
+  <RimCoop.Ui.Apparel>Одежда ·</RimCoop.Ui.Apparel>
+  <RimCoop.Ui.Inventory_ce6>Инвентарь ·</RimCoop.Ui.Inventory_ce6>
+  <RimCoop.Ui.Locked>заблокировано</RimCoop.Ui.Locked>
+  <RimCoop.Ui.Forced>принудительно</RimCoop.Ui.Forced>
+  <RimCoop.Ui.Unforce>Снять принуждение</RimCoop.Ui.Unforce>
+  <RimCoop.Ui.Consume>Употребить</RimCoop.Ui.Consume>
+  <RimCoop.Ui.Remove>Снять</RimCoop.Ui.Remove>
+  <RimCoop.Ui.Drop>Бросить</RimCoop.Ui.Drop>
+  <RimCoop.Ui.Food>Еда:</RimCoop.Ui.Food>
+  <RimCoop.Ui.Rest>Отдых:</RimCoop.Ui.Rest>
+  <RimCoop.Ui.Job>Дело:</RimCoop.Ui.Job>
+  <RimCoop.Ui.NoVisibleHealthConditions>Видимых проблем со здоровьем нет</RimCoop.Ui.NoVisibleHealthConditions>
+  <RimCoop.Ui.ClearMenu>Очистить меню</RimCoop.Ui.ClearMenu>
+  <RimCoop.Ui.ChooseAnItemOrPatient>Выберите вещь или пациента; доступные действия предоставляет хост.</RimCoop.Ui.ChooseAnItemOrPatient>
+  <RimCoop.Ui.AddNativeMedicalOperation>Добавить медицинскую операцию</RimCoop.Ui.AddNativeMedicalOperation>
+  <RimCoop.Ui.Suspended>приостановлено</RimCoop.Ui.Suspended>
+  <RimCoop.Ui.Resume>Продолжить</RimCoop.Ui.Resume>
+  <RimCoop.Ui.Suspend>Приостановить</RimCoop.Ui.Suspend>
+  <RimCoop.Ui.ConfirmationClosedOrWorldChanged>Окно подтверждения закрыто или мир изменился.</RimCoop.Ui.ConfirmationClosedOrWorldChanged>
+  <RimCoop.Ui.Amount>Количество (</RimCoop.Ui.Amount>
+  <RimCoop.Ui.WorldChangedOrPawnOrders_472>Мир изменился или приказы пешкам отключены.</RimCoop.Ui.WorldChangedOrPawnOrders_472>
+  <RimCoop.Ui.NativeItemPatientActions>Действия с вещью или пациентом</RimCoop.Ui.NativeItemPatientActions>
+  <RimCoop.Ui.Refresh>Обновить</RimCoop.Ui.Refresh>
+  <RimCoop.Ui.MenuExpiredRefreshToUse>Меню устарело. Обновите его, чтобы увидеть актуальные действия.</RimCoop.Ui.MenuExpiredRefreshToUse>
+  <RimCoop.Ui.NoNativeActionsAvailableFor>Для этой пешки и цели действий нет.</RimCoop.Ui.NoNativeActionsAvailableFor>
+  <RimCoop.Ui.Unavailable>Недоступно</RimCoop.Ui.Unavailable>
+  <RimCoop.Ui.Waiting>Ожидание…</RimCoop.Ui.Waiting>
+  <RimCoop.Ui.PawnPoliciesNativeColonySettings>Политики пешек — настройки колонии</RimCoop.Ui.PawnPoliciesNativeColonySettings>
+  <RimCoop.Ui.WorldChangedOrPawnControl>Мир изменился или управление пешками недоступно; откройте политики заново</RimCoop.Ui.WorldChangedOrPawnControl>
+  <RimCoop.Ui.WaitingForPawnPolicies>Ожидание политик пешек…</RimCoop.Ui.WaitingForPawnPolicies>
+  <RimCoop.Ui.EditPolicies>Изменить политики</RimCoop.Ui.EditPolicies>
+  <RimCoop.Ui.Food_35b>Еда</RimCoop.Ui.Food_35b>
+  <RimCoop.Ui.Apparel_634>Одежда</RimCoop.Ui.Apparel_634>
+  <RimCoop.Ui.Drugs>Препараты</RimCoop.Ui.Drugs>
+  <RimCoop.Ui.MedicalCare>Медпомощь</RimCoop.Ui.MedicalCare>
+  <RimCoop.Ui.SelfTend>Самолечение</RimCoop.Ui.SelfTend>
+  <RimCoop.Ui.HostileResponse>Реакция на врагов</RimCoop.Ui.HostileResponse>
+  <RimCoop.Ui.ForcedApparel>Обязательная одежда</RimCoop.Ui.ForcedApparel>
+  <RimCoop.Ui.Unlock>Разблокировать (</RimCoop.Ui.Unlock>
+  <RimCoop.Ui.ClickAPawnForInventory>Щёлкните пешку, чтобы открыть инвентарь и медицинские операции. Для правки политик нужно разрешение колонии.</RimCoop.Ui.ClickAPawnForInventory>
+  <RimCoop.Ui.WorldMapIndependentColonyView>Карта мира · независимый обзор колонии · общая симуляция хоста</RimCoop.Ui.WorldMapIndependentColonyView>
+  <RimCoop.Ui.FormCaravan>Собрать караван</RimCoop.Ui.FormCaravan>
+  <RimCoop.Ui.AttachTrade>Подключить торговлю</RimCoop.Ui.AttachTrade>
+  <RimCoop.Ui.WaitingForWorldDataFrom>Ожидание данных мира от хоста…</RimCoop.Ui.WaitingForWorldDataFrom>
+  <RimCoop.Ui.ColonyMaps>Карты колонии</RimCoop.Ui.ColonyMaps>
+  <RimCoop.Ui.GeneratingWorldAtlas>Создаётся атлас мира…</RimCoop.Ui.GeneratingWorldAtlas>
+  <RimCoop.Ui.CaravansAndWorldSites>Караваны и объекты мира</RimCoop.Ui.CaravansAndWorldSites>
+  <RimCoop.Ui.Selected_9a9>Выбрано</RimCoop.Ui.Selected_9a9>
+  <RimCoop.Ui.Caravan>Караван</RimCoop.Ui.Caravan>
+  <RimCoop.Ui.Travel>Путь</RimCoop.Ui.Travel>
+  <RimCoop.Ui.CaravanActions>Действия каравана</RimCoop.Ui.CaravanActions>
+  <RimCoop.Ui.Destination>Цель</RimCoop.Ui.Destination>
+  <RimCoop.Ui.SetDestination>Задать цель</RimCoop.Ui.SetDestination>
+  <RimCoop.Ui.Quests>Задания</RimCoop.Ui.Quests>
+  <RimCoop.Ui.SetCaravanRoute>Задать маршрут каравана</RimCoop.Ui.SetCaravanRoute>
+  <RimCoop.Ui.CreateCaravan>Создать караван</RimCoop.Ui.CreateCaravan>
+  <RimCoop.Ui.CompleteTrade>Завершить торговлю</RimCoop.Ui.CompleteTrade>
+  <RimCoop.Ui.ChooseAQuestStartCaravan>Выберите задание, начните сбор каравана или подключите идущую торговлю, чтобы изменить её здесь.</RimCoop.Ui.ChooseAQuestStartCaravan>
+  <RimCoop.Ui.WorldListCapped>список мира сокращён</RimCoop.Ui.WorldListCapped>
+  <RimCoop.Ui.ColonyPolicyEditor>Редактор политик колонии</RimCoop.Ui.ColonyPolicyEditor>
+  <RimCoop.Ui.WorldChangedOrColonyEditing_c40>Мир изменился или правка колонии отключена. Откройте политики заново.</RimCoop.Ui.WorldChangedOrColonyEditing_c40>
+  <RimCoop.Ui.WaitingForPolicyCatalogue>Ожидание списка политик…</RimCoop.Ui.WaitingForPolicyCatalogue>
+  <RimCoop.Ui.SelectPolicy>Выбор политики</RimCoop.Ui.SelectPolicy>
+  <RimCoop.Ui.Food_154>Еда ·</RimCoop.Ui.Food_154>
+  <RimCoop.Ui.Drugs_940>Препараты ·</RimCoop.Ui.Drugs_940>
+  <RimCoop.Ui.New>Новая</RimCoop.Ui.New>
+  <RimCoop.Ui.FoodPolicy>Политика питания</RimCoop.Ui.FoodPolicy>
+  <RimCoop.Ui.ApparelPolicy>Политика одежды</RimCoop.Ui.ApparelPolicy>
+  <RimCoop.Ui.DrugPolicy>Политика препаратов</RimCoop.Ui.DrugPolicy>
+  <RimCoop.Ui.CreatingNativePolicy>Создаётся политика…</RimCoop.Ui.CreatingNativePolicy>
+  <RimCoop.Ui.ChooseAPolicyToEdit>Выберите политику для правки.</RimCoop.Ui.ChooseAPolicyToEdit>
+  <RimCoop.Ui.DefaultPolicy>Политика по умолчанию</RimCoop.Ui.DefaultPolicy>
+  <RimCoop.Ui.MakeDefault>Сделать основной</RimCoop.Ui.MakeDefault>
+  <RimCoop.Ui.CopyFrom>Копировать из…</RimCoop.Ui.CopyFrom>
+  <RimCoop.Ui.HitPoints>Прочность, %</RimCoop.Ui.HitPoints>
+  <RimCoop.Ui.Quality06>Качество 0–6</RimCoop.Ui.Quality06>
+  <RimCoop.Ui.Editing>правка</RimCoop.Ui.Editing>
+  <RimCoop.Ui.ForAddiction>При зависимости</RimCoop.Ui.ForAddiction>
+  <RimCoop.Ui.ForRecreation>Для отдыха</RimCoop.Ui.ForRecreation>
+  <RimCoop.Ui.Scheduled>По расписанию</RimCoop.Ui.Scheduled>
+  <RimCoop.Ui.On_db3>вкл.</RimCoop.Ui.On_db3>
+  <RimCoop.Ui.Off_da7>выкл.</RimCoop.Ui.Off_da7>
+  <RimCoop.Ui.Current>сейчас</RimCoop.Ui.Current>
+  <RimCoop.Ui.AllStorage>Все хранилища</RimCoop.Ui.AllStorage>
+  <RimCoop.Ui.DropOnFloor>Бросить на пол</RimCoop.Ui.DropOnFloor>
+  <RimCoop.Ui.BestStockpile>Лучшая зона хранения</RimCoop.Ui.BestStockpile>
+  <RimCoop.Ui.CountProductsIn>Считать продукты в:</RimCoop.Ui.CountProductsIn>
+  <RimCoop.Ui.DeliverProductsTo>Доставлять продукты в:</RimCoop.Ui.DeliverProductsTo>
+  <RimCoop.Ui.ProductionSettingsHostConfirmed>Настройки производства — подтверждены хостом</RimCoop.Ui.ProductionSettingsHostConfirmed>
+  <RimCoop.Ui.WorldChangedOrColonyControl>Мир изменился или управление колонией недоступно</RimCoop.Ui.WorldChangedOrColonyControl>
+  <RimCoop.Ui.BillNoLongerExists>Этого счёта больше нет</RimCoop.Ui.BillNoLongerExists>
+  <RimCoop.Ui.CopyBill>Копировать счёт</RimCoop.Ui.CopyBill>
+  <RimCoop.Ui.Worker>Исполнитель:</RimCoop.Ui.Worker>
+  <RimCoop.Ui.State>Состояние:</RimCoop.Ui.State>
+  <RimCoop.Ui.WorkerProduction>Производство по исполнителю</RimCoop.Ui.WorkerProduction>
+  <RimCoop.Ui.WorkerGroup>Группа исполнителей:</RimCoop.Ui.WorkerGroup>
+  <RimCoop.Ui.AnyMechanitor>Любой механитор</RimCoop.Ui.AnyMechanitor>
+  <RimCoop.Ui.Anyone>Любой</RimCoop.Ui.Anyone>
+  <RimCoop.Ui.SlavesOnly>Только рабы</RimCoop.Ui.SlavesOnly>
+  <RimCoop.Ui.MechsOnly>Только механоиды</RimCoop.Ui.MechsOnly>
+  <RimCoop.Ui.NonMechsOnly>Только не механоиды</RimCoop.Ui.NonMechsOnly>
+  <RimCoop.Ui.CountedProducts>Учитываемые продукты:</RimCoop.Ui.CountedProducts>
+  <RimCoop.Ui.ThresholdPause>пауза по порогу</RimCoop.Ui.ThresholdPause>
+  <RimCoop.Ui.PauseAtTarget>Пауза при цели:</RimCoop.Ui.PauseAtTarget>
+  <RimCoop.Ui.ResumeBelowTargetWhenInventory>Возобновить, когда запас упадёт до</RimCoop.Ui.ResumeBelowTargetWhenInventory>
+  <RimCoop.Ui.IncludeEquipped>Учитывать надетое:</RimCoop.Ui.IncludeEquipped>
+  <RimCoop.Ui.IncludeTainted>Учитывать испорченное:</RimCoop.Ui.IncludeTainted>
+  <RimCoop.Ui.CountOnlyAllowedMaterials>Считать только разрешённые материалы:</RimCoop.Ui.CountOnlyAllowedMaterials>
+  <RimCoop.Ui.Quality0Awful1Poor>Качество: 0 ужасное · 1 плохое · 2 обычное · 3 хорошее · 4 отличное · 5 шедевральное · 6 легендарное</RimCoop.Ui.Quality0Awful1Poor>
+  <RimCoop.Ui.SpecialIngredientFilters>Особые фильтры ингредиентов</RimCoop.Ui.SpecialIngredientFilters>
+  <RimCoop.Ui.BillIngredientsFixedIngredientsRemain>Ингредиенты счёта — заданные ингредиенты остаются обязательными</RimCoop.Ui.BillIngredientsFixedIngredientsRemain>
+  <RimCoop.Ui.ClearOptional>Очистить необязательные</RimCoop.Ui.ClearOptional>
+  <RimCoop.Ui.RecipeDefaults>По умолчанию для рецепта</RimCoop.Ui.RecipeDefaults>
+  <RimCoop.Ui.ProductionBillsHostQueue>Производство — очередь хоста</RimCoop.Ui.ProductionBillsHostQueue>
+  <RimCoop.Ui.WorldChangedOrColonyControl_2d0>Мир изменился или управление колонией недоступно; откройте счета заново</RimCoop.Ui.WorldChangedOrColonyControl_2d0>
+  <RimCoop.Ui.WaitingForWorkTableOr>Ожидание верстака или верстак убран</RimCoop.Ui.WaitingForWorkTableOr>
+  <RimCoop.Ui.Operational>Работает</RimCoop.Ui.Operational>
+  <RimCoop.Ui.NeedsPowerFuelOrRepair>Нужна энергия, топливо или ремонт</RimCoop.Ui.NeedsPowerFuelOrRepair>
+  <RimCoop.Ui.Bills_7e2>счетов</RimCoop.Ui.Bills_7e2>
+  <RimCoop.Ui.AddRecipe>Добавить рецепт</RimCoop.Ui.AddRecipe>
+  <RimCoop.Ui.Suspended_e5e>Приостановлено ·</RimCoop.Ui.Suspended_e5e>
+  <RimCoop.Ui.Forever>Бесконечно</RimCoop.Ui.Forever>
+  <RimCoop.Ui.Until>До</RimCoop.Ui.Until>
+  <RimCoop.Ui.Remaining>Осталось</RimCoop.Ui.Remaining>
+  <RimCoop.Ui.SelectABillToChange>Выберите счёт, чтобы изменить настройки</RimCoop.Ui.SelectABillToChange>
+  <RimCoop.Ui.Quantity>Количество</RimCoop.Ui.Quantity>
+  <RimCoop.Ui.DoCount>Сделать</RimCoop.Ui.DoCount>
+  <RimCoop.Ui.UntilTarget>До цели</RimCoop.Ui.UntilTarget>
+  <RimCoop.Ui.Ingredients>Ингредиенты</RimCoop.Ui.Ingredients>
+  <RimCoop.Ui.SetRadius>Задать радиус</RimCoop.Ui.SetRadius>
+  <RimCoop.Ui.SkillRange>Диапазон навыка</RimCoop.Ui.SkillRange>
+  <RimCoop.Ui.SetSkills>Задать навыки</RimCoop.Ui.SetSkills>
+  <RimCoop.Ui.IngredientFilter>Фильтр ингредиентов</RimCoop.Ui.IngredientFilter>
+  <RimCoop.Ui.MoreSettings>Ещё настройки</RimCoop.Ui.MoreSettings>
+  <RimCoop.Ui.ResearchHostSimulation>Исследования — симуляция хоста</RimCoop.Ui.ResearchHostSimulation>
+  <RimCoop.Ui.WorldChangedReopenResearch>Мир изменился; откройте исследования заново</RimCoop.Ui.WorldChangedReopenResearch>
+  <RimCoop.Ui.WaitingForResearch>Ожидание данных об исследованиях…</RimCoop.Ui.WaitingForResearch>
+  <RimCoop.Ui.HostHasNotAllowedColony>Хост не разрешил приказы колонии</RimCoop.Ui.HostHasNotAllowedColony>
+  <RimCoop.Ui.Completed>Завершено (</RimCoop.Ui.Completed>
+  <RimCoop.Ui.Continue>Продолжить —</RimCoop.Ui.Continue>
+  <RimCoop.Ui.Active>Текущее:</RimCoop.Ui.Active>
+  <RimCoop.Ui.None>Нет</RimCoop.Ui.None>
+  <RimCoop.Ui.AllCategories>Все категории</RimCoop.Ui.AllCategories>
+  <RimCoop.Ui.ShowCompleted>Показывать завершённые</RimCoop.Ui.ShowCompleted>
+  <RimCoop.Ui.ColonyAssignmentsConfirmedByThe>Назначения колонии — подтверждены хостом</RimCoop.Ui.ColonyAssignmentsConfirmedByThe>
+  <RimCoop.Ui.WorldChangedReopenAssignments>Мир изменился; откройте назначения заново</RimCoop.Ui.WorldChangedReopenAssignments>
+  <RimCoop.Ui.WaitingForAssignments>Ожидание назначений…</RimCoop.Ui.WaitingForAssignments>
+  <RimCoop.Ui.HostHasNotAllowedPawn>Хост не разрешил приказы пешкам</RimCoop.Ui.HostHasNotAllowedPawn>
+  <RimCoop.Ui.Work>Работа</RimCoop.Ui.Work>
+  <RimCoop.Ui.Schedule>Расписание</RimCoop.Ui.Schedule>
+  <RimCoop.Ui.ManualPriorities>Ручные приоритеты:</RimCoop.Ui.ManualPriorities>
+  <RimCoop.Ui.1First4LastOff>1 — первым · 4 — последним · «Выкл.» отключает работу</RimCoop.Ui.1First4LastOff>
+  <RimCoop.Ui.ClickToEnableOrDisable>Щёлкните, чтобы включить или отключить работу</RimCoop.Ui.ClickToEnableOrDisable>
+  <RimCoop.Ui.Assign>Назначить:</RimCoop.Ui.Assign>
+  <RimCoop.Ui.SelectAnAssignmentThenAn>Выберите назначение, затем час или «Весь день»</RimCoop.Ui.SelectAnAssignmentThenAn>
+  <RimCoop.Ui.Colonist>Колонист</RimCoop.Ui.Colonist>
+  <RimCoop.Ui.AllDay>Весь день</RimCoop.Ui.AllDay>
+  <RimCoop.Ui.Copy>Копировать</RimCoop.Ui.Copy>
+  <RimCoop.Ui.Paste>Вставить</RimCoop.Ui.Paste>
+  <RimCoop.Ui.First>первым</RimCoop.Ui.First>
+  <RimCoop.Ui.Last>последним</RimCoop.Ui.Last>
+  <RimCoop.Ui.Enabled>включено</RimCoop.Ui.Enabled>
+  <RimCoop.Ui.WorldChangedReopenZones>Мир изменился; откройте зоны заново</RimCoop.Ui.WorldChangedReopenZones>
+  <RimCoop.Ui.ZonesTwoClicksChooseOpposite>Зоны — два щелчка задают противоположные углы (не более 4096 клеток)</RimCoop.Ui.ZonesTwoClicksChooseOpposite>
+  <RimCoop.Ui.NewStockpile>Новая зона хранения</RimCoop.Ui.NewStockpile>
+  <RimCoop.Ui.NewGrowingZone>Новая зона выращивания</RimCoop.Ui.NewGrowingZone>
+  <RimCoop.Ui.Crop>Культура</RimCoop.Ui.Crop>
+  <RimCoop.Ui.SelectAZoneToEdit>Выберите зону, чтобы изменить её подтверждённые настройки</RimCoop.Ui.SelectAZoneToEdit>
+  <RimCoop.Ui.Expand>Расширить</RimCoop.Ui.Expand>
+  <RimCoop.Ui.Shrink>Сузить</RimCoop.Ui.Shrink>
+  <RimCoop.Ui.DeleteZone>Удалить зону</RimCoop.Ui.DeleteZone>
+  <RimCoop.Ui.Sowing>Посев:</RimCoop.Ui.Sowing>
+  <RimCoop.Ui.Allowed_c3d>разрешено</RimCoop.Ui.Allowed_c3d>
+  <RimCoop.Ui.Harvest>Сбор урожая:</RimCoop.Ui.Harvest>
+  <RimCoop.Ui.Next>(далее)</RimCoop.Ui.Next>
+  <RimCoop.Ui.ClearFilter>Очистить фильтр</RimCoop.Ui.ClearFilter>
+  <RimCoop.Ui.AdvancedStorage>Расширенные настройки хранения…</RimCoop.Ui.AdvancedStorage>
+  <RimCoop.Ui.Quality>Качество</RimCoop.Ui.Quality>
+  <RimCoop.Ui.Min>Мин.:</RimCoop.Ui.Min>
+  <RimCoop.Ui.Max>Макс.:</RimCoop.Ui.Max>
+  <RimCoop.Ui.ApplyRange>Применить диапазон</RimCoop.Ui.ApplyRange>
+  <RimCoop.Ui.Current_198>Сейчас:</RimCoop.Ui.Current_198>
+  <RimCoop.Ui.PlantType>Вид растения</RimCoop.Ui.PlantType>
+  <RimCoop.Ui.ItemFilter>Фильтр вещей</RimCoop.Ui.ItemFilter>
+  <RimCoop.Ui.DeletePolicyConfirm>Удалить политику «{0}»? Правила игры не позволяют удалить политику, пока она назначена.</RimCoop.Ui.DeletePolicyConfirm>
+  <RimCoop.Ui.MedicalOperationLimitReached>Достигнут предел медицинских операций</RimCoop.Ui.MedicalOperationLimitReached>
 </LanguageData>

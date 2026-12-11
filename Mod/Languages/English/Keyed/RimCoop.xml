@@ -1039,4 +1039,386 @@
   <RimCoop.NoConnector.Text>{0} — without the connector these mods are not supported and the games may drift apart. Every player should install RimCoop Connector right after RimCoop.</RimCoop.NoConnector.Text>
   <RimCoop.NoMpCompat.Title>Vanilla Expanded mods without Multiplayer Compatibility: {0}</RimCoop.NoMpCompat.Title>
   <RimCoop.NoMpCompat.Text>{0} — part of their co-op synchronization comes from the Multiplayer Compatibility mod. Without it the games may drift apart. Every player should install it after RimCoop Connector.</RimCoop.NoMpCompat.Text>
+  <!-- Windows and panels of the colony view (zones, bills, policies, research, planet, lobby panel). -->
+  <RimCoop.Ui.AllowedAreasNativeMovementRestrictions>Allowed areas — native movement restrictions</RimCoop.Ui.AllowedAreasNativeMovementRestrictions>
+  <RimCoop.Ui.WorldChangedOrConnectionUnavailable>World changed or connection unavailable; reopen areas</RimCoop.Ui.WorldChangedOrConnectionUnavailable>
+  <RimCoop.Ui.WaitingForAllowedAreas>Waiting for allowed areas…</RimCoop.Ui.WaitingForAllowedAreas>
+  <RimCoop.Ui.CreateArea>Create area</RimCoop.Ui.CreateArea>
+  <RimCoop.Ui.HideOverlay>Hide overlay</RimCoop.Ui.HideOverlay>
+  <RimCoop.Ui.BuiltIn>(built-in)</RimCoop.Ui.BuiltIn>
+  <RimCoop.Ui.Rename>Rename</RimCoop.Ui.Rename>
+  <RimCoop.Ui.AddCells>Add cells</RimCoop.Ui.AddCells>
+  <RimCoop.Ui.RemoveCells>Remove cells</RimCoop.Ui.RemoveCells>
+  <RimCoop.Ui.Invert>Invert</RimCoop.Ui.Invert>
+  <RimCoop.Ui.Clear>Clear</RimCoop.Ui.Clear>
+  <RimCoop.Ui.Delete>Delete</RimCoop.Ui.Delete>
+  <RimCoop.Ui.SetRGBColor>Set RGB color</RimCoop.Ui.SetRGBColor>
+  <RimCoop.Ui.CopyCellsFrom>Copy cells from…</RimCoop.Ui.CopyCellsFrom>
+  <RimCoop.Ui.AssignmentsFollowTheGameS>Assignments follow the game's rules. Drafted pawns and some duties can ignore an assigned area.</RimCoop.Ui.AssignmentsFollowTheGameS>
+  <RimCoop.Ui.TemporarilyIgnored>temporarily ignored</RimCoop.Ui.TemporarilyIgnored>
+  <RimCoop.Ui.Unrestricted>Unrestricted</RimCoop.Ui.Unrestricted>
+  <RimCoop.Ui.WorldChangedReopenBuild>World changed; reopen Build</RimCoop.Ui.WorldChangedReopenBuild>
+  <RimCoop.Ui.BuildAvailableOnTheHost>Build — available on the host</RimCoop.Ui.BuildAvailableOnTheHost>
+  <RimCoop.Ui.ChooseAMaterial>Choose a material ·</RimCoop.Ui.ChooseAMaterial>
+  <RimCoop.Ui.Choose>Choose</RimCoop.Ui.Choose>
+  <RimCoop.Ui.WorldChangedOrColonyEditing>World changed or colony editing disabled. Reopen settings.</RimCoop.Ui.WorldChangedOrColonyEditing>
+  <RimCoop.Ui.WaitingForBuildingSettings>Waiting for building settings…</RimCoop.Ui.WaitingForBuildingSettings>
+  <RimCoop.Ui.SharedStorage>shared storage:</RimCoop.Ui.SharedStorage>
+  <RimCoop.Ui.HostConfirmation>Host confirmation</RimCoop.Ui.HostConfirmation>
+  <RimCoop.Ui.BuildingSettings>Building settings</RimCoop.Ui.BuildingSettings>
+  <RimCoop.Ui.StorageFilters>Storage filters</RimCoop.Ui.StorageFilters>
+  <RimCoop.Ui.Categories>Categories</RimCoop.Ui.Categories>
+  <RimCoop.Ui.RenameGroup>Rename group</RimCoop.Ui.RenameGroup>
+  <RimCoop.Ui.OpenStorageFiltersToConfigure>Open Storage filters to configure this store.</RimCoop.Ui.OpenStorageFiltersToConfigure>
+  <RimCoop.Ui.NoSupportedSettingsForThis>No supported settings for this building.</RimCoop.Ui.NoSupportedSettingsForThis>
+  <RimCoop.Ui.On>On</RimCoop.Ui.On>
+  <RimCoop.Ui.Off>Off</RimCoop.Ui.Off>
+  <RimCoop.Ui.Apply>Apply</RimCoop.Ui.Apply>
+  <RimCoop.Ui.Priority>Priority:</RimCoop.Ui.Priority>
+  <RimCoop.Ui.AllowAll>Allow all</RimCoop.Ui.AllowAll>
+  <RimCoop.Ui.DisallowAll>Disallow all</RimCoop.Ui.DisallowAll>
+  <RimCoop.Ui.CopySettings>Copy settings…</RimCoop.Ui.CopySettings>
+  <RimCoop.Ui.Special>Special ·</RimCoop.Ui.Special>
+  <RimCoop.Ui.Allowed>Allowed</RimCoop.Ui.Allowed>
+  <RimCoop.Ui.Forbidden>Forbidden</RimCoop.Ui.Forbidden>
+  <RimCoop.Ui.CategoryControlsChangeItemTypes>Category controls change item types; special conditions remain separate.</RimCoop.Ui.CategoryControlsChangeItemTypes>
+  <RimCoop.Ui.Mixed>Mixed</RimCoop.Ui.Mixed>
+  <RimCoop.Ui.WorldChangedReopenColonyInformation>World changed; reopen colony information.</RimCoop.Ui.WorldChangedReopenColonyInformation>
+  <RimCoop.Ui.WaitingForColonyInformation>Waiting for colony information…</RimCoop.Ui.WaitingForColonyInformation>
+  <RimCoop.Ui.ColonyInformationHostTick>Colony information · host tick</RimCoop.Ui.ColonyInformationHostTick>
+  <RimCoop.Ui.SomeEntriesOmittedByTransfer>some entries omitted by transfer limit</RimCoop.Ui.SomeEntriesOmittedByTransfer>
+  <RimCoop.Ui.Resources>Resources</RimCoop.Ui.Resources>
+  <RimCoop.Ui.Messages>Messages</RimCoop.Ui.Messages>
+  <RimCoop.Ui.Letters>Letters</RimCoop.Ui.Letters>
+  <RimCoop.Ui.Alerts>Alerts</RimCoop.Ui.Alerts>
+  <RimCoop.Ui.Threats>Threats</RimCoop.Ui.Threats>
+  <RimCoop.Ui.Read>Read</RimCoop.Ui.Read>
+  <RimCoop.Ui.Details>Details</RimCoop.Ui.Details>
+  <RimCoop.Ui.Show>Show</RimCoop.Ui.Show>
+  <RimCoop.Ui.NativeStoredResourceCountsLoose>Native stored-resource counts. Loose items outside storage are not included.</RimCoop.Ui.NativeStoredResourceCountsLoose>
+  <RimCoop.Ui.WorldChangedReopenDetails>World changed; reopen details.</RimCoop.Ui.WorldChangedReopenDetails>
+  <RimCoop.Ui.WaitingForObjectInformation>Waiting for object information…</RimCoop.Ui.WaitingForObjectInformation>
+  <RimCoop.Ui.TextTruncated>text truncated</RimCoop.Ui.TextTruncated>
+  <RimCoop.Ui.DismissLetter>Dismiss letter</RimCoop.Ui.DismissLetter>
+  <RimCoop.Ui.Colony>Colony</RimCoop.Ui.Colony>
+  <RimCoop.Ui.Paused>Paused</RimCoop.Ui.Paused>
+  <RimCoop.Ui.Speed>Speed</RimCoop.Ui.Speed>
+  <RimCoop.Ui.World>World</RimCoop.Ui.World>
+  <RimCoop.Ui.Information>Information</RimCoop.Ui.Information>
+  <RimCoop.Ui.Connection>Connection</RimCoop.Ui.Connection>
+  <RimCoop.Ui.Pause>Pause</RimCoop.Ui.Pause>
+  <RimCoop.Ui.WorkSchedule>Work &amp; schedule</RimCoop.Ui.WorkSchedule>
+  <RimCoop.Ui.Pawns>Pawns</RimCoop.Ui.Pawns>
+  <RimCoop.Ui.Map>Map</RimCoop.Ui.Map>
+  <RimCoop.Ui.Build>Build</RimCoop.Ui.Build>
+  <RimCoop.Ui.Research>Research</RimCoop.Ui.Research>
+  <RimCoop.Ui.Policies>Policies</RimCoop.Ui.Policies>
+  <RimCoop.Ui.PawnPolicies>Pawn policies</RimCoop.Ui.PawnPolicies>
+  <RimCoop.Ui.Areas>Areas</RimCoop.Ui.Areas>
+  <RimCoop.Ui.Production>Production</RimCoop.Ui.Production>
+  <RimCoop.Ui.NoProductionTableIsAvailable>No production table is available on the host</RimCoop.Ui.NoProductionTableIsAvailable>
+  <RimCoop.Ui.Filters>Filters</RimCoop.Ui.Filters>
+  <RimCoop.Ui.Layers>Layers</RimCoop.Ui.Layers>
+  <RimCoop.Ui.Inventory>Inventory</RimCoop.Ui.Inventory>
+  <RimCoop.Ui.SelectedObject>Selected object</RimCoop.Ui.SelectedObject>
+  <RimCoop.Ui.Focus>Focus</RimCoop.Ui.Focus>
+  <RimCoop.Ui.Undraft>Undraft</RimCoop.Ui.Undraft>
+  <RimCoop.Ui.Draft>Draft</RimCoop.Ui.Draft>
+  <RimCoop.Ui.Settings>Settings</RimCoop.Ui.Settings>
+  <RimCoop.Ui.Cancel>Cancel</RimCoop.Ui.Cancel>
+  <RimCoop.Ui.Bills>Bills</RimCoop.Ui.Bills>
+  <RimCoop.Ui.ResourcesInStorage>Resources in storage</RimCoop.Ui.ResourcesInStorage>
+  <RimCoop.Ui.Threats_e3a>threats</RimCoop.Ui.Threats_e3a>
+  <RimCoop.Ui.ReturnToColony>Return to colony</RimCoop.Ui.ReturnToColony>
+  <RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>RimCoop — multiplayer lobby and colony observer</RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>
+  <RimCoop.Ui.Address>Address</RimCoop.Ui.Address>
+  <RimCoop.Ui.Port>Port</RimCoop.Ui.Port>
+  <RimCoop.Ui.RoomCode6Digits>Room code (6 digits)</RimCoop.Ui.RoomCode6Digits>
+  <RimCoop.Ui.HostLobby>Host lobby</RimCoop.Ui.HostLobby>
+  <RimCoop.Ui.HostColony>Host colony</RimCoop.Ui.HostColony>
+  <RimCoop.Ui.Connecting>Connecting…</RimCoop.Ui.Connecting>
+  <RimCoop.Ui.Connect>Connect</RimCoop.Ui.Connect>
+  <RimCoop.Ui.Disconnect>Disconnect</RimCoop.Ui.Disconnect>
+  <RimCoop.Ui.NewCode>New code</RimCoop.Ui.NewCode>
+  <RimCoop.Ui.AllowPauseSpeed>Allow pause/speed</RimCoop.Ui.AllowPauseSpeed>
+  <RimCoop.Ui.AllowPawnOrders>Allow pawn orders</RimCoop.Ui.AllowPawnOrders>
+  <RimCoop.Ui.AllowColonyOrders>Allow colony orders</RimCoop.Ui.AllowColonyOrders>
+  <RimCoop.Ui.HostCreateALobbyFrom>Host: create a lobby from the main menu before opening New colony or Load save; an already loaded colony can still be hosted. Guest: stay in the main menu and join with the host LAN address, port and room token. Both: enable the same mod list and settings.</RimCoop.Ui.HostCreateALobbyFrom>
+  <RimCoop.Ui.Tick>Tick</RimCoop.Ui.Tick>
+  <RimCoop.Ui.Map_377>map</RimCoop.Ui.Map_377>
+  <RimCoop.Ui.Pawns_89c>pawns</RimCoop.Ui.Pawns_89c>
+  <RimCoop.Ui.Speed_92b>speed</RimCoop.Ui.Speed_92b>
+  <RimCoop.Ui.Assignments>Assignments</RimCoop.Ui.Assignments>
+  <RimCoop.Ui.ColonyInfo>Colony info</RimCoop.Ui.ColonyInfo>
+  <RimCoop.Ui.PawnCoordinatesHealthCurrentJob>Pawn | coordinates | health | current job (refreshed twice per second)</RimCoop.Ui.PawnCoordinatesHealthCurrentJob>
+  <RimCoop.Ui.RimCoopPreGameLobby>RimCoop · Pre-game lobby</RimCoop.Ui.RimCoopPreGameLobby>
+  <RimCoop.Ui.RimCoopConnectedToLobby>RimCoop · Connected to lobby</RimCoop.Ui.RimCoopConnectedToLobby>
+  <RimCoop.Ui.CloseLobby>Close lobby</RimCoop.Ui.CloseLobby>
+  <RimCoop.Ui.Leave>Leave</RimCoop.Ui.Leave>
+  <RimCoop.Ui.Players>Players:</RimCoop.Ui.Players>
+  <RimCoop.Ui.Address_303>Address:</RimCoop.Ui.Address_303>
+  <RimCoop.Ui.Port_448>Port:</RimCoop.Ui.Port_448>
+  <RimCoop.Ui.Code>Code:</RimCoop.Ui.Code>
+  <RimCoop.Ui.CreateNewColony>Create new colony</RimCoop.Ui.CreateNewColony>
+  <RimCoop.Ui.OrSelectAHostSave>Or select a host save:</RimCoop.Ui.OrSelectAHostSave>
+  <RimCoop.Ui.Selected>selected</RimCoop.Ui.Selected>
+  <RimCoop.Ui.LoadSelectedSave>Load selected save</RimCoop.Ui.LoadSelectedSave>
+  <RimCoop.Ui.ShareTheAddressPortAnd>Share the address, port and code with guests.</RimCoop.Ui.ShareTheAddressPortAnd>
+  <RimCoop.Ui.Players_291>players</RimCoop.Ui.Players_291>
+  <RimCoop.Ui.Host>Host:</RimCoop.Ui.Host>
+  <RimCoop.Ui.HostSave>Host save:</RimCoop.Ui.HostSave>
+  <RimCoop.Ui.DiscussTheSetupWithThe>Discuss the setup with the host</RimCoop.Ui.DiscussTheSetupWithThe>
+  <RimCoop.Ui.Send>Send</RimCoop.Ui.Send>
+  <RimCoop.Ui.MapObjectFilters>Map object filters</RimCoop.Ui.MapObjectFilters>
+  <RimCoop.Ui.ColonistsAndNeutralPawns>Colonists and neutral pawns</RimCoop.Ui.ColonistsAndNeutralPawns>
+  <RimCoop.Ui.HostilePawnsAndObjects>Hostile pawns and objects</RimCoop.Ui.HostilePawnsAndObjects>
+  <RimCoop.Ui.BuildingsAndFurniture>Buildings and furniture</RimCoop.Ui.BuildingsAndFurniture>
+  <RimCoop.Ui.ItemsAndStacks>Items and stacks</RimCoop.Ui.ItemsAndStacks>
+  <RimCoop.Ui.PlantsAndTrees>Plants and trees</RimCoop.Ui.PlantsAndTrees>
+  <RimCoop.Ui.BlueprintsAndFrames>Blueprints and frames</RimCoop.Ui.BlueprintsAndFrames>
+  <RimCoop.Ui.OtherObjects>Other objects</RimCoop.Ui.OtherObjects>
+  <RimCoop.Ui.ShowAll>Show all</RimCoop.Ui.ShowAll>
+  <RimCoop.Ui.HideProps>Hide props</RimCoop.Ui.HideProps>
+  <RimCoop.Ui.MapLayers>Map layers</RimCoop.Ui.MapLayers>
+  <RimCoop.Ui.TerrainTextures>Terrain textures</RimCoop.Ui.TerrainTextures>
+  <RimCoop.Ui.RoofOverlays>Roof overlays</RimCoop.Ui.RoofOverlays>
+  <RimCoop.Ui.StockpileAndGrowingZones>Stockpile and growing zones</RimCoop.Ui.StockpileAndGrowingZones>
+  <RimCoop.Ui.WorkDesignationsAndForbiddenMarks>Work designations and forbidden marks</RimCoop.Ui.WorkDesignationsAndForbiddenMarks>
+  <RimCoop.Ui.CellGrid>Cell grid</RimCoop.Ui.CellGrid>
+  <RimCoop.Ui.PawnNames>Pawn names</RimCoop.Ui.PawnNames>
+  <RimCoop.Ui.WorkMarkKey>Work mark key</RimCoop.Ui.WorkMarkKey>
+  <RimCoop.Ui.UUninstallBlueStockpileGreen>U = Uninstall · blue = stockpile · green = growing zone</RimCoop.Ui.UUninstallBlueStockpileGreen>
+  <RimCoop.Ui.OverviewMapMarkers>Overview map markers</RimCoop.Ui.OverviewMapMarkers>
+  <RimCoop.Ui.HostilePawnsAndThreats>Hostile pawns and threats</RimCoop.Ui.HostilePawnsAndThreats>
+  <RimCoop.Ui.Blueprints>Blueprints</RimCoop.Ui.Blueprints>
+  <RimCoop.Ui.CurrentViewRectangle>Current view rectangle</RimCoop.Ui.CurrentViewRectangle>
+  <RimCoop.Ui.InCoOpThisItem>In co-op this item filter is not synchronized yet, so it cannot be edited here.</RimCoop.Ui.InCoOpThisItem>
+  <RimCoop.Ui.WaitingForCompleteMapSnapshot>Waiting for complete map snapshot…</RimCoop.Ui.WaitingForCompleteMapSnapshot>
+  <RimCoop.Ui.Drafted>Drafted</RimCoop.Ui.Drafted>
+  <RimCoop.Ui.Undrafted>Undrafted</RimCoop.Ui.Undrafted>
+  <RimCoop.Ui.RetryLast>Retry last</RimCoop.Ui.RetryLast>
+  <RimCoop.Ui.Target>Target…</RimCoop.Ui.Target>
+  <RimCoop.Ui.Attack>Attack</RimCoop.Ui.Attack>
+  <RimCoop.Ui.Stop>Stop</RimCoop.Ui.Stop>
+  <RimCoop.Ui.SelectAColonistDraftRight>Select a colonist · Draft · right-click destination</RimCoop.Ui.SelectAColonistDraftRight>
+  <RimCoop.Ui.InventoryCare>Inventory / care</RimCoop.Ui.InventoryCare>
+  <RimCoop.Ui.ChooseTarget>Choose target…</RimCoop.Ui.ChooseTarget>
+  <RimCoop.Ui.Interact>Interact</RimCoop.Ui.Interact>
+  <RimCoop.Ui.Select>Select</RimCoop.Ui.Select>
+  <RimCoop.Ui.Orders>Orders</RimCoop.Ui.Orders>
+  <RimCoop.Ui.Zones>Zones</RimCoop.Ui.Zones>
+  <RimCoop.Ui.Rotate>Rotate</RimCoop.Ui.Rotate>
+  <RimCoop.Ui.CancelBuild>Cancel build</RimCoop.Ui.CancelBuild>
+  <RimCoop.Ui.ClickACell>click a cell</RimCoop.Ui.ClickACell>
+  <RimCoop.Ui.ChooseSecondCorner>choose second corner</RimCoop.Ui.ChooseSecondCorner>
+  <RimCoop.Ui.ChooseFirstCorner>choose first corner</RimCoop.Ui.ChooseFirstCorner>
+  <RimCoop.Ui.Area>area —</RimCoop.Ui.Area>
+  <RimCoop.Ui.Mode>Mode:</RimCoop.Ui.Mode>
+  <RimCoop.Ui.Auto>auto</RimCoop.Ui.Auto>
+  <RimCoop.Ui.Melee>melee</RimCoop.Ui.Melee>
+  <RimCoop.Ui.Ranged>ranged</RimCoop.Ui.Ranged>
+  <RimCoop.Ui.FitMap>Fit map</RimCoop.Ui.FitMap>
+  <RimCoop.Ui.Cell>Cell</RimCoop.Ui.Cell>
+  <RimCoop.Ui.Fogged>fogged</RimCoop.Ui.Fogged>
+  <RimCoop.Ui.Roof>roof</RimCoop.Ui.Roof>
+  <RimCoop.Ui.Mine>mine</RimCoop.Ui.Mine>
+  <RimCoop.Ui.Growing>growing</RimCoop.Ui.Growing>
+  <RimCoop.Ui.Stockpile>stockpile</RimCoop.Ui.Stockpile>
+  <RimCoop.Ui.OverviewClickToFocus>Overview · click to focus</RimCoop.Ui.OverviewClickToFocus>
+  <RimCoop.Ui.WorldChangedOrPawnOrders>World changed or pawn orders disabled. Reopen this window.</RimCoop.Ui.WorldChangedOrPawnOrders>
+  <RimCoop.Ui.Pawn>Pawn</RimCoop.Ui.Pawn>
+  <RimCoop.Ui.InventoryAndCare>inventory and care</RimCoop.Ui.InventoryAndCare>
+  <RimCoop.Ui.GearInventory>Gear &amp; inventory</RimCoop.Ui.GearInventory>
+  <RimCoop.Ui.FoodHealth>Food &amp; health</RimCoop.Ui.FoodHealth>
+  <RimCoop.Ui.Interactions>Interactions</RimCoop.Ui.Interactions>
+  <RimCoop.Ui.Operations>Operations</RimCoop.Ui.Operations>
+  <RimCoop.Ui.WaitingForHost>Waiting for host…</RimCoop.Ui.WaitingForHost>
+  <RimCoop.Ui.CarriedMass>Carried mass:</RimCoop.Ui.CarriedMass>
+  <RimCoop.Ui.Equipment>Equipment ·</RimCoop.Ui.Equipment>
+  <RimCoop.Ui.Apparel>Apparel ·</RimCoop.Ui.Apparel>
+  <RimCoop.Ui.Inventory_ce6>Inventory ·</RimCoop.Ui.Inventory_ce6>
+  <RimCoop.Ui.Locked>locked</RimCoop.Ui.Locked>
+  <RimCoop.Ui.Forced>forced</RimCoop.Ui.Forced>
+  <RimCoop.Ui.Unforce>Unforce</RimCoop.Ui.Unforce>
+  <RimCoop.Ui.Consume>Consume</RimCoop.Ui.Consume>
+  <RimCoop.Ui.Remove>Remove</RimCoop.Ui.Remove>
+  <RimCoop.Ui.Drop>Drop</RimCoop.Ui.Drop>
+  <RimCoop.Ui.Food>Food:</RimCoop.Ui.Food>
+  <RimCoop.Ui.Rest>Rest:</RimCoop.Ui.Rest>
+  <RimCoop.Ui.Job>Job:</RimCoop.Ui.Job>
+  <RimCoop.Ui.NoVisibleHealthConditions>No visible health conditions</RimCoop.Ui.NoVisibleHealthConditions>
+  <RimCoop.Ui.ClearMenu>Clear menu</RimCoop.Ui.ClearMenu>
+  <RimCoop.Ui.ChooseAnItemOrPatient>Choose an item or patient; the host supplies available native actions.</RimCoop.Ui.ChooseAnItemOrPatient>
+  <RimCoop.Ui.AddNativeMedicalOperation>Add native medical operation</RimCoop.Ui.AddNativeMedicalOperation>
+  <RimCoop.Ui.Suspended>suspended</RimCoop.Ui.Suspended>
+  <RimCoop.Ui.Resume>Resume</RimCoop.Ui.Resume>
+  <RimCoop.Ui.Suspend>Suspend</RimCoop.Ui.Suspend>
+  <RimCoop.Ui.ConfirmationClosedOrWorldChanged>Confirmation closed or world changed.</RimCoop.Ui.ConfirmationClosedOrWorldChanged>
+  <RimCoop.Ui.Amount>Amount (</RimCoop.Ui.Amount>
+  <RimCoop.Ui.WorldChangedOrPawnOrders_472>World changed or pawn orders disabled.</RimCoop.Ui.WorldChangedOrPawnOrders_472>
+  <RimCoop.Ui.NativeItemPatientActions>Native item / patient actions</RimCoop.Ui.NativeItemPatientActions>
+  <RimCoop.Ui.Refresh>Refresh</RimCoop.Ui.Refresh>
+  <RimCoop.Ui.MenuExpiredRefreshToUse>Menu expired. Refresh to use current native actions.</RimCoop.Ui.MenuExpiredRefreshToUse>
+  <RimCoop.Ui.NoNativeActionsAvailableFor>No native actions available for this actor and target.</RimCoop.Ui.NoNativeActionsAvailableFor>
+  <RimCoop.Ui.Unavailable>Unavailable</RimCoop.Ui.Unavailable>
+  <RimCoop.Ui.Waiting>Waiting…</RimCoop.Ui.Waiting>
+  <RimCoop.Ui.PawnPoliciesNativeColonySettings>Pawn policies — native colony settings</RimCoop.Ui.PawnPoliciesNativeColonySettings>
+  <RimCoop.Ui.WorldChangedOrPawnControl>World changed or pawn control unavailable; reopen policies</RimCoop.Ui.WorldChangedOrPawnControl>
+  <RimCoop.Ui.WaitingForPawnPolicies>Waiting for pawn policies…</RimCoop.Ui.WaitingForPawnPolicies>
+  <RimCoop.Ui.EditPolicies>Edit policies</RimCoop.Ui.EditPolicies>
+  <RimCoop.Ui.Food_35b>Food</RimCoop.Ui.Food_35b>
+  <RimCoop.Ui.Apparel_634>Apparel</RimCoop.Ui.Apparel_634>
+  <RimCoop.Ui.Drugs>Drugs</RimCoop.Ui.Drugs>
+  <RimCoop.Ui.MedicalCare>Medical care</RimCoop.Ui.MedicalCare>
+  <RimCoop.Ui.SelfTend>Self-tend</RimCoop.Ui.SelfTend>
+  <RimCoop.Ui.HostileResponse>Hostile response</RimCoop.Ui.HostileResponse>
+  <RimCoop.Ui.ForcedApparel>Forced apparel</RimCoop.Ui.ForcedApparel>
+  <RimCoop.Ui.Unlock>Unlock (</RimCoop.Ui.Unlock>
+  <RimCoop.Ui.ClickAPawnForInventory>Click a pawn for inventory and medical operations. Edit policies requires colony permission.</RimCoop.Ui.ClickAPawnForInventory>
+  <RimCoop.Ui.WorldMapIndependentColonyView>World map · independent colony view · shared host simulation</RimCoop.Ui.WorldMapIndependentColonyView>
+  <RimCoop.Ui.FormCaravan>Form caravan</RimCoop.Ui.FormCaravan>
+  <RimCoop.Ui.AttachTrade>Attach trade</RimCoop.Ui.AttachTrade>
+  <RimCoop.Ui.WaitingForWorldDataFrom>Waiting for world data from host…</RimCoop.Ui.WaitingForWorldDataFrom>
+  <RimCoop.Ui.ColonyMaps>Colony maps</RimCoop.Ui.ColonyMaps>
+  <RimCoop.Ui.GeneratingWorldAtlas>Generating world atlas…</RimCoop.Ui.GeneratingWorldAtlas>
+  <RimCoop.Ui.CaravansAndWorldSites>Caravans and world sites</RimCoop.Ui.CaravansAndWorldSites>
+  <RimCoop.Ui.Selected_9a9>Selected</RimCoop.Ui.Selected_9a9>
+  <RimCoop.Ui.Caravan>Caravan</RimCoop.Ui.Caravan>
+  <RimCoop.Ui.Travel>Travel</RimCoop.Ui.Travel>
+  <RimCoop.Ui.CaravanActions>Caravan actions</RimCoop.Ui.CaravanActions>
+  <RimCoop.Ui.Destination>Destination</RimCoop.Ui.Destination>
+  <RimCoop.Ui.SetDestination>Set destination</RimCoop.Ui.SetDestination>
+  <RimCoop.Ui.Quests>Quests</RimCoop.Ui.Quests>
+  <RimCoop.Ui.SetCaravanRoute>Set caravan route</RimCoop.Ui.SetCaravanRoute>
+  <RimCoop.Ui.CreateCaravan>Create caravan</RimCoop.Ui.CreateCaravan>
+  <RimCoop.Ui.CompleteTrade>Complete trade</RimCoop.Ui.CompleteTrade>
+  <RimCoop.Ui.ChooseAQuestStartCaravan>Choose a quest, start caravan formation, or attach an active native trade to edit it here.</RimCoop.Ui.ChooseAQuestStartCaravan>
+  <RimCoop.Ui.WorldListCapped>world list capped</RimCoop.Ui.WorldListCapped>
+  <RimCoop.Ui.ColonyPolicyEditor>Colony policy editor</RimCoop.Ui.ColonyPolicyEditor>
+  <RimCoop.Ui.WorldChangedOrColonyEditing_c40>World changed or colony editing disabled. Reopen policies.</RimCoop.Ui.WorldChangedOrColonyEditing_c40>
+  <RimCoop.Ui.WaitingForPolicyCatalogue>Waiting for policy catalogue…</RimCoop.Ui.WaitingForPolicyCatalogue>
+  <RimCoop.Ui.SelectPolicy>Select policy</RimCoop.Ui.SelectPolicy>
+  <RimCoop.Ui.Food_154>Food ·</RimCoop.Ui.Food_154>
+  <RimCoop.Ui.Drugs_940>Drugs ·</RimCoop.Ui.Drugs_940>
+  <RimCoop.Ui.New>New</RimCoop.Ui.New>
+  <RimCoop.Ui.FoodPolicy>Food policy</RimCoop.Ui.FoodPolicy>
+  <RimCoop.Ui.ApparelPolicy>Apparel policy</RimCoop.Ui.ApparelPolicy>
+  <RimCoop.Ui.DrugPolicy>Drug policy</RimCoop.Ui.DrugPolicy>
+  <RimCoop.Ui.CreatingNativePolicy>Creating native policy…</RimCoop.Ui.CreatingNativePolicy>
+  <RimCoop.Ui.ChooseAPolicyToEdit>Choose a policy to edit.</RimCoop.Ui.ChooseAPolicyToEdit>
+  <RimCoop.Ui.DefaultPolicy>Default policy</RimCoop.Ui.DefaultPolicy>
+  <RimCoop.Ui.MakeDefault>Make default</RimCoop.Ui.MakeDefault>
+  <RimCoop.Ui.CopyFrom>Copy from…</RimCoop.Ui.CopyFrom>
+  <RimCoop.Ui.HitPoints>Hit points %</RimCoop.Ui.HitPoints>
+  <RimCoop.Ui.Quality06>Quality 0–6</RimCoop.Ui.Quality06>
+  <RimCoop.Ui.Editing>editing</RimCoop.Ui.Editing>
+  <RimCoop.Ui.ForAddiction>For addiction</RimCoop.Ui.ForAddiction>
+  <RimCoop.Ui.ForRecreation>For recreation</RimCoop.Ui.ForRecreation>
+  <RimCoop.Ui.Scheduled>Scheduled</RimCoop.Ui.Scheduled>
+  <RimCoop.Ui.On_db3>on</RimCoop.Ui.On_db3>
+  <RimCoop.Ui.Off_da7>off</RimCoop.Ui.Off_da7>
+  <RimCoop.Ui.Current>current</RimCoop.Ui.Current>
+  <RimCoop.Ui.AllStorage>All storage</RimCoop.Ui.AllStorage>
+  <RimCoop.Ui.DropOnFloor>Drop on floor</RimCoop.Ui.DropOnFloor>
+  <RimCoop.Ui.BestStockpile>Best stockpile</RimCoop.Ui.BestStockpile>
+  <RimCoop.Ui.CountProductsIn>Count products in:</RimCoop.Ui.CountProductsIn>
+  <RimCoop.Ui.DeliverProductsTo>Deliver products to:</RimCoop.Ui.DeliverProductsTo>
+  <RimCoop.Ui.ProductionSettingsHostConfirmed>Production settings — host confirmed</RimCoop.Ui.ProductionSettingsHostConfirmed>
+  <RimCoop.Ui.WorldChangedOrColonyControl>World changed or colony control unavailable</RimCoop.Ui.WorldChangedOrColonyControl>
+  <RimCoop.Ui.BillNoLongerExists>Bill no longer exists</RimCoop.Ui.BillNoLongerExists>
+  <RimCoop.Ui.CopyBill>Copy bill</RimCoop.Ui.CopyBill>
+  <RimCoop.Ui.Worker>Worker:</RimCoop.Ui.Worker>
+  <RimCoop.Ui.State>State:</RimCoop.Ui.State>
+  <RimCoop.Ui.WorkerProduction>Worker production</RimCoop.Ui.WorkerProduction>
+  <RimCoop.Ui.WorkerGroup>Worker group:</RimCoop.Ui.WorkerGroup>
+  <RimCoop.Ui.AnyMechanitor>Any mechanitor</RimCoop.Ui.AnyMechanitor>
+  <RimCoop.Ui.Anyone>Anyone</RimCoop.Ui.Anyone>
+  <RimCoop.Ui.SlavesOnly>Slaves only</RimCoop.Ui.SlavesOnly>
+  <RimCoop.Ui.MechsOnly>Mechs only</RimCoop.Ui.MechsOnly>
+  <RimCoop.Ui.NonMechsOnly>Non-mechs only</RimCoop.Ui.NonMechsOnly>
+  <RimCoop.Ui.CountedProducts>Counted products:</RimCoop.Ui.CountedProducts>
+  <RimCoop.Ui.ThresholdPause>threshold pause</RimCoop.Ui.ThresholdPause>
+  <RimCoop.Ui.PauseAtTarget>Pause at target:</RimCoop.Ui.PauseAtTarget>
+  <RimCoop.Ui.ResumeBelowTargetWhenInventory>Resume below target when inventory reaches</RimCoop.Ui.ResumeBelowTargetWhenInventory>
+  <RimCoop.Ui.IncludeEquipped>Include equipped:</RimCoop.Ui.IncludeEquipped>
+  <RimCoop.Ui.IncludeTainted>Include tainted:</RimCoop.Ui.IncludeTainted>
+  <RimCoop.Ui.CountOnlyAllowedMaterials>Count only allowed materials:</RimCoop.Ui.CountOnlyAllowedMaterials>
+  <RimCoop.Ui.Quality0Awful1Poor>Quality: 0 Awful · 1 Poor · 2 Normal · 3 Good · 4 Excellent · 5 Masterwork · 6 Legendary</RimCoop.Ui.Quality0Awful1Poor>
+  <RimCoop.Ui.SpecialIngredientFilters>Special ingredient filters</RimCoop.Ui.SpecialIngredientFilters>
+  <RimCoop.Ui.BillIngredientsFixedIngredientsRemain>Bill ingredients — fixed ingredients remain mandatory</RimCoop.Ui.BillIngredientsFixedIngredientsRemain>
+  <RimCoop.Ui.ClearOptional>Clear optional</RimCoop.Ui.ClearOptional>
+  <RimCoop.Ui.RecipeDefaults>Recipe defaults</RimCoop.Ui.RecipeDefaults>
+  <RimCoop.Ui.ProductionBillsHostQueue>Production bills — host queue</RimCoop.Ui.ProductionBillsHostQueue>
+  <RimCoop.Ui.WorldChangedOrColonyControl_2d0>World changed or colony control unavailable; reopen bills</RimCoop.Ui.WorldChangedOrColonyControl_2d0>
+  <RimCoop.Ui.WaitingForWorkTableOr>Waiting for work table, or table removed</RimCoop.Ui.WaitingForWorkTableOr>
+  <RimCoop.Ui.Operational>Operational</RimCoop.Ui.Operational>
+  <RimCoop.Ui.NeedsPowerFuelOrRepair>Needs power, fuel or repair</RimCoop.Ui.NeedsPowerFuelOrRepair>
+  <RimCoop.Ui.Bills_7e2>bills</RimCoop.Ui.Bills_7e2>
+  <RimCoop.Ui.AddRecipe>Add recipe</RimCoop.Ui.AddRecipe>
+  <RimCoop.Ui.Suspended_e5e>Suspended ·</RimCoop.Ui.Suspended_e5e>
+  <RimCoop.Ui.Forever>Forever</RimCoop.Ui.Forever>
+  <RimCoop.Ui.Until>Until</RimCoop.Ui.Until>
+  <RimCoop.Ui.Remaining>Remaining</RimCoop.Ui.Remaining>
+  <RimCoop.Ui.SelectABillToChange>Select a bill to change settings</RimCoop.Ui.SelectABillToChange>
+  <RimCoop.Ui.Quantity>Quantity</RimCoop.Ui.Quantity>
+  <RimCoop.Ui.DoCount>Do count</RimCoop.Ui.DoCount>
+  <RimCoop.Ui.UntilTarget>Until target</RimCoop.Ui.UntilTarget>
+  <RimCoop.Ui.Ingredients>Ingredients</RimCoop.Ui.Ingredients>
+  <RimCoop.Ui.SetRadius>Set radius</RimCoop.Ui.SetRadius>
+  <RimCoop.Ui.SkillRange>Skill range</RimCoop.Ui.SkillRange>
+  <RimCoop.Ui.SetSkills>Set skills</RimCoop.Ui.SetSkills>
+  <RimCoop.Ui.IngredientFilter>Ingredient filter</RimCoop.Ui.IngredientFilter>
+  <RimCoop.Ui.MoreSettings>More settings</RimCoop.Ui.MoreSettings>
+  <RimCoop.Ui.ResearchHostSimulation>Research — host simulation</RimCoop.Ui.ResearchHostSimulation>
+  <RimCoop.Ui.WorldChangedReopenResearch>World changed; reopen research</RimCoop.Ui.WorldChangedReopenResearch>
+  <RimCoop.Ui.WaitingForResearch>Waiting for research…</RimCoop.Ui.WaitingForResearch>
+  <RimCoop.Ui.HostHasNotAllowedColony>Host has not allowed colony orders</RimCoop.Ui.HostHasNotAllowedColony>
+  <RimCoop.Ui.Completed>Completed (</RimCoop.Ui.Completed>
+  <RimCoop.Ui.Continue>Continue —</RimCoop.Ui.Continue>
+  <RimCoop.Ui.Active>Active:</RimCoop.Ui.Active>
+  <RimCoop.Ui.None>None</RimCoop.Ui.None>
+  <RimCoop.Ui.AllCategories>All categories</RimCoop.Ui.AllCategories>
+  <RimCoop.Ui.ShowCompleted>Show completed</RimCoop.Ui.ShowCompleted>
+  <RimCoop.Ui.ColonyAssignmentsConfirmedByThe>Colony assignments — confirmed by the host</RimCoop.Ui.ColonyAssignmentsConfirmedByThe>
+  <RimCoop.Ui.WorldChangedReopenAssignments>World changed; reopen assignments</RimCoop.Ui.WorldChangedReopenAssignments>
+  <RimCoop.Ui.WaitingForAssignments>Waiting for assignments…</RimCoop.Ui.WaitingForAssignments>
+  <RimCoop.Ui.HostHasNotAllowedPawn>Host has not allowed pawn orders</RimCoop.Ui.HostHasNotAllowedPawn>
+  <RimCoop.Ui.Work>Work</RimCoop.Ui.Work>
+  <RimCoop.Ui.Schedule>Schedule</RimCoop.Ui.Schedule>
+  <RimCoop.Ui.ManualPriorities>Manual priorities:</RimCoop.Ui.ManualPriorities>
+  <RimCoop.Ui.1First4LastOff>1 first · 4 last · Off disables work</RimCoop.Ui.1First4LastOff>
+  <RimCoop.Ui.ClickToEnableOrDisable>Click to enable or disable work</RimCoop.Ui.ClickToEnableOrDisable>
+  <RimCoop.Ui.Assign>Assign:</RimCoop.Ui.Assign>
+  <RimCoop.Ui.SelectAnAssignmentThenAn>Select an assignment, then an hour or All day</RimCoop.Ui.SelectAnAssignmentThenAn>
+  <RimCoop.Ui.Colonist>Colonist</RimCoop.Ui.Colonist>
+  <RimCoop.Ui.AllDay>All day</RimCoop.Ui.AllDay>
+  <RimCoop.Ui.Copy>Copy</RimCoop.Ui.Copy>
+  <RimCoop.Ui.Paste>Paste</RimCoop.Ui.Paste>
+  <RimCoop.Ui.First>first</RimCoop.Ui.First>
+  <RimCoop.Ui.Last>last</RimCoop.Ui.Last>
+  <RimCoop.Ui.Enabled>enabled</RimCoop.Ui.Enabled>
+  <RimCoop.Ui.WorldChangedReopenZones>World changed; reopen zones</RimCoop.Ui.WorldChangedReopenZones>
+  <RimCoop.Ui.ZonesTwoClicksChooseOpposite>Zones — two clicks choose opposite corners (max 4096 cells)</RimCoop.Ui.ZonesTwoClicksChooseOpposite>
+  <RimCoop.Ui.NewStockpile>New stockpile</RimCoop.Ui.NewStockpile>
+  <RimCoop.Ui.NewGrowingZone>New growing zone</RimCoop.Ui.NewGrowingZone>
+  <RimCoop.Ui.Crop>Crop</RimCoop.Ui.Crop>
+  <RimCoop.Ui.SelectAZoneToEdit>Select a zone to edit its confirmed settings</RimCoop.Ui.SelectAZoneToEdit>
+  <RimCoop.Ui.Expand>Expand</RimCoop.Ui.Expand>
+  <RimCoop.Ui.Shrink>Shrink</RimCoop.Ui.Shrink>
+  <RimCoop.Ui.DeleteZone>Delete zone</RimCoop.Ui.DeleteZone>
+  <RimCoop.Ui.Sowing>Sowing:</RimCoop.Ui.Sowing>
+  <RimCoop.Ui.Allowed_c3d>allowed</RimCoop.Ui.Allowed_c3d>
+  <RimCoop.Ui.Harvest>Harvest:</RimCoop.Ui.Harvest>
+  <RimCoop.Ui.Next>(next)</RimCoop.Ui.Next>
+  <RimCoop.Ui.ClearFilter>Clear filter</RimCoop.Ui.ClearFilter>
+  <RimCoop.Ui.AdvancedStorage>Advanced storage…</RimCoop.Ui.AdvancedStorage>
+  <RimCoop.Ui.Quality>Quality</RimCoop.Ui.Quality>
+  <RimCoop.Ui.Min>Min:</RimCoop.Ui.Min>
+  <RimCoop.Ui.Max>Max:</RimCoop.Ui.Max>
+  <RimCoop.Ui.ApplyRange>Apply range</RimCoop.Ui.ApplyRange>
+  <RimCoop.Ui.Current_198>Current:</RimCoop.Ui.Current_198>
+  <RimCoop.Ui.PlantType>Plant type</RimCoop.Ui.PlantType>
+  <RimCoop.Ui.ItemFilter>Item filter</RimCoop.Ui.ItemFilter>
+  <RimCoop.Ui.DeletePolicyConfirm>Delete policy '{0}'? Native rules prevent deletion while it is assigned.</RimCoop.Ui.DeletePolicyConfirm>
+  <RimCoop.Ui.MedicalOperationLimitReached>Medical operation limit reached</RimCoop.Ui.MedicalOperationLimitReached>
 </LanguageData>

@@ -217,7 +217,7 @@ static class NativeThingFilterGuardPatch {
   if (!Session.LockstepInputActive || Session.InSimulation || EditWatch.Depth > 0) return true;
   var owner = OwnerOf(filter);
   if (owner != null) { __state = EditWatch.Begin(owner); if (__state != null) return true; }
-  Widgets.Label(rect.ContractedBy(4f), "In co-op this item filter is not synchronized yet, so it cannot be edited here.");
+  Widgets.Label(rect.ContractedBy(4f), CoopUi.T("Ui.InCoOpThisItem"));
   return false;
  }
  static Exception? Finalizer(EditWatch.Scope? __state, Exception? __exception) { EditWatch.End(__state); return __exception; }

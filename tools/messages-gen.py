@@ -716,6 +716,14 @@ M=[
 ("Unknown thing","Неизвестная вещь"),
 ("Unknown pawn kind","Неизвестный вид пешки"),
 ("Not a living pawn","Это не живая пешка"),
+# Windows of the colony view
+("Native dialog expired","Окно подтверждения устарело"),
+("Native dialog has no such button","В окне нет такой кнопки"),
+("Invalid dialog button","Недопустимая кнопка окна"),
+("Invalid slider button","Недопустимая кнопка ползунка"),
+("Invalid native amount","Недопустимое количество"),
+("Wait for native confirmation delay","Дождитесь задержки подтверждения"),
+("Trade changed before confirmation","Сделка изменилась до подтверждения"),
 ]
 import hashlib,re,os
 def key(t):
