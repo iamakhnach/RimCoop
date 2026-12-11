@@ -19,6 +19,7 @@ internal static class MiniMap {
  static readonly float[] Sizes = { 180f, 240f, 320f };
  const float Pad = 10f, Header = 38f, Tiles = 50f, Bar = 30f, Chip = 28f, Space = 8f;
 
+ static bool bare;                // only the picture: no title, tiles, buttons or player list
  static bool dragging, moving, resizing, pingMode;
  static float resizeFrom;
  static Vector2 resizeAt;
@@ -315,6 +316,12 @@ internal static class MiniMap {
   var panel = new Rect(Mathf.Clamp(UI.screenWidth - width - settings.miniMapRight, 0f, Math.Max(0f, UI.screenWidth - width)),
    Mathf.Clamp(settings.miniMapTop, 0f, Math.Max(0f, UI.screenHeight - full)), width, full);
 
+  if (bare && !settings.miniMapCollapsed) {
+   Bare(map, panel, side, height, players);
+   Text.Font = font;
+   Text.Anchor = anchor;
+   return;
+  }
   Widgets.DrawWindowBackground(panel);
   HeaderRow(new Rect(panel.x + Pad, panel.y + 4f, side, Header - 6f), panel, width);
   if (!settings.miniMapCollapsed) Widgets.DrawBoxSolid(new Rect(panel.x + Pad, panel.y + Header - 5f, side, 1f), new Color(1f, 1f, 1f, 0.11f));
@@ -336,6 +343,27 @@ internal static class MiniMap {
   if ((ev.type == EventType.MouseDown || ev.type == EventType.ScrollWheel) && Mouse.IsOver(panel)) ev.Use();
   Text.Font = font;
   Text.Anchor = anchor;
+ }
+
+ /// <summary>Just the picture, where the panel's top right corner was, with a small way back to the full panel.</summary>
+ static void Bare(Map map, Rect panel, float side, float height, List<CursorInfo> players) {
+  var r = new Rect(panel.xMax - Pad - side, panel.y + Pad, side, height);
+  var back = new Rect(r.xMax - 30f, r.yMax - 28f, 26f, 24f);
+  var ev = Event.current;
+  bool onBack = Mouse.IsOver(back);
+  if (ev.type == EventType.MouseDown && ev.button == 0 && onBack) { bare = false; ev.Use(); return; }
+  Picture(map, r, players);
+  Frame(r);
+  Widgets.DrawBoxSolid(back, new Color(0f, 0f, 0f, onBack ? 0.75f : 0.45f));
+  Text.Font = GameFont.Tiny;
+  Text.Anchor = TextAnchor.MiddleCenter;
+  GUI.color = new Color(1f, 1f, 1f, onBack ? 1f : 0.7f);
+  Widgets.Label(back, "UI");
+  GUI.color = Color.white;
+  TooltipHandler.TipRegion(back, CoopUi.T("MiniMap.ShowUiTip"));
+  pictureRect = r;
+  insetRect = default;
+  if (ev.type == EventType.MouseDown && Mouse.IsOver(r.ExpandedBy(3f))) ev.Use();
  }
 
  const float SmallestSide = 200f;
@@ -384,7 +412,7 @@ static bool Button(Rect r, string label, string tip) {
   Text.Font = GameFont.Small;
   TooltipHandler.TipRegion(title, CoopUi.T("MiniMap.Help"));
 
-  if (Button(hide, "UI", CoopUi.T("MiniMap.HideUiTip"))) SetUiHidden(true);
+  if (Button(hide, "UI", CoopUi.T("MiniMap.HideUiTip"))) { bare = true; follow = -1; dragging = moving = resizing = pingMode = false; }
   if (Button(resize, new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"))) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; settings.miniMapSide = 0f; Save(); }
   if (Button(collapse, settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"))) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = -1; dragging = false; Save(); }
 
@@ -616,30 +644,6 @@ static bool Button(Rect r, string label, string tip) {
   Box(seen.minX, seen.minZ, seen.maxX + 1, seen.maxZ + 1, new Color(1f, 1f, 1f, 0.9f));
  }
 
- // ---- hiding the whole interface ----
-
- static bool uiHidden;
-
- /// <summary>The game's own screenshot mode hides every panel and button; only a small way back stays on screen.</summary>
- static void SetUiHidden(bool hidden) {
-  uiHidden = hidden;
-  follow = -1;
-  dragging = moving = resizing = pingMode = false;
-  Find.ScreenshotModeHandler.Active = hidden;
- }
-
- /// <summary>Drawn after everything else, so it is there while the rest of the interface is hidden.</summary>
- internal static void DrawRestore() {
-  if (!uiHidden) return;
-  if (!Find.ScreenshotModeHandler.Active || Current.ProgramState != ProgramState.Playing) { uiHidden = false; return; }
-  var font = Text.Font;
-  var r = new Rect(UI.screenWidth - 150f - Pad, Pad, 150f, 28f);
-  GUI.color = new Color(1f, 1f, 1f, 0.7f);
-  if (Button(r, CoopUi.T("MiniMap.ShowUi"), CoopUi.T("MiniMap.ShowUiTip"))) SetUiHidden(false);
-  GUI.color = Color.white;
-  Text.Font = font;
- }
-
  static void Jump(float x, float z) => Find.CameraDriver.JumpToCurrentMapLoc(new Vector3(x, 0f, z));
 
  static void JumpTo(IntVec3 cell) {
@@ -745,11 +749,6 @@ static bool Button(Rect r, string label, string tip) {
 [HarmonyPatch(typeof(CameraDriver), nameof(CameraDriver.CameraDriverOnGUI))]
 static class MiniMapWheelPatch {
  static void Prefix() => MiniMap.KeepWheel();
-}
-
-[HarmonyPatch(typeof(UIRoot_Play), nameof(UIRoot_Play.UIRootOnGUI))]
-static class MiniMapRestorePatch {
- static void Postfix() => MiniMap.DrawRestore();
 }
 
 [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceUpdate))]
