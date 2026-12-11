@@ -35,15 +35,13 @@ internal static class LoadingPanel {
  /// <summary>False when the game's drawing has changed so much that this one cannot read it: the game's boxes stay.</summary>
  internal static bool Usable => currentEvent != null && eventText != null && forceHideUI != null && alreadyDisplayed != null;
 
- static readonly FieldInfo? languageLoaded = AccessTools.Field(typeof(LoadedLanguage), "dataIsLoaded");
-
  /// <summary>
- /// The active language has its texts. The game loads them on its loading thread while this panel draws on the main one; translating
- /// before that logs "No active language" errors, and with a long mod list that drawing collided with the thread's own work
- /// ("Operations that change non-concurrent collections ... language data"): the game dropped every mod but the base one and started
- /// again (VE Medical, Plants, Pirates and other mods with many textures, 12.12.2026). Until then the game's own boxes are drawn.
+ /// The game has finished starting (RimCoop's patches are applied in StaticConstructorOnStartup, the last step of loading). During the
+ /// start the game's own loading screen stays: switching to this panel half way made the background picture jump, and drawing it
+ /// before the language was loaded collided with the loading thread on a long mod list (the game dropped every mod but the base one
+ /// and started again; VE Medical, Plants, Pirates and others, 12.12.2026).
  /// </summary>
- internal static bool LanguageReady => LanguageDatabase.activeLanguage is { } language && (languageLoaded == null || languageLoaded.GetValue(language) is true);
+ internal static bool StartupDone;
 
  internal static bool HasEvent => currentEvent?.GetValue(null) != null;
 

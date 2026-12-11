@@ -21,8 +21,8 @@ static class MenuBackgroundPatch {
 }
 
 /// <summary>RimCoop's own loading screen in place of the game's boxes (<see cref="LoadingPanel"/>), over RimCoop's picture.
-/// Patched early, so that it is there while the game starts: then the mods' textures are not loaded yet, and the
-/// picture is read from the mod's own file (not under Textures). If the panel cannot be drawn, the game's own is.</summary>
+/// Not drawn while the game starts (<see cref="LoadingPanel.StartupDone"/>): the game's own screen stays there. If the panel
+/// cannot be drawn, the game's own is.</summary>
 [PatchEarly]
 [HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.LongEventsOnGUI))]
 static class LoadingBackgroundPatch {
@@ -31,7 +31,7 @@ static class LoadingBackgroundPatch {
  static bool tried, failed;
 
  static bool Prefix() {
-  if (failed || !RimCoopSettings.Current.menuBackground || !LoadingPanel.Usable || !LoadingPanel.LanguageReady || !LoadingPanel.HasEvent || LoadingPanel.Hidden) return true;
+  if (failed || !RimCoopSettings.Current.menuBackground || !LoadingPanel.Usable || !LoadingPanel.StartupDone || !LoadingPanel.HasEvent || LoadingPanel.Hidden) return true;
   try { LoadingPanel.Draw(); return false; }
   catch (Exception e) {
    failed = true;

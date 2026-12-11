@@ -72,7 +72,7 @@ public sealed class CoopMod : Mod {
   PatchesApplied=applied;PatchesEmpty=empty;PatchesFailed=failed;
   Log.Message("[RimCoop] Patch classes applied "+applied+", empty "+empty+", failed "+failed+".");
   ModSupport.InitDeferred();
- }
+  LoadingPanel.StartupDone=true; }
 
  /// <summary>The class's own Prepare() said no (its DLC or mod is not active): nothing to warn about.</summary>
  static bool DeclinedByPrepare(Type type){var m=AccessTools.Method(type,"Prepare");if(m==null||!m.IsStatic||m.GetParameters().Length>0)return false;try{return m.Invoke(null,null) is bool b&&!b;}catch{return false;}}
