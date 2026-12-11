@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
+using RimWorld;
 using UnityEngine;
 using Verse;
 using Random = UnityEngine.Random;
@@ -21,7 +22,10 @@ namespace RimCoop {
 /// - outside the simulation (interface, loading, other threads) the call does exactly what it did;
 /// - inside the simulation, on the main thread, randomness comes from a stream of its own per call
 ///   site, derived from the tick and the number of draws at that site in the current batch, and the
-///   clocks become the game's tick count.
+///   clocks become the game's tick count;
+/// - GenView.ShouldSpawnMotesAt (does this player see the spot?) answers "yes, if there is a map" for
+///   everyone: a mod that rolls Verse.Rand after the check drew from the shared stream only on the
+///   computer whose camera was on that map (Vanilla Expanded: gas vents, smoke, projectile glow).
 /// Verse.Rand is never touched: a site that runs on one computer only (an effect drawn for the player
 /// watching) changes nothing for the others.
 /// </summary>
@@ -60,6 +64,9 @@ internal static class ModDeterminism {
   Add(AccessTools.PropertyGetter(typeof(DateTime), nameof(DateTime.Now)), nameof(DeterminismShim.DateNow));
   Add(AccessTools.PropertyGetter(typeof(DateTime), nameof(DateTime.UtcNow)), nameof(DeterminismShim.DateUtcNow));
   Add(AccessTools.PropertyGetter(typeof(Environment), nameof(Environment.TickCount)), nameof(DeterminismShim.TickCount));
+  // "Is this player looking here?" gates effects that draw from Verse.Rand in the mods' own code (gas vents, smoke, sparks).
+  Add(AccessTools.Method(typeof(GenView), nameof(GenView.ShouldSpawnMotesAt), new[] { typeof(Vector3), typeof(Map), typeof(bool) }), nameof(DeterminismShim.ShouldSpawnMotesAtPos));
+  Add(AccessTools.Method(typeof(GenView), nameof(GenView.ShouldSpawnMotesAt), new[] { typeof(IntVec3), typeof(Map), typeof(bool) }), nameof(DeterminismShim.ShouldSpawnMotesAtCell));
   return map;
  }
 
@@ -168,6 +175,10 @@ public static class DeterminismShim {
   if (!Shared) { r.NextBytes(buffer); return; }
   for (int i = 0; i < buffer.Length; i++) buffer[i] = (byte)(Next(site) & 0xFF);
  }
+
+ // ---- who is looking: nobody is asked inside the simulation, everyone is treated as watching ----
+ public static bool ShouldSpawnMotesAtPos(Vector3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null : loc.ShouldSpawnMotesAt(map, drawOffscreen);
+ public static bool ShouldSpawnMotesAtCell(IntVec3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null : loc.ShouldSpawnMotesAt(map, drawOffscreen);
 
  // ---- clocks: the game's ticks inside the simulation ----
  static float TickSeconds => Find.TickManager.TicksGame / 60f;
