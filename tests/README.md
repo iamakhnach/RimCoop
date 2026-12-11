@@ -202,6 +202,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 
 ## Полный список RimCoop.Checks
 
+- `RimCoop Connector has RimCoop's version and its texts in both languages` — читает `Mod/About` и `Connector/About`; FAIL, если версии разные или тексты коннектора есть не на обоих языках
 - `Linux battery is read from sysfs and device batteries are skipped`
 - `battery state is read from pmset, Windows and sysfs`
 - `snapshot roundtrip with Unicode and identities`

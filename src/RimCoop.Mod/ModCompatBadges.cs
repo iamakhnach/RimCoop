@@ -48,7 +48,7 @@ internal static class ModCompatBook {
 
  internal static Info InfoOf(ModMetaData mod) {
   if (!infos.TryGetValue(mod, out var info)) {
-   info = new Info { Official = mod.Official, Self = string.Equals(mod.PackageIdNonUnique, "stickeers.rimcoop", StringComparison.OrdinalIgnoreCase) };
+   info = new Info { Official = mod.Official, Self = string.Equals(mod.PackageIdNonUnique, "stickeers.rimcoop", StringComparison.OrdinalIgnoreCase) || string.Equals(mod.PackageIdNonUnique, RimCoop.Core.ModListDiff.ConnectorId, StringComparison.OrdinalIgnoreCase) };
    if (!info.Official && !info.Self) {
     info.Entry = Table.Find(mod.PackageIdNonUnique, SteamId(mod));
     info.HasCode = info.Entry == null && HasAssemblies(mod);

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.Connector.NoRimCoop>RimCoop Connector не работает без RimCoop. Включите RimCoop и поставьте коннектор сразу после него.</RimCoop.Connector.NoRimCoop>
+  <RimCoop.Connector.Version>Версии не совпадают: RimCoop Connector {0}, а RimCoop {1}. Коннектор выключен. Обновите оба мода до одной версии.</RimCoop.Connector.Version>
+  <RimCoop.Connector.Order>RimCoop Connector должен стоять в списке модов сразу после RimCoop. Переставьте его и перезапустите игру, иначе поддержка некоторых модов может не заработать.</RimCoop.Connector.Order>
+</LanguageData>

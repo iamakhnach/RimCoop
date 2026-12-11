@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- RimCoop Connector: co-op support of third-party mods, a mod of its own (docs/CONNECTOR-PLAN.md). It checks that
+     RimCoop has the same version before touching anything of it, so that check references the game's libraries only. -->
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>RimCoop.Connector</AssemblyName><NoStdLib>true</NoStdLib><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+<RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
+<ItemGroup>
+  <Reference Include="$(RimWorldManaged)/System*.dll" Private="false"/>
+  <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="UnityStubs"><HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith"><HintPath>$(RimWorldManaged)/Waylith.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.UnityCompat"><HintPath>$(RimWorldManaged)/Waylith.UnityCompat.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.Windowing"><HintPath>$(RimWorldManaged)/Waylith.Windowing.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(RimWorldManaged)/com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="mscorlib"><HintPath>$(RimWorldManaged)/mscorlib.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Microsoft.Win32.Registry"><HintPath>$(RimWorldManaged)/Microsoft.Win32.Registry.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup>
+<Target Name="PackageConnector" AfterTargets="Build"><Copy SourceFiles="$(TargetDir)RimCoop.Connector.dll" DestinationFolder="../../Connector/Assemblies"/></Target></Project>

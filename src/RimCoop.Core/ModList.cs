@@ -114,6 +114,8 @@ public static class ModListDiff {
  }
 
  public const string RimCoopId = "stickeers.rimcoop";
+ /// <summary>RimCoop Connector: RimCoop's own mod for third-party mod support, never treated as one of them.</summary>
+ public const string ConnectorId = "stickeers.rimcoop.connector";
  /// <summary>The shared value holding the game language.</summary>
  public const string LanguageKey = "game language";
 

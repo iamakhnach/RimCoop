@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.Connector.NoRimCoop>RimCoop Connector does not work without RimCoop. Enable RimCoop and put the connector right after it.</RimCoop.Connector.NoRimCoop>
+  <RimCoop.Connector.Version>The versions differ: RimCoop Connector {0}, RimCoop {1}. The connector is off. Update both mods to the same version.</RimCoop.Connector.Version>
+  <RimCoop.Connector.Order>RimCoop Connector must stand right after RimCoop in the mod list. Move it there and restart the game, otherwise support of some mods may not work.</RimCoop.Connector.Order>
+</LanguageData>

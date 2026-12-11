@@ -3,6 +3,7 @@
 **/obj/
 # Собранные файлы мода: их делает tools/build-and-install.sh
 Mod/**/Assemblies/*.dll
+Connector/**/Assemblies/*.dll
 
 # Старые снимки проекта (копии перед правками), в истории git они не нужны
 backup/

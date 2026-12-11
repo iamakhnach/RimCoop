@@ -109,7 +109,7 @@ internal static class ModWindowWatch {
 
  // ---- what is watched ----
 
- static readonly HashSet<string> SkipPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "brrainz.harmony", "stickeers.rimcoop" };
+ static readonly HashSet<string> SkipPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "brrainz.harmony", "stickeers.rimcoop", RimCoop.Core.ModListDiff.ConnectorId };
  static readonly HashSet<string> SkipAssemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "0Harmony", "HarmonyLib", "0MultiplayerAPI", "Multiplayer", "RimCoop", "RimCoop.Core" };
 
  static Dictionary<Assembly, ModContentPack> ModAssemblies() {

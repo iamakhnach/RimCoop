@@ -29,7 +29,7 @@ internal static class ModDeterminism {
  static readonly Harmony harmony = new Harmony("stickeers.rimcoop.determinism");
  internal static int PatchedMethods, RewrittenCalls;
 
- static readonly HashSet<string> SkipPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "brrainz.harmony", "stickeers.rimcoop" };
+ static readonly HashSet<string> SkipPackages = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "brrainz.harmony", "stickeers.rimcoop", RimCoop.Core.ModListDiff.ConnectorId };
  static readonly HashSet<string> SkipAssemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "0Harmony", "HarmonyLib", "0MultiplayerAPI", "Multiplayer", "RimCoop", "RimCoop.Core" };
 
  /// <summary>The replacement for each call: original method → shim method (with an extra int site argument).</summary>

@@ -1,8 +1,11 @@
 #!/bin/bash
 # Builds RimCoop (Release) and fully replaces the mod in the game's Mods folder and in ~/Downloads/RimCoop.
+# With --connector it also builds RimCoop Connector and installs it to Mods/RimCoopConnector and ~/Downloads/RimCoopConnector.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DOWNLOADS="$HOME/Downloads/RimCoop"
+CONNECTOR=0
+[ "${1:-}" = "--connector" ] && CONNECTOR=1
 
 # The game: RIMWORLD_DIR, else the first Steam library (macOS, Linux, Steam Deck) that has RimWorld.
 find_game() {
@@ -61,3 +64,20 @@ for t in "${TARGETS[@]}"; do
   [ -f "$ROOT/Mod/About/PublishedFileId.txt" ] && cp "$ROOT/Mod/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
   echo "Installed -> $t"
 done
+
+# RimCoop Connector (in development, docs/CONNECTOR-PLAN.md): only when asked for.
+if [ "$CONNECTOR" = 1 ]; then
+  dotnet build "$ROOT/src/RimCoop.Connector/RimCoop.Connector.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
+  TARGETS=()
+  for d in "$MODS"/*/; do
+    grep -qs "<packageId>stickeers.rimcoop.connector</packageId>" "$d/About/About.xml" && TARGETS+=("${d%/}")
+  done
+  [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/RimCoopConnector")
+  TARGETS+=("$HOME/Downloads/RimCoopConnector")
+  for t in "${TARGETS[@]}"; do
+    case "$t" in */Mods/*|"$HOME/Downloads/RimCoopConnector") ;; *) echo "Refusing to touch $t"; exit 1;; esac
+    mkdir -p "$t"
+    rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/Connector/" "$t/"
+    echo "Installed -> $t"
+  done
+fi

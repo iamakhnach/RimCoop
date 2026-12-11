@@ -52,7 +52,7 @@ internal static class CrossPlatformMath {
   string system = Functions(Mathf.Sin, Mathf.Cos, Mathf.Exp, Mathf.Log, Mathf.Pow, Mathf.Atan2);   // before the rewrite
   var assemblies = new HashSet<Assembly> { typeof(Map).Assembly, typeof(Mathf).Assembly, typeof(Vector3).Assembly, typeof(Quaternion).Assembly };
   foreach (var pack in LoadedModManager.RunningModsListForReading) {
-   if (pack.IsOfficialMod || pack.PackageIdPlayerFacing.EqualsIgnoreCase("brrainz.harmony") || pack.PackageIdPlayerFacing.EqualsIgnoreCase("stickeers.rimcoop")) continue;
+   if (pack.IsOfficialMod || pack.PackageIdPlayerFacing.EqualsIgnoreCase("brrainz.harmony") || pack.PackageIdPlayerFacing.EqualsIgnoreCase("stickeers.rimcoop") || pack.PackageIdPlayerFacing.EqualsIgnoreCase(RimCoop.Core.ModListDiff.ConnectorId)) continue;
    foreach (var assembly in pack.assemblies.loadedAssemblies) if (!assembly.IsDynamic && assembly.GetName().Name != "0Harmony") assemblies.Add(assembly);
   }
   var transpiler = new HarmonyMethod(typeof(CrossPlatformMath), nameof(Transpiler)) { priority = Priority.Last };
