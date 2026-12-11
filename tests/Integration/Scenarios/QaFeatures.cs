@@ -401,7 +401,7 @@ internal static class QaFeatures {
     return recipe.defName + " x5 on " + Id(spot);
    } },
    Verify = () => { var spot = T("craftspot") as Building_WorkTable; var r = DefDatabase<RecipeDef>.AllDefsListForReading.ElementAtOrDefault(ids.TryGetValue("newRecipe", out int ri) ? ri : -1); bool ok = spot != null && spot.billStack.Count == 4 && spot.billStack.Bills.Any(b => b.recipe == r && b is Bill_Production); return (ok, "count=" + spot?.billStack.Count + " order=" + Bills(spot)); },
-   State = () => Bills(T("craftspot") as Building_WorkTable),
+   State = () => Bills(T("craftspot") as Building_WorkTable) + "|" + string.Join(",", ((T("craftspot") as Building_WorkTable)?.billStack.Bills.OfType<Bill_Production>().Select(b => b.repeatMode.defName + ":" + b.repeatCount) ?? new string[0])),
   });
   f.Add(new Feature {
    Name = "f-andromeda-health", Need = "mod:Andromeda.NiceHealthTab",
@@ -439,7 +439,7 @@ internal static class QaFeatures {
     button.ProcessInput(new Event());   // the gizmo grid's press
     return "pressed (kind " + GizmoInput.Classify(button) + ")";
    } },
-   Verify = () => (TableBills() > ids["helpBillsBefore"], "bills " + ids["helpBillsBefore"] + " -> " + TableBills()),
+   Verify = () => (TableBills() > ids["helpBillsBefore"], "bills " + ids["helpBillsBefore"] + " -> " + TableBills() + HelpDiag()),
    State = () => string.Join(",", Map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().OrderBy(t => t.thingIDNumber).Select(t => Id(t) + "=" + t.billStack.Count)),
   });
   f.Add(new Feature {
@@ -855,6 +855,16 @@ internal static class QaFeatures {
 
  static List<IntVec3> AtMineCells() => new[] { "atMine0", "atMine1", "atMine2", "atMine3" }.Where(ids.ContainsKey).Select(k => Map.cellIndices.IndexToCell(ids[k])).ToList();
 
+ static string HelpDiag() {
+  try {
+   var utils = AccessTools.TypeByName("HelpMeBuild.Utils")!;
+   var comp = Def("ComponentIndustrial");
+   var craftable = AccessTools.Method(utils, "IsCraftable").Invoke(null, new object[] { comp });
+   var table = AccessTools.Method(utils, "FindClosestOnMap").Invoke(null, new object[] { Map, Def("TableMachining"), Map.Center }) as Thing;
+   var recipes = DefDatabase<RecipeDef>.AllDefsListForReading.Where(r => r.products.Any(x => x.thingDef == comp)).Select(r => r.defName + ":" + r.AvailableNow + ":" + string.Join("+", r.researchPrerequisites?.Select(x => x.defName + (x.IsFinished ? "+" : "-")) ?? new string[0]));
+   return "; craftable=" + craftable + " table=" + (table == null ? "none" : Id(table)) + " recipes=" + string.Join(",", recipes);
+  } catch (Exception e) { return "; diag failed: " + e.Message; }
+ }
  static int TableBills() => Map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().Sum(t => t.billStack.Count);
  static string Err(string setup) => setupErrors.TryGetValue(setup, out var e) ? e : "setup did not run";
  static int BillId(Bill b) => (int)AccessTools.Field(typeof(Bill), "loadID").GetValue(b);
@@ -1025,6 +1035,9 @@ internal static class QaFeatures {
     return null;
    }
    case "helpbuild": {
+    foreach (var stock in map.listerThings.ThingsOfDef(Def("ComponentIndustrial")).ToList()) stock.Destroy();   // so the button has something to order
+    foreach (var r in DefDatabase<RecipeDef>.AllDefsListForReading.Where(r => r.products.Any(x => x.thingDef == Def("ComponentIndustrial"))))
+     foreach (var need in r.researchPrerequisites ?? new List<ResearchProjectDef>()) if (!need.IsFinished) Find.ResearchManager.FinishProject(need, false, null, false);   // the machining table can make components
     SpawnNear(Def("TableMachining"), null, near, Faction.OfPlayer);
     var cell = FreeCell(near, 1, 1, 15f, 2f);
     var blueprint = GenConstruct.PlaceBlueprintForBuild(Def("SolarGenerator"), cell, map, Rot4.North, Faction.OfPlayer, null);

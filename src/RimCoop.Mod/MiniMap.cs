@@ -277,6 +277,24 @@ internal static class MiniMap {
   return tex;
  }
 
+ static Texture2D? diamond;
+ /// <summary>A diamond with a dark rim, white inside so the tint shows.</summary>
+ static Texture2D Diamond() {
+  if (diamond != null) return diamond;
+  const int n = 32;
+  var data = new Color32[n * n];
+  for (int y = 0; y < n; y++)
+   for (int x = 0; x < n; x++) {
+    float d = Mathf.Abs(x - 15.5f) + Mathf.Abs(y - 15.5f);
+    byte shade = (byte)Mathf.Lerp(255f, 20f, Mathf.Clamp01(d - 12f));
+    data[y * n + x] = new Color32(shade, shade, shade, (byte)(Mathf.Clamp01(16f - d) * 255f));
+   }
+  diamond = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+  diamond.SetPixels32(data);
+  diamond.Apply(false);
+  return diamond;
+ }
+
  static Texture2D? pointer;
  /// <summary>A mouse pointer, white with a dark outline, its tip in the top left corner.</summary>
  static Texture2D Pointer() {
@@ -313,13 +331,17 @@ internal static class MiniMap {
  /// <summary>A pawn's mark in the chosen shape: a dot, a square, a diamond or a ring.</summary>
  static void Dot(Vector2 at, float size, Color color) {
   switch (Settings.mmMarkerStyle) {
-   case 1: case 2: {
-    var old = GUI.matrix;
-    if (Settings.mmMarkerStyle == 2) GUIUtility.RotateAroundPivot(45f, at);
-    float side = size * (Settings.mmMarkerStyle == 2 ? 0.8f : 0.9f);
+   case 1: {
+    float side = size * 0.9f;
     Widgets.DrawBoxSolid(new Rect(at.x - side / 2f - 1f, at.y - side / 2f - 1f, side + 2f, side + 2f), new Color(0f, 0f, 0f, 0.75f));
     Widgets.DrawBoxSolid(new Rect(at.x - side / 2f, at.y - side / 2f, side, side), color);
-    GUI.matrix = old;
+    break;
+   }
+   case 2: {
+    float side = size * 1.45f;
+    GUI.color = color;
+    GUI.DrawTexture(new Rect(at.x - side / 2f, at.y - side / 2f, side, side), Diamond());
+    GUI.color = Color.white;
     break;
    }
    case 3: Draw(at, size + 2f, color, hollow: true); break;
