@@ -937,6 +937,9 @@
   <RimCoop.MiniMap.ZoomCycleTip>Next zoom level</RimCoop.MiniMap.ZoomCycleTip>
   <RimCoop.MiniMap.ResizeTip>Drag to make the minimap larger or smaller</RimCoop.MiniMap.ResizeTip>
   <RimCoop.MiniMap.CollapseTip>Collapse or expand</RimCoop.MiniMap.CollapseTip>
+  <RimCoop.MiniMap.HideUiTip>Hide the interface: only the game map stays</RimCoop.MiniMap.HideUiTip>
+  <RimCoop.MiniMap.ShowUi>Show the interface</RimCoop.MiniMap.ShowUi>
+  <RimCoop.MiniMap.ShowUiTip>Show the interface</RimCoop.MiniMap.ShowUiTip>
   <RimCoop.MiniMap.ZoomOutTip>Zoom out</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Zoom in</RimCoop.MiniMap.ZoomInTip>
   <RimCoop.MiniMap.HomeTip>To the colonists</RimCoop.MiniMap.HomeTip>

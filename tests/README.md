@@ -139,6 +139,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 | События, социальные действия и торговля | `f-irbm-assembly`, `f-chat`, `f-trade`, `f-ping`, `f-reward-prefs`, `f-host-only-window` |
 | Цвет, стиль и внешний вид | `f-eyedropper`, `f-light-color`, `f-area-color`, `f-styling`, `f-mech-color`, `f-building-style` |
 | Allow Tool | `f-at-drag`, `f-at-context`, `f-at-allowall`, `f-at-stripmine`, `f-at-hunt`. Требуется активный мод и его зависимости. |
+| Моды Андромеды (RimCoop Connector) | `f-andromeda-bill-paste`, `f-andromeda-bill-new` (Nice Bill Tab), `f-andromeda-health` (Nice Health Tab), `f-andromeda-help-me-build` (Help me build). Гость вызывает те же методы, что кнопки модов; PASS: результат есть у гостя и состояние совпадает у хоста. Команда: `QA_PACKS=core QA_TRACE=off QA_ONLY=f-andromeda-bill-paste,f-andromeda-bill-new,f-andromeda-health,f-andromeda-help-me-build QA_MODS="brrainz.harmony andromeda.milkyway Andromeda.NiceHealthTab Andromeda.NiceBillTab Andromeda.HelpMeBuild Andromeda.UsefulMarks" bash tests/Integration/run.sh --features`. Моды должны стоять в мастерской. Не охвачено: отрисовка вкладки заказов (правки полей, перетаскивание), порядок операций Nice Health Tab, меню разработчика, Useful Marks. |
 
 ### Встроенные проверки и диагностика
 

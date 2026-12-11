@@ -937,6 +937,9 @@
   <RimCoop.MiniMap.ZoomCycleTip>Следующий масштаб</RimCoop.MiniMap.ZoomCycleTip>
   <RimCoop.MiniMap.ResizeTip>Потяните, чтобы увеличить или уменьшить мини-карту</RimCoop.MiniMap.ResizeTip>
   <RimCoop.MiniMap.CollapseTip>Свернуть или развернуть</RimCoop.MiniMap.CollapseTip>
+  <RimCoop.MiniMap.HideUiTip>Скрыть интерфейс: останется только карта игры</RimCoop.MiniMap.HideUiTip>
+  <RimCoop.MiniMap.ShowUi>Вернуть интерфейс</RimCoop.MiniMap.ShowUi>
+  <RimCoop.MiniMap.ShowUiTip>Вернуть интерфейс</RimCoop.MiniMap.ShowUiTip>
   <RimCoop.MiniMap.ZoomOutTip>Отдалить</RimCoop.MiniMap.ZoomOutTip>
   <RimCoop.MiniMap.ZoomInTip>Приблизить</RimCoop.MiniMap.ZoomInTip>
   <RimCoop.MiniMap.HomeTip>К колонистам</RimCoop.MiniMap.HomeTip>

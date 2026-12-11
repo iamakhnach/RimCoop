@@ -51,7 +51,9 @@ internal static class QaFeatures {
 
  static bool Has(string dlc) => dlc switch {
   "Royalty" => ModsConfig.RoyaltyActive, "Ideology" => ModsConfig.IdeologyActive, "Biotech" => ModsConfig.BiotechActive,
-  "Anomaly" => ModsConfig.AnomalyActive, "Odyssey" => ModsConfig.OdysseyActive, _ => true,
+  "Anomaly" => ModsConfig.AnomalyActive, "Odyssey" => ModsConfig.OdysseyActive,
+  _ when dlc.StartsWith("mod:", StringComparison.Ordinal) => ModSupport.Active(dlc.Substring(4)),
+  _ => true,
  };
 
  /// <summary>Runs what the interface would run, with the player's input and the interface's ID bookkeeping.</summary>
@@ -369,6 +371,75 @@ internal static class QaFeatures {
    } },
    Verify = () => { var spot = T("craftspot") as Building_WorkTable; var last = spot?.billStack.Bills.LastOrDefault() as Bill_Production; return (spot != null && spot.billStack.Count == 4 && last != null && last.targetCount == 7 && last.repeatMode == BillRepeatModeDefOf.TargetCount && Mathf.Approximately(last.ingredientSearchRadius, 33f), "count=" + spot?.billStack.Count + " last=" + last?.targetCount + "/" + last?.repeatMode?.defName + "/" + last?.ingredientSearchRadius); },
    State = () => Bills(T("craftspot") as Building_WorkTable),
+  });
+  // Andromeda's mods (RimCoop Connector, AndromedaSupport): the places their windows write to the game directly.
+  f.Add(new Feature {
+   Name = "f-andromeda-bill-paste", Need = "mod:Andromeda.NiceBillTab", Setup = "craftspot",
+   Steps = new Func<string>[] { () => {
+    var spot = T("craftspot") as Building_WorkTable ?? throw new Exception("no crafting spot: " + Err("craftspot"));
+    var drawer = AccessTools.TypeByName("NiceBillTab.TabBillsDrawer") ?? throw new Exception("Nice Bill Tab is not loaded");
+    var insert = AccessTools.Method(drawer, "InsertBill") ?? throw new Exception("InsertBill missing");
+    ids["pastedRecipe"] = DefDatabase<RecipeDef>.AllDefsListForReading.IndexOf(spot.billStack.Bills[0].recipe);
+    AsPlayer(() => {
+     var copy = spot.billStack.Bills[0].Clone(); copy.InitializeAfterClone();
+     insert.Invoke(null, new object[] { spot, copy, 1 });   // the mod's paste into the middle of the list
+    });
+    return "pasted at 1 onto " + Id(spot);
+   } },
+   Verify = () => { var spot = T("craftspot") as Building_WorkTable; var r = DefDatabase<RecipeDef>.AllDefsListForReading.ElementAtOrDefault(ids.TryGetValue("pastedRecipe", out int ri) ? ri : -1); bool ok = spot != null && spot.billStack.Count == 4 && spot.billStack.Bills.Any(b => b.recipe == r); return (ok, "count=" + spot?.billStack.Count + " order=" + Bills(spot)); },
+   State = () => Bills(T("craftspot") as Building_WorkTable),
+  });
+  f.Add(new Feature {
+   Name = "f-andromeda-bill-new", Need = "mod:Andromeda.NiceBillTab", Setup = "craftspot",
+   Steps = new Func<string>[] { () => {
+    var spot = T("craftspot") as Building_WorkTable ?? throw new Exception("no crafting spot: " + Err("craftspot"));
+    var utils = AccessTools.TypeByName("NiceBillTab.Utils") ?? throw new Exception("Nice Bill Tab is not loaded");
+    var add = AccessTools.Method(utils, "TryAddBillToQueue") ?? throw new Exception("TryAddBillToQueue missing");
+    var recipe = spot.def.AllRecipes.Where(r => r.AvailableNow).OrderBy(r => r.defName).Last();
+    ids["newRecipe"] = DefDatabase<RecipeDef>.AllDefsListForReading.IndexOf(recipe);
+    AsPlayer(() => add.Invoke(null, new object[] { spot, recipe, 5, spot.Map }));   // "add 5" in the mod's recipe list
+    return recipe.defName + " x5 on " + Id(spot);
+   } },
+   Verify = () => { var spot = T("craftspot") as Building_WorkTable; var r = DefDatabase<RecipeDef>.AllDefsListForReading.ElementAtOrDefault(ids.TryGetValue("newRecipe", out int ri) ? ri : -1); bool ok = spot != null && spot.billStack.Count == 4 && spot.billStack.Bills.Any(b => b.recipe == r && b is Bill_Production); return (ok, "count=" + spot?.billStack.Count + " order=" + Bills(spot)); },
+   State = () => Bills(T("craftspot") as Building_WorkTable),
+  });
+  f.Add(new Feature {
+   Name = "f-andromeda-health", Need = "mod:Andromeda.NiceHealthTab",
+   Steps = new Func<string>[] { () => {
+    var p = Map.mapPawns.FreeColonistsSpawned.OrderBy(x => x.thingIDNumber).Last();
+    var sync = AccessTools.TypeByName("NiceHealthTab.NHTSync") ?? throw new Exception("Nice Health Tab is not loaded");
+    var recipe = p.def.AllRecipes.Where(r => r.AvailableNow && !r.targetsBodyPart).OrderBy(r => r.defName).FirstOrDefault() ?? throw new Exception("no recipe without a body part");
+    ids["nhtPawn"] = p.thingIDNumber;
+    var policy = Current.Game.foodRestrictionDatabase.AllFoodRestrictions.OrderBy(x => x.id).First(x => x != p.foodRestriction.CurrentFoodPolicy);
+    ids["nhtPolicy"] = policy.id; ids["nhtSelfTend"] = p.playerSettings.selfTend ? 0 : 1;
+    AsPlayer(() => p.BillStack.AddBill(new Bill_Medical(recipe, null)));   // an operation, as the tab's menu adds it
+    return recipe.defName + " on " + Id(p);
+   }, () => {
+    var p = EditAddress.FindThing(ids["nhtPawn"]) as Pawn ?? throw new Exception("no pawn");
+    var sync = AccessTools.TypeByName("NiceHealthTab.NHTSync")!;
+    var policy = Current.Game.foodRestrictionDatabase.AllFoodRestrictions.First(x => x.id == ids["nhtPolicy"]);
+    AsPlayer(() => {
+     AccessTools.Method(sync, "SetSelfTend").Invoke(null, new object[] { p, ids["nhtSelfTend"] == 1 });
+     AccessTools.Method(sync, "SetFoodPolicy").Invoke(null, new object[] { p, policy.id });
+     AccessTools.Method(sync, "SetBillSuspended").Invoke(null, new object[] { p, 0, true });
+    });
+    return "selfTend " + (ids["nhtSelfTend"] == 1) + ", food policy " + policy.id + ", operation 0 paused";
+   } },
+   Verify = () => { var p = EditAddress.FindThing(ids.TryGetValue("nhtPawn", out int id) ? id : -1) as Pawn; bool ok = p != null && p.playerSettings.selfTend == (ids["nhtSelfTend"] == 1) && p.foodRestriction.CurrentFoodPolicy.id == ids["nhtPolicy"] && p.BillStack.Bills.Count > 0 && p.BillStack.Bills[0].suspended; return (ok, "selfTend=" + p?.playerSettings.selfTend + " policy=" + p?.foodRestriction.CurrentFoodPolicy.id + " suspended=" + p?.BillStack.Bills.FirstOrDefault()?.suspended); },
+   State = () => { var p = EditAddress.FindThing(ids.TryGetValue("nhtPawn", out int id) ? id : -1) as Pawn; return p == null ? "-" : p.playerSettings.selfTend + "/" + p.foodRestriction.CurrentFoodPolicy.id + "/" + string.Join(",", p.BillStack.Bills.Select(b => b.recipe.defName + ":" + b.suspended)); },
+  });
+  f.Add(new Feature {
+   Name = "f-andromeda-help-me-build", Need = "mod:Andromeda.HelpMeBuild", Setup = "helpbuild",
+   Steps = new Func<string>[] { () => {
+    var blueprint = T("helpBlueprint") ?? throw new Exception("no blueprint: " + Err("helpbuild"));
+    ids["helpBillsBefore"] = TableBills();
+    Select(blueprint);
+    var button = GizmoInput.Track(blueprint).OfType<Command_Action>().FirstOrDefault(c => c.action?.Method.DeclaringType?.FullName?.Contains("AndromedaSupport") == true) ?? throw new Exception("the mod's button is not on the blueprint (or not replaced by RimCoop Connector)");
+    button.ProcessInput(new Event());   // the gizmo grid's press
+    return "pressed (kind " + GizmoInput.Classify(button) + ")";
+   } },
+   Verify = () => (TableBills() > ids["helpBillsBefore"], "bills " + ids["helpBillsBefore"] + " -> " + TableBills()),
+   State = () => string.Join(",", Map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().OrderBy(t => t.thingIDNumber).Select(t => Id(t) + "=" + t.billStack.Count)),
   });
   f.Add(new Feature {
    Name = "f-gizmo-selection",
@@ -783,6 +854,7 @@ internal static class QaFeatures {
 
  static List<IntVec3> AtMineCells() => new[] { "atMine0", "atMine1", "atMine2", "atMine3" }.Where(ids.ContainsKey).Select(k => Map.cellIndices.IndexToCell(ids[k])).ToList();
 
+ static int TableBills() => Map.listerBuildings.allBuildingsColonist.OfType<Building_WorkTable>().Sum(t => t.billStack.Count);
  static string Err(string setup) => setupErrors.TryGetValue(setup, out var e) ? e : "setup did not run";
  static int BillId(Bill b) => (int)AccessTools.Field(typeof(Bill), "loadID").GetValue(b);
  static string Bills(Building_WorkTable? t) => t == null ? "-" : string.Join(",", t.billStack.Bills.Select(b => b.recipe.defName + "#" + BillId(b) + (b is Bill_Production bp ? ":" + bp.targetCount + ":" + bp.ingredientSearchRadius.ToString("R", CultureInfo.InvariantCulture) : "")));
@@ -951,6 +1023,13 @@ internal static class QaFeatures {
     for (int i = 0; i < 3; i++) spot.billStack.AddBill(recipes[i % recipes.Count].MakeNewBill(null));
     return null;
    }
+   case "helpbuild": {
+    SpawnNear(Def("TableMachining"), null, near, Faction.OfPlayer);
+    var cell = FreeCell(near, 1, 1, 15f, 2f);
+    var blueprint = GenConstruct.PlaceBlueprintForBuild(Def("Battery"), cell, map, Rot4.North, Faction.OfPlayer, null);
+    ids["helpBlueprint"] = blueprint.thingIDNumber;
+    return null;
+   }
    case "gear": {
     var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
     GenSpawn.Spawn(p, FreeCell(near, 1, 1, 15f, 2f), map);
@@ -1084,7 +1163,7 @@ internal static class QaFeatures {
   var f = All[index];
   switch (phase) {
    case "setup":
-    if (f.Need.Length > 0 && !Has(f.Need)) { check(f.Name, false, "skipped: needs the " + f.Need + " DLC (run qa/run.sh --features)"); Next(now); return false; }
+    if (f.Need.Length > 0 && !Has(f.Need)) { check(f.Name, false, "skipped: needs " + f.Need + " (DLC, or a mod in QA_MODS)"); Next(now); return false; }
     if (f.Setup != null) DialogSync.SubmitQa("feat:" + f.Setup);
     phase = "act"; step = 0; at = now;
     return false;
