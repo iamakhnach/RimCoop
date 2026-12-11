@@ -31,6 +31,7 @@ public static class ConnectorModule {
   ModHooks.SyncedByMod = MpApi.MpBridge.SyncedByMod;
 
   ModHooks.EditedGizmos = ModGizmoSettings.Find;
+  ModHooks.NeedsMpCompat = MultiplayerCompatSupport.MissingFor;
 
   ModHooks.SharedSettings = SharedSettings;
   ModHooks.SettingName = key => HugsLibSync.IsKey(key) ? HugsLibSync.Name(key) : null;

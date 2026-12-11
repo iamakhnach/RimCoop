@@ -37,6 +37,9 @@ internal static class ModHooks {
  /// <summary>Gizmos of mods that edit a setting while they draw: the gizmo type and the field holding the object it edits (a comp or a gene).</summary>
  internal static Func<IEnumerable<KeyValuePair<Type, FieldInfo>>>? EditedGizmos;
 
+ /// <summary>Names of mods that need Multiplayer Compatibility for their co-op support and run without it.</summary>
+ internal static Func<string[]>? NeedsMpCompat;
+
  // ---- compatibility marks and the catalogue ----
  internal static Func<ModMetaData, (ModCompatStatus Status, Color Color)?>? Compat;
  internal static Action? OpenCatalog;

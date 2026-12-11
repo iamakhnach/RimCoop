@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using Verse;
@@ -18,6 +19,15 @@ internal static class MultiplayerCompatSupport {
  internal const string PackageId = "rwmt.MultiplayerCompatibility";
  internal static MethodBase? ClearCaches => AccessTools.Method(AccessTools.TypeByName("Multiplayer.Compat.MpCompatLoader"), "ClearCaches");
  /// <summary>The real Multiplayer mod is loaded: its caches exist, the original method is right.</summary>
+ static string[]? missing;
+ static readonly string[] NeedsIt = { "vanillaexpanded.", "oskarpotocki.", "smashphil.vehicleframework" };
+
+ /// <summary>Mods with code from the Vanilla Expanded family and Vehicle Framework that Multiplayer Compatibility
+ /// supports, while it is not among the running mods (most of their co-op support is in its modules).</summary>
+ internal static string[] MissingFor() => missing ??= ModSupport.Active(PackageId) ? new string[0] : LoadedModManager.RunningModsListForReading
+  .Where(m => !m.IsOfficialMod && m.assemblies.loadedAssemblies.Count > 0 && NeedsIt.Any(p => m.PackageIdPlayerFacing.StartsWith(p, System.StringComparison.OrdinalIgnoreCase)))
+  .Select(m => m.Name).ToArray();
+
  internal static bool MultiplayerPresent => AccessTools.TypeByName("Multiplayer.Client.Multiplayer") != null;
 }
 

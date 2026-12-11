@@ -1037,4 +1037,6 @@
   <RimCoop.Edit.Refused.Busy>Сейчас нельзя: игра занята или у хоста открыт редактор. Попробуйте чуть позже.</RimCoop.Edit.Refused.Busy>
   <RimCoop.NoConnector.Title>Сторонние моды без RimCoop Connector: {0}</RimCoop.NoConnector.Title>
   <RimCoop.NoConnector.Text>{0} — без коннектора эти моды не поддерживаются, игра может разойтись. Поставьте RimCoop Connector сразу после RimCoop всем игрокам.</RimCoop.NoConnector.Text>
+  <RimCoop.NoMpCompat.Title>Моды Vanilla Expanded без Multiplayer Compatibility: {0}</RimCoop.NoMpCompat.Title>
+  <RimCoop.NoMpCompat.Text>{0} — часть их синхронизации в совместной игре даёт мод Multiplayer Compatibility. Без него игра может разойтись. Поставьте его после RimCoop Connector у всех игроков.</RimCoop.NoMpCompat.Text>
 </LanguageData>
