@@ -28,6 +28,7 @@ internal static class LoadingPanel {
  static readonly FieldInfo? eventKey = queued == null ? null : AccessTools.Field(queued, "eventTextKey");
  static readonly FieldInfo? forceHideUI = queued == null ? null : AccessTools.Field(queued, "forceHideUI");
  static readonly FieldInfo? alreadyDisplayed = queued == null ? null : AccessTools.Field(queued, "alreadyDisplayed");
+ static readonly FieldInfo? showExtra = queued == null ? null : AccessTools.Field(queued, "showExtraUIInfo");
  static readonly PropertyInfo? standardWindow = queued == null ? null : AccessTools.Property(queued, "UseStandardWindow");
  static readonly PropertyInfo? animatedDots = queued == null ? null : AccessTools.Property(queued, "UseAnimatedDots");
 
@@ -82,7 +83,11 @@ internal static class LoadingPanel {
   string tip = loaded ? CurrentTip() : "";
   float width = Mathf.Min(760f, screen.width - 60f);
   float height = HeaderH + 28f + (tip.Length > 0 ? TipH + 18f : 0f) + 52f;
-  var panel = new Rect((screen.width - width) / 2f, (screen.height - height) / 2f, width, height).Rounded();
+  // The list of mods under the panel, as the game puts it: only where the game shows it too.
+  bool mods = !overGame && Current.Game != null && showExtra?.GetValue(ev) is true;
+  Vector2 modSize = mods ? ModSummaryWindow.GetEffectiveSize() : Vector2.zero;
+  float total = height + (mods ? 17f + modSize.y : 0f);
+  var panel = new Rect((screen.width - width) / 2f, (screen.height - total) / 2f, width, height).Rounded();
   Widgets.DrawBoxSolid(panel, new Color(0.075f, 0.075f, 0.09f, 0.97f));
   var head = new Rect(panel.x, panel.y, panel.width, HeaderH);
   Widgets.DrawBoxSolid(head, new Color(Accent.r, Accent.g, Accent.b, 0.09f));
@@ -126,7 +131,9 @@ internal static class LoadingPanel {
    Text.Font = GameFont.Small; GUI.color = new Color(0.9f, 0.9f, 0.9f);
    Widgets.Label(new Rect(box.x + 14f, box.y + 28f, box.width - 28f, box.height - 34f), tip);
   }
+  if (mods) ModSummaryWindow.DrawWindow(new Vector2((screen.width - modSize.x) / 2f, panel.yMax + 17f), false);
   Text.Anchor = anchor; Text.Font = font; GUI.color = color;
+  TooltipHandler.DoTooltipGUI();
  }
 
  static LoadingMascot.Scene SceneFor(string key) => key switch {
