@@ -30,6 +30,8 @@ public static class ConnectorModule {
   ModHooks.SimulationBatch = ModDeterminism.BeginBatch;
   ModHooks.SyncedByMod = MpApi.MpBridge.SyncedByMod;
 
+  ModHooks.EditedGizmos = ModGizmoSettings.Find;
+
   ModHooks.SharedSettings = SharedSettings;
   ModHooks.SettingName = key => HugsLibSync.IsKey(key) ? HugsLibSync.Name(key) : null;
   ModHooks.ApplySetting = HugsLibSync.Apply;

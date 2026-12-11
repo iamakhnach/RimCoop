@@ -34,6 +34,9 @@ internal static class ModHooks {
  internal static Func<string, string?>? SettingName;
  internal static Action<string, string>? ApplySetting;
 
+ /// <summary>Gizmos of mods that edit a setting while they draw: the gizmo type and the field holding the object it edits (a comp or a gene).</summary>
+ internal static Func<IEnumerable<KeyValuePair<Type, FieldInfo>>>? EditedGizmos;
+
  // ---- compatibility marks and the catalogue ----
  internal static Func<ModMetaData, (ModCompatStatus Status, Color Color)?>? Compat;
  internal static Action? OpenCatalog;

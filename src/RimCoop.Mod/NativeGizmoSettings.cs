@@ -17,7 +17,8 @@ namespace RimCoop {
 /// These gizmos are not commands (GizmoInput only sees Command buttons), so their changes stayed on
 /// the editing player's game until a later desync. Now the object each one edits is recorded around
 /// its GizmoOnGUI like a native window (EditWatch): a change is undone locally and sent as one Edit
-/// command that every peer applies at the same tick. Sliders of other mods are left alone.
+/// command that every peer applies at the same tick. Sliders of mods are added by RimCoop Connector
+/// (<see cref="ModHooks.EditedGizmos"/>); other mods' sliders are left alone.
 /// </summary>
 [HarmonyPatch]
 static class GizmoSettingsEditPatch {
@@ -38,6 +39,8 @@ static class GizmoSettingsEditPatch {
    Add("RimWorld.MechCarrierGizmo", "carrier");
    Add("RimWorld.Gizmo_SetFuelLevel", "refuelable");
    Add("RimWorld.Gizmo_PruningConfig", "connection");
+   // Sliders of mods (RimCoop Connector names them): the same recording around their drawing.
+   foreach (var pair in ModHooks.EditedGizmos?.Invoke() ?? Enumerable.Empty<KeyValuePair<Type, FieldInfo>>()) edited[pair.Key] = pair.Value;
   }
   return edited.Count > 0;
  }
