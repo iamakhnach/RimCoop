@@ -60,6 +60,8 @@ static class MultiplayerCompatClearCachesPatch {
  static bool Prefix() {
   if (MultiplayerCompatSupport.MultiplayerPresent) return true;
   GenTypes.ClearCache();
+  // Every module has registered by now: the dump needs no finished game load (a big mod list may never get there).
+  MpApi.MpBridge.DumpCatalog();
   return false;
  }
 }

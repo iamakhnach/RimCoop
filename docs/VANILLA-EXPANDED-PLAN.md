@@ -241,3 +241,11 @@
 3. Руками: `RegisterSyncWorker` (~150), преобразователи, пред/пост-вызовы, замены Rand (`PatchPushPopRand` и др. в
    `ModDeterminism`/`ModEffects`), диалоги и сессии.
 4. После этого убрать плашку «нужен Multiplayer Compatibility» (`NoMpCompat.*`).
+
+**Результат первой выгрузки (12.12.2026).** Игра с 97 модами коллекции и Multiplayer Compatibility на 1.7 до конца не
+загружается (зависла на значках построек; много 1.6-модов ломаются), поэтому выгрузка делается сразу после того, как модули
+зарегистрировались (в `ClearCaches`). Получено 246 строк: 241 в каталог, 5 с кодом (`#code`) ждут ручного переноса:
+`Outposts.WITab_Outpost_Gear.TryEquipDraggedItem_Equipment`, `VFETribals.GameComponent_Tribals.AddCornerstone`,
+`VREAndroids.Window_AndroidCreation/Modification.AcceptInner`, лямбда `Outposts.Outpost.GetGizmos`. Модули, которые на 1.7
+не успели (часть VEF, Psycasts, Vehicle Framework и др.), в каталог не попали: их нужно выгрузить отдельными запусками с
+меньшим набором модов или перенести руками. Сырой файл: `QA/results/sync-dump/sync.txt`.
