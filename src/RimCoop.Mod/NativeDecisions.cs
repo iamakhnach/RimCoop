@@ -143,6 +143,8 @@ public sealed class RimCoopSettings : ModSettings {
  internal static RimCoopSettings Current = new RimCoopSettings();
  /// <summary>Stop the shared game while a decision waits or a player answers one (off: the game goes on).</summary>
  public bool pauseForDecisions;
+ /// <summary>Host: guests may edit the running colony with Character Editor (GuestEdit.cs).</summary>
+ public bool guestEditors = true;
  /// <summary>Host: when the host saves (autosave or from the menu), every guest keeps the same save as its
  /// own autosave (off: the game is saved only on the host).</summary>
  public bool saveForEveryone;
@@ -195,6 +197,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
+  Scribe_Values.Look(ref guestEditors, "guestEditors", true);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);
   Scribe_Values.Look(ref frameTickBudgetMs, "frameTickBudgetMs", 8f);
   Scribe_Values.Look(ref devTools, "devTools", DevTools.HostOnly);

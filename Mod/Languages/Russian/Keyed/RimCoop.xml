@@ -1053,4 +1053,21 @@
   <RimCoop.CE.Skin>Цвет кожи</RimCoop.CE.Skin>
   <RimCoop.CE.Eyes>Цвет глаз</RimCoop.CE.Eyes>
   <RimCoop.CE.Find>Найти пешку</RimCoop.CE.Find>
+  <RimCoop.CE.Viewing>Только просмотр</RimCoop.CE.Viewing>
+  <RimCoop.Edit.Ask>Править</RimCoop.Edit.Ask>
+  <RimCoop.Edit.Setting>Гостям можно править в Character Editor</RimCoop.Edit.Setting>
+  <RimCoop.Edit.SettingTip>Действует у хоста. Пока гость правит, игра стоит на паузе, а в конце все загружают получившуюся колонию.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.Waiting>Ждём, пока игра остановится…</RimCoop.Edit.Waiting>
+  <RimCoop.Edit.Started>Можно править. Закончите кнопкой «Применить».</RimCoop.Edit.Started>
+  <RimCoop.Edit.Mine>Вы правите колонию, игра на паузе</RimCoop.Edit.Mine>
+  <RimCoop.Edit.Sending>Отправляем изменения…</RimCoop.Edit.Sending>
+  <RimCoop.Edit.Apply>Применить</RimCoop.Edit.Apply>
+  <RimCoop.Edit.Cancel>Отменить</RimCoop.Edit.Cancel>
+  <RimCoop.Edit.HostStarted>{0} правит колонию: игра на паузе.</RimCoop.Edit.HostStarted>
+  <RimCoop.Edit.HostHolds>{0} правит колонию</RimCoop.Edit.HostHolds>
+  <RimCoop.Edit.HostStop>Прервать</RimCoop.Edit.HostStop>
+  <RimCoop.Edit.Stopped>Хост прервал правку, изменения не сохранены.</RimCoop.Edit.Stopped>
+  <RimCoop.Edit.Refused.Off>Хост запретил гостям править.</RimCoop.Edit.Refused.Off>
+  <RimCoop.Edit.Refused.Taken>Сейчас правит другой игрок.</RimCoop.Edit.Refused.Taken>
+  <RimCoop.Edit.Refused.Busy>Сейчас нельзя: игра занята или у хоста открыт редактор. Попробуйте чуть позже.</RimCoop.Edit.Refused.Busy>
 </LanguageData>

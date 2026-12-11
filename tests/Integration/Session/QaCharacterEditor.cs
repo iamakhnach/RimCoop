@@ -2,6 +2,7 @@
 using System;
 using System.Linq;
 using HarmonyLib;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -35,7 +36,64 @@ static class QaCharacterEditor {
   changed = true;
  }
 
+ // --chareditor-edit: in a running game the guest takes its turn, changes a colonist's hair and places a new
+ // stack of steel (as the editor does: straight into its own game), applies; both must have it and stay in step.
+ static readonly bool editHost = GenCommandLine.CommandLineArgPassed("rimcoopqaceedithost");
+ static readonly bool editGuest = GenCommandLine.CommandLineArgPassed("rimcoopqaceeditguest");
+ static readonly bool cancel = GenCommandLine.CommandLineArgPassed("rimcoopqacecancel");
+ static int editedAtTick, editStep;
+
+ static Pawn? Colonist => Find.CurrentMap?.mapPawns.FreeColonists.OrderBy(p => p.thingIDNumber).FirstOrDefault();
+ static bool Marked_(Color c) => Mathf.Abs(c.r - Marked.r) < 0.01f && Mathf.Abs(c.b - Marked.b) < 0.01f;
+ static string Steel() => string.Join(",", Find.CurrentMap.listerThings.ThingsOfDef(RimWorld.ThingDefOf.Plasteel).Select(t => t.thingIDNumber + "x" + t.stackCount).OrderBy(x => x));
+
+ static void EditUpdate(float now) {
+  if (Colonist == null || Current.ProgramState != ProgramState.Playing || LongEventHandler.AnyEventNowOrWaiting) return;
+  if (since < 0) since = now;
+  if (now - since > 240f) { done = true; Log.Message("[RimCoop QA CE] FAIL timed out at step " + editStep); return; }
+  if (editGuest && editStep < 3) {
+   if (editStep == 0 && now - since > 15f) { Session.GuestAskEdit(); if (Session.GuestEditBusy) editStep = 1; return; }
+   if (editStep == 1 && Session.GuestEditing) {
+    editedAtTick = Find.TickManager.TicksGame;
+    Colonist.story.HairColor = Marked;
+    Colonist.Drawer.renderer.SetAllGraphicsDirty();
+    var thing = ThingMaker.MakeThing(RimWorld.ThingDefOf.Plasteel);
+    thing.stackCount = 7;
+    GenPlace.TryPlaceThing(thing, Colonist.Position, Find.CurrentMap, ThingPlaceMode.Near);
+    Log.Message("[RimCoop QA CE] guest edited at tick " + editedAtTick + " plasteel=" + Steel());
+    editStep = 2; next = now + 3f; return;
+   }
+   if (editStep == 2) { if (cancel) Session.GuestCancelEdit(); else Session.GuestApplyEdit(); editStep = 3; next = now + 15f; return; }
+  }
+  if (cancel) {
+   // Cancelled: both end up without the edit, and the game runs on.
+   if (editGuest && editStep < 3 || editHost && now - since < 45f) return;
+   if (editedAtTick == 0 || editGuest && editStep == 3) { editStep = 4; editedAtTick = Find.TickManager.TicksGame; }
+   if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused) Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
+   if (Find.TickManager.TicksGame < editedAtTick + 600) return;
+   done = true;
+   bool gone = !Marked_(Colonist.story.HairColor) && Steel().Length == 0;
+   Log.Message("[RimCoop QA CE] " + (gone && !Session.ClockFaulted ? "PASS" : "FAIL") + " " + (editHost ? "host" : "guest") + " is without the cancelled edit, plasteel=" + Steel());
+   return;
+  }
+  // Both: the edit is in, and the game has run on for a while without a fault.
+  if (!Marked_(Colonist.story.HairColor)) return;
+  if (editGuest && editStep < 3) return;
+  if (editedAtTick == 0) editedAtTick = Find.TickManager.TicksGame;
+  if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused) Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
+  if (Find.TickManager.TicksGame < editedAtTick + 900) return;
+  done = true;
+  Log.Message("[RimCoop QA CE] " + (Session.ClockFaulted ? "FAIL faulted" : "PASS") + " " + (editHost ? "host" : "guest") + " has the edit, plasteel=" + Steel() + " tick=" + Find.TickManager.TicksGame);
+ }
+
  internal static void Update() {
+  if ((editHost || editGuest) && !done) {
+   if (Time.realtimeSinceStartup < next || editHost && (!Session.Hosting || since < 0 && Session.Players.Count < 2)) return;
+   next = Time.realtimeSinceStartup + 1f;
+   try { EditUpdate(Time.realtimeSinceStartup); }
+   catch (Exception e) { done = true; Log.Message("[RimCoop QA CE] FAIL " + e.GetBaseException()); }
+   return;
+  }
   if (!host && !guest || done || Current.ProgramState != ProgramState.Entry || LongEventHandler.AnyEventNowOrWaiting || Find.WindowStack == null || !OnPawnsPage) return;
   float now = Time.realtimeSinceStartup;
   if (now < next) return;

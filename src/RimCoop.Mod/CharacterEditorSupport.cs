@@ -60,6 +60,9 @@ internal static class CharacterEditorSupport {
  };
 
  internal static bool IsEditor(object window) => editorType != null && window.GetType() == editorType;
+ internal static bool EditorOpen => editorType != null && Find.WindowStack?.Windows.Any(IsEditor) == true;
+ /// <summary>This computer's own editor is changing the colony: what it creates keeps its IDs (UiIdCounters).</summary>
+ internal static bool EditingHere => Session.GuestEditing || Session.Hosting && EditorOpen;
 
  /// <summary>Calls a method of the editor window (block empty) or of one of its blocks.</summary>
  internal static bool Call(Window editor, string block, string method) {
@@ -107,7 +110,7 @@ internal static class CharacterEditorSupport {
   editor.closeOnClickedOutside = false;
   bool onMap = Current.ProgramState == ProgramState.Playing;
   const float width = 190f;
-  float height = onMap ? 178f : 146f;
+  float height = onMap ? 210f : 146f;
   var at = editor.windowRect;
   float x = at.xMax + 6f;
   if (x + width > UI.screenWidth) x = at.x - width - 6f;
@@ -117,7 +120,7 @@ internal static class CharacterEditorSupport {
    var r = rect.AtZero().ContractedBy(8f);
    Text.Font = GameFont.Small;
    GUI.color = CoopUi.Warn;
-   Widgets.Label(new Rect(r.x, r.y, r.width, 24f), CoopUi.T("CE.ViewOnly"));
+   Widgets.Label(new Rect(r.x, r.y, r.width, 24f), CoopUi.T(onMap ? "CE.Viewing" : "CE.ViewOnly"));
    GUI.color = Color.white;
    float y = r.y + 28f, half = (r.width - 4f) / 2f;
    if (CoopUi.SecondaryButton(new Rect(r.x, y, half, 28f), "<")) Call(editor, "BlockPerson", "AChoosePrevPawn");
@@ -129,8 +132,10 @@ internal static class CharacterEditorSupport {
    if (onMap) {
     if (CoopUi.SecondaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("CE.ToPawn"))) Call(editor, "BlockPerson", "AJumpToPawn");
     y += 32f;
+    if (CoopUi.PrimaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("Edit.Ask"))) Session.GuestAskEdit();
+    y += 32f;
    }
-   if (CoopUi.PrimaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("CE.Windows")))
+   if (CoopUi.SecondaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("CE.Windows")))
     Find.WindowStack.Add(new FloatMenu(Available.Select(w => new FloatMenuOption(CoopUi.T(w.key), () => Call(editor, w.block, w.method))).ToList()));
   });
  }

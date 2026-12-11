@@ -623,6 +623,7 @@ main() {
 	local soak="" mode=""
 	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
+	if [[ "${1:-}" == "--chareditor-edit" ]]; then mode="chareditoredit"; shift; export QA_MODS="${QA_MODS:-brrainz.harmony void.charactereditor}"; fi
 	if [[ "${1:-}" == "--takeover" ]]; then mode="takeover"; shift; fi
 	if [[ "${1:-}" == "--chareditor" ]]; then mode="chareditor"; shift; export QA_MODS="${QA_MODS:-brrainz.harmony void.charactereditor}"; fi
 	if [[ "${1:-}" == "--manual" || "${1:-}" == "--gravship" ]]; then
@@ -801,6 +802,25 @@ WRAP
 		grep -a -h -o '\[RimCoop QA CE\].*' "$run/host.log" "$run/guest.log"
 		echo "Logs: $run"
 		if grep -aq '\[RimCoop QA CE\] PASS' "$run/guest.log" && grep -aq 'pawns unchanged=True' "$run/guest.log" && ! grep -aq 'ran=False\|opened=False' "$run/guest.log"; then echo "RESULT: PASS (Character Editor)"; exit 0; fi
+		echo "RESULT: FAIL"; exit 1
+	fi
+
+	# --chareditor-edit: in a running game the guest edits and applies; both must have the edit and stay in step.
+	if [[ "$mode" == "chareditoredit" ]]; then
+		check_game_slot 0 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/host" -logFile "$run/host.log" -quicktest -rimcoopautohost -rimcoopqaceedithost ${QA_CE_ARGS:-} > /dev/null 2>&1 &
+		local eh=$!; PIDS+=("$eh"); disown "$eh"
+		wait_for "$run/host.log" 'autohost listening' 300 "$eh" || { echo "RESULT: FAIL (host did not start hosting, see $run/host.log)"; exit 1; }
+		check_game_slot 1 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE -rimcoopqaceeditguest ${QA_CE_ARGS:-} > /dev/null 2>&1 &
+		local eg=$!; PIDS+=("$eg"); disown "$eg"
+		wait_for "$run/guest.log" '\[RimCoop QA CE\] [PF]A[SI]' 600 "$eg"
+		wait_for "$run/host.log" '\[RimCoop QA CE\] [PF]A[SI]' 90 "$eh"
+		cleanup; sleep 2
+		grep -a -h -o '\[RimCoop QA CE\].*' "$run/host.log" "$run/guest.log"
+		grep -a -h -o 'DESYNC at tick.*\|Lockstep fault.*' "$run/host.log" "$run/guest.log" | head -5
+		echo "Logs: $run"
+		if grep -aq 'QA CE\] PASS host' "$run/host.log" && grep -aq 'QA CE\] PASS guest' "$run/guest.log" && ! grep -aq 'DESYNC at tick\|Lockstep fault' "$run/host.log" "$run/guest.log"; then echo "RESULT: PASS (guest edit)"; exit 0; fi
 		echo "RESULT: FAIL"; exit 1
 	fi
 

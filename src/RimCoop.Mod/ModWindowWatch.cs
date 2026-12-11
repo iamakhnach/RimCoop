@@ -73,7 +73,7 @@ internal static class ModWindowWatch {
  static int viewing;
  /// <summary>A guest on the copy of the host's colony setup: only the editor mods' windows are made read-only there.</summary>
  static bool MirrorGuest => !Disabled && Current.ProgramState == ProgramState.Entry && !Session.Hosting && SetupMirror.Active;
- internal static bool GuestLooking => MirrorGuest || Live && !Session.Hosting;
+ internal static bool GuestLooking => MirrorGuest || Live && !Session.Hosting && !Session.GuestEditing;
  static bool Watches(Info info) => !info.Off && (Live || info.AlwaysResync);
 
  /// <summary>Around a method that only changes what this player sees (CharacterEditorSupport): a read-only window takes clicks there.</summary>
@@ -255,7 +255,9 @@ internal static class ModWindowWatch {
   var ev = Event.current;
   if (ev == null) return null;
   var type = ev.type;
-  var scope = new Scope { Info = info, Instance = instance, Parent = parent, ReadOnly = info.Unsafe && !Session.Hosting };
+  // A guest whose turn it is to edit (GuestEdit.cs) uses the editor mods' windows as in a single player game.
+  if (info.AlwaysResync && Session.GuestEditing) return null;
+  var scope = new Scope { Info = info, Instance = instance, Parent = parent, ReadOnly = info.Unsafe && !Session.Hosting || info.AlwaysResync && Session.HostEditHeld };
   if (scope.ReadOnly) {
    if (IsInput(type) && type != EventType.ScrollWheel) { scope.Original = type; ev.type = EventType.Ignore; scope.Swallowed = true; }
   } else if (IsInput(type)) {
@@ -293,7 +295,7 @@ internal static class ModWindowWatch {
   }
   if (scope.Swallowed) { var ev = Event.current; if (ev != null) { ev.type = EventType.Used; } }
   if (scope.ReadOnly && Event.current?.type == EventType.Repaint) Banner(rect);
-  if (scope.ReadOnly && CharacterEditorSupport.IsEditor(scope.Instance)) CharacterEditorSupport.GuestPanel((Window)scope.Instance);
+  if (scope.ReadOnly && !Session.Hosting && !Session.GuestEditBusy && CharacterEditorSupport.IsEditor(scope.Instance)) CharacterEditorSupport.GuestPanel((Window)scope.Instance);
  }
 
  static void Banner(Rect rect) {

@@ -85,6 +85,7 @@ internal static class SettingsPanel {
    Begin(ref y, "Settings.Game");
    Check(r, ref y, "PauseForDecisions", "PauseForDecisionsTip", ref settings.pauseForDecisions);
    Check(r, ref y, "SaveForEveryone", "SaveForEveryoneTip", ref settings.saveForEveryone);
+   if (CharacterEditorSupport.Present) Check(r, ref y, "Edit.Setting", "Edit.SettingTip", ref settings.guestEditors);
    Check(r, ref y, "Settings.DesyncLogs", "Settings.DesyncLogsTip", ref settings.desyncLogs);
    settings.frameTickBudgetMs = Widgets.HorizontalSlider(new Rect(r.x, y, r.width, 28f), settings.frameTickBudgetMs, 6f, 16f,
     label: CoopUi.T("Lockstep.FrameBudget", settings.frameTickBudgetMs.ToString("F0")), roundTo: 1f);

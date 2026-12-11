@@ -93,7 +93,7 @@ public sealed class CoopMod : Mod {
  public override void DoSettingsWindowContents(Rect rect)=>SettingsPanel.Draw(rect);
 }
 [HarmonyPatch(typeof(Root),nameof(Root.Update))]
-static class PumpPatch { static void Postfix(){Session.Update();Session.UpdateModSettingsGuard();ModSupport.Update();
+static class PumpPatch { static void Postfix(){Session.Update();Session.UpdateGuestEdit();Session.UpdateModSettingsGuard();ModSupport.Update();
 #if RIMCOOP_QA
  GameSmoke.Update();
  QaLockstepSmoke.Update();

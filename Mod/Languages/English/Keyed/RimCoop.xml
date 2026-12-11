@@ -1053,4 +1053,21 @@
   <RimCoop.CE.Skin>Skin colour</RimCoop.CE.Skin>
   <RimCoop.CE.Eyes>Eye colour</RimCoop.CE.Eyes>
   <RimCoop.CE.Find>Find a pawn</RimCoop.CE.Find>
+  <RimCoop.CE.Viewing>View only</RimCoop.CE.Viewing>
+  <RimCoop.Edit.Ask>Edit</RimCoop.Edit.Ask>
+  <RimCoop.Edit.Setting>Guests may edit with Character Editor</RimCoop.Edit.Setting>
+  <RimCoop.Edit.SettingTip>The host's setting. While a guest edits, the game is paused; afterwards everyone loads the resulting colony.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.Waiting>Waiting for the game to stop…</RimCoop.Edit.Waiting>
+  <RimCoop.Edit.Started>You can edit now. Finish with "Apply".</RimCoop.Edit.Started>
+  <RimCoop.Edit.Mine>You are editing the colony, the game is paused</RimCoop.Edit.Mine>
+  <RimCoop.Edit.Sending>Sending the changes…</RimCoop.Edit.Sending>
+  <RimCoop.Edit.Apply>Apply</RimCoop.Edit.Apply>
+  <RimCoop.Edit.Cancel>Cancel</RimCoop.Edit.Cancel>
+  <RimCoop.Edit.HostStarted>{0} is editing the colony: the game is paused.</RimCoop.Edit.HostStarted>
+  <RimCoop.Edit.HostHolds>{0} is editing the colony</RimCoop.Edit.HostHolds>
+  <RimCoop.Edit.HostStop>Stop</RimCoop.Edit.HostStop>
+  <RimCoop.Edit.Stopped>The host stopped the editing, the changes are lost.</RimCoop.Edit.Stopped>
+  <RimCoop.Edit.Refused.Off>The host does not let guests edit.</RimCoop.Edit.Refused.Off>
+  <RimCoop.Edit.Refused.Taken>Another player is editing now.</RimCoop.Edit.Refused.Taken>
+  <RimCoop.Edit.Refused.Busy>Not now: the game is busy or the host has the editor open. Try again shortly.</RimCoop.Edit.Refused.Busy>
 </LanguageData>

@@ -223,6 +223,7 @@ public static partial class Session {
 		lockClientLoadDeadline = 0;
 		checkpointReceiver.Reset();
 		NativeGameCheckpoint.DeletePending();
+		ResetGuestEdit();
 		lockRandReady = false;
 		lockRand = default;
 		lockQueue.Clear();
@@ -752,7 +753,8 @@ public static partial class Session {
 			if (!HostOnlyWindows.AnyOpen && !lockHostReloadPending && !checkpointCaptureQueued) RepairFailedStep();
 			return;
 		}
-		if (host.Phase != LockPhase.Running) { lockAccumulator = 0; lockStallSince = 0; return; }
+		// A guest is editing (GuestEdit.cs): no ticks and no orders until the edited colony is in.
+		if (host.Phase != LockPhase.Running || HostEditHeld) { lockAccumulator = 0; lockStallSince = 0; return; }
 		if (!GravshipCutscene.Running && lockResyncDeferred.Length > 0 && Time.realtimeSinceStartup >= lockNextResyncAt) {
 			LockstepScheduleResync(lockResyncDeferred + ", deferred by the resync cooldown");
 			if (host.Phase != LockPhase.Running) return;
@@ -1328,6 +1330,12 @@ public static partial class Session {
 				if (!lockWaiting.Contains(peer) && lockExpectCheckpoint.TryGetValue(peer, out long revision) && report.checkpoint == revision)
 					LockstepCompareDigest(peer, report.tick, report.appliedSequence, report.digest, report.detail);
 				return true;
+			case Kind.EditRequest:
+			case Kind.EditCancel:
+			case Kind.GameStateBegin:
+			case Kind.GameStateChunk:
+			case Kind.GameStateEnd:
+				return HostHandleEditFrame(peer, frame);
 			case Kind.ResyncRequest:
 #if RIMCOOP_QA
 				// The focused install scenario deliberately exercises a save/reload.
@@ -1350,6 +1358,10 @@ public static partial class Session {
 	internal static bool LockstepHandleClientFrame(Frame frame) {
 		switch (frame.Kind) {
 			case Kind.Step: ReceiveStep(frame); return true;
+			case Kind.EditAnswer: GuestEditAnswer(frame); return true;
+			case Kind.EditCancel:
+				if (editState != EditState_.None) { editState = EditState_.None; editFrames = null; Notify(CoopUi.T("Edit.Stopped")); }
+				return true;
 			case Kind.CheckpointAccepted:
 				var accepted = LockstepWire.ReadyFull(frame.Payload);
 				if (lockClient == null || lockClient.Phase == LockPhase.Faulted || accepted.checkpoint != checkpointReceiver.LastRevision) return true;
@@ -1713,7 +1725,7 @@ public static partial class Session {
 		if (GravshipCutscene.Running) { lockResyncDeferred = reason; return; }
 		if (lockHostReloadPending || checkpointCaptureQueued || worldBusy) return;
 		// The host is in a window that changes only its own copy (HostOnlyWindows): the resync waits for it.
-		if (HostOnlyWindows.AnyOpen) { lockResyncDeferred = reason; return; }
+		if (HostOnlyWindows.AnyOpen || editPeer != null) { lockResyncDeferred = reason; return; }
 		double now = Time.realtimeSinceStartup;
 		if (!urgent && now < lockNextResyncAt) {
 			if (lockResyncDeferred.Length == 0) Log.Warning("[RimCoop] Resync due (" + reason + ") right after the previous one; it runs in " + (lockNextResyncAt - now).ToString("F0") + " s.");

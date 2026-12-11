@@ -185,7 +185,7 @@ internal static class UiIdCounters {
  static readonly System.Reflection.FieldInfo[] counters = typeof(UniqueIDsManager).GetFields(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public).Where(f => f.FieldType == typeof(int)).ToArray();
  internal sealed class State { public int[] Values = null!; public int Epoch; public UniqueIDsManager Manager = null!; }
  internal static State? Take() {
-  if (!Session.LockstepInputActive || Session.InSimulation || Current.Game == null || Find.UniqueIDsManager == null) return null;
+  if (!Session.LockstepInputActive || Session.InSimulation || CharacterEditorSupport.EditingHere || Current.Game == null || Find.UniqueIDsManager == null) return null;
   return new State { Values = counters.Select(f => (int)f.GetValue(Find.UniqueIDsManager)).ToArray(), Epoch = Session.SimEpoch, Manager = Find.UniqueIDsManager };
  }
  internal static void Restore(State? s) {
