@@ -1037,8 +1037,6 @@
   <RimCoop.Edit.Refused.Busy>Not now: the game is busy or the host has the editor open. Try again shortly.</RimCoop.Edit.Refused.Busy>
   <RimCoop.NoConnector.Title>Other mods without RimCoop Connector: {0}</RimCoop.NoConnector.Title>
   <RimCoop.NoConnector.Text>{0} — without the connector these mods are not supported and the games may drift apart. Every player should install RimCoop Connector right after RimCoop.</RimCoop.NoConnector.Text>
-  <RimCoop.NoMpCompat.Title>Vanilla Expanded mods without Multiplayer Compatibility: {0}</RimCoop.NoMpCompat.Title>
-  <RimCoop.NoMpCompat.Text>{0} — part of their co-op synchronization comes from the Multiplayer Compatibility mod. Without it the games may drift apart. Every player should install it after RimCoop Connector.</RimCoop.NoMpCompat.Text>
   <!-- Windows and panels of the colony view (zones, bills, policies, research, planet, lobby panel). -->
   <RimCoop.Ui.AllowedAreasNativeMovementRestrictions>Allowed areas — native movement restrictions</RimCoop.Ui.AllowedAreasNativeMovementRestrictions>
   <RimCoop.Ui.WorldChangedOrConnectionUnavailable>World changed or connection unavailable; reopen areas</RimCoop.Ui.WorldChangedOrConnectionUnavailable>

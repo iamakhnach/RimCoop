@@ -10,8 +10,7 @@ namespace RimCoop {
 /// <summary>
 /// Mods with code of their own, played without RimCoop Connector: nothing supports them, so the games may
 /// drift apart. Shown in the co-op window and in the lobby; hosting and joining stay possible. Translations
-/// and mods of XML only need nothing and are not named. The same banner warns, with the connector present, about mods
-/// whose co-op support comes from Multiplayer Compatibility when that mod is missing.
+/// and mods of XML only need nothing and are not named.
 /// </summary>
 internal static class NoConnectorWarning {
  static string[]? names;
@@ -29,11 +28,6 @@ internal static class NoConnectorWarning {
  internal static float Draw(Rect r) {
   var mods = Names;
   string titleKey = "NoConnector.Title", textKey = "NoConnector.Text";
-  if (mods.Length == 0) {
-   // The connector is there, but mods that lean on Multiplayer Compatibility run without it.
-   mods = ModHooks.NeedsMpCompat?.Invoke() ?? Array.Empty<string>();
-   titleKey = "NoMpCompat.Title"; textKey = "NoMpCompat.Text";
-  }
   if (mods.Length == 0) return 0f;
   const float button = 130f;
   float textWidth = r.width - button - 34f;
