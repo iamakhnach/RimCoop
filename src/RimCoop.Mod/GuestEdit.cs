@@ -57,7 +57,7 @@ public static partial class Session {
 
  internal static void GuestApplyEdit() {
   if (editState != EditState_.Editing || client == null) return;
-  foreach (var w in Find.WindowStack.Windows.Where(w => w.GetType().FullName.StartsWith("CharacterEditor.", StringComparison.Ordinal)).ToList()) w.Close(false);
+  ModHooks.CloseEditors?.Invoke();
   editState = EditState_.Sending;
   var peer = client;
   LongEventHandler.QueueLongEvent(() => {
@@ -107,7 +107,7 @@ public static partial class Session {
      : editPeer != null || editedGame != null ? "Taken"
      : lockHost == null || lockHost.Phase != LockPhase.Running || worldBusy || lockAwaitingCheckpointReady || lockWaiting.Count > 0
       || checkpointWaiting.Count > 0 || checkpointCaptureQueued || lockHostReloadPending || HostOnlyWindows.AnyOpen || GravshipCutscene.Running
-      || CharacterEditorSupport.EditorOpen ? "Busy" : "";
+      || ModHooks.EditorOpen?.Invoke() == true ? "Busy" : "";
     if (refuse.Length == 0) { editPeer = peer; editReceiver.Reset(); Inform(CoopUi.T("Edit.HostStarted", NameOf(peer))); }
     int tick = lockHost?.Tick ?? 0;
     peer.Send(Kind.EditAnswer, Wire.Payload(w => { w.Write(refuse.Length == 0); w.Write(tick); Wire.Text(w, refuse); }));

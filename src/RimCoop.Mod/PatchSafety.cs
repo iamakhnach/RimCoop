@@ -1,0 +1,23 @@
+using System;
+using System.Collections.Generic;
+using System.Reflection;
+using Verse;
+
+namespace RimCoop {
+/// <summary>Rules for RimCoop's broad patches (every method of a type).</summary>
+internal static class PatchSafety {
+ /// <summary>A method returning a struct (FleckMaker.GetDataStatic returns FleckCreationData). On Linux
+ /// (x64 System V calling convention) a patched copy of such a method can hand its caller a broken value:
+ /// on Steam Deck every steam geyser puff and drop pod landing then failed with a NullReferenceException in
+ /// FleckMaker. Broad patches leave these methods alone; their callers are patched anyway.</summary>
+ internal static bool ReturnsStruct(MethodBase m) => m is MethodInfo mi && mi.ReturnType != typeof(void) && mi.ReturnType.IsValueType && !mi.ReturnType.IsPrimitive && !mi.ReturnType.IsEnum;
+
+ static readonly HashSet<string> reported = new HashSet<string>();
+ /// <summary>A finalizer that hands an exception on loses its stack trace: log it once, whole, first.</summary>
+ internal static void Report(Exception e, MethodBase original) {
+  string key = original?.DeclaringType?.FullName + "." + original?.Name + ":" + e.GetType().Name;
+  lock (reported) if (!reported.Add(key)) return;
+  Log.Warning("[RimCoop] Exception in " + original?.DeclaringType?.FullName + "." + original?.Name + " (patched by RimCoop): " + e);
+ }
+}
+}

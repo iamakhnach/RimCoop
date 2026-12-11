@@ -67,9 +67,9 @@ internal static class DiagReport {
    int i = 0;
    foreach (var mod in LoadedModManager.RunningModsListForReading) {
     var meta = mod.ModMetaData;
-    var status = meta == null ? (ModCompatStatus?)null : ModCompatBook.InfoOf(meta).Status;
-    Add(++i + ". " + mod.Name + " [" + mod.PackageId + "]" + (string.IsNullOrEmpty(meta?.ModVersion) ? "" : " " + meta!.ModVersion) + (status == null ? "" : " — " + status),
-     status == null ? Color.white : ModCompatBook.ColorOf(status.Value));
+    var compat = meta == null ? null : ModHooks.Compat?.Invoke(meta);
+    Add(++i + ". " + mod.Name + " [" + mod.PackageId + "]" + (string.IsNullOrEmpty(meta?.ModVersion) ? "" : " " + meta!.ModVersion) + (compat == null ? "" : " — " + compat.Value.Status),
+     compat?.Color ?? Color.white);
    }
   });
   Part("Events", () => {
@@ -100,7 +100,7 @@ internal static class DiagReport {
   var risky = new List<string>();
   foreach (var mod in LoadedModManager.RunningModsListForReading) {
    if (mod.ModMetaData == null) continue;
-   var status = ModCompatBook.InfoOf(mod.ModMetaData).Status;
+   var status = ModHooks.Compat?.Invoke(mod.ModMetaData)?.Status;
    if (status == ModCompatStatus.NeedsWork || status == ModCompatStatus.Unsupported || status == ModCompatStatus.Suspicious || status == ModCompatStatus.Unchecked) risky.Add(mod.Name);
   }
   if (risky.Count > 0) Say(CoopUi.T("Report.RiskyMods", string.Join(", ", risky)), CoopUi.Warn);

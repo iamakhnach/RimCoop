@@ -1,0 +1,46 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using RimCoop.Core;
+using UnityEngine;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// What the support of third-party mods plugs into. RimCoop itself (the game and the DLCs) reaches that
+/// support only through these, and each does nothing when nobody has set it (docs/CONNECTOR-PLAN.md:
+/// the support is moving to a mod of its own). ConnectorModule.cs sets them.
+/// </summary>
+internal static class ModHooks {
+ /// <summary>In RimCoop's constructor, before the other mods' constructors.</summary>
+ internal static Action? Install;
+ /// <summary>After the game has loaded and the patches are in place.</summary>
+ internal static Action? Register, Rewrite;
+ /// <summary>Every frame.</summary>
+ internal static Action? Update;
+ /// <summary>At startup, on the main thread with everything loaded.</summary>
+ internal static Action? StartupCheck;
+ /// <summary>Before a batch of the shared simulation runs.</summary>
+ internal static Action? SimulationBatch;
+
+ /// <summary>A mod synchronizes this method itself.</summary>
+ internal static Func<MethodBase, bool>? SyncedByMod;
+
+ // ---- settings kept outside Mod_*.xml, compared between players ----
+ internal static Func<IEnumerable<KeyValuePair<string, string>>>? SharedSettings;
+ /// <summary>The name to show for a setting the host can hand over, or null when the key is not one.</summary>
+ internal static Func<string, string?>? SettingName;
+ internal static Action<string, string>? ApplySetting;
+
+ // ---- compatibility marks and the catalogue ----
+ internal static Func<ModMetaData, (ModCompatStatus Status, Color Color)?>? Compat;
+ internal static Action? OpenCatalog;
+
+ // ---- editor mods ----
+ internal static Func<bool>? EditorPresent, EditorOpen;
+ internal static Action? CloseEditors;
+ /// <summary>The starting colonists were replaced by copies: (before, after).</summary>
+ internal static Action<List<Pawn>, List<Pawn>>? StartingPawnsReplaced;
+}
+}

@@ -174,8 +174,7 @@ public static partial class Session {
   }
   // Settings of mods that keep them outside Mod_*.xml (HugsLib's shared file): only the ones that change the game.
   values=new List<KeyValuePair<string,string>>();
-  if(ModSupport.Active(AllowToolSupport.PackageId))values.AddRange(AllowToolSupport.SharedSettings());
-  values.AddRange(HugsLibSync.Collect());
+  if(ModHooks.SharedSettings!=null)values.AddRange(ModHooks.SharedSettings());
   // Names and generated texts are built by the language's own rules, so the players must use the same one.
   values.Add(new KeyValuePair<string,string>(ModListDiff.LanguageKey,GameLanguage()));
  }

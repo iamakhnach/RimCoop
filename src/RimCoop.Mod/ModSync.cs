@@ -240,7 +240,7 @@ internal sealed class Dialog_ModSync : Window {
  bool SettingsOnly => !diff.GameDiffers && !diff.RimCoopDiffers && !diff.OrderDiffers
   && diff.Missing.Count == 0 && diff.Extra.Count == 0 && diff.Different.Count == 0;
 
- IEnumerable<KeyValuePair<string, string>> HugsValues => diff.Values.Where(v => HugsLibSync.IsKey(v.Key));
+ IEnumerable<KeyValuePair<string, string>> HugsValues => diff.Values.Where(v => ModHooks.SettingName?.Invoke(v.Key) != null);
 
  /// <summary>The installed language with the host's name; null when the languages match or this one is not installed.</summary>
  LoadedLanguage? HostLanguage {
@@ -334,7 +334,7 @@ internal sealed class Dialog_ModSync : Window {
   }
   if (diff.Values.Count > 0) {
    Header(CoopUi.T("ModSync.ValuesHeader", diff.Values.Count), CoopUi.Subtle);
-   foreach (var v in diff.Values) Line(v.Key == ModListDiff.LanguageKey ? CoopUi.T("ModSync.Language") : HugsLibSync.IsKey(v.Key) ? v.Key.Substring(8) : v.Key, HugsLibSync.IsKey(v.Key) ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", v.Value));
+   foreach (var v in diff.Values) Line(v.Key == ModListDiff.LanguageKey ? CoopUi.T("ModSync.Language") : ModHooks.SettingName?.Invoke(v.Key) ?? v.Key, ModHooks.SettingName?.Invoke(v.Key) != null ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", v.Value));
   }
   return y;
  }
@@ -436,7 +436,7 @@ internal sealed class Dialog_ModSync : Window {
 
  /// <summary>The host's saved settings, written where this computer's game reads them ("Mod_&lt;folder&gt;_&lt;class&gt;.xml").</summary>
  void WriteSettings() {
-  foreach (var v in HugsValues) HugsLibSync.Apply(v.Key, v.Value);
+  foreach (var v in HugsValues) ModHooks.ApplySetting?.Invoke(v.Key, v.Value);
   foreach (var key in diff.Settings) {
    var s = HostSettings(key);
    if (s == null) continue;

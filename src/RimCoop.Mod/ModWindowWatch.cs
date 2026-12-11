@@ -527,29 +527,12 @@ internal static class ModWindowWatch {
   public new bool Equals(object x, object y) => ReferenceEquals(x, y);
   public int GetHashCode(object o) => RuntimeHelpers.GetHashCode(o);
  }
-
- // ---- transpiler helpers ----
-
- internal static IEnumerable<CodeInstruction> Replace(IEnumerable<CodeInstruction> instructions, MethodInfo original, MethodInfo replacement, string where) {
-  int replaced = 0;
-  foreach (var i in instructions) {
-   if ((i.opcode == OpCodes.Callvirt || i.opcode == OpCodes.Call) && i.operand is MethodInfo m && m == original) {
-    var call = new CodeInstruction(OpCodes.Call, replacement);
-    call.labels.AddRange(i.labels); call.blocks.AddRange(i.blocks);
-    replaced++;
-    yield return call;
-    continue;
-   }
-   yield return i;
-  }
-  if (replaced != 1) Log.Warning("[RimCoop] Mod window watch: expected one " + original.Name + " call in " + where + ", found " + replaced + ".");
- }
 }
 
 [HarmonyPatch(typeof(Window), "InnerWindowOnGUI")]
 static class ModWindowContentsPatch {
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
-  ModWindowWatch.Replace(instructions, AccessTools.Method(typeof(Window), nameof(Window.DoWindowContents)), AccessTools.Method(typeof(ModWindowWatch), nameof(ModWindowWatch.WindowContents)), "Window.InnerWindowOnGUI");
+  IlSwap.Replace(instructions, AccessTools.Method(typeof(Window), nameof(Window.DoWindowContents)), AccessTools.Method(typeof(ModWindowWatch), nameof(ModWindowWatch.WindowContents)), "Window.InnerWindowOnGUI");
 }
 
 /// <summary>The inspect tab's drawing callback (a lambda inside InspectTabBase.DoTabGUI).</summary>
@@ -565,7 +548,7 @@ static class ModTabContentsPatch {
   try { return PatchProcessor.GetOriginalInstructions(m).Any(i => i.operand is MethodInfo called && called == fillTab); } catch { return false; }
  }
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
-  ModWindowWatch.Replace(instructions, fillTab, AccessTools.Method(typeof(ModWindowWatch), nameof(ModWindowWatch.TabContents)), "InspectTabBase.DoTabGUI");
+  IlSwap.Replace(instructions, fillTab, AccessTools.Method(typeof(ModWindowWatch), nameof(ModWindowWatch.TabContents)), "InspectTabBase.DoTabGUI");
 }
 
 [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]

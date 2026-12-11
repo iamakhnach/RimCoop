@@ -591,7 +591,7 @@ internal static class SetupMirror {
   var init = game!.InitData;
   var before = init.startingAndOptionalPawns.ToList();
   init.startingAndOptionalPawns = doc.pawns;
-  CharacterEditorSupport.FollowPawns(before, doc.pawns);
+  ModHooks.StartingPawnsReplaced?.Invoke(before, doc.pawns);
   init.startingPawnCount = doc.count;
   var possessions = new Dictionary<Pawn, List<ThingDefCount>>();
   foreach (var part in (doc.possessions ?? "").Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) {
@@ -1109,7 +1109,7 @@ static class SetupWorldRecipePatch {
 [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.WindowStackOnGUI))]
 static class SetupMirrorExtraPatch {
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
-  ModWindowWatch.Replace(instructions, AccessTools.Method(typeof(Window), nameof(Window.ExtraOnGUI)), AccessTools.Method(typeof(SetupMirror), nameof(SetupMirror.ExtraOnGUI)), "WindowStack.WindowStackOnGUI");
+  IlSwap.Replace(instructions, AccessTools.Method(typeof(Window), nameof(Window.ExtraOnGUI)), AccessTools.Method(typeof(SetupMirror), nameof(SetupMirror.ExtraOnGUI)), "WindowStack.WindowStackOnGUI");
 }
 
 /// <summary>A guest's click on the copy opens only read-only windows (info card, genes); a menu or editor would change the host's choices.</summary>

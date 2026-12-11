@@ -61,8 +61,9 @@ internal static class CharacterEditorSupport {
 
  internal static bool IsEditor(object window) => editorType != null && window.GetType() == editorType;
  internal static bool EditorOpen => editorType != null && Find.WindowStack?.Windows.Any(IsEditor) == true;
- /// <summary>This computer's own editor is changing the colony: what it creates keeps its IDs (UiIdCounters).</summary>
- internal static bool EditingHere => Session.GuestEditing || Session.Hosting && EditorOpen;
+ internal static void CloseWindows() {
+  foreach (var w in Find.WindowStack.Windows.Where(w => w.GetType().FullName.StartsWith("CharacterEditor.", StringComparison.Ordinal)).ToList()) w.Close(false);
+ }
 
  /// <summary>Calls a method of the editor window (block empty) or of one of its blocks.</summary>
  internal static bool Call(Window editor, string block, string method) {

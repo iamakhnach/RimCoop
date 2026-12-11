@@ -19,6 +19,8 @@ internal static class HugsLibSync {
  static string FilePath => Path.Combine(Path.Combine(GenFilePaths.SaveDataFolderPath, "HugsLib"), "ModSettings.xml");
  internal static bool IsKey(string key) => key.StartsWith(Prefix, StringComparison.Ordinal);
 
+ internal static string Name(string key) => key.Substring(Prefix.Length);
+
  static string Norm(string s) => new string((s ?? "").Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant).ToArray());
 
  static bool BelongsToActiveMod(string element) {

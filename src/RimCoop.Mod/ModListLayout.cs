@@ -85,7 +85,7 @@ internal static class ModListLayout {
    Text.Font=font;
    if(Widgets.ButtonText(new Rect(__0.x+Lists()-220f,__0.y,220f,30f),CoopUi.T("ModList.DisableAll")))
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance)));
-   if(Widgets.ButtonText(new Rect(__0.x+Lists()-428f,__0.y,200f,30f),CoopUi.T("Catalog.Open")))Find.WindowStack.Add(new ModCatalogWindow());
+   if(ModHooks.OpenCatalog!=null&&Widgets.ButtonText(new Rect(__0.x+Lists()-428f,__0.y,200f,30f),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
    __0.yMin+=TitleHeight;
    // Where the page puts them: the lists' names at 40, the lists from 70 to 40 above the bottom.
    float height=__0.height-34f-36f;

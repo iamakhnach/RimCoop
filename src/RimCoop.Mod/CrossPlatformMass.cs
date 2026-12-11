@@ -34,14 +34,4 @@ static class CrossPlatformFreeSpacePatch { static void Postfix(ref float __resul
 
 [HarmonyPatch(typeof(MassUtility), nameof(MassUtility.UnboundedEncumbrancePercent))]
 static class CrossPlatformEncumbrancePatch { static void Postfix(ref float __result) { if (CrossPlatformMass.Active) __result = CrossPlatformMass.Fraction(__result); } }
-
-/// <summary>Pick Up And Haul adds each picked-up stack's share of the capacity to the load: rounded the same way.</summary>
-[ForMod("memegoddess.pickupandhaul")]
-[HarmonyPatch]
-static class PickUpAndHaulEncumbrancePatch {
- static System.Reflection.MethodBase? Target() => AccessTools.Method(AccessTools.TypeByName("PickUpAndHaul.WorkGiver_HaulToInventory"), "AddedEncumberance");
- static bool Prepare() => Target() != null;
- static System.Reflection.MethodBase TargetMethod() => Target()!;
- static void Postfix(ref float __result) { if (CrossPlatformMass.Active) __result = CrossPlatformMass.Fraction(__result); }
-}
 }

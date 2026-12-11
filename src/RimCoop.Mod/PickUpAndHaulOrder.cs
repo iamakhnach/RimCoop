@@ -71,4 +71,14 @@ static class PickUpAndHaulUnloadOrderPatch {
   return items.ThenBy(name, StringComparer.Ordinal).ThenBy(thing => thing.thingIDNumber);
  }
 }
+
+/// <summary>Pick Up And Haul adds each picked-up stack's share of the capacity to the load: rounded the same way.</summary>
+[ForMod("memegoddess.pickupandhaul")]
+[HarmonyPatch]
+static class PickUpAndHaulEncumbrancePatch {
+ static System.Reflection.MethodBase? Target() => AccessTools.Method(AccessTools.TypeByName("PickUpAndHaul.WorkGiver_HaulToInventory"), "AddedEncumberance");
+ static bool Prepare() => Target() != null;
+ static System.Reflection.MethodBase TargetMethod() => Target()!;
+ static void Postfix(ref float __result) { if (CrossPlatformMass.Active) __result = CrossPlatformMass.Fraction(__result); }
+}
 }

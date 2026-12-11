@@ -824,7 +824,7 @@ public static partial class Session {
 	internal static void EnterOutsideTick(int seed) {
 		lockSimDepth++; SimEpoch++;
 		Rand.PushState(seed);
-		ModDeterminism.BeginBatch();
+		ModHooks.SimulationBatch?.Invoke();
 	}
 
 	internal static void ExitOutsideTick() {
@@ -952,7 +952,7 @@ public static partial class Session {
 	static void ApplyLockBatch(StepBatch batch) {
 		ThingTrace.BeginBatch(batch.BatchId, lockHost != null ? checkpointRevision : checkpointReceiver.LastRevision);
 		lockSimDepth++; SimEpoch++;
-		try { executingSequence = batch.NextSequence - 1; ModDeterminism.BeginBatch(); DevTools.BeginSimulation(); ApplyLockBatchInner(batch); }
+		try { executingSequence = batch.NextSequence - 1; ModHooks.SimulationBatch?.Invoke(); DevTools.BeginSimulation(); ApplyLockBatchInner(batch); }
 		finally { lockSimDepth--; DevTools.RestoreLocal(); }
 	}
 

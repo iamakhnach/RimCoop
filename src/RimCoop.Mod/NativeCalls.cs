@@ -97,7 +97,7 @@ internal static class CallSync {
   if (!baseOf!.TryGetValue(original, out var root)) return false;
   foreach (var local in LocalHandlers) if (local(root, instance, args)) return false;
   // Declared synchronized by a mod (Multiplayer Compatibility registers RPG Style Inventory's InterfaceDrop): sent once, by the API host.
-  if (MpApi.MpBridge.SyncedByMod(original)) return false;
+  if (ModHooks.SyncedByMod?.Invoke(original) == true) return false;
   // An inspector tab acts on the selected object: it is rebuilt on every peer with the same selection.
   var address = original.IsStatic ? "static" : instance is ITab ? "itab:" + instance.GetType().FullName + "|" + GizmoInput.EncodeSelection() : EditAddress.Of(instance);
   var parts = new List<string> { address ?? "" };

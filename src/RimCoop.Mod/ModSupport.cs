@@ -49,7 +49,8 @@ internal static class ModSupport {
  /// <summary>Called once from RimCoop's constructor: the Multiplayer API host, which other mods look for in
  /// their own constructors and static constructors.</summary>
  internal static void Init() {
-  MpApi.MpBridge.Install();
+  ConnectorModule.Connect();
+  ModHooks.Install?.Invoke();
  }
 
  /// <summary>After the game has loaded and the patches are in place: command handlers and designator hooks of
@@ -58,16 +59,12 @@ internal static class ModSupport {
   if (registered) return;
   registered = true;
   try {
-   if (Active(AllowToolSupport.PackageId)) { AllowToolSupport.Register(); Log.Message("[RimCoop] Co-op support for Allow Tool enabled."); }
-   if (Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
-   GearMarkSupport.Register();
    MapReroll.Register();
    DevTools.Register();
-   if (Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
-   if (Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
+   ModHooks.Register?.Invoke();
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
   // Randomness and wall-clock time in mods' code, deterministic inside the shared simulation (ModDeterminism.cs).
-  ModDeterminism.Install();
+  ModHooks.Rewrite?.Invoke();
   // The same sines and powers on Windows and on a Mac (CrossPlatformMath.cs).
   CrossPlatformMath.Install();
   PlatformCheck.Run();
@@ -77,7 +74,7 @@ internal static class ModSupport {
  /// <summary>Every frame (Root.Update).</summary>
  internal static void Update() {
   try { SetupMirror.Update(); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Setup copy update failed: " + e, 0x52434D11); }
-  try { MpApi.MpBridge.Update(); ModWindowWatch.Update(); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod support update failed: " + e, 0x52434D10); }
+  try { ModHooks.Update?.Invoke(); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod support update failed: " + e, 0x52434D10); }
  }
 
  internal static void Register(string kind, Func<Intent, string?> apply) => handlers[kind] = apply;
@@ -175,7 +172,7 @@ static class ModQuietSoundPatch {
 static class ModSupportStartupCheck {
  static ModSupportStartupCheck() {
   try { CoopMod.ApplyDeferredPatches(); } catch (Exception e) { Log.Error("[RimCoop] Mod support patches could not be applied: " + e); }
-  try { MpApi.MpBridge.CheckEnabled(); } catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API check failed: " + e.Message); }
+  try { ModHooks.StartupCheck?.Invoke(); } catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API check failed: " + e.Message); }
  }
 }
 }
