@@ -31,7 +31,7 @@ static class LoadingBackgroundPatch {
  static bool tried, failed;
 
  static bool Prefix() {
-  if (failed || !RimCoopSettings.Current.menuBackground || !LoadingPanel.Usable || !LoadingPanel.HasEvent || LoadingPanel.Hidden) return true;
+  if (failed || !RimCoopSettings.Current.menuBackground || !LoadingPanel.Usable || !LoadingPanel.LanguageReady || !LoadingPanel.HasEvent || LoadingPanel.Hidden) return true;
   try { LoadingPanel.Draw(); return false; }
   catch (Exception e) {
    failed = true;

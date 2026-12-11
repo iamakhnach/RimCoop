@@ -35,6 +35,16 @@ internal static class LoadingPanel {
  /// <summary>False when the game's drawing has changed so much that this one cannot read it: the game's boxes stay.</summary>
  internal static bool Usable => currentEvent != null && eventText != null && forceHideUI != null && alreadyDisplayed != null;
 
+ static readonly FieldInfo? languageLoaded = AccessTools.Field(typeof(LoadedLanguage), "dataIsLoaded");
+
+ /// <summary>
+ /// The active language has its texts. The game loads them on its loading thread while this panel draws on the main one; translating
+ /// before that logs "No active language" errors, and with a long mod list that drawing collided with the thread's own work
+ /// ("Operations that change non-concurrent collections ... language data"): the game dropped every mod but the base one and started
+ /// again (VE Medical, Plants, Pirates and other mods with many textures, 12.12.2026). Until then the game's own boxes are drawn.
+ /// </summary>
+ internal static bool LanguageReady => LanguageDatabase.activeLanguage is { } language && (languageLoaded == null || languageLoaded.GetValue(language) is true);
+
  internal static bool HasEvent => currentEvent?.GetValue(null) != null;
 
  /// <summary>Whether the event asks for no screen at all.</summary>
