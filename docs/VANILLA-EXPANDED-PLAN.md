@@ -244,8 +244,10 @@
 
 **Результат первой выгрузки (12.12.2026).** Игра с 97 модами коллекции и Multiplayer Compatibility на 1.7 до конца не
 загружается (зависла на значках построек; много 1.6-модов ломаются), поэтому выгрузка делается сразу после того, как модули
-зарегистрировались (в `ClearCaches`). Получено 246 строк: 241 в каталог, 5 с кодом (`#code`) ждут ручного переноса:
+зарегистрировались (в `ClearCaches`). Получено 246 строк: 215 в каталог, 5 с кодом (`#code`) ждут ручного переноса:
 `Outposts.WITab_Outpost_Gear.TryEquipDraggedItem_Equipment`, `VFETribals.GameComponent_Tribals.AddCornerstone`,
 `VREAndroids.Window_AndroidCreation/Modification.AcceptInner`, лямбда `Outposts.Outpost.GetGizmos`. Модули, которые на 1.7
 не успели (часть VEF, Psycasts, Vehicle Framework и др.), в каталог не попали: их нужно выгрузить отдельными запусками с
 меньшим набором модов или перенести руками. Сырой файл: `QA/results/sync-dump/sync.txt`.
+
+**Проверка загрузчика (12.12.2026).** Игра на 1.7 без Multiplayer Compatibility, моды: Framework, Outposts, Insector, The Generator, Recycling, Genetics. Журнал: «Sync catalogue: 93 registrations», затем «71 sync methods, 4 sync fields, 18 sync delegates»; ненайденных нет. Что из этого синхронизируется по-настоящему между двумя игроками, не проверялось.
