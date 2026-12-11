@@ -566,8 +566,8 @@
   <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу; щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
-  <RimCoop.Settings.MenuBackground>Фон RimCoop в главном меню</RimCoop.Settings.MenuBackground>
-  <RimCoop.Settings.MenuBackgroundTip>Картинка мода вместо фона игры. Выключите, чтобы вернуть фон, выбранный в настройках игры. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
+  <RimCoop.Settings.MenuBackground>Фоны RimCoop в меню и на загрузке</RimCoop.Settings.MenuBackground>
+  <RimCoop.Settings.MenuBackgroundTip>Картинки мода вместо фона игры в главном меню и на экране загрузки. Выключите, чтобы вернуть фон, выбранный в настройках игры. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
   <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>
   <RimCoop.Battery.Unavailable>Уровень заряда недоступен</RimCoop.Battery.Unavailable>
   <RimCoop.Battery.Low>Батарея почти разряжена: {0}%. Подключите зарядку.</RimCoop.Battery.Low>

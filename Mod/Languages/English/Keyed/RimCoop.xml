@@ -566,8 +566,8 @@
   <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
-  <RimCoop.Settings.MenuBackground>RimCoop background in the main menu</RimCoop.Settings.MenuBackground>
-  <RimCoop.Settings.MenuBackgroundTip>The mod's picture instead of the game's background. Turn it off to get back the background chosen in the game's options. Only on your screen.</RimCoop.Settings.MenuBackgroundTip>
+  <RimCoop.Settings.MenuBackground>RimCoop backgrounds in the menu and while loading</RimCoop.Settings.MenuBackground>
+  <RimCoop.Settings.MenuBackgroundTip>The mod's pictures instead of the game's background in the main menu and on loading screens. Turn it off to get back the background chosen in the game's options. Only on your screen.</RimCoop.Settings.MenuBackgroundTip>
   <RimCoop.Battery.Charge>Device battery charge</RimCoop.Battery.Charge>
   <RimCoop.Battery.Unavailable>Battery level unavailable</RimCoop.Battery.Unavailable>
   <RimCoop.Battery.Low>Battery almost empty: {0}%. Plug in the charger.</RimCoop.Battery.Low>

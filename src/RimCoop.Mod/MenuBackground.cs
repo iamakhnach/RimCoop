@@ -1,3 +1,5 @@
+using System;
+using System.IO;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -10,11 +12,52 @@ namespace RimCoop {
 static class MenuBackgroundPatch {
  static void Prefix(UI_BackgroundMain __instance, out Texture2D? __state) {
   __state = __instance.overrideBGImage;
-  if (!RimCoopSettings.Current.menuBackground) return;
+  if (!RimCoopSettings.Current.menuBackground || LoadingBackgroundPatch.Drawing) return;
   var picture = ContentFinder<Texture2D>.Get("RimCoop/MenuBackground", false);
   if (picture != null) __instance.overrideBGImage = picture;
  }
 
  static void Finalizer(UI_BackgroundMain __instance, Texture2D? __state) => __instance.overrideBGImage = __state!;
+}
+
+/// <summary>Another picture behind the loading boxes. Patched early, so that it is there while the game starts: then
+/// the mods' textures are not loaded yet, and the picture is read from the mod's own file (not under Textures).</summary>
+[PatchEarly]
+[HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.LongEventsOnGUI))]
+static class LoadingBackgroundPatch {
+ internal static bool Drawing;
+ static Texture2D? picture;
+ static bool tried;
+
+ static void Prefix(out (UI_BackgroundMain? background, Texture2D? before) __state) {
+  __state = default;
+  if (!RimCoopSettings.Current.menuBackground || !LongEventHandler.AnyEventNowOrWaiting) return;
+  var texture = Picture();
+  if (texture == null) return;
+  // The game makes it at the first loading box; made here so the first frame has the picture too.
+  UIMenuBackgroundManager.background ??= new UI_BackgroundMain();
+  if (UIMenuBackgroundManager.background is not UI_BackgroundMain background) return;
+  __state = (background, background.overrideBGImage);
+  background.overrideBGImage = texture;
+  Drawing = true;
+ }
+
+ static void Finalizer((UI_BackgroundMain? background, Texture2D? before) __state) {
+  if (__state.background == null) return;
+  __state.background.overrideBGImage = __state.before!;
+  Drawing = false;
+ }
+
+ static Texture2D? Picture() {
+  if (tried) return picture;
+  var root = LoadedModManager.GetMod<CoopMod>()?.Content.RootDir;
+  if (root == null) return null;
+  tried = true;
+  try {
+   var loaded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+   if (loaded.LoadImage(File.ReadAllBytes(Path.Combine(root, "Backgrounds", "Loading.png")), true)) picture = loaded;
+  } catch (Exception e) { Log.Warning("[RimCoop] The loading background could not be read: " + e.Message); }
+  return picture;
+ }
 }
 }

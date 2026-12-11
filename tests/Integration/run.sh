@@ -732,7 +732,7 @@ main() {
 	local app="$RIMWORLD_APP" gamedir="$GAME_17"
 	local mod="$gamedir/Mods/RimCoop"
 	rm -rf "$mod"; mkdir -p "$mod"
-	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Textures Cheats; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
+	cp -R "$ROOT/Mod/About" "$mod/"; for extra in Languages Defs Textures Backgrounds Cheats; do [[ -d "$ROOT/Mod/$extra" ]] && cp -R "$ROOT/Mod/$extra" "$mod/"; done; mkdir -p "$mod/Assemblies"
 	cp "$qa/RimCoop.dll" "$qa/RimCoop.Core.dll" "$mod/Assemblies/"
 	qa_connector_install "$gamedir" || { echo "RESULT: FAIL (RimCoop Connector could not be installed)"; exit 1; }
 	qa_mods_lines
