@@ -49,7 +49,7 @@ internal static class CatalogData {
    if (items != null) return items;
    items = new List<CatalogItem>();
    foreach (var entry in ModCompatBook.Table.Entries) {
-    if (entry.Status != ModCompatStatus.Native && entry.Status != ModCompatStatus.Limited) continue;
+    if (entry.Status != ModCompatStatus.Native && entry.Status != ModCompatStatus.Limited && entry.Status != ModCompatStatus.CodeOnly) continue;
     if (ulong.TryParse(entry.SteamId, out var id) && id != 0) items.Add(new CatalogItem { Entry = entry, Id = id });
    }
    items.Sort((a, b) => string.Compare(a.Entry.Name, b.Entry.Name, StringComparison.OrdinalIgnoreCase));
@@ -208,7 +208,7 @@ internal sealed class ModCatalogWindow : Window {
   var details = new Rect(list.xMax + 12f, top, detailsWidth, list.height);
 
   var all = CatalogData.Items;
-  bool Fits(CatalogItem i, int t) => t == 0 || t == 1 && i.Entry.Status == ModCompatStatus.Native || t == 2 && i.Entry.Status == ModCompatStatus.Limited || t == 3 && Installed(i) != null;
+  bool Fits(CatalogItem i, int t) => t == 0 || t == 1 && i.Entry.Status == ModCompatStatus.Native || t == 2 && i.Entry.Status != ModCompatStatus.Native || t == 3 && Installed(i) != null;
   var labels = new[] { "Catalog.All", "Catalog.Full", "Catalog.Limited", "Catalog.Installed" }.Select((k, t) => T(k) + " (" + all.Count(i => Fits(i, t)) + ")").ToArray();
   int clicked = CoopUi.Tabs(new Rect(list.x, list.y, list.width, 32f), labels, tab);
   if (clicked >= 0) { tab = clicked; listScroll = Vector2.zero; }
@@ -250,7 +250,7 @@ internal sealed class ModCatalogWindow : Window {
   var wrap = Text.WordWrap; Text.WordWrap = false;
   Widgets.Label(new Rect(r.x + 8f, r.y + 116f, r.width - 16f, 24f), item.Name.Truncate(r.width - 16f));
   GUI.color = ModCompatBook.ColorOf(item.Entry.Status);
-  Widgets.Label(new Rect(r.x + 8f, r.y + 138f, r.width - 16f, 22f), T(item.Entry.Status == ModCompatStatus.Native ? "Catalog.CardFull" : "Catalog.CardLimited").Truncate(r.width - 16f));
+  Widgets.Label(new Rect(r.x + 8f, r.y + 138f, r.width - 16f, 22f), T(item.Entry.Status == ModCompatStatus.Native ? "Catalog.CardFull" : item.Entry.Status == ModCompatStatus.CodeOnly ? "Catalog.CardCodeOnly" : "Catalog.CardLimited").Truncate(r.width - 16f));
   var mod = Installed(item);
   string line = !item.ForThisGame ? CoopUi.T("Catalog.OtherVersion", VersionControl.CurrentMajor + "." + VersionControl.CurrentMinor)
    : mod != null ? T(mod.Active ? "Catalog.IsActive" : "Catalog.IsInstalled")

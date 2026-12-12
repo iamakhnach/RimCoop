@@ -107,6 +107,7 @@ internal static class ModCompatBook {
  internal static Color ColorOf(ModCompatStatus s) => s switch {
   ModCompatStatus.Native => CoopUi.Good,
   ModCompatStatus.ScanOk => CoopUi.Good,
+  ModCompatStatus.CodeOnly => CoopUi.Good,
   ModCompatStatus.Limited => new Color(0.8f, 0.85f, 0.45f),
   ModCompatStatus.XmlOnly => new Color(0.6f, 0.75f, 0.55f),
   ModCompatStatus.Unchecked => CoopUi.Subtle,

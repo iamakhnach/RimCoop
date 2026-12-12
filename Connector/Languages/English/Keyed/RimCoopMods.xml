@@ -10,6 +10,8 @@
   <RimCoop.ModCompat.Header>RimCoop: co-op compatibility</RimCoop.ModCompat.Header>
   <RimCoop.ModCompat.Status.Native>Works in co-op as is</RimCoop.ModCompat.Status.Native>
   <RimCoop.ModCompat.Status.Limited>Works, with limits</RimCoop.ModCompat.Status.Limited>
+  <RimCoop.ModCompat.Tag.CodeOnly>✓?</RimCoop.ModCompat.Tag.CodeOnly>
+  <RimCoop.ModCompat.Status.CodeOnly>Support written from the mod's code, not yet run in a co-op game</RimCoop.ModCompat.Status.CodeOnly>
   <RimCoop.ModCompat.Status.NeedsWork>Needs RimCoop support: may desync</RimCoop.ModCompat.Status.NeedsWork>
   <RimCoop.ModCompat.Status.Unsupported>Not supported in co-op</RimCoop.ModCompat.Status.Unsupported>
   <RimCoop.ModCompat.Status.XmlOnly>Not checked, but has no code: most likely works</RimCoop.ModCompat.Status.XmlOnly>
@@ -54,6 +56,7 @@
   <RimCoop.Catalog.Choose>Choose a mod on the left</RimCoop.Catalog.Choose>
   <RimCoop.Catalog.CardFull>Works in co-op</RimCoop.Catalog.CardFull>
   <RimCoop.Catalog.CardLimited>With limits</RimCoop.Catalog.CardLimited>
+  <RimCoop.Catalog.CardCodeOnly>Not run in game</RimCoop.Catalog.CardCodeOnly>
   <RimCoop.Catalog.OtherVersion>No version for {0}</RimCoop.Catalog.OtherVersion>
   <RimCoop.Catalog.IsActive>Enabled</RimCoop.Catalog.IsActive>
   <RimCoop.Catalog.IsInstalled>Installed</RimCoop.Catalog.IsInstalled>

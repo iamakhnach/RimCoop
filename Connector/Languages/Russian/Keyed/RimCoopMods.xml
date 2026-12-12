@@ -10,6 +10,8 @@
   <RimCoop.ModCompat.Header>RimCoop: совместимость с кооперативом</RimCoop.ModCompat.Header>
   <RimCoop.ModCompat.Status.Native>Работает в кооперативе без доработок</RimCoop.ModCompat.Status.Native>
   <RimCoop.ModCompat.Status.Limited>Работает, но с ограничениями</RimCoop.ModCompat.Status.Limited>
+  <RimCoop.ModCompat.Tag.CodeOnly>✓?</RimCoop.ModCompat.Tag.CodeOnly>
+  <RimCoop.ModCompat.Status.CodeOnly>Поддержка сделана по коду мода, в кооп-игре ещё не проверялась</RimCoop.ModCompat.Status.CodeOnly>
   <RimCoop.ModCompat.Status.NeedsWork>Требует доработки RimCoop: возможен рассинхрон</RimCoop.ModCompat.Status.NeedsWork>
   <RimCoop.ModCompat.Status.Unsupported>Не поддерживается в кооперативе</RimCoop.ModCompat.Status.Unsupported>
   <RimCoop.ModCompat.Status.XmlOnly>Не проверен, но без кода: скорее всего работает</RimCoop.ModCompat.Status.XmlOnly>
@@ -54,6 +56,7 @@
   <RimCoop.Catalog.Choose>Выберите мод слева</RimCoop.Catalog.Choose>
   <RimCoop.Catalog.CardFull>Работает в коопе</RimCoop.Catalog.CardFull>
   <RimCoop.Catalog.CardLimited>С ограничениями</RimCoop.Catalog.CardLimited>
+  <RimCoop.Catalog.CardCodeOnly>Не проверен в игре</RimCoop.Catalog.CardCodeOnly>
   <RimCoop.Catalog.OtherVersion>Нет версии для {0}</RimCoop.Catalog.OtherVersion>
   <RimCoop.Catalog.IsActive>Включён</RimCoop.Catalog.IsActive>
   <RimCoop.Catalog.IsInstalled>Установлен</RimCoop.Catalog.IsInstalled>

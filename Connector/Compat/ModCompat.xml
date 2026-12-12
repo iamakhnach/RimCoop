@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   RimCoop: co-op compatibility of mods, shown in the game's mod list (tag at the end of each row).
-  status: Native (works as is) | Limited (works, with limits) | NeedsWork (desync until RimCoop supports it) | Unsupported.
+  status: Native (works as is) | Limited (works, with limits) |
+          CodeOnly (support written from the code, never run in a co-op game; green "✓?") | NeedsWork (desync until RimCoop supports it) | Unsupported.
   BEFORE setting or changing any status read docs/MOD-CHECK.md and go through all its points (settings storage included).
   Mods not listed here get an automatic verdict (no code / code not checked / suspicious calls found).
   Checked against the 1.6 assemblies of each mod, 2026-10-30 (RimCoop 0.18, protocol 42); updated in 0.24 (co-op QA run with mods) and 0.66 (Multiplayer Compatibility is no longer used).
@@ -153,7 +154,7 @@
     <note lang="Russian">Будут ли враги стрелять при бегстве, решает UnityEngine.Random — рассинхрон в боях с отступлением. Переключатель «стрелять на ходу» синхронизируется.</note>
     <note lang="English">Whether fleeing enemies shoot is decided by UnityEngine.Random: desync in fights where enemies flee. The "run and gun" toggle is synchronized.</note>
   </mod>
-  <mod packageId="Fuu.BloodAnimations" steamId="3228047321" status="Limited">
+  <mod packageId="Fuu.BloodAnimations" steamId="3228047321" status="CodeOnly">
     <name>Blood Animations</name>
     <note lang="Russian">Поддерживается (RimCoop 0.24): гильзы и брызги крови больше не влияют на общую случайность. В кооперативе кровь от летящих брызг не оставляет пятен (обычные пятна крови от ран остаются).</note>
     <note lang="English">Supported (RimCoop 0.24): casings and blood flecks no longer touch the shared random stream. In co-op, flying blood flecks leave no filth (normal blood filth from wounds stays).</note>
@@ -168,12 +169,12 @@
     <note lang="Russian">Полностью поддерживается (RimCoop 0.19). Синхронизированы: все инструменты (разрешить, запретить, срочно унести, добить, собрать зрелое) кликом, кнопками на вещах и перетаскиванием; «разрешить всё»; выборочная добыча; все пункты ПКМ-меню на кнопках приказов и горячая клавиша действия (с видимой областью, выделением и Shift/Ctrl того, кто нажал); охота отряда и её настройки. «Выделить похожие» меняет только ваше выделение. Список «срочно унести» у всех считается одинаково. Настройки, влияющие на игру (типы работ, навык и разрешение для «добить», охота отряда), сравниваются при подключении. Настройки выборочной добычи у каждого игрока свои.</note>
     <note lang="English">Fully supported (RimCoop 0.19). Synchronized: every tool (allow, forbid, haul urgently, finish off, harvest fully grown) by click, by buttons on things and by dragging; "allow all"; strip mining; every right-click menu action on order buttons and the context hotkey (with the area, selection and Shift/Ctrl of the player who used it); party hunting and its options. "Select similar" only changes your own selection. The urgent haul list is computed the same way everywhere. Settings that change the game (work types, finish-off skill and unforbid, party hunting) are compared on join. Strip-mine settings are personal.</note>
   </mod>
-  <mod packageId="kearril.ChooseWhereToLand" steamId="3537970831" status="Limited">
+  <mod packageId="kearril.ChooseWhereToLand" steamId="3537970831" status="CodeOnly">
     <name>Choose Where To Land</name>
     <note lang="Russian">Поддерживается с ограничением (RimCoop 0.24): в кооперативе выбор места не открывается, капсулы и шаттлы садятся рядом с колонией — как в моде при отмене выбора.</note>
     <note lang="English">Supported with a limit (RimCoop 0.24): in co-op the spot picker does not open; pods and shuttles land near the colony, as the mod does when the picker is cancelled.</note>
   </mod>
-  <mod packageId="radio14.PrisonerManagementPanel" steamId="3523828989" status="Limited">
+  <mod packageId="radio14.PrisonerManagementPanel" steamId="3523828989" status="CodeOnly">
     <name>Prisoner Management Panel</name>
     <note lang="Russian">Поддерживается с ограничением (RimCoop 0.24): окна мода у гостей только для просмотра, изменения хоста доходят до гостей перезагрузкой. Извлечение генов по расписанию идёт у всех одинаково, на всех картах колонии.</note>
     <note lang="English">Supported with a limit (RimCoop 0.24): the mod's windows are view-only for guests; the host's changes reach guests by a reload. Scheduled gene extraction runs the same everywhere, on every colony map.</note>
@@ -200,7 +201,7 @@
   </mod>
 
   <!-- ===== Synchronized by Multiplayer Compatibility modules (install it) ===== -->
-  <mod packageId="smashphil.vehicleframework" steamId="3014915404" status="Limited">
+  <mod packageId="smashphil.vehicleframework" steamId="3014915404" status="CodeOnly">
     <name>Vehicle Framework</name>
     <note lang="Russian">Поиск пути, который мод считает в других потоках, исправлен в RimCoop Connector; кнопки идут через общую синхронизацию. Сброс груза и установка улучшений со вкладок техники не синхронизированы. Проверено разбором кода, в кооп-игре не проверялось.</note>
     <note lang="English">The path finding the mod runs on other threads is fixed in RimCoop Connector; buttons go through the general synchronization. Dropping cargo and installing upgrades from the vehicle tabs are not synchronized. Checked by code only, not tested in a co-op game.</note>
@@ -315,12 +316,12 @@
     <note lang="Russian">Часть действий мода есть в каталоге синхронизации RimCoop Connector (перенесён из Multiplayer Compatibility, она не нужна). То, что она делала своим кодом, не перенесено. В кооп-игре не проверялось.</note>
     <note lang="English">Some of the mod's actions are in the RimCoop Connector sync catalogue (carried over from Multiplayer Compatibility, which is not needed). What it did with its own code is not carried over. Not tested in a co-op game.</note>
   </mod>
-  <mod packageId="petetimessix.simplesidearms" steamId="927155256" status="Limited">
+  <mod packageId="petetimessix.simplesidearms" steamId="927155256" status="CodeOnly">
     <name>Simple sidearms</name>
     <note lang="Russian">Поддерживается Connector (RimCoop 0.66): панель оружия, выбор и память оружия, основной режим. Проверено разбором кода (RimWorld 1.7, сборка мода под 1.6), в игре не запускалось.</note>
     <note lang="English">Supported by the Connector (RimCoop 0.66): the weapon panel, weapon choice and memory, the main weapon mode. Checked by code only (RimWorld 1.7, the mod's 1.6 build), not run in the game.</note>
   </mod>
-  <mod packageId="hatti.qualitybuilder" steamId="3512466087" status="Limited">
+  <mod packageId="hatti.qualitybuilder" steamId="3512466087" status="CodeOnly">
     <name>QualityBuilder Unofficial 1.6</name>
     <note lang="Russian">Кнопка мода — обычная команда, идёт через общую синхронизацию; designator тоже. Проверено разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">The mod's button is an ordinary command and goes through the general synchronization, as does its designator. Checked by code only (RimWorld 1.7), not tested in a co-op game.</note>
@@ -340,7 +341,7 @@
     <note lang="Russian">Отдельной поддержки в RimCoop Connector нет (Multiplayer Compatibility не нужна). Кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
     <note lang="English">No dedicated support in RimCoop Connector (Multiplayer Compatibility is not needed). Buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
   </mod>
-  <mod packageId="juanlopez2008.lightsout" steamId="2584269293" status="Limited">
+  <mod packageId="juanlopez2008.lightsout" steamId="2584269293" status="CodeOnly">
     <name>LightsOut</name>
     <note lang="Russian">Кнопка «не выключать» синхронизируется как обычная; вмешательства из интерфейса отложены до общей симуляции (RimCoop 0.66). Очередь выключения ламп не сохраняется в файл игры. Проверено разбором кода, в игре не запускалось.</note>
     <note lang="English">The "keep on" button is synchronized like any button; hooks reached from the interface wait for the shared simulation (RimCoop 0.66). The mod's shutoff queue is not saved with the game. Checked by code only, not run in the game.</note>
@@ -364,92 +365,92 @@
     <note lang="English">Supported by the Connector (RimCoop 0.63): the button sends one shared command, every player gets the same bills. Checked by reading the code and by a paired host + guest run on one Mac (RimWorld 1.7): the guest called the mod's methods, the result matched on the host, no desync. Clicks on the tab itself (editing fields, dragging) and Windows were not checked.</note>
   </mod>
 
-  <mod packageId="Andromeda.UsefulMarks" steamId="3506573327" status="Limited">
+  <mod packageId="Andromeda.UsefulMarks" steamId="3506573327" status="CodeOnly">
     <name>Useful Marks</name>
     <note lang="Russian">Сам объявляет синхронизацию через Multiplayer API. Connector (0.63) оставляет чтение настроек метки локальным. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Declares its own synchronization through the Multiplayer API. The Connector (0.63) keeps reading a mark's settings local. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.StackGap" steamId="3071298014" status="Limited">
+  <mod packageId="Andromeda.StackGap" steamId="3071298014" status="CodeOnly">
     <name>Stack gap</name>
     <note lang="Russian">Сам объявляет синхронизацию настроек склада через Multiplayer API. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Declares the synchronization of its storage settings through the Multiplayer API. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.NiceResearchTab" steamId="3773496046" status="Limited">
+  <mod packageId="Andromeda.NiceResearchTab" steamId="3773496046" status="CodeOnly">
     <name>Nice Research Tab</name>
     <note lang="Russian">Очередь исследований объявлена через Multiplayer API, выбор проекта идёт через общую синхронизацию. Отладочные кнопки мода не проверялись. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">The research queue is declared through the Multiplayer API, picking a project uses the general synchronization. The mod's debug buttons were not checked. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.PackableContainers" steamId="3079237715" status="Limited">
+  <mod packageId="Andromeda.PackableContainers" steamId="3079237715" status="CodeOnly">
     <name>Packable Containers</name>
     <note lang="Russian">Переключатель упаковки объявлен через Multiplayer API, остальное выполняется в симуляции. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">The packing toggle is declared through the Multiplayer API, the rest runs in the simulation. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.NicePlantsMenu" steamId="3685058533" status="Limited">
+  <mod packageId="Andromeda.NicePlantsMenu" steamId="3685058533" status="CodeOnly">
     <name>Nice Plants Menu</name>
     <note lang="Russian">Выбор растения идёт через общую синхронизацию. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Picking a plant uses the general synchronization. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.NoMoreWeaponsBloat" steamId="3069777660" status="Limited">
+  <mod packageId="Andromeda.NoMoreWeaponsBloat" steamId="3069777660" status="CodeOnly">
     <name>No more weapons bloat</name>
     <note lang="Russian">Работает внутри общей симуляции; настройки (Mod_*.xml) должны совпадать, RimCoop их сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Runs inside the shared simulation; the settings (Mod_*.xml) must match, RimCoop compares them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.FragileArmor" steamId="3545831987" status="Limited">
+  <mod packageId="Andromeda.FragileArmor" steamId="3545831987" status="CodeOnly">
     <name>Fragile Armor</name>
     <note lang="Russian">Работает внутри общей симуляции; настройки (Mod_*.xml) должны совпадать, RimCoop их сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Runs inside the shared simulation; the settings (Mod_*.xml) must match, RimCoop compares them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.Unburned" steamId="3538336699" status="Limited">
+  <mod packageId="Andromeda.Unburned" steamId="3538336699" status="CodeOnly">
     <name>Unburned</name>
     <note lang="Russian">Работает внутри общей симуляции; настройки (Mod_*.xml) должны совпадать, RimCoop их сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Runs inside the shared simulation; the settings (Mod_*.xml) must match, RimCoop compares them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.PawnQuickInfo" steamId="3078081326" status="Limited">
+  <mod packageId="Andromeda.PawnQuickInfo" steamId="3078081326" status="CodeOnly">
     <name>Pawn quick info</name>
     <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.LegendaryBoss" steamId="3538894636" status="Limited">
+  <mod packageId="Andromeda.LegendaryBoss" steamId="3538894636" status="CodeOnly">
     <name>Legendary Boss</name>
     <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.Busywork" steamId="3775253009" status="Limited">
+  <mod packageId="Andromeda.Busywork" steamId="3775253009" status="CodeOnly">
     <name>Busywork</name>
     <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.AmmoReadout" steamId="3788225671" status="Limited">
+  <mod packageId="Andromeda.AmmoReadout" steamId="3788225671" status="CodeOnly">
     <name>Ammo Readout</name>
     <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
-  <mod packageId="Andromeda.MilkyWay" steamId="3773448562" status="Limited">
+  <mod packageId="Andromeda.MilkyWay" steamId="3773448562" status="CodeOnly">
     <name>Milky Way</name>
     <note lang="Russian">Только интерфейс и отрисовка, общую игру не меняет. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
     <note lang="English">Interface and drawing only, does not change the shared game. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
   <!-- ===== Checked 2026-12-12 (RimCoop 0.66, by code) ===== -->
-  <mod packageId="telardo.RomanceOnTheRim" steamId="2654432921" status="Limited">
+  <mod packageId="telardo.RomanceOnTheRim" steamId="2654432921" status="CodeOnly">
     <name>Romance On The Rim</name>
     <note lang="Russian">Кнопка начала свадьбы в окне мода синхронизирована (RimCoop 0.66). Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
     <note lang="English">The wedding start button of the mod's window is synchronized (RimCoop 0.66). Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
 
-  <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="Limited">
+  <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="CodeOnly">
     <name>Worksites Expanded</name>
     <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны синхронизирована. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером.</note>
     <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned.</note>

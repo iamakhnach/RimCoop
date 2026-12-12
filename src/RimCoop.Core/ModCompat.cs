@@ -32,6 +32,8 @@ public enum ModCompatStatus {
  /// simulation and found nothing that gives different results on different computers.
  /// </summary>
  ScanOk = 8,
+ /// <summary>Support is written from the mod's code but has not been run in a co-op game yet.</summary>
+ CodeOnly = 9,
 }
 
 /// <summary>One mod of the compatibility list.</summary>
@@ -104,6 +106,7 @@ public sealed class ModCompatTable {
   switch ((text ?? "").Trim()) {
    case "Native": status = ModCompatStatus.Native; return true;
    case "Limited": status = ModCompatStatus.Limited; return true;
+   case "CodeOnly": status = ModCompatStatus.CodeOnly; return true;
    case "NeedsWork": status = ModCompatStatus.NeedsWork; return true;
    case "Unsupported": status = ModCompatStatus.Unsupported; return true;
    default: status = ModCompatStatus.Unchecked; return false;
