@@ -178,6 +178,9 @@ internal static class DialogSync {
   if (letterDialogs.TryGetValue(dialog, out id)) op = Op.LetterChoice;
   else if (simIds.TryGetValue(dialog, out id)) op = Op.TreeChoice;
   else return false;
+  // These run for the chooser alone: replayed, "main menu" threw every player out of the game, and
+  // "new wanderers" made pawns on one machine only (the window is the host's, HostOnlyWindows).
+  if (option.action != null && LeavesSharedGame(option.action)) return false;
   int index = curNode(dialog)?.options.IndexOf(option) ?? -1;
   if (index < 0) return false;
   if (!paths.TryGetValue(dialog, out var path)) paths[dialog] = path = new List<int>();
@@ -191,6 +194,15 @@ internal static class DialogSync {
   }
   if (option.link != null || option.linkLateBind != null) path.Add(index);
   return true;
+ }
+
+ /// <summary>The options of a lost or finished game: going to the main menu and choosing new wanderers.</summary>
+ static bool LeavesSharedGame(Action action) {
+  var method = action.Method;
+  if (method.DeclaringType == typeof(GenScene) && method.Name == nameof(GenScene.GoToMainMenu)) return true;
+  // The same two choices written as lambdas of the game's ending dialog and letter.
+  var owner = method.DeclaringType?.DeclaringType ?? method.DeclaringType;
+  return owner == typeof(GenGameEnd) || owner == typeof(ChoiceLetter_GameEnded);
  }
 
  static void Submit(Op op, int id, string option, int pawn = 0, string def = "", string stuff = "", int x = 0) {

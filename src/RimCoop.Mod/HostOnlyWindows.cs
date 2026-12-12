@@ -51,6 +51,12 @@ internal static class HostOnlyWindows {
    Log.Message("[RimCoop] Host opened " + window.GetType().Name + ": everyone continues from the host's game once the new map is made.");
    return true;
   }
+  // A replayed command opens windows for its sender alone, and these change the game as they open:
+  // inside the simulation they open for nobody.
+  if (Session.LockstepControllingClock && Session.InSimulation && Session.CurrentCommandScope != null && Applies(window)) {
+   Log.Warning("[RimCoop] " + window.GetType().Name + " was not opened by a shared command: only the host opens it, from the game's own screen.");
+   return false;
+  }
   if (!Session.LockstepControllingClock || Session.InSimulation || !Applies(window)) return true;
   if (!Session.Hosting) { Session.Notify("Only the host can do this in co-op; ask the host"); return false; }
   if (!open.Contains(window)) open.Add(window);
