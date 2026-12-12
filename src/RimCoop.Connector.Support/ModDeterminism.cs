@@ -180,8 +180,9 @@ public static class DeterminismShim {
  // ---- who is looking: nobody is asked inside the simulation, everyone is treated as watching ----
  /// <summary>Whether a window is open is this player's own screen (Vanilla Storytellers Expanded - Winston Waves held its waves back while one was): in the shared game nobody's windows count.</summary>
  public static bool AnyWindowAbsorbingAllInput(WindowStack stack, int site) => !Shared && stack.AnyWindowAbsorbingAllInput;
- public static bool ShouldSpawnMotesAtPos(Vector3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null : loc.ShouldSpawnMotesAt(map, drawOffscreen);
- public static bool ShouldSpawnMotesAtCell(IntVec3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null : loc.ShouldSpawnMotesAt(map, drawOffscreen);
+ // The game's check also refuses cells outside the map: a mod that spawns a mote itself after it relies on that.
+ public static bool ShouldSpawnMotesAtPos(Vector3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null && loc.ToIntVec3().InBounds(map) : loc.ShouldSpawnMotesAt(map, drawOffscreen);
+ public static bool ShouldSpawnMotesAtCell(IntVec3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null && loc.InBounds(map) : loc.ShouldSpawnMotesAt(map, drawOffscreen);
 
  // ---- clocks: the game's ticks inside the simulation ----
  static float TickSeconds => Find.TickManager.TicksGame / 60f;

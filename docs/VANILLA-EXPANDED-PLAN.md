@@ -251,3 +251,17 @@
 меньшим набором модов или перенести руками. Сырой файл: `QA/results/sync-dump/sync.txt`.
 
 **Проверка загрузчика (12.12.2026).** Игра на 1.7 без Multiplayer Compatibility, моды: Framework, Outposts, Insector, The Generator, Recycling, Genetics. Журнал: «Sync catalogue: 93 registrations», затем «71 sync methods, 4 sync fields, 18 sync delegates»; ненайденных нет. Что из этого синхронизируется по-настоящему между двумя игроками, не проверялось.
+
+## Повторный разбор 12.12.2026 (IL всех 117 модов)
+
+Сборки модов в `workshop-mods` отстали от Steam (Framework, Psycasts, Empire, Vehicles Expanded, Gravship): разбирать по
+копии из Steam. Исправлено в `ViewFixes.cs` и `ModDeterminism.cs` (см. CHANGELOG). Все записи каталога, кроме четырёх
+записей Fishing, находятся в нынешних сборках.
+
+Осталось без исправления:
+- Fishing: четыре лямбды каталога и модуль не подходят к нынешней версии мода, список рыб не синхронизируется.
+- Лямбды каталога записаны по порядковым номерам компилятора: после обновления мода номер может указать на другую
+  лямбду того же класса, и загрузчик этого не заметит. Нужна сверка при обновлениях.
+- Окна без синхронизации: Trading Expanded, Winston Waves (награды, счётчик), Hair Expanded, патрули и сервисы
+  Deserters; перетаскиваемая полоска корыта Ranching.
+- Отладочные действия Genetics (`SuperItemSpawner`, `SpawnPawnWithQuality`) берут карту в камере.
