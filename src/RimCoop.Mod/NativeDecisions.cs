@@ -197,9 +197,12 @@ public sealed class RimCoopSettings : ModSettings {
  public bool desyncLogs = true;
  /// <summary>This player only: RimCoop's picture as the main menu background.</summary>
  public bool menuBackground = true;
+ /// <summary>This player only: the game's debug log window drawn by RimCoop.</summary>
+ public bool prettyConsole = true;
  public override void ExposeData() {
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
+  Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref guestEditors, "guestEditors", true);
   Scribe_Values.Look(ref saveForEveryone, "saveForEveryone", false);

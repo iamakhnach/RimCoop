@@ -570,6 +570,23 @@
   <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Log.Info>Info</RimCoop.Log.Info>
+  <RimCoop.Log.Warnings>Warnings</RimCoop.Log.Warnings>
+  <RimCoop.Log.Errors>Errors</RimCoop.Log.Errors>
+  <RimCoop.Log.OnlyRimCoop>RimCoop only</RimCoop.Log.OnlyRimCoop>
+  <RimCoop.Log.Search>Search messages…</RimCoop.Log.Search>
+  <RimCoop.Log.Clear>Clear</RimCoop.Log.Clear>
+  <RimCoop.Log.CopyAll>Copy all</RimCoop.Log.CopyAll>
+  <RimCoop.Log.CopyOne>Copy</RimCoop.Log.CopyOne>
+  <RimCoop.Log.AutoOpen>Open on error</RimCoop.Log.AutoOpen>
+  <RimCoop.Log.PauseOnError>Pause on error</RimCoop.Log.PauseOnError>
+  <RimCoop.Log.Trace>Details:</RimCoop.Log.Trace>
+  <RimCoop.Log.NoMatches>No matching messages</RimCoop.Log.NoMatches>
+  <RimCoop.Log.Message>Message</RimCoop.Log.Message>
+  <RimCoop.Log.Warning>Warning</RimCoop.Log.Warning>
+  <RimCoop.Log.Error>Error</RimCoop.Log.Error>
+  <RimCoop.Settings.PrettyConsole>RimCoop style game console</RimCoop.Settings.PrettyConsole>
+  <RimCoop.Settings.PrettyConsoleTip>The debug log window with filters, search and colour marks. Turn it off to get the game's window back. Only on your screen.</RimCoop.Settings.PrettyConsoleTip>
   <RimCoop.Settings.MenuBackground>RimCoop screens: menu background and loading screens</RimCoop.Settings.MenuBackground>
   <RimCoop.Settings.MenuBackgroundTip>The mod's pictures and screens instead of the game's background and boxes in the main menu and on every loading (generating the planet and the map, loading and saving). Turn it off to get the game's own back. Only on your screen.</RimCoop.Settings.MenuBackgroundTip>
   <RimCoop.Battery.Charge>Device battery charge</RimCoop.Battery.Charge>

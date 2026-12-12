@@ -570,6 +570,23 @@
   <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу; щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Log.Info>Инфо</RimCoop.Log.Info>
+  <RimCoop.Log.Warnings>Предупреждения</RimCoop.Log.Warnings>
+  <RimCoop.Log.Errors>Ошибки</RimCoop.Log.Errors>
+  <RimCoop.Log.OnlyRimCoop>Только RimCoop</RimCoop.Log.OnlyRimCoop>
+  <RimCoop.Log.Search>Поиск по сообщениям…</RimCoop.Log.Search>
+  <RimCoop.Log.Clear>Очистить</RimCoop.Log.Clear>
+  <RimCoop.Log.CopyAll>Копировать всё</RimCoop.Log.CopyAll>
+  <RimCoop.Log.CopyOne>Копировать</RimCoop.Log.CopyOne>
+  <RimCoop.Log.AutoOpen>Открывать при ошибке</RimCoop.Log.AutoOpen>
+  <RimCoop.Log.PauseOnError>Пауза при ошибке</RimCoop.Log.PauseOnError>
+  <RimCoop.Log.Trace>Подробности:</RimCoop.Log.Trace>
+  <RimCoop.Log.NoMatches>Нет подходящих сообщений</RimCoop.Log.NoMatches>
+  <RimCoop.Log.Message>Сообщение</RimCoop.Log.Message>
+  <RimCoop.Log.Warning>Предупреждение</RimCoop.Log.Warning>
+  <RimCoop.Log.Error>Ошибка</RimCoop.Log.Error>
+  <RimCoop.Settings.PrettyConsole>Консоль игры в стиле RimCoop</RimCoop.Settings.PrettyConsole>
+  <RimCoop.Settings.PrettyConsoleTip>Окно журнала отладки с фильтрами, поиском и цветными метками. Выключите, чтобы вернуть окно игры. Только на вашем экране.</RimCoop.Settings.PrettyConsoleTip>
   <RimCoop.Settings.MenuBackground>Свои экраны RimCoop: фон меню и экраны загрузки</RimCoop.Settings.MenuBackground>
   <RimCoop.Settings.MenuBackgroundTip>Картинки и экраны мода вместо фона и окошек игры в главном меню и при любой загрузке (создание планеты и карты, загрузка и сохранение). Выключите, чтобы вернуть ванильные. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
   <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>

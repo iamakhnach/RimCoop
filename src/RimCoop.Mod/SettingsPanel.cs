@@ -82,6 +82,7 @@ internal static class SettingsPanel {
    BatteryCharge.Refresh();
    if (BatteryCharge.Present) Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
    Check(r, ref y, "Settings.MenuBackground", "Settings.MenuBackgroundTip", ref settings.menuBackground);
+   Check(r, ref y, "Settings.PrettyConsole", "Settings.PrettyConsoleTip", ref settings.prettyConsole);
    End(ref y, "Settings.Screen");
   } else if (tab == 1) {
    Begin(ref y, "Settings.Game");

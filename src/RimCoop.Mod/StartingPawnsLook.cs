@@ -15,6 +15,7 @@ namespace RimCoop {
 /// a framed character area with a plate behind the portrait. Drawing only: the pawns, the reordering
 /// and the page's buttons work as in the game.
 /// </summary>
+[StaticConstructorOnStartup]
 internal static class StartingPawnsLook {
  const float RowHeight = 60f, HeadHeight = 26f, HintHeight = 34f;
  static readonly Color Edge = new Color(1f, 1f, 1f, 0.11f), Well = new Color(0f, 0f, 0f, 0.25f);

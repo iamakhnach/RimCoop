@@ -11,6 +11,7 @@ using Verse;
 
 namespace RimCoop {
 [HarmonyPatch(typeof(GlobalControlsUtility), nameof(GlobalControlsUtility.DoTimespeedControls))]
+[StaticConstructorOnStartup]
 internal static class BatteryHud {
  internal const float RowHeight = 28f;
  const float Width = 92f, Height = 24f;

@@ -25,6 +25,7 @@ static class MenuBackgroundPatch {
 /// cannot be drawn, the game's own is.</summary>
 [PatchEarly]
 [HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.LongEventsOnGUI))]
+[StaticConstructorOnStartup]
 static class LoadingBackgroundPatch {
  internal static bool Drawing;
  static Texture2D? picture;

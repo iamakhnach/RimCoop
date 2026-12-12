@@ -15,6 +15,7 @@ namespace RimCoop {
 /// Click or drag moves the camera, right click pings for everyone, the wheel and +/- zoom. Only reads the
 /// game and only on this player's screen; a ping goes through the same command as Alt + click.
 /// </summary>
+[StaticConstructorOnStartup]
 internal static class MiniMap {
  static readonly float[] Sizes = { 180f, 240f, 320f };
  const float Pad = 10f, Header = 38f, Tiles = 50f, Bar = 30f, Chip = 28f, Space = 8f;

@@ -1,0 +1,254 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Text;
+using HarmonyLib;
+using LudeonTK;
+using UnityEngine;
+using Verse;
+using static RimCoop.CoopUi;
+
+namespace RimCoop {
+/// <summary>
+/// The game's debug log window drawn anew: filters with counts, a search box, RimCoop's lines only, a colour stripe per
+/// kind, repeat badges and a details pane with its own copy button. Everything the game's window does is kept (clear,
+/// copy all, trace size, auto-open, pause on error, the draggable details pane, selectable text), and it uses the game's
+/// own state, so auto-open and "show the last error" work as before. Only on this player's screen. With the setting off,
+/// or if drawing fails, the game's window is drawn.
+/// </summary>
+[HarmonyPatch(typeof(EditWindow_Log), nameof(EditWindow_Log.DoWindowContents))]
+static class LogConsolePatch {
+ static bool failed;
+
+ static bool Prefix(Rect inRect) {
+  if (failed || !RimCoopSettings.Current.prettyConsole) return true;
+  var anchor = Text.Anchor; var font = Text.Font; var color = GUI.color;
+  try { LogConsole.Draw(inRect); return false; }
+  catch (Exception e) {
+   // An "ExitGUIException" is Unity's own way out of a frame, not a failure.
+   if (e is ExitGUIException) throw;
+   failed = true;
+   Log.Warning("[RimCoop] The console could not be drawn, the game's own is used: " + e);
+   return true;
+  } finally { Text.Anchor = anchor; Text.Font = font; GUI.color = color; }
+ }
+}
+
+[StaticConstructorOnStartup]
+internal static class LogConsole {
+ static readonly AccessTools.FieldRef<LogMessage?> selected = AccessTools.StaticFieldRefAccess<LogMessage?>(AccessTools.Field(typeof(EditWindow_Log), "selectedMessage"));
+ static readonly AccessTools.FieldRef<Vector2> listScroll = AccessTools.StaticFieldRefAccess<Vector2>(AccessTools.Field(typeof(EditWindow_Log), "messagesScrollPosition"));
+ static readonly AccessTools.FieldRef<Vector2> detailScroll = AccessTools.StaticFieldRefAccess<Vector2>(AccessTools.Field(typeof(EditWindow_Log), "detailsScrollPosition"));
+ static readonly AccessTools.FieldRef<float> detailHeight = AccessTools.StaticFieldRefAccess<float>(AccessTools.Field(typeof(EditWindow_Log), "detailsPaneHeight"));
+ static readonly AccessTools.FieldRef<bool> autoOpen = AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(EditWindow_Log), "canAutoOpen"));
+ static readonly AccessTools.FieldRef<bool> showErrors = AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(EditWindow_Log), "showErrors"));
+ static readonly AccessTools.FieldRef<bool> showWarnings = AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(EditWindow_Log), "showWarnings"));
+ static readonly AccessTools.FieldRef<bool> showMessages = AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(EditWindow_Log), "showMessages"));
+ static readonly MethodInfo? clearAll = AccessTools.Method(typeof(EditWindow_Log), "ClearAll");
+
+ static readonly Color InfoColor = new Color(0.55f, 0.66f, 0.78f);
+ static readonly Color WarnColor = new Color(0.98f, 0.79f, 0.28f);
+ static readonly Color ErrorColor = new Color(0.96f, 0.40f, 0.38f);
+ static readonly Color Ink = new Color(0.90f, 0.90f, 0.92f);
+
+ static string search = "";
+ static bool onlyRimCoop, dragging;
+ static float viewHeight, heightsWidth;
+ static int lastCount;
+ static LogMessage? lastNewest;
+ static readonly Dictionary<LogMessage, float> heights = new Dictionary<LogMessage, float>();
+
+ static Color ColorOf(LogMessageType type) => type == LogMessageType.Error ? ErrorColor : type == LogMessageType.Warning ? WarnColor : InfoColor;
+
+ internal static void Draw(Rect rect) {
+  var all = Log.Messages.ToList();
+  int infos = 0, warns = 0, errors = 0;
+  foreach (var m in all) if (m.type == LogMessageType.Error) errors++; else if (m.type == LogMessageType.Warning) warns++; else infos++;
+
+  // First line: what is shown. Kinds with their counts, then the search.
+  float x = rect.x, y = rect.y;
+  if (Chip(ref x, y, T("Log.Info") + "  " + infos, showMessages(), InfoColor)) showMessages() = !showMessages();
+  if (Chip(ref x, y, T("Log.Warnings") + "  " + warns, showWarnings(), WarnColor)) showWarnings() = !showWarnings();
+  if (Chip(ref x, y, T("Log.Errors") + "  " + errors, showErrors(), ErrorColor)) showErrors() = !showErrors();
+  if (Chip(ref x, y, T("Log.OnlyRimCoop"), onlyRimCoop, Accent)) onlyRimCoop = !onlyRimCoop;
+  var box = new Rect(x + 6f, y, Mathf.Max(80f, rect.xMax - x - 6f - (search.Length > 0 ? 30f : 0f)), 28f);
+  Text.Font = GameFont.Small;
+  search = Widgets.TextField(box, search);
+  if (search.Length == 0) {
+   GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+   Widgets.Label(new Rect(box.x + 8f, box.y, box.width - 8f, box.height), T("Log.Search"));
+   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  } else { float cx = box.xMax + 4f; if (Chip(ref cx, y, "×", false, Accent, 26f)) { search = ""; GUI.FocusControl(null); } }
+
+  // Second line: what can be done.
+  y += 34f; x = rect.x;
+  if (Chip(ref x, y, T("Log.Clear"), false, Accent)) { Log.Clear(); clearAll?.Invoke(null, null); heights.Clear(); }
+  if (Chip(ref x, y, T("Log.CopyAll"), false, Accent)) CopyAll(all);
+  x += 14f;
+  if (Chip(ref x, y, T("Log.AutoOpen"), autoOpen(), Accent)) autoOpen() = !autoOpen();
+  if (Chip(ref x, y, T("Log.PauseOnError"), DebugSettings.pauseOnError, Accent)) DebugSettings.pauseOnError = !DebugSettings.pauseOnError;
+  x += 14f;
+  GUI.color = Subtle; Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleLeft;
+  float lw = Text.CalcSize(T("Log.Trace")).x + 6f;
+  Widgets.Label(new Rect(x, y, lw, 28f), T("Log.Trace"));
+  x += lw; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
+  foreach (var (name, size) in new[] { ("S", 100f), ("M", 300f), ("L", 700f) })
+   if (Chip(ref x, y, name, Mathf.Abs(detailHeight() - size) < 1f, Accent, 30f)) detailHeight() = size;
+  y += 36f;
+
+  var shown = all.Where(Visible).ToList();
+  var sel = selected();
+  if (sel != null && !shown.Contains(sel)) { selected() = sel = null; }
+  var body = new Rect(rect.x, y, rect.width, rect.yMax - y);
+  float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
+  Listing(new Rect(body.x, body.y, body.width, body.height - details - (sel == null ? 0f : 8f)), shown);
+  if (sel != null) Details(new Rect(body.x, body.yMax - details, body.width, details), sel, body);
+ }
+
+ static bool Visible(LogMessage m) {
+  if (m.type == LogMessageType.Error ? !showErrors() : m.type == LogMessageType.Warning ? !showWarnings() : !showMessages()) return false;
+  if (onlyRimCoop && (m.text ?? "").IndexOf("RimCoop", StringComparison.OrdinalIgnoreCase) < 0) return false;
+  return search.Length == 0 || (m.text ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
+ }
+
+ /// <summary>A toggle or button: lit in its colour when on. Moves <paramref name="x"/> past it.</summary>
+ static bool Chip(ref float x, float y, string label, bool on, Color color, float width = 0f) {
+  Text.Font = GameFont.Tiny;
+  if (width <= 0f) width = Text.CalcSize(label).x + 22f;
+  var r = new Rect(x, y, width, 28f);
+  x += width + 4f;
+  bool over = Mouse.IsOver(r);
+  Widgets.DrawBoxSolid(r, on ? new Color(color.r, color.g, color.b, over ? 0.30f : 0.20f) : new Color(1f, 1f, 1f, over ? 0.11f : 0.05f));
+  if (on) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax - 2f, r.width, 2f), color);
+  GUI.color = on ? Color.white : new Color(0.75f, 0.75f, 0.77f);
+  Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, label);
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
+  return Widgets.ButtonInvisible(r);
+ }
+
+ const float TimeW = 62f, TextLeft = 82f, BadgeW = 46f, MaxRow = 46f;
+
+ /// <summary>The message's time, which the game keeps to itself: read from its full line, "[hh:mm:ss] text".</summary>
+ static string TimeOf(LogMessage m) {
+  var line = m.ToString();
+  int open = line.IndexOf('[');
+  return open >= 0 && line.Length >= open + 10 && line[open + 9] == ']' ? line.Substring(open + 1, 8) : "";
+ }
+
+ static string Short(LogMessage m) { var t = m.text ?? ""; return t.Length > 600 ? t.Substring(0, 600) : t; }
+
+ /// <summary>The mod's own tag at the start of a line, in the mod's colour.</summary>
+ static string Tagged(string text) {
+  if (!text.StartsWith("[RimCoop", StringComparison.Ordinal)) return text;
+  int end = text.IndexOf(']');
+  return end < 0 ? text : text.Substring(0, end + 1).Colorize(Accent) + text.Substring(end + 1);
+ }
+
+ static void Listing(Rect r, List<LogMessage> shown) {
+  Widgets.DrawBoxSolid(r, new Color(0f, 0f, 0f, 0.22f));
+  float width = r.width - 16f, textWidth = width - TextLeft - BadgeW - 6f;
+  if (Mathf.Abs(width - heightsWidth) > 0.5f || heights.Count > 4000) { heights.Clear(); heightsWidth = width; }
+  Text.Font = GameFont.Tiny;
+  float total = 0f;
+  foreach (var m in shown) {
+   if (!heights.TryGetValue(m, out float h)) heights[m] = h = Mathf.Clamp(Text.CalcHeight(Short(m), textWidth) + 8f, 26f, MaxRow);
+   total += h;
+  }
+  // New lines arrived while the list stood at its end: follow them.
+  var newest = shown.Count > 0 ? shown[shown.Count - 1] : null;
+  if ((newest != lastNewest || shown.Count != lastCount) && listScroll().y >= viewHeight - r.height - 30f) listScroll().y = Mathf.Max(0f, total - r.height);
+  lastNewest = newest; lastCount = shown.Count; viewHeight = total;
+
+  if (shown.Count == 0) {
+   GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleCenter; Text.Font = GameFont.Small;
+   Widgets.Label(r, T("Log.NoMatches"));
+   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   return;
+  }
+  Widgets.BeginScrollView(r, ref listScroll(), new Rect(0f, 0f, width, total));
+  float top = 0f, from = listScroll().y - MaxRow, to = listScroll().y + r.height;
+  for (int i = 0; i < shown.Count; i++) {
+   var m = shown[i];
+   float h = heights[m];
+   var row = new Rect(0f, top, width, h);
+   top += h;
+   if (row.y < from || row.y > to) continue;
+   var kind = ColorOf(m.type);
+   bool isSelected = selected() == m;
+   if (isSelected) Widgets.DrawBoxSolid(row, new Color(Accent.r, Accent.g, Accent.b, 0.20f));
+   else if (m.type == LogMessageType.Error) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.10f));
+   else if (m.type == LogMessageType.Warning) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.06f));
+   else if (i % 2 == 1) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.03f));
+   if (Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.05f));
+   Widgets.DrawBoxSolid(new Rect(row.x, row.y + 1f, 3f, row.height - 2f), kind);
+   Text.Font = GameFont.Tiny;
+   GUI.color = Subtle;
+   Widgets.Label(new Rect(10f, row.y + 4f, TimeW, 20f), TimeOf(m));
+   GUI.color = m.type == LogMessageType.Message ? Ink : Color.Lerp(kind, Color.white, 0.25f);
+   Widgets.Label(new Rect(TextLeft, row.y + 4f, textWidth, row.height - 6f), Tagged(Short(m)));
+   if (m.repeats > 1) {
+    var badge = new Rect(width - BadgeW, row.y + 4f, BadgeW - 6f, 18f);
+    Widgets.DrawBoxSolid(badge, new Color(kind.r, kind.g, kind.b, 0.28f));
+    GUI.color = Color.white; Text.Anchor = TextAnchor.MiddleCenter;
+    Widgets.Label(badge, "×" + m.repeats);
+    Text.Anchor = TextAnchor.UpperLeft;
+   }
+   GUI.color = Color.white;
+   if (Event.current.type == EventType.MouseDown && Mouse.IsOver(row)) {
+    if (Event.current.button == 1) selected() = null;
+    else if (selected() != m) { selected() = m; detailScroll() = Vector2.zero; GUI.FocusControl(null); }
+    Event.current.Use();
+   }
+  }
+  Widgets.EndScrollView();
+  Text.Font = GameFont.Small;
+ }
+
+ static void Details(Rect r, LogMessage m, Rect body) {
+  // The line above the pane is dragged to size it, as in the game's window.
+  var grip = new Rect(r.x, r.y - 8f, r.width, 8f);
+  Widgets.DrawBoxSolid(new Rect(grip.x, grip.center.y - 1f, grip.width, 2f), Mouse.IsOver(grip) || dragging ? Accent : new Color(1f, 1f, 1f, 0.12f));
+  var e = Event.current;
+  if (e.type == EventType.MouseDown && Mouse.IsOver(grip)) { dragging = true; e.Use(); }
+  if (e.rawType == EventType.MouseUp) dragging = false;
+  if (dragging) detailHeight() = Mathf.Clamp(Mathf.Round(body.yMax - e.mousePosition.y), 60f, Mathf.Max(60f, body.height - 80f));
+
+  Widgets.DrawBoxSolid(r, new Color(0f, 0f, 0f, 0.35f));
+  var kind = ColorOf(m.type);
+  Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), kind);
+  float x = r.x + 10f;
+  Text.Font = GameFont.Tiny; GUI.color = kind; Text.Anchor = TextAnchor.MiddleLeft;
+  string head = T(m.type == LogMessageType.Error ? "Log.Error" : m.type == LogMessageType.Warning ? "Log.Warning" : "Log.Message") + " · " + TimeOf(m) + (m.repeats > 1 ? " · ×" + m.repeats : "");
+  float hw = Text.CalcSize(head).x + 10f;
+  Widgets.Label(new Rect(x, r.y + 2f, hw, 28f), head);
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  float bx = r.xMax - Text.CalcSize(T("Log.CopyOne")).x - 26f;
+  if (Chip(ref bx, r.y + 3f, T("Log.CopyOne"), false, Accent)) GUIUtility.systemCopyBuffer = m.text + "\n" + m.StackTrace;
+
+  var area = new Rect(r.x + 8f, r.y + 34f, r.width - 12f, r.height - 38f);
+  if (area.height <= 0f) return;
+  string full = m.text + "\n\n" + m.StackTrace;
+  if (full.Length > 15000) full = full.Substring(0, 15000);
+  var style = new GUIStyle(Text.CurTextAreaReadOnlyStyle) { wordWrap = true };
+  float vw = area.width - 16f;
+  float th = Mathf.Max(area.height, style.CalcHeight(new GUIContent(full), vw) + 8f);
+  Widgets.BeginScrollView(area, ref detailScroll(), new Rect(0f, 0f, vw, th));
+  GUI.TextArea(new Rect(0f, 0f, vw, th), full, style);
+  Widgets.EndScrollView();
+  Text.Font = GameFont.Small;
+ }
+
+ static void CopyAll(List<LogMessage> all) {
+  var sb = new StringBuilder();
+  foreach (var m in all) {
+   if (sb.Length != 0) sb.AppendLine();
+   sb.AppendLine(m.ToString());
+   sb.Append(m.StackTrace);
+   if (sb.Length > 0 && sb[sb.Length - 1] != '\n') sb.AppendLine();
+  }
+  GUIUtility.systemCopyBuffer = sb.ToString();
+ }
+}
+}
