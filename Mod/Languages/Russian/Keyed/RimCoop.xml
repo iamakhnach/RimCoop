@@ -574,6 +574,11 @@
   <RimCoop.Log.Time>Время</RimCoop.Log.Time>
   <RimCoop.Log.Shown>Показано {0} из {1}</RimCoop.Log.Shown>
   <RimCoop.Log.Hint>Клик по строке — подробности, правый клик — закрыть</RimCoop.Log.Hint>
+  <RimCoop.Log.Source>Источник</RimCoop.Log.Source>
+  <RimCoop.Log.Mods>модов: {0}</RimCoop.Log.Mods>
+  <RimCoop.Log.ToEnd>↓ В конец</RimCoop.Log.ToEnd>
+  <RimCoop.Log.Show>Показать</RimCoop.Log.Show>
+  <RimCoop.Log.LastError>Последняя ошибка:</RimCoop.Log.LastError>
   <RimCoop.Log.Info>Инфо</RimCoop.Log.Info>
   <RimCoop.Log.Warnings>Предупреждения</RimCoop.Log.Warnings>
   <RimCoop.Log.Errors>Ошибки</RimCoop.Log.Errors>

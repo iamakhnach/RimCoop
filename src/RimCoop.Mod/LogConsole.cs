@@ -24,11 +24,12 @@ static class LogConsolePatch {
  static bool Prefix(EditWindow_Log __instance, Rect inRect) {
   if (failed || !RimCoopSettings.Current.prettyConsole) return true;
   var anchor = Text.Anchor; var font = Text.Font; var color = GUI.color;
-  try { __instance.optionalTitle = T("Log.Title"); LogConsole.Draw(inRect); return false; }
+  try { __instance.optionalTitle = null; LogConsole.Draw(inRect); return false; }
   catch (Exception e) {
    // An "ExitGUIException" is Unity's own way out of a frame, not a failure.
    if (e is ExitGUIException) throw;
    failed = true;
+   __instance.optionalTitle = "Debug log";
    Log.Warning("[RimCoop] The console could not be drawn, the game's own is used: " + e);
    return true;
   } finally { Text.Anchor = anchor; Text.Font = font; GUI.color = color; }
@@ -52,6 +53,8 @@ internal static class LogConsole {
  static readonly Color ErrorColor = new Color(0.96f, 0.40f, 0.38f);
  static readonly Color Ink = new Color(0.90f, 0.90f, 0.92f);
 
+ static LogMessage? jumpTo;
+ static bool atEnd = true, toEnd;
  static string search = "";
  static bool onlyRimCoop, dragging;
  static float viewHeight, heightsWidth;
@@ -66,10 +69,12 @@ internal static class LogConsole {
   int infos = 0, warns = 0, errors = 0;
   foreach (var m in all) if (m.type == LogMessageType.Error) errors++; else if (m.type == LogMessageType.Warning) warns++; else infos++;
 
+  Header(new Rect(rect.x, rect.y, rect.width - 34f, 46f));
+  rect.yMin += 54f;
+
   // The toolbar card: what is shown on the first line, what can be done on the second.
   var bar = new Rect(rect.x, rect.y, rect.width, 84f);
   Widgets.DrawBoxSolid(bar, new Color(1f, 1f, 1f, 0.035f));
-  Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width, 2f), Accent);
   float x = bar.x + 8f, y = bar.y + 10f, right = bar.xMax - 8f;
   if (Chip(ref x, y, T("Log.Info") + "  " + infos, showMessages(), InfoColor)) showMessages() = !showMessages();
   if (Chip(ref x, y, T("Log.Warnings") + "  " + warns, showWarnings(), WarnColor)) showWarnings() = !showWarnings();
@@ -109,6 +114,9 @@ internal static class LogConsole {
   }
   y = bar.yMax + 8f;
 
+  var error = errors > 0 ? all.LastOrDefault(m => m.type == LogMessageType.Error) : null;
+  if (error != null) { ErrorBanner(new Rect(rect.x, y, rect.width, 30f), error); y += 38f; }
+
   var shown = all.Where(Visible).ToList();
   var sel = selected();
   if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
@@ -119,6 +127,11 @@ internal static class LogConsole {
   Widgets.Label(foot, T("Log.Shown", shown.Count.ToString(), all.Count.ToString()));
   Text.Anchor = TextAnchor.MiddleRight;
   Widgets.Label(foot, T("Log.Hint"));
+  if (!atEnd) {
+   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   float ex = foot.x + 160f;
+   if (Chip(ref ex, foot.y - 3f, T("Log.ToEnd"), true, Accent)) toEnd = true;
+  }
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
   float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
   Listing(new Rect(body.x, body.y, body.width, body.height - details - (sel == null ? 0f : 8f)), shown);
@@ -147,7 +160,7 @@ internal static class LogConsole {
   return Widgets.ButtonInvisible(r);
  }
 
- const float TimeW = 62f, TextLeft = 86f, BadgeW = 46f, MaxRow = 50f;
+ const float TimeW = 62f, SourceLeft = 82f, SourceW = 118f, TextLeft = 210f, BadgeW = 46f, MaxRow = 50f;
 
  /// <summary>The message's time, which the game keeps to itself: read from its full line, "[hh:mm:ss] text".</summary>
  static string TimeOf(LogMessage m) {
@@ -161,11 +174,65 @@ internal static class LogConsole {
 
  static string Short(LogMessage m) { var t = m.text ?? ""; return t.Length > 600 ? t.Substring(0, 600) : t; }
 
- /// <summary>The mod's own tag at the start of a line, in the mod's colour.</summary>
- static string Tagged(string text) {
-  if (!text.StartsWith("[RimCoop", StringComparison.Ordinal)) return text;
-  int end = text.IndexOf(']');
-  return end < 0 ? text : text.Substring(0, end + 1).Colorize(Accent) + text.Substring(end + 1);
+ /// <summary>A line without its "[who]" tag, and who wrote it (the game when there is no tag).</summary>
+ static string Body(LogMessage m, out string source) {
+  var text = Short(m);
+  int end = text.StartsWith("[", StringComparison.Ordinal) ? text.IndexOf(']') : -1;
+  if (end < 2 || end > 40) { source = "RimWorld"; return text; }
+  source = text.Substring(1, end - 1);
+  return text.Substring(end + 1).TrimStart();
+ }
+
+ static void Pill(Rect r, string source) {
+  bool ours = source.StartsWith("RimCoop", StringComparison.Ordinal);
+  var color = ours ? Accent : source == "RimWorld" ? new Color(0.62f, 0.62f, 0.66f) : InfoColor;
+  Text.Font = GameFont.Tiny;
+  var pill = new Rect(r.x, r.y, Mathf.Min(r.width, Text.CalcSize(source).x + 14f), r.height);
+  Widgets.DrawBoxSolid(pill, new Color(color.r, color.g, color.b, 0.16f));
+  GUI.color = color; Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(pill, source.Truncate(pill.width - 4f));
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  if (Mouse.IsOver(pill)) TooltipHandler.TipRegion(pill, source);
+ }
+
+ /// <summary>What is searched for, lit inside the line.</summary>
+ static string Marked(string text) {
+  if (search.Length == 0 || text.IndexOf('<') >= 0) return text;
+  var sb = new StringBuilder();
+  int from = 0, at;
+  while ((at = text.IndexOf(search, from, StringComparison.OrdinalIgnoreCase)) >= 0) {
+   sb.Append(text, from, at - from).Append("<color=#ffd24a>").Append(text, at, search.Length).Append("</color>");
+   from = at + search.Length;
+  }
+  return sb.Append(text, from, text.Length - from).ToString();
+ }
+
+ static void Header(Rect r) {
+  LoadingMascot.Draw(new Rect(r.x, r.y, 56f, r.height), LoadingMascot.Scene.Signal);
+  Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperLeft;
+  Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
+  Text.Font = GameFont.Tiny; GUI.color = Subtle;
+  Widgets.Label(new Rect(r.x + 66f, r.y + 27f, r.width - 66f, 20f), "RimWorld " + RimWorld.VersionControl.CurrentVersionStringWithRev + " · " + T("Log.Mods", LoadedModManager.RunningModsListForReading.Count.ToString()));
+  GUI.color = Color.white; Text.Font = GameFont.Small;
+  Widgets.DrawBoxSolid(new Rect(r.x, r.yMax + 2f, r.width + 34f, 2f), Accent);
+ }
+
+ /// <summary>The newest error, in sight wherever the list is scrolled; "Show" goes to it.</summary>
+ static void ErrorBanner(Rect r, LogMessage error) {
+  Widgets.DrawBoxSolid(r, new Color(ErrorColor.r, ErrorColor.g, ErrorColor.b, 0.16f));
+  Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), ErrorColor);
+  Text.Font = GameFont.Tiny;
+  float bx = r.xMax - Text.CalcSize(T("Log.Show")).x - 28f;
+  float textWidth = bx - r.x - 18f;
+  var first = (error.text ?? "").Split('\n')[0];
+  if (first.Length > 300) first = first.Substring(0, 300);
+  GUI.color = Color.Lerp(ErrorColor, Color.white, 0.45f); Text.Anchor = TextAnchor.MiddleLeft;
+  Widgets.Label(new Rect(r.x + 12f, r.y, textWidth, r.height), (T("Log.LastError") + " " + first).Truncate(textWidth));
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  if (Chip(ref bx, r.y + 1f, T("Log.Show"), true, ErrorColor)) {
+   showErrors() = true; search = ""; onlyRimCoop = false;
+   selected() = error; detailScroll() = Vector2.zero; jumpTo = error;
+  }
  }
 
  static void Listing(Rect r, List<LogMessage> shown) {
@@ -174,6 +241,7 @@ internal static class LogConsole {
   Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
   Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   Widgets.Label(new Rect(columns.x + 12f, columns.y, TimeW, columns.height), T("Log.Time"));
+  Widgets.Label(new Rect(columns.x + SourceLeft, columns.y, SourceW, columns.height), T("Log.Source"));
   Widgets.Label(new Rect(columns.x + TextLeft, columns.y, columns.width - TextLeft, columns.height), T("Log.Message"));
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
   var frame = r;
@@ -183,13 +251,20 @@ internal static class LogConsole {
   Text.Font = GameFont.Tiny;
   float total = 0f;
   foreach (var m in shown) {
-   if (!heights.TryGetValue(m, out float h)) heights[m] = h = Mathf.Clamp(Text.CalcHeight(Short(m), textWidth) + 12f, 30f, MaxRow);
+   if (!heights.TryGetValue(m, out float h)) heights[m] = h = Mathf.Clamp(Text.CalcHeight(Body(m, out _), textWidth) + 12f, 30f, MaxRow);
    total += h;
   }
   // New lines arrived while the list stood at its end: follow them.
   var newest = shown.Count > 0 ? shown[shown.Count - 1] : null;
   if ((newest != lastNewest || shown.Count != lastCount) && listScroll().y >= viewHeight - r.height - 30f) listScroll().y = Mathf.Max(0f, total - r.height);
   lastNewest = newest; lastCount = shown.Count; viewHeight = total;
+  if (toEnd) { listScroll().y = Mathf.Max(0f, total - r.height); toEnd = false; }
+  if (jumpTo != null) {
+   float at = 0f;
+   foreach (var m in shown) { if (m == jumpTo) { listScroll().y = Mathf.Clamp(at - r.height / 3f, 0f, Mathf.Max(0f, total - r.height)); break; } at += heights[m]; }
+   jumpTo = null;
+  }
+  atEnd = listScroll().y >= total - r.height - 30f;
 
   if (shown.Count == 0) {
    GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleCenter; Text.Font = GameFont.Small;
@@ -217,7 +292,8 @@ internal static class LogConsole {
    GUI.color = Subtle;
    Widgets.Label(new Rect(12f, row.y + 6f, TimeW, 20f), TimeOf(m));
    GUI.color = m.type == LogMessageType.Message ? Ink : Color.Lerp(kind, Color.white, 0.25f);
-   Widgets.Label(new Rect(TextLeft, row.y + 6f, textWidth, row.height - 8f), Tagged(Short(m)));
+   Widgets.Label(new Rect(TextLeft, row.y + 6f, textWidth, row.height - 8f), Marked(Body(m, out string source)));
+   Pill(new Rect(SourceLeft, row.y + 5f, SourceW, 20f), source);
    if (m.repeats > 1) {
     var badge = new Rect(width - BadgeW, row.y + 6f, BadgeW - 6f, 18f);
     Widgets.DrawBoxSolid(badge, new Color(kind.r, kind.g, kind.b, 0.28f));
