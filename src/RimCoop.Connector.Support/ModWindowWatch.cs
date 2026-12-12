@@ -157,7 +157,7 @@ internal static class ModWindowWatch {
  }
 
  /// <summary>Mods known to edit the game everywhere from their windows (Character Editor, Prisoner Management Panel): guests only look, the host's changes reach guests by a reload.</summary>
- static readonly string[] BuiltInReadOnly = { "CharacterEditor.", "MapPreview.", "PrisonerManagementPanel." };
+ static readonly string[] BuiltInReadOnly = { "CharacterEditor.", "PrisonerManagementPanel." };
 
  static readonly Type[] NotRoots = { typeof(string), typeof(Type), typeof(Delegate), typeof(UnityEngine.Object), typeof(Def), typeof(Window), typeof(Texture), typeof(MemberInfo) };
 

@@ -144,11 +144,11 @@ static class CommonSenseUnloadPatch {
  }
 
  /// <summary>Multiplayer Compatibility watches the same field (and syncs the menu options): it sends the change.</summary>
- static bool ByMpCompat => MpApi.MpBridge.FieldSyncedByMod("CommonSense.CompUnloadChecker", "ShouldUnload");
+ static bool ByModSync => MpApi.MpBridge.FieldSyncedByMod("CommonSense.CompUnloadChecker", "ShouldUnload");
 
  // The gear tab row may create the comp while it draws (its value then starts unmarked).
  static void Postfix(object __instance, object[] __args, bool __state) {
-  if (!MpApi.MpBridge.Capturing || ByMpCompat) return;
+  if (!MpApi.MpBridge.Capturing || ByModSync) return;
   GearMarkSupport.SendUnloadIfChanged(GearMarkSupport.UnloadCompOf(Item(__instance, __args)), __state);
  }
 }

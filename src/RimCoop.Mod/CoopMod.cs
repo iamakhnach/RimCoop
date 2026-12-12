@@ -200,11 +200,8 @@ public static partial class Session {
   return fingerprint;
  }
 
- /// <summary>Mods with "multiplayer" in their id that may run next to RimCoop: Multiplayer Compatibility only uses the
- /// Multiplayer API, which RimCoop hosts (MpApi/MpBridge.cs); its lookups of the Multiplayer mod's internals fail softly.</summary>
- static readonly HashSet<string> MultiplayerFriendly=new HashSet<string>(StringComparer.OrdinalIgnoreCase){"rwmt.multiplayercompatibility"};
  /// <summary>Name of an active mod that is another multiplayer implementation (the Multiplayer mod itself and the like), or null.</summary>
- internal static string? ConflictingMultiplayerMod()=>LoadedModManager.RunningModsListForReading.FirstOrDefault(m=>m.PackageId.IndexOf("multiplayer",StringComparison.OrdinalIgnoreCase)>=0&&!MultiplayerFriendly.Contains(m.PackageIdPlayerFacing))?.Name;
+ internal static string? ConflictingMultiplayerMod()=>LoadedModManager.RunningModsListForReading.FirstOrDefault(m=>m.PackageId.IndexOf("multiplayer",StringComparison.OrdinalIgnoreCase)>=0)?.Name;
 
  public static void Host(string address,int port,string token){
   DevTools.ResetForSession();

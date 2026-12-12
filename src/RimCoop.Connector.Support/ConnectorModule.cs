@@ -27,8 +27,8 @@ public static class ConnectorModule {
 #endif
   };
   ModHooks.StartupCheck = () => {
-   // RimCoop's own list of what mods synchronize, unless Multiplayer Compatibility is there with its own.
-   if (!ModSupport.Active(MultiplayerCompatSupport.PackageId)) MpApi.MpBridge.LoadCatalog();
+   // RimCoop's own list of what mods synchronize.
+   MpApi.MpBridge.LoadCatalog();
    MpApi.MpBridge.CheckEnabled();
   };
   ModHooks.SimulationBatch = ModDeterminism.BeginBatch;

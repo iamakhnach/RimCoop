@@ -25,10 +25,10 @@
     <note lang="Russian">Другой мод совместной игры. Вместе с RimCoop не работает: хост не откроется, а поддержка Multiplayer API в RimCoop выключится. Он не нужен: моды с поддержкой Multiplayer RimCoop синхронизирует сам. Prepatcher тоже нужен только ему.</note>
     <note lang="English">Another co-op mod. It does not work together with RimCoop: hosting is refused and RimCoop's Multiplayer API support turns off. It is not needed: RimCoop synchronizes mods that support Multiplayer by itself. Prepatcher is only needed by it.</note>
   </mod>
-  <mod packageId="rwmt.MultiplayerCompatibility" steamId="1629973374" status="Limited">
+  <mod packageId="rwmt.MultiplayerCompatibility" steamId="1629973374" status="Unsupported">
     <name>Multiplayer Compatibility</name>
-    <note lang="Russian">Не нужен: списки того, что синхронизировать, перенесены в RimCoop Connector. Если всё же включён, вместо каталога Connector работают его модули.</note>
-    <note lang="English">Not needed: the lists of what to synchronize were carried into RimCoop Connector. If it is enabled anyway, its modules are used instead of the Connector's catalogue.</note>
+    <note lang="Russian">Не поддерживается: с ним хост не откроется — выключите его. Списки того, что синхронизировать, уже есть в RimCoop Connector.</note>
+    <note lang="English">Not supported: hosting is refused while it is enabled, so turn it off. The lists of what to synchronize are already in RimCoop Connector.</note>
   </mod>
   <mod packageId="adaptive.storage.framework" steamId="3033901359" status="Native">
     <name>Adaptive Storage Framework</name>
@@ -189,10 +189,10 @@
     <note lang="Russian">Лечение работает. Не синхронизированы: запас лекарств (вкладка снаряжения, окно запаса), лекарство на отдельную рану (ПКМ во вкладке здоровья) и «операции без ограничений».</note>
     <note lang="English">Tending works. Not synchronized: medicine stock (gear tab, stock window), medicine per injury (right-click in the health tab) and "unlimited surgery".</note>
   </mod>
-  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Limited">
+  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Unsupported">
     <name>Map Preview</name>
-    <note lang="Russian">Его функции уже есть в RimCoop: кнопка «Карта тайла» на карте мира показывает превью карты и даёт выбрать вариант всем игрокам, одинаково у всех — сам мод для кооператива не нужен. Если он стоит: превью на карте мира — интерфейс, работает у всех. Перегенерировать карту тайла может только хост (с RimCoop 0.21): у гостей окна мода только для просмотра, а после правки хоста гости загружают свежую копию игры, так что новая карта у всех одинаковая.</note>
-    <note lang="English">Its features are already built into RimCoop: the "Tile map" button on the world map shows a preview of the map and lets every player pick a variant, the same for everyone, so the mod is not needed for co-op. If it is installed: the world-map preview is interface only and works for everyone. Only the host can reroll a tile's map (since RimCoop 0.21): guests see the mod's windows view-only, and after the host's change guests load a fresh copy of the game, so the new map is the same for everyone.</note>
+    <note lang="Russian">Не поддерживается в кооперативе: выключите его. Превью карты и выбор варианта есть в самом RimCoop (кнопка «Карта тайла» на карте мира).</note>
+    <note lang="English">Not supported in co-op: turn it off. RimCoop has its own map preview and variant choice (the "Tile map" button on the world map).</note>
   </mod>
   <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
     <name>Character Editor</name>
