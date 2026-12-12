@@ -15,7 +15,8 @@ namespace RimCoop.MpApi {
 /// M is a sync method, D a delegate (lambda with captured variables), F a field; the key is the one the registrations use
 /// (type::name(parameter types), or type/field path). Options are name=value pairs split by ';':
 ///   ctx (SyncContext flags), cn (cancel if any argument is null), cs / cw (cancel without a map / world selection),
-///   ho (host only), min (milliseconds between sends), exp (exposed parameters), args (argument types), fields (captured fields).
+///   ho (host only), min (milliseconds between sends), exp (exposed parameters), args (argument types), fields (captured fields),
+///   fp (hash of what a lambda does, written by tools/catalogfp after a mod update; see LambdaPrint).
 /// Registrations that carry code (transformers, workers, before and after hooks) are not in the file: they are written by hand.
 /// How the file was made: running a game with Multiplayer Compatibility and RIMCOOP_DUMP_SYNC set to a path writes
 /// every registration made during startup there (<see cref="MpBridge"/>.DumpCatalog); the tool in tools/ trims it.
@@ -83,6 +84,37 @@ internal static partial class MpBridge {
   return type.GetMethods(all).FirstOrDefault(m => m.Name == name && m.GetParameters().Select(p => p.ParameterType.FullName).SequenceEqual(ps));
  }
 
+ /// <summary>
+ /// The method of a lambda's key, checked against the listed hash (<see cref="LambdaPrint"/>): the one under the name when
+ /// it still does the same, else the only lambda of the same outer method and class that does. When neither is found the
+ /// named one stays (an update mostly edits the button's body, and a game port may rewrite it) with a warning in the log.
+ /// </summary>
+ static MethodInfo? LambdaOfKey(string key, string print, MethodInfo? named, out bool moved) {
+  moved = false;
+  if (named != null && LambdaPrint.Of(named) == print) return named;
+  var found = Lambdas(key, print);
+  if (found.Count == 1) { moved = found[0] != named; return found[0]; }
+  if (named != null) Log.Warning("[RimCoop] Sync catalogue: " + key + " does not do what was listed; check the entry against this version of the mod.");
+  return named;
+ }
+
+ static List<MethodInfo> Lambdas(string key, string print) {
+  var none = new List<MethodInfo>();
+  int sep = key.IndexOf("::", StringComparison.Ordinal), open = key.IndexOf('(', sep < 0 ? 0 : sep);
+  if (sep < 0 || open < 0) return none;
+  string typeName = key.Substring(0, sep), name = LambdaPrint.Stable(key.Substring(sep + 2, open - sep - 2));
+  string[] ps = key.Substring(open + 1, key.Length - open - 2).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+  int nested = typeName.IndexOf('+');
+  var outer = FindType(nested < 0 ? typeName : typeName.Substring(0, nested));
+  if (outer == null) return none;
+  const BindingFlags all = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+  return new[] { outer }.Concat(outer.GetNestedTypes(BindingFlags.Public | BindingFlags.NonPublic))
+   .Where(t => LambdaPrint.Stable(t.FullName!) == LambdaPrint.Stable(typeName))
+   .SelectMany(t => t.GetMethods(all))
+   .Where(m => LambdaPrint.Stable(m.Name) == name && m.GetParameters().Select(p => p.ParameterType.FullName).SequenceEqual(ps) && LambdaPrint.Of(m) == print)
+   .Take(2).ToList();
+ }
+
  static Dictionary<string, string> Options(string text) =>
   text.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Split(new[] { '=' }, 2)).Where(x => x.Length == 2).ToDictionary(x => x[0], x => x[1]);
 
@@ -119,6 +151,11 @@ internal static partial class MpBridge {
       loaded++; continue;
      }
      var method = MethodOfKey(part[1], out bool typeMissing);
+     if (o.TryGetValue("fp", out var print)) {
+      method = LambdaOfKey(part[1], print, method, out bool moved);
+      if (moved) Log.Message("[RimCoop] Sync catalogue: " + part[1] + " is now " + method!.DeclaringType!.FullName + "::" + method.Name + ".");
+      if (method != null) typeMissing = false;
+     }
      if (typeMissing || method != null && allow != null && !allow(method.DeclaringType!)) continue;
      if (method == null) { missing++; if (names.Count < 12) names.Add(part[1]); continue; }
      if (part[0] == "M") {

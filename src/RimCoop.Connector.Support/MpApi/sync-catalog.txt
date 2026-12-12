@@ -3,52 +3,52 @@
 # (transformers, hooks) and are written by hand, not loaded from here.
 M	GeneticRim.ArchotechExtractableAnimals_MapComponent::AddAnimalToCarry(Verse.Pawn,Verse.Thing)	
 M	GeneticRim.ArchotechExtractableAnimals_MapComponent::AddParagonToCarry(Verse.Pawn,Verse.Thing)	
-M	GeneticRim.Building_ArchoWomb::<GetGizmos>b__11_1()	
-M	GeneticRim.Building_ArchoWomb::<GetGizmos>b__11_2()	
-M	GeneticRim.Building_ArchocentipedeFormer::<GetGizmos>b__13_0()	
-M	GeneticRim.Building_ArchocentipedeFormer::<GetGizmos>b__13_1()	
-M	GeneticRim.Building_Mechahybridizer::<GetGizmos>b__10_0()	
-M	GeneticRim.CompApplyAgeDiseases::<GetGizmos>b__9_0()	
+M	GeneticRim.Building_ArchoWomb::<GetGizmos>b__11_1()	fp=e52770e93a8a590c
+M	GeneticRim.Building_ArchoWomb::<GetGizmos>b__11_2()	fp=b113d4586ef82952
+M	GeneticRim.Building_ArchocentipedeFormer::<GetGizmos>b__13_0()	fp=05bdd15ad922164b
+M	GeneticRim.Building_ArchocentipedeFormer::<GetGizmos>b__13_1()	fp=9cd3304bb87dc15d
+M	GeneticRim.Building_Mechahybridizer::<GetGizmos>b__10_0()	fp=d52f51db3677ef03
+M	GeneticRim.CompApplyAgeDiseases::<GetGizmos>b__9_0()	fp=b1028831791f3231
 M	MVCF.ManagedVerb::Toggle()	
 M	MVCF.VerbComps.VerbComp_Switch::Enable()	
-M	Outposts.Outpost+<>c__DisplayClass72_1::<GetGizmos>b__8()	
-M	Outposts.Outpost::<GetGizmos>b__72_0()	
-M	Outposts.Outpost::<GetGizmos>b__72_1()	
-M	Outposts.Outpost::<GetGizmos>b__72_10()	
-M	Outposts.Outpost::<GetGizmos>b__72_11()	
-M	Outposts.Outpost::<GetGizmos>b__72_12()	
-M	Outposts.Outpost::<GetGizmos>b__72_9()	
+M	Outposts.Outpost+<>c__DisplayClass72_1::<GetGizmos>b__8()	fp=e36229f1f1f4c948
+M	Outposts.Outpost::<GetGizmos>b__72_0()	fp=9943a441e080a6b2
+M	Outposts.Outpost::<GetGizmos>b__72_1()	fp=4d9a77833009a4f5
+M	Outposts.Outpost::<GetGizmos>b__72_10()	fp=190a35e22afbe4a4
+M	Outposts.Outpost::<GetGizmos>b__72_11()	fp=9741abd46c4d5c84
+M	Outposts.Outpost::<GetGizmos>b__72_12()	fp=57a69128969cd7c7
+M	Outposts.Outpost::<GetGizmos>b__72_9()	fp=70c686c44240eeba
 M	Outposts.WITab_Outpost_Gear::MoveDraggedItemToInventory()	ctx=4
 M	RimWorld.ShipJob_WaitSendable::SendAway()	
 M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_0()	
 M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_1()	
 M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_2()	
 M	VCE_Fishing.Zone_Fishing::<GetGizmos>b__25_1()	
-M	VEE.ChoiceLetter_AcceptCrashlanders::<get_Choices>b__4_0()	
-M	VEE.ChoiceLetter_AcceptCrashlanders::<get_Choices>b__4_1()	
-M	VEE.ChoiceLetter_WhiteoutRefugees::<get_Choices>b__4_0()	
-M	VEE.ChoiceLetter_WhiteoutRefugees::<get_Choices>b__4_1()	
-M	VEE.HediffComp_Traitor::<CompGetGizmos>b__10_0()	
+M	VEE.ChoiceLetter_AcceptCrashlanders::<get_Choices>b__4_0()	fp=3798196729ae54d8
+M	VEE.ChoiceLetter_AcceptCrashlanders::<get_Choices>b__4_1()	fp=bae0326a4a012297
+M	VEE.ChoiceLetter_WhiteoutRefugees::<get_Choices>b__4_0()	fp=bcc020fc893cd99a
+M	VEE.ChoiceLetter_WhiteoutRefugees::<get_Choices>b__4_1()	fp=5c4b476e840238d1
+M	VEE.HediffComp_Traitor::<CompGetGizmos>b__10_0()	fp=a34efb1bd082d4a4
 M	VEF.AnimalBehaviours.CompDestroyThisItem::CancelObjectForDestruction()	
 M	VEF.AnimalBehaviours.CompDestroyThisItem::SetObjectForDestruction()	
 M	VEF.AnimalBehaviours.CompDieAndChangeIntoOtherDef::ChangeDef(Verse.Pawn)	
-M	VEF.AnimalBehaviours.CompDiseasesAfterPeriod::<GetGizmos>b__5_0()	
-M	VEF.Apparels.CompSwitchApparel::<CompGetWornGizmosExtra>b__2_0()	
-M	VEF.Factions.Dialog_NewFactionSpawning::<SpawnWithBases>g__SpawnCallback|10_0(System.Int32,System.Int32)	
+M	VEF.AnimalBehaviours.CompDiseasesAfterPeriod::<GetGizmos>b__5_0()	fp=e10266df283ce042
+M	VEF.Apparels.CompSwitchApparel::<CompGetWornGizmosExtra>b__2_0()	fp=9aeb2a2e3710bbaa
+M	VEF.Factions.Dialog_NewFactionSpawning::<SpawnWithBases>g__SpawnCallback|10_0(System.Int32,System.Int32)	fp=0c1e493d096317b3
 M	VEF.Factions.Dialog_NewFactionSpawning::Ignore()	
 M	VEF.Factions.Dialog_NewFactionSpawning::SpawnWithoutBases()	
-M	VEF.Genes.CompHumanHatcher::<CompGetGizmosExtra>b__23_0()	
-M	VEF.Pawns.CompPawnDependsOn::<CompGetGizmosExtra>b__8_0()	
-M	VEF.Planet.Dialog_ContractInfo+<>c::<DoWindowContents>b__7_0(Verse.Pawn)	
+M	VEF.Genes.CompHumanHatcher::<CompGetGizmosExtra>b__23_0()	fp=8dee647ff8fb685e
+M	VEF.Pawns.CompPawnDependsOn::<CompGetGizmosExtra>b__8_0()	fp=dc07fe932319f96c
+M	VEF.Planet.Dialog_ContractInfo+<>c::<DoWindowContents>b__7_0(Verse.Pawn)	fp=cbf29ce484222325
 M	VEF.Planet.Dialog_Hire::OnAcceptKeyPressed()	
-M	VEF.Weapons.CompLaserCapacitor::<CompGetGizmosExtra>b__15_1()	
-M	VFEC.Comps.CompToggleHediff::<CompGetWornGizmosExtra>b__4_1()	
-M	VFED.Building_BombPackDeployed::<GetGizmos>b__2_0()	
-M	VFED.Building_RemoteTrap::<GetGizmos>b__1_0()	
-M	VFED.CompDeployable::<CompGetWornGizmosExtra>b__2_0()	
+M	VEF.Weapons.CompLaserCapacitor::<CompGetGizmosExtra>b__15_1()	fp=c3a82ee869e025a6
+M	VFEC.Comps.CompToggleHediff::<CompGetWornGizmosExtra>b__4_1()	fp=fd4aff52e0d3e471
+M	VFED.Building_BombPackDeployed::<GetGizmos>b__2_0()	fp=7f07903f4cabecd6
+M	VFED.Building_RemoteTrap::<GetGizmos>b__1_0()	fp=e8bfc4cc08a38167
+M	VFED.CompDeployable::<CompGetWornGizmosExtra>b__2_0()	fp=111d454962f9a8fb
 M	VFED.CompIntelExtract::AddDesignation()	
-M	VFED.CompIntelScraper::<CompGetGizmosExtra>b__14_0()	
-M	VFED.CompIntelScraper::<CompGetGizmosExtra>b__14_1()	
+M	VFED.CompIntelScraper::<CompGetGizmosExtra>b__14_0()	fp=825d9925b752c3a0
+M	VFED.CompIntelScraper::<CompGetGizmosExtra>b__14_1()	fp=c3dd30263b156879
 M	VFED.CompInvisibilityEngulfer::Activate()	
 M	VFED.WorldComponent_Deserters::EnsureQuestListFilled()	
 M	VFED.WorldComponent_Deserters::InitializePlots()	
@@ -58,159 +58,159 @@ M	VFEEmpire.Command_Parade::ProcessInput(UnityEngine.Event)
 M	VFEEmpire.HonorUtility::AddHonor(Verse.Pawn,VFEEmpire.Honor)	
 M	VFEEmpire.HonorUtility::RemoveAllHonors(Verse.Pawn)	
 M	VFEEmpire.HonorUtility::RemoveHonor(Verse.Pawn,VFEEmpire.Honor)	
-M	VFEEmpire.LordToil_ArtExhibit_Wait::<ExtraFloatMenuOptions>b__6_0()	
-M	VFEEmpire.LordToil_GrandBall_Wait::<ExtraFloatMenuOptions>b__5_0()	
-M	VFEEmpire.LordToil_Parade_Wait::<ExtraFloatMenuOptions>b__5_0()	
+M	VFEEmpire.LordToil_ArtExhibit_Wait::<ExtraFloatMenuOptions>b__6_0()	fp=0c8f9538342d4db0
+M	VFEEmpire.LordToil_GrandBall_Wait::<ExtraFloatMenuOptions>b__5_0()	fp=19e46557d4b9beda
+M	VFEEmpire.LordToil_Parade_Wait::<ExtraFloatMenuOptions>b__5_0()	fp=d86c8efaf56eb405
 M	VFEEmpire.RoyalTitlePermitWorker_Call::OrderForceTarget(Verse.LocalTargetInfo)	
 M	VFEEmpire.WorldComponent_Vassals::ReleaseAllVassalsOf(Verse.Pawn)	
 M	VFEInsectoids.CompHive::ChangePawnKind(Verse.PawnKindDef)	
 M	VFEInsectoids.CompHive::DoSpawn(System.Boolean)	
-M	VFEInsectoids.CompMindfulSpawner::<CompGetGizmosExtra>b__8_0()	
-M	VFEInsectoids.HediffComp_Spawn::<CompGetGizmos>b__4_0()	
-M	VFEMedieval.Building_Apiary::<GetGizmos>b__25_0()	
-M	VFEMedieval.Building_Apiary::<GetGizmos>b__25_1()	
+M	VFEInsectoids.CompMindfulSpawner::<CompGetGizmosExtra>b__8_0()	fp=cdae50c87751544a
+M	VFEInsectoids.HediffComp_Spawn::<CompGetGizmos>b__4_0()	fp=d74ca98489882e7c
+M	VFEMedieval.Building_Apiary::<GetGizmos>b__25_0()	fp=87773e3360021b82
+M	VFEMedieval.Building_Apiary::<GetGizmos>b__25_1()	fp=d221e5324b4c4c01
 M	VFEMedieval.CompRallyAbility::ActivateAbility()	
-M	VFEPirates.Ability_SiegeMode::<GetGizmo>b__1_0()	
-M	VFEPirates.Ability_SiegeMode::<GetGizmo>b__1_2()	
-M	VFEPirates.Buildings.Dialog_WarcasketCustomization::<DoWindowContents>b__18_0(VFEPirates.WarcasketDef)	
-M	VFEPirates.Buildings.Dialog_WarcasketCustomization::<DoWindowContents>b__18_1(VFEPirates.WarcasketDef)	
-M	VFEPirates.Buildings.Dialog_WarcasketCustomization::<DoWindowContents>b__18_2(VFEPirates.WarcasketDef)	
+M	VFEPirates.Ability_SiegeMode::<GetGizmo>b__1_0()	fp=8858211e036a1dd9
+M	VFEPirates.Ability_SiegeMode::<GetGizmo>b__1_2()	fp=ca6e3acede22b34a
+M	VFEPirates.Buildings.Dialog_WarcasketCustomization::<DoWindowContents>b__18_0(VFEPirates.WarcasketDef)	fp=b0d7588277473780
+M	VFEPirates.Buildings.Dialog_WarcasketCustomization::<DoWindowContents>b__18_1(VFEPirates.WarcasketDef)	fp=6d57401ae90aff49
+M	VFEPirates.Buildings.Dialog_WarcasketCustomization::<DoWindowContents>b__18_2(VFEPirates.WarcasketDef)	fp=3387cda7a7b3224a
 M	VFEPirates.Buildings.Dialog_WarcasketCustomization::OnAcceptKeyPressed()	
 M	VFEPirates.Buildings.Dialog_WarcasketCustomization::OnCancelKeyPressed()	
 M	VFEPirates.Verb_DroneDeployment::ReleaseDrones(RimWorld.CompApparelReloadable)	
-M	VFETribals.ChoiceLetter_WildMenJoin+<>c::<get_Choices>b__5_0(Verse.Map)	
-M	VFETribals.ChoiceLetter_WildMenJoin+<>c__DisplayClass5_0::<get_Choices>b__1()	
-M	VHelixienGasE.Building_GasGeyser::<GetGizmos>b__8_0()	
-M	VREAndroids.Building_AndroidCreationStation::<GetGizmos>b__13_0()	
+M	VFETribals.ChoiceLetter_WildMenJoin+<>c::<get_Choices>b__5_0(Verse.Map)	fp=fac1770c5f522a47
+M	VFETribals.ChoiceLetter_WildMenJoin+<>c__DisplayClass5_0::<get_Choices>b__1()	fp=d0301527c4c8e8d5
+M	VHelixienGasE.Building_GasGeyser::<GetGizmos>b__8_0()	fp=cb3b2774939c8588
+M	VREAndroids.Building_AndroidCreationStation::<GetGizmos>b__13_0()	fp=974b685173e4293f
 M	VREAndroids.Building_AndroidCreationStation::FinishAndroidProject()	
-M	VREAndroids.Building_AndroidSleepMode::<GetGizmos>b__6_0()	
-M	VREAndroids.Gene_SelfDestructProtocols::<GetGizmos>b__3_0()	
-M	VREAndroids.Gene_SleepMode::<GetGizmos>b__0_0()	
+M	VREAndroids.Building_AndroidSleepMode::<GetGizmos>b__6_0()	fp=be0a0aa66792d9a2
+M	VREAndroids.Gene_SelfDestructProtocols::<GetGizmos>b__3_0()	fp=ed5f68ab1c8aeb48
+M	VREAndroids.Gene_SleepMode::<GetGizmos>b__0_0()	fp=9f8e1025ec40132f
 M	VREAndroids.UnfinishedAndroid::CancelProject()	
 M	VRESaurids.Comp_HumanHatcher::Hatch()	
 M	VRESaurids.Comp_HumanHatcher::RegenerateChild()	
 M	VSE.ExpertiseTracker::AddExpertise(VSE.Expertise.ExpertiseDef)	
 M	VSE.ExpertiseTracker::ClearExpertise()	
 M	VanillaIdeologyExpanded_Dryads.CompPawnMerge::SetDryadAwakenPod(System.Collections.Generic.List`1[[Verse.Pawn, Assembly-CSharp, Version=1.7.9833.26819, Culture=neutral, PublicKeyToken=null]])	
-M	VanillaIdeologyExpanded_Dryads.CompSpawnAwakened::<CompGetGizmosExtra>b__7_0()	
+M	VanillaIdeologyExpanded_Dryads.CompSpawnAwakened::<CompGetGizmosExtra>b__7_0()	fp=c9f637e21c5b6fce
 M	VanillaMemesExpanded.CompDeconstructJunk::CancelObjectForDeconstruction()	
 M	VanillaMemesExpanded.CompDeconstructJunk::SetObjectForDeconstruction()	
 M	VanillaPersonaWeaponsExpanded.ChoiceLetter_ChoosePersonaWeapon::RemoveAndResolveLetter()	
-M	VanillaPlantsExpandedMorePlants.Zone_GrowingAquatic::<GetGizmos>b__19_1()	
-M	VanillaPlantsExpandedMorePlants.Zone_GrowingAquatic::<GetGizmos>b__19_3()	
-M	VanillaPlantsExpandedMorePlants.Zone_GrowingSandy::<GetGizmos>b__19_1()	
-M	VanillaPlantsExpandedMorePlants.Zone_GrowingSandy::<GetGizmos>b__19_3()	
-M	VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom::<GetGizmos>b__19_1()	
-M	VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom::<GetGizmos>b__19_3()	
-M	VanillaPowerExpanded.CompSoulsPowerPlant::<CompGetGizmosExtra>b__19_1()	
+M	VanillaPlantsExpandedMorePlants.Zone_GrowingAquatic::<GetGizmos>b__19_1()	fp=65957023cb1650c2
+M	VanillaPlantsExpandedMorePlants.Zone_GrowingAquatic::<GetGizmos>b__19_3()	fp=7bb7b3085ce671d6
+M	VanillaPlantsExpandedMorePlants.Zone_GrowingSandy::<GetGizmos>b__19_1()	fp=c083fc051fe84f0a
+M	VanillaPlantsExpandedMorePlants.Zone_GrowingSandy::<GetGizmos>b__19_3()	fp=4b068e9ad66be562
+M	VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom::<GetGizmos>b__19_1()	fp=63bbd0beae44ecdc
+M	VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom::<GetGizmos>b__19_3()	fp=cc5a560e7e865a5e
+M	VanillaPowerExpanded.CompSoulsPowerPlant::<CompGetGizmosExtra>b__19_1()	fp=faa42e6f8f901fdd
 M	VanillaPsycastsExpanded.Technomancer.Dialog_CreatePsyring::Create(VEF.Abilities.AbilityDef)	
-M	VanillaQuestsExpandedTheGenerator.Building_Genetron::<GetGizmos>b__16_0()	
-M	VanillaQuestsExpandedTheGenerator.Building_Genetron::<GetGizmos>b__16_3()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronNuclear::<GetGizmos>b__9_0()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronNuclear::<GetGizmos>b__9_1()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronNuclear::<GetGizmos>b__9_2()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_0()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_1()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_2()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_3()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_4()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronTuning::<GetGizmos>b__0_3()	
+M	VanillaQuestsExpandedTheGenerator.Building_Genetron::<GetGizmos>b__16_0()	fp=c6c42541676442af
+M	VanillaQuestsExpandedTheGenerator.Building_Genetron::<GetGizmos>b__16_3()	fp=5a7463f34ad500e6
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronNuclear::<GetGizmos>b__9_0()	fp=d2d4898e43aaaafc
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronNuclear::<GetGizmos>b__9_1()	fp=d2d4898e43aaaafc
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronNuclear::<GetGizmos>b__9_2()	fp=299e8ed7cb4cba9f
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_0()	fp=38c9e29ddb8421cb
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_1()	fp=3405a0379591599c
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_2()	fp=fb5d3da07bb41eb4
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_3()	fp=9d5716620f1b3021
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronOverdrive::<GetGizmos>b__32_4()	fp=bf7b57b28b0895ce
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronTuning::<GetGizmos>b__0_3()	fp=23b8ec139d9f54ba
 M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithCalibration::Signal_CalibrationStarted()	
 M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithComponentCalibration::Signal_CalibrateComponentsStarted()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithEmergencyShutDown::<GetGizmos>b__1_0()	
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithEmergencyShutDown::<GetGizmos>b__1_0()	fp=60feba42398fea36
 M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithFuelRodCalibration::Signal_FuelRodCalibrationStarted()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithHazardModes::<GetGizmos>b__5_2()	
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithHazardModes::<GetGizmos>b__5_2()	fp=6d3aa54c2d476a4d
 M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithHazardModes::Signal_ToggleHazardMode()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithMaintenance::<GetGizmos>b__11_0()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithPowerSurge::<GetGizmos>b__9_0()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithPowerSurge::<GetGizmos>b__9_1()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithPowerSurge::<GetGizmos>b__9_2()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithSteamBoost::<GetGizmos>b__12_0()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithSteamBoost::<GetGizmos>b__12_1()	
-M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithSteamBoost::<GetGizmos>b__12_2()	
-M	VanillaQuestsExpandedTheGenerator.Building_Genetron_Studiable::<GetGizmos>b__7_0()	
-M	VanillaQuestsExpandedTheGenerator.HediffComp_Traitor::<CompGetGizmos>b__12_0()	
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithMaintenance::<GetGizmos>b__11_0()	fp=88fa9a0c56e5b826
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithPowerSurge::<GetGizmos>b__9_0()	fp=84df231f3718fab0
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithPowerSurge::<GetGizmos>b__9_1()	fp=a2a92a97ca831a56
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithPowerSurge::<GetGizmos>b__9_2()	fp=418c9fc072c07c90
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithSteamBoost::<GetGizmos>b__12_0()	fp=6a857d35936f1809
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithSteamBoost::<GetGizmos>b__12_1()	fp=5bc9c0d225a9249e
+M	VanillaQuestsExpandedTheGenerator.Building_GenetronWithSteamBoost::<GetGizmos>b__12_2()	fp=74f11f537c8e783c
+M	VanillaQuestsExpandedTheGenerator.Building_Genetron_Studiable::<GetGizmos>b__7_0()	fp=092d3f95d3b963ba
+M	VanillaQuestsExpandedTheGenerator.HediffComp_Traitor::<CompGetGizmos>b__12_0()	fp=a34efb1bd082d4a4
 M	VanillaQuestsExpandedTheGenerator.Utils::PlaceDistinctBlueprint(Verse.Building,Verse.ThingDef)	cn=1
-M	VanillaRacesExpandedFungoid.Hediff_GeneInfected::<GetGizmos>b__5_0()	
+M	VanillaRacesExpandedFungoid.Hediff_GeneInfected::<GetGizmos>b__5_0()	fp=6d5e0eb89a015805
 M	VanillaRacesExpandedInsector.GameComponent_Genelines::DeleteGeneline(VanillaRacesExpandedInsector.Geneline)	
 M	VanillaRacesExpandedInsector.Geneline::AddPawnWithMetapod(Verse.Pawn)	
-M	VanillaRacesExpandedInsector.HediffComp_ChestburstPregnancyVictim::<CompGetGizmos>b__11_0()	
-M	VanillaRacesExpandedInsector.HediffComp_ChestburstPregnancyVictimHidden::<CompGetGizmos>b__9_0()	
+M	VanillaRacesExpandedInsector.HediffComp_ChestburstPregnancyVictim::<CompGetGizmos>b__11_0()	fp=d74ca98489882e7c
+M	VanillaRacesExpandedInsector.HediffComp_ChestburstPregnancyVictimHidden::<CompGetGizmos>b__9_0()	fp=d74ca98489882e7c
 M	VanillaRacesExpandedInsector.HediffComp_Parthenogenesis::TryParthenogenesis()	
-M	VanillaRacesExpandedInsector.Metapod::<GetGizmos>b__15_0()	
+M	VanillaRacesExpandedInsector.Metapod::<GetGizmos>b__15_0()	fp=3c26bcce522beed5
 M	VanillaRacesExpandedPhytokin.CompVariablePollutionPump::Pump()	
 M	VanillaRacesExpandedPhytokin.HediffComp_Saplingchild::TryCreateSaplingChild(Verse.LocalTargetInfo)	
 M	VanillaRacesExpandedSanguophage.CompDraincasket::EjectContents(Verse.Map)	
-M	VanillaRecyclingExpanded.CompBiopackDissolution::<CompGetGizmosExtra>b__30_0()	
-M	VanillaRecyclingExpanded.CompBiopackDissolution::<CompGetGizmosExtra>b__30_1()	
-M	VanillaRecyclingExpanded.CompBiopackDissolution::<CompGetGizmosExtra>b__30_2()	
-M	VanillaRecyclingExpanded.CompSuperSimpleProcessor::<CompGetGizmosExtra>b__21_1()	
+M	VanillaRecyclingExpanded.CompBiopackDissolution::<CompGetGizmosExtra>b__30_0()	fp=fcda7309ecb2c1f4
+M	VanillaRecyclingExpanded.CompBiopackDissolution::<CompGetGizmosExtra>b__30_1()	fp=addaf18922bd7673
+M	VanillaRecyclingExpanded.CompBiopackDissolution::<CompGetGizmosExtra>b__30_2()	fp=f9b55d096cd1d902
+M	VanillaRecyclingExpanded.CompSuperSimpleProcessor::<CompGetGizmosExtra>b__21_1()	fp=c8cb29ed4f468370
 M	VanillaRecyclingExpanded.CompSuperSimpleProcessor::DoAtomize()	
 M	VanillaRecyclingExpanded.CompSuperSimpleProcessor::EjectContents()	
-M	VanillaVehiclesExpanded.CompRefrigerator::<CompGetGizmosExtra>b__4_1()	
-M	VanillaVehiclesExpanded.CompReloadableWithVerbs::<CompGetGizmosExtra>b__36_0()	
+M	VanillaVehiclesExpanded.CompRefrigerator::<CompGetGizmosExtra>b__4_1()	fp=18fc091be3f4fb02
+M	VanillaVehiclesExpanded.CompReloadableWithVerbs::<CompGetGizmosExtra>b__36_0()	fp=d3ea15f9cc68a6ce
 M	VanillaVehiclesExpanded.CompReloadableWithVerbs::TryReload(Verse.Verb)	
 M	VanillaVehiclesExpanded.GarageDoor::StartClosing()	
 M	VanillaVehiclesExpanded.GarageDoor::StartOpening()	
-D	GeneticRim.Command_SetGenomeList+<>c__DisplayClass3_0::<ProcessInput>b__2()	
-D	GeneticRim.CompArchotechGrowthCell+<>c__DisplayClass0_1::<CompFloatMenuOptions>b__0()	
-D	MVCF.PatchSets.PatchSet_Animals+<>c__DisplayClass1_0::<Pawn_GetGizmos_Postfix>b__0()	
-D	MVCF.PatchSets.PatchSet_HumanoidGizmos+<>c__DisplayClass1_0::<GetGizmos_Postfix>b__3()	
-D	MVCF.PatchSets.PatchSet_HumanoidGizmos+<>c__DisplayClass2_0::<GetAttackGizmos_Postfix>b__4()	
-D	MVCF.Reloading.Comps.VerbComp_Reloadable_ChangeableAmmo+<>c__DisplayClass3_0::<get_AmmoOptions>b__1()	
-D	Outposts.Outpost+<>c__DisplayClass71_1::<GetCaravanGizmos>b__2()	
-D	Outposts.Outpost+<>c__DisplayClass72_1::<GetGizmos>b__8()	
-D	Outposts.Outpost_ChooseResult+<>c__DisplayClass5_0::<GetGizmos>b__2()	
-D	VEE.Settings.VEESettings+<>c__DisplayClass16_0::<ResetWorldCondButton>b__0()	
-D	VEE.Settings.VEESettings+<>c__DisplayClass17_0::<ResetMapCondButton>b__0()	
-D	VEF.Pawns.VanillaExpandedFramework_SocialCardUtility_DrawPregnancyApproach_Patch+<>c__DisplayClass4_0::<AddPregnancyApproachOptions>b__2()	
-D	VEF.Pawns.VanillaExpandedFramework_SocialCardUtility_DrawPregnancyApproach_Patch+<>c__DisplayClass4_1::<AddPregnancyApproachOptions>b__0()	
-D	VEF.Planet.Hireable+<>c__DisplayClass7_0::<CommFloatMenuOption>b__0()	
-D	VEF.Planet.HiringContractTracker+<>c__DisplayClass12_0::<CommFloatMenuOption>b__0()	
-D	VFEC.Buildings.ScorpionTurret+<>c__DisplayClass1_0::<GetGizmos>b__0()	
-D	VFEC.Perks.Workers.VeniVidiVici+<>c__DisplayClass3_0::<AddGizmo>b__0()	
-D	VFEC.Senators.WorldComponent_Senators+<>c__DisplayClass14_0::<MakeSenatorsGizmo>b__0()	
-D	VFEC.WorldComponent_RoadBuilding+<>c__DisplayClass9_1::<AddRoadGizmos>b__1(RimWorld.Planet.GlobalTargetInfo)	
-D	VFED.CompIntelExtract+<>c__DisplayClass8_0::<CompFloatMenuOptions>b__0()	
-D	VFEEmpire.LordJob_ArtExhibit+<>c__DisplayClass62_0::<GetPawnGizmos>b__0()	
-D	VFEEmpire.LordJob_ArtExhibit+<>c__DisplayClass62_0::<GetPawnGizmos>b__2()	
-D	VFEEmpire.LordJob_GrandBall+<>c__DisplayClass90_0::<GetPawnGizmos>b__0()	
-D	VFEEmpire.LordJob_GrandBall+<>c__DisplayClass90_0::<GetPawnGizmos>b__2()	
-D	VFEEmpire.LordJob_Parade+<>c__DisplayClass69_0::<GetPawnGizmos>b__0()	
-D	VFEEmpire.LordJob_Parade+<>c__DisplayClass69_0::<GetPawnGizmos>b__2()	
-D	VFEEmpire.RoyalTitlePermitWorker_CallAbsolver+<>c__DisplayClass0_0::<GetRoyalAidOptions>b__0()	
-D	VFEEmpire.RoyalTitlePermitWorker_CallTechfriar+<>c__DisplayClass0_0::<GetRoyalAidOptions>b__0()	
-D	VFEEmpire.RoyaltyTabWorker_Vassals+<>c__DisplayClass8_0::<DoVassal>b__2()	
-D	VFEEmpire.RoyaltyTabWorker_Vassals+<>c__DisplayClass8_0::<DoVassal>b__3()	
-D	VFEEmpire.RoyaltyTabWorker_Vassals+<>c__DisplayClass8_1::<DoVassal>b__4()	
-D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__0()	
-D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__1()	
-D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__2()	
-D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__3()	
-D	VFE_Settlers.Utilities.UtilityEvent+<>c__DisplayClass1_0::<CommandTurnInWanted>b__0()	
-D	VNPE.Building_NutrientPasteDispenser_GetGizmos+<>c__DisplayClass2_0::<Postfix>b__0()	
-D	VNPE.Building_NutrientPasteDispenser_GetGizmos+<>c__DisplayClass2_0::<Postfix>b__1()	
-D	VNPE.Building_NutrientPasteDispenser_GetGizmos+<>c__DisplayClass2_0::<Postfix>b__2()	
-D	VPEHemosage.Ability_Bloodfocus+<>c__DisplayClass0_0::<GetGizmo>b__0()	
-D	VREAndroids.Building_Bed_GetFloatMenuOptions_Patch+<>c__DisplayClass1_0::<GetFloatMenuOptions>b__0()	
-D	VREAndroids.Gene_SelfDestructProtocols+<>c__DisplayClass3_0::<GetGizmos>b__1()	
-D	VanillaAnimalsExpandedEndangered.Pawn_GetGizmos_Patch+<>c__DisplayClass3_0::<Postfix>b__1()	
-D	VanillaPersonaWeaponsExpanded.ChoiceLetter_ChoosePersonaWeapon+<>c__DisplayClass10_0::<OpenChooseDialog>b__0()	
-D	VanillaQuestsExpandedTheGenerator.Building_Genetron+<>c::<GetGizmos>b__16_1()	
-D	VanillaQuestsExpandedTheGenerator.Building_Genetron+<>c::<GetGizmos>b__16_2()	
-D	VanillaQuestsExpandedTheGenerator.Command_SetTargetUraniumLevel+<>c__DisplayClass2_0::<ProcessInput>b__1(System.Int32)	
-D	VanillaRacesExpandedPhytokin.CompVariablePollutionPump+<>c__DisplayClass12_0::<CompGetGizmosExtra>b__1()	
-D	VanillaRacesExpandedSanguophage.Command_SingleUseAbilities+<>c__DisplayClass2_0::<ProcessInput>b__0()	
-D	VanillaRacesExpandedSanguophage.CompDraincasket+<>c__DisplayClass55_1::<AddCarryToBatteryJobs>b__0()	
-D	VanillaRecyclingExpanded.CompBiopackDissolution+<>c__DisplayClass30_0::<CompGetGizmosExtra>b__4()	
-D	VanillaRecyclingExpanded.CompSuperSimpleProcessor+<>c__DisplayClass21_0::<CompGetGizmosExtra>b__3()	
-D	VanillaTemperatureExpanded.Comps.CompAcTempControl+<>c__DisplayClass3_0::<CompGetGizmosExtra>b__0()	
-D	VanillaVehiclesExpanded.CompVehicleWreck+<>c__DisplayClass5_0::<CompGetGizmosExtra>b__0()	
-D	VanillaVehiclesExpanded.CompVehicleWreck+<>c__DisplayClass5_0::<CompGetGizmosExtra>b__1()	
-D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__0()	
-D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__1()	
-D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__2()	
-D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__3()	
+D	GeneticRim.Command_SetGenomeList+<>c__DisplayClass3_0::<ProcessInput>b__2()	fp=e7462cadcc9cfec3
+D	GeneticRim.CompArchotechGrowthCell+<>c__DisplayClass0_1::<CompFloatMenuOptions>b__0()	fp=fbdf3c34b0eead37
+D	MVCF.PatchSets.PatchSet_Animals+<>c__DisplayClass1_0::<Pawn_GetGizmos_Postfix>b__0()	fp=e2a6c50394f78c59
+D	MVCF.PatchSets.PatchSet_HumanoidGizmos+<>c__DisplayClass1_0::<GetGizmos_Postfix>b__3()	fp=eea1c47b7619677c
+D	MVCF.PatchSets.PatchSet_HumanoidGizmos+<>c__DisplayClass2_0::<GetAttackGizmos_Postfix>b__4()	fp=6b2944e3e7e6cf6a
+D	MVCF.Reloading.Comps.VerbComp_Reloadable_ChangeableAmmo+<>c__DisplayClass3_0::<get_AmmoOptions>b__1()	fp=69af5daddccbbb0b
+D	Outposts.Outpost+<>c__DisplayClass71_1::<GetCaravanGizmos>b__2()	fp=a53b2726a7daccdf
+D	Outposts.Outpost+<>c__DisplayClass72_1::<GetGizmos>b__8()	fp=e36229f1f1f4c948
+D	Outposts.Outpost_ChooseResult+<>c__DisplayClass5_0::<GetGizmos>b__2()	fp=84b3bb96fab404ca
+D	VEE.Settings.VEESettings+<>c__DisplayClass16_0::<ResetWorldCondButton>b__0()	fp=8f4dcc23eb2cfe43
+D	VEE.Settings.VEESettings+<>c__DisplayClass17_0::<ResetMapCondButton>b__0()	fp=8f4dcc23eb2cfe43
+D	VEF.Pawns.VanillaExpandedFramework_SocialCardUtility_DrawPregnancyApproach_Patch+<>c__DisplayClass4_0::<AddPregnancyApproachOptions>b__2()	fp=37c7bfd34207c0c7
+D	VEF.Pawns.VanillaExpandedFramework_SocialCardUtility_DrawPregnancyApproach_Patch+<>c__DisplayClass4_1::<AddPregnancyApproachOptions>b__0()	fp=f7650f40353b1ae3
+D	VEF.Planet.Hireable+<>c__DisplayClass7_0::<CommFloatMenuOption>b__0()	fp=7581483e1297779a
+D	VEF.Planet.HiringContractTracker+<>c__DisplayClass12_0::<CommFloatMenuOption>b__0()	fp=7581483e1297779a
+D	VFEC.Buildings.ScorpionTurret+<>c__DisplayClass1_0::<GetGizmos>b__0()	fp=00e8a52a4b79e8d5
+D	VFEC.Perks.Workers.VeniVidiVici+<>c__DisplayClass3_0::<AddGizmo>b__0()	fp=e7c26346fa4eb5ff
+D	VFEC.Senators.WorldComponent_Senators+<>c__DisplayClass14_0::<MakeSenatorsGizmo>b__0()	fp=71813315b2dae378
+D	VFEC.WorldComponent_RoadBuilding+<>c__DisplayClass9_1::<AddRoadGizmos>b__1(RimWorld.Planet.GlobalTargetInfo)	fp=02bab5b1dc35ed1f
+D	VFED.CompIntelExtract+<>c__DisplayClass8_0::<CompFloatMenuOptions>b__0()	fp=25b4970de0b3204a
+D	VFEEmpire.LordJob_ArtExhibit+<>c__DisplayClass62_0::<GetPawnGizmos>b__0()	fp=c2df61432abc8bb6
+D	VFEEmpire.LordJob_ArtExhibit+<>c__DisplayClass62_0::<GetPawnGizmos>b__2()	fp=3ed6dda96c1dba56
+D	VFEEmpire.LordJob_GrandBall+<>c__DisplayClass90_0::<GetPawnGizmos>b__0()	fp=2f29a0a4373b585e
+D	VFEEmpire.LordJob_GrandBall+<>c__DisplayClass90_0::<GetPawnGizmos>b__2()	fp=75d969daab8d4948
+D	VFEEmpire.LordJob_Parade+<>c__DisplayClass69_0::<GetPawnGizmos>b__0()	fp=c2df61432abc8bb6
+D	VFEEmpire.LordJob_Parade+<>c__DisplayClass69_0::<GetPawnGizmos>b__2()	fp=6091c511f56fc835
+D	VFEEmpire.RoyalTitlePermitWorker_CallAbsolver+<>c__DisplayClass0_0::<GetRoyalAidOptions>b__0()	fp=32064f53e65f372a
+D	VFEEmpire.RoyalTitlePermitWorker_CallTechfriar+<>c__DisplayClass0_0::<GetRoyalAidOptions>b__0()	fp=71e2a8fe7cebc1b4
+D	VFEEmpire.RoyaltyTabWorker_Vassals+<>c__DisplayClass8_0::<DoVassal>b__2()	fp=d7d3f04ec795a47d
+D	VFEEmpire.RoyaltyTabWorker_Vassals+<>c__DisplayClass8_0::<DoVassal>b__3()	fp=a3af99ba92840e64
+D	VFEEmpire.RoyaltyTabWorker_Vassals+<>c__DisplayClass8_1::<DoVassal>b__4()	fp=9ca29acaf8cb2bbe
+D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__0()	fp=c0a0560ab2c6e420
+D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__1()	fp=69362a025b505909
+D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__2()	fp=c2e28d3ad9451f1c
+D	VFETribals.LargeFire+<>c__DisplayClass11_0::<GetGizmos>b__3()	fp=bf7250ad6f32a1a3
+D	VFE_Settlers.Utilities.UtilityEvent+<>c__DisplayClass1_0::<CommandTurnInWanted>b__0()	fp=35849b593759412b
+D	VNPE.Building_NutrientPasteDispenser_GetGizmos+<>c__DisplayClass2_0::<Postfix>b__0()	fp=dab334beb1f85f09
+D	VNPE.Building_NutrientPasteDispenser_GetGizmos+<>c__DisplayClass2_0::<Postfix>b__1()	fp=ff6fa478815c54e7
+D	VNPE.Building_NutrientPasteDispenser_GetGizmos+<>c__DisplayClass2_0::<Postfix>b__2()	fp=7131ee590ea2b29e
+D	VPEHemosage.Ability_Bloodfocus+<>c__DisplayClass0_0::<GetGizmo>b__0()	fp=3000e4dc0168e723
+D	VREAndroids.Building_Bed_GetFloatMenuOptions_Patch+<>c__DisplayClass1_0::<GetFloatMenuOptions>b__0()	fp=3a5ce7ea23e5ceae
+D	VREAndroids.Gene_SelfDestructProtocols+<>c__DisplayClass3_0::<GetGizmos>b__1()	fp=3c1f9a1c1c4b8490
+D	VanillaAnimalsExpandedEndangered.Pawn_GetGizmos_Patch+<>c__DisplayClass3_0::<Postfix>b__1()	fp=d5c549d7ff6279a1
+D	VanillaPersonaWeaponsExpanded.ChoiceLetter_ChoosePersonaWeapon+<>c__DisplayClass10_0::<OpenChooseDialog>b__0()	fp=424d6a74f83524e3
+D	VanillaQuestsExpandedTheGenerator.Building_Genetron+<>c::<GetGizmos>b__16_1()	fp=c40db2db2e4999f0
+D	VanillaQuestsExpandedTheGenerator.Building_Genetron+<>c::<GetGizmos>b__16_2()	fp=f543023b4ecf50e4
+D	VanillaQuestsExpandedTheGenerator.Command_SetTargetUraniumLevel+<>c__DisplayClass2_0::<ProcessInput>b__1(System.Int32)	fp=7773d8ab498cf71b
+D	VanillaRacesExpandedPhytokin.CompVariablePollutionPump+<>c__DisplayClass12_0::<CompGetGizmosExtra>b__1()	fp=5f7df62ec92836ff
+D	VanillaRacesExpandedSanguophage.Command_SingleUseAbilities+<>c__DisplayClass2_0::<ProcessInput>b__0()	fp=84d6fd6a1e4c2be5
+D	VanillaRacesExpandedSanguophage.CompDraincasket+<>c__DisplayClass55_1::<AddCarryToBatteryJobs>b__0()	fp=1ac22b1baeedb612
+D	VanillaRecyclingExpanded.CompBiopackDissolution+<>c__DisplayClass30_0::<CompGetGizmosExtra>b__4()	fp=b42b0b62119d33c1
+D	VanillaRecyclingExpanded.CompSuperSimpleProcessor+<>c__DisplayClass21_0::<CompGetGizmosExtra>b__3()	fp=201c8ab8ce26b3c1
+D	VanillaTemperatureExpanded.Comps.CompAcTempControl+<>c__DisplayClass3_0::<CompGetGizmosExtra>b__0()	fp=3fedd45088a98e25
+D	VanillaVehiclesExpanded.CompVehicleWreck+<>c__DisplayClass5_0::<CompGetGizmosExtra>b__0()	fp=02e95bb866702d64
+D	VanillaVehiclesExpanded.CompVehicleWreck+<>c__DisplayClass5_0::<CompGetGizmosExtra>b__1()	fp=28cf54853bfb7a00
+D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__0()	fp=8fc4d53c55a5b015
+D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__1()	fp=23d7ff38c8fc8889
+D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__2()	fp=66fdfff0d12af70f
+D	VanillaVehiclesExpanded.GarageDoor+<>c__DisplayClass16_0::<GetDoorGizmos>b__3()	fp=426326497d3699ff
 F	RimWorld.Pawn_PlayerSettings/selfTend	
 F	VEF.Planet.Dialog_Hire/curFaction	
 F	VEF.Planet.Dialog_Hire/daysAmount	
