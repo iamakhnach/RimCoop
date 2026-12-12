@@ -110,5 +110,28 @@ foreach (var asm in ours) { Type[] types; try { types = asm.GetTypes(); } catch 
  foreach (var type in types) { if (type.ContainsGenericParameters || type.Name.StartsWith("<")) continue;
   foreach (var f in type.GetFields(AccessTools.allDeclared).Where(f => f.IsStatic && f.IsInitOnly && (typeof(MemberInfo).IsAssignableFrom(f.FieldType) || f.FieldType.IsSubclassOf(typeof(Delegate)) && f.FieldType.Name.Contains("Ref")))) {
    try { if (f.GetValue(null) == null) Console.WriteLine($"NULL {type.FullName}.{f.Name}"); } catch (Exception) { } } } }
+// Patches put on by hand (a class's Register method, not [HarmonyPatch]): install them for real and print what failed.
+{
+ var support = ours.FirstOrDefault(a => a.GetName().Name == "RimCoop.Connector.Support");
+ var harmony = new Harmony("patchcheck");
+ Manual.Active = active;
+ harmony.Patch(AccessTools.Method(ours.First(a => a.GetName().Name == "RimCoop").GetType("RimCoop.ModSupport", true), "Active"), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.ActivePrefix)));
+ harmony.Patch(AccessTools.Method(support.GetType("RimCoop.MpApi.MpBridge", true), "SyncMethod"), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.SyncPrefix)));
+ var log = AccessTools.TypeByName("Verse.Log");
+ foreach (var name in new[] { "Message", "Warning", "Error" }) harmony.Patch(AccessTools.Method(log, name, new[] { typeof(string) }), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.LogPrefix)));
+ foreach (var name in new[] { "ModWindows", "ModTradingWindows", "ModWaveWindows" }) {
+  try { AccessTools.Method(support.GetType("RimCoop." + name, true), "Register").Invoke(null, null); }
+  catch (Exception e) { var x = e; while (x.InnerException != null) x = x.InnerException; Console.WriteLine("ERROR " + name + ": " + x.GetType().Name + " " + x.Message.Split('\n')[0]); }
+ }
+ Console.WriteLine($"by hand: {Harmony.GetAllPatchedMethods().Count(m => Harmony.GetPatchInfo(m).Owners.Any(o => o.StartsWith("stickeers.")))} methods patched, {Manual.Synced} commands");
+}
 Console.WriteLine($"resolved {applied}, for mods not in the list {other}, load failures {loadFail}, transpilers {transpilers}, condition not evaluated {unasked}");
 return 0;
+
+static class Manual {
+ internal static HashSet<string> Active;
+ internal static int Synced;
+ internal static bool ActivePrefix(string __0, ref bool __result) { __result = Active.Contains(__0); return false; }
+ internal static bool SyncPrefix(MethodBase __0) { if (__0 == null) Console.WriteLine("ERROR SyncMethod: no method"); else Synced++; return false; }
+ internal static bool LogPrefix(string __0) { Console.WriteLine("log: " + __0); return false; }
+}

@@ -70,7 +70,8 @@ internal static class ModWaveWindows {
   if (!Session.LockstepControllingClock) return true;
   // The mod's own PostClose gives the reward: in co-op only the command does (GiveReward).
   var reward = (Def?)Field(rewardWindow!, "choosenReward").GetValue(__instance);
-  if (!running && reward != null && ColonyInput.Capture) GiveReward((Map)Field(rewardWindow!, "map").GetValue(__instance), reward, Seed(__instance));
+  // Not ColonyInput.Capture: with random rewards the window picks and closes itself while it is drawn.
+  if (!running && reward != null && MpApi.MpBridge.Capturing) GiveReward((Map)Field(rewardWindow!, "map").GetValue(__instance), reward, Seed(__instance));
   return false;
  }
 

@@ -114,7 +114,8 @@ internal static class ModWindows {
 
  // The game's slider works with shares (0..1); the trough keeps a percentage.
  static bool TroughSetPrefix(object __instance, float value) {
-  if (!ColonyInput.Capture) return true;
+  // Not ColonyInput.Capture: the bar is dragged in events that are not clicks.
+  if (!MpApi.MpBridge.Capturing) return true;
   var trough = (Thing)troughOfGizmo!.GetValue(__instance);
   dragged[trough] = value; sent.Remove(trough);
   return false;
@@ -142,7 +143,7 @@ internal static class ModWindows {
  static Type? network, cartManager, utilities, component, serviceWorkers, approachChoices;
  static MethodInfo? spendBoth, spendOne;
  static bool drySpend;
- static int serviceCost; static bool serviceCritical; static Map? serviceMap;
+ static int serviceCost, serviceCriticalCost; static Map? serviceMap;
  /// <summary>The map a service of the network was bought on, while it runs.</summary>
  static Map? callMap;
 
@@ -293,24 +294,25 @@ internal static class ModWindows {
 
  // A service: the mod spends the intel and then runs a static method of its own.
  static IEnumerable<CodeInstruction> ServiceButton(IEnumerable<CodeInstruction> instructions) {
-  var code = Redirect(instructions, i => i.Calls(spendOne!), (_, __, ___) => new[] { new CodeInstruction(OpCodes.Call, Method(typeof(ModWindows), nameof(ServiceSpend))) }, 2);
+  var code = Redirect(instructions, i => i.Calls(spendBoth!), (_, __, ___) => new[] { new CodeInstruction(OpCodes.Call, Method(typeof(ModWindows), nameof(ServiceSpend))) }, 2);
   return Redirect(code, i => i.operand is MethodInfo m && m.Name == "Invoke" && m.DeclaringType == typeof(Action),
    (_, __, ___) => new[] { new CodeInstruction(OpCodes.Call, Method(typeof(ModWindows), nameof(ServiceRun))) }, 2);
  }
 
- static bool ServiceSpend(object dialog, int cost, bool critical) {
-  if (!Coop) return (bool)spendOne!.Invoke(dialog, new object[] { cost, critical });
-  serviceCost = cost; serviceCritical = critical; serviceMap = MapOfDialog(dialog);
+ // The button spends plain intel or critical intel: (cost, 0) or (0, cost).
+ static bool ServiceSpend(object dialog, int intel, int critical) {
+  if (!Coop) return (bool)spendBoth!.Invoke(dialog, new object[] { intel, critical });
+  serviceCost = intel; serviceCriticalCost = critical; serviceMap = MapOfDialog(dialog);
   return true;
  }
 
  static void ServiceRun(Action service) {
-  if (Coop && serviceMap != null) RunService(serviceMap, service.Method.Name, serviceCost, serviceCritical); else service();
+  if (Coop && serviceMap != null) RunService(serviceMap, service.Method.Name, serviceCost, serviceCriticalCost); else service();
   serviceMap = null;
  }
 
- static void RunService(Map map, string worker, int cost, bool critical) {
-  if (map == null || !Spend(map, critical ? 0 : cost, critical ? cost : 0)) return;
+ static void RunService(Map map, string worker, int intel, int critical) {
+  if (map == null || !Spend(map, intel, critical)) return;
   callMap = map;
   try { Method(serviceWorkers!, worker).Invoke(null, null); }
   finally { callMap = null; }

@@ -10,6 +10,9 @@ dotnet run -c Release --project tools/patchcheck -- <mods.tsv> <папка с As
 `mods.tsv` — тот же список, что у [modscan](../modscan/README.md): id, packageId, название, поддержка,
 сборки через `;`.
 
+Патчи, которые ставятся вручную (`Register` в `ModWindows`, `ModTradingWindows`, `ModWaveWindows`), ставятся
+по-настоящему: строки `log:` с `not synchronized` — ошибка; в конце `by hand:` — сколько методов и команд.
+
 Что значат строки:
 
 - `DECLINED-ACTIVE` — мод есть в списке, а патч не нашёл цель и не ставится: вероятно, мод переименовал метод;

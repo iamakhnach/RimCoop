@@ -51,6 +51,7 @@ internal static class ModTradingWindows {
   harmony.Patch(Method(bankWindow, "DrawLoanOption"), transpiler: Own(nameof(LoanButtons)));
   harmony.Patch(Method(TypeNamed("Window_Contracts"), "DoWindowContents"), transpiler: Own(nameof(ContractButtons)));
   harmony.Patch(Method(processType, "PerformTransaction"), prefix: Own(nameof(TradePrefix)));
+  foreach (var window in new[] { gainsWindow, costsWindow }) harmony.Patch(AccessTools.GetDeclaredConstructors(window).Single(c => !c.IsStatic), postfix: Own(nameof(SaleOpened)));
   foreach (var window in new[] { gainsWindow, costsWindow }) harmony.Patch(AccessTools.DeclaredMethod(window, "PostClose") ?? throw new MissingMethodException(window.FullName, "PostClose"), prefix: Own(nameof(SaleClosePrefix)));
  }
 
@@ -138,6 +139,9 @@ internal static class ModTradingWindows {
 
  static void CompleteContract(Map map, string list, string key) {
   if (map == null || Contract(list, key) is not object contract) return;
+  // The goods may be gone between the click and the tick.
+  var found = (List<Thing>)Method(contractType!, "FoundItemsInMap").Invoke(contract, new object[] { map });
+  if (found.Sum(t => t.stackCount) < (int)Get(contract, "amount")!) return;
   Set(contract, "mapToTakeItems", map);
   Method(managerType!, "CompleteContract").Invoke(Manager, new[] { contract });
  }
@@ -189,7 +193,8 @@ internal static class ModTradingWindows {
 
  static object? SaleWindowProcess(Window window) => window.GetType() == gainsWindow || window.GetType() == costsWindow ? Get(window, "transactionProcess") : null;
 
- static float Gain(object process) => Convert.ToSingle(Get(process, "transactionGain"));
+ /// <summary>What a sale is worth and what it costs: the same on every computer, unlike its window.</summary>
+ static string Price(object process) => Convert.ToSingle(Get(process, "transactionGain")).ToString("R") + "|" + Convert.ToSingle(Get(process, "transactionCost")).ToString("R");
 
  static bool TradePrefix(object __instance) {
   if (!ColonyInput.Capture || running) return true;
@@ -203,7 +208,7 @@ internal static class ModTradingWindows {
   }
   bool shared = Shared(__instance);
   answered = shared;
-  Trade(shared, Gain(__instance), transfer, spend, string.Join(";", shares));
+  Trade(shared, Price(__instance), transfer, spend, string.Join(";", shares));
   return false;
  }
 
@@ -213,13 +218,30 @@ internal static class ModTradingWindows {
   return result;
  }
 
- static void Trade(bool shared, float gain, Dictionary<Faction, int> transfer, Dictionary<Faction, int> spend, string shares) {
-  Window? window = null;
+ // The sales the game itself opened, on every computer in the same order. A window is no proof: the player who
+ // answered has closed theirs before the command runs.
+ static readonly List<(Game game, object process)> sales = new List<(Game, object)>();
+
+ static void SaleOpened(object __instance) {
+  if (!Session.InSimulation || Get(__instance, "transactionProcess") is not object process) return;
+  sales.RemoveAll(s => s.game != Current.Game);
+  if (!sales.Any(s => s.process == process)) sales.Add((Current.Game, process));
+ }
+
+ static object? Sale(string price) => sales.FirstOrDefault(s => s.game == Current.Game && Shared(s.process) && Price(s.process) == price).process;
+
+ /// <summary>Answered: forget it, close whoever still has its window and run the sale's closing action.</summary>
+ static void EndSale(object process) {
+  sales.RemoveAll(s => s.process == process);
+  foreach (var window in Find.WindowStack.Windows.Where(w => SaleWindowProcess(w) == process).ToList()) window.Close(false);
+  Method(processType!, "PostClose").Invoke(process, null);
+ }
+
+ static void Trade(bool shared, string price, Dictionary<Faction, int> transfer, Dictionary<Faction, int> spend, string shares) {
   object? process;
   if (shared) {
-   window = Find.WindowStack.Windows.FirstOrDefault(w => SaleWindowProcess(w) is object p && Shared(p) && Gain(p) == gain);
-   if (window == null) return; // another player's answer came first
-   process = SaleWindowProcess(window)!;
+   process = Sale(price);
+   if (process == null) return; // another player's answer came first
   } else process = Activator.CreateInstance(processType!)!;
 
   // Two players may have spent the same money or shares between the click and the tick.
@@ -245,28 +267,27 @@ internal static class ModTradingWindows {
   running = true;
   try {
    Method(processType!, "PerformTransaction").Invoke(process, null);
-   window?.Close(false);
+   if (shared) EndSale(process);
   } finally { running = false; answered = false; }
  }
 
- /// <summary>Closing a shared sale's window removes the contract: for everyone or for no one.</summary>
+ /// <summary>Closing a shared sale's window removes the contract: in co-op only a command does it, for everyone.</summary>
  static bool SaleClosePrefix(object __instance) {
-  if (!Coop || running) return true;
+  if (!Coop) return true;
   var process = Get(__instance, "transactionProcess");
   if (process == null || !Shared(process)) return true;
+  if (running) return false;
   // The gains window closes when it hands over to the costs window: the sale is not over.
   if (__instance.GetType() == gainsWindow && Find.WindowStack.Windows.Any(w => w.GetType() == costsWindow && Get(w, "transactionProcess") == process)) return false;
-  if (!answered && ColonyInput.Capture) CancelSale(Gain(process));
+  if (!answered && MpApi.MpBridge.Capturing) CancelSale(Price(process));
   answered = false;
   return false;
  }
 
- static void CancelSale(float gain) {
-  var window = Find.WindowStack.Windows.FirstOrDefault(w => SaleWindowProcess(w) is object p && Shared(p) && Gain(p) == gain);
-  if (window == null) return;
+ static void CancelSale(string price) {
+  if (Sale(price) is not object process) return;
   running = true;
-  // Its PostClose runs the sale's own action, the same for everyone.
-  try { window.Close(false); }
+  try { EndSale(process); }
   finally { running = false; }
  }
 }
