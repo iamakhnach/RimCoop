@@ -7,7 +7,8 @@ python3 -I "$here/../modscan/resolve.py" "$here/../modscan/vanilla-expanded.txt"
 for l in sys.stdin:
     p = l.rstrip("\n").split("\t")
     for d in (p[4].split(";") if len(p) > 4 else []):
-        if d: print(d)' > "$list"
+        # Fishing has its fish list only without Odyssey; the catalogue lists that build.
+        if d: print(d.replace("1914064942/1.6Odyssey/", "1914064942/1.6NotOdyssey/"))' > "$list"
 harmony=$(ls "$1"/2009463077/1.7/Assemblies/0Harmony.dll 2>/dev/null)
 set -- "$2" $3
 game=$1

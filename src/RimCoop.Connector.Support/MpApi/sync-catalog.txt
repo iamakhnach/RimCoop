@@ -20,10 +20,10 @@ M	Outposts.Outpost::<GetGizmos>b__72_12()	fp=57a69128969cd7c7
 M	Outposts.Outpost::<GetGizmos>b__72_9()	fp=70c686c44240eeba
 M	Outposts.WITab_Outpost_Gear::MoveDraggedItemToInventory()	ctx=4
 M	RimWorld.ShipJob_WaitSendable::SendAway()	
-M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_0()	
-M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_1()	
-M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_2()	
-M	VCE_Fishing.Zone_Fishing::<GetGizmos>b__25_1()	
+M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_0()	fp=45ee4283dc2ea59f
+M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_1()	fp=0ea24823548f85a4
+M	VCE_Fishing.Command_SetFishList::<ProcessInput>b__4_2()	fp=3ebefec14730f1a9
+M	VCE_Fishing.Zone_Fishing::<GetGizmos>b__25_1()	fp=42c90697e436c6d2
 M	VEE.ChoiceLetter_AcceptCrashlanders::<get_Choices>b__4_0()	fp=3798196729ae54d8
 M	VEE.ChoiceLetter_AcceptCrashlanders::<get_Choices>b__4_1()	fp=bae0326a4a012297
 M	VEE.ChoiceLetter_WhiteoutRefugees::<get_Choices>b__4_0()	fp=bcc020fc893cd99a
