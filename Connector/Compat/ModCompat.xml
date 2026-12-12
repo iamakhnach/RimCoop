@@ -456,4 +456,28 @@
     <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned.</note>
   </mod>
 
+  <mod packageId="seohyeon.yart" steamId="3745434121" status="CodeOnly">
+    <name>Yet Another Research Tree (YART)</name>
+    <note lang="Russian">Очередь исследований объявлена через Multiplayer API, начало и остановка проекта идут через общую синхронизацию. Настройки и избранное лежат в Mod_*.xml и должны совпадать у игроков. Отладочные кнопки (Dev) не синхронизированы. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">The research queue is declared through the Multiplayer API, starting and stopping a project use the general synchronization. Settings and favorites live in Mod_*.xml and must match between players. The Dev buttons are not synchronized. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="duz.almosttherefork" steamId="3515165298" status="CodeOnly">
+    <name>Almost There! Fork</name>
+    <note lang="Russian">Кнопка режима отдыха каравана идёт через общую синхронизацию, остальное выполняется в симуляции; настройки должны совпадать. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">The caravan rest-mode button uses the general synchronization, the rest runs inside the simulation; settings must match. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="sk.noprisonersympathy" steamId="3533769253" status="CodeOnly">
+    <name>No Sympathy For Prisoners</name>
+    <note lang="Russian">Меняет мысли колонистов внутри общей симуляции; настройки должны совпадать. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Changes colonists' thoughts inside the shared simulation; settings must match. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
+  <mod packageId="7h0m4s.RimworldReadableNumbers" steamId="3762441264" status="CodeOnly">
+    <name>Readable Numbers</name>
+    <note lang="Russian">Только отображение чисел, общую игру не меняет; настройки должны совпадать. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Only changes how numbers are shown, not the shared game; settings must match. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+  </mod>
+
 </ModCompat>
