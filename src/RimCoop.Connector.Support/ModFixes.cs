@@ -19,6 +19,7 @@ namespace RimCoop {
 ///    simulation; in co-op they land near the colony, as the mod does when the cursor is cancelled;
 ///  - Prisoner Management Panel: the automatic gene extraction ran on the map the player looks at, with
 ///    a timer that is not saved; in co-op it runs on every map on a fixed schedule;
+///  - clock-dependent decisions of some mods are in ClockFixes.cs;
 ///  - Smarter Construction, The News, Ariandel Library: static state that survives loading a save is set
 ///    the same way on every peer on every game load.
 /// </summary>

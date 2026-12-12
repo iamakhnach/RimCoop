@@ -138,4 +138,51 @@ foreach (var t in types.Where(t => !t.IsAbstract)) {
  var own = reach.Keys.SelectMany(Code).Where(j => j.OpCode == OpCodes.Stfld && j.Operand is FieldReference w && modules.Any(mm => mm.Assembly.Name.Name == w.DeclaringType.Scope.Name || w.DeclaringType.Scope == mm) && !Bases2(w).Contains("Verse.Window") && !w.DeclaringType.Name.StartsWith("<")).Select(j => ((FieldReference)j.Operand).DeclaringType.Name + "." + ((FieldReference)j.Operand).Name).Distinct().Take(6).ToList();
  Emit(t.Module, mainTab ? "MAINTAB" : tab ? "ITAB" : "WINDOW", t.FullName, (hits.Count > 0 ? "CALLS " + string.Join(", ", hits) : "") + (own.Count > 0 ? "  FIELDS " + string.Join(", ", own) : ""));
 }
+// ---- Harmony patches: they run inside whatever they patch, so the passes above never start from them ----
+string Target(MethodDefinition m) {
+ string type = "", name = "";
+ foreach (var a in m.DeclaringType.CustomAttributes.Concat(m.CustomAttributes).Where(a => a.AttributeType.Name == "HarmonyPatch"))
+  foreach (var v in a.ConstructorArguments) {
+   if (v.Value is TypeReference t) type = t.Name;
+   else if (v.Value is string text) name = text;
+  }
+ return type.Length == 0 && name.Length == 0 ? "?" : type + "." + name;
+}
+bool IsPatch(MethodDefinition m) => m.IsStatic && (m.Name is "Prefix" or "Postfix" or "Finalizer" || m.CustomAttributes.Any(a => a.AttributeType.Name is "HarmonyPrefix" or "HarmonyPostfix" or "HarmonyFinalizer")
+ || m.DeclaringType.CustomAttributes.Any(a => a.AttributeType.Name == "HarmonyPatch") && (m.Name.EndsWith("Prefix") || m.Name.EndsWith("Postfix")));
+var uiTarget = new Regex(@"(Draw|OnGUI|DoWindowContents|FillTab|DoCell|DoHeader|Gizmo|FloatMenu|Label|Tooltip|InspectString|Portrait|Render|Icon|Color|Listing|Window|Tab|UI|Dialog|Page_|Print|Graphic|Mote|Overlay|Camera|Selector|Readout|Alert|Explanation|Description|Summary)");
+var button = new Regex(@"^(Verse\.Widgets::(Button\w*|Checkbox\w*|RadioButton\w*|HorizontalSlider|TextField\w*|IntEntry)|Verse\.Listing_Standard::(Button\w*|CheckboxLabeled|Slider\w*|RadioButton)|Verse\.FloatMenuOption::\.ctor)$");
+var writesGame = new Regex(@"Thing|Pawn|Comp|Map|Hediff|Bill|Job|Faction|Ideo|Gene|Ability|Caravan|WorldObject|Zone|Area|Policy|Outfit|Research|Quest|Storyteller|Game|World|Settlement|Vehicle|Building");
+
+(List<string> calls, List<string> fields) Effects(MethodDefinition root) {
+ var seen = Reach(new[] { root }, true).Keys.Concat(root.DeclaringType.NestedTypes.SelectMany(n => n.Methods).Where(x => x.HasBody && x.Name.Contains("<" + root.Name + ">"))).Distinct().ToList();
+ var calls = seen.SelectMany(Code).Select(Call).Where(c => c != null && mutator.IsMatch(c) && gameThing.IsMatch(c)).Select(c => c.Split('.').Last()).Distinct().Take(8).ToList();
+ var fields = seen.Where(x => !x.IsConstructor).SelectMany(Code)
+  .Where(j => j.OpCode == OpCodes.Stfld && j.Operand is FieldReference w && !w.DeclaringType.Name.StartsWith("<") && writesGame.IsMatch(w.DeclaringType.Name) && !w.DeclaringType.Name.Contains("Settings") && !w.DeclaringType.Name.StartsWith("Command") && !w.DeclaringType.Name.StartsWith("Gizmo"))
+  .Select(j => (FieldReference)j.Operand).Select(w => w.DeclaringType.Name + "." + w.Name).Distinct().Take(8).ToList();
+ return (calls, fields);
+}
+
+foreach (var m in all.Where(IsPatch)) {
+ var target = Target(m);
+ var reach = Reach(new[] { m }, true).Keys.ToList();
+ var calls = reach.SelectMany(Code).Select(Call).Where(c => c != null).Distinct().ToList();
+ bool ui = target != "?" && uiTarget.IsMatch(target);
+ if (!ui) {
+  foreach (var c in calls.Where(c => view.IsMatch(c))) Emit(m.Module, "PATCH_VIEW", Short(m), c.Split('.').Last() + "  @ " + target);
+  foreach (var c in calls.Where(c => nondet.IsMatch(c))) Emit(m.Module, "PATCH_NONDET", Short(m), c + "  @ " + target);
+  foreach (var x in reach.Where(x => !x.IsConstructor && !x.Name.StartsWith("<.cctor"))) foreach (var i in Code(x))
+   if (i.OpCode == OpCodes.Stsfld && i.Operand is FieldReference f && !f.DeclaringType.Name.StartsWith("<")) Emit(m.Module, "PATCH_STATIC", Short(m), "write " + f.DeclaringType.Name + "." + f.Name + "  @ " + target);
+ } else {
+  var (c, f) = Effects(m);
+  if (c.Count + f.Count > 0) Emit(m.Module, "PATCH_UI_WRITES", Short(m), "CALLS " + string.Join(", ", c) + " FIELDS " + string.Join(", ", f) + "  @ " + target);
+ }
+}
+
+// every place that draws a button, a checkbox or a menu option and changes the game from there
+foreach (var m in all.Where(m => Code(m).Select(Call).Any(c => c != null && button.IsMatch(c)))) {
+ var (c, f) = Effects(m);
+ if (c.Count > 0) Emit(m.Module, "UI_CLICK_CALLS", Short(m), string.Join(", ", c) + (f.Count > 0 ? "  FIELDS " + string.Join(", ", f) : ""));
+}
+
 HashSet<string> Bases2(FieldReference f) { try { var d = f.DeclaringType.Resolve(); return d == null ? new() : Bases(d); } catch { return new(); } }

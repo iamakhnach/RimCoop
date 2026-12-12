@@ -19,5 +19,5 @@ python3 -I $T/cover.py
 
 `stale.py` дополнительно ждёт `types.txt` и `fields.txt` (вывод `modinspect types` и `fields` по всем сборкам из `mods.tsv`).
 
-Ограничения: методы Harmony-патчей модов не считаются началом игрового кода (виды `SIM_*` их не видят);
+Harmony-патчи модов разбираются отдельно (виды `PATCH_*`), нажатия в интерфейсе — `UI_CLICK_CALLS`. Ограничения:
 порядковые номера лямбд в регистрациях Multiplayer Compatibility не сверяются.

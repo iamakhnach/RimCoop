@@ -2,6 +2,7 @@
 
 ## 0.66.0 — протокол 66
 
+- Убраны причины рассинхрона, зависящие от часов и скорости компьютера: QualityBuilder (выбор лучшего строителя), Vanilla Expanded Framework (обновление особой местности), Worksites Expanded (таблица редкости добычи), счётчик обрядов LightsOut.
 - Разобраны по коду и отмечены «✓?»: Yet Another Research Tree, Almost There! Fork, No Sympathy For Prisoners, Readable Numbers.
 - Map Preview и Multiplayer Compatibility больше не поддерживаются и помечены «×». С включённой Multiplayer Compatibility хост теперь не открывается.
 - Новая отметка в списке модов — зелёная «✓?»: поддержка сделана по коду мода, но в кооп-игре не проверялась. Раньше такие моды были жёлтыми «✓*».

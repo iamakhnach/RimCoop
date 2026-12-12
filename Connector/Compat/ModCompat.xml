@@ -208,8 +208,8 @@
   </mod>
   <mod packageId="oskarpotocki.vanillafactionsexpanded.core" steamId="2023507013" status="Limited">
     <name>Vanilla Expanded Framework</name>
-    <note lang="Russian">Часть действий мода есть в каталоге синхронизации RimCoop Connector (перенесён из Multiplayer Compatibility, она не нужна). То, что она делала своим кодом, не перенесено. В кооп-игре не проверялось.</note>
-    <note lang="English">Some of the mod's actions are in the RimCoop Connector sync catalogue (carried over from Multiplayer Compatibility, which is not needed). What it did with its own code is not carried over. Not tested in a co-op game.</note>
+    <note lang="Russian">Часть действий мода есть в каталоге синхронизации RimCoop Connector (перенесён из Multiplayer Compatibility, она не нужна). То, что она делала своим кодом, не перенесено. В кооп-игре не проверялось. Обновление особой местности больше не зависит от скорости компьютера (RimCoop 0.66).</note>
+    <note lang="English">Some of the mod's actions are in the RimCoop Connector sync catalogue (carried over from Multiplayer Compatibility, which is not needed). What it did with its own code is not carried over. Not tested in a co-op game. Special terrain updates no longer depend on the computer speed (RimCoop 0.66).</note>
   </mod>
   <mod packageId="vanillaracesexpanded.android" steamId="2975771801" status="Limited">
     <name>Vanilla Races Expanded - Android</name>
@@ -323,8 +323,8 @@
   </mod>
   <mod packageId="hatti.qualitybuilder" steamId="3512466087" status="CodeOnly">
     <name>QualityBuilder Unofficial 1.6</name>
-    <note lang="Russian">Кнопка мода — обычная команда, идёт через общую синхронизацию; designator тоже. Проверено разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
-    <note lang="English">The mod's button is an ordinary command and goes through the general synchronization, as does its designator. Checked by code only (RimWorld 1.7), not tested in a co-op game.</note>
+    <note lang="Russian">Кнопка мода — обычная команда, идёт через общую синхронизацию; designator тоже. Проверено разбором кода (RimWorld 1.7), в кооп-игре не запускалось. Отсчёт по часам компьютера при выборе строителя убран (RimCoop 0.66).</note>
+    <note lang="English">The mod's button is an ordinary command and goes through the general synchronization, as does its designator. Checked by code only (RimWorld 1.7), not tested in a co-op game. The builder choice no longer depends on the computer clock (RimCoop 0.66).</note>
   </mod>
   <mod packageId="dubwise.dubsmintminimap" steamId="1662119905" status="Limited">
     <name>Dubs Mint Minimap</name>
@@ -343,8 +343,8 @@
   </mod>
   <mod packageId="juanlopez2008.lightsout" steamId="2584269293" status="CodeOnly">
     <name>LightsOut</name>
-    <note lang="Russian">Кнопка «не выключать» синхронизируется как обычная; вмешательства из интерфейса отложены до общей симуляции (RimCoop 0.66). Очередь выключения ламп не сохраняется в файл игры. Проверено разбором кода, в игре не запускалось.</note>
-    <note lang="English">The "keep on" button is synchronized like any button; hooks reached from the interface wait for the shared simulation (RimCoop 0.66). The mod's shutoff queue is not saved with the game. Checked by code only, not run in the game.</note>
+    <note lang="Russian">Кнопка «не выключать» синхронизируется как обычная; вмешательства из интерфейса отложены до общей симуляции (RimCoop 0.66). Очередь выключения ламп не сохраняется в файл игры. Проверено разбором кода, в игре не запускалось. Счётчик обрядов сбрасывается при загрузке.</note>
+    <note lang="English">The "keep on" button is synchronized like any button; hooks reached from the interface wait for the shared simulation (RimCoop 0.66). The mod's shutoff queue is not saved with the game. Checked by code only, not run in the game. The ritual counter is reset on load.</note>
   </mod>
 
   <mod packageId="Andromeda.NiceBillTab" steamId="3520130671" status="Limited">
@@ -452,8 +452,8 @@
 
   <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="CodeOnly">
     <name>Worksites Expanded</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны синхронизирована. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны синхронизирована. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером. Таблица редкости добычи больше не зависит от скорости компьютера.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned. The loot rarity table no longer depends on the computer speed.</note>
   </mod>
 
   <mod packageId="seohyeon.yart" steamId="3745434121" status="CodeOnly">
