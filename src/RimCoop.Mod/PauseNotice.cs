@@ -230,6 +230,16 @@ public static partial class Session {
      foreach (var peer in guests) if (peer.Connected) peer.Send(Kind.LockState, payload);
      hostPauseAnnounced = true;
     }
+   } else if (HostOnlyWindows.SoloHeld) {
+    // The host is busy in the window itself: only the guests are told why the game stopped.
+    if (PauseTitle.Length > 0) ClearPauseNotice();
+    float now = Time.realtimeSinceStartup;
+    if (now >= nextPauseBroadcast) {
+     nextPauseBroadcast = now + 0.5f;
+     var payload = LockstepWire.Lock(LockPhase.Paused, EncodePause(Coded("HoldSolo"), Coded("StageSolo"), -1f));
+     foreach (var peer in guests) if (peer.Connected) peer.Send(Kind.LockState, payload);
+     hostPauseAnnounced = true;
+    }
    } else {
     if (hostPauseAnnounced) {
      var payload = LockstepWire.Lock(LockPhase.Running, "");

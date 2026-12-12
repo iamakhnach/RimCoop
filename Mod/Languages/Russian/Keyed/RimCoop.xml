@@ -620,6 +620,9 @@
   <RimCoop.Settings.DevAccessTip>Только для хоста: окно разработчика и режим бога. «Каждый игрок» разрешает их и гостям, если у них включён переключатель читов.</RimCoop.Settings.DevAccessTip>
   <RimCoop.Settings.Version>Протокол RimCoop {0}</RimCoop.Settings.Version>
   <RimCoop.HostOnly.MoveColony>Переезд колонии в кооперативе делает только хост, попросите хоста.</RimCoop.HostOnly.MoveColony>
+  <RimCoop.HostOnly.Solo>Это окно мода в кооперативе ведёт только хост.</RimCoop.HostOnly.Solo>
+  <RimCoop.HoldSolo>Хост в окне мода</RimCoop.HoldSolo>
+  <RimCoop.StageSolo>Игра продолжится, когда хост его закроет</RimCoop.StageSolo>
   <RimCoop.ModSettings.HostAsk>Сейчас идёт совместная игра. Если вы измените настройки модов, у всех гостей игра вернётся в главное меню, и им придётся принять ваши настройки и перезапустить игру. Открыть настройки модов?</RimCoop.ModSettings.HostAsk>
   <RimCoop.ModSettings.GuestBlocked>Во время совместной игры настройки модов меняет только хост: иначе у игроков разойдутся правила игры и начнётся рассинхрон.</RimCoop.ModSettings.GuestBlocked>
   <RimCoop.ModSettings.HostChanged>Настройки модов изменены. Гостей вернули в главное меню: им нужно принять ваши настройки.</RimCoop.ModSettings.HostChanged>

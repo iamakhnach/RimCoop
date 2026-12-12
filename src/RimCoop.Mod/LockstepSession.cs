@@ -204,7 +204,8 @@ public static partial class Session {
 		var gravship = Find.GravshipController;
 		return gravship != null && gravship.LandingAreaConfirmationInProgress;
 	}
-	internal static bool LockstepInputActive => lockHost != null ? Current.ProgramState == ProgramState.Playing : lockClient != null && nativeClientLoaded;
+	// The host alone in a window of HostOnlyWindows.AddSolo plays it natively: nothing of it is intercepted or sent.
+	internal static bool LockstepInputActive => lockHost != null ? Current.ProgramState == ProgramState.Playing && (InSimulation || !HostOnlyWindows.SoloHeld) : lockClient != null && nativeClientLoaded;
 
 	// ---- lifecycle -------------------------------------------------------------------
 
@@ -754,7 +755,7 @@ public static partial class Session {
 			return;
 		}
 		// A guest is editing (GuestEdit.cs): no ticks and no orders until the edited colony is in.
-		if (host.Phase != LockPhase.Running || HostEditHeld) { lockAccumulator = 0; lockStallSince = 0; return; }
+		if (host.Phase != LockPhase.Running || HostEditHeld || HostOnlyWindows.SoloHeld) { lockAccumulator = 0; lockStallSince = 0; return; }
 		if (!GravshipCutscene.Running && lockResyncDeferred.Length > 0 && Time.realtimeSinceStartup >= lockNextResyncAt) {
 			LockstepScheduleResync(lockResyncDeferred + ", deferred by the resync cooldown");
 			if (host.Phase != LockPhase.Running) return;
@@ -794,7 +795,7 @@ public static partial class Session {
 				bool control = commands.Count > 0 && (commands.Any(c => c.Action == ActionKind.Speed || GravshipCutscene.StartsTransition(c))
 					|| lockQueue.Any(c => c.readyAt.GetValueOrDefault(host.Tick) <= host.Tick));
 				if (!ExecuteHostStep(host, commands, control ? 0 : 1)) break;
-				if (control || lockHost != host || worldBusy || Decisions.HoldsClock || GravshipCutscene.HoldsClock) break;
+				if (control || lockHost != host || worldBusy || Decisions.HoldsClock || GravshipCutscene.HoldsClock || HostOnlyWindows.SoloHeld) break;
 				lockAccumulator--;
 			}
 			LocalEditWatcher.Record();
@@ -1705,7 +1706,7 @@ public static partial class Session {
 		int.TryParse(line.Substring(10, 10), out int tick) ? tick : -1;
 
 	// Existing explicit recovery path and world-transition checkpoint handling.
-	internal static void RequestResync(string reason) => LockstepScheduleResync(reason);
+	internal static void RequestResync(string reason, bool urgent = false) => LockstepScheduleResync(reason, urgent);
 
 	/// <summary>Stops a guest whose state changed outside the shared simulation.</summary>
 	internal static void StopGuestForExternalChange(string reason) {

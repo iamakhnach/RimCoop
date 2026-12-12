@@ -30,6 +30,24 @@ internal static class HostOnlyWindows {
  static HashSet<Type>? types;
  static readonly List<Window> open = new List<Window>();
 
+ // Windows of other mods that the game opens from a tick on every computer and that change the game with each
+ // click (trade, gambling, dice and a fight inside): no list of commands covers them (RimCoop Connector names them).
+ // Only the host gets one. While it is open the shared clock is held and the host's clicks run natively, as in a
+ // solo game; closing it restarts every guest from the host's game.
+ static readonly HashSet<string> solo = new HashSet<string>(StringComparer.Ordinal);
+ internal static void AddSolo(string typeName) => solo.Add(typeName);
+
+ /// <summary>One of them is open on the host: no ticks, no interception of the host's clicks.</summary>
+ internal static bool SoloHeld {
+  get {
+   // Nothing is forgotten here: this is asked while a window is still closing, before OnRemoved sends its resync.
+   foreach (var window in open) if (IsSolo(window) && Find.WindowStack.IsOpen(window)) return true;
+   return false;
+  }
+ }
+
+ internal static bool IsSolo(Window window) => solo.Contains(window.GetType().FullName);
+
  internal static bool AnyOpen {
   get {
    if (open.Count == 0) return false;
@@ -46,6 +64,12 @@ internal static class HostOnlyWindows {
 
  /// <summary>WindowStack.Add: false when the window must not open here.</summary>
  internal static bool OnAdd(Window window) {
+  if (Session.LockstepControllingClock && Current.ProgramState == ProgramState.Playing && IsSolo(window)) {
+   if (!Session.Hosting) { Session.Notify(CoopUi.T("HostOnly.Solo")); return false; }
+   if (!open.Contains(window)) open.Add(window);
+   Log.Message("[RimCoop] Host opened " + window.GetType().Name + ": the game waits, guests continue from the host's result when it closes.");
+   return true;
+  }
   if (Session.LockstepControllingClock && Current.ProgramState == ProgramState.Playing && window.GetType().FullName == MoveColonyWindow) {
    if (!Session.Hosting) { Session.Notify(CoopUi.T("HostOnly.MoveColony")); return false; }
    Log.Message("[RimCoop] Host opened " + window.GetType().Name + ": everyone continues from the host's game once the new map is made.");
@@ -67,7 +91,8 @@ internal static class HostOnlyWindows {
  /// <summary>WindowStack.TryRemove: the host's window closed — everyone restarts from the host's game.</summary>
  internal static void OnRemoved(Window window) {
   if (!open.Remove(window)) return;
-  if (Session.Hosting) Session.RequestResync("the host finished " + window.GetType().Name);
+  // A solo window's result is only in the host's game: no tick may run between closing it and the resync.
+  if (Session.Hosting) Session.RequestResync("the host finished " + window.GetType().Name, urgent: IsSolo(window));
  }
 }
 

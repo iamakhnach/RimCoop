@@ -449,10 +449,10 @@
     <note lang="English">The wedding start button of the mod's window is synchronized (RimCoop 0.66). Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
 
-  <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="NeedsWork">
+  <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="Limited">
     <name>Worksites Expanded</name>
-    <note lang="Russian">Окна переговоров, орбитальных услуг и тушения открываются у всех, а выбор в них меняет игру только у нажавшего: возможен рассинхрон. Разбор кода, в игре не запускалось.</note>
-    <note lang="English">The parley, orbital service and firefight windows open for everyone while a choice in them changes only the clicking player's game: a desync is possible. Checked by code only, not run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны синхронизирована. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned.</note>
   </mod>
 
 </ModCompat>

@@ -620,6 +620,9 @@
   <RimCoop.Settings.DevAccessTip>Host only: the developer window and god mode. "Every player" lets guests use them too, as long as their cheat switch is on.</RimCoop.Settings.DevAccessTip>
   <RimCoop.Settings.Version>RimCoop protocol {0}</RimCoop.Settings.Version>
   <RimCoop.HostOnly.MoveColony>Only the host can move the colony in co-op; ask the host.</RimCoop.HostOnly.MoveColony>
+  <RimCoop.HostOnly.Solo>Only the host uses this mod window in co-op.</RimCoop.HostOnly.Solo>
+  <RimCoop.HoldSolo>The host is in a mod window</RimCoop.HoldSolo>
+  <RimCoop.StageSolo>The game goes on when the host closes it</RimCoop.StageSolo>
   <RimCoop.ModSettings.HostAsk>A shared game is running. If you change mod settings, every guest is sent back to the main menu and must take your settings and restart the game. Open the mod settings?</RimCoop.ModSettings.HostAsk>
   <RimCoop.ModSettings.GuestBlocked>During a shared game only the host changes mod settings: otherwise the players' rules differ and the game desyncs.</RimCoop.ModSettings.GuestBlocked>
   <RimCoop.ModSettings.HostChanged>Mod settings changed. The guests were sent back to the main menu and must take your settings.</RimCoop.ModSettings.HostChanged>

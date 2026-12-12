@@ -55,6 +55,8 @@ internal static class DialogSync {
 
  /// <summary>WindowStack.Add inside the shared simulation. Returns false when this player must not see the window.</summary>
  internal static bool OnSimWindow(Window window) {
+  // Host's alone (HostOnlyWindows.AddSolo): the guests never get this far with it.
+  if (HostOnlyWindows.IsSolo(window)) return true;
   CheckGame();
   // Windows that a command opens are for the player who sent the command.
   bool commanded = Session.CurrentCommandScope != null;
