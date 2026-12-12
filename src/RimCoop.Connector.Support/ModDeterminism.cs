@@ -65,6 +65,7 @@ internal static class ModDeterminism {
   Add(AccessTools.PropertyGetter(typeof(DateTime), nameof(DateTime.UtcNow)), nameof(DeterminismShim.DateUtcNow));
   Add(AccessTools.PropertyGetter(typeof(Environment), nameof(Environment.TickCount)), nameof(DeterminismShim.TickCount));
   // "Is this player looking here?" gates effects that draw from Verse.Rand in the mods' own code (gas vents, smoke, sparks).
+  Add(AccessTools.PropertyGetter(typeof(WindowStack), nameof(WindowStack.AnyWindowAbsorbingAllInput)), nameof(DeterminismShim.AnyWindowAbsorbingAllInput));
   Add(AccessTools.Method(typeof(GenView), nameof(GenView.ShouldSpawnMotesAt), new[] { typeof(Vector3), typeof(Map), typeof(bool) }), nameof(DeterminismShim.ShouldSpawnMotesAtPos));
   Add(AccessTools.Method(typeof(GenView), nameof(GenView.ShouldSpawnMotesAt), new[] { typeof(IntVec3), typeof(Map), typeof(bool) }), nameof(DeterminismShim.ShouldSpawnMotesAtCell));
   return map;
@@ -177,6 +178,8 @@ public static class DeterminismShim {
  }
 
  // ---- who is looking: nobody is asked inside the simulation, everyone is treated as watching ----
+ /// <summary>Whether a window is open is this player's own screen (Vanilla Storytellers Expanded - Winston Waves held its waves back while one was): in the shared game nobody's windows count.</summary>
+ public static bool AnyWindowAbsorbingAllInput(WindowStack stack, int site) => !Shared && stack.AnyWindowAbsorbingAllInput;
  public static bool ShouldSpawnMotesAtPos(Vector3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null : loc.ShouldSpawnMotesAt(map, drawOffscreen);
  public static bool ShouldSpawnMotesAtCell(IntVec3 loc, Map map, bool drawOffscreen, int site) => Shared ? map != null : loc.ShouldSpawnMotesAt(map, drawOffscreen);
 

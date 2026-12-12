@@ -17,6 +17,7 @@ namespace RimCoop {
 ///  - Vanilla Genetics Expanded: a random item spawner (CompRandomItemSpawner) turned into its item only when the map in
 ///    view had colonists;
 ///  - Vehicle Framework: the reinforcements of a crash site brought a raid sized by the wealth of the map in view.
+///  - Vanilla Furniture Expanded - Spacer: the repair effect of stored items appeared only on the map in view;
 /// Each of these now reads the map of the building, the comp's parent or the crash site.
 /// </summary>
 static class ModMapFixes {
@@ -63,5 +64,16 @@ static class CrashSiteReinforcementsOwnMap {
  static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("Vehicles.World.CrashSite", "ReinforcementsArrived");
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
   ModMapFixes.OwnMap(instructions, () => new[] { new CodeInstruction(OpCodes.Ldarg_0), new CodeInstruction(OpCodes.Call, AccessTools.PropertyGetter(typeof(MapParent), nameof(MapParent.Map))) });
+}
+
+[ForMod("VanillaExpanded.VFESpacer")]
+[HarmonyPatch]
+static class RepairStoredOwnMap {
+ // The repair effect was made only when the map of the storage was the map in view.
+ static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("MFSpacer.CompRepairStored", "TickInterval");
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+  ModMapFixes.OwnMap(instructions, () => new[] {
+   new CodeInstruction(OpCodes.Ldarg_0), new CodeInstruction(OpCodes.Ldfld, AccessTools.Field(typeof(ThingComp), nameof(ThingComp.parent))),
+   new CodeInstruction(OpCodes.Callvirt, AccessTools.PropertyGetter(typeof(Thing), nameof(Thing.MapHeld))) });
 }
 }
