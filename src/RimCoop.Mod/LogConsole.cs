@@ -21,10 +21,10 @@ namespace RimCoop {
 static class LogConsolePatch {
  static bool failed;
 
- static bool Prefix(Rect inRect) {
+ static bool Prefix(EditWindow_Log __instance, Rect inRect) {
   if (failed || !RimCoopSettings.Current.prettyConsole) return true;
   var anchor = Text.Anchor; var font = Text.Font; var color = GUI.color;
-  try { LogConsole.Draw(inRect); return false; }
+  try { __instance.optionalTitle = T("Log.Title"); LogConsole.Draw(inRect); return false; }
   catch (Exception e) {
    // An "ExitGUIException" is Unity's own way out of a frame, not a failure.
    if (e is ExitGUIException) throw;
@@ -66,13 +66,16 @@ internal static class LogConsole {
   int infos = 0, warns = 0, errors = 0;
   foreach (var m in all) if (m.type == LogMessageType.Error) errors++; else if (m.type == LogMessageType.Warning) warns++; else infos++;
 
-  // First line: what is shown. Kinds with their counts, then the search.
-  float x = rect.x, y = rect.y;
+  // The toolbar card: what is shown on the first line, what can be done on the second.
+  var bar = new Rect(rect.x, rect.y, rect.width, 84f);
+  Widgets.DrawBoxSolid(bar, new Color(1f, 1f, 1f, 0.035f));
+  Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width, 2f), Accent);
+  float x = bar.x + 8f, y = bar.y + 10f, right = bar.xMax - 8f;
   if (Chip(ref x, y, T("Log.Info") + "  " + infos, showMessages(), InfoColor)) showMessages() = !showMessages();
   if (Chip(ref x, y, T("Log.Warnings") + "  " + warns, showWarnings(), WarnColor)) showWarnings() = !showWarnings();
   if (Chip(ref x, y, T("Log.Errors") + "  " + errors, showErrors(), ErrorColor)) showErrors() = !showErrors();
   if (Chip(ref x, y, T("Log.OnlyRimCoop"), onlyRimCoop, Accent)) onlyRimCoop = !onlyRimCoop;
-  var box = new Rect(x + 6f, y, Mathf.Max(80f, rect.xMax - x - 6f - (search.Length > 0 ? 30f : 0f)), 28f);
+  var box = new Rect(x + 6f, y, Mathf.Max(80f, right - x - 6f - (search.Length > 0 ? 30f : 0f)), 28f);
   Text.Font = GameFont.Small;
   search = Widgets.TextField(box, search);
   if (search.Length == 0) {
@@ -82,15 +85,19 @@ internal static class LogConsole {
   } else { float cx = box.xMax + 4f; if (Chip(ref cx, y, "×", false, Accent, 26f)) { search = ""; GUI.FocusControl(null); } }
 
   // Second line: what can be done.
-  y += 34f; x = rect.x;
+  y += 38f; x = bar.x + 8f;
   if (Chip(ref x, y, T("Log.Clear"), false, Accent)) { Log.Clear(); clearAll?.Invoke(null, null); heights.Clear(); }
   if (Chip(ref x, y, T("Log.CopyAll"), false, Accent)) CopyAll(all);
-  x += 14f;
-  if (Chip(ref x, y, T("Log.AutoOpen"), autoOpen(), Accent)) autoOpen() = !autoOpen();
-  if (Chip(ref x, y, T("Log.PauseOnError"), DebugSettings.pauseOnError, Accent)) DebugSettings.pauseOnError = !DebugSettings.pauseOnError;
-  x += 14f;
-  GUI.color = Subtle; Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleLeft;
-  float lw = Text.CalcSize(T("Log.Trace")).x + 6f;
+  x += 8f;
+  Widgets.DrawBoxSolid(new Rect(x, y + 5f, 1f, 18f), new Color(1f, 1f, 1f, 0.14f));
+  x += 9f;
+  if (Chip(ref x, y, Mark(autoOpen()) + T("Log.AutoOpen"), autoOpen(), Accent)) autoOpen() = !autoOpen();
+  if (Chip(ref x, y, Mark(DebugSettings.pauseOnError) + T("Log.PauseOnError"), DebugSettings.pauseOnError, Accent)) DebugSettings.pauseOnError = !DebugSettings.pauseOnError;
+  // The details sizes stand at the right edge.
+  Text.Font = GameFont.Tiny;
+  float lw = Text.CalcSize(T("Log.Trace")).x + 8f;
+  x = Mathf.Max(x + 8f, right - lw - 3f * 34f);
+  GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   Widgets.Label(new Rect(x, y, lw, 28f), T("Log.Trace"));
   x += lw; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
   // A size opens the details pane (of the newest line shown, if none is picked); the lit one pressed again closes it.
@@ -100,13 +107,19 @@ internal static class LogConsole {
    if (!Chip(ref x, y, name, lit, Accent, 30f)) continue;
    if (lit) close = true; else { detailHeight() = size; open = true; }
   }
-  y += 36f;
+  y = bar.yMax + 8f;
 
   var shown = all.Where(Visible).ToList();
   var sel = selected();
   if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
   if (open && sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
-  var body = new Rect(rect.x, y, rect.width, rect.yMax - y);
+  var body = new Rect(rect.x, y, rect.width, rect.yMax - y - 24f);
+  Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  var foot = new Rect(rect.x + 4f, rect.yMax - 22f, rect.width - 30f, 22f);
+  Widgets.Label(foot, T("Log.Shown", shown.Count.ToString(), all.Count.ToString()));
+  Text.Anchor = TextAnchor.MiddleRight;
+  Widgets.Label(foot, T("Log.Hint"));
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
   float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
   Listing(new Rect(body.x, body.y, body.width, body.height - details - (sel == null ? 0f : 8f)), shown);
   if (sel != null) Details(new Rect(body.x, body.yMax - details, body.width, details), sel, body);
@@ -134,7 +147,7 @@ internal static class LogConsole {
   return Widgets.ButtonInvisible(r);
  }
 
- const float TimeW = 62f, TextLeft = 82f, BadgeW = 46f, MaxRow = 46f;
+ const float TimeW = 62f, TextLeft = 86f, BadgeW = 46f, MaxRow = 50f;
 
  /// <summary>The message's time, which the game keeps to itself: read from its full line, "[hh:mm:ss] text".</summary>
  static string TimeOf(LogMessage m) {
@@ -142,6 +155,9 @@ internal static class LogConsole {
   int open = line.IndexOf('[');
   return open >= 0 && line.Length >= open + 10 && line[open + 9] == ']' ? line.Substring(open + 1, 8) : "";
  }
+
+ /// <summary>A switch's state before its name.</summary>
+ static string Mark(bool on) => on ? "✓ " : "";
 
  static string Short(LogMessage m) { var t = m.text ?? ""; return t.Length > 600 ? t.Substring(0, 600) : t; }
 
@@ -153,13 +169,21 @@ internal static class LogConsole {
  }
 
  static void Listing(Rect r, List<LogMessage> shown) {
-  Widgets.DrawBoxSolid(r, new Color(0f, 0f, 0f, 0.22f));
+  Widgets.DrawBoxSolid(r, new Color(0f, 0f, 0f, 0.28f));
+  var columns = new Rect(r.x, r.y, r.width, 22f);
+  Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
+  Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  Widgets.Label(new Rect(columns.x + 12f, columns.y, TimeW, columns.height), T("Log.Time"));
+  Widgets.Label(new Rect(columns.x + TextLeft, columns.y, columns.width - TextLeft, columns.height), T("Log.Message"));
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  var frame = r;
+  r.yMin += 22f;
   float width = r.width - 16f, textWidth = width - TextLeft - BadgeW - 6f;
   if (Mathf.Abs(width - heightsWidth) > 0.5f || heights.Count > 4000) { heights.Clear(); heightsWidth = width; }
   Text.Font = GameFont.Tiny;
   float total = 0f;
   foreach (var m in shown) {
-   if (!heights.TryGetValue(m, out float h)) heights[m] = h = Mathf.Clamp(Text.CalcHeight(Short(m), textWidth) + 8f, 26f, MaxRow);
+   if (!heights.TryGetValue(m, out float h)) heights[m] = h = Mathf.Clamp(Text.CalcHeight(Short(m), textWidth) + 12f, 30f, MaxRow);
    total += h;
   }
   // New lines arrived while the list stood at its end: follow them.
@@ -186,16 +210,16 @@ internal static class LogConsole {
    if (isSelected) Widgets.DrawBoxSolid(row, new Color(Accent.r, Accent.g, Accent.b, 0.20f));
    else if (m.type == LogMessageType.Error) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.10f));
    else if (m.type == LogMessageType.Warning) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.06f));
-   else if (i % 2 == 1) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.03f));
+   Widgets.DrawBoxSolid(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(1f, 1f, 1f, 0.055f));
    if (Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.05f));
-   Widgets.DrawBoxSolid(new Rect(row.x, row.y + 1f, 3f, row.height - 2f), kind);
+   Widgets.DrawBoxSolid(new Rect(row.x + 3f, row.y + 6f, 3f, row.height - 12f), kind);
    Text.Font = GameFont.Tiny;
    GUI.color = Subtle;
-   Widgets.Label(new Rect(10f, row.y + 4f, TimeW, 20f), TimeOf(m));
+   Widgets.Label(new Rect(12f, row.y + 6f, TimeW, 20f), TimeOf(m));
    GUI.color = m.type == LogMessageType.Message ? Ink : Color.Lerp(kind, Color.white, 0.25f);
-   Widgets.Label(new Rect(TextLeft, row.y + 4f, textWidth, row.height - 6f), Tagged(Short(m)));
+   Widgets.Label(new Rect(TextLeft, row.y + 6f, textWidth, row.height - 8f), Tagged(Short(m)));
    if (m.repeats > 1) {
-    var badge = new Rect(width - BadgeW, row.y + 4f, BadgeW - 6f, 18f);
+    var badge = new Rect(width - BadgeW, row.y + 6f, BadgeW - 6f, 18f);
     Widgets.DrawBoxSolid(badge, new Color(kind.r, kind.g, kind.b, 0.28f));
     GUI.color = Color.white; Text.Anchor = TextAnchor.MiddleCenter;
     Widgets.Label(badge, "×" + m.repeats);
@@ -209,7 +233,9 @@ internal static class LogConsole {
    }
   }
   Widgets.EndScrollView();
-  Text.Font = GameFont.Small;
+  GUI.color = new Color(1f, 1f, 1f, 0.10f);
+  Widgets.DrawBox(frame);
+  GUI.color = Color.white; Text.Font = GameFont.Small;
  }
 
  static void Details(Rect r, LogMessage m, Rect body) {

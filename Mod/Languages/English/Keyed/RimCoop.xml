@@ -570,6 +570,10 @@
   <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Log.Title>RimCoop console</RimCoop.Log.Title>
+  <RimCoop.Log.Time>Time</RimCoop.Log.Time>
+  <RimCoop.Log.Shown>Showing {0} of {1}</RimCoop.Log.Shown>
+  <RimCoop.Log.Hint>Click a line for details, right click to close</RimCoop.Log.Hint>
   <RimCoop.Log.Info>Info</RimCoop.Log.Info>
   <RimCoop.Log.Warnings>Warnings</RimCoop.Log.Warnings>
   <RimCoop.Log.Errors>Errors</RimCoop.Log.Errors>

@@ -570,6 +570,10 @@
   <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу; щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Log.Title>Консоль RimCoop</RimCoop.Log.Title>
+  <RimCoop.Log.Time>Время</RimCoop.Log.Time>
+  <RimCoop.Log.Shown>Показано {0} из {1}</RimCoop.Log.Shown>
+  <RimCoop.Log.Hint>Клик по строке — подробности, правый клик — закрыть</RimCoop.Log.Hint>
   <RimCoop.Log.Info>Инфо</RimCoop.Log.Info>
   <RimCoop.Log.Warnings>Предупреждения</RimCoop.Log.Warnings>
   <RimCoop.Log.Errors>Ошибки</RimCoop.Log.Errors>
