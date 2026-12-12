@@ -20,7 +20,8 @@ internal static class ClockFixes {
  internal const string VanillaExpanded = "OskarPotocki.VanillaFactionsExpanded.Core";
  internal const string Worksites = WorksitesSupport.PackageId;
 
- internal static MethodInfo? Method(string type, string name) => AccessTools.TypeByName(type) is Type t ? AccessTools.Method(t, name) : null;
+ // The type's own method first: by name alone Harmony may return the game's method of the base class.
+ internal static MethodInfo? Method(string type, string name) => AccessTools.TypeByName(type) is Type t ? AccessTools.DeclaredMethod(t, name) ?? AccessTools.Method(t, name) : null;
 }
 
 [ForMod(ClockFixes.QualityBuilder)]
