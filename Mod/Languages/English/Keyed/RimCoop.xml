@@ -298,7 +298,6 @@
   <RimCoop.HostChoiceCopyHint>This is how the host sees it. The host chooses a new colony or a save; once they start, you will see their setup pages.</RimCoop.HostChoiceCopyHint>
   <RimCoop.Loading.Brand>RimCoop co-op game</RimCoop.Loading.Brand>
   <RimCoop.Loading.Generic>Loading</RimCoop.Loading.Generic>
-  <RimCoop.Loading.Mods>Active mods: {0}</RimCoop.Loading.Mods>
   <RimCoop.Loading.Tip>Tip</RimCoop.Loading.Tip>
   <RimCoop.Loading.Colony>Loading the host's colony</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>The host is creating the planet</RimCoop.Loading.World>

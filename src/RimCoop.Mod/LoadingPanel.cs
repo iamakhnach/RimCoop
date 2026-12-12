@@ -90,18 +90,15 @@ internal static class LoadingPanel {
 
   string tip = loaded ? CurrentTip() : "";
   if (title0(text).Length == 0) text = loaded ? T("Loading.Generic") : "…";
-  float width = Mathf.Min(860f, screen.width - 60f), inner = width - 2f * Pad;
-  // The mods the game runs with, as chips inside the same card (the game's own list is not drawn).
+  // The list of mods is the game's own (icons, unavailable content, hover texts): under the card, as wide as the card.
   bool mods = !overGame && Current.Game != null && showExtra?.GetValue(ev) is true;
+  Vector2 modSize = mods ? ModSummaryWindow.GetEffectiveSize() : Vector2.zero;
+  float width = Mathf.Min(mods ? Mathf.Max(modSize.x, 760f) : 860f, screen.width - 60f), inner = width - 2f * Pad;
   Text.Font = GameFont.Small;
   float tipH = tip.Length > 0 ? Text.CalcHeight(tip, inner - 34f) + 44f : 0f;
-  float fixedH = HeaderH + 22f + 38f + (tipH > 0f ? 14f + tipH : 0f) + 22f;
-  int maxRows = Mathf.Max(1, (int)((screen.height - 60f - fixedH - 70f) / 30f));
-  var chips = new List<(Rect, string, bool)>();
-  float chipsBlock = 0f, chipsH0 = 0f; int count0 = 0;
-  if (mods) { chips = Chips(inner, maxRows, out chipsH0, out count0); chipsBlock = 20f + 28f + chipsH0; }
-  float height = fixedH + chipsBlock;
-  var panel = new Rect((screen.width - width) / 2f, (screen.height - height) / 2f, width, height).Rounded();
+  float height = HeaderH + 22f + 38f + (tipH > 0f ? 14f + tipH : 0f) + 22f;
+  float total = height + (mods ? 12f + modSize.y : 0f);
+  var panel = new Rect((screen.width - width) / 2f, Mathf.Max(10f, (screen.height - total) / 2f), width, height).Rounded();
   Widgets.DrawBoxSolid(panel, new Color(0.07f, 0.07f, 0.085f, 0.96f));
   var head = new Rect(panel.x, panel.y, panel.width, HeaderH);
   Widgets.DrawBoxSolid(head, new Color(Accent.r, Accent.g, Accent.b, 0.10f));
@@ -147,52 +144,12 @@ internal static class LoadingPanel {
    Widgets.Label(new Rect(box.x + 18f, box.y + 28f, box.width - 34f, box.height - 32f), tip);
    y = box.yMax;
   }
-  if (mods) {
-   y += 20f;
-   Widgets.DrawBoxSolid(new Rect(panel.x + Pad, y, inner, 1f), new Color(1f, 1f, 1f, 0.10f));
-   Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.UpperLeft;
-   Widgets.Label(new Rect(panel.x + Pad, y + 8f, inner, 18f), T("Loading.Mods", count0.ToString()).ToUpperInvariant());
-   float cy = y + 30f;
-   foreach (var (r, name, official) in chips) {
-    var chip = new Rect(panel.x + Pad + r.x, cy + r.y, r.width, r.height);
-    Widgets.DrawBoxSolid(chip, official ? new Color(Accent.r, Accent.g, Accent.b, 0.16f) : new Color(1f, 1f, 1f, 0.06f));
-    GUI.color = official ? new Color(Accent.r, Accent.g, Accent.b, 0.45f) : new Color(1f, 1f, 1f, 0.12f);
-    Widgets.DrawBox(chip);
-    GUI.color = official ? new Color(1f, 0.95f, 0.85f) : new Color(0.88f, 0.88f, 0.88f);
-    Text.Anchor = TextAnchor.MiddleCenter;
-    Widgets.Label(chip, name.Truncate(chip.width - 8f));
-   }
-  }
+  if (mods) ModSummaryWindow.DrawWindow(new Vector2((screen.width - modSize.x) / 2f, panel.yMax + 12f), false);
   Text.Anchor = anchor; Text.Font = font; GUI.color = color;
   TooltipHandler.DoTooltipGUI();
  }
 
  static string title0(string s) => s.TrimEnd('.', '…', ' ');
-
- /// <summary>The running mods as chips in rows of the given width: the game's own content first. Beyond the rows that fit,
- /// the rest is one "+N" chip.</summary>
- static List<(Rect, string, bool)> Chips(float width, int maxRows, out float height, out int total) {
-  var result = new List<(Rect, string, bool)>();
-  var all = LoadedModManager.RunningModsListForReading.OrderByDescending(m => m.IsOfficialMod).ToList();
-  total = all.Count;
-  var font = Text.Font; Text.Font = GameFont.Tiny;
-  float x = 0f; int row = 0, hidden = 0;
-  foreach (var m in all) {
-   string name = m.Name ?? m.PackageId;
-   float w = Mathf.Min(Text.CalcSize(name).x + 24f, width);
-   if (x + w > width && x > 0f) { x = 0f; row++; }
-   if (row >= maxRows) { hidden++; continue; }
-   result.Add((new Rect(x, row * 30f, w, 24f), name, m.IsOfficialMod));
-   x += w + 6f;
-  }
-  if (hidden > 0 && result.Count > 0) {
-   var last = result[result.Count - 1];
-   result[result.Count - 1] = (new Rect(last.Item1.x, last.Item1.y, Mathf.Max(44f, Mathf.Min(last.Item1.width, 60f)), 24f), "+" + (hidden + 1), false);
-  }
-  Text.Font = font;
-  height = (result.Count == 0 ? 0f : result.Max(c => c.Item1.yMax));
-  return result;
- }
 
  static LoadingMascot.Scene SceneFor(string key) => key switch {
   "GeneratingWorld" => LoadingMascot.Scene.World,
