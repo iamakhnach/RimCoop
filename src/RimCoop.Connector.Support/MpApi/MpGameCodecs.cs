@@ -26,6 +26,7 @@ internal static class MpGameCodecs {
   MpCodec.Codecs.Add(new InspectTabCodec());
   MpCodec.Codecs.Add(new PawnPieceCodec());
   MpCodec.Codecs.Add(new AddressCodec());
+  if (SidearmPairCodec.TryCreate() is SidearmPairCodec sidearm) MpCodec.Codecs.Add(sidearm);
   MpCodec.Codecs.Add(new ExposableCodec());
  }
 

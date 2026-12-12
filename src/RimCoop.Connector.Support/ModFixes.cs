@@ -230,4 +230,24 @@ static class AriandelRaidCounterPatch {
   } catch (Exception e) { Log.Warning("[RimCoop] Could not set the Ariandel raid counter: " + e.Message); }
  }
 }
+
+// ---- LightsOut ---------------------------------------------------------------------------------
+
+/// <summary>
+/// LightsOut switches a work table, gene assembler or atomizer into standby from hooks that the game may also
+/// reach from a player's interface; that would change the power draw on one computer only. There these hooks wait
+/// (Multiplayer Compatibility did the same). Its "keep on" switch is an ordinary button and needs nothing.
+/// </summary>
+[ForMod("juanlopez2008.LightsOut")]
+[HarmonyPatch]
+static class LightsOutInterfacePatch {
+ static IEnumerable<MethodBase> Targets() => new[] {
+  ("LightsOut.Common.TablesHelper", "PatchTableOff"),
+  ("LightsOut.Patches.ModCompatibility.Biotech.PatchGeneAssembly", "OnStart"),
+  ("LightsOut.Patches.ModCompatibility.Biotech.PatchWasteAtomiser", "UpdateWorking"),
+ }.Select(x => AccessTools.TypeByName(x.Item1) is Type t ? (MethodBase?)AccessTools.Method(t, x.Item2) : null).Where(m => m != null).Select(m => m!);
+ static bool Prepare() => Targets().Any();
+ static IEnumerable<MethodBase> TargetMethods() => Targets();
+ static bool Prefix() => !MpApi.MpBridge.Capturing;
+}
 }

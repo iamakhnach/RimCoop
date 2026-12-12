@@ -56,46 +56,41 @@
 | Prisoner Management Panel | 3523828989 | Окна мода у гостей только для просмотра |
 | Map Preview | 2800857642 | **Функции уже есть в RimCoop** (0.24): кнопка «Карта тайла» на карте мира — превью и выбор варианта карты для всех игроков, сам мод для кооператива не нужен. Если стоит: перегенерировать карту в его окнах может только хост, гости после этого загружают свежую копию игры. С превью и выбором варианта для всех — своё окно RimCoop на тайле (0.24) |
 | Character Editor | 1874644848 | На создании колонии правит только хост; в игре гость правит по кнопке «Править» (пауза, затем перезагрузка у всех) |
-| Multiplayer Compatibility | 1629973374 | Экспериментально: патчи идут через Multiplayer API от RimCoop, загрузку без мода Multiplayer RimCoop исправляет. Не работают части, которые лезут во внутренности мода Multiplayer (асинхронное время VEF, окно причёсок HAR, Dubs Mint Menus, поля пси-фокуса VPE). Кооп-прогон |
+| Multiplayer Compatibility | 1629973374 | Не нужен: списки того, что синхронизировать, перенесены в Connector |
 
-## Синхронизируются через Multiplayer Compatibility — поставьте его
+## Моды из каталога синхронизации Connector и без отдельной поддержки
 
-У этих модов нет своей поддержки совместной игры, но для них есть модули в
-[Multiplayer Compatibility](https://steamcommunity.com/sharedfiles/filedetails/?id=1629973374). RimCoop выполняет
-их через свой Multiplayer API, с 0.24 загружает MP Compat без самого мода Multiplayer и сам поставляет нужный ему
-Multiplayer API 0.6. Без MP Compat эти моды могут давать рассинхрон. «Кооп-прогон» — моды из прогона QA с 17 модами
-(хост и гость): модуль MP Compat загружается, общий сценарий без рассинхрона, кнопки модов вживую не нажимались.
+Multiplayer Compatibility не нужна: списки того, что синхронизировать, перенесены в RimCoop Connector. То, что она
+делала своим кодом, перенесено не было. Ни один мод этой таблицы в кооп-игре после переноса не проверялся.
 
 | Мод | Steam ID | Замечание |
 |---|---|---|
-| Vanilla Expanded Framework | 2023507013 | Кооп-прогон. Часть модуля для асинхронного времени не работает — в RimCoop его и нет |
-| Humanoid Alien Races | 839005762 | Кооп-прогон. Окно стилиста в модуле опирается на внутренности мода Multiplayer — может не синхронизироваться |
-| Vanilla Psycasts Expanded | 2842502659 | Кооп-прогон. Ползунки пси-фокуса и предела нейрожара в модуле опираются на внутренности мода Multiplayer |
-| Dubs Mint Menus | 1446523594 | Кооп-прогон: модуль загрузился; его части на внутренностях мода Multiplayer могут не работать, окна мода ловит общий наблюдатель RimCoop |
-| Vehicle Framework | 3014915404 | Кооп-прогон; кнопки турелей техники синхронизируются с 0.24 |
-| Alpha Genes | 2891845502 | **Модуль MP Compat не загружается с установленной версией мода** — возможен рассинхрон в его кнопках и способностях |
-| Alpha Memes | 2661356814 | Кооп-прогон |
-| Simple sidearms | 927155256 | Кооп-прогон |
-| Vanilla Races Expanded — Android, Sanguophage | 2975771801, 2963116383 | Android — кооп-прогон |
-| Vanilla Psycasts Expanded — Hemosage, Puppeteer | 2990596478, 3033779606 | |
-| Vanilla Persona Weapons Expanded | 2826922787 | |
-| Vanilla Genetics Expanded | 2801160906 | Кооп-прогон |
-| Vanilla Events Expanded | 1938420742 | Кооп-прогон; модуль загружается с 0.24 (RimCoop отвечает на его вопрос о сериализаторах) |
-| Vanilla Landmarks Expanded | 3656316229 | |
-| Vanilla Fishing Expanded | 1914064942 | **Модуль MP Compat не загружается с установленной версией мода** — возможен рассинхрон |
-| Vanilla Brewing Expanded | 2186560858 | Кооп-прогон |
-| Vanilla Recycling Expanded | 3155781848 | |
-| Vanilla Ideology Expanded — Dryads, Memes and Structures | 2720631512, 2636329500 | |
-| Vanilla Plants Expanded — More Plants, Mushrooms | 2748889667, 3006389281 | |
-| Vanilla Animals Expanded — Waste Animals, Endangered | 2962126499, 2366589898 | |
-| QualityBuilder Unofficial 1.6 | 3512466087 | **Модуль MP Compat не загружается с установленной версией мода**; designator мода идёт через общую синхронизацию RimCoop |
-| Dubs Mint Minimap | 1662119905 | Кооп-прогон |
-| Fortifications - Industrial | 2561619583 | |
-| LightsOut | 2584269293 | Кооп-прогон |
-
-Модули есть и для модов из списков выше (Adaptive Storage, Common Sense, Non uno Pinata, Smarter Construction, RPG
-Style Inventory, HugsLib): там, где RimCoop поддерживает мод сам, он уступает модулю, чтобы не было двойных команд.
-Модуль для Smarter Construction написан под старую версию мода и не срабатывает — её кэши очищает RimCoop.
+| Vanilla Expanded Framework | 2023507013 | Часть действий в каталоге Connector |
+| Vanilla Races Expanded — Android, Sanguophage | 2975771801, 2963116383 | Часть действий в каталоге Connector |
+| Vanilla Genetics Expanded | 2801160906 | Часть действий в каталоге Connector |
+| Vanilla Events Expanded | 1938420742 | Часть действий в каталоге Connector |
+| Vanilla Recycling Expanded | 3155781848 | Часть действий в каталоге Connector |
+| Vanilla Fishing Expanded | 1914064942 | Часть действий в каталоге; возможен рассинхрон |
+| Vanilla Ideology Expanded — Dryads, Memes and Structures | 2720631512, 2636329500 | Часть действий в каталоге Connector |
+| Vanilla Plants Expanded — More Plants, Mushrooms | 2748889667, 3006389281 | Часть действий в каталоге Connector |
+| Vanilla Psycasts Expanded, Hemosage | 2842502659, 2990596478 | Часть действий в каталоге Connector |
+| Vanilla Persona Weapons Expanded | 2826922787 | Часть действий в каталоге Connector |
+| Vanilla Animals Expanded — Endangered | 2366589898 | Часть действий в каталоге Connector |
+| Vehicle Framework | 3014915404 | Поиск пути исправлен; сброс груза и улучшения со вкладок не синхронизированы |
+| Simple sidearms | 927155256 | Поддерживается с 0.66: панель оружия, память, режим; в игре не запускалось |
+| LightsOut | 2584269293 | Кнопка синхронизируется; очередь выключения не сохраняется; в игре не запускалось |
+| QualityBuilder Unofficial 1.6 | 3512466087 | Кнопка и designator идут общей синхронизацией; в игре не запускалось |
+| Romance On The Rim | 2654432921 | Кнопка начала свадьбы синхронизирована с 0.66; в игре не запускалось |
+| Alpha Genes | 2891845502 | Отдельной поддержки нет, возможен рассинхрон |
+| Alpha Memes | 2661356814 | Отдельной поддержки нет, возможен рассинхрон |
+| Humanoid Alien Races | 839005762 | Отдельной поддержки нет, возможен рассинхрон |
+| Dubs Mint Menus | 1446523594 | Отдельной поддержки нет; окна мода ловит общий наблюдатель RimCoop |
+| Dubs Mint Minimap | 1662119905 | Отдельной поддержки нет, возможен рассинхрон |
+| Vanilla Psycasts Expanded — Puppeteer | 3033779606 | Отдельной поддержки нет, возможен рассинхрон |
+| Vanilla Landmarks Expanded | 3656316229 | Отдельной поддержки нет, возможен рассинхрон |
+| Vanilla Brewing Expanded | 2186560858 | Отдельной поддержки нет, возможен рассинхрон |
+| Vanilla Animals Expanded — Waste Animals | 2962126499 | Отдельной поддержки нет, возможен рассинхрон |
+| Fortifications - Industrial | 2561619583 | Отдельной поддержки нет, возможен рассинхрон |
 
 ## Моды Андромеды (разбор кода, RimWorld 1.7, в кооп-игре не запускались)
 
@@ -129,7 +124,6 @@ Framework. В совместной игре с RimCoop не проверялис
 
 - **Save Our Ship 2** — своя логика кораблей и космоса, поддержки совместной игры нет.
 - **Melee Animation** — своя система ближнего боя и анимаций, поддержки совместной игры нет.
-- **Worksites Expanded** — около 800 типов и сотни статических полей, не разобран.
 - **Торговля**: Vanilla Trading Expanded, Universal Trade Hub, GTG Trader Core — окна торговли и рынков; изменения в
   окнах модов ловит общий наблюдатель RimCoop (в худшем случае окна у гостей только для просмотра).
 - **InterRim Ballistic Missile** — ракеты и цели на карте мира.
@@ -138,6 +132,7 @@ Framework. В совместной игре с RimCoop не проверялис
 
 | Мод | Steam ID | Почему |
 |---|---|---|
+| Worksites Expanded | 3687071198 | Окна переговоров, орбитальных услуг и тушения меняют игру только у нажавшего (разбор кода) |
 | RunAndGun - Continued | 3562365100 | Стрельба при отступлении решается случайно у каждого по-своему |
 | Smart Medicine - Continued | 3526251680 | Лечение работает, но запас лекарств и часть настроек не синхронизированы |
 
