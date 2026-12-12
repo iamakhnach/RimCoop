@@ -2,6 +2,7 @@
 
 ## 0.66.0 — протокол 66
 
+- Поддержка Ariandel Library и Ancot Library; кнопка Replace Stuff «чертежи на породе» общая для всех. Исправлены потоки карт проходимости Vehicle Framework и приказ телепортационной двери Vanilla Expanded.
 - Запомненные модами значения (Worksites Expanded, QualityBuilder, LightsOut, GTG Trader Core) сбрасываются при загрузке; особая местность Vanilla Expanded работает в одни такты у всех; личный переключатель Replace Stuff в кооперативе скрыт.
 - Убраны причины рассинхрона, зависящие от часов и скорости компьютера: QualityBuilder (выбор лучшего строителя), Vanilla Expanded Framework (обновление особой местности), Worksites Expanded (таблица редкости добычи), счётчик обрядов LightsOut.
 - Разобраны по коду и отмечены «✓?»: Yet Another Research Tree, Almost There! Fork, No Sympathy For Prisoners, Readable Numbers.

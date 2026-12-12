@@ -22,6 +22,10 @@ static class ModGizmoSettings {
  static readonly (string type, string field)[] Named = {
   ("VEF.Buildings.Gizmo_SetSecondaryFuelLevel", "refuelable"),
   ("Vehicles.Rendering.Gizmo_RefuelableFuelTravel", "refuelable"),
+  ("AncotLibrary.Gizmo_ApparelReloadable_Custom", "compReloadable"), ("AncotLibrary.DroneGizmo", "powerCell"),
+  ("AncotLibrary.ThingCarrierGizmo", "carrier"), ("AncotLibrary.MechCarrierGizmo_Custom", "carrier"),
+  ("AncotLibrary.Gizmo_SetFuelLevelAerocraftNotGrounded", "refuelable"),
+  ("AncotLibrary.Gizmo_TurretGun", "comps"), ("AncotLibrary.Gizmo_TurretGunBuilding", "comps"),
  };
 
  // The game's setting gizmos and the field of each that holds what it edits.

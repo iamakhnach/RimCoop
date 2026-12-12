@@ -29,4 +29,19 @@ static class VehicleFrameworkPathsInline {
   return false;
  }
 }
+
+/// <summary>Vehicle Framework also updates its regions and path costs on a thread of its own per map. In co-op the
+/// thread counts as unavailable, and the mod does the same work at once on the main thread (its own fallback).</summary>
+[ForMod(ModFixes.VehicleFramework)]
+[HarmonyPatch]
+static class VehicleFrameworkRegionsInline {
+ static MethodBase? Target => AccessTools.TypeByName("Vehicles.VehiclePathingSystem") is Type t ? AccessTools.PropertyGetter(t, "ThreadAvailable") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(ref bool __result) {
+  if (!Session.LockstepControllingClock) return true;
+  __result = false;
+  return false;
+ }
+}
 }

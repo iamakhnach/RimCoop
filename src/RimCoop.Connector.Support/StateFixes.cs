@@ -82,15 +82,4 @@ static class VanillaExpandedTerrainHashPatch {
   return false;
  }
 }
-
-/// <summary>Replace Stuff's "blueprints over rock" button in the lower right corner is a player's own switch that
-/// the simulation also reads; in co-op it is not shown, and everyone has the value of the host's save.</summary>
-[ForMod("Memegoddess.ReplaceStuff")]
-[HarmonyPatch]
-static class ReplaceStuffRockTogglePatch {
- static MethodInfo? Target => ClockFixes.Method("Replace_Stuff.OverMineable.PlaySettings_BlueprintOverRockToggle", "AddButton");
- static bool Prepare() => Target != null;
- static MethodBase TargetMethod() => Target!;
- static bool Prefix() => !Session.LockstepControllingClock;
-}
 }

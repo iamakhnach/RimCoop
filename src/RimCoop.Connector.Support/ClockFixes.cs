@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using Verse;
 
@@ -65,5 +66,30 @@ static class WorksitesLootTimeLimitPatch {
  static bool Prepare() => Target != null;
  static MethodBase TargetMethod() => Target!;
  static bool Prefix(ref long __result) { __result = 0; return false; }
+}
+
+/// <summary>Ancot and Ariandel Library look at the map the player has open where the simulation needs a map (the
+/// tile of a trader's stock or of a date, the source of a pocket map): in co-op it is the first home map.</summary>
+[HarmonyPatch]
+static class LibraryOpenMapPatch {
+ static readonly (string type, string method)[] list = {
+  ("AriandelLibrary.SituationManager", "BuildCompletedDateText"),
+  ("AriandelLibrary.ShroudOutcomeComp_PocketMap", "GeneratePocketMap"),
+  ("AncotLibrary.ThingSetMaker_TraderStockCustom", "Generate"),
+ };
+ static IEnumerable<MethodBase> Targets() => list.Select(x => ClockFixes.Method(x.type, x.method)).Where(m => m != null)!;
+ static bool Prepare() => Targets().Any();
+ static IEnumerable<MethodBase> TargetMethods() => Targets();
+
+ static Map? Shared() => Session.LockstepControllingClock ? Find.AnyPlayerHomeMap ?? Find.Maps.FirstOrDefault() : Find.CurrentMap;
+
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) {
+  var current = AccessTools.PropertyGetter(typeof(Find), nameof(Find.CurrentMap));
+  var shared = AccessTools.Method(typeof(LibraryOpenMapPatch), nameof(Shared));
+  foreach (var i in code) {
+   if (i.Calls(current)) { i.opcode = OpCodes.Call; i.operand = shared; }
+   yield return i;
+  }
+ }
 }
 }

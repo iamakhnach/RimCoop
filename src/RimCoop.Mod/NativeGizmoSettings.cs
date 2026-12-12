@@ -75,7 +75,10 @@ static class GizmoSettingsEditPatch {
   if (depth > 0 || !EditWatch.Active) return;
   var root = Edited(__instance);
   if (root == null) return;
-  __state = EditWatch.Begin(root);
+  // A gizmo of several objects (a list of turrets, drones merged into one gizmo): all of them are recorded.
+  var roots = root is System.Collections.IEnumerable many && !(root is Thing) ? many.Cast<object?>().ToList() : new List<object?> { root };
+  if (AccessTools.Field(__instance.GetType(), "groupedComps")?.GetValue(__instance) is System.Collections.IEnumerable group) roots.AddRange(group.Cast<object?>().Where(o => !roots.Contains(o)));
+  __state = EditWatch.Begin(roots.ToArray());
   if (__state != null) depth++;
  }
 

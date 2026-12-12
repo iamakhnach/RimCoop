@@ -203,13 +203,13 @@
   <!-- ===== Synchronized by Multiplayer Compatibility modules (install it) ===== -->
   <mod packageId="smashphil.vehicleframework" steamId="3014915404" status="CodeOnly">
     <name>Vehicle Framework</name>
-    <note lang="Russian">Поиск пути, который мод считает в других потоках, исправлен в RimCoop Connector; кнопки идут через общую синхронизацию. Сброс груза и установка улучшений со вкладок техники не синхронизированы. Проверено разбором кода, в кооп-игре не проверялось.</note>
-    <note lang="English">The path finding the mod runs on other threads is fixed in RimCoop Connector; buttons go through the general synchronization. Dropping cargo and installing upgrades from the vehicle tabs are not synchronized. Checked by code only, not tested in a co-op game.</note>
+    <note lang="Russian">Поиск пути, который мод считает в других потоках, исправлен в RimCoop Connector; кнопки идут через общую синхронизацию. Сброс груза и установка улучшений со вкладок техники не синхронизированы. Проверено разбором кода, в кооп-игре не проверялось. Карты проходимости техники в кооперативе считаются в основном потоке.</note>
+    <note lang="English">The path finding the mod runs on other threads is fixed in RimCoop Connector; buttons go through the general synchronization. Dropping cargo and installing upgrades from the vehicle tabs are not synchronized. Checked by code only, not tested in a co-op game. Vehicle regions are computed on the main thread in co-op.</note>
   </mod>
   <mod packageId="oskarpotocki.vanillafactionsexpanded.core" steamId="2023507013" status="Limited">
     <name>Vanilla Expanded Framework</name>
-    <note lang="Russian">Часть действий мода есть в каталоге синхронизации RimCoop Connector (перенесён из Multiplayer Compatibility, она не нужна). То, что она делала своим кодом, не перенесено. В кооп-игре не проверялось. Обновление особой местности больше не зависит от скорости компьютера (RimCoop 0.66). Обогрев и питание особой местности идут в одни такты у всех.</note>
-    <note lang="English">Some of the mod's actions are in the RimCoop Connector sync catalogue (carried over from Multiplayer Compatibility, which is not needed). What it did with its own code is not carried over. Not tested in a co-op game. Special terrain updates no longer depend on the computer speed (RimCoop 0.66). Heating and power of special terrain run on the same ticks for everyone.</note>
+    <note lang="Russian">Часть действий мода есть в каталоге синхронизации RimCoop Connector (перенесён из Multiplayer Compatibility, она не нужна). То, что она делала своим кодом, не перенесено. В кооп-игре не проверялось. Обновление особой местности больше не зависит от скорости компьютера (RimCoop 0.66). Обогрев и питание особой местности идут в одни такты у всех. Приказ телепортационной двери идёт всем.</note>
+    <note lang="English">Some of the mod's actions are in the RimCoop Connector sync catalogue (carried over from Multiplayer Compatibility, which is not needed). What it did with its own code is not carried over. Not tested in a co-op game. Special terrain updates no longer depend on the computer speed (RimCoop 0.66). Heating and power of special terrain run on the same ticks for everyone. The door teleporter order reaches everyone.</note>
   </mod>
   <mod packageId="vanillaracesexpanded.android" steamId="2975771801" status="Limited">
     <name>Vanilla Races Expanded - Android</name>
@@ -480,4 +480,19 @@
     <note lang="English">Only changes how numbers are shown, not the shared game; settings must match. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
+  <mod packageId="Ariandel.AriandelLibrary" steamId="3665997350" status="CodeOnly">
+    <name>Ariandel Library</name>
+    <note lang="Russian">Выбор погоды, псионические способности, призыв особых пешек и варианты ситуаций синхронизирует RimCoop Connector; диалоги выбирает только хост. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">The weather choice, psionic abilities, special pawns and situation options are synchronized by RimCoop Connector; only the host answers story dialogues. Checked by reading the code, never run in the game.</note>
+  </mod>
+  <mod packageId="Ancot.AncotLibrary" steamId="2988801276" status="CodeOnly">
+    <name>Ancot Library</name>
+    <note lang="Russian">Ползунки, турели и дроны синхронизирует RimCoop Connector; окна доставки, обмена, благосклонности, владельца и имени оружия открывает только хост. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Sliders, turrets and drones are synchronized by RimCoop Connector; the delivery, exchange, favour, owner and weapon name windows are the host's alone. Checked by reading the code, never run in the game.</note>
+  </mod>
+  <mod packageId="Memegoddess.ReplaceStuff" steamId="3526354009" status="CodeOnly">
+    <name>Replace Stuff - Continued</name>
+    <note lang="Russian">Кнопка «чертежи на породе» в кооперативе общая для всех (RimCoop 0.66). Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">The "blueprints over rock" button is shared by everyone in co-op (RimCoop 0.66). Checked by reading the code, never run in the game.</note>
+  </mod>
 </ModCompat>

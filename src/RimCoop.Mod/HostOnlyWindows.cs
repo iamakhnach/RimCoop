@@ -91,6 +91,9 @@ internal static class HostOnlyWindows {
  /// <summary>WindowStack.TryRemove: the host's window closed — everyone restarts from the host's game.</summary>
  internal static void OnRemoved(Window window) {
   if (!open.Remove(window)) return;
+  // A dialogue that opens its continuation and closes itself: the resync (which would take the new window from the
+  // host too) waits for the last solo window.
+  if (IsSolo(window) && SoloHeld) return;
   // A solo window's result is only in the host's game: no tick may run between closing it and the resync.
   if (Session.Hosting) Session.RequestResync("the host finished " + window.GetType().Name, urgent: IsSolo(window));
  }
