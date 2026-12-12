@@ -32,7 +32,8 @@ public static partial class Session {
  }
 
  static void SampleClock() {
-  if (lockHost == null && lockClient == null) return;
+  // The player may have left for the main menu earlier in this frame: there is no game to read.
+  if ((lockHost == null && lockClient == null) || Current.Game == null) return;
   int tick = lockHost?.Tick ?? lockClient!.Tick;
   double now = Time.realtimeSinceStartupAsDouble;
   if (clockSampleAt < 0 || tick < clockSampleTick) { clockSampleAt = now; clockSampleTick = tick; }
