@@ -222,6 +222,14 @@ internal static class CoopLog {
   sessionRole = "";
  }
 
+ /// <summary>Every launch, not only a session: a log with a mod error must say which mods ran.</summary>
+ internal static void ModList() {
+  try {
+   var mods = LoadedModManager.RunningModsListForReading;
+   Write("MOD", "Mods in load order (" + mods.Count + "): " + string.Join(", ", mods.Select(m => m.PackageId)));
+  } catch (Exception e) { Write("MOD", "Mods in load order: not read (" + e.GetType().Name + ")"); }
+ }
+
  static string Machine() {
   var sb = new StringBuilder();
   try {
