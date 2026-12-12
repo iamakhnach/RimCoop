@@ -93,13 +93,19 @@ internal static class LogConsole {
   float lw = Text.CalcSize(T("Log.Trace")).x + 6f;
   Widgets.Label(new Rect(x, y, lw, 28f), T("Log.Trace"));
   x += lw; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
-  foreach (var (name, size) in new[] { ("S", 100f), ("M", 300f), ("L", 700f) })
-   if (Chip(ref x, y, name, Mathf.Abs(detailHeight() - size) < 1f, Accent, 30f)) detailHeight() = size;
+  // A size opens the details pane (of the newest line shown, if none is picked); the lit one pressed again closes it.
+  bool open = false, close = false;
+  foreach (var (name, size) in new[] { ("S", 100f), ("M", 300f), ("L", 700f) }) {
+   bool lit = selected() != null && Mathf.Abs(detailHeight() - size) < 1f;
+   if (!Chip(ref x, y, name, lit, Accent, 30f)) continue;
+   if (lit) close = true; else { detailHeight() = size; open = true; }
+  }
   y += 36f;
 
   var shown = all.Where(Visible).ToList();
   var sel = selected();
-  if (sel != null && !shown.Contains(sel)) { selected() = sel = null; }
+  if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
+  if (open && sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
   var body = new Rect(rect.x, y, rect.width, rect.yMax - y);
   float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
   Listing(new Rect(body.x, body.y, body.width, body.height - details - (sel == null ? 0f : 8f)), shown);
