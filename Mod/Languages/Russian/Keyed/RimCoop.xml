@@ -297,6 +297,8 @@
   <RimCoop.SetupTilePreviewNoTile>Сначала выберите клетку на планете.</RimCoop.SetupTilePreviewNoTile>
   <RimCoop.HostChoiceCopyHint>Так это выглядит у хоста. Выбирает хост — новую колонию или сохранение; когда он начнёт, вы увидите его экраны настройки.</RimCoop.HostChoiceCopyHint>
   <RimCoop.Loading.Brand>Совместная игра RimCoop</RimCoop.Loading.Brand>
+  <RimCoop.Loading.Generic>Загрузка</RimCoop.Loading.Generic>
+  <RimCoop.Loading.Mods>Подключено модов: {0}</RimCoop.Loading.Mods>
   <RimCoop.Loading.Tip>Совет</RimCoop.Loading.Tip>
   <RimCoop.Loading.Colony>Загружаем колонию хоста</RimCoop.Loading.Colony>
   <RimCoop.Loading.World>Хост создаёт планету</RimCoop.Loading.World>

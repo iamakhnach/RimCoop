@@ -48,7 +48,7 @@ internal static class LoadingPanel {
  /// <summary>Whether the event asks for no screen at all.</summary>
  internal static bool Hidden => currentEvent?.GetValue(null) is { } ev && forceHideUI?.GetValue(ev) is true;
 
- const float Pad = 26f, HeaderH = 110f, TipH = 92f;
+ const float Pad = 26f, HeaderH = 124f;
 
  static readonly List<string> tips = new List<string>();
  static int tipIndex;
@@ -89,59 +89,109 @@ internal static class LoadingPanel {
   }
 
   string tip = loaded ? CurrentTip() : "";
-  float width = Mathf.Min(760f, screen.width - 60f);
-  float height = HeaderH + 28f + (tip.Length > 0 ? TipH + 18f : 0f) + 52f;
-  // The list of mods under the panel, as the game puts it: only where the game shows it too.
+  if (title0(text).Length == 0) text = loaded ? T("Loading.Generic") : "…";
+  float width = Mathf.Min(860f, screen.width - 60f), inner = width - 2f * Pad;
+  // The mods the game runs with, as chips inside the same card (the game's own list is not drawn).
   bool mods = !overGame && Current.Game != null && showExtra?.GetValue(ev) is true;
-  Vector2 modSize = mods ? ModSummaryWindow.GetEffectiveSize() : Vector2.zero;
-  float total = height + (mods ? 17f + modSize.y : 0f);
-  var panel = new Rect((screen.width - width) / 2f, (screen.height - total) / 2f, width, height).Rounded();
-  Widgets.DrawBoxSolid(panel, new Color(0.075f, 0.075f, 0.09f, 0.97f));
+  Text.Font = GameFont.Small;
+  float tipH = tip.Length > 0 ? Text.CalcHeight(tip, inner - 34f) + 44f : 0f;
+  float fixedH = HeaderH + 22f + 38f + (tipH > 0f ? 14f + tipH : 0f) + 22f;
+  int maxRows = Mathf.Max(1, (int)((screen.height - 60f - fixedH - 70f) / 30f));
+  var chips = new List<(Rect, string, bool)>();
+  float chipsBlock = 0f, chipsH0 = 0f; int count0 = 0;
+  if (mods) { chips = Chips(inner, maxRows, out chipsH0, out count0); chipsBlock = 20f + 28f + chipsH0; }
+  float height = fixedH + chipsBlock;
+  var panel = new Rect((screen.width - width) / 2f, (screen.height - height) / 2f, width, height).Rounded();
+  Widgets.DrawBoxSolid(panel, new Color(0.07f, 0.07f, 0.085f, 0.96f));
   var head = new Rect(panel.x, panel.y, panel.width, HeaderH);
-  Widgets.DrawBoxSolid(head, new Color(Accent.r, Accent.g, Accent.b, 0.09f));
+  Widgets.DrawBoxSolid(head, new Color(Accent.r, Accent.g, Accent.b, 0.10f));
   Widgets.DrawBoxSolid(new Rect(head.x, head.yMax - 2f, head.width, 2f), Accent);
   CoopUi.Panel(panel);
-  LoadingMascot.Draw(new Rect(head.x + 14f, head.y + 10f, 140f, HeaderH - 22f), SceneFor(key));
+  LoadingMascot.Draw(new Rect(head.x + 16f, head.y + 8f, 170f, HeaderH - 16f), SceneFor(key));
 
-  float x = head.x + 170f, w = head.xMax - Pad - x;
+  float x = head.x + 204f, w = head.xMax - Pad - x;
   string title = text.TrimEnd('.', '…', ' ');
   if (dots) title += new string('.', (int)(Time.realtimeSinceStartup * 2f) % 4);
   var anchor = Text.Anchor; var font = Text.Font; var color = GUI.color;
-  Text.Anchor = TextAnchor.UpperLeft;
+  Text.Anchor = TextAnchor.LowerLeft;
   Text.Font = GameFont.Medium;
-  float th = Text.CalcHeight(title, w);
-  Widgets.Label(new Rect(x, head.y + (HeaderH - 24f - Mathf.Min(th, 70f)) / 2f, w, Mathf.Min(th, 70f)), title);
-  Text.Font = GameFont.Small; GUI.color = Subtle;
-  Widgets.Label(new Rect(x, head.yMax - 38f, w, 24f), (loaded ? T("Loading.Brand") : "RimCoop").Truncate(w));
+  Widgets.Label(new Rect(x, head.y + 14f, w, 56f), title);
+  Text.Anchor = TextAnchor.UpperLeft;
+  Text.Font = GameFont.Small; GUI.color = Accent;
+  Widgets.Label(new Rect(x, head.y + 76f, w, 24f), (loaded ? T("Loading.Brand") : "RimCoop").Truncate(w));
   GUI.color = Color.white;
 
   float y = head.yMax + 22f;
-  var bar = new Rect(panel.x + Pad, y, panel.width - 2f * Pad, 12f);
+  var bar = new Rect(panel.x + Pad, y, inner, 10f);
   Widgets.DrawBoxSolid(bar, new Color(1f, 1f, 1f, 0.07f));
   if (share.HasValue) Widgets.DrawBoxSolid(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(share.Value), bar.height), new Color(0.42f, 0.68f, 0.36f));
   else {
    float t = Time.realtimeSinceStartup * 0.5f % 1.3f - 0.3f;
    var seg = new Rect(bar.x + bar.width * Mathf.Clamp01(t), bar.y, 0f, bar.height);
    seg.xMax = bar.x + bar.width * Mathf.Clamp01(t + 0.3f);
-   if (seg.width > 0f) Widgets.DrawBoxSolid(seg, new Color(Accent.r, Accent.g, Accent.b, 0.7f));
+   if (seg.width > 0f) Widgets.DrawBoxSolid(seg, new Color(Accent.r, Accent.g, Accent.b, 0.8f));
   }
-  y = bar.yMax + 6f;
+  y = bar.yMax + 4f;
   Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.UpperRight;
   float elapsed = Time.realtimeSinceStartup - keySince;
   if (elapsed >= 3f) Widgets.Label(new Rect(bar.x, y, bar.width, 18f), Session.FormatDuration(elapsed));
-  y += 22f;
+  y += 24f;
 
-  if (tip.Length > 0) {
-   var box = new Rect(panel.x + Pad, y + 6f, panel.width - 2f * Pad, TipH);
-   CoopUi.Panel(box);
+  if (tipH > 0f) {
+   var box = new Rect(panel.x + Pad, y + 14f, inner, tipH);
+   Widgets.DrawBoxSolid(box, new Color(1f, 1f, 1f, 0.035f));
+   Widgets.DrawBoxSolid(new Rect(box.x, box.y, 3f, box.height), Accent);
    Text.Font = GameFont.Tiny; GUI.color = Accent; Text.Anchor = TextAnchor.UpperLeft;
-   Widgets.Label(new Rect(box.x + 14f, box.y + 8f, box.width - 28f, 18f), T("Loading.Tip"));
-   Text.Font = GameFont.Small; GUI.color = new Color(0.9f, 0.9f, 0.9f);
-   Widgets.Label(new Rect(box.x + 14f, box.y + 28f, box.width - 28f, box.height - 34f), tip);
+   Widgets.Label(new Rect(box.x + 18f, box.y + 8f, box.width - 34f, 18f), T("Loading.Tip").ToUpperInvariant());
+   Text.Font = GameFont.Small; GUI.color = new Color(0.92f, 0.92f, 0.92f);
+   Widgets.Label(new Rect(box.x + 18f, box.y + 28f, box.width - 34f, box.height - 32f), tip);
+   y = box.yMax;
   }
-  if (mods) ModSummaryWindow.DrawWindow(new Vector2((screen.width - modSize.x) / 2f, panel.yMax + 17f), false);
+  if (mods) {
+   y += 20f;
+   Widgets.DrawBoxSolid(new Rect(panel.x + Pad, y, inner, 1f), new Color(1f, 1f, 1f, 0.10f));
+   Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.UpperLeft;
+   Widgets.Label(new Rect(panel.x + Pad, y + 8f, inner, 18f), T("Loading.Mods", count0.ToString()).ToUpperInvariant());
+   float cy = y + 30f;
+   foreach (var (r, name, official) in chips) {
+    var chip = new Rect(panel.x + Pad + r.x, cy + r.y, r.width, r.height);
+    Widgets.DrawBoxSolid(chip, official ? new Color(Accent.r, Accent.g, Accent.b, 0.16f) : new Color(1f, 1f, 1f, 0.06f));
+    GUI.color = official ? new Color(Accent.r, Accent.g, Accent.b, 0.45f) : new Color(1f, 1f, 1f, 0.12f);
+    Widgets.DrawBox(chip);
+    GUI.color = official ? new Color(1f, 0.95f, 0.85f) : new Color(0.88f, 0.88f, 0.88f);
+    Text.Anchor = TextAnchor.MiddleCenter;
+    Widgets.Label(chip, name.Truncate(chip.width - 8f));
+   }
+  }
   Text.Anchor = anchor; Text.Font = font; GUI.color = color;
   TooltipHandler.DoTooltipGUI();
+ }
+
+ static string title0(string s) => s.TrimEnd('.', '…', ' ');
+
+ /// <summary>The running mods as chips in rows of the given width: the game's own content first. Beyond the rows that fit,
+ /// the rest is one "+N" chip.</summary>
+ static List<(Rect, string, bool)> Chips(float width, int maxRows, out float height, out int total) {
+  var result = new List<(Rect, string, bool)>();
+  var all = LoadedModManager.RunningModsListForReading.OrderByDescending(m => m.IsOfficialMod).ToList();
+  total = all.Count;
+  var font = Text.Font; Text.Font = GameFont.Tiny;
+  float x = 0f; int row = 0, hidden = 0;
+  foreach (var m in all) {
+   string name = m.Name ?? m.PackageId;
+   float w = Mathf.Min(Text.CalcSize(name).x + 24f, width);
+   if (x + w > width && x > 0f) { x = 0f; row++; }
+   if (row >= maxRows) { hidden++; continue; }
+   result.Add((new Rect(x, row * 30f, w, 24f), name, m.IsOfficialMod));
+   x += w + 6f;
+  }
+  if (hidden > 0 && result.Count > 0) {
+   var last = result[result.Count - 1];
+   result[result.Count - 1] = (new Rect(last.Item1.x, last.Item1.y, Mathf.Max(44f, Mathf.Min(last.Item1.width, 60f)), 24f), "+" + (hidden + 1), false);
+  }
+  Text.Font = font;
+  height = (result.Count == 0 ? 0f : result.Max(c => c.Item1.yMax));
+  return result;
  }
 
  static LoadingMascot.Scene SceneFor(string key) => key switch {
