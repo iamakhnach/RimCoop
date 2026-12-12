@@ -25,6 +25,7 @@ internal static class StaticStateReset {
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Loot.GenStep_MasterLoot", new[] { "lastClaimedMapId" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Loot.KCSGLayoutTracker", new[] { "_chosenByMap" }),
   ("hatti.qualitybuilder", "QualityBuilder._WorkGiver_ConstructFinishFrames", new[] { "lastKickTick" }),
+  ("Ariandel.AriandelLibrary", "RimCoop.AriandelSupport", new[] { "asked" }),
   ("juanlopez2008.LightsOut", "LightsOut.Patches.ModCompatibility.Ideology.PatchTick", new[] { "_tick" }),
   ("Teiwaz.GTGTraderCore", "GTGTraderCore.GTGTC_WorldPawnGC_Accelerator", new[] { "PendingImmediateGC" }),
  };
@@ -74,10 +75,17 @@ static class VanillaExpandedTerrainHashPatch {
  static MethodInfo? Target => ClockFixes.Method("VEF.Maps.ActiveTerrainUtility", "HashCodeToMod");
  static bool Prepare() => Target != null;
  static MethodBase TargetMethod() => Target!;
+ // Looked up once per type: this runs for every special terrain on every tick.
+ static readonly Dictionary<Type, FieldInfo?> parents = new Dictionary<Type, FieldInfo?>();
+ static FieldInfo? position;
+
  static bool Prefix(object __0, int __1, ref int __result) {
-  if (__1 <= 0) return true;
-  var instance = AccessTools.Field(__0.GetType(), "parent")?.GetValue(__0);
-  if (instance == null || !(AccessTools.Field(instance.GetType(), "positionInt")?.GetValue(instance) is IntVec3 cell)) return true;
+  if (__1 <= 0 || __0 is IntVec3) return true;
+  if (!parents.TryGetValue(__0.GetType(), out var parent)) parents[__0.GetType()] = parent = AccessTools.Field(__0.GetType(), "parent");
+  var instance = parent?.GetValue(__0);
+  if (instance == null) return true;
+  position ??= AccessTools.Field(instance.GetType(), "positionInt");
+  if (!(position?.GetValue(instance) is IntVec3 cell)) return true;
   __result = ((cell.x * 397 ^ cell.z) & int.MaxValue) % __1;
   return false;
  }

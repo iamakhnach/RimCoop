@@ -290,6 +290,8 @@ internal static class EditState {
    case Enum e: text = Convert.ToInt64(e).ToString(CultureInfo.InvariantCulture); return true;
    case IntRange _: case FloatRange _: case QualityRange _: case IntVec3 _: case Color _: case ColorInt _: text = Encode(value); return true;
    case Def def: text = "d" + def.GetType().FullName + "|" + def.defName; return true;
+   // A turret's or a comp's target: a thing by its id, else a cell.
+   case LocalTargetInfo target: text = target.HasThing ? "t" + target.Thing.thingIDNumber.ToString(CultureInfo.InvariantCulture) : "c" + Encode(target.Cell); return true;
   }
   if (value is IList defs && DefList(type) != null) { text = "L" + string.Join(",", defs.OfType<Def>().Select(d => d.defName)); return true; }
   if (Addressable(type) || Addressable(value.GetType())) {
@@ -370,6 +372,10 @@ internal static class EditState {
   if (text == "~") return null;
   if (Nullable.GetUnderlyingType(type) is Type underlying) return Decode(text, underlying);
   if (type == typeof(string)) return text.Substring(1);
+  if (type == typeof(LocalTargetInfo)) {
+   if (text[0] == 'c') return new LocalTargetInfo((IntVec3)Decode(text.Substring(1), typeof(IntVec3))!);
+   return new LocalTargetInfo(EditAddress.FindThing(int.Parse(text.Substring(1), CultureInfo.InvariantCulture)) ?? throw new InvalidOperationException("The target is no longer there"));
+  }
   if (type == typeof(bool)) return text == "1";
   if (type == typeof(int)) return int.Parse(text, CultureInfo.InvariantCulture);
   if (type == typeof(float)) return float.Parse(text, CultureInfo.InvariantCulture);

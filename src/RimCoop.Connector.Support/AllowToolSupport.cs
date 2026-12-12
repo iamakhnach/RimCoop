@@ -337,7 +337,10 @@ static class AllowToolPartyHuntOptionsPatch {
 [ForMod(AllowToolSupport.PackageId)]
 [HarmonyPatch]
 static class AllowToolUrgentHaulPatch {
- static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("AllowTool.WorkGiver_HaulUrgently"), "GetHaulablesForPawn");
+ // Only older builds cache the list by screen frames; newer ones walk the designations each time and need nothing.
+ static MethodBase? Target => AccessTools.TypeByName("AllowTool.WorkGiver_HaulUrgently") is Type giver ? AccessTools.DeclaredMethod(giver, "GetHaulablesForPawn") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
  static bool Prefix(Pawn pawn, ref IReadOnlyList<Thing> __result) {
   if (!Session.LockstepControllingClock || pawn?.Map == null) return true;
   __result = AllowToolSupport.UrgentHaulables(pawn.Map);
@@ -361,6 +364,7 @@ static class AllowToolHaulUrgentlyFinalizePatch {
 [ForMod(AllowToolSupport.PackageId)]
 [HarmonyPatch]
 static class AllowToolUrgentHaulCachePatch {
+ static bool Prepare() => AccessTools.TypeByName("AllowTool.HaulUrgentlyCacheHandler") != null;
  static IEnumerable<MethodBase> TargetMethods() {
   var type = AccessTools.TypeByName("AllowTool.HaulUrgentlyCacheHandler");
   foreach (var name in new[] { "ClearCacheForMap", "ClearCacheForAllMaps" }) { var m = AccessTools.Method(type, name); if (m != null) yield return m; }

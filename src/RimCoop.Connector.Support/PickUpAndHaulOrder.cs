@@ -43,9 +43,10 @@ static class PickUpAndHaulClosestThingPatch {
 [ForMod("memegoddess.pickupandhaul")]
 [HarmonyPatch]
 static class PickUpAndHaulUnloadOrderPatch {
- static MethodBase? Target() => AccessTools.Method(
-  AccessTools.TypeByName("PickUpAndHaul.JobDriver_UnloadYourHauledInventory"), "FirstUnloadableThing",
-  new[] { typeof(Pawn), typeof(HashSet<Thing>) });
+ // The method was renamed (and also picks the destination) in the mod's 1.7 build; older builds keep the old name.
+ static MethodBase? Target() => AccessTools.TypeByName("PickUpAndHaul.JobDriver_UnloadYourHauledInventory") is Type driver
+  ? AccessTools.GetDeclaredMethods(driver).FirstOrDefault(m => m.Name == "FirstUnloadableThingWithDestination" || m.Name == "FirstUnloadableThing")
+  : null;
 
  static bool Prepare() => Target() != null;
  static MethodBase TargetMethod() => Target()!;

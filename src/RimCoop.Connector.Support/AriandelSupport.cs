@@ -68,6 +68,12 @@ internal static class AriandelSupport {
  // ---- weather ability ----
 
  static readonly HashSet<Window> answered = new HashSet<Window>();
+ // Casts whose question is not answered yet, the same on every computer (cleared on load: StaticStateReset). Only the
+ // first answer counts: without this a late "closed" after a choice would give the cooldown back.
+ static readonly HashSet<string> asked = new HashSet<string>(StringComparer.Ordinal);
+ static string Cast(Pawn caster, Def ability) => caster.thingIDNumber.ToString(CultureInfo.InvariantCulture) + Sep + ability.defName;
+ internal static MethodInfo? WeatherCast => weatherComp == null ? null : AccessTools.DeclaredMethod(weatherComp, "Apply", new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo) });
+ internal static void Asked(AbilityComp comp) { if (comp.parent?.pawn is Pawn pawn) asked.Add(Cast(pawn, comp.parent.def)); }
 
  static object? Field(object source, string name) => AccessTools.Field(source.GetType(), name)?.GetValue(source);
 
@@ -96,10 +102,11 @@ internal static class AriandelSupport {
   var def = p.Length == 3 ? DefDatabase<AbilityDef>.GetNamedSilentFail(p[1]) : null;
   var ability = def == null ? null : caster?.abilities?.GetAbility(def, includeTemporary: true);
   if (caster == null || ability == null || weatherWindow == null) return "The caster is no longer there";
-  // The same question is on every screen: the first answer closes the others. A second answer finds no window.
+  // The same question is on every screen: the first answer closes the others.
   var mine = Find.WindowStack.Windows.Where(w => w.GetType() == weatherWindow && ReferenceEquals(Field(w, "ability"), ability)).ToList();
   foreach (var w in mine) { answered.Add(w); w.Close(false); }
   answered.RemoveWhere(w => !Find.WindowStack.IsOpen(w));
+  if (WeatherCast != null && !asked.Remove(Cast(caster, ability.def))) return "The weather has already been chosen";
   if (p[2].Length == 0) { ability.ResetCooldown(); return null; }
   var comp = ability.comps?.FirstOrDefault(x => x.GetType() == weatherComp);
   if (comp == null || !(AccessTools.Property(comp.GetType(), "PropsI")?.GetValue(comp) is object props) || !(Field(props, "weathers") is System.Collections.IEnumerable options)) return "The ability has changed";
@@ -187,6 +194,14 @@ static class AriandelWeatherClosePatch {
  static bool Prepare() => AriandelSupport.WeatherClosed != null;
  static MethodBase TargetMethod() => AriandelSupport.WeatherClosed!;
  static bool Prefix(Window __instance) => AriandelSupport.SendWeatherClosed(__instance);
+}
+
+[ForMod(AriandelSupport.PackageId)]
+[HarmonyPatch]
+static class AriandelWeatherCastPatch {
+ static bool Prepare() => AriandelSupport.WeatherCast != null;
+ static MethodBase TargetMethod() => AriandelSupport.WeatherCast!;
+ static void Postfix(AbilityComp __instance) => AriandelSupport.Asked(__instance);
 }
 
 [ForMod(AriandelSupport.PackageId)]
