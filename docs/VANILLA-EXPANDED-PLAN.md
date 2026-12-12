@@ -261,6 +261,6 @@
 Осталось без исправления:
 - Fishing: поправка — записи каталога верны, они относятся к сборке без Odyssey; с Odyssey списка рыб в моде нет.
 - Лямбды каталога: закрыто отпечатками (`fp=`), после обновления модов — `tools/catalogfp/check.sh`.
-- Окна без синхронизации: Trading Expanded, Winston Waves (награды, счётчик), Hair Expanded, патрули и сервисы
-  Deserters; перетаскиваемая полоска корыта Ranching.
+- Окна Hair, Deserters, Trading, Winston и полоска корыта Ranching синхронизированы (`ModWindows.cs`,
+  `ModTradingWindows.cs`, `ModWaveWindows.cs`). Ни один из этих патчей не проверен в игре.
 - Отладочные действия Genetics (`SuperItemSpawner`, `SpawnPawnWithQuality`) берут карту в камере.

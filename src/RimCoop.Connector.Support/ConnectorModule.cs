@@ -62,6 +62,7 @@ public static class ConnectorModule {
   AndromedaSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
+  ModWaveWindows.Register();
   if (ModSupport.Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
  }
 
