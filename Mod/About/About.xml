@@ -54,6 +54,7 @@ In the game the "Co-op" tab in the bottom bar shows players, the invitation and 
 
 KNOWN ISSUES
 • Experimental: back up your saves.
+• Steam Deck is not supported: we have no way to test it.
 • Everyone needs the same RimWorld and RimCoop versions and the same mods, order and settings.
 • Do not combine with other multiplayer mods.
 • Connections by address are encrypted, but the host's identity is not verified: prefer a LAN or a virtual LAN (Radmin VPN, ZeroTier, Tailscale). Steam connections go through Steam.
@@ -95,6 +96,7 @@ KNOWN ISSUES
 
 ИЗВЕСТНЫЕ ПРОБЛЕМЫ
 • Мод экспериментальный: делайте копии сохранений.
+• Steam Deck не поддерживается: нет возможности протестировать.
 • У всех должны совпадать версии RimWorld и RimCoop, моды, их порядок и настройки.
 • Не используйте вместе с другими мультиплеерными модами.
 • Соединение по адресу шифруется, но подлинность хоста не проверяется: лучше использовать локальную или виртуальную сеть (Radmin VPN, ZeroTier, Tailscale). Соединение через Steam идёт через Steam.
