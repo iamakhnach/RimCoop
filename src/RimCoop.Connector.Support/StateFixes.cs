@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using HarmonyLib;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// State that mods keep in static fields: it survives loading a game on the computer that has been playing, and a
+/// guest that just joined does not have it. "Already checked this map", "do not try again before tick N", "computed
+/// less than N ticks ago" then answer differently. Every listed field returns to the value it had before the first
+/// game of this launch (collections are emptied) each time a game starts loading, on every computer alike.
+/// </summary>
+internal static class StaticStateReset {
+ static readonly (string package, string type, string[] fields)[] list = {
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.WorkerRebellionUtility", new[] { "_mapIdCheckedForRebellion" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Defense.WorksiteDefenseBuildAI", new[] { "issueCooldownUntil", "lastIssueTick", "issueStreak", "lastStarvedMessageTick" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Defense.SackLootCache", new[] { "cachedMap", "cachedTick", "cachedByValue" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.MercenaryCombatStance", new[] { "hunterCache", "cacheStamp" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.OrbitalPlatformGating", new[] { "lastEngineCheckTick", "lastEngineCheckResult" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.WorksiteGarrisonResolveUtility", new[] { "cachedTick", "cachedMapId", "cachedResult" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Orbital.OrbitalTurretScope", new[] { "playerShipCells", "shipCellsMapId", "shipCellsTick" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Orbital.OrbitalCombatScope", new[] { "shipCellsMap", "shipCellsTick", "shipCells" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Loot.GenStep_MasterLoot", new[] { "lastClaimedMapId" }),
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Loot.KCSGLayoutTracker", new[] { "_chosenByMap" }),
+  ("hatti.qualitybuilder", "QualityBuilder._WorkGiver_ConstructFinishFrames", new[] { "lastKickTick" }),
+  ("juanlopez2008.LightsOut", "LightsOut.Patches.ModCompatibility.Ideology.PatchTick", new[] { "_tick" }),
+  ("Teiwaz.GTGTraderCore", "GTGTraderCore.GTGTC_WorldPawnGC_Accelerator", new[] { "PendingImmediateGC" }),
+ };
+
+ static List<(FieldInfo field, object? initial)>? fields;
+
+ static List<(FieldInfo, object?)> Collect() {
+  var result = new List<(FieldInfo, object?)>();
+  foreach (var (_, typeName, names) in list) {
+   var type = AccessTools.TypeByName(typeName);
+   if (type == null) continue;
+   foreach (var name in names) {
+    var field = AccessTools.Field(type, name);
+    if (field != null) result.Add((field, field.GetValue(null)));
+    else Log.Warning("[RimCoop] Static state not found, the mod has changed: " + typeName + "." + name);
+   }
+  }
+  return result;
+ }
+
+ internal static void Reset() {
+  try {
+   // The first call is before the first game of the launch: the values are the mods' own initial ones.
+   fields ??= Collect();
+   foreach (var (field, initial) in fields) {
+    var value = field.GetValue(null);
+    // Only collections are emptied: a remembered game object (a map) goes back to its initial null.
+    var clear = value is System.Collections.IEnumerable && !(value is string) && !(value is Thing) ? value.GetType().GetMethod("Clear", Type.EmptyTypes) : null;
+    if (clear != null) clear.Invoke(value, null);
+    else if (!field.IsInitOnly) field.SetValue(null, initial);
+   }
+  } catch (Exception e) { Log.Warning("[RimCoop] Could not reset the static state of mods: " + e.Message); }
+ }
+}
+
+[HarmonyPatch]
+static class StaticStateResetPatch {
+ static IEnumerable<MethodBase> TargetMethods() => new[] { AccessTools.Method(typeof(Game), nameof(Game.LoadGame)), AccessTools.Method(typeof(Game), nameof(Game.InitNewGame)) };
+ static void Prefix() => StaticStateReset.Reset();
+}
+
+/// <summary>Vanilla Expanded Framework spreads the work of its terrain over ticks by the object's address hash,
+/// which differs between computers: heat, power and temperature control ran on different ticks.</summary>
+[ForMod(ClockFixes.VanillaExpanded)]
+[HarmonyPatch]
+static class VanillaExpandedTerrainHashPatch {
+ static MethodInfo? Target => ClockFixes.Method("VEF.Maps.ActiveTerrainUtility", "HashCodeToMod");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(object __0, int __1, ref int __result) {
+  if (__1 <= 0) return true;
+  var instance = AccessTools.Field(__0.GetType(), "parent")?.GetValue(__0);
+  if (instance == null || !(AccessTools.Field(instance.GetType(), "positionInt")?.GetValue(instance) is IntVec3 cell)) return true;
+  __result = ((cell.x * 397 ^ cell.z) & int.MaxValue) % __1;
+  return false;
+ }
+}
+
+/// <summary>Replace Stuff's "blueprints over rock" button in the lower right corner is a player's own switch that
+/// the simulation also reads; in co-op it is not shown, and everyone has the value of the host's save.</summary>
+[ForMod("Memegoddess.ReplaceStuff")]
+[HarmonyPatch]
+static class ReplaceStuffRockTogglePatch {
+ static MethodInfo? Target => ClockFixes.Method("Replace_Stuff.OverMineable.PlaySettings_BlueprintOverRockToggle", "AddButton");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix() => !Session.LockstepControllingClock;
+}
+}

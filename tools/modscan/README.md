@@ -19,5 +19,5 @@ python3 -I $T/cover.py
 
 `stale.py` дополнительно ждёт `types.txt` и `fields.txt` (вывод `modinspect types` и `fields` по всем сборкам из `mods.tsv`).
 
-Harmony-патчи модов разбираются отдельно (виды `PATCH_*`), нажатия в интерфейсе — `UI_CLICK_CALLS`. Ограничения:
+Harmony-патчи модов разбираются отдельно (виды `PATCH_*`), нажатия в интерфейсе — `UI_CLICK_CALLS`, запомненные между тактами значения — `STATE`, файлы и настройки компьютера — `MACHINE`, хэши объектов — `OBJ_HASH`. Ограничения:
 порядковые номера лямбд в регистрациях Multiplayer Compatibility не сверяются.

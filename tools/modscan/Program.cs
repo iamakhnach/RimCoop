@@ -185,4 +185,31 @@ foreach (var m in all.Where(m => Code(m).Select(Call).Any(c => c != null && butt
  if (c.Count > 0) Emit(m.Module, "UI_CLICK_CALLS", Short(m), string.Join(", ", c) + (f.Count > 0 ? "  FIELDS " + string.Join(", ", f) : ""));
 }
 
+// ---- state a joining guest does not share, the computer's own files and preferences, address-based hashes ----
+var playRoots = simRoots.Concat(all.Where(m => IsPatch(m) && !uiTarget.IsMatch(Target(m).Split('.').Last()))).Distinct().ToList();
+var play = Reach(playRoots, true);
+// Static numbers, flags and number-keyed tables that are both changed and read in play: what survives loading a game on one computer.
+var written = new Dictionary<string, (FieldDefinition f, List<MethodDefinition> by)>();
+var readInPlay = new HashSet<string>();
+FieldDefinition StaticField(Instruction i) { if (i.Operand is not FieldReference r) return null; try { var d = r.Resolve(); return d != null && d.IsStatic && !d.IsInitOnly && modules.Contains(d.Module) || d != null && d.IsStatic && modules.Contains(d.Module) ? d : null; } catch { return null; } }
+bool Stateful(TypeReference t) => t.FullName is "System.Int32" or "System.Int64" or "System.Boolean" or "System.Single" || Regex.IsMatch(t.FullName, @"(Dictionary|HashSet|SortedList)`\d<(System\.Int32|System\.Int64|System\.String|System\.ValueTuple)");
+foreach (var m in play.Keys.Where(m => !m.IsConstructor && !m.Name.StartsWith("<.cctor"))) foreach (var i in Code(m)) {
+ if (i.OpCode != OpCodes.Stsfld && i.OpCode != OpCodes.Ldsfld && i.OpCode != OpCodes.Ldsflda) continue;
+ var f = StaticField(i); if (f == null || f.DeclaringType.Name.StartsWith("<") || f.Name.Contains("<>") || !Stateful(f.FieldType)) continue;
+ bool write = i.OpCode == OpCodes.Stsfld || i.OpCode == OpCodes.Ldsflda;
+ if (!write) { var n = i.Next; for (int k = 0; k < 5 && n != null; k++, n = n.Next) if (Call(n) is string c && Regex.IsMatch(c, @"::(Add|Remove|set_Item|SetOrAdd|TryAdd|Increment)$")) { write = true; break; } readInPlay.Add(f.FullName); }
+ if (write) { if (!written.TryGetValue(f.FullName, out var w)) written[f.FullName] = w = (f, new()); if (!w.by.Contains(m)) w.by.Add(m); }
+}
+foreach (var (key, (f, by)) in written.Select(p => (p.Key, p.Value)))
+ if (readInPlay.Contains(key)) Emit(f.Module, "STATE", f.DeclaringType.FullName + "." + f.Name, f.FieldType.Name + " written by " + string.Join(", ", by.Take(3).Select(x => x.DeclaringType.Name + "::" + x.Name)));
+
+var machine = new Regex(@"^(System\.IO\.(File|Directory|StreamReader|FileStream)::(\w*Read\w*|Exists|GetFiles|EnumerateFiles|\.ctor|Open\w*)|Verse\.Prefs::get_\w+|System\.Environment::get_(ProcessorCount|MachineName|UserName|OSVersion)|UnityEngine\.SystemInfo::\w+|UnityEngine\.Screen::get_\w+|System\.GC::GetTotalMemory|UnityEngine\.QualitySettings::\w+|Verse\.LongEventHandler::(QueueLongEvent|ExecuteWhenFinished))$");
+foreach (var m in play.Keys) foreach (var c in Code(m).Select(Call).Where(c => c != null && machine.IsMatch(c) && !c.EndsWith("get_DevMode") && !c.EndsWith("get_LogVerbose")).Distinct())
+ Emit(m.Module, "MACHINE", Short(m), c.Split('.').Last() + "  <= " + Short(play[m]));
+foreach (var m in play.Keys.Where(m => m.Name is not ("GetHashCode" or "Equals"))) foreach (var i in Code(m))
+ if (Call(i) is "System.Object::GetHashCode" or "System.Runtime.CompilerServices.RuntimeHelpers::GetHashCode") {
+  var near = new List<string>(); var n = i.Next; for (int k = 0; k < 6 && n != null; k++, n = n.Next) near.Add(Call(n) ?? n.OpCode.Name);
+  Emit(m.Module, "OBJ_HASH", Short(m), string.Join(" ", near.Where(x => x.StartsWith("rem") || x.Contains("Rand") || x.Contains("Combine"))));
+ }
+
 HashSet<string> Bases2(FieldReference f) { try { var d = f.DeclaringType.Resolve(); return d == null ? new() : Bases(d); } catch { return new(); } }

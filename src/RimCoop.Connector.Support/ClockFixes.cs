@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -9,19 +8,16 @@ using Verse;
 namespace RimCoop {
 /// <summary>
 /// Mods that decide something in the simulation by the computer's own clock or by a counter that is not saved:
-///  - QualityBuilder keeps the colony's best building skill for ten real seconds and throttles "stop the unskilled
-///    builder" per frame in a static table; with a different value a builder is stopped on one computer only;
+///  - QualityBuilder keeps the colony's best building skill for ten real seconds: with a different value a builder is stopped on one computer only;
 ///  - Vanilla Expanded Framework ticks its special terrain until a time budget runs out, so a slower computer
 ///    ticks fewer cells;
 ///  - Worksites Expanded drops a trader stock generator from its loot rarity table when it runs slower than
 ///    1 ms on average, and cuts the sampling short after 5 s: a slower computer gets other loot;
-///  - LightsOut counts ritual calls in a static counter that survives loading a game.
 /// </summary>
 internal static class ClockFixes {
  internal const string QualityBuilder = "hatti.qualitybuilder";
  internal const string VanillaExpanded = "OskarPotocki.VanillaFactionsExpanded.Core";
  internal const string Worksites = WorksitesSupport.PackageId;
- internal const string LightsOut = "juanlopez2008.LightsOut";
 
  internal static MethodInfo? Method(string type, string name) => AccessTools.TypeByName(type) is Type t ? AccessTools.Method(t, name) : null;
 }
@@ -37,15 +33,6 @@ static class QualityBuilderSkillClockPatch {
   if (!Session.LockstepControllingClock) return true;
   __result = (int)best!.Invoke(null, new object[] { __0 });
   return false;
- }
-}
-
-[ForMod(ClockFixes.QualityBuilder)]
-[HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
-static class QualityBuilderKickTablePatch {
- static void Postfix() {
-  var type = AccessTools.TypeByName("QualityBuilder._WorkGiver_ConstructFinishFrames");
-  if (type != null) (AccessTools.Field(type, "lastKickTick")?.GetValue(null) as IDictionary)?.Clear();
  }
 }
 
@@ -78,14 +65,5 @@ static class WorksitesLootTimeLimitPatch {
  static bool Prepare() => Target != null;
  static MethodBase TargetMethod() => Target!;
  static bool Prefix(ref long __result) { __result = 0; return false; }
-}
-
-[ForMod(ClockFixes.LightsOut)]
-[HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
-static class LightsOutRitualCounterPatch {
- static void Postfix() {
-  var type = AccessTools.TypeByName("LightsOut.Patches.ModCompatibility.Ideology.PatchTick");
-  if (type != null) AccessTools.Field(type, "_tick")?.SetValue(null, 0);
- }
 }
 }
