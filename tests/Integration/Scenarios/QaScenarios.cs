@@ -33,7 +33,9 @@ namespace RimCoop {
 internal static class QaScenarios {
  internal static bool Enabled => GenCommandLine.CommandLineArgPassed("rimcoopqascenarios");
 
- internal static readonly string[] Packs = { "core", "royalty", "ideology", "biotech", "anomaly", "odyssey" };
+ /// <summary>QA_SWEEP_MOD=packageId: the sweeps also go over the defs of that one mod (checks s-mod-incidents ... s-mod-abilities).</summary>
+ internal static readonly string? SweepMod = Environment.GetEnvironmentVariable("QA_SWEEP_MOD") is { Length: > 0 } m ? m : null;
+ internal static readonly string[] Packs = SweepMod == null ? new[] { "core", "royalty", "ideology", "biotech", "anomaly", "odyssey" } : new[] { "core", "royalty", "ideology", "biotech", "anomaly", "odyssey", "mod" };
  internal static readonly string[] Sweeps = { "incidents", "conditions", "creatures", "buildings", "items", "abilities" };
  static readonly string[] Handmade = {
   "s-fire", "s-explosion", "s-blood", "s-filth", "s-raid", "s-predator", "s-disease", "s-mental",
@@ -131,7 +133,7 @@ internal static class QaScenarios {
  static List<Pawn> Colonists => Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).ToList();
  static IntVec3 Center => Colonists.FirstOrDefault()?.Position ?? Map.Center;
 
- static string PackageId(string pack) => pack == "core" ? "ludeon.rimworld" : "ludeon.rimworld." + pack;
+ static string PackageId(string pack) => pack == "core" ? "ludeon.rimworld" : pack == "mod" ? SweepMod! : "ludeon.rimworld." + pack;
  static bool InPack(Def def, string pack) => string.Equals(def.modContentPack?.PackageId, PackageId(pack), StringComparison.OrdinalIgnoreCase);
  static bool PackActive(string pack) => pack switch {
   "royalty" => ModsConfig.RoyaltyActive, "ideology" => ModsConfig.IdeologyActive, "biotech" => ModsConfig.BiotechActive,

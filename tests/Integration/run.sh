@@ -88,7 +88,7 @@ pack_loaded() { local packs=",${QA_PACKS:-royalty,ideology,biotech,anomaly,odyss
 # --scenarios: desync scenarios (tests/Integration/Scenarios/QaScenarios.cs). Sweeps are named s-<pack>-<what>.
 SCENARIO_CHECKS="s-fire s-explosion s-blood s-filth s-raid s-predator s-disease s-mental s-lightning s-crops s-tame-hunt s-mechanitor s-babies s-slaves s-install-race s-hauling s-roof-collapse s-dev-droppod"
 pack_loaded biotech && SCENARIO_CHECKS+=" s-beam-target"
-for _pack in core royalty ideology biotech anomaly odyssey; do pack_loaded "$_pack" || continue; for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
+for _pack in core royalty ideology biotech anomaly odyssey ${QA_SWEEP_MOD:+mod}; do [[ "$_pack" == mod ]] || pack_loaded "$_pack" || continue; for _what in incidents conditions creatures buildings items abilities; do SCENARIO_CHECKS+=" s-$_pack-$_what"; done; done
 # Checks the host writes about itself ("[RimCoop QA HOSTCHECK] <name> PASS|FAIL").
 EXPECTED_HOST_CHECKS="host-autosave join-pause-notice dialog-host-pending dialog-host-presence dialog-host-resolved dialog-host-name dialog-host-name-both"
 SIMULATION_ONLY=0
