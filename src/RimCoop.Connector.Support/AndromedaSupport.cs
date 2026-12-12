@@ -14,15 +14,18 @@ namespace RimCoop {
 /// - Nice Bill Tab draws the whole bills tab before RimCoop's recording of bill edits starts, moves and pastes
 ///   bills by writing the list, and sets a new bill up after adding it;
 /// - Nice Health Tab (1.7) writes through NHTSync without declaring it to the Multiplayer API;
-/// - Help me build's button depends on this player's selection and cache.
+/// - Help me build's button depends on this player's selection and cache;
+/// - Nice Research Tab writes the current project into its saved queue while the tab draws.
 /// </summary>
 internal static class AndromedaSupport {
  const string BillTabId = "Andromeda.NiceBillTab", HealthTabId = "Andromeda.NiceHealthTab",
-  HelpMeBuildId = "Andromeda.HelpMeBuild", UsefulMarksId = "Andromeda.UsefulMarks";
+  HelpMeBuildId = "Andromeda.HelpMeBuild", UsefulMarksId = "Andromeda.UsefulMarks",
+  ResearchTabId = "Andromeda.NiceResearchTab";
  const BindingFlags Statics = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly;
  static readonly Harmony harmony = new Harmony("stickeers.rimcoop.andromeda");
 
  internal static void Register() {
+  Support(ResearchTabId, "Nice Research Tab", ResearchTab);
   Support(BillTabId, "Nice Bill Tab", BillTab);
   Support(HealthTabId, "Nice Health Tab", HealthTab);
   Support(HelpMeBuildId, "Help me build", HelpMeBuild);
@@ -166,6 +169,18 @@ internal static class AndromedaSupport {
   if (needed == null) return;
   makeBills!.Invoke(null, new object[] { target.Map, needed, target.Position });
  }
+
+ // ---- Nice Research Tab --------------------------------------------------------------------
+
+ /// <summary>Looking at the tab put the current project into the queue, so the queues of the players differed
+ /// and later started different projects. The queue changes only inside the shared game.</summary>
+ static void ResearchTab() {
+  var queue = TypeNamed("NiceResearchTab.ResearchQueue");
+  foreach (var name in new[] { "EnsureCurrentInQueue", "EnsureGravtechInQueue" })
+   harmony.Patch(Method(queue, name), prefix: Own(nameof(SharedOnly)));
+ }
+
+ static bool SharedOnly() => !Session.LockstepInputActive || Session.InSimulation || ModSupport.Replaying > 0;
 
  // ---- Useful Marks -------------------------------------------------------------------------
 

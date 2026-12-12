@@ -26,7 +26,45 @@ internal static class NiceInventoryTabSupport {
    Func<object?[], bool>? local = m.Name == "CommandDrop" ? args => args.Length > 1 && args[1] is Thing t && QuickUnloadSupport.SliderWouldOpen(t) : null;
    MpApi.MpBridge.SyncMethod(m, local); n++;
   }
+  try { OptimizeDialog(); n += 2; }
+  catch (Exception e) { Log.Warning("[RimCoop] Nice Inventory Tab: the equipment picker's Wear button is not synchronized and will desynchronize the game: " + e); }
   Log.Message("[RimCoop] Co-op support for Nice Inventory Tab enabled (" + n + " actions).");
+ }
+
+ // ---- the equipment picker window ----------------------------------------------------------
+ // Its Wear button starts the jobs itself (Pawn_JobTracker.StartJob), not through CommandUtility and not as
+ // ordered jobs, so nothing else sees them. Each piece is sent as one command and runs the mod's own method.
+
+ static Type? dialog;
+ static FieldInfo? dialogPawn;
+ static MethodInfo? wear, drop;
+
+ static void OptimizeDialog() {
+  dialog = AccessTools.TypeByName("NiceInventoryTab.Dialog_OptimizeEquipment") ?? throw new TypeLoadException("Dialog_OptimizeEquipment not found");
+  dialogPawn = AccessTools.Field(dialog, "pawn") ?? throw new MissingFieldException(dialog.FullName, "pawn");
+  wear = AccessTools.Method(dialog, "CommandWear", new[] { typeof(Thing) }) ?? throw new MissingMethodException(dialog.FullName, "CommandWear");
+  drop = AccessTools.Method(dialog, "CommandDrop", new[] { typeof(Thing) }) ?? throw new MissingMethodException(dialog.FullName, "CommandDrop");
+  var harmony = new Harmony("stickeers.rimcoop.niceinventorytab");
+  harmony.Patch(wear, prefix: new HarmonyMethod(typeof(NiceInventoryTabSupport), nameof(WearPrefix)));
+  harmony.Patch(drop, prefix: new HarmonyMethod(typeof(NiceInventoryTabSupport), nameof(DropPrefix)));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(NiceInventoryTabSupport), nameof(PickerOrder)));
+ }
+
+ static bool WearPrefix(object __instance, Thing app) => Send(__instance, app, takeOff: false);
+ static bool DropPrefix(object __instance, Thing app) => Send(__instance, app, takeOff: true);
+
+ static bool Send(object window, Thing app, bool takeOff) {
+  if (!ColonyInput.Capture) return true;
+  if (dialogPawn!.GetValue(window) is Pawn pawn) PickerOrder(pawn, app, takeOff);
+  return false;
+ }
+
+ static void PickerOrder(Pawn pawn, Thing app, bool takeOff) {
+  if (pawn?.jobs == null || app == null || app.Destroyed) return;
+  // The method only reads the window's pawn; a window is not opened for it.
+  var window = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(dialog!);
+  dialogPawn!.SetValue(window, pawn);
+  (takeOff ? drop! : wear!).Invoke(window, new object[] { app });
  }
 }
 }
