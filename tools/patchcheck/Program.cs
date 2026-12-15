@@ -119,7 +119,7 @@ foreach (var asm in ours) { Type[] types; try { types = asm.GetTypes(); } catch 
  harmony.Patch(AccessTools.Method(support.GetType("RimCoop.MpApi.MpBridge", true), "SyncMethod"), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.SyncPrefix)));
  var log = AccessTools.TypeByName("Verse.Log");
  foreach (var name in new[] { "Message", "Warning", "Error" }) harmony.Patch(AccessTools.Method(log, name, new[] { typeof(string) }), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.LogPrefix)));
- foreach (var name in new[] { "ModWindows", "ModTradingWindows", "ModWaveWindows" }) {
+ foreach (var name in new[] { "ModWindows", "ModTradingWindows", "ModWaveWindows", "ModMoreActions" }) {
   try { AccessTools.Method(support.GetType("RimCoop." + name, true), "Register").Invoke(null, null); }
   catch (Exception e) { var x = e; while (x.InnerException != null) x = x.InnerException; Console.WriteLine("ERROR " + name + ": " + x.GetType().Name + " " + x.Message.Split('\n')[0]); }
  }

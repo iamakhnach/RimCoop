@@ -1,6 +1,6 @@
 # RimCoop sync catalogue: what the mods synchronize (see MpCatalog.cs for the format).
 # Made from a dump of Multiplayer Compatibility's registrations (RIMCOOP_DUMP_SYNC); lines starting with #code carry code
-# (transformers, hooks) and are written by hand, not loaded from here.
+# (transformers, hooks) are not loaded from here: the five that remain are done in ModMoreActions.cs.
 M	GeneticRim.ArchotechExtractableAnimals_MapComponent::AddAnimalToCarry(Verse.Pawn,Verse.Thing)	
 M	GeneticRim.ArchotechExtractableAnimals_MapComponent::AddParagonToCarry(Verse.Pawn,Verse.Thing)	
 M	GeneticRim.Building_ArchoWomb::<GetGizmos>b__11_1()	fp=e52770e93a8a590c
