@@ -115,7 +115,7 @@ public static class ModListDiff {
 
  /// <summary>Mods whose saved settings are the player's own view (camera, markers) and change nothing in the shared game:
  /// they are not compared, so two players with the same mod and different personal settings can still join each other.</summary>
- static readonly HashSet<string> PersonalSettingsMods = new HashSet<string>(StringComparer.Ordinal) { "brrainz.cameraplus" };
+ static readonly HashSet<string> PersonalSettingsMods = new HashSet<string>(StringComparer.Ordinal) { "brrainz.cameraplus", "dawnsglow.qualcolor", "jaxe.rimhud", "7h0m4s.rimworldreadablenumbers", "automatic.bionicicons", "andromeda.pawnquickinfo", "andromeda.legendaryboss", "andromeda.busywork", "andromeda.ammoreadout", "andromeda.milkyway" };
  public static bool HasPersonalSettings(string id) => PersonalSettingsMods.Contains(Normalize(id));
 
  public const string RimCoopId = "stickeers.rimcoop";

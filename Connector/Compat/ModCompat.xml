@@ -59,8 +59,8 @@
   </mod>
   <mod packageId="DawnsGlow.qualcolor" steamId="3513846773" status="Native">
     <name>Quality Colors (Continued)</name>
-    <note lang="Russian">Только цвета в интерфейсе. Пока настройки цветов должны совпадать у всех игроков (RimCoop сравнивает настройки всех модов).</note>
-    <note lang="English">Interface colours only. For now the colour settings must match for all players (RimCoop compares every mod's settings).</note>
+    <note lang="Russian">Только цвета в интерфейсе. Настройки мода личные: RimCoop их не сравнивает.</note>
+    <note lang="English">Interface colours only. The mod settings are personal: RimCoop does not compare them.</note>
   </mod>
   <mod packageId="brrainz.cameraplus" steamId="867467808" status="Native">
     <name>Camera+</name>
@@ -69,8 +69,8 @@
   </mod>
   <mod packageId="Jaxe.RimHUD" steamId="1508850027" status="Native">
     <name>RimHUD</name>
-    <note lang="Russian">Интерфейс. Выбор еды, одежды, зоны и расписания в нём идёт через те же действия, что и в обычной игре, и синхронизируется. Пока настройки мода должны совпадать у всех игроков.</note>
-    <note lang="English">Interface. Food, outfit, area and schedule pickers use the same actions as the base game and are synchronized. For now the mod settings must match for all players.</note>
+    <note lang="Russian">Интерфейс. Выбор еды, одежды, зоны и расписания в нём идёт через те же действия, что и в обычной игре, и синхронизируется. Настройки мода личные: RimCoop их не сравнивает.</note>
+    <note lang="English">Interface. Food, outfit, area and schedule pickers use the same actions as the base game and are synchronized. The mod settings are personal: RimCoop does not compare them.</note>
   </mod>
   <mod packageId="fed1sPlay.PawnTargetFix" steamId="2014789938" status="Native">
     <name>Pawn Target Fix</name>
@@ -476,8 +476,8 @@
 
   <mod packageId="7h0m4s.RimworldReadableNumbers" steamId="3762441264" status="CodeOnly">
     <name>Readable Numbers</name>
-    <note lang="Russian">Только отображение чисел, общую игру не меняет; настройки должны совпадать. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
-    <note lang="English">Only changes how numbers are shown, not the shared game; settings must match. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
+    <note lang="Russian">Только отображение чисел, общую игру не меняет; настройки мода личные, RimCoop их не сравнивает. Проверено только разбором кода (RimWorld 1.7), в кооп-игре не запускалось.</note>
+    <note lang="English">Only changes how numbers are shown, not the shared game; the mod settings are personal, RimCoop does not compare them. Checked by reading the code only (RimWorld 1.7), not run in a co-op game.</note>
   </mod>
 
   <mod packageId="Ariandel.AriandelLibrary" steamId="3665997350" status="CodeOnly">
