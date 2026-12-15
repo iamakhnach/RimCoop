@@ -168,7 +168,7 @@ public static partial class Session {
  static void CollectSettings(out List<KeyValuePair<string,string>> settings,out List<KeyValuePair<string,string>> values){
   settings=new List<KeyValuePair<string,string>>();
   foreach(var handle in LoadedModManager.ModHandles){
-   if(handle is CoopMod||handle.Content==null)continue;
+   if(handle is CoopMod||handle.Content==null||ModListDiff.HasPersonalSettings(handle.Content.PackageId))continue;
    string file=System.IO.Path.Combine(GenFilePaths.ConfigFolderPath,GenText.SanitizeFilename("Mod_"+handle.Content.FolderName+"_"+handle.GetType().Name+".xml"));
    settings.Add(new KeyValuePair<string,string>(ModListDiff.Normalize(handle.Content.PackageId)+"/"+handle.GetType().Name,file));
   }

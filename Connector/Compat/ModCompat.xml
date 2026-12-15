@@ -64,8 +64,8 @@
   </mod>
   <mod packageId="brrainz.cameraplus" steamId="867467808" status="Native">
     <name>Camera+</name>
-    <note lang="Russian">Камера и маркеры — только интерфейс. Правила маркеров хранятся в сохранении, поэтому после перезапуска гостя у него будут правила хоста. Пока настройки мода должны совпадать у всех игроков.</note>
-    <note lang="English">Camera and markers are interface only. Marker rules are stored in the save, so after a guest restarts they get the host's rules. For now the mod settings must match for all players.</note>
+    <note lang="Russian">Камера и маркеры — только интерфейс. Правила маркеров хранятся в сохранении, поэтому после перезапуска гостя у него будут правила хоста. Настройки мода личные: RimCoop их не сравнивает.</note>
+    <note lang="English">Camera and markers are interface only. Marker rules are stored in the save, so after a guest restarts they get the host's rules. The mod settings are personal: RimCoop does not compare them.</note>
   </mod>
   <mod packageId="Jaxe.RimHUD" steamId="1508850027" status="Native">
     <name>RimHUD</name>
