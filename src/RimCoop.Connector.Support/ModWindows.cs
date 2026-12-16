@@ -16,7 +16,8 @@ namespace RimCoop {
 /// Windows and gizmos of Vanilla Expanded mods that changed the game on the computer of the player who clicked only.
 /// Each decision is sent as one command (MpBridge.SyncMethod) that every player runs at the same tick.
 ///  - Hair Expanded: the styling window a job opens for everyone; the first answer counts and closes it for all;
-///  - Ranching Expanded: the nutrition bar of the animal trough, sent when the mouse button is released;
+///  - Ranching Expanded: the nutrition bar of the animal trough, sent when the mouse button is released, and the trough's
+///    level written by "paste settings";
 ///  - Deserters: contraband orders, the services, service quests and plot missions of the deserter network.
 /// </summary>
 internal static class ModWindows {
@@ -97,8 +98,8 @@ internal static class ModWindows {
 
  // ---- Ranching Expanded: the trough's nutrition bar ------------------------------------------
 
- static FieldInfo? troughOfGizmo;
- static MethodInfo? setNutrition;
+ static FieldInfo? troughOfGizmo, copiedNutrition;
+ static MethodInfo? setNutrition, findTrough;
  static readonly Dictionary<Thing, float> dragged = new Dictionary<Thing, float>();
  static readonly HashSet<Thing> sent = new HashSet<Thing>();
 
@@ -110,6 +111,19 @@ internal static class ModWindows {
   harmony.Patch(AccessTools.PropertySetter(gizmo, "Target") ?? throw new MissingMethodException(gizmo.FullName, "set_Target"), prefix: Own(nameof(TroughSetPrefix)));
   harmony.Patch(AccessTools.PropertyGetter(gizmo, "Target"), postfix: Own(nameof(TroughGetPostfix)));
   harmony.Patch(Method(typeof(Root), nameof(Root.OnGUI)), postfix: Own(nameof(SendDragged)));
+  var clipboard = TypeNamed("VanillaRanchingExpanded.VanillaRanchingExpanded_StorageSettingsClipboard_Patches");
+  copiedNutrition = Field(clipboard, "copiedNutritionTarget");
+  findTrough = Method(clipboard, "FindTrough");
+  harmony.Patch(Method(clipboard, "Paste"), prefix: Own(nameof(TroughPastePrefix)));
+ }
+
+ // The mod keeps the copied level in this player's memory and writes it into the trough after a paste. The game sends
+ // only the storage settings of a paste, so the level goes to everyone as a command of its own.
+ static bool TroughPastePrefix(StorageSettings __0) {
+  if (!MpApi.MpBridge.Capturing) return true;
+  if (copiedNutrition!.GetValue(null) is float percent && findTrough!.Invoke(null, new object[] { __0 }) is Thing trough)
+   SetTrough(trough, percent);
+  return false;
  }
 
  // The game's slider works with shares (0..1); the trough keeps a percentage.
