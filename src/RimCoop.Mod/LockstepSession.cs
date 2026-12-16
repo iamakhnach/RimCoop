@@ -884,7 +884,9 @@ public static partial class Session {
 		List<Intent>? taken = null;
 		for (int i = 0; i < lockQueue.Count;) {
 			var entry = lockQueue[i];
-			if (entry.readyAt is int assigned && (paused || assigned > tick) ||
+			// While the clock is held nothing waits for its tick: orders given just before the pause run now, in the
+			// order they were given, never after those given during the pause.
+			if (entry.readyAt is int assigned && !paused && assigned > tick ||
 				GravshipCutscene.HoldsClock && !GravshipCutscene.AllowedWhileHeld(entry.command)) { i++; continue; }
 			if (entry.readyAt is int scheduled && scheduled < tick) {
 				FaultHost("Command " + entry.command.Id + " missed its assigned boundary " + scheduled);
