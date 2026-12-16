@@ -45,6 +45,9 @@ internal static class ModHooks {
  /// The mod's own checks run where the button is pressed, which a changed client can skip.</summary>
  internal static Func<RimCoop.Core.Intent, bool>? GuestMayCall;
 
+ /// <summary>Every player: a checkpoint of the colony is about to be loaded.</summary>
+ internal static Action? ColonyReloading;
+
  // ---- editor mods ----
  internal static Func<bool>? EditorPresent, EditorOpen;
  internal static Action? CloseEditors;

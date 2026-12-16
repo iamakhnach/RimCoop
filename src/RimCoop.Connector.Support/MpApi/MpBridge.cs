@@ -471,6 +471,9 @@ internal static partial class MpBridge {
 
  static readonly Dictionary<string, System.Text.StringBuilder> parts = new Dictionary<string, System.Text.StringBuilder>(StringComparer.Ordinal);
 
+ /// <summary>Parts received so far are dropped by everyone at a reload: a player who joins with it never saw them.</summary>
+ internal static void DropParts() => parts.Clear();
+
  static bool TryPayload(Intent c, out string key, out byte[] bytes) {
   key = ""; bytes = Array.Empty<byte>();
   var p = c.Stuff.Split('\u001f');
@@ -481,7 +484,8 @@ internal static partial class MpBridge {
   else {
    string id = c.Scope + "|" + p[1];
    if (i == 0) parts[id] = new System.Text.StringBuilder();
-   if (!parts.TryGetValue(id, out var sb)) throw new InvalidDataException("Missing part of a Multiplayer API command");
+   // The beginning was dropped by a reload: the whole command is lost, for every player alike.
+   if (!parts.TryGetValue(id, out var sb)) return false;
    sb.Append(c.Option);
    if (i < n - 1) return false;
    parts.Remove(id); text = sb.ToString();

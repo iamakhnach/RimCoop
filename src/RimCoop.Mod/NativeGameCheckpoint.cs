@@ -38,6 +38,7 @@ internal static class NativeGameCheckpoint {
  static void WriteAndLoad(byte[] bytes,string prefix){
   if(bytes==null||bytes.Length==0||bytes.Length>GameCheckpointWire.MaxBytes)throw new InvalidDataException("Invalid native checkpoint payload");
   string name=prefix+Guid.NewGuid().ToString("N");string path=GenFilePaths.FilePathForSavedGame(name);File.WriteAllBytes(path,bytes);
+  ModHooks.ColonyReloading?.Invoke();
   try{PendingPath=path;LoadError=null;GameDataSaveLoader.LoadGame(new FileInfo(path));}
   catch{DeletePending();throw;}
  }
