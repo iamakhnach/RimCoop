@@ -290,8 +290,13 @@ public static partial class Session {
    }
    case "filth": GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Filth_Dirt), map.mapPawns.FreeColonistsSpawned.First().Position, map); break;
    case "settings": {
-    var storage = EditState.SettingsObjects().Select(o => o.root).OfType<StorageSettings>().First();
-    storage.Priority = storage.Priority == StoragePriority.Important ? StoragePriority.Critical : StoragePriority.Important;
+    // A new colony may have no storage yet: a food policy is there from the start.
+    var storage = EditState.SettingsObjects().Select(o => o.root).OfType<StorageSettings>().FirstOrDefault();
+    if (storage != null) storage.Priority = storage.Priority == StoragePriority.Important ? StoragePriority.Critical : StoragePriority.Important;
+    else {
+     var filter = Current.Game.foodRestrictionDatabase.AllFoodRestrictions.First().filter;
+     filter.SetAllow(ThingDefOf.MealSimple, !filter.Allows(ThingDefOf.MealSimple));
+    }
     break;
    }
    case "area": { var home = map.areaManager.Home; var cell = map.Center; home[cell] = !home[cell]; break; }
