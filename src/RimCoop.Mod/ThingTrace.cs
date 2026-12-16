@@ -135,6 +135,7 @@ internal static class ThingTrace {
    }
   }
   detail.Add(prefix + "reservations=" + hash.ToString("X16", CultureInfo.InvariantCulture));
+  SnapshotWorkInputs(map, prefix, detail);
   var objectGroups = new Dictionary<string, (ulong sum, ulong xor)>(StringComparer.Ordinal);
   var activeObjects = new List<(int id, ulong hash)>();
   foreach (var thing in map.listerThings.AllThings) {
@@ -165,6 +166,36 @@ internal static class ThingTrace {
     f.Name + ":" + Convert.ToString(f.GetValue(component), CultureInfo.InvariantCulture))));
   }
  }
+
+ // What a work giver reads besides things and reservations. The digest only counts area cells, so two
+ // players can differ here unnoticed and then pick different jobs (BuildRoof on one, hauling on the other).
+ static void SnapshotWorkInputs(Map map, string prefix, List<string> detail) {
+  int cells = map.cellIndices.NumGridCells;
+  ulong roofs = 14695981039346656037UL;
+  for (int i = 0; i < cells; ++i) {
+   var roof = map.roofGrid.RoofAt(i);
+   if (roof != null) roofs = Mix(Mix(roofs, i), roof.index);
+  }
+  detail.Add(prefix + "roofs=" + roofs.ToString("X16", CultureInfo.InvariantCulture));
+  foreach (var area in map.areaManager.AllAreas) {
+   ulong marked = 14695981039346656037UL;
+   for (int i = 0; i < cells; ++i) if (area[i]) marked = Mix(marked, i);
+   detail.Add(FormattableString.Invariant($"{prefix}area.{area.ID}.{area.GetType().Name}={marked:X16}"));
+  }
+  if (queuedRoofRooms?.GetValue(map.autoBuildRoofAreaSetter) is ICollection queued)
+   detail.Add(FormattableString.Invariant($"{prefix}autoroofqueue={queued.Count}"));
+  foreach (var pawn in map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber)) {
+   if (pawn.workSettings == null || workGivers?.GetValue(pawn.workSettings) is not List<WorkGiver> givers) continue;
+   ulong order = 14695981039346656037UL;
+   foreach (var giver in givers) order = Mix(order, giver.def.index);
+   detail.Add(FormattableString.Invariant(
+    $"{prefix}workorder.{pawn.thingIDNumber}={order:X16} dirty={workGiversDirty?.GetValue(pawn.workSettings)}"));
+  }
+ }
+
+ static readonly FieldInfo? queuedRoofRooms = AccessTools.Field(typeof(AutoBuildRoofAreaSetter), "queuedGenerateRooms");
+ static readonly FieldInfo? workGivers = AccessTools.Field(typeof(Pawn_WorkSettings), "workGiversInOrderNormal");
+ static readonly FieldInfo? workGiversDirty = AccessTools.Field(typeof(Pawn_WorkSettings), "workGiversDirty");
 
  internal static void Flush(int tick, List<string> detail) {
   buffer.Advance(tick);
@@ -202,6 +233,7 @@ static class ThingTraceOperation {
    (typeof(DamageWorker), "ExplosionDamageThing"), (typeof(RoofCollapserImmediate), "DropRoofInCells"),
    (typeof(Filth), nameof(Filth.ThickenFilth)), (typeof(Filth), nameof(Filth.ThinFilth)),
    (typeof(FireUtility), nameof(FireUtility.TryStartFireIn)),
+   (typeof(RoofGrid), nameof(RoofGrid.SetRoof)), (typeof(AutoBuildRoofAreaSetter), "TryGenerateAreaNow"),
   }) {
    foreach (var method in AccessTools.GetDeclaredMethods(target.Type))
     if (method.Name == target.Name && !method.IsAbstract && !method.ContainsGenericParameters) yield return method;
@@ -236,6 +268,8 @@ static class ThingTraceOperation {
     case LocalTargetInfo target: description += " target=" + ThingTrace.Target(target); break;
     case Thing thing: description += " " + thing.def.defName + "#" + thing.thingIDNumber; break;
     case Map map: description += " m" + map.uniqueID; break;
+    case Room room: description += " room" + room.ID; break;
+    case RoofDef roof: description += " " + roof.defName; break;
    }
    if (description.Length > 90) break;
   }

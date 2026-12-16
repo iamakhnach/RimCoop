@@ -6,7 +6,7 @@ namespace RimCoop.Core {
  /// <summary>A bounded, chronologically ordered journal. The caller owns its simulation thread.</summary>
  public sealed class TickTraceBuffer {
   public const int Window = 450;
-  public const int EventsPerTick = 12;
+  public const int EventsPerTick = 32;
   const int MaxEventLength = 480;
 
   readonly Slot?[] slots = new Slot[Window];
