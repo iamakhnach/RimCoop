@@ -253,6 +253,9 @@ internal static class InstallInput {
   // Reject a second order before wiping the target cell or spawning an unregistered blueprint.
   if (map.listerBuildings.TryGetReinstallBlueprint(inner, out _))
    return "This thing already has an install blueprint";
+  // The cell may have been built on since the player pointed at it: the game's own placing check, as the tool does.
+  var accepted = GenConstruct.CanPlaceBlueprintAt(def, cell, rot, map, DebugSettings.godMode, thing, inner);
+  if (!accepted.Accepted) return string.IsNullOrEmpty(accepted.Reason) ? "Cannot designate this cell" : accepted.Reason;
   GenSpawn.WipeExistingThings(cell, rot, def.installBlueprintDef, map, (DestroyMode)4); // the value Designator_Install passes
   if (thing is MinifiedThing minified) GenConstruct.PlaceBlueprintForInstall(minified, cell, map, rot, Faction.OfPlayer);
   else GenConstruct.PlaceBlueprintForReinstall((Building)thing, cell, map, rot, Faction.OfPlayer);
