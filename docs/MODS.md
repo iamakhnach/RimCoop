@@ -111,10 +111,54 @@ Multiplayer Compatibility не нужна: списки того, что син�
 | Pawn quick info, Legendary Boss, Busywork, Ammo Readout, Milky Way | только интерфейс и отрисовка |
 | Nice Facial Animation, Nice Hands Retexture, Nice Short Female Hairs | без своего кода |
 
+## Разбор 16.12.2026: моды, которых раньше не касались
+
+Только чтение кода (`tools/modscan` и IL), в игре ничего не запускалось; кооп-прогон и проверка настроек на двух профилях
+(пункты 5 и 6 [MOD-CHECK.md](MOD-CHECK.md)) не проходились. «1.6» — сборки под 1.7 у мода нет.
+
+### Выключить: будут расхождения
+
+| Мод | Steam ID | Что именно |
+|---|---|---|
+| Blueprints Forked - 1.6 (1.6) | 3525001145 | Чертежи лежат в файлах на компьютере каждого игрока и не передаются: у другого игрока чертежа нет или он другой. Обычная стройка не затронута. |
+| Performance Optimizer (1.6) | 2664723367 | Кэширует игровые значения (настроение, пороги срыва и другие) на время в тиках, а обновляет их и чтение из интерфейса — у разных игроков в разные тики. Выключите. |
+| Combat Extended (1.6) | 2890901044 | Лазерный луч появляется только у того, чья камера видит стрелка (номера вещей расходятся); ответный артобстрел по карте мира берёт открытую игроком карту для налёта. Синхронизация из папки Multiplayer не загружается: она включается только вместе с модом Multiplayer. |
+
+### С ограничениями
+
+| Мод | Steam ID | Что именно |
+|---|---|---|
+| HostageTaker | 3711584147 | Переговоры, выкуп и обмен пленными идут в своих окнах мода, которые меняют игру напрямую: вести их должен хост, у гостей после этого возможна перезагрузка колонии, а само окно — только для просмотра. |
+| Trade UI Revised | 2683622537 | Перерисовывает окно торговли; совместная торговля с ним в игре не проверялась. |
+| A Brave New Frontier | 2987595541 | Окно украшений пешки пишет поля напрямую; если RimCoop не сможет передать правку, гости перезагрузятся, а окно станет у них только для просмотра. |
+| Alpha Prefabs | 3070780021 | Окно выбора заготовки создаёт вещи напрямую: пользоваться лучше хосту. |
+| Customize Weapon | 3550585103 | Окно настройки оружия меняет игру напрямую: пользоваться им лучше хосту, гости после этого могут перезагружаться и видеть окно только для просмотра. |
+| The Borg Collective | 3704848468 | Окно реконструктора и назначение в алькове пишут поля напрямую; тип тела дрона меняется при отрисовке пешки (на расчёты почти не влияет). |
+| 幻想乡物流服务 | 3701968323 | Настройки мода применяются к пешкам из окна настроек — менять их только до игры. Способности и эффекты в игре не проверялись. |
+| [AV] Mechanoid Skins | 3667667489 | Окна и вкладки смены облика механоидов пишут поля напрямую; лучше пользоваться хосту. |
+| Memory album | 3715148609 | Снимки и альбом у каждого игрока свои; автоснимок по письму меняет масштаб камеры и записывает снимок в сохранение не одновременно. |
+| Vanilla Research Panel - Queue | 3194207768 | Очередь исследований хранится в игре, правки из окна идут через общий наблюдатель окон; в игре не проверено. |
+| Universal Trade Hub (continued) (1.6) | 3511009023 | Окна заказов и подписки меняют игру напрямую: заказывать лучше хосту. |
+
+### По коду замечаний нет («✓?»)
+
+[ARY] Automatic Stump Chopping [1.5 to 1.7], [RH2] CPERS: Arrest Here! (1.6), Achtung!, Auto-Cut Blight - 1.6 (1.6), Auto-repair On, Automatic Night Owl, Compact Work Tab (Continued), DragSelect, Easy Upgrades (Continued), Holsters, Mad Skills (1.6), Outfit Stands Plus, Snap Out! (1.6), Sun Lamp Auto-Basins (1.6), Work History (1.6), Biotech for Gravship, Food Poisoning Stack Fix (Continued), Gas Traps And Shells (1.6), Need Bar Overflow, Real Goblin Patches (1.6), Realistic Rooms Rewritten (1.6), Rim-Gnoblins (1.6), RimWeed (1.6), Superhero Genes - Base, Vanilla Outposts Expanded - Factory Add-On (1.6), Wolfein Race, [NL] Facial Animation - WIP, [Og] Immersive Filter, Architect Icons, Battery Indicator (1.6), Damage Indicators [1.7], Dev In Your Language (1.6), FSharp.Core (1.6), Graphics Settings, Health Display, Letter stack cleaner, Mod Error Checker (1.6), Muzzle Flash, Research Icons, Show Me Your Hands, Trait Rarity Colors, Triumphant Research, Yayo's Animation (Continued) (1.6), Save Our Ship - Translation & Addons (1.6).
+
+Старый Damage Indicators (942369931) без `packageId` отметки не получил: берите Damage Indicators [1.7].
+
+### Не разобраны до конца (отметки нет)
+
+- **Save Our Ship 2** (1909914131): много состояния в статических полях, свои окна и миры; доказанного расхождения не найдено, но и чистым считать нельзя.
+- **Melee Animation** (2944488802): считает позы в фоновых задачах внутри тика; влияет ли это на игру, не установлено.
+- **InterRim Ballistic Missile** (3682304832): наведение ракет и спутников идёт своими кнопками и целеуказанием; в коопе не проверено.
+
+Моды только с XML и текстурами отметок не получают: игра помечает их сама.
+
 ## Поддерживают Multiplayer API сами
 
-Эти моды объявляют свою синхронизацию сами, RimCoop её выполняет (метка `MP` в окне модов): Combat Extended
-(сборка `MultiplayerCompat`), Fortified Features Framework, Packable Containers, Adaptive Storage
+Combat Extended сюда не входит: его сборка `MultiplayerCompat` грузится только вместе с модом Multiplayer.
+
+Эти моды объявляют свою синхронизацию сами, RimCoop её выполняет (метка `MP` в окне модов): Fortified Features Framework, Packable Containers, Adaptive Storage
 Framework. В совместной игре с RimCoop не проверялись (кроме Adaptive Storage — кооп-прогон).
 
 ## Точечные исправления RimCoop без полной проверки мода

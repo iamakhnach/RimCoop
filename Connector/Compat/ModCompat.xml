@@ -495,4 +495,295 @@
     <note lang="Russian">Кнопка «чертежи на породе» в кооперативе общая для всех (RimCoop 0.66). Проверено разбором кода, в игре не запускалось.</note>
     <note lang="English">The "blueprints over rock" button is shared by everyone in co-op (RimCoop 0.66). Checked by reading the code, never run in the game.</note>
   </mod>
+  <!-- ===== Read on 16.12.2026 (RimCoop 0.71): code only, never run in a co-op game ===== -->
+  <mod packageId="Arylice.Rimworld.AutomaticStumpChopping" steamId="3357749890" status="CodeOnly">
+    <name>[ARY] Automatic Stump Chopping [1.5 to 1.7]</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="RH2.CPERS.Arrest.Here" steamId="2563157350" status="CodeOnly">
+    <name>[RH2] CPERS: Arrest Here!</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="brrainz.achtung" steamId="730936602" status="CodeOnly">
+    <name>Achtung!</name>
+    <note lang="Russian">Объявляет свою синхронизацию через Multiplayer API, RimCoop её выполняет. Приказы перетаскиванием в игре не проверялись. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Declares its synchronization through the Multiplayer API, which RimCoop runs. Drag orders were not tested. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Defi.AutoCutBlight" steamId="3520167264" status="CodeOnly">
+    <name>Auto-Cut Blight - 1.6</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="lecht.AutoRepairOn" steamId="3312319778" status="CodeOnly">
+    <name>Auto-repair On</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="ben.automaticnightowl" steamId="2056012179" status="CodeOnly">
+    <name>Automatic Night Owl</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Defi.Blueprints.fork" steamId="3525001145" status="NeedsWork">
+    <name>Blueprints Forked - 1.6</name>
+    <note lang="Russian">Чертежи лежат в файлах на компьютере каждого игрока и не передаются: у другого игрока чертежа нет или он другой. Обычная стройка не затронута. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Blueprints are files on each player's computer and are not transferred: the other player lacks the blueprint or has another one. Normal building is not affected. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Mlie.CompactWorkTab" steamId="3250322299" status="CodeOnly">
+    <name>Compact Work Tab (Continued)</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="telardo.DragSelect" steamId="2599942235" status="CodeOnly">
+    <name>DragSelect</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Mlie.EasyUpgrades" steamId="2904429048" status="CodeOnly">
+    <name>Easy Upgrades (Continued)</name>
+    <note lang="Russian">Кнопки и инструменты улучшения идут общей синхронизацией. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Upgrade buttons and tools go through the generic synchronization. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="IwoRosiak.Holsters" steamId="2610120706" status="CodeOnly">
+    <name>Holsters</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="lejunior4.HostageTaker" steamId="3711584147" status="Limited">
+    <name>HostageTaker</name>
+    <note lang="Russian">Переговоры, выкуп и обмен пленными идут в своих окнах мода, которые меняют игру напрямую: вести их должен хост, у гостей после этого возможна перезагрузка колонии, а само окно — только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Negotiations, ransom and prisoner exchange use the mod's own windows that change the game directly: the host should run them; guests may reload the colony afterwards and see the window read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="ratys.madskills" steamId="731111514" status="CodeOnly">
+    <name>Mad Skills</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="khamenman.OutfitStandsPLus" steamId="3545172389" status="CodeOnly">
+    <name>Outfit Stands Plus</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="weilbyte.snapout" steamId="1319782555" status="CodeOnly">
+    <name>Snap Out!</name>
+    <note lang="Russian">Объявляет свою синхронизацию через Multiplayer API. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Declares its synchronization through the Multiplayer API. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="sunlamphonesty.1trickPwnyta" steamId="3239657472" status="CodeOnly">
+    <name>Sun Lamp Auto-Basins</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="hobtook.tradeui" steamId="2683622537" status="Limited">
+    <name>Trade UI Revised</name>
+    <note lang="Russian">Перерисовывает окно торговли; совместная торговля с ним в игре не проверялась. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Redraws the trade window; shared trading with it was not tested. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="lebek.workhistory" steamId="3727287885" status="CodeOnly">
+    <name>Work History</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="kp.bravenewfrontier" steamId="2987595541" status="Limited">
+    <name>A Brave New Frontier</name>
+    <note lang="Russian">Окно украшений пешки пишет поля напрямую; если RimCoop не сможет передать правку, гости перезагрузятся, а окно станет у них только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The pawn decal window writes fields directly; if RimCoop cannot send an edit, guests reload and see the window read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Sarg.AlphaPrefabs" steamId="3070780021" status="Limited">
+    <name>Alpha Prefabs</name>
+    <note lang="Russian">Окно выбора заготовки создаёт вещи напрямую: пользоваться лучше хосту. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The prefab window creates things directly: best used by the host. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="als.biotechgravship" steamId="3722358861" status="CodeOnly">
+    <name>Biotech for Gravship</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Vortex.CustomizeWeapon" steamId="3550585103" status="Limited">
+    <name>Customize Weapon</name>
+    <note lang="Russian">Окно настройки оружия меняет игру напрямую: пользоваться им лучше хосту, гости после этого могут перезагружаться и видеть окно только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The weapon customization window changes the game directly: best used by the host; guests may reload afterwards and see it read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Mlie.FoodPoisoningStackFix" steamId="2843483188" status="CodeOnly">
+    <name>Food Poisoning Stack Fix (Continued)</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="com.distman.gastrap" steamId="2012627964" status="CodeOnly">
+    <name>Gas Traps And Shells</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="AmCh.NeedBarOverflow" steamId="2566316158" status="CodeOnly">
+    <name>Need Bar Overflow</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Eclair155.realgoblins" steamId="3269428259" status="CodeOnly">
+    <name>Real Goblin Patches</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Lucifer.RealisticRooms" steamId="2558042766" status="CodeOnly">
+    <name>Realistic Rooms Rewritten</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="VexedTrees980.RimGnoblinsBiotech" steamId="3018569666" status="CodeOnly">
+    <name>Rim-Gnoblins</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="zerlegolas.rimweed" steamId="3698452436" status="CodeOnly">
+    <name>RimWeed</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="SuperheroGenesBase.Mod" steamId="2980061828" status="CodeOnly">
+    <name>Superhero Genes - Base</name>
+    <note lang="Russian">Полоска ресурса гена и кнопки способностей идут общей синхронизацией. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The gene resource bar and ability buttons go through the generic synchronization. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="TheBorg.Collective.Main" steamId="3704848468" status="Limited">
+    <name>The Borg Collective</name>
+    <note lang="Russian">Окно реконструктора и назначение в алькове пишут поля напрямую; тип тела дрона меняется при отрисовке пешки (на расчёты почти не влияет). Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The reconstructor window and alcove assignment write fields directly; a drone's body type is changed while the pawn is drawn (hardly affects the simulation). Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Scorpio.VOEFactory" steamId="3658808349" status="CodeOnly">
+    <name>Vanilla Outposts Expanded - Factory Add-On</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="MelonDove.WolfeinRace" steamId="3473140562" status="CodeOnly">
+    <name>Wolfein Race</name>
+    <note lang="Russian">Приказы из меню и кнопки идут общей синхронизацией; проверку «видно ли на экране» RimCoop подменяет. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Menu orders and buttons go through the generic synchronization; RimCoop replaces the on-screen check. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="trigger.ceoocplan" steamId="3701968323" status="Limited">
+    <name>幻想乡物流服务</name>
+    <note lang="Russian">Настройки мода применяются к пешкам из окна настроек — менять их только до игры. Способности и эффекты в игре не проверялись. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The mod applies its settings to pawns from the settings window: change them only before playing. Abilities and effects were not tested. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Veltaris.MechanoidSkins" steamId="3667667489" status="Limited">
+    <name>[AV] Mechanoid Skins</name>
+    <note lang="Russian">Окна и вкладки смены облика механоидов пишут поля напрямую; лучше пользоваться хосту. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The mechanoid skin windows and tabs write fields directly; best used by the host. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Nals.FacialAnimation" steamId="1635901197" status="CodeOnly">
+    <name>[NL] Facial Animation - WIP</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Og.Immersive.Filter" steamId="3735827910" status="CodeOnly">
+    <name>[Og] Immersive Filter</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="com.bymarcin.ArchitectIcons" steamId="1195427067" status="CodeOnly">
+    <name>Architect Icons</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Typhlosion.BatteryIndicator" steamId="3683834622" status="CodeOnly">
+    <name>Battery Indicator</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="CaesarV6.DamageIndicators" steamId="2016331497" status="CodeOnly">
+    <name>Damage Indicators [1.7]</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="latta.devl10n" steamId="2142743468" status="CodeOnly">
+    <name>Dev In Your Language</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="latta.fsharp.core" steamId="2059725183" status="CodeOnly">
+    <name>FSharp.Core</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Telefonmast.GraphicsSettings" steamId="1678847247" status="CodeOnly">
+    <name>Graphics Settings</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="GT.Sam.HealthDisplay" steamId="3522897532" status="CodeOnly">
+    <name>Health Display</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="seohyeon.letterstackcleaner" steamId="2669779266" status="CodeOnly">
+    <name>Letter stack cleaner</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="HaiLuan.Photo" steamId="3715148609" status="Limited">
+    <name>Memory album</name>
+    <note lang="Russian">Снимки и альбом у каждого игрока свои; автоснимок по письму меняет масштаб камеры и записывает снимок в сохранение не одновременно. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Each player has their own photos and album; an automatic photo on a letter changes the camera zoom and is recorded into the save at different moments. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Taranchuk.ModErrorChecker" steamId="2877266511" status="CodeOnly">
+    <name>Mod Error Checker</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="IssacZhuang.MuzzleFlash" steamId="2917732219" status="CodeOnly">
+    <name>Muzzle Flash</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Taranchuk.PerformanceOptimizer" steamId="2664723367" status="NeedsWork">
+    <name>Performance Optimizer</name>
+    <note lang="Russian">Кэширует игровые значения (настроение, пороги срыва и другие) на время в тиках, а обновляет их и чтение из интерфейса — у разных игроков в разные тики. Выключите. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Caches game values (mood, break thresholds and others) for some ticks, and the interface refreshes them too, at different ticks for each player. Turn it off. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="sk.researchicons" steamId="3688553480" status="CodeOnly">
+    <name>Research Icons</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="Mlie.ShowMeYourHands" steamId="2475965842" status="CodeOnly">
+    <name>Show Me Your Hands</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="CarnySenpai.TraitRarityColors" steamId="1751884355" status="CodeOnly">
+    <name>Trait Rarity Colors</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="ferny.TriumphantResearch" steamId="3647618250" status="CodeOnly">
+    <name>Triumphant Research</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="A3I.Mods.VRPQ" steamId="3194207768" status="Limited">
+    <name>Vanilla Research Panel - Queue</name>
+    <note lang="Russian">Очередь исследований хранится в игре, правки из окна идут через общий наблюдатель окон; в игре не проверено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The research queue is stored in the game; edits in its window go through the generic window watch; not tested. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="com.yayo.yayoAni.continued" steamId="2877292196" status="CodeOnly">
+    <name>Yayo's Animation (Continued)</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="alt4s.UniversalTradeHub" steamId="3511009023" status="Limited">
+    <name>Universal Trade Hub (continued)</name>
+    <note lang="Russian">Окна заказов и подписки меняют игру напрямую: заказывать лучше хосту. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">The order and subscription windows change the game directly: the host should place orders. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="CETeam.CombatExtended" steamId="2890901044" status="NeedsWork">
+    <name>Combat Extended</name>
+    <note lang="Russian">Лазерный луч появляется только у того, чья камера видит стрелка (номера вещей расходятся); ответный артобстрел по карте мира берёт открытую игроком карту для налёта. Синхронизация из папки Multiplayer не загружается: она включается только вместе с модом Multiplayer. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">A laser beam is spawned only for the player whose camera sees the shooter (thing ids drift apart); the world-map shelling retaliation raids the map that player is looking at. The synchronization in the Multiplayer folder is not loaded: it is only enabled together with the Multiplayer mod. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+  <mod packageId="EL.SOS2.TR" steamId="3241233598" status="CodeOnly">
+    <name>Save Our Ship - Translation &amp; Addons</name>
+    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
 </ModCompat>
