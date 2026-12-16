@@ -255,8 +255,8 @@ public static partial class Session {
  static bool SignsName(DialogSync.Op op)=>op==DialogSync.Op.Chat||op==DialogSync.Op.Ping||op==DialogSync.Op.Presence||op==DialogSync.Op.LetterChoice||op==DialogSync.Op.TreeChoice;
  static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Peer,Queue<float>> talk=new System.Runtime.CompilerServices.ConditionalWeakTable<Peer,Queue<float>>();
  /// <summary>Host: a guest may send eight chat lines or pings in five seconds.</summary>
- static bool TalksTooMuch(Peer p,Intent c){
-  if(c.Action!=ActionKind.Dialog||c.Value!=(int)DialogSync.Op.Chat&&c.Value!=(int)DialogSync.Op.Ping)return false;
+ static bool TalksTooMuch(Peer p,Intent c)=>c.Action==ActionKind.Dialog&&(c.Value==(int)DialogSync.Op.Chat||c.Value==(int)DialogSync.Op.Ping)&&ChatsTooMuch(p);
+ static bool ChatsTooMuch(Peer p){
   var sent=talk.GetOrCreateValue(p);float now=Time.realtimeSinceStartup;
   while(sent.Count>0&&now-sent.Peek()>5f)sent.Dequeue();
   if(sent.Count>=8)return true;
