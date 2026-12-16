@@ -211,22 +211,30 @@ public sealed class Listener : IDisposable {
   c=listener!.AcceptTcpClient();c.ReceiveTimeout=5000;c.SendTimeout=5000;
   // Connections being let in are counted: a stranger cannot make the host start threads without end.
   if(Interlocked.Increment(ref admitting)>MaxAdmitting){Interlocked.Decrement(ref admitting);c.Close();c=null;continue;}
+  // One address cannot take all the places with slow handshakes and keep real players out.
+  string from=(c.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString()??"";
+  if(admittingFrom.AddOrUpdate(from,1,(_,n)=>n+1)>MaxAdmittingPerAddress){LeaveFrom(from);Interlocked.Decrement(ref admitting);c.Close();c=null;continue;}
   var client=c;c=null;
-  new Thread(()=>{try{Serve(client);}finally{Interlocked.Decrement(ref admitting);}}){IsBackground=true,Name="RimCoop admit"}.Start();
+  // The address's place is held for the handshake only, not while a refusal waits to reach the other side.
+  int held=1;void Leave(){if(Interlocked.Exchange(ref held,0)==1)LeaveFrom(from);}
+  new Thread(()=>{try{Serve(client,Leave);}finally{Interlocked.Decrement(ref admitting);Leave();}}){IsBackground=true,Name="RimCoop admit"}.Start();
  }catch{c?.Close();}}}
- public const int MaxAdmitting=16,MaxAsking=3,MaxWrongCodes=10;
+ public const int MaxAdmitting=16,MaxAdmittingPerAddress=4,MaxAsking=3,MaxWrongCodes=10;
+ readonly ConcurrentDictionary<string,int> admittingFrom=new ConcurrentDictionary<string,int>();
+ void LeaveFrom(string from){admittingFrom.AddOrUpdate(from,0,(_,n)=>n-1);}
  /// <summary>The handshake may take this long plus the wait for the host's answer (a byte now and then does not extend it).</summary>
  public int HandshakeTimeoutMs=20000;
  int admitting,asking;
  readonly ConcurrentDictionary<string,(int count,DateTime since)> wrongCodes=new ConcurrentDictionary<string,(int,DateTime)>();
- void Serve(TcpClient c){
+ void Serve(TcpClient c,Action handshaken){
   int done=0;
   using var limit=new Timer(_=>{if(Volatile.Read(ref done)==0)c.Close();},null,HandshakeTimeoutMs+AskTimeoutMs,Timeout.Infinite);
   try{
   string where=(c.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString()??"";
   var secure=SecureStream.Accept(c.GetStream(),out var first);
   if(secure==null){RefuseUnencrypted(new PrefixedStream(first,c.GetStream()));Thread.Sleep(500);c.Close();return;}
-  if(!Admit(secure,where)){Thread.Sleep(500);c.Close();return;}
+  bool admitted=Admit(secure,where);handshaken();
+  if(!admitted){Thread.Sleep(500);c.Close();return;}
   Volatile.Write(ref done,1);
   var p=new Peer(c,secure);p.GuestKey=TakeKey(secure);p.Source=where;Adopt(p);
  }catch{c.Close();}}
