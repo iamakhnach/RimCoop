@@ -328,9 +328,11 @@ internal static class ModManager {
  /// <summary>A row is a card: stripe, load number, picture, then the game's name line with the author under it.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig), "DoModRow")]
  static class Row {
-  const float TagWidth = 74f, BadgeColumn = 46f;
+  const float TagWidth = 74f, BadgeColumn = 46f, SourceIcon = 24f;
   // The card being drawn, for the marks the game puts under the name.
   static Rect drawing;
+  // Where this card's source icon goes (Steam or a folder): before the author, or at the end of a compact card.
+  static Rect source;
 
   static void Prefix(Page_ModsConfig __instance, ref Rect r, ModMetaData mod, out (Rect Card, float Text) __state) {
    __state = (r, r.x);
@@ -358,9 +360,14 @@ internal static class ModManager {
     r.xMin += thumb.width + 8f;
    } else if (ModNotes.Favorite(mod)) { Star(new Rect(r.x, r.y + (r.height - 18f) / 2f, 18f, 18f)); r.xMin += 22f; }
    __state.Text = r.x;
+   float right = card.xMax - (ModHooks.RowBadge != null ? BadgeColumn : 4f);
+   source = Compact ? new Rect(right - SourceIcon - 2f, card.center.y - SourceIcon / 2f, SourceIcon, SourceIcon)
+    : new Rect(r.x, card.y + 30f, SourceIcon, SourceIcon);
+   if (!Compact) __state.Text += SourceIcon + 4f;
+   else r.width -= SourceIcon + 4f;
    r.xMin -= GameIcon;
    // A compact card has one line, so the search's tag stands beside the name.
-   if (Compact && hits.ContainsKey(mod)) r.width -= TagWidth;
+   if (Compact && hits.ContainsKey(mod)) { r.width -= TagWidth; source.x -= TagWidth; }
   }
 
   static void Star(Rect r) {
@@ -415,7 +422,11 @@ internal static class ModManager {
   }
   static void Name(Rect r, string label) { if (ModClassic.On) { Widgets.Label(r, label); return; } var line = Upper(r); Large(line, label, text => Widgets.Label(line, text)); }
   static void NameWithIcon(Rect r, string label, Texture2D icon, float scale) { if (ModClassic.On) { Widgets.LabelWithIcon(r, label, icon, scale); return; } var line = Upper(r); Large(new Rect(line.x, line.y, line.width - 22f, line.height), label, text => Widgets.LabelWithIcon(line, text, icon, scale)); }
-  static void NoIcon(Rect r, ContentSource source, Action clicked) { if (ModClassic.On) ContentSourceUtility.DrawContentSource(r, source, clicked); }
+  // The game's own icon (its tooltip and click stay), moved from the left edge to its place on the card.
+  static void NoIcon(Rect r, ContentSource from, Action clicked) {
+   if (ModClassic.On) ContentSourceUtility.DrawContentSource(r, from, clicked);
+   else ContentSourceUtility.DrawContentSource(source, from, clicked);
+  }
   static void NoStripes(Rect r) { if (ModClassic.On) Widgets.DrawLightHighlight(r); }
   static void Chosen(Rect r) { if (ModClassic.On) Widgets.DrawHighlightSelected(r); else ModTheme.Fill(drawing, new Color(ModTheme.Amber.r, ModTheme.Amber.g, ModTheme.Amber.b, 0.2f)); }
   static void Pointed(Rect r) { if (ModClassic.On) Widgets.DrawHighlightIfMouseover(r); else if (Mouse.IsOver(drawing)) ModTheme.Fill(drawing, new Color(1f, 1f, 1f, 0.05f)); }
