@@ -251,4 +251,28 @@ static class LightsOutInterfacePatch {
  static IEnumerable<MethodBase> TargetMethods() => Targets();
  static bool Prefix() => !MpApi.MpBridge.Capturing;
 }
+
+// ---- Factions Expanded - Insectoids 2 -------------------------------------------------------
+
+/// <summary>
+/// The horde wave raid gave its lord the hash of the pawn list as the raid seed. That number is the object's identity,
+/// different on every computer, and raid strategies use the seed (the wait before a staged attack). In co-op the seed
+/// comes from the shared random numbers, as the game's own raids do.
+/// </summary>
+[ForMod("OskarPotocki.VFE.Insectoid2")]
+[HarmonyPatch]
+static class HordeWaveRaidSeed {
+ static readonly MethodInfo hash = AccessTools.Method(typeof(object), nameof(GetHashCode));
+
+ static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("VFEInsectoids.IncidentWorker_HordeWaveRaid", "TryExecuteWorker");
+
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+  foreach (var instruction in instructions) {
+   if (instruction.Calls(hash)) { instruction.opcode = OpCodes.Call; instruction.operand = AccessTools.Method(typeof(HordeWaveRaidSeed), nameof(Seed)); }
+   yield return instruction;
+  }
+ }
+
+ static int Seed(object pawns) => Session.LockstepControllingClock ? Rand.Int : pawns.GetHashCode();
+}
 }
