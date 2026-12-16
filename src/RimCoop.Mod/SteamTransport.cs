@@ -530,7 +530,19 @@ internal sealed class SteamStream : Stream {
   }
  }
 
+ // As a socket does, a write waits while the link is behind: the connection's own queue and its limits then see it,
+ // instead of a whole colony piling up here. Writers are the connection's thread and the joining thread, never the
+ // thread that sends the packets (SteamTransport.Pump).
+ const long MaxPendingBytes = 1024 * 1024;
+
  public override void Write(byte[] buffer, int index, int count) {
+  var waited = System.Diagnostics.Stopwatch.StartNew();
+  long left = long.MaxValue;
+  while (error == null && PendingBytes > MaxPendingBytes) {
+   if (PendingBytes < left) { left = PendingBytes; waited.Restart(); }
+   else if (waited.ElapsedMilliseconds > 60000) Fail("The other player does not receive");
+   Thread.Sleep(5);
+  }
   if (error != null) throw new IOException(error);
   // Wire writes a frame as a few small writes; they are sent as they come (Steam keeps their order).
   int chunk = Sockets ? SteamTransport.SocketChunk : SteamTransport.ChunkSize;
