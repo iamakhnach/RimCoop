@@ -1065,6 +1065,8 @@
   <RimCoop.Edit.HostHolds>{0} правит колонию</RimCoop.Edit.HostHolds>
   <RimCoop.Edit.HostStop>Прервать</RimCoop.Edit.HostStop>
   <RimCoop.Edit.Stopped>Хост прервал правку, изменения не сохранены.</RimCoop.Edit.Stopped>
+  <RimCoop.Edit.BackupFailed>Не удалось сохранить колонию перед правкой, поэтому правка не применена.</RimCoop.Edit.BackupFailed>
+  <RimCoop.Edit.BackupSaved>Колония до правки сохранена: {0}</RimCoop.Edit.BackupSaved>
   <RimCoop.Edit.Refused.Off>Хост запретил гостям править.</RimCoop.Edit.Refused.Off>
   <RimCoop.Edit.Refused.Taken>Сейчас правит другой игрок.</RimCoop.Edit.Refused.Taken>
   <RimCoop.Edit.Refused.Busy>Сейчас нельзя: игра занята или у хоста открыт редактор. Попробуйте чуть позже.</RimCoop.Edit.Refused.Busy>

@@ -103,7 +103,8 @@ public static partial class Session {
  static bool HostHandleEditFrame(Peer peer, Frame frame) {
   switch (frame.Kind) {
    case Kind.EditRequest: {
-    string refuse = !RimCoopSettings.Current.guestEditors ? "Off"
+    // Without the editor the setting is hidden, and only a changed client would ask.
+    string refuse = !RimCoopSettings.Current.guestEditors || ModHooks.EditorPresent?.Invoke() != true ? "Off"
      : editPeer != null || editedGame != null ? "Taken"
      : lockHost == null || lockHost.Phase != LockPhase.Running || worldBusy || lockAwaitingCheckpointReady || lockWaiting.Count > 0
       || checkpointWaiting.Count > 0 || checkpointCaptureQueued || lockHostReloadPending || HostOnlyWindows.AnyOpen || GravshipCutscene.Running
@@ -142,7 +143,22 @@ public static partial class Session {
  }
 
  /// <summary>The checkpoint of the coming restart: the edited colony, when a guest sent one.</summary>
- static byte[]? TakeEditedGame() { var data = editedGame; editedGame = null; return data; }
+ static byte[]? TakeEditedGame() {
+  var data = editedGame; editedGame = null;
+  if (data == null) return null;
+  // The colony as it was stays in the host's saves; without that copy the edit is not applied.
+  try {
+   string name = GenFile.SanitizedFileName("RimCoop before edit " + (Find.World?.info?.name ?? "colony") + " " + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss", System.Globalization.CultureInfo.InvariantCulture));
+   GameDataSaveLoader.SaveGame(name);
+   if (!GenFilePaths.AllSavedGameFiles.Any(f => System.IO.Path.GetFileNameWithoutExtension(f.Name) == name)) throw new System.IO.IOException("RimWorld did not create the save");
+   Inform(CoopUi.T("Edit.BackupSaved", name));
+   return data;
+  } catch (Exception e) {
+   Log.Warning("[RimCoop] Could not save the colony before a guest's edit, the edit is dropped: " + e);
+   Inform(CoopUi.T("Edit.BackupFailed"));
+   return null;
+  }
+ }
 
  internal static string EditorName => editPeer == null ? "" : NameOf(editPeer);
 

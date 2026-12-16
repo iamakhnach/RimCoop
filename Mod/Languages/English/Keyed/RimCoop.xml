@@ -1065,6 +1065,8 @@
   <RimCoop.Edit.HostHolds>{0} is editing the colony</RimCoop.Edit.HostHolds>
   <RimCoop.Edit.HostStop>Stop</RimCoop.Edit.HostStop>
   <RimCoop.Edit.Stopped>The host stopped the editing, the changes are lost.</RimCoop.Edit.Stopped>
+  <RimCoop.Edit.BackupFailed>The colony could not be saved before the edit, so the edit was not applied.</RimCoop.Edit.BackupFailed>
+  <RimCoop.Edit.BackupSaved>The colony as it was before the edit is saved: {0}</RimCoop.Edit.BackupSaved>
   <RimCoop.Edit.Refused.Off>The host does not let guests edit.</RimCoop.Edit.Refused.Off>
   <RimCoop.Edit.Refused.Taken>Another player is editing now.</RimCoop.Edit.Refused.Taken>
   <RimCoop.Edit.Refused.Busy>Not now: the game is busy or the host has the editor open. Try again shortly.</RimCoop.Edit.Refused.Busy>
