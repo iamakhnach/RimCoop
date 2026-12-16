@@ -149,9 +149,11 @@ public static partial class Session {
    if (p.Length < 8) return "";
    var def = DefDatabase<ThingDef>.GetNamedSilentFail(p[2]);
    string label = def?.LabelCap.ToString() is string l && l.Length > 0 ? l + " (" + p[2] + ")" : p[2];
-   string op = p[1] == "+" ? "OpAppeared" : p[1] == "-" ? "OpDisappeared" : p[1] == "^" ? "OpThickened" : "OpThinned";
+   string op = p[1] == "+" ? "OpAppeared" : "OpDisappeared";
    string side = p[3] == "host" ? "SideHost" : p[3] == "guest" ? "SideGuest" : "SideBoth";
-   string text = ("RimCoop.Desync.Cause").Translate(label, CoopUi.T("Desync." + op), CoopUi.T("Desync." + side), p[4], p[5]);
+   string text = p[1] == "*"
+    ? ("RimCoop.Desync.CauseStep").Translate(CoopUi.T("Desync." + side), p[5])
+    : ("RimCoop.Desync.Cause").Translate(label, CoopUi.T("Desync." + op), CoopUi.T("Desync." + side), p[4], p[5]);
    if (p[6] == "1") text += " " + CoopUi.T("Desync.CauseOutside");
    if (p[7].Length > 0) text += "\n" + CoopUi.T("Desync.CauseVia", p[7]);
    return text;

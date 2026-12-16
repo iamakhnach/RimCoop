@@ -180,12 +180,11 @@
   <RimCoop.Diag.ResyncStep>The game hit an error during the shared simulation, so everyone reloads the host's game. If it happens again, send the RimCoop log ({1}).</RimCoop.Diag.ResyncStep>
   <RimCoop.Diag.ResyncOther>The game is synchronizing again: {1}.</RimCoop.Diag.ResyncOther>
   <RimCoop.Desync.Cause>Cause found: "{0}" {1} {2} (cell {3}, tick {4}).</RimCoop.Desync.Cause>
+  <RimCoop.Desync.CauseStep>Cause found: the first difference is a step of the game {0} (tick {1}).</RimCoop.Desync.CauseStep>
   <RimCoop.Desync.CauseVia>Game code: {0}</RimCoop.Desync.CauseVia>
   <RimCoop.Desync.CauseOutside>It happened outside the shared simulation: a window, the interface or drawing changed the game without syncing.</RimCoop.Desync.CauseOutside>
   <RimCoop.Desync.OpAppeared>appeared</RimCoop.Desync.OpAppeared>
   <RimCoop.Desync.OpDisappeared>disappeared</RimCoop.Desync.OpDisappeared>
-  <RimCoop.Desync.OpThickened>got thicker</RimCoop.Desync.OpThickened>
-  <RimCoop.Desync.OpThinned>got thinner</RimCoop.Desync.OpThinned>
   <RimCoop.Desync.SideHost>only on the host</RimCoop.Desync.SideHost>
   <RimCoop.Desync.SideGuest>only on the guest</RimCoop.Desync.SideGuest>
   <RimCoop.Desync.SideBoth>differently on the host and the guest</RimCoop.Desync.SideBoth>

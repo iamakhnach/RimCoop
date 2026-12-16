@@ -180,12 +180,11 @@
   <RimCoop.Diag.ResyncStep>В игре произошла ошибка во время общего расчёта, поэтому все загружают игру хоста заново. Если повторится, пришлите журнал RimCoop ({1}).</RimCoop.Diag.ResyncStep>
   <RimCoop.Diag.ResyncOther>Игра синхронизируется заново: {1}.</RimCoop.Diag.ResyncOther>
   <RimCoop.Desync.Cause>Причина найдена: «{0}» {1} {2} (клетка {3}, тик {4}).</RimCoop.Desync.Cause>
+  <RimCoop.Desync.CauseStep>Причина найдена: первое расхождение — действие игры {0} (тик {1}).</RimCoop.Desync.CauseStep>
   <RimCoop.Desync.CauseVia>Код игры: {0}</RimCoop.Desync.CauseVia>
   <RimCoop.Desync.CauseOutside>Это случилось вне общего расчёта: игру изменили окно, интерфейс или отрисовка в обход синхронизации.</RimCoop.Desync.CauseOutside>
   <RimCoop.Desync.OpAppeared>появился</RimCoop.Desync.OpAppeared>
   <RimCoop.Desync.OpDisappeared>исчез</RimCoop.Desync.OpDisappeared>
-  <RimCoop.Desync.OpThickened>стал гуще</RimCoop.Desync.OpThickened>
-  <RimCoop.Desync.OpThinned>стал тоньше</RimCoop.Desync.OpThinned>
   <RimCoop.Desync.SideHost>только у хоста</RimCoop.Desync.SideHost>
   <RimCoop.Desync.SideGuest>только у гостя</RimCoop.Desync.SideGuest>
   <RimCoop.Desync.SideBoth>у хоста и гостя по-разному</RimCoop.Desync.SideBoth>

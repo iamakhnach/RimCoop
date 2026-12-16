@@ -1509,9 +1509,13 @@ public static partial class Session {
 		if (!guest.Contains("\noperation.")) return false;
 		desyncTraceTick = -1;
 		WriteDesyncFile("guest", tick, guest);
+		// Only now are both journals here: the cause goes into the resync window that is still open.
+		var cause = DesyncCause.Find(desyncHostTrace, guest);
+		if (cause != null) NoteDesyncCause(cause);
 		var report = new List<string>(DesyncDetail.Diff(WithoutOperations(desyncHostTrace), WithoutOperations(guest)));
 		report.Add("Recorded operation differences (limited trace window):");
 		report.AddRange(OperationDifferences(desyncHostTrace, guest));
+		if (cause != null) report.Add("Earliest differing event in the journal: " + cause);
 		CoopLog.Write("DESYNC", "Trace comparison at tick " + tick + ":\n" + string.Join("\n", report));
 		return true;
 	}
@@ -1704,12 +1708,6 @@ public static partial class Session {
 				DevJournal.NoteDesync(tick, diff.FirstOrDefault());
 				report.Add(diff.Count == 0 ? "No differences in the available state breakdown." : "State differences:");
 				report.AddRange(diff);
-				var cause = DesyncCause.Find(hostDetail, guest);
-				if (cause != null) {
-					report.Add("Earliest differing object event in the journal: " + cause);
-					NoteDesyncCause(cause);
-				}
-
 				if (ThingTrace.Enabled) {
 					desyncTraceTick = tick;
 					desyncHostTrace = DiagnosticTrace(tick, hostDetail);

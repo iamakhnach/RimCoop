@@ -439,17 +439,21 @@ Check("cursor frames carry the host's music",()=>{
 Check("cursor frames carry the world map and the selection",()=>{var c=new CursorInfo{World=true,Tile=1234,Layer=1,PlacingGravship=true};c.Things.AddRange(new[]{5,6,7});c.WorldObjects.Add(42);var own=CursorWire.Own(CursorWire.Own(c));Assert(own.World&&own.PlacingGravship&&own.Tile==1234&&own.Layer==1&&own.Things.Count==3&&own.Things[2]==7&&own.WorldObjects[0]==42);var list=CursorWire.Decode(CursorWire.Encode(new[]{c}));Assert(list[0].World&&list[0].Things.Count==3);var big=new CursorInfo();for(int i=0;i<200;i++)big.Things.Add(i);Assert(CursorWire.Own(CursorWire.Own(big)).Things.Count==CursorWire.MaxSelected);});
 Check("desync report carries a packed breakdown and stays readable without one",()=>{var d=new string('A',64);var packed=DesyncDetail.Pack("map0.pawn.5=1,2 Goto\ncolony.research=X:3");LockstepWire.Desync(LockstepWire.Desync(60,d,packed),out int t,out string g,out byte[] det);Assert(t==60&&g==d&&DesyncDetail.Unpack(det).Contains("pawn.5"));LockstepWire.Desync(LockstepWire.Desync(120,d),out t,out g,out det);Assert(t==120&&det.Length==0);});
 Check("desync breakdown names only the differing entries",()=>{var diff=DesyncDetail.Diff("a=1\nb=2\nc=3","a=1\nb=5\nd=4");Assert(diff.Count==3&&diff[0]=="b: host 2 | guest 5"&&diff.Any(x=>x.StartsWith("c: host 3 | guest (none)"))&&diff.Any(x=>x.StartsWith("d: host (none)")));});
-Check("desync cause names the first object event that happened on one side only",()=>{
- string common="colony.ids=X\nmap0.trace.00000100.000=+Filth_Blood@5,6 x1 via Pawn_HealthTracker.DropBloodFilth\n";
- var c=DesyncCause.Find(common+"map0.trace.00000110.000=+Filth_Blood@7,8 x1 via Pawn_HealthTracker.DropBloodFilth<Pawn.PostApplyDamage",common);
- Assert(c!=null&&c.Op=='+'&&c.Def=="Filth_Blood"&&c.X==7&&c.Z==8&&c.Tick==110&&c.Side=="host"&&!c.OutsideSim&&c.Via.StartsWith("Pawn_HealthTracker"));
- c=DesyncCause.Find(common,common+"map1.trace.00000105.000=-Fire@1,2 Vanish OUTSIDE-SIM via Dialog.Close");
+Check("desync cause names the first journal event that differs",()=>{
+ string common="colony.ids=X\noperation.window=450\noperation.0000000100.00=b1/c1 +Filth_Blood#5 m0@5,6 x1\n";
+ var c=DesyncCause.Find(common+"operation.0000000110.00=b2/c1 +Filth_Blood#7 m0@7,8 x1",common);
+ Assert(c!=null&&c.Op=='+'&&c.Def=="Filth_Blood"&&c.X==7&&c.Z==8&&c.Tick==110&&c.Side=="host"&&!c.OutsideSim);
+ c=DesyncCause.Find(common,common+"operation.0000000105.00=b2/c1 -Fire#9 m1@1,2 Vanish OUTSIDE-SIM");
  Assert(c!=null&&c.Side=="guest"&&c.OutsideSim&&c.Map=="1"&&c.Op=='-');
- c=DesyncCause.Find(common+"map0.trace.00000120.000=+Spark@1,1 via A",common+"map0.trace.00000120.000=+Fire@1,1 via B");
- Assert(c!=null&&c.Side=="both"&&c.Def=="Spark");
- Assert(DesyncCause.Find(common,common)==null);
- Assert(DesyncCause.Find(common+"map0.trace.00000125.000=+Fire@1,1 via A",common+"map0.trace.00000125.000=+Fire@1,1 via B")==null);
- Assert(DesyncCause.Find(common+"trace.full=400 events",common+"map0.trace.00000130.000=+Fire@1,1 via B")==null);
+ c=DesyncCause.Find(common+"operation.0000000120.00=b3/c1 > Pawn.Tick rng=1:2",common+"operation.0000000120.00=b3/c1 > Pawn.Tick rng=1:3");
+ Assert(c!=null&&c.Op=='*'&&c.Side=="both"&&c.Via=="> Pawn.Tick rng=1:2");
+ // the same events under another batch or checkpoint number are the same
+ Assert(DesyncCause.Find(common,common.Replace("b1/c1","b4/c2"))==null);
+ // an extra event on one side shifts the rest of its tick
+ string two="operation.0000000130.00=b1/c1 command a\noperation.0000000130.01=b1/c1 command b";
+ c=DesyncCause.Find(common+two,common+"operation.0000000130.00=b1/c1 command b");
+ Assert(c!=null&&c.Side=="host"&&c.Via=="command a");
+ Assert(DesyncCause.Find("colony.ids=X",common)==null);
 });
 Check("xml line endings and byte-order mark do not change the fingerprint",()=>HashCase(r=>{var x=Path.Combine(r,"a","Defs.xml");File.WriteAllText(x,"<Defs>\n<A/>\n</Defs>");var before=Hash(r);File.WriteAllBytes(x,new byte[]{0xEF,0xBB,0xBF}.Concat(System.Text.Encoding.UTF8.GetBytes("<Defs>\r\n<A/>\r\n</Defs>")).ToArray());Assert(before==Hash(r));File.WriteAllText(x,"<Defs>\n<B/>\n</Defs>");Assert(before!=Hash(r));}));
 Check("source code, build leftovers and Workshop page files do not change the fingerprint",()=>HashCase(r=>{var before=Hash(r);var a=Path.Combine(r,"a");Directory.CreateDirectory(Path.Combine(a,"Source","obj"));File.WriteAllText(Path.Combine(a,"Source","Thing.cs"),"class A{}\r\n");File.WriteAllText(Path.Combine(a,"Source","obj","x.csproj.user"),"C:\\Users\\someone");File.WriteAllText(Path.Combine(a,"Assemblies.csproj"),"x");Directory.CreateDirectory(Path.Combine(a,"About"));File.WriteAllText(Path.Combine(a,"About","Manifest.xml"),"<m/>");File.WriteAllText(Path.Combine(a,"About","Preview.png"),"p");Assert(before==Hash(r));}));
