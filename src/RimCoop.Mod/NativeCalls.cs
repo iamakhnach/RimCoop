@@ -490,6 +490,13 @@ internal static class PermitSync {
   var def = DefDatabase<RoyalTitlePermitDef>.GetNamedSilentFail(parts[0]);
   if (!(def?.Worker is RoyalTitlePermitWorker_Targeted worker)) return "Unknown command";
   var fields = State(worker.GetType()).ToDictionary(f => f.Name, StringComparer.Ordinal);
+  // The worker is one object per permit: a player may be aiming the same permit right now, so their values come back.
+  var mine = fields.Values.Select(f => (field: f, value: f.GetValue(worker))).ToList();
+  try { return Run(c, parts, def, worker, fields); }
+  finally { foreach (var (field, value) in mine) field.SetValue(worker, value); }
+ }
+
+ static string? Run(Intent c, string[] parts, RoyalTitlePermitDef def, RoyalTitlePermitWorker_Targeted worker, Dictionary<string, FieldInfo> fields) {
   try {
    for (int i = 2; i < parts.Length; i++) {
     int eq = parts[i].IndexOf('=');
