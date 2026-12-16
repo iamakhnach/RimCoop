@@ -178,6 +178,7 @@ Check("network duplicate sequence disconnects sender",()=>{
  var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();using var raw=new TcpClient();raw.Connect(IPAddress.Loopback,((IPEndPoint)listener.LocalEndpoint).Port);using var peer=new Peer(listener.AcceptTcpClient());listener.Stop();
  Wire.Write(raw.GetStream(),new Frame{Kind=Kind.Ping,Sequence=2});Wire.Write(raw.GetStream(),new Frame{Kind=Kind.Ping,Sequence=2});Assert(SpinWait.SpinUntil(()=>!peer.Connected,3000));Assert(peer.Error.Contains("duplicate"));
 });
+Check("cursor frames do not fill the queue of a busy game",()=>{var wire=new MemoryStream();int seq=1;for(int i=0;i<400;i++)Wire.Write(wire,new Frame{Kind=Kind.Cursor,Sequence=++seq,Payload=new byte[4]});Wire.Write(wire,new Frame{Kind=Kind.Command,Sequence=++seq,Payload=new byte[4]});var feed=new FeedStream(wire.ToArray());using var peer=new Peer(feed,()=>feed.Dispose());Assert(SpinWait.SpinUntil(()=>peer.BytesReceived>=401*25,3000));Thread.Sleep(50);int cursors=0;bool command=false;while(peer.Poll(out var f)){if(f.Kind==Kind.Cursor)cursors++;else if(f.Kind==Kind.Command)command=true;}Assert(peer.Connected&&command&&cursors==64);});
 Check("host denies control without permission",()=>{bool called=false;Assert(!Commands.TrySpeed(Wire.Payload(w=>w.Write(0)),false,s=>called=true));Assert(!called);});
 Check("host rejects invalid speed",()=>{bool called=false;Assert(!Commands.TrySpeed(Wire.Payload(w=>w.Write(99)),true,s=>called=true));Assert(!called);});
 Check("host executes permitted pause",()=>{int speed=-1;Assert(Commands.TrySpeed(Wire.Payload(w=>w.Write(0)),true,s=>speed=s));Assert(speed==0);});
@@ -829,6 +830,17 @@ sealed class SinkStream : Stream {
  public override int Read(byte[] buffer,int offset,int count){closed.Wait();return 0;}
  public override void Write(byte[] buffer,int offset,int count){lock(written)written.Write(buffer,offset,count);}
  public override void Flush(){}
+ public override bool CanRead=>true;public override bool CanWrite=>true;public override bool CanSeek=>false;
+ public override long Length=>throw new NotSupportedException();public override long Position{get=>throw new NotSupportedException();set=>throw new NotSupportedException();}
+ public override long Seek(long offset,SeekOrigin origin)=>throw new NotSupportedException();public override void SetLength(long value)=>throw new NotSupportedException();
+}
+sealed class FeedStream : Stream {
+ readonly byte[] data;int at;readonly ManualResetEventSlim closed=new ManualResetEventSlim();
+ public FeedStream(byte[] data){this.data=data;}
+ public override int Read(byte[] buffer,int offset,int count){if(at>=data.Length){closed.Wait();return 0;}int n=Math.Min(count,data.Length-at);Buffer.BlockCopy(data,at,buffer,offset,n);at+=n;return n;}
+ public override void Write(byte[] buffer,int offset,int count){}
+ public override void Flush(){}
+ protected override void Dispose(bool disposing){closed.Set();base.Dispose(disposing);}
  public override bool CanRead=>true;public override bool CanWrite=>true;public override bool CanSeek=>false;
  public override long Length=>throw new NotSupportedException();public override long Position{get=>throw new NotSupportedException();set=>throw new NotSupportedException();}
  public override long Seek(long offset,SeekOrigin origin)=>throw new NotSupportedException();public override void SetLength(long value)=>throw new NotSupportedException();

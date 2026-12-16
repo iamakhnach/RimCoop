@@ -51,13 +51,17 @@ public sealed class Peer : IDisposable {
  /// <summary>A last message: the connection closes once it is written. <see cref="Dispose"/> right after
  /// <see cref="Send"/> closes it before the writer thread has taken the message.</summary>
  public void SendAndClose(Kind kind,byte[] payload){Send(kind,payload);Volatile.Write(ref closing,1);signal.Set();}
+ // Cursors, pointers and the lobby picture are sent again and again, and only the newest matters. While the game thread
+ // does not read (a colony is loading) they must not fill the queue: a full queue closes the connection.
+ const int MaxWaitingState=64;
+ static bool Replaceable(Frame f)=>f.Kind==Kind.Cursor||f.Kind==Kind.Cursors||f.Kind==Kind.LobbyState;
  void ReadLoop(){try{while(Connected){
   // Stop reading when the game thread is busy; TCP supplies bounded backpressure.
   var stalled=Stopwatch.StartNew();
   while(Connected&&(incoming.Count>=128||Volatile.Read(ref incomingBytes)>MaxQueuedBytes-Wire.MaxFrame-4)){if(stalled.ElapsedMilliseconds>=30000)throw new IOException("Incoming queue stalled");incomingSpace.WaitOne(250);}
   if(!Connected)break;
   var f=Wire.Read(stream);Interlocked.Add(ref bytesReceived,f.Payload.Length+21);Interlocked.Exchange(ref lastFrameTick,Stopwatch.GetTimestamp());if(f.Sequence!=received+1)throw new InvalidDataException("Out-of-order or duplicate message");received=f.Sequence;
-  if (!HandleProbe(f)) { Interlocked.Add(ref incomingBytes,f.Payload.Length+21); incoming.Enqueue(f); }
+  if (!HandleProbe(f) && !(incoming.Count>=MaxWaitingState && Replaceable(f))) { Interlocked.Add(ref incomingBytes,f.Payload.Length+21); incoming.Enqueue(f); }
  }}catch(Exception e){Fail(e.Message);}}
  // The transport heartbeat runs independently of the simulation and also keeps idle connections alive.
  public static int KeepAliveMs=4000;
