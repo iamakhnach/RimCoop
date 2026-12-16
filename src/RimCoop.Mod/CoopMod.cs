@@ -207,7 +207,7 @@ public static partial class Session {
   DevTools.ResetForSession();
   if(Current.ProgramState!=ProgramState.Playing&&Current.ProgramState!=ProgramState.Entry)throw new InvalidOperationException("Open a lobby from the main menu or a loaded colony");
   var otherMultiplayer=ConflictingMultiplayerMod();if(otherMultiplayer!=null)throw new InvalidOperationException("Disable other multiplayer mods first ("+otherMultiplayer+")");
-  bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;var cfg=RimCoopSettings.Current;bool viaSteam=cfg.allowSteam&&SteamTransport.Available;if(!cfg.allowIp&&!viaSteam)throw new InvalidOperationException(CoopUi.T("Host.NoWay"));server=new Listener(address,port,token,Fingerprint(),tcp:cfg.allowIp){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),ModSettingsFrames=SettingsFrames(),RimCoopVersion=OwnVersion()};HostAdmission.Attach(server);if(viaSteam)SteamTransport.StartHosting(server,cfg.steamVisibility);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
+  bool pregame=Current.ProgramState==ProgramState.Entry;Stop();var cfg=RimCoopSettings.Current;AllowControl=cfg.guestsMaySpeed;AllowOrders=cfg.guestsMayOrderPawns;AllowBuild=cfg.guestsMayOrderColony;hostedGame=pregame?null:Current.Game;bool viaSteam=cfg.allowSteam&&SteamTransport.Available;if(!cfg.allowIp&&!viaSteam)throw new InvalidOperationException(CoopUi.T("Host.NoWay"));server=new Listener(address,port,token,Fingerprint(),tcp:cfg.allowIp){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),ModSettingsFrames=SettingsFrames(),RimCoopVersion=OwnVersion()};HostAdmission.Attach(server);if(viaSteam)SteamTransport.StartHosting(server,cfg.steamVisibility);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
   CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+(SteamTransport.Available?", Steam on":""));
  }
  public static void Join(string address,int port,string token){
@@ -239,6 +239,12 @@ public static partial class Session {
   if(c.Action!=ActionKind.Gizmo&&!(c.Action==ActionKind.Edit&&c.Value==(int)EditWatch.Op.Fields))return false;
   var target=EditAddress.Resolve(c.Def);
   return target is Pawn||target is RimWorld.Pawn_PlayerSettings||target is RimWorld.Pawn_TrainingTracker||target is RimWorld.Pawn_GuestTracker;
+ }
+ /// <summary>Host: the permission boxes are remembered for the next session.</summary>
+ public static void KeepPermissions(){
+  var cfg=RimCoopSettings.Current;
+  if(cfg.guestsMaySpeed==AllowControl&&cfg.guestsMayOrderPawns==AllowOrders&&cfg.guestsMayOrderColony==AllowBuild)return;
+  cfg.guestsMaySpeed=AllowControl;cfg.guestsMayOrderPawns=AllowOrders;cfg.guestsMayOrderColony=AllowBuild;cfg.Write();
  }
  static void ClearClientWorld(bool resetIds=true){SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;View=null;maps.Reset();mapFailures=0;remoteBusy=false;ConnectionScope="";if(resetIds)commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();}
  /// <summary>When the attempts to reach the host started (-1: connected or not retrying).</summary>
@@ -540,6 +546,7 @@ public sealed partial class CoopWindow : Window {
   if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(0,195,rect.width/3-10,25),CoopUi.T("Ui.AllowPauseSpeed"),ref Session.AllowControl);
   if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(rect.width/3,195,rect.width/3,25),CoopUi.T("Ui.AllowPawnOrders"),ref Session.AllowOrders);
   if(Session.Hosting)Widgets.CheckboxLabeled(new Rect(rect.width*2/3,195,rect.width/3,25),CoopUi.T("Ui.AllowColonyOrders"),ref Session.AllowBuild);
+  if(Session.Hosting)Session.KeepPermissions();
   var v=Session.View;if(v==null){Widgets.Label(new Rect(0,205,rect.width,90),CoopUi.T("Ui.HostCreateALobbyFrom"));return;}
   Widgets.Label(new Rect(0,230,rect.width,25),CoopUi.T("Ui.Tick")+" "+v.Tick+" | "+CoopUi.T("Ui.Map_377")+" "+v.Map+" | "+v.Width+"×"+v.Height+" | "+CoopUi.T("Ui.Pawns_89c")+" "+v.Pawns.Count+" | "+CoopUi.T("Ui.Speed_92b")+" "+v.Speed+(v.ForcedPause?" | "+v.PauseReason:""));
   if(Session.Connected&&v.CanControl)for(int i=0;i<=3;i++){int s=i;if(Widgets.ButtonText(new Rect(i*75,260,70,28),i==0?CoopUi.T("Ui.Pause"):CoopUi.T("Ui.Speed")+" "+i))Session.Speed(s);}

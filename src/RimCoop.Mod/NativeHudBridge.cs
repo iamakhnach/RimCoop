@@ -100,6 +100,7 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    l.CheckboxLabeled(T("AllowSpeed"), ref Session.AllowControl, T("AllowSpeedTip"));
    l.CheckboxLabeled(T("AllowOrders"), ref Session.AllowOrders, T("AllowOrdersTip"));
    l.CheckboxLabeled(T("AllowColony"), ref Session.AllowBuild, T("AllowColonyTip"));
+   Session.KeepPermissions();
    bool pause = RimCoopSettings.Current.pauseForDecisions;
    l.CheckboxLabeled(T("PauseForDecisions"), ref pause, T("PauseForDecisionsTip"));
    if (pause != RimCoopSettings.Current.pauseForDecisions) { RimCoopSettings.Current.pauseForDecisions = pause; RimCoopSettings.Current.Write(); }
