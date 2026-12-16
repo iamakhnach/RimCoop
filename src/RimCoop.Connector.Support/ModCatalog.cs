@@ -172,6 +172,9 @@ internal sealed class ModCatalogWindow : Window {
  static int tab;
  static CatalogItem? chosen;
  Vector2 listScroll, textScroll;
+ // The answers to the search, made again when the search or the Workshop's texts change.
+ readonly Dictionary<CatalogItem, ModSearchHit> hits = new Dictionary<CatalogItem, ModSearchHit>();
+ readonly Dictionary<CatalogItem, ModSearchDoc> docs = new Dictionary<CatalogItem, ModSearchDoc>();
  List<ModMetaData> installed = new List<ModMetaData>();
  float installedAt = -10f;
 
@@ -192,7 +195,7 @@ internal sealed class ModCatalogWindow : Window {
 
  public override void DoWindowContents(Rect rect) {
   // The Workshop adds and removes mods while the window is open.
-  if (Time.realtimeSinceStartup - installedAt > 1f) { installedAt = Time.realtimeSinceStartup; installed = ModLister.AllInstalledMods.ToList(); }
+  if (Time.realtimeSinceStartup - installedAt > 1f) { docs.Clear(); installedAt = Time.realtimeSinceStartup; installed = ModLister.AllInstalledMods.ToList(); }
 
   Text.Font = GameFont.Medium;
   Widgets.Label(new Rect(rect.x, rect.y, rect.width - 40f, 32f), T("Catalog.Title"));
@@ -218,7 +221,19 @@ internal sealed class ModCatalogWindow : Window {
   if (typed != search) { search = typed; listScroll = Vector2.zero; }
   if (search.Length == 0) { GUI.color = CoopUi.Subtle; Widgets.Label(new Rect(field.x + 8f, field.y + 3f, field.width, 24f), T("Catalog.Search")); GUI.color = Color.white; }
 
-  var shown = all.Where(i => Fits(i, tab) && (search.Length == 0 || (i.Name + " " + i.Entry.Name).IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0)).ToList();
+  var query = new ModSearch(search);
+  hits.Clear();
+  bool Answers(CatalogItem i) {
+   if (query.Empty) return true;
+   if (!docs.TryGetValue(i, out var doc)) {
+    var own = Installed(i);
+    docs[i] = doc = new ModSearchDoc(i.Name + " " + i.Entry.Name, own?.AuthorsString, i.Entry.PackageId, i.Description.Length > 0 ? i.Description : own?.Description);
+   }
+   if (!query.Match(doc, out var hit)) return false;
+   if (hit.Fields != ModSearchField.None) hits[i] = hit;
+   return true;
+  }
+  var shown = all.Where(i => Fits(i, tab) && Answers(i)).OrderByDescending(i => hits.TryGetValue(i, out var h) ? h.Score : 0).ToList();
   DrawCards(new Rect(list.x, list.y + 76f, list.width, list.height - 76f), shown);
 
   CoopUi.Panel(details);
@@ -257,6 +272,11 @@ internal sealed class ModCatalogWindow : Window {
    : Has(State(item), EItemState.k_EItemStateSubscribed) ? T("Catalog.Downloading")
    : item.Subscribers > 0 ? CoopUi.T("Catalog.Subscribers", item.Subscribers.ToString("N0")) : "";
   GUI.color = !item.ForThisGame ? CoopUi.Warn : CoopUi.Subtle;
+  if (hits.TryGetValue(item, out var found)) {
+   line = (found.Inexact ? "≈ " : "") + CoopUi.T("ModList.FoundBy", ModManager.FieldNames(found.Fields));
+   GUI.color = CoopUi.Accent;
+   TooltipHandler.TipRegion(r, found.Snippet.Length > 0 ? line + "\n\n" + found.Snippet : line);
+  }
   Widgets.Label(new Rect(r.x + 8f, r.y + 159f, r.width - 16f, 22f), line.Truncate(r.width - 16f));
   GUI.color = Color.white; Text.WordWrap = wrap;
   Widgets.DrawHighlightIfMouseover(r);

@@ -11,6 +11,21 @@ void Assert(bool value){if(!value)throw new Exception("Assertion failed");}
 void Reject(Action action){try{action();}catch(InvalidDataException){return;}catch(JoinRefusedException){return;}catch(ProtocolMismatchException){return;}catch(EndOfStreamException){return;}throw new Exception("Malformed data accepted");}
 Frame F(Kind k,byte[] data)=>new Frame{Kind=k,Sequence=1,Payload=data};
 byte[] Encode(Frame f){using var s=new MemoryStream();Wire.Write(s,f);return s.ToArray();}
+Check("mod search: fields, typos, layout, initials, exclusions",()=>{
+ var doc=new ModSearchDoc("Vanilla Furniture Expanded","Oskar Potocki, Taranchuk","vanillaexpanded.vfecore","Добавляет много мебели: столы, стулья и ёлку.");
+ ModSearchHit Hit(string q){Assert(new ModSearch(q).Match(doc,out var h));return h;}
+ void No(string q)=>Assert(!new ModSearch(q).Match(doc,out _));
+ Assert(Hit("furniture").Fields==ModSearchField.Name&&!Hit("furniture").Inexact);
+ Assert(Hit("vfe").Fields==ModSearchField.Name);
+ Assert(Hit("oskar").Fields==ModSearchField.Author&&Hit("@taranchuk").Fields==ModSearchField.Author&&Hit("автор: oskar").Fields==ModSearchField.Author);
+ Assert(Hit("furnitrue").Inexact&&Hit("oscar").Fields==ModSearchField.Author);
+ Assert(Hit("агктшегку").Inexact&&Hit("агктшегку").Fields==ModSearchField.Name);
+ Assert(Hit("елку").Fields==ModSearchField.Description&&Hit("елку").Snippet.Contains("ёлку"));
+ Assert(Hit("furniture oskar стулья").Fields==(ModSearchField.Name|ModSearchField.Author|ModSearchField.Description));
+ Assert(Hit("vfecore").Fields==ModSearchField.PackageId);
+ No("weapons");No("furniture weapons");No("furniture -oskar");No("author:furniture");No("стуля");
+ Assert(Hit("furniture").Score>Hit("мебели").Score&&new ModSearch("  ").Empty);
+});
 Check("snapshot roundtrip with Unicode and identities",()=>{
  var v=new ColonyView{Tick=125,Speed=2,Width=250,Height=250,Map="колония",CanControl=true};v.Pawns.Add(new PawnView{Id=42,X=3,Z=4,Name="Иван 🐈",Health=0.5f,Job="Haul"});
  var copy=Wire.Snapshot(Wire.Snapshot(v));Assert(copy.Tick==125&&copy.Pawns[0].Name==v.Pawns[0].Name&&copy.CanControl);

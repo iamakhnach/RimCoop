@@ -1052,6 +1052,53 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Sort>Порядок: {0}</RimCoop.ModList.Sort>
+  <RimCoop.ModList.SortTip>Порядок выключенных модов. Включённые всегда стоят в порядке загрузки. Во время поиска выше стоят лучшие совпадения.</RimCoop.ModList.SortTip>
+  <RimCoop.ModList.Order.Default>как в игре</RimCoop.ModList.Order.Default>
+  <RimCoop.ModList.Order.Name>по названию</RimCoop.ModList.Order.Name>
+  <RimCoop.ModList.Order.Author>по автору</RimCoop.ModList.Order.Author>
+  <RimCoop.ModList.Order.Added>по добавлению</RimCoop.ModList.Order.Added>
+  <RimCoop.ModList.Order.Updated>по обновлению</RimCoop.ModList.Order.Updated>
+  <RimCoop.ModList.Filters>Фильтры</RimCoop.ModList.Filters>
+  <RimCoop.ModList.FiltersOn>Фильтры: {0}</RimCoop.ModList.FiltersOn>
+  <RimCoop.ModList.FiltersClear>Сбросить фильтры</RimCoop.ModList.FiltersClear>
+  <RimCoop.ModList.Show.Workshop>Из Мастерской Steam</RimCoop.ModList.Show.Workshop>
+  <RimCoop.ModList.Show.Local>Из папки Mods</RimCoop.ModList.Show.Local>
+  <RimCoop.ModList.Show.Official>Игра и дополнения</RimCoop.ModList.Show.Official>
+  <RimCoop.ModList.Show.Problems>С предупреждениями</RimCoop.ModList.Show.Problems>
+  <RimCoop.ModList.Show.OtherVersion>Не для этой версии игры</RimCoop.ModList.Show.OtherVersion>
+  <RimCoop.ModList.Show.Recent>Добавлены за 7 дней</RimCoop.ModList.Show.Recent>
+  <RimCoop.ModList.Show.WithCode>С кодом (DLL)</RimCoop.ModList.Show.WithCode>
+  <RimCoop.ModList.Show.WithoutCode>Без кода</RimCoop.ModList.Show.WithoutCode>
+  <RimCoop.ModList.Show.Marked>С отметкой RimCoop</RimCoop.ModList.Show.Marked>
+  <RimCoop.ModList.Show.Unmarked>Без отметки RimCoop</RimCoop.ModList.Show.Unmarked>
+  <RimCoop.ModList.PreviewsOn>Превью: вкл</RimCoop.ModList.PreviewsOn>
+  <RimCoop.ModList.PreviewsOff>Превью: выкл</RimCoop.ModList.PreviewsOff>
+  <RimCoop.ModList.Select>Выделить…</RimCoop.ModList.Select>
+  <RimCoop.ModList.SelectDisabled>Все показанные выключенные</RimCoop.ModList.SelectDisabled>
+  <RimCoop.ModList.SelectEnabled>Все показанные включённые</RimCoop.ModList.SelectEnabled>
+  <RimCoop.ModList.SelectNone>Снять выделение</RimCoop.ModList.SelectNone>
+  <RimCoop.ModList.SelectTip>Несколько модов можно выделить и мышью: Ctrl или Cmd — по одному, Shift — подряд.</RimCoop.ModList.SelectTip>
+  <RimCoop.ModList.SearchTip>Ищет по названию, автору, ID и описанию, прощает опечатки и неверную раскладку.\n\nавтор:имя или @имя — только по автору\nназвание:, id:, описание: — только по этому полю\n-слово — скрыть моды с этим словом</RimCoop.ModList.SearchTip>
+  <RimCoop.ModList.Field.Name>название</RimCoop.ModList.Field.Name>
+  <RimCoop.ModList.Field.Author>автор</RimCoop.ModList.Field.Author>
+  <RimCoop.ModList.Field.PackageId>ID мода</RimCoop.ModList.Field.PackageId>
+  <RimCoop.ModList.Field.Description>описание</RimCoop.ModList.Field.Description>
+  <RimCoop.ModList.Tag.Name>название</RimCoop.ModList.Tag.Name>
+  <RimCoop.ModList.Tag.Author>автор</RimCoop.ModList.Tag.Author>
+  <RimCoop.ModList.Tag.PackageId>ID</RimCoop.ModList.Tag.PackageId>
+  <RimCoop.ModList.Tag.Description>описание</RimCoop.ModList.Tag.Description>
+  <RimCoop.ModList.FoundBy>Найдено: {0}</RimCoop.ModList.FoundBy>
+  <RimCoop.ModList.Inexact>≈ — неточное совпадение: опечатка или другая раскладка.</RimCoop.ModList.Inexact>
+  <RimCoop.ModList.Selected>Выбрано модов: {0}</RimCoop.ModList.Selected>
+  <RimCoop.ModList.Enable>Включить ({0})</RimCoop.ModList.Enable>
+  <RimCoop.ModList.EnableDeps>С зависимостями</RimCoop.ModList.EnableDeps>
+  <RimCoop.ModList.EnableDepsTip>Включить выбранные вместе с установленными модами, которые им нужны, и отсортировать список.</RimCoop.ModList.EnableDepsTip>
+  <RimCoop.ModList.Disable>Выключить ({0})</RimCoop.ModList.Disable>
+  <RimCoop.ModList.Unsubscribe>Отписаться ({0})</RimCoop.ModList.Unsubscribe>
+  <RimCoop.ModList.Copy>Скопировать список</RimCoop.ModList.Copy>
+  <RimCoop.ModList.Copied>Скопировано модов: {0}</RimCoop.ModList.Copied>
+  <RimCoop.ModList.Missing>Не установлены нужные моды: {0}</RimCoop.ModList.Missing>
   <RimCoop.Catalog.Open>Каталог RimCoop</RimCoop.Catalog.Open>
   <RimCoop.Edit.Ask>Править</RimCoop.Edit.Ask>
   <RimCoop.Edit.Setting>Гостям можно править в Character Editor</RimCoop.Edit.Setting>

@@ -481,7 +481,7 @@ static class ModInfoCompatCardPatch {
  const float ButtonsHeight = 46f;
 
  // RimCoop's own page needs no verdict about RimCoop.
- static bool Shown(ModMetaData mod) => mod != null && !ModCompatBook.InfoOf(mod).Self;
+ static bool Shown(ModMetaData mod) => mod != null && !ModManager.GroupOpen && !ModCompatBook.InfoOf(mod).Self;
 
  static void Prefix(ref Rect r, ModMetaData mod, out Rect __state) {
   __state = r;

@@ -17,7 +17,7 @@ namespace RimCoop {
 /// drawing code is kept, so everything it does (dragging, keys, selection) works as before.
 /// </summary>
 internal static class ModListLayout {
- const float MaxExtra=90f,MaxHeight=1000f,TitleHeight=38f;
+ const float MaxExtra=90f,MaxHeight=1000f,TitleHeight=38f,ToolbarHeight=32f;
  // The room between the two lists' panels (the game leaves 4 points between the lists), the padding of the
  // chosen mod's panel and of the lists inside theirs.
  const float Gap=10f,Padding=10f,ListPadding=6f;
@@ -87,6 +87,9 @@ internal static class ModListLayout {
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance)));
    if(ModHooks.OpenCatalog!=null&&Widgets.ButtonText(new Rect(__0.x+Lists()-428f,__0.y,200f,30f),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
    __0.yMin+=TitleHeight;
+   ModManager.Toolbar(__instance,new Rect(__0.x,__0.y,Lists(),28f));
+   __0.yMin+=ToolbarHeight;
+   TooltipHandler.TipRegion(new Rect(__0.x,__0.y,SearchWidth(),30f),CoopUi.T("ModList.SearchTip"));
    // Where the page puts them: the lists' names at 40, the lists from 70 to 40 above the bottom.
    float height=__0.height-34f-36f;
    Widgets.DrawMenuSection(new Rect(__0.x,__0.y+34f,Column(),height));

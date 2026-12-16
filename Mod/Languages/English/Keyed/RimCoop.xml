@@ -1052,6 +1052,53 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Sort>Order: {0}</RimCoop.ModList.Sort>
+  <RimCoop.ModList.SortTip>Order of the disabled mods. Enabled mods always stay in load order. While searching, the best matches come first.</RimCoop.ModList.SortTip>
+  <RimCoop.ModList.Order.Default>game default</RimCoop.ModList.Order.Default>
+  <RimCoop.ModList.Order.Name>by name</RimCoop.ModList.Order.Name>
+  <RimCoop.ModList.Order.Author>by author</RimCoop.ModList.Order.Author>
+  <RimCoop.ModList.Order.Added>by date added</RimCoop.ModList.Order.Added>
+  <RimCoop.ModList.Order.Updated>by update</RimCoop.ModList.Order.Updated>
+  <RimCoop.ModList.Filters>Filters</RimCoop.ModList.Filters>
+  <RimCoop.ModList.FiltersOn>Filters: {0}</RimCoop.ModList.FiltersOn>
+  <RimCoop.ModList.FiltersClear>Clear filters</RimCoop.ModList.FiltersClear>
+  <RimCoop.ModList.Show.Workshop>Steam Workshop</RimCoop.ModList.Show.Workshop>
+  <RimCoop.ModList.Show.Local>Mods folder</RimCoop.ModList.Show.Local>
+  <RimCoop.ModList.Show.Official>Game and expansions</RimCoop.ModList.Show.Official>
+  <RimCoop.ModList.Show.Problems>With warnings</RimCoop.ModList.Show.Problems>
+  <RimCoop.ModList.Show.OtherVersion>Not for this game version</RimCoop.ModList.Show.OtherVersion>
+  <RimCoop.ModList.Show.Recent>Added in the last 7 days</RimCoop.ModList.Show.Recent>
+  <RimCoop.ModList.Show.WithCode>With code (DLL)</RimCoop.ModList.Show.WithCode>
+  <RimCoop.ModList.Show.WithoutCode>Without code</RimCoop.ModList.Show.WithoutCode>
+  <RimCoop.ModList.Show.Marked>Marked by RimCoop</RimCoop.ModList.Show.Marked>
+  <RimCoop.ModList.Show.Unmarked>Not marked by RimCoop</RimCoop.ModList.Show.Unmarked>
+  <RimCoop.ModList.PreviewsOn>Previews: on</RimCoop.ModList.PreviewsOn>
+  <RimCoop.ModList.PreviewsOff>Previews: off</RimCoop.ModList.PreviewsOff>
+  <RimCoop.ModList.Select>Select…</RimCoop.ModList.Select>
+  <RimCoop.ModList.SelectDisabled>All shown disabled mods</RimCoop.ModList.SelectDisabled>
+  <RimCoop.ModList.SelectEnabled>All shown enabled mods</RimCoop.ModList.SelectEnabled>
+  <RimCoop.ModList.SelectNone>Clear selection</RimCoop.ModList.SelectNone>
+  <RimCoop.ModList.SelectTip>You can also select several mods with the mouse: Ctrl or Cmd one by one, Shift for a range.</RimCoop.ModList.SelectTip>
+  <RimCoop.ModList.SearchTip>Searches names, authors, ids and descriptions, forgives typos and a wrong keyboard layout.\n\nauthor:name or @name — authors only\nname:, id:, desc: — that field only\n-word — hide mods with this word</RimCoop.ModList.SearchTip>
+  <RimCoop.ModList.Field.Name>name</RimCoop.ModList.Field.Name>
+  <RimCoop.ModList.Field.Author>author</RimCoop.ModList.Field.Author>
+  <RimCoop.ModList.Field.PackageId>mod ID</RimCoop.ModList.Field.PackageId>
+  <RimCoop.ModList.Field.Description>description</RimCoop.ModList.Field.Description>
+  <RimCoop.ModList.Tag.Name>name</RimCoop.ModList.Tag.Name>
+  <RimCoop.ModList.Tag.Author>author</RimCoop.ModList.Tag.Author>
+  <RimCoop.ModList.Tag.PackageId>ID</RimCoop.ModList.Tag.PackageId>
+  <RimCoop.ModList.Tag.Description>description</RimCoop.ModList.Tag.Description>
+  <RimCoop.ModList.FoundBy>Found by: {0}</RimCoop.ModList.FoundBy>
+  <RimCoop.ModList.Inexact>≈ means an inexact match: a typo or the other keyboard layout.</RimCoop.ModList.Inexact>
+  <RimCoop.ModList.Selected>Mods selected: {0}</RimCoop.ModList.Selected>
+  <RimCoop.ModList.Enable>Enable ({0})</RimCoop.ModList.Enable>
+  <RimCoop.ModList.EnableDeps>With dependencies</RimCoop.ModList.EnableDeps>
+  <RimCoop.ModList.EnableDepsTip>Enable the selected mods together with the installed mods they need, and sort the list.</RimCoop.ModList.EnableDepsTip>
+  <RimCoop.ModList.Disable>Disable ({0})</RimCoop.ModList.Disable>
+  <RimCoop.ModList.Unsubscribe>Unsubscribe ({0})</RimCoop.ModList.Unsubscribe>
+  <RimCoop.ModList.Copy>Copy list</RimCoop.ModList.Copy>
+  <RimCoop.ModList.Copied>Mods copied: {0}</RimCoop.ModList.Copied>
+  <RimCoop.ModList.Missing>Required mods are not installed: {0}</RimCoop.ModList.Missing>
   <RimCoop.Catalog.Open>RimCoop catalog</RimCoop.Catalog.Open>
   <RimCoop.Edit.Ask>Edit</RimCoop.Edit.Ask>
   <RimCoop.Edit.Setting>Guests may edit with Character Editor</RimCoop.Edit.Setting>
