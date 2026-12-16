@@ -180,6 +180,31 @@ static class SimFrameCountPatch {
 }
 
 /// <summary>
+/// D-25, the same for wall-clock time. CompBiosculpterPod.CanReachRequiredIngredients keeps its answer for
+/// two real seconds. At x3 those seconds hold more ticks, a different number on each computer, and a
+/// right-click on one peer fills the cache too: work givers then answered differently at the same tick.
+/// Inside the shared simulation the two seconds are 120 ticks. The offset keeps the value above any real
+/// time since startup, so a tick never reuses what the interface cached.
+/// </summary>
+[HarmonyPatch]
+static class SimBiosculpterClockPatch {
+ static readonly MethodInfo realTime = AccessTools.PropertyGetter(typeof(UnityEngine.Time), nameof(UnityEngine.Time.realtimeSinceStartup));
+
+ internal static float Seconds() => Session.InSimulation && Current.Game != null ? 1000000f + Find.TickManager.TicksGame / 60f : UnityEngine.Time.realtimeSinceStartup;
+
+ static bool Prepare() => TargetMethod() != null;
+
+ static MethodBase? TargetMethod() => AccessTools.Method("RimWorld.CompBiosculpterPod:CanReachRequiredIngredients");
+
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+  foreach (var instruction in instructions) {
+   if (instruction.Calls(realTime)) instruction.operand = AccessTools.Method(typeof(SimBiosculpterClockPatch), nameof(Seconds));
+   yield return instruction;
+  }
+ }
+}
+
+/// <summary>
 /// D-25, part two. TickManager.ForcePaused is true while a window that pauses the game is open on this
 /// player's screen (and Paused includes it). Windows no longer stop the shared clock, but game code
 /// running inside a tick still asked, and got a different answer on the peer with the window open.
