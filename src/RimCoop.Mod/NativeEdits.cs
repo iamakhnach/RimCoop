@@ -853,6 +853,8 @@ internal static class PolicyCreation {
  internal static bool Allowed;
  internal static Policy? PendingStandIn;
  internal static string PendingKind = "", PendingCopy = "";
+ /// <summary>The policies that existed when a stand-in was made: none of them is the one that was asked for.</summary>
+ internal static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Policy, HashSet<int>> Known = new System.Runtime.CompilerServices.ConditionalWeakTable<Policy, HashSet<int>>();
 
  /// <summary>Only while a policy dialog draws: the game itself makes policies too (starting policies
  /// in the Game constructor, policies from mods and scenarios), and those are never player input.</summary>
@@ -882,6 +884,7 @@ static class PolicyNewPatch {
   Policy standIn = kind switch {
    "apparel" => new ApparelPolicy(-1, "…"), "food" => new FoodPolicy(-1, "…"), "drug" => new DrugPolicy(-1, "…"), _ => new ReadingPolicy(-1, "…"),
   };
+  PolicyCreation.Known.Add(standIn, new HashSet<int>(EditAddress.Policies(kind)?.Select(x => x.id) ?? Enumerable.Empty<int>()));
   PolicyCreation.PendingStandIn = standIn; PolicyCreation.PendingKind = kind; PolicyCreation.PendingCopy = "";
   __result = standIn;
   Session.Notify("New policy requested; it appears for every player in a moment");
@@ -952,8 +955,10 @@ static class PolicyDialogPatch {
   var prop = AccessTools.Property(__instance.GetType(), "SelectedPolicy");
   if (prop?.GetValue(__instance) is Policy p && p.id == -1) {
    var kind = EditAddress.PolicyKind(p);
-   var newest = kind == null ? null : EditAddress.Policies(kind)?.OrderByDescending(x => x.id).FirstOrDefault();
-   prop.SetValue(__instance, newest);
+   PolicyCreation.Known.TryGetValue(p, out var known);
+   var newest = kind == null ? null : EditAddress.Policies(kind)?.Where(x => known == null || !known.Contains(x.id)).OrderByDescending(x => x.id).FirstOrDefault();
+   // Until the command has run there is nothing new: the stand-in stays, so no other policy gets these edits.
+   if (newest != null) prop.SetValue(__instance, newest);
   }
  }
  static Exception? Finalizer(bool __state, Exception? __exception) {
