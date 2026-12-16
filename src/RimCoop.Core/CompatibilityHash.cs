@@ -11,7 +11,7 @@ public sealed class ContentPack {public string Id="",Root="";public bool Officia
 public static class CompatibilityHash {
  /// <summary>Files read as text by the game or its tools. They are compared as text: a byte-order mark and Windows
  /// line endings (added by some editors, archivers, git and transfer tools) do not change what the game loads.</summary>
- static readonly HashSet<string> TextExtensions=new HashSet<string>(StringComparer.OrdinalIgnoreCase){".xml",".json",".yaml",".yml",".csv",".cfg",".config",".ini",".xsl",".xslt",".glsl",".shader",".cginc",".rwa",".ctlr"};
+ static readonly HashSet<string> TextExtensions=new HashSet<string>(StringComparer.OrdinalIgnoreCase){".xml",".json",".yaml",".yml",".csv",".cfg",".config",".ini",".xsl",".xslt",".glsl",".shader",".cginc",".rwa",".ctlr",".txt"};
  static string ContentDigest(string path){
   if(!TextExtensions.Contains(Path.GetExtension(path)))return Digest(path);
   var before=new FileInfo(path);long length=before.Length;var modified=before.LastWriteTimeUtc;byte[] bytes=File.ReadAllBytes(path);var after=new FileInfo(path);if(after.Length!=length||after.LastWriteTimeUtc!=modified)throw new IOException("Content changed while fingerprinting");
@@ -30,8 +30,15 @@ public static class CompatibilityHash {
   var parts=relative.Split('/');string name=parts[parts.Length-1];
   for(int i=0;i<parts.Length-1;i++)if(NotLoadedFolders.Contains(parts[i]))return true;
   if(NotLoadedExtensions.Contains(Path.GetExtension(name)))return true;
+  // A .txt is documentation, except the word lists the game makes names and texts from.
+  if(string.Equals(Path.GetExtension(name),".txt",StringComparison.OrdinalIgnoreCase))return !IsWordList(parts);
   // About/ holds the Workshop page (preview, manifest); only About.xml (order, dependencies) matters.
   if(parts.Length==2&&string.Equals(parts[0],"About",StringComparison.OrdinalIgnoreCase)&&!string.Equals(name,"About.xml",StringComparison.OrdinalIgnoreCase))return true;
+  return false;
+ }
+ /// <summary>Languages/&lt;language&gt;/Strings/…, in the mod's root or in a version folder.</summary>
+ static bool IsWordList(string[] parts){
+  for(int i=0;i+3<parts.Length;i++)if(string.Equals(parts[i],"Languages",StringComparison.OrdinalIgnoreCase)&&string.Equals(parts[i+2],"Strings",StringComparison.OrdinalIgnoreCase))return true;
   return false;
  }
  static bool Junk(string name)=>name.StartsWith(".",StringComparison.Ordinal)||string.Equals(name,"Thumbs.db",StringComparison.OrdinalIgnoreCase)||string.Equals(name,"desktop.ini",StringComparison.OrdinalIgnoreCase);
@@ -53,7 +60,7 @@ public static class CompatibilityHash {
    foreach(var pack in list){if(string.IsNullOrEmpty(pack.Id)||!Directory.Exists(pack.Root))throw new InvalidDataException("Missing active content pack");writer.Write(ModListDiff.Normalize(pack.Id));
     if(pack.Official){writer.Write(-1);report?.Add("mod "+pack.Id+" (official)");continue;}
     string root=Path.GetFullPath(pack.Root).TrimEnd(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar)+Path.DirectorySeparatorChar;
-    var files=Directory.EnumerateFiles(root,"*",SearchOption.AllDirectories).Where(p=>{var relative=p.Substring(root.Length);var parts=relative.Split(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);var name=Path.GetFileName(p);return !parts.Any(part=>part==".git"||part==".svn"||part==".hg"||part=="__MACOSX"||part.StartsWith(".",StringComparison.Ordinal))&&!Junk(name)&&!string.Equals(Path.GetExtension(name),".md",StringComparison.OrdinalIgnoreCase)&&!string.Equals(Path.GetExtension(name),".txt",StringComparison.OrdinalIgnoreCase)&&!string.Equals(Path.GetExtension(name),".html",StringComparison.OrdinalIgnoreCase)&&!string.Equals(Path.GetExtension(name),".htm",StringComparison.OrdinalIgnoreCase);}).Select(p=>new{Path=p,Name=p.Substring(root.Length).Replace('\\','/')}).Where(p=>!NotLoaded(p.Name)).OrderBy(p=>p.Name,StringComparer.Ordinal).ToList();writer.Write(files.Count);var packHash=new StringBuilder();foreach(var f in files){var d=ContentDigest(f.Path);writer.Write(f.Name);writer.Write(d);packHash.Append(f.Name).Append(d);if(files.Count<=FileLinesLimit)fileLines.Add("file "+pack.Id+"/"+f.Name.Replace(' ','_')+" "+d.Substring(0,12));}
+    var files=Directory.EnumerateFiles(root,"*",SearchOption.AllDirectories).Where(p=>{var relative=p.Substring(root.Length);var parts=relative.Split(Path.DirectorySeparatorChar,Path.AltDirectorySeparatorChar);var name=Path.GetFileName(p);return !parts.Any(part=>part==".git"||part==".svn"||part==".hg"||part=="__MACOSX"||part.StartsWith(".",StringComparison.Ordinal))&&!Junk(name)&&!string.Equals(Path.GetExtension(name),".md",StringComparison.OrdinalIgnoreCase)&&!string.Equals(Path.GetExtension(name),".html",StringComparison.OrdinalIgnoreCase)&&!string.Equals(Path.GetExtension(name),".htm",StringComparison.OrdinalIgnoreCase);}).Select(p=>new{Path=p,Name=p.Substring(root.Length).Replace('\\','/')}).Where(p=>!NotLoaded(p.Name)).OrderBy(p=>p.Name,StringComparer.Ordinal).ToList();writer.Write(files.Count);var packHash=new StringBuilder();foreach(var f in files){var d=ContentDigest(f.Path);writer.Write(f.Name);writer.Write(d);packHash.Append(f.Name).Append(d);if(files.Count<=FileLinesLimit)fileLines.Add("file "+pack.Id+"/"+f.Name.Replace(' ','_')+" "+d.Substring(0,12));}
     if(report!=null){using(var sha=SHA256.Create())report.Add("mod "+pack.Id+" "+files.Count+" files "+BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(packHash.ToString()))).Replace("-","").Substring(0,12));}
    }
    var settings=settingsFiles!=null?settingsFiles.Where(e=>File.Exists(e.Value)).OrderBy(e=>e.Key,StringComparer.Ordinal).ToList()

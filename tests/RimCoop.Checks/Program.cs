@@ -546,6 +546,34 @@ Check("taking the host's settings keeps a backup of the player's file", () => {
   root.Delete(recursive: true);
  }
 });
+Check("word lists of a translation change the fingerprint, documentation does not", () => {
+ var root = Directory.CreateTempSubdirectory("rimcoop-words-");
+ try {
+  void Put(string relative, string text) {
+   var path = Path.Combine(root.FullName, relative);
+   Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+   File.WriteAllText(path, text);
+  }
+  string Print() => CompatibilityHash.Compute("", new[] { new ContentPack { Id = "a.b", Root = root.FullName } }, root.FullName, "1.7");
+  Put("About/About.xml", "<ModMetaData/>");
+  string empty = Print();
+  Put("readme.txt", "docs");
+  Put("Languages/notes.txt", "docs");
+  Assert(Print() == empty);
+  foreach (var list in new[] { "Languages/English/Strings/Names/First.txt", "1.7/Languages/Russian/Strings/Words.txt" }) {
+   string before = Print();
+   Put(list, "one\ntwo");
+   string added = Print();
+   Assert(added != before);
+   Put(list, "one\r\ntwo");
+   Assert(Print() == added);
+   Put(list, "one\nthree");
+   Assert(Print() != added);
+  }
+ } finally {
+  root.Delete(recursive: true);
+ }
+});
 Check("refusals name their reason and carry the host's mod list",()=>{
  var r=Wire.ReadRefusal(Wire.Refusal(Wire.RefuseMods,"",new byte[]{1,2,3}));Assert(r.Code==Wire.RefuseMods&&r.Extra.Length==3);
  var old=Wire.ReadRefusal(Wire.Payload(w=>Wire.Text(w,"Wrong room code")));Assert(old.Code==""&&old.Detail=="Wrong room code");

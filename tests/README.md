@@ -21,6 +21,8 @@
 
 Проверка `the mod list and settings go only to a player with the code or the host's approval` (та же команда, локальный TCP-хост): PASS, когда без кода, с неверным кодом и после отказа хоста список модов и настройки не приходят, а с верным кодом или после разрешения приходят.
 
+Проверка `word lists of a translation change the fingerprint, documentation does not` (та же команда, временный мод): PASS, когда `Languages/*/Strings/*.txt` меняют отпечаток, переводы строк Windows и прочие `.txt` не меняют.
+
 ## Игровой раннер
 
 Нужны macOS, .NET SDK, изолированная копия RimWorld в `QA/games` и одинаковый набор модов у двух клиентов. Мод компилируется против библиотек этой копии (`QA/games/RimWorld17`). Версию фактически запущенной игры берите из строки запуска в журнале.
