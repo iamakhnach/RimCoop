@@ -162,6 +162,9 @@ public static partial class Session {
 	}
 	static bool lockHostReloadPending, lockHostLoadStarted, lockLoadedCheckpoint;
 	static bool lockAwaitingCheckpointReady;
+	// A guest that got the colony but never reports it loaded (hung, or its game is closing while the heartbeat goes on).
+	static readonly Dictionary<Peer, double> lockReadyDeadline = new Dictionary<Peer, double>();
+	const double CheckpointLoadSeconds = 300;
 	static bool lockSuppressWorldBarrier;
 	static double lockHostLoadDeadline;
 		// Depth of shared-simulation execution (batch commands and ticks). Native input patches must let
@@ -231,6 +234,7 @@ public static partial class Session {
 		commanders.Clear();
 		lockPeerKeys.Clear();
 		lockWaiting.Clear();
+		lockReadyDeadline.Clear();
 		lockExpectCheckpoint.Clear();
 		lockPreSent.Clear();
 		lockReloadClock.Reset();
@@ -328,6 +332,19 @@ public static partial class Session {
 		}
 	}
 
+	static void DropGuestsThatNeverLoad() {
+		if (lockReadyDeadline.Count == 0) return;
+		double now = Time.realtimeSinceStartup;
+		foreach (var entry in lockReadyDeadline.ToArray()) {
+			if (!lockWaiting.Contains(entry.Key)) lockReadyDeadline.Remove(entry.Key);
+			else if (now > entry.Value) {
+				lockReadyDeadline.Remove(entry.Key);
+				CoopLog.Write("NET", "Player \"" + NameOf(entry.Key) + "\" did not load the colony in " + (int)(CheckpointLoadSeconds / 60) + " min; disconnected.");
+				entry.Key.Dispose();
+			}
+		}
+	}
+
 	internal static IEnumerable<Peer> GravshipParticipants() =>
 		guests.Where(peer => peer.Connected && !lockWaiting.Contains(peer));
 
@@ -344,6 +361,7 @@ public static partial class Session {
 			lockPeerKeys.Remove(peer);
 		}
 		lockWaiting.Remove(peer);
+		lockReadyDeadline.Remove(peer);
 		lockExpectCheckpoint.Remove(peer);
 		lockPreSent.Remove(peer);
 		ForgetPeerDelay(peer);
@@ -437,6 +455,7 @@ public static partial class Session {
 
 	internal static void LockstepCheckpointSent(Peer peer) {
 		if (lockHost == null) return;
+		lockReadyDeadline[peer] = Time.realtimeSinceStartup + CheckpointLoadSeconds;
 		// After a host reload both peers loaded the same bytes, so filth and curPath were rebuilt by
 		// the save identically; overwriting them with the host's live values would reintroduce drift.
 		if (!lockLoadedCheckpoint) {
@@ -739,6 +758,7 @@ public static partial class Session {
 	internal static void LockstepPumpHost() {
 		var host = lockHost;
 		if (host == null || host.Phase == LockPhase.Faulted || Current.ProgramState != ProgramState.Playing || worldBusy) return;
+		DropGuestsThatNeverLoad();
 		if (GravshipCutscene.AdvanceHost(out bool recoverGuests)) {
 			lockGravshipRecoveryPending = recoverGuests;
 			if (!recoverGuests && lockWaiting.Count > 0) {
