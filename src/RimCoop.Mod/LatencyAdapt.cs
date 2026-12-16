@@ -136,7 +136,7 @@ public static partial class Session {
   double rttMs = 0;
   foreach (var peer in guests)
    if (peer.Connected && peerAckTick.TryGetValue(peer, out int tick) && tick == host.SlowestAck)
-    rttMs = Math.Max(rttMs, peer.TransportRttMs);
+    rttMs = Math.Max(rttMs, peer.BaseRttMs);
   double result = flow.Sample(Time.realtimeSinceStartupAsDouble, requested, host.Tick - host.SlowestAck, sustainable,
    AdaptiveFlow.ReportDelayTicks(flow.EffectiveTps, requested, rttMs, ProgressReportSeconds));
   // A smaller window only stops new grants. Previously sealed steps remain valid.

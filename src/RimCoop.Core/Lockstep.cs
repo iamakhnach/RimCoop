@@ -398,7 +398,9 @@ public sealed class AdaptiveFlow {
   double softLimit = Math.Max(1, requestedTps * SoftDriftSeconds);
   bool rising = smoothedDrift > prior + 0.5;
   bool cpuLimited = sustainableTps > 0 && sustainableTps < EffectiveTps * 0.95;
-  bool pressure = drift >= HardDriftLimit || (smoothedDrift >= softLimit && (rising || cpuLimited));
+  // A large lag that does not shrink counts too: a guest can be too slow without the lag growing any further.
+  bool stuck = smoothedDrift >= softLimit * 2 && smoothedDrift > prior - softLimit * 0.1;
+  bool pressure = drift >= HardDriftLimit || (smoothedDrift >= softLimit && (rising || cpuLimited)) || stuck;
   pressureSamples = pressure ? pressureSamples + 1 : 0;
   if (pressureSamples >= 2) {
    EffectiveTps = Math.Max(Math.Min(1, requestedTps), EffectiveTps * 0.85);

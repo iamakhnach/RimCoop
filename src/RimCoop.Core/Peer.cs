@@ -79,6 +79,14 @@ public sealed class Peer : IDisposable {
   }
  }
 
+ /// <summary>
+ /// The round trip of the link alone: the shortest of the recent probes (0 when unknown). A probe waits behind the
+ /// steps the other side has not read yet, so <see cref="TransportRttMs"/> grows with its backlog; pacing that
+ /// excused that growth as network delay never slowed down for a guest that could not keep up.
+ /// </summary>
+ public int BaseRttMs => TransportRttMs == 0 ? 0 : baseRtt.Value;
+ readonly RecentMinimum baseRtt = new RecentMinimum(16);
+
  static long ElapsedMs(long timestamp) => (Stopwatch.GetTimestamp() - timestamp) * 1000 / Stopwatch.Frequency;
 
  bool HandleProbe(Frame frame) {
@@ -97,6 +105,7 @@ public sealed class Peer : IDisposable {
      int previous = Volatile.Read(ref probeRoundTripMs);
      if (previous > 0) Volatile.Write(ref jitterMs, (3 * jitterMs + Math.Abs(sample - previous) + 2) / 4);
      Volatile.Write(ref probeRoundTripMs, sample);
+     baseRtt.Add(sample);
      Interlocked.Exchange(ref lastProbeReply, Stopwatch.GetTimestamp());
      Interlocked.Increment(ref probesAnswered);
     } else Interlocked.Increment(ref probesTimedOut);
@@ -177,6 +186,21 @@ public sealed class Peer : IDisposable {
  }
  void Fail(string reason){Error=reason;Dispose();}
  public void Dispose(){if(Interlocked.Exchange(ref closed,1)!=0)return;try{close();}catch{}signal.Set();incomingSpace.Set();}
+}
+/// <summary>The smallest of the last few samples. One thread adds, any thread reads.</summary>
+public sealed class RecentMinimum {
+ readonly int[] samples;
+ int count, next, value;
+ public RecentMinimum(int size) { samples = new int[size]; }
+ public int Value => Volatile.Read(ref value);
+ public void Add(int sample) {
+  samples[next] = sample;
+  next = (next + 1) % samples.Length;
+  if (count < samples.Length) count++;
+  int least = samples[0];
+  for (int i = 1; i < count; i++) least = Math.Min(least, samples[i]);
+  Volatile.Write(ref value, least);
+ }
 }
 /// <summary>A player waiting at the door while the host decides whether to let it in.</summary>
 public sealed class JoinRequest {

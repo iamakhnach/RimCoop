@@ -34,6 +34,7 @@ internal static class Program
 		Test("paused batches cannot be replayed or skipped at the same tick", ClientRejectsPausedBatchReplayAndGap);
 		Test("adaptive pacing ignores a spike and backs off under sustained drift", AdaptivePacing);
 		Test("a guest behind on x3 spends more of the frame and catches up", GuestCatchUp);
+		Test("a lag that stops growing still slows the host", SteadyLagSlowsDown);
 		Test("ordered commits preserve one million modeled ticks with different TPS and delays", DelayedCommitMatrix);
 		Test("digest schedule fires every interval", DigestScheduleWorks);
 		Test("filth snapshot round-trips", FilthRoundTrip);
@@ -349,6 +350,20 @@ internal static class Program
 		}
 		Check(Backlog(false) > 5, "the model does not reproduce the growing queue");
 		Check(Backlog(true) < 0.5, "the guest did not keep up on x3");
+	}
+
+	static void SteadyLagSlowsDown()
+	{
+		// The guest runs at the host's pace but a second behind it: no growth, no CPU report, and yet it must drain.
+		var flow = new AdaptiveFlow();
+		flow.Sample(0, 360, 250, 700);
+		for (int i = 1; i <= 4; i++) flow.Sample(i * 0.25, 360, 250, 700);
+		Check(flow.EffectiveTps < 360, "a standing lag did not reduce speed");
+		var rtt = new RecentMinimum(4);
+		foreach (int sample in new[] { 80, 400, 900, 1500 }) rtt.Add(sample);
+		Check(rtt.Value == 80, "backlogged probes replaced the link round trip");
+		for (int i = 0; i < 4; i++) rtt.Add(200);
+		Check(rtt.Value == 200, "an old round trip never expired");
 	}
 
 	static void DelayedCommitMatrix()
