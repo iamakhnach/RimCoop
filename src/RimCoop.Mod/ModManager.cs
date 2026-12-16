@@ -291,7 +291,7 @@ internal static class ModManager {
  /// <summary>A row is a card: stripe, load number, picture, then the game's name line with the author under it.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig), "DoModRow")]
  static class Row {
-  const float TagWidth = 74f;
+  const float TagWidth = 74f, BadgeColumn = 46f;
   // The card being drawn, for the marks the game puts under the name.
   static Rect drawing;
 
@@ -302,6 +302,8 @@ internal static class ModManager {
    ModTheme.Fill(card, ModTheme.Card);
    var stripe = Stripe(mod);
    if (stripe != null) Widgets.DrawBoxSolid(new Rect(card.x, card.y + 6f, 3f, card.height - 12f), stripe.Value);
+   // The tag's column is the same on every card: names end before it and nothing pushes it around.
+   if (ModHooks.RowBadge != null) r.width -= BadgeColumn;
    r.xMin += 6f;
    if (mod.Active && ActiveAll?.GetValue(null) is List<ModMetaData> order) {
     var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
@@ -318,7 +320,6 @@ internal static class ModManager {
    }
    __state.Text = r.x;
    r.xMin -= GameIcon;
-   if (hits.ContainsKey(mod)) r.width -= TagWidth;
   }
 
   // The picture is outside the game's clickable line: it selects the same way.
@@ -377,14 +378,15 @@ internal static class ModManager {
    bool hit = hits.TryGetValue(mod, out var found);
    Verse.Text.Font = GameFont.Small; Verse.Text.Anchor = TextAnchor.MiddleLeft; Verse.Text.WordWrap = false;
    GUI.color = ModTheme.Muted;
-   var under = new Rect(__state.Text, row.y + 31f, row.xMax - __state.Text - 4f - (hit ? TagWidth : 0f), 22f);
+   float end = row.xMax - (ModHooks.RowBadge != null ? BadgeColumn : 4f);
+   var under = new Rect(__state.Text, row.y + 31f, end - __state.Text - (hit ? TagWidth : 0f), 22f);
    Widgets.Label(under, Under(mod).Truncate(under.width));
    if (hit) {
     // The strongest answer is named in the row, all of them in the tooltip.
     var first = new[] { ModSearchField.Name, ModSearchField.Author, ModSearchField.PackageId, ModSearchField.Description }.First(f => (found.Fields & f) != 0);
     Verse.Text.Anchor = TextAnchor.MiddleRight;
     GUI.color = ModTheme.Amber;
-    Widgets.Label(new Rect(row.xMax - TagWidth - 4f, row.y, TagWidth, row.height), (found.Inexact ? "≈ " : "") + T("Tag." + first));
+    Widgets.Label(new Rect(end - TagWidth, under.y, TagWidth, under.height), (found.Inexact ? "≈ " : "") + T("Tag." + first));
     TooltipHandler.TipRegion(row, () => {
      string tip = T("FoundBy", FieldNames(found.Fields));
      if ((found.Fields & ModSearchField.Author) != 0) tip += "\n" + T("Field.Author") + ": " + mod.AuthorsString;
@@ -394,6 +396,7 @@ internal static class ModManager {
     }, mod.GetHashCode() ^ 0x52434D53);
    }
    Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color; Verse.Text.WordWrap = wrap;
+   ModHooks.RowBadge?.Invoke(new Rect(row.x, row.y, row.width - 6f, row.height), mod);
   }
  }
 
@@ -508,7 +511,7 @@ internal static class ModManager {
    if (main) {
     var box = new Rect(r.x, bottom, r.width, 36f);
     if (mod.Active) { if (ModTheme.Flat(box, T("DisableOne"), true)) { mod.Active = false; Changed(page); } }
-    else if (ModTheme.Flat(box, T("EnableDeps"), true)) Enable(page, new List<ModMetaData> { mod }, true);
+    else if (ModTheme.Flat(box, T("EnableOne"), true)) Enable(page, new List<ModMetaData> { mod }, true);
    }
    var row = new List<(string Label, Color? Ink, Action Act)>();
    if (!url.NullOrEmpty() && url.StartsWith("https://", StringComparison.Ordinal)) row.Add((T("Page"), null, () => Application.OpenURL(url)));

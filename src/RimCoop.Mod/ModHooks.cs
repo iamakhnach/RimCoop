@@ -40,6 +40,8 @@ internal static class ModHooks {
  // ---- compatibility marks and the catalogue ----
  internal static Func<ModMetaData, (ModCompatStatus Status, Color Color)?>? Compat;
  internal static Action? OpenCatalog;
+ /// <summary>Draws the compatibility tag of a mod at the right end of its card, which keeps a column for it.</summary>
+ internal static Action<UnityEngine.Rect, ModMetaData>? RowBadge;
 
  /// <summary>Host: false when a guest's synchronized mod call is one the mod leaves to the host or to debugging.
  /// The mod's own checks run where the button is pressed, which a changed client can skip.</summary>

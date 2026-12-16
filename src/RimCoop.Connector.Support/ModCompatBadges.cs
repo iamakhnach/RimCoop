@@ -460,20 +460,6 @@ internal static class ModScanner {
 
 // ---- patches ----
 
-/// <summary>Leaves room for the tag at the end of each mod row, then draws it.</summary>
-[HarmonyPatch(typeof(Page_ModsConfig), "DoModRow")]
-static class ModRowCompatBadgePatch {
- static void Prefix(ref Rect r, out Rect __state) {
-  __state = r;
-  r.width -= ModCompatBook.BadgeWidth;
- }
-
- static void Postfix(Rect __state, ModMetaData mod) {
-  if (mod == null) return;
-  try { ModCompatBook.DrawBadge(__state, mod); } catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod compatibility tag failed: " + e, 0x52434D01); }
- }
-}
-
 /// <summary>Takes a strip off the bottom of the chosen mod's information and puts the co-op verdict there.</summary>
 [HarmonyPatch(typeof(Page_ModsConfig), "DoModInfo")]
 static class ModInfoCompatCardPatch {

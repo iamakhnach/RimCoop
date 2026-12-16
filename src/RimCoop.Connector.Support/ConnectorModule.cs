@@ -41,6 +41,10 @@ public static class ConnectorModule {
   ModHooks.SettingName = key => HugsLibSync.IsKey(key) ? HugsLibSync.Name(key) : null;
   ModHooks.ApplySetting = HugsLibSync.Apply;
 
+  ModHooks.RowBadge = (row, meta) => {
+   try { ModCompatBook.DrawBadge(row, meta); }
+   catch (Exception e) { Log.ErrorOnce("[RimCoop] Mod compatibility tag failed: " + e, 0x52434D01); }
+  };
   ModHooks.Compat = meta => { var status = ModCompatBook.InfoOf(meta).Status; return (status, ModCompatBook.ColorOf(status)); };
   ModHooks.OpenCatalog = () => Find.WindowStack.Add(new ModCatalogWindow());
 

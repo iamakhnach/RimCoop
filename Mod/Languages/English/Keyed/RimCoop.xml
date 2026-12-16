@@ -1052,6 +1052,7 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.EnableOne>Enable</RimCoop.ModList.EnableOne>
   <RimCoop.ModList.View>View</RimCoop.ModList.View>
   <RimCoop.ModList.Actions>Actions</RimCoop.ModList.Actions>
   <RimCoop.ModList.NoDescription>The mod has no description.</RimCoop.ModList.NoDescription>

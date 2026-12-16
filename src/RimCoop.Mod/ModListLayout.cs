@@ -17,7 +17,7 @@ namespace RimCoop {
 /// drawing code is kept, so everything it does (dragging, keys, selection) works as before.
 /// </summary>
 internal static class ModListLayout {
- const float MaxSurplus=520f,ListShare=0.34f,MaxHeight=1000f,TopHeight=76f,SearchRow=40f,HistoryRow=40f;
+ const float MaxSurplus=760f,ListShare=0.36f,MaxHeight=1000f,TopHeight=76f,SearchRow=40f,HistoryRow=40f;
  // The room between the two lists' panels (the game leaves 4 points between the lists), the padding of the
  // chosen mod's panel and of the lists inside theirs.
  const float Gap=10f,Padding=10f,ListPadding=6f;
