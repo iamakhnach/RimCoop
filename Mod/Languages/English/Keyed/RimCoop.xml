@@ -1052,6 +1052,27 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.Translations.Title>Translations: {0}</RimCoop.Translations.Title>
+  <RimCoop.Translations.Language>Language: {0}</RimCoop.Translations.Language>
+  <RimCoop.Translations.OnlySure>Only for this mod</RimCoop.Translations.OnlySure>
+  <RimCoop.Translations.OnlyVersion>Only for {0}</RimCoop.Translations.OnlyVersion>
+  <RimCoop.Translations.NoSteam>Steam is needed.</RimCoop.Translations.NoSteam>
+  <RimCoop.Translations.Loading>Asking the Workshop…</RimCoop.Translations.Loading>
+  <RimCoop.Translations.Failed>The Workshop did not answer.</RimCoop.Translations.Failed>
+  <RimCoop.Translations.None>Nothing found. Clear "Only for this mod" or choose another language.</RimCoop.Translations.None>
+  <RimCoop.Translations.Count>Found: {0}</RimCoop.Translations.Count>
+  <RimCoop.Translations.Requires>requires this mod</RimCoop.Translations.Requires>
+  <RimCoop.Translations.ByName>named after it</RimCoop.Translations.ByName>
+  <RimCoop.Translations.Similar>similar</RimCoop.Translations.Similar>
+  <RimCoop.Translations.Subscribers>{0} subscribers</RimCoop.Translations.Subscribers>
+  <RimCoop.Translations.Subscribed>Subscribed</RimCoop.Translations.Subscribed>
+  <RimCoop.Translations.Subscribe>Subscribe</RimCoop.Translations.Subscribe>
+  <RimCoop.Translations.WillAppear>Subscribed. The translation appears in the mod list once Steam has downloaded it.</RimCoop.Translations.WillAppear>
+  <RimCoop.Translations.Page>Steam page</RimCoop.Translations.Page>
+  <RimCoop.ModList.Translations>Translations…</RimCoop.ModList.Translations>
+  <RimCoop.ModList.ApplyAsk>These changes touch no mods with code, so they can be applied without a restart: the game loads its data again, as when the language changes. This is experimental: restart if anything looks wrong.</RimCoop.ModList.ApplyAsk>
+  <RimCoop.ModList.ApplyNow>Apply without restart</RimCoop.ModList.ApplyNow>
+  <RimCoop.ModList.ApplyRestart>Restart</RimCoop.ModList.ApplyRestart>
   <RimCoop.ModList.Restore>Restore the list of the start at {0}…</RimCoop.ModList.Restore>
   <RimCoop.ModList.RestoreNone>Earlier starts had this same list</RimCoop.ModList.RestoreNone>
   <RimCoop.ModList.RestoreAsk>Restore the mods the game started with at {0}? This will change:</RimCoop.ModList.RestoreAsk>

@@ -21,6 +21,14 @@ Check("mod starts: newest first, a list once, the newest other",()=>{
  for(int i=0;i<9;i++)lines=ModStarts.Add(lines,"x",new[]{"m"+i});
  Assert(lines.Count==ModStarts.Kept);
 });
+Check("mod translations: language, name",()=>{
+ var all=ModTranslations.Languages;
+ var ru=all[ModTranslations.Of("Russian (Русский)")];var zh=all[ModTranslations.Of("ChineseSimplified (简体中文)")];
+ Assert(ru.Code=="ru"&&zh.Code=="zh"&&all[ModTranslations.Of("Klingon")].Code=="en");
+ Assert(ModTranslations.Speaks(ru,"[sbz] Fridge RUS","")&&ModTranslations.Speaks(ru,"Холодильник","")&&!ModTranslations.Speaks(ru,"Fridge","A fridge."));
+ Assert(ModTranslations.Speaks(zh,"Fridge 汉化","")&&!ModTranslations.Speaks(zh,"Fridge rus",""));
+ Assert(ModTranslations.Names("Vanilla Furniture Expanded - Russian","Vanilla Furniture Expanded")&&!ModTranslations.Names("Fridge rus","Vanilla Furniture Expanded"));
+});
 Check("mod search: fields, typos, layout, initials, exclusions",()=>{
  var doc=new ModSearchDoc("Vanilla Furniture Expanded","Oskar Potocki, Taranchuk","vanillaexpanded.vfecore","Добавляет много мебели: столы, стулья и ёлку.");
  ModSearchHit Hit(string q){Assert(new ModSearch(q).Match(doc,out var h));return h;}

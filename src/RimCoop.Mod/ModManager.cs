@@ -572,6 +572,7 @@ internal static class ModManager {
    if (!url.NullOrEmpty() && url.StartsWith("https://", StringComparison.Ordinal)) row.Add((T("Page"), null, () => Application.OpenURL(url)));
    if (!mod.Official) row.Add((T("Folder"), null, () => Application.OpenURL(new Uri(mod.RootDir.FullName).AbsoluteUri)));
    if (workshop && !needed) row.Add((T("UnsubscribeOne"), ModTheme.Red, () => Unsubscribe?.Invoke(page, new object[] { new List<ModMetaData> { mod } })));
+   if (!mod.Official) row.Add((T("Translations"), null, () => Find.WindowStack.Add(new ModTranslationWindow(mod))));
    // The game's menu: mod settings, its pages, and what other mods add there.
    row.Add((T("MoreActions"), null, () => ModClassic.MoreActions(page, mod)));
    float w = row.Count == 0 ? 0f : (r.width - 6f * (row.Count - 1)) / row.Count;

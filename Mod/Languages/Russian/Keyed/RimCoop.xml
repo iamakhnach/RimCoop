@@ -1052,6 +1052,27 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.Translations.Title>Переводы: {0}</RimCoop.Translations.Title>
+  <RimCoop.Translations.Language>Язык: {0}</RimCoop.Translations.Language>
+  <RimCoop.Translations.OnlySure>Только для этого мода</RimCoop.Translations.OnlySure>
+  <RimCoop.Translations.OnlyVersion>Только для {0}</RimCoop.Translations.OnlyVersion>
+  <RimCoop.Translations.NoSteam>Нужен запущенный Steam.</RimCoop.Translations.NoSteam>
+  <RimCoop.Translations.Loading>Спрашиваем Мастерскую…</RimCoop.Translations.Loading>
+  <RimCoop.Translations.Failed>Мастерская не ответила.</RimCoop.Translations.Failed>
+  <RimCoop.Translations.None>Ничего не нашлось. Снимите «Только для этого мода» или выберите другой язык.</RimCoop.Translations.None>
+  <RimCoop.Translations.Count>Найдено: {0}</RimCoop.Translations.Count>
+  <RimCoop.Translations.Requires>требует этот мод</RimCoop.Translations.Requires>
+  <RimCoop.Translations.ByName>название совпадает</RimCoop.Translations.ByName>
+  <RimCoop.Translations.Similar>похожее</RimCoop.Translations.Similar>
+  <RimCoop.Translations.Subscribers>подписчиков {0}</RimCoop.Translations.Subscribers>
+  <RimCoop.Translations.Subscribed>Вы подписаны</RimCoop.Translations.Subscribed>
+  <RimCoop.Translations.Subscribe>Подписаться</RimCoop.Translations.Subscribe>
+  <RimCoop.Translations.WillAppear>Подписка оформлена. Когда Steam скачает перевод, он появится в списке модов.</RimCoop.Translations.WillAppear>
+  <RimCoop.Translations.Page>Страница в Steam</RimCoop.Translations.Page>
+  <RimCoop.ModList.Translations>Переводы…</RimCoop.ModList.Translations>
+  <RimCoop.ModList.ApplyAsk>Изменения не затрагивают моды с кодом, поэтому их можно применить без перезапуска: игра загрузит данные заново, как при смене языка. Это опыт: если что-то выглядит не так, перезапустите игру.</RimCoop.ModList.ApplyAsk>
+  <RimCoop.ModList.ApplyNow>Применить без перезапуска</RimCoop.ModList.ApplyNow>
+  <RimCoop.ModList.ApplyRestart>Перезапустить</RimCoop.ModList.ApplyRestart>
   <RimCoop.ModList.Restore>Вернуть сборку запуска {0}…</RimCoop.ModList.Restore>
   <RimCoop.ModList.RestoreNone>Прошлые запуски были с этой же сборкой</RimCoop.ModList.RestoreNone>
   <RimCoop.ModList.RestoreAsk>Вернуть моды, с которыми игра запускалась {0}? Изменится:</RimCoop.ModList.RestoreAsk>
