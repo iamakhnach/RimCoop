@@ -135,6 +135,9 @@ internal sealed class Dialog_JoinRequest : Window {
 
  public override Vector2 InitialSize => new Vector2(460f, 230f);
 
+ /// <summary>Hosting stops: nobody is left to be let in.</summary>
+ internal void Dismiss() { if (!request.Answered) request.Answer(false); Close(false); }
+
  public override void DoWindowContents(Rect rect) {
   // Counted from when the player knocked: the window may open later (a loading screen).
   float left = timeout - (float)(DateTime.UtcNow - request.Asked).TotalSeconds;
