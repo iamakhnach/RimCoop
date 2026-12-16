@@ -236,6 +236,8 @@ public sealed class RimCoopSettings : ModSettings {
  public float mmMarkerScale = 1f, mmPanelAlpha = 1f;
  /// <summary>This computer: keep a desync log and write it to files when the games differ.</summary>
  public bool desyncLogs = true;
+ /// <summary>Host: copy small differences to the guest instead of reloading everyone.</summary>
+ public bool silentRepair = true;
  /// <summary>This player only: RimCoop's picture as the main menu background.</summary>
  public bool menuBackground = true;
  /// <summary>Which of RimCoop's pictures: 0 the first, 1 the second.</summary>
@@ -254,6 +256,7 @@ public sealed class RimCoopSettings : ModSettings {
   modTags ??= new Dictionary<string, string>();
   modNotes ??= new Dictionary<string, string>();
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
+  Scribe_Values.Look(ref silentRepair, "silentRepair", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref menuPicture, "menuPicture", 0);
   Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);

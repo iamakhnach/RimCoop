@@ -552,19 +552,26 @@ internal static class EditState {
  /// <paramref name="detail"/> receives the same settings one object at a time ("settings.…=hash"), to name the one that differs.</summary>
  internal static string ColonySettingsHash(List<string>? detail = null) {
   var parts = new List<string>();
-  void Add(string label, string hash, string? prefix = null) { parts.Add(prefix == null ? hash : prefix + hash); detail?.Add(label + "=" + hash.Substring(0, 12)); }
+  foreach (var (label, root, prefix) in SettingsObjects()) {
+   string hash = Hash(root);
+   parts.Add(prefix + hash); detail?.Add(label + "=" + hash.Substring(0, 12));
+  }
+  return SyncDigest.Combine(parts.ToArray());
+ }
+
+ /// <summary>The objects behind the settings digest: the breakdown's label, the object and what goes before its hash.</summary>
+ internal static IEnumerable<(string label, object root, string prefix)> SettingsObjects() {
   foreach (var map in Find.Maps) {
    string m = "settings.map" + map.uniqueID + ".";
-   foreach (var zone in map.zoneManager.AllZones.OfType<Zone_Stockpile>()) Add(m + "stockpile." + zone.ID + " " + zone.label, Hash(zone.settings));
+   foreach (var zone in map.zoneManager.AllZones.OfType<Zone_Stockpile>()) yield return (m + "stockpile." + zone.ID + " " + zone.label, zone.settings, "");
    int g = 0;
-   foreach (var group in map.storageGroups.StorageGroupsForReading) { if (group.GetStoreSettings() is StorageSettings gs) Add(m + "storagegroup." + g, Hash(gs)); g++; }
+   foreach (var group in map.storageGroups.StorageGroupsForReading) { if (group.GetStoreSettings() is StorageSettings gs) yield return (m + "storagegroup." + g, gs, ""); g++; }
    foreach (var b in map.listerBuildings.allBuildingsColonist) {
-    if (b is IStoreSettingsParent store && store.GetStoreSettings() is StorageSettings ss) Add(m + "storage." + b.thingIDNumber + " " + b.def.defName, Hash(ss));
-    if (b is IBillGiver giver && giver.BillStack != null) { int i = 0; foreach (var bill in giver.BillStack.Bills) Add(m + "bill." + b.thingIDNumber + "." + i++ + " " + bill.recipe.defName, Hash(bill)); }
+    if (b is IStoreSettingsParent store && store.GetStoreSettings() is StorageSettings ss) yield return (m + "storage." + b.thingIDNumber + " " + b.def.defName, ss, "");
+    if (b is IBillGiver giver && giver.BillStack != null) { int i = 0; foreach (var bill in giver.BillStack.Bills) yield return (m + "bill." + b.thingIDNumber + "." + i++ + " " + bill.recipe.defName, bill, ""); }
    }
   }
-  foreach (var kind in new[] { "apparel", "food", "drug", "reading" }) foreach (var p in EditAddress.Policies(kind) ?? Enumerable.Empty<Policy>()) Add("settings.policy." + kind + "." + p.id + " " + p.label, Hash(p), p.id + ":");
-  return SyncDigest.Combine(parts.ToArray());
+  foreach (var kind in new[] { "apparel", "food", "drug", "reading" }) foreach (var p in EditAddress.Policies(kind) ?? Enumerable.Empty<Policy>()) yield return ("settings.policy." + kind + "." + p.id + " " + p.label, p, p.id + ":");
  }
 
  internal static string Hash(object root) {

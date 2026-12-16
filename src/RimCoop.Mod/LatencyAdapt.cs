@@ -207,6 +207,7 @@ public static partial class Session {
   recentCommits.Clear(); recentCommitOrder.Clear(); recentCommitBytes = 0;
   guestSteps.Clear(); guestArrivals.Clear(); guestQueueBytes = 0; guestQueuedTicks = 0; guestNextTick = guestNextBatch = 0; guestNextSequence = 0; guestPlayAcc = 0; guestPrimed = false;
   guestLastArrival = 0; guestGap = 0; guestJitter = 0; guestRateTicks = 0; guestRateAt = 0; guestRate = 0;
+  pendingRepair = null;
  }
 
  /// <summary>The tick the next received step must start at: after the buffered ones.</summary>
@@ -257,6 +258,7 @@ public static partial class Session {
   if (state == null || client == null) { if (guestSteps.Count > 0) ClearGuestSteps(); return; }
   if (!lockClientCheckpointVerified || state.Phase == LockPhase.Faulted || state.Phase == LockPhase.Resync || state == lockBrokenClient) return;
   SendGuestProgress(state);
+  ApplyPendingRepair(state);
   if (guestSteps.Count == 0) { guestPrimed = false; guestPlayAcc = 0; return; }
   double now = Time.realtimeSinceStartupAsDouble;
   double target = GuestBufferTarget();
@@ -298,6 +300,7 @@ public static partial class Session {
     }
     state.Accept(next);
     played++;
+    ApplyPendingRepair(state);
    }
   } catch (Exception e) {
    ReportGuestStepError(state, "Step " + state.NextBatch + " failed at tick " + state.Tick + ": " + e.GetType().Name + ": " + e.Message);

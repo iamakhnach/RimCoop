@@ -98,6 +98,17 @@ Digest v1 covers: tick, ordered pawn id/position/job/health/flags, per-map thing
 and the RNG state. It will be extended as coverage grows (inventories, needs, world
 objects).
 
+## Silent repair (protocol 70)
+
+A digest mismatch first goes to `DesyncClass`. When only research, storage/bill/policy settings, filth,
+designations, or the cells of existing zones and areas differ, the host reads its values at the current
+batch boundary and sends them to that guest as `Repair`; the guest applies them before the same batch,
+without a pause. Five matching digests confirm it. A second mismatch before that, a refusal by the guest,
+a fourth repair within 300 s, or anything else in the difference leads to the usual resync. The digest
+compares things and zones by count only, so a confirmed repair proves less than a reload does; the repair
+therefore sends the whole content of each differing kind. Host setting `silentRepair`, on by default.
+Every event is written to `Desync stats.tsv` in the log folder.
+
 ## Tick control
 
 `TickManager.TickManagerUpdate` is patched: when a session is active the native update is

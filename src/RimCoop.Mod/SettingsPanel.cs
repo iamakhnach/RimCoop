@@ -90,6 +90,7 @@ internal static class SettingsPanel {
    Check(r, ref y, "SaveForEveryone", "SaveForEveryoneTip", ref settings.saveForEveryone);
    if (ModHooks.EditorPresent?.Invoke() == true) Check(r, ref y, "Edit.Setting", "Edit.SettingTip", ref settings.guestEditors);
    Check(r, ref y, "Settings.DesyncLogs", "Settings.DesyncLogsTip", ref settings.desyncLogs);
+   Check(r, ref y, "Settings.SilentRepair", "Settings.SilentRepairTip", ref settings.silentRepair);
    settings.frameTickBudgetMs = Widgets.HorizontalSlider(new Rect(r.x, y, r.width, 28f), settings.frameTickBudgetMs, 6f, 16f,
     label: CoopUi.T("Lockstep.FrameBudget", settings.frameTickBudgetMs.ToString("F0")), roundTo: 1f);
    y += 38f;

@@ -239,13 +239,14 @@ public static partial class Session {
 		lockPreSent.Clear();
 		lockReloadClock.Reset();
 		lockAwaitingCheckpointReady = false;
-		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear(); repairWatch.Clear();
 		lockAccumulator = 0;
 		lockNextResyncAt = 0;
 		lockResyncDeferred = "";
 		lockResyncInProgress = "";
 		lockStepFailure = "";
 		lockStepFailures.Clear();
+		lockRepairBudget.Clear();
 		lockBrokenClient = null;
 		lockGravshipRecoveryPending = false;
 		lockStallSince = 0;
@@ -296,7 +297,7 @@ public static partial class Session {
 		lockLoadedCheckpoint = false;
 		lockSuppressWorldBarrier = false;
 		lockQueue.Clear();
-		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear(); repairWatch.Clear();
 		lockFilthPayload = null;
 		lockPatherPayload = null;
 		lockAccumulator = 0;
@@ -371,6 +372,7 @@ public static partial class Session {
 		ForgetPeerDelay(peer);
 		peerAckTick.Remove(peer);
 		verifiedTicks.Remove(peer);
+		repairWatch.Remove(peer);
 		if (lockAwaitingCheckpointReady) LockstepResumeCheckpoint();
 		else if (!checkpointCaptureQueued && !lockHostReloadPending && checkpointWaiting.All(p => !p.Connected)) {
 			// Nobody is left to receive the resync that was due: it is over, or error recovery and checks stay off.
@@ -538,7 +540,7 @@ public static partial class Session {
 		lockAccumulator = 0;
 		lockStallSince = 0;
 		lockWaiting.Clear();
-		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear();
+		verifiedTicks.Clear(); checkpointDigest = ""; lockDigests.Clear(); lockDigestDetails.Clear(); guestDigestDetails.Clear(); repairWatch.Clear();
 #if RIMCOOP_QA
 		lockDumpDone = false;
 #endif
@@ -1377,6 +1379,7 @@ public static partial class Session {
 					LockstepResumeCheckpoint();
 				}
 				return true;
+			case Kind.Repair: HandleRepairReply(peer, frame.Payload); return true;
 			case Kind.Desync:
 				var report = LockstepWire.PostTickDigest(frame.Payload);
 				if (TakeGuestDesyncTrace(report.tick, report.detail)) return true;
@@ -1441,6 +1444,7 @@ public static partial class Session {
 				ReceivePauseNotice(phase, reason);
 				return true;
 			case Kind.Desync: return true;
+			case Kind.Repair: ReceiveRepair(frame.Payload); return true;
 			default: return false;
 		}
 	}
@@ -1693,14 +1697,16 @@ public static partial class Session {
 			return;
 		}
 		string mine = sample.hash;
-		if (mine == digest) { if (!verifiedTicks.TryGetValue(peer, out int prior) || tick > prior) verifiedTicks[peer] = tick; return; }
-		SyncWarning = "DESYNC at tick " + tick;
+		// Samples taken before a repair reached the guest still show the old difference.
+		if (repairWatch.TryGetValue(peer, out var watch) && tick <= watch.tick) return;
+		if (mine == digest) { if (!verifiedTicks.TryGetValue(peer, out int prior) || tick > prior) verifiedTicks[peer] = tick; NoteCleanSample(peer); return; }
 		DevJournal.NoteDesync(tick, null);
 #if RIMCOOP_QA
 		RandCallTrace.Dump("HOST");
 #endif
-		Log.Error("[RimCoop] DESYNC at tick " + tick + ": host " + mine + ", peer " + digest);
 		var report = new List<string>();
+		DesyncClass? differs = null;
+		DesyncCause? cause = null;
 		try {
 			string guest = DesyncDetail.Unpack(guestDetail);
 			if (guest.Length > 0 && lockDigestDetails.TryGetValue(tick, out string? hostDetail)) {
@@ -1708,6 +1714,10 @@ public static partial class Session {
 				DevJournal.NoteDesync(tick, diff.FirstOrDefault());
 				report.Add(diff.Count == 0 ? "No differences in the available state breakdown." : "State differences:");
 				report.AddRange(diff);
+				differs = DesyncClass.Of(WithoutState(hostDetail), guest, IsFilthDef);
+				cause = DesyncCause.Find(hostDetail, guest);
+				if (cause != null) report.Add("Earliest differing object event in the journal: " + cause);
+
 				if (ThingTrace.Enabled) {
 					desyncTraceTick = tick;
 					desyncHostTrace = DiagnosticTrace(tick, hostDetail);
@@ -1716,7 +1726,17 @@ public static partial class Session {
 			} else report.Add("No comparable state breakdown received.");
 		} catch (Exception e) { report.Add("Could not complete the breakdown: " + e.Message); }
 		long revision = lockExpectCheckpoint.TryGetValue(peer, out long loaded) ? loaded : checkpointRevision;
+		string refusal = TrySilentRepair(peer, tick, differs);
+		report.Add(refusal.Length == 0 ? "Silent repair sent." : "No silent repair: " + refusal);
 		CoopLog.RecordDesync(tick, revision, lockPeerKeys.TryGetValue(peer, out var key) ? key : "peer", mine, digest, report);
+		NoteDesyncStats(tick, differs, refusal, cause);
+		if (refusal.Length == 0) {
+			Log.Warning("[RimCoop] State differs at tick " + tick + " (" + string.Join(", ", differs!.Parts) + "): repaired without a resync.");
+			return;
+		}
+		SyncWarning = "DESYNC at tick " + tick;
+		Log.Error("[RimCoop] DESYNC at tick " + tick + ": host " + mine + ", peer " + digest);
+		if (cause != null) NoteDesyncCause(cause);
 		RecoverFromMismatch(tick);
 	}
 

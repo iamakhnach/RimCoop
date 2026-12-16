@@ -563,6 +563,8 @@
   <RimCoop.ModSync.Language>Game language</RimCoop.ModSync.Language>
   <RimCoop.Settings.DesyncLogs>Desync logs</RimCoop.Settings.DesyncLogs>
   <RimCoop.Settings.DesyncLogsTip>When the games differ, writes “Last desync host.txt” and “Last desync guest.txt” to the RimCoop log folder; the previous pair is kept as “Previous desync”. Send them to find the cause. Keep it on for every player, so the host gets both files.</RimCoop.Settings.DesyncLogsTip>
+  <RimCoop.Settings.SilentRepair>Silent desync repair</RimCoop.Settings.SilentRepair>
+  <RimCoop.Settings.SilentRepairTip>Host setting. When only research, storage, bill or policy settings, filth, designations, zones or areas differ, the guest takes the host’s values without a reload. Anything else, or a difference that comes back, reloads as before.</RimCoop.Settings.SilentRepairTip>
   <RimCoop.Settings.ShowCursors>Show other players' cursors</RimCoop.Settings.ShowCursors>
   <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, a frame around what they have selected and the outline of what they are placing. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>

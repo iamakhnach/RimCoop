@@ -563,6 +563,8 @@
   <RimCoop.ModSync.Language>Язык игры</RimCoop.ModSync.Language>
   <RimCoop.Settings.DesyncLogs>Журналы рассинхрона</RimCoop.Settings.DesyncLogs>
   <RimCoop.Settings.DesyncLogsTip>При расхождении игр пишет в папку логов RimCoop файлы «Last desync host.txt» и «Last desync guest.txt»; прошлые остаются как «Previous desync». Пришлите их, чтобы найти причину. Нужно включить у всех игроков: тогда у хоста окажутся оба файла.</RimCoop.Settings.DesyncLogsTip>
+  <RimCoop.Settings.SilentRepair>Тихое исправление рассинхрона</RimCoop.Settings.SilentRepair>
+  <RimCoop.Settings.SilentRepairTip>Настройка хоста. Если разошлись только исследования, настройки складов, счетов и политик, грязь, пометки, зоны или области, гость получает значения хоста без перезагрузки. Всё остальное, а также повторное расхождение, лечится обычной перезагрузкой.</RimCoop.Settings.SilentRepairTip>
   <RimCoop.Settings.ShowCursors>Показывать курсоры других игроков</RimCoop.Settings.ShowCursors>
   <RimCoop.Settings.ShowCursorsTip>Точка с именем там, куда указывает игрок, рамка вокруг выбранного им и контур того, что он размещает. Только на вашем экране.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Показывать полоску с именами игроков</RimCoop.Settings.ShowStrip>

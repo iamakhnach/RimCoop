@@ -12,6 +12,34 @@ void Assert(bool value){if(!value)throw new Exception("Assertion failed");}
 void Reject(Action action){try{action();}catch(InvalidDataException){return;}catch(JoinRefusedException){return;}catch(ProtocolMismatchException){return;}catch(EndOfStreamException){return;}throw new Exception("Malformed data accepted");}
 Frame F(Kind k,byte[] data)=>new Frame{Kind=k,Sequence=1,Payload=data};
 byte[] Encode(Frame f){using var s=new MemoryStream();Wire.Write(s,f);return s.ToArray();}
+Check("desync class: what a silent repair may copy",()=>{
+ const string host="colony.tick=60\ncolony.rand=1:5\ncolony.research=A:10\ncolony.ids=Thing:10 Job:5\nmap0.hash=AA\nmap0.hash.things=BB\nmap0.hash.pawns=CC\nmap0.things.Filth_Dirt=3\nmap0.things.Steel=2\nmap0.area.Area_Home/1=10\nmap0.zone.4=Zone_Stockpile 9";
+ DesyncClass Of(params (string from,string to)[] changes){var g=host;foreach(var c in changes)g=g.Replace(c.from,c.to);return DesyncClass.Of(host,g,n=>n.StartsWith("Filth_"));}
+ var research=Of(("research=A:10","research=A:12"),("rand=1:5","rand=1:9"));
+ Assert(research.Repairable&&research.Research&&research.Parts.SetEquals(new[]{"rand","research"}));
+ var filth=Of(("Filth_Dirt=3","Filth_Dirt=4"),("hash=AA","hash=AB"),("hash.things=BB","hash.things=BC"),("Thing:10","Thing:11"));
+ Assert(filth.Repairable&&filth.Filth.SetEquals(new[]{0}));
+ var area=Of(("Area_Home/1=10","Area_Home/1=11"),("hash=AA","hash=AB"));
+ Assert(area.Repairable&&area.Areas.SetEquals(new[]{(0,1)}));
+ Assert(Of(("Zone_Stockpile 9","Zone_Stockpile 8"),("hash=AA","hash=AB")).Zones.SetEquals(new[]{(0,4)}));
+ Assert(Of(("rand=1:5","rand=1:9")).Blocker=="rand-only");
+ Assert(Of(("Steel=2","Steel=3")).Blocker=="things");
+ Assert(Of(("hash.pawns=CC","hash.pawns=CD")).Blocker=="pawns");
+ Assert(Of(("Job:5","Job:6"),("research=A:10","research=A:12")).Blocker=="ids");
+ Assert(Of(("Thing:10","Thing:11"),("research=A:10","research=A:12")).Blocker=="ids");
+ Assert(Of(("hash=AA","hash=AB"),("research=A:10","research=A:12")).Blocker=="unexplained-map");
+ Assert(Of().Blocker=="nothing-to-copy"&&!DesyncClass.Of("","",n=>false).Repairable);
+});
+Check("repair wire: round trip, broken data refused",()=>{
+ var order=new RepairOrder{Checkpoint=7,Batch=9,Tick=120,NextThingId=55,Research=true,ResearchProject="A",ResearchProgress=1.5f};
+ order.Settings.Add(new RepairSetting{Key="settings.x",Hash="H",State=new(){new("@defs",new string('a',20000))}});
+ order.Filth.Add(new RepairFilthLayer{Map=1,Items={new RepairFilth{Id=3,Def="Filth_Dirt",X=1,Z=2,Thickness=2}}});
+ order.Marks.Add(new RepairMarks{Map=1,Items={new RepairMark{Def="Mine",X=4,Z=5}}});
+ order.Zones.Add(new RepairCells{Map=1,Id=2,Cells={3,4}});order.Areas.Add(new RepairCells{Map=1,Id=3});
+ var back=RepairWire.Decode(RepairWire.Encode(order));
+ Assert(back.Batch==9&&back.NextThingId==55&&back.ResearchProgress==1.5f&&back.Settings[0].State[0].Value.Length==20000&&back.Filth[0].Items[0].Id==3&&back.Marks[0].Items[0].Z==5&&back.Zones[0].Cells.Count==2&&back.Areas[0].Id==3);
+ bool refused=false;try{RepairWire.Decode(new byte[]{1,2,3});}catch(Exception){refused=true;}Assert(refused);
+});
 Check("mod starts: newest first, a list once, the newest other",()=>{
  var lines=ModStarts.Add(new string[0],"1",new[]{"a","b"});
  lines=ModStarts.Add(lines,"2",new[]{"a"});
