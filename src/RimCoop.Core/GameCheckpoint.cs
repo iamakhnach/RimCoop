@@ -17,10 +17,14 @@ public static class GameCheckpointWire {
  public static bool IsPacked(byte[] data)=>data!=null&&data.Length>2&&data[0]==0x1f&&data[1]==0x8b;
  public static byte[] Unpack(byte[] data){
   if(!IsPacked(data))return data;
-  using(var input=new MemoryStream(data))using(var gzip=new System.IO.Compression.GZipStream(input,System.IO.Compression.CompressionMode.Decompress))using(var output=new MemoryStream(data.Length*8)){
-   var buffer=new byte[81920];int read;long total=0;
-   while((read=gzip.Read(buffer,0,buffer.Length))>0){total+=read;if(total>MaxBytes)throw new InvalidDataException("Checkpoint exceeds the size limit when unpacked");output.Write(buffer,0,read);}
-   return output.ToArray();
+  // The last four bytes of a gzip say how long the text is: the buffer is made once and handed out without a copy.
+  long told=data.Length<18?0:BitConverter.ToUInt32(data,data.Length-4);
+  if(told>MaxBytes)throw new InvalidDataException("Checkpoint exceeds the size limit when unpacked");
+  using(var input=new MemoryStream(data))using(var gzip=new System.IO.Compression.GZipStream(input,System.IO.Compression.CompressionMode.Decompress)){
+   var result=new byte[told];int at=0,read;
+   while(at<result.Length&&(read=gzip.Read(result,at,result.Length-at))>0)at+=read;
+   if(at!=result.Length||gzip.ReadByte()!=-1)throw new InvalidDataException("Damaged compressed checkpoint");
+   return result;
   }
  }
  public const int MaxBytes=256*1024*1024,ChunkBytes=768*1024;
