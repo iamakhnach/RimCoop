@@ -1052,6 +1052,7 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Compact>Компактные строки</RimCoop.ModList.Compact>
   <RimCoop.ModList.Chip.Duplicates>Дубликаты {0}</RimCoop.ModList.Chip.Duplicates>
   <RimCoop.ModList.Show.Duplicates>Дубликаты</RimCoop.ModList.Show.Duplicates>
   <RimCoop.ModList.Field.Dependency>зависимости</RimCoop.ModList.Field.Dependency>

@@ -227,6 +227,7 @@ internal static class ModManager {
    }
    bool previews = RimCoopSettings.Current.modPreviews;
    menu.Add(new FloatMenuOption(T(previews ? "PreviewsOn" : "PreviewsOff"), () => { RimCoopSettings.Current.modPreviews = !previews; Save(); }));
+   menu.Add(new FloatMenuOption(Mark(Compact) + T("Compact"), () => { RimCoopSettings.Current.modCompact = !Compact; Save(); }));
    menu.Add(new FloatMenuOption(T("Classic"), () => ModClassic.Set(page, true)));
    Find.WindowStack.Add(new FloatMenu(menu));
   }
@@ -268,8 +269,9 @@ internal static class ModManager {
  // ---- rows ----
 
  // The game keeps 28 points for its folder or star icon, which the cards leave out.
- const float PlainRow = 26f, CardRow = 60f, ThumbWidth = 86f, NumberWidth = 26f, GameIcon = 28f;
- static float RowHeight() => ModClassic.On ? PlainRow : CardRow;
+ const float PlainRow = 26f, CardRow = 60f, CompactRow = 32f, CompactThumb = 46f, ThumbWidth = 86f, NumberWidth = 26f, GameIcon = 28f;
+ static bool Compact => RimCoopSettings.Current.modCompact;
+ static float RowHeight() => ModClassic.On ? PlainRow : Compact ? CompactRow : CardRow;
 
  [HarmonyPatch]
  static class Heights {
@@ -325,13 +327,15 @@ internal static class ModManager {
     r.xMin += NumberWidth;
    }
    if (RimCoopSettings.Current.modPreviews) {
-    var thumb = new Rect(r.x, r.y + 6f, ThumbWidth, r.height - 12f);
+    var thumb = Compact ? new Rect(r.x, r.y + 3f, CompactThumb, r.height - 6f) : new Rect(r.x, r.y + 6f, ThumbWidth, r.height - 12f);
     ModThumbnails.Draw(thumb, mod);
     if (Widgets.ButtonInvisible(thumb)) ClickPicture(__instance, mod);
-    r.xMin += ThumbWidth + 8f;
+    r.xMin += thumb.width + 8f;
    }
    __state.Text = r.x;
    r.xMin -= GameIcon;
+   // A compact card has one line, so the search's tag stands beside the name.
+   if (Compact && hits.ContainsKey(mod)) r.width -= TagWidth;
   }
 
   // The picture is outside the game's clickable line: it selects the same way.
@@ -364,9 +368,9 @@ internal static class ModManager {
   static Rect Upper(Rect r) {
    if (GUI.color == Color.grey) GUI.color = new Color(0.78f, 0.76f, 0.72f);
    else if (GUI.color == Color.white) GUI.color = ModTheme.Text;
-   return new Rect(r.x, r.y + 7f, r.width, 26f);
+   return Compact ? new Rect(r.x, r.y + (r.height - 24f) / 2f, r.width, 24f) : new Rect(r.x, r.y + 7f, r.width, 26f);
   }
-  const int NameSize = 18;
+  static int NameSize => Compact ? 16 : 18;
   // Larger than the game's small print; the name is cut again to fit at this size.
   static void Large(Rect r, string label, Action<string> draw) {
    var style = Verse.Text.CurFontStyle;
@@ -393,7 +397,10 @@ internal static class ModManager {
    GUI.color = ModTheme.Muted;
    float end = row.xMax - (ModHooks.RowBadge != null ? BadgeColumn : 4f);
    var under = new Rect(__state.Text, row.y + 31f, end - __state.Text - (hit ? TagWidth : 0f), 22f);
-   Widgets.Label(under, Under(mod).Truncate(under.width));
+   if (Compact) {
+    under = new Rect(row.x, row.y, end - row.x, row.height);
+    TooltipHandler.TipRegion(under, Under(mod));
+   } else Widgets.Label(under, Under(mod).Truncate(under.width));
    if (hit) {
     // The strongest answer is named in the row, all of them in the tooltip.
     var first = SearchFields.First(f => (found.Fields & f) != 0);

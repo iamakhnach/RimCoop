@@ -180,6 +180,8 @@ public sealed class RimCoopSettings : ModSettings {
  public bool modPreviews = true;
  /// <summary>The game's own mod window instead of RimCoop's.</summary>
  public bool modClassic;
+ /// <summary>One line per mod in the mod window.</summary>
+ public bool modCompact;
  public int modSort;
  /// <summary>Host: friends can join through Steam / by IP address (at least one stays on).</summary>
  public bool allowSteam = true, allowIp = true;
@@ -221,6 +223,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref modPreviews,"modPreviews",true);
   Scribe_Values.Look(ref modSort,"modSort",0);
   Scribe_Values.Look(ref modClassic,"modClassic",false);
+  Scribe_Values.Look(ref modCompact,"modCompact",false);
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);
