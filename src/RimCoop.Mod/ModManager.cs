@@ -179,7 +179,11 @@ internal static class ModManager {
 
  [HarmonyPatch(typeof(Page_ModsConfig), "PreOpen")]
  static class Opened {
-  static void Prefix() { filters.Clear(); hits.Clear(); docs.Clear(); code.Clear(); }
+  static readonly FieldInfo Drawing = AccessTools.Field(typeof(Window), "windowDrawing");
+  static void Prefix(Page_ModsConfig __instance) {
+   filters.Clear(); hits.Clear(); docs.Clear(); code.Clear();
+   if (Drawing?.GetValue(__instance) is IWindowDrawing game && game is not ModFrame) Drawing.SetValue(__instance, new ModFrame(game));
+  }
  }
 
  [HarmonyPatch(typeof(Page_ModsConfig), "PostClose")]

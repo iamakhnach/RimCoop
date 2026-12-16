@@ -102,13 +102,14 @@ internal static class ModListLayout {
     return;
    }
    ModTheme.Skinned=true;
-   ModTheme.Fill(__0,ModTheme.Back,10f);
+   // The frame is the background already: painting it here would cover the close button, drawn before the page.
    var font=Text.Font;var color=GUI.color;
    var top=__0.y;
    Text.Font=GameFont.Medium;GUI.color=ModTheme.Text;
    Widgets.Label(new Rect(__0.x+4f,top+1f,90f,34f),"Mods".Translate());
    GUI.color=color;Text.Font=GameFont.Small;
-   float right=__0.xMax;
+   // The frame's close button closes the row.
+   float right=__0.xMax-42f;
    if(ModHooks.OpenCatalog!=null&&ModTheme.Flat(ModManager.HeaderButton(ref right,top,CoopUi.T("Catalog.Open")),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
    ModManager.Toolbar(__instance,ref right,top,()=>Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance))));
    string resolve="ResolveModOrder".Translate();
