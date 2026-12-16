@@ -48,6 +48,10 @@ internal static class AndromedaSupport {
  static Func<Building_WorkTable?>? drawnTable;
 
  static void BillTab() {
+  // The mod makes throwaway mechanoids to read their stats when a game starts or loads. Only the guest loads the
+  // colony on joining, so its id counters ran ahead: new things got other ids than on the host (orders on them
+  // found nothing, then the games drifted apart). Whatever such a pawn takes is given back, in any state.
+  harmony.Patch(Method(TypeNamed("NiceBillTab.StatMechanoidWorker"), "GetMechStats"), prefix: Own(nameof(StatPawnPrefix), Priority.First), finalizer: Own(nameof(StatPawnFinalizer), Priority.Last));
   var drawer = TypeNamed("NiceBillTab.TabBillsDrawer");
   selTable = AccessTools.PropertyGetter(typeof(ITab_Bills), "SelTable");
   var field = AccessTools.Field(drawer, "LastSelTable");
@@ -63,6 +67,17 @@ internal static class AndromedaSupport {
    harmony.Patch(m, prefix: Own(nameof(NewBillPrefix)), finalizer: Own(nameof(NewBillFinalizer)));
   harmony.Patch(Method(drawer, "InsertBill"), prefix: Own(nameof(InsertBillPrefix)));
   harmony.Patch(Method(drawer, "HandleBillDrop"), prefix: Own(nameof(DropPrefix)), finalizer: Own(nameof(DropFinalizer)));
+ }
+
+ static readonly FieldInfo[] idCounters = typeof(UniqueIDsManager).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(f => f.FieldType == typeof(int)).ToArray();
+
+ static void StatPawnPrefix(out int[]? __state) {
+  __state = Current.Game == null || Find.UniqueIDsManager == null ? null : idCounters.Select(f => (int)f.GetValue(Find.UniqueIDsManager)).ToArray();
+  Rand.PushState();
+ }
+ static void StatPawnFinalizer(int[]? __state) {
+  Rand.PopState();
+  if (__state != null) for (int i = 0; i < idCounters.Length; i++) idCounters[i].SetValue(Find.UniqueIDsManager, __state[i]);
  }
 
  static void TabPrefix(ITab_Bills __instance, out EditWatch.Scope? __state) {

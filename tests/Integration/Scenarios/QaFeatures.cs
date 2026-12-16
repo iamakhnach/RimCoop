@@ -506,6 +506,38 @@ internal static class QaFeatures {
    Verify = () => { var m = T("shelf") as IStorageGroupMember; return (m?.Group != null && m.Group.RenamableLabel == "QA group", "group=" + m?.Group?.RenamableLabel); },
    State = () => (T("shelf") as IStorageGroupMember)?.Group?.RenamableLabel ?? "-",
   });
+  // The forbid button of one selected item, then of two at once (the grid presses the grouped button once per item).
+  foreach (bool both in new[] { false, true }) {
+   string name = both ? "f-forbid-group" : "f-forbid-button";
+   f.Add(new Feature {
+    Name = name, Setup = "forbid",
+    Steps = new Func<string>[] { () => {
+     var items = (both ? new[] { "itemA", "itemB" } : new[] { "itemA" }).Select(k => T(k) as ThingWithComps ?? throw new Exception("no item: " + Err("forbid"))).ToList();
+     foreach (var i in items) if (i.IsForbidden(Faction.OfPlayer)) throw new Exception("already forbidden: " + Id(i));
+     Select(items.Cast<object>().ToArray());
+     var buttons = items.Select(i => GizmoInput.Track(i).OfType<Command_Toggle>().FirstOrDefault(c => c.hotKey == KeyBindingDefOf.Command_ItemForbid) ?? throw new Exception("no forbid button on " + i.def.defName)).ToList();
+     foreach (var i in items) GizmoInput.Track(i).ToList();   // the grid builds every selected object's buttons before a click
+     foreach (var b in buttons) b.ProcessInput(new Event());
+     return "pressed " + buttons.Count + " (kind " + GizmoInput.Classify(buttons[0]) + ")";
+    } },
+    Verify = () => { string got = ForbidState(both); return (got == (both ? "True,True" : "True"), "forbidden=" + got); },
+    State = () => ForbidState(both),
+   });
+  }
+  // The storage "link settings" button with two shelves selected.
+  f.Add(new Feature {
+   Name = "f-storage-link", Setup = "shelves",
+   Steps = new Func<string>[] { () => {
+    var shelves = new[] { "shelfA", "shelfB" }.Select(k => T(k) as Building_Storage ?? throw new Exception("no shelf: " + Err("shelves"))).ToList();
+    Select(shelves.Cast<object>().ToArray());
+    string label = "LinkStorageSettings".Translate().ToString();
+    var buttons = shelves.Select(x => GizmoInput.Track(x).OfType<Command_Action>().FirstOrDefault(c => c.defaultLabel == label) ?? throw new Exception("no link button")).ToList();
+    foreach (var b in buttons) b.ProcessInput(new Event());
+    return "pressed " + buttons.Count;
+   } },
+   Verify = () => { string got = LinkState(); return (got == "linked:2", got); },
+   State = () => LinkState(),
+  });
   f.Add(new Feature {
    Name = "f-mod-filter",
    Steps = new Func<string>[] { () => {
@@ -937,6 +969,12 @@ internal static class QaFeatures {
 
  static Pawn FirstColonist => Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).First();
 
+ static string ForbidState(bool both) => string.Join(",", (both ? new[] { "itemA", "itemB" } : new[] { "itemA" }).Select(k => T(k) is Thing t ? t.IsForbidden(Faction.OfPlayer).ToString() : "-"));
+ static string LinkState() {
+  var a = (T("shelfA") as IStorageGroupMember)?.Group; var b = (T("shelfB") as IStorageGroupMember)?.Group;
+  return a != null && ReferenceEquals(a, b) ? "linked:" + a.MemberCount : "apart";
+ }
+
  static Thing SpawnNear(ThingDef def, ThingDef? stuff, IntVec3 near, Faction? faction) {
   var thing = ThingMaker.MakeThing(def, def.MadeFromStuff ? stuff ?? GenStuff.DefaultStuffFor(def) : null);
   if (faction != null && def.CanHaveFaction) thing.SetFaction(faction);
@@ -1068,6 +1106,16 @@ internal static class QaFeatures {
     p.drafter.Drafted = true;
     return null;
    }
+   case "forbid":
+    foreach (var key in new[] { "itemA", "itemB" }) {
+     var item = SpawnNear(ThingDefOf.Steel, null, near, null);
+     item.SetForbidden(false, false);
+     ids[key] = item.thingIDNumber;
+    }
+    return null;
+   case "shelves":
+    foreach (var key in new[] { "shelfA", "shelfB" }) ids[key] = SpawnNear(Def("Shelf"), ThingDefOf.WoodLog, near, Faction.OfPlayer).thingIDNumber;
+    return null;
    case "shelf": ids["shelf"] = SpawnNear(Def("Shelf"), ThingDefOf.WoodLog, near, Faction.OfPlayer).thingIDNumber; return null;
    case "caravan": {
     var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
