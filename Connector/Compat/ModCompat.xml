@@ -553,8 +553,8 @@
   </mod>
   <mod packageId="lejunior4.HostageTaker" steamId="3711584147" status="Limited">
     <name>HostageTaker</name>
-    <note lang="Russian">Переговоры, выкуп и обмен пленными идут в своих окнах мода, которые меняют игру напрямую: вести их должен хост, у гостей после этого возможна перезагрузка колонии, а само окно — только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Negotiations, ransom and prisoner exchange use the mod's own windows that change the game directly: the host should run them; guests may reload the colony afterwards and see the window read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Переговоры, выкуп и обмен пленными идут в окнах мода: открывает и ведёт их только хост, общее время на это время стоит, после закрытия гости продолжают с игры хоста. Гость вместо окна видит сообщение. Разбор кода 16.12.2026 (RimCoop 0.71), в игре и в кооп не запускалось.</note>
+    <note lang="English">Negotiations, ransom and prisoner exchange use the mod's windows: only the host opens and runs them, the shared clock waits, and guests continue from the host's game when they close. A guest gets a message instead. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game or in co-op.</note>
   </mod>
   <mod packageId="ratys.madskills" steamId="731111514" status="CodeOnly">
     <name>Mad Skills</name>
