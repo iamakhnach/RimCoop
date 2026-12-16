@@ -453,7 +453,7 @@ internal static class ModManager {
   // over this window's layout, so it is skipped. RimCoop's verdict card takes its room before this.
   [HarmonyPriority(Priority.HigherThanNormal)]
   static bool Prefix(Page_ModsConfig __instance, Rect r, ModMetaData mod) {
-   if (mod == null || Prefs.DevMode || ModClassic.On || ModClassic.Capturing) return true;
+   if (mod == null || ModClassic.On || ModClassic.Capturing) return true;
    if (mod != shown) { shown = mod; scroll = Vector2.zero; }
    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
    Verse.Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
