@@ -464,6 +464,21 @@ internal static class PermitSync {
   return true;
  }
 
+ /// <summary>Whether this use is free is decided from the colony, never taken from the player's command.</summary>
+ static string? CheckCost(RoyalTitlePermitWorker_Targeted worker, RoyalTitlePermitDef def, Dictionary<string, FieldInfo> fields) {
+  if (!fields.TryGetValue("free", out var free) || !fields.TryGetValue("caller", out var callerField)) return null;
+  var faction = (fields.TryGetValue("faction", out var f) || fields.TryGetValue("calledFaction", out f) ? f.GetValue(worker) : null) as Faction;
+  var caller = callerField.GetValue(worker) as Pawn;
+  // A mod's worker without these keeps its own values.
+  if (faction == null || caller == null) return null;
+  var permit = caller.royalty?.GetPermit(def, faction);
+  if (permit == null) return "Order is no longer available: " + def.LabelCap;
+  bool isFree = !permit.OnCooldown;
+  if (!isFree && def.royalAid != null && caller.royalty!.GetFavor(faction) < def.royalAid.favorCost) return "Order is no longer available: " + def.LabelCap;
+  free.SetValue(worker, isFree);
+  return null;
+ }
+
  internal static string? Apply(Intent c) {
   var parts = (c.Option ?? "").Split('\u001e');
   if (parts.Length < 2) return "Invalid value";
@@ -479,6 +494,7 @@ internal static class PermitSync {
   } catch (Exception e) { return "The target no longer exists" + (Prefs.DevMode ? ": " + e.Message : ""); }
   var map = worker.GetType().GetField("map", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.FlattenHierarchy)?.GetValue(worker) as Map;
   if (map == null) return "Map no longer exists";
+  if (CheckCost(worker, def, fields) is string refused) return refused;
   LocalTargetInfo target = LocalTargetInfo.Invalid;
   var t = parts[1];
   if (t.StartsWith("#", StringComparison.Ordinal)) { var thing = EditAddress.FindThing(int.Parse(t.Substring(1), CultureInfo.InvariantCulture)); if (thing == null) return "The target no longer exists"; target = thing; }
