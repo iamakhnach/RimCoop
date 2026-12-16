@@ -1352,6 +1352,7 @@ public static partial class Session {
 				if (!lockExpectCheckpoint.TryGetValue(peer, out long activeRevision) || activeRevision != progress.checkpoint) return true;
 				if (progress.received > lockHost.Tick) throw new System.IO.InvalidDataException("Guest acknowledged an unpublished step");
 				sustainableByPeer[peer] = progress.sustainableTps;
+				queueByPeer[peer] = progress.received - progress.tick;
 				if (lockPeerKeys.TryGetValue(peer, out var peerKey) && lockHost.Ack(peerKey, progress.tick)) {
 					NoteStepAcked(peer, progress.tick);
 					peerAckTick[peer] = progress.tick;

@@ -356,6 +356,8 @@ public sealed class LockstepClient {
 public sealed class AdaptiveFlow {
  public const double SoftDriftSeconds = 0.25, HardDriftSeconds = 1.0;
  public const double SampleSeconds = 0.25, RecoverySeconds = 1, RecoveryStep = 1.15;
+ /// <summary>A guest backlog of this many seconds that does not shrink slows the host.</summary>
+ public const double QueueLimitSeconds = 0.4;
  public double RequestedTps { get; private set; }
  public double EffectiveTps { get; private set; }
  public int HardDriftLimit => Math.Max(1, (int)Math.Ceiling(RequestedTps * HardDriftSeconds));
@@ -380,14 +382,15 @@ public sealed class AdaptiveFlow {
  public static double GuestFrameBudgetMs(double settingMs, double behindSeconds) =>
   Math.Max(settingMs, Math.Min(CatchUpBudgetMs, settingMs + (behindSeconds - 0.05) * 250));
 
- double lastSample, stableSince = -1, smoothedDrift;
+ double lastSample, stableSince = -1, smoothedDrift, smoothedQueue;
  int pressureSamples;
 
- public double Sample(double now, double requestedTps, int drift, double sustainableTps, double reportDelayTicks = 0) {
+ public double Sample(double now, double requestedTps, int drift, double sustainableTps, double reportDelayTicks = 0, int guestQueue = 0) {
   if (requestedTps != RequestedTps) {
    RequestedTps = EffectiveTps = requestedTps;
    lastSample = now;
    smoothedDrift = Math.Max(0, drift - reportDelayTicks);
+   smoothedQueue = Math.Max(0, guestQueue);
    stableSince = -1;
    pressureSamples = 0;
   }
@@ -400,13 +403,21 @@ public sealed class AdaptiveFlow {
   bool cpuLimited = sustainableTps > 0 && sustainableTps < EffectiveTps * 0.95;
   // A large lag that does not shrink counts too: a guest can be too slow without the lag growing any further.
   bool stuck = smoothedDrift >= softLimit * 2 && smoothedDrift > prior - softLimit * 0.1;
-  bool pressure = drift >= HardDriftLimit || (smoothedDrift >= softLimit && (rising || cpuLimited)) || stuck;
+  // The guest's own unplayed ticks, whatever the ping. Counted in seconds at the current rate: the limits above are
+  // ticks of the requested speed, so a slow guest could stay well over a second behind on x3 without reaching them.
+  // The limit is above the backlog at which the guest already spends its whole catch-up budget (GuestFrameBudgetMs).
+  double priorQueue = smoothedQueue;
+  smoothedQueue = priorQueue * 0.6 + Math.Max(0, guestQueue) * 0.4;
+  double queueLimit = Math.Max(8, EffectiveTps * QueueLimitSeconds);
+  bool queued = smoothedQueue >= queueLimit && smoothedQueue > priorQueue - EffectiveTps * 0.025;
+  bool pressure = queued || drift >= HardDriftLimit || (smoothedDrift >= softLimit && (rising || cpuLimited)) || stuck;
   pressureSamples = pressure ? pressureSamples + 1 : 0;
   if (pressureSamples >= 2) {
    EffectiveTps = Math.Max(Math.Min(1, requestedTps), EffectiveTps * 0.85);
    pressureSamples = 0;
   }
-  if (drift >= HardDriftLimit || smoothedDrift > softLimit * 0.75 || cpuLimited) stableSince = -1;
+  if (drift >= HardDriftLimit || smoothedDrift > softLimit * 0.75 || cpuLimited
+   || smoothedQueue > queueLimit * 0.75) stableSince = -1;
   else if (stableSince < 0) stableSince = now;
   else if (now - stableSince >= RecoverySeconds) EffectiveTps = Math.Min(requestedTps, EffectiveTps * RecoveryStep);
   return EffectiveTps;

@@ -35,6 +35,7 @@ internal static class Program
 		Test("adaptive pacing ignores a spike and backs off under sustained drift", AdaptivePacing);
 		Test("a guest behind on x3 spends more of the frame and catches up", GuestCatchUp);
 		Test("a lag that stops growing still slows the host", SteadyLagSlowsDown);
+		Test("a guest queue that stays slows the host, a draining one does not", GuestQueueSlowsHost);
 		Test("ordered commits preserve one million modeled ticks with different TPS and delays", DelayedCommitMatrix);
 		Test("digest schedule fires every interval", DigestScheduleWorks);
 		Test("filth snapshot round-trips", FilthRoundTrip);
@@ -365,6 +366,22 @@ internal static class Program
 		Check(rtt.Value == 80, "backlogged probes replaced the link round trip");
 		for (int i = 0; i < 4; i++) rtt.Add(200);
 		Check(rtt.Value == 200, "an old round trip never expired");
+	}
+
+	static void GuestQueueSlowsHost()
+	{
+		// 150 ticks of lag stay under the lag limits of x3; only the guest's own queue shows they are not the link.
+		var link = new AdaptiveFlow();
+		var queue = new AdaptiveFlow();
+		for (int i = 0; i <= 8; i++) {
+			link.Sample(i * 0.25, 360, 150, 700);
+			queue.Sample(i * 0.25, 360, 150, 700, 0, 150);
+		}
+		Check(link.EffectiveTps == 360, "lag without a guest queue reduced speed");
+		Check(queue.EffectiveTps < 360, "a standing guest queue did not reduce speed");
+		var draining = new AdaptiveFlow();
+		for (int i = 0; i <= 8; i++) draining.Sample(i * 0.25, 360, 0, 700, 0, 400 - i * 30);
+		Check(draining.EffectiveTps == 360, "a draining queue reduced speed");
 	}
 
 	static void DelayedCommitMatrix()

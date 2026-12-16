@@ -13,6 +13,8 @@ public static partial class Session {
  const double ProgressReportSeconds = 0.1;
  static AdaptiveFlow flow = new AdaptiveFlow();
  static readonly Dictionary<Peer, int> sustainableByPeer = new Dictionary<Peer, int>();
+ /// <summary>Ticks each guest has received and not yet played, from its last report.</summary>
+ static readonly Dictionary<Peer, int> queueByPeer = new Dictionary<Peer, int>();
  static double lastGuestProgress;
  static double clockSampleAt = -1, actualTps, tickCostMs;
  static int clockSampleTick;
@@ -82,7 +84,7 @@ public static partial class Session {
   if (host != null) { int slowest = host.SlowestAck, drop = 0; while (drop < issuedAt.Count && issuedAt[drop].Key < slowest) drop++; if (drop > 0) issuedAt.RemoveRange(0, drop); }
  }
 
- static void ForgetPeerDelay(Peer peer) { peerDelay.Remove(peer); sustainableByPeer.Remove(peer); }
+ static void ForgetPeerDelay(Peer peer) { peerDelay.Remove(peer); sustainableByPeer.Remove(peer); queueByPeer.Remove(peer); }
 
  // ---- host: waiting for a slow guest ---------------------------------------------------------
 
@@ -117,7 +119,7 @@ public static partial class Session {
  }
  static void ClearStepTiming() {
   issuedAt.Clear(); peerAckTick.Clear(); slowGuestName = ""; slowGuestSeconds = 0;
-  flow = new AdaptiveFlow(); sustainableByPeer.Clear();
+  flow = new AdaptiveFlow(); sustainableByPeer.Clear(); queueByPeer.Clear();
   foreach (var gone in peerDelay.Keys.Where(p => !p.Connected).ToList()) peerDelay.Remove(gone);
   clockSampleAt = -1; actualTps = tickCostMs = 0; clockStatus = "";
  }
@@ -137,8 +139,11 @@ public static partial class Session {
   foreach (var peer in guests)
    if (peer.Connected && peerAckTick.TryGetValue(peer, out int tick) && tick == host.SlowestAck)
     rttMs = Math.Max(rttMs, peer.BaseRttMs);
+  int queued = 0;
+  foreach (var peer in guests)
+   if (peer.Connected && !lockWaiting.Contains(peer) && queueByPeer.TryGetValue(peer, out int waiting)) queued = Math.Max(queued, waiting);
   double result = flow.Sample(Time.realtimeSinceStartupAsDouble, requested, host.Tick - host.SlowestAck, sustainable,
-   AdaptiveFlow.ReportDelayTicks(flow.EffectiveTps, requested, rttMs, ProgressReportSeconds));
+   AdaptiveFlow.ReportDelayTicks(flow.EffectiveTps, requested, rttMs, ProgressReportSeconds), queued);
   // A smaller window only stops new grants. Previously sealed steps remain valid.
   host.Window = flow.HardDriftLimit;
   return result;
