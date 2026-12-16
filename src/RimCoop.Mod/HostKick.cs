@@ -28,7 +28,7 @@ public static partial class Session {
   if (index < 1 || index > live.Count) return;
   var peer = live[index - 1];
   if (NameOf(peer) != name) return;   // the list changed while the question was open
-  if (peer.GuestKey.Length > 0 && server != null) server.Kicked[peer.GuestKey] = 0;
+  if (peer.GuestKey.Length > 0 && server != null) { server.Kicked[peer.GuestKey] = 0; HostAdmission.Forget(peer.GuestKey); }
   if (peer.Source.Length > 0 && server != null) server.Kicked["from:" + peer.Source] = 0;
   CoopLog.Write("SESSION", "The host removed player \"" + name + "\" from the session.");
   try { peer.Send(Kind.Kick, Wire.Payload(w => Wire.Text(w, ""))); } catch { }

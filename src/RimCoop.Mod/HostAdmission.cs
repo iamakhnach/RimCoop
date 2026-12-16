@@ -50,6 +50,9 @@ internal static class HostAdmission {
 
  internal static void ForgetAll() { KnownList.Clear(); SaveKnown(); }
 
+ /// <summary>A removed player is a stranger again: no code-free entry in later sessions.</summary>
+ internal static void Forget(string key) { if (KnownList.RemoveAll(k => k.Key == key) > 0) SaveKnown(); }
+
  // ---- host ----
 
  internal static void Attach(Listener server) {
