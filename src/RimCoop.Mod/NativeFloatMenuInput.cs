@@ -74,6 +74,12 @@ internal static class NativeFloatMenuInput {
   var options = FloatMenuMakerMap.GetOptions(pawns, click, out _);
   if (options.Count != c.Target || c.Value < 0 || c.Value >= options.Count) return "Order menu differs on this peer (" + options.Count + " vs " + c.Target + " options)";
   var option = options[c.Value];
+  // The same count with another order or content: the order goes by its name, never by the place alone.
+  if (Clip(option.Label) != c.Def) {
+   var named = options.Where(o => Clip(o.Label) == c.Def).ToList();
+   if (named.Count != 1) return "This order changed before it was chosen; open the menu again";
+   option = named[0];
+  }
   if (option.Disabled || option.action == null) return "Order is no longer available: " + option.Label;
   option.Chosen(true, null);
   return null;

@@ -262,6 +262,13 @@ internal static class GizmoInput {
    if (replay.OptionLabel.StartsWith(NativeGizmoMenus.KeyTag, StringComparison.Ordinal)) {
     int byKey = NativeGizmoMenus.FindByKey(options, replay.OptionLabel.Substring(NativeGizmoMenus.KeyTag.Length));
     if (byKey >= 0) replay.Option = byKey;
+    // None or several options do that: the place counts only while the option there still does it.
+    else if (replay.Option < 0 || replay.Option >= options.Count || NativeGizmoMenus.OptionKey(options[replay.Option]) != replay.OptionLabel.Substring(NativeGizmoMenus.KeyTag.Length))
+     return "The button's menu differs on this peer";
+   } else if (replay.OptionLabel.Length > 0 && (replay.Option < 0 || replay.Option >= options.Count || (options[replay.Option].Label ?? "") != replay.OptionLabel)) {
+    var named = options.FindAll(o => (o.Label ?? "") == replay.OptionLabel);
+    if (named.Count != 1) return "The button's menu differs on this peer";
+    replay.Option = options.IndexOf(named[0]);
    }
    if (replay.Option < 0 || replay.Option >= options.Count) return "The button's menu differs on this peer";
    var option = options[replay.Option];

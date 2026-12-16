@@ -380,9 +380,14 @@ internal static class WorldMenuSync {
   if (caravan == null || p.Length != 2) return "The target no longer exists";
   var wo = Find.WorldObjects.AllWorldObjects.FirstOrDefault(o => o.ID.ToString(System.Globalization.CultureInfo.InvariantCulture) == p[0]);
   if (wo == null) return "The target no longer exists";
-  var option = wo.GetFloatMenuOptions(caravan).ElementAtOrDefault(int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture));
-  // Labels are in each player's language, so only the place in the list identifies the option.
-  if (option == null) return "Order menu differs on this peer (" + c.Def + ")";
+  var options = wo.GetFloatMenuOptions(caravan).ToList();
+  var option = options.ElementAtOrDefault(int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture));
+  // The list may have changed while the menu was open: the name must still match (all players share one language).
+  if (option == null || (option.Label ?? "") != c.Def) {
+   var named = options.Where(o => (o.Label ?? "") == c.Def).ToList();
+   if (named.Count != 1) return "This order changed before it was chosen; open the menu again";
+   option = named[0];
+  }
   if (option.Disabled || option.action == null) return "This choice is no longer available";
   option.action();
   return null;
