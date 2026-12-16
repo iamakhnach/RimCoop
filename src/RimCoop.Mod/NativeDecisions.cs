@@ -82,8 +82,14 @@ internal static class Decisions {
 #endif
  }
 
+ /// <summary>A naming window is typed into, so one player at a time holds it; the first in the shared queue wins.</summary>
+ static bool Exclusive(string key) => key.StartsWith("name:", StringComparison.Ordinal) || key.StartsWith("pawnname:", StringComparison.Ordinal);
+
+ /// <summary>Another player holds this window: it cannot be opened here until they close it.</summary>
+ internal static bool TakenByAnother(string key) => Exclusive(key) && PresenceOf(key) is { Local: false };
+
  internal static void Open(Pending p) {
-  if (Find.WindowStack.IsOpen(p.Window)) return;
+  if (Find.WindowStack.IsOpen(p.Window) || TakenByAnother(p.Key)) return;
   Find.WindowStack.Add(p.Window);
  }
 
@@ -132,6 +138,15 @@ internal static class Decisions {
   if (parts[0] == "open") {
    // Stale: the decision was answered before this player's window was announced.
    if (key.StartsWith("sim:", StringComparison.Ordinal) && !IsPending(key) && !DialogSync.SimDialogOpenable(key)) return null;
+   // Two players pressed "open" together: the second one's window closes again.
+   if (Exclusive(key) && presence.TryGetValue(key, out var held) && held.Scope != c.Scope) {
+    if (Session.IsLocalScope(c.Scope))
+     foreach (var p2 in pending.Where(p => p.Key == key && Find.WindowStack.IsOpen(p.Window)).ToList()) {
+      p2.Window.Close(false);
+      Messages.Message(CoopUi.T("IsAnswering", held.Player), MessageTypeDefOf.RejectInput, false);
+     }
+    return null;
+   }
    presence[key] = new Presence { Player = c.Def, Label = parts.Length > 2 ? parts[2] : "", Scope = c.Scope, Local = Session.IsLocalScope(c.Scope) };
   } else if (presence.TryGetValue(key, out var p) && p.Scope == c.Scope) presence.Remove(key);
 #if RIMCOOP_QA
@@ -341,7 +356,7 @@ public sealed class CoopDecisionsWindow : Window {
    var who = Decisions.PresenceOf(p.Key);
    string note = who != null && !who.Local ? "  — " + CoopUi.T("IsAnswering", who.Player) : "";
    Widgets.Label(new Rect(0f, y + 3f, rect.width - 76f, Row), (Session.Localize(p.Label) + note).Truncate(rect.width - 80f));
-   if (!Find.WindowStack.IsOpen(p.Window) && Widgets.ButtonText(new Rect(rect.width - 70f, y, 70f, Row - 4f), CoopUi.T("Open"))) Decisions.Open(p);
+   if (!Find.WindowStack.IsOpen(p.Window) && !Decisions.TakenByAnother(p.Key) && Widgets.ButtonText(new Rect(rect.width - 70f, y, 70f, Row - 4f), CoopUi.T("Open"))) Decisions.Open(p);
    y += Row;
   }
   // Another player's window: the row opens a copy of it (to watch, or the shared trade window).
