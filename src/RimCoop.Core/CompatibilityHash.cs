@@ -67,7 +67,9 @@ public static class CompatibilityHash {
    }
    var settings=settingsFiles!=null?settingsFiles.Where(e=>File.Exists(e.Value)).OrderBy(e=>e.Key,StringComparer.Ordinal).ToList()
     :(Directory.Exists(settingsFolder)?Directory.EnumerateFiles(settingsFolder,"*",SearchOption.TopDirectoryOnly).Where(p=>Path.GetFileName(p).StartsWith("Mod_",StringComparison.OrdinalIgnoreCase)&&Path.GetFileName(p).IndexOf("RimCoop",StringComparison.OrdinalIgnoreCase)<0&&string.Equals(Path.GetExtension(p),".xml",StringComparison.OrdinalIgnoreCase)).Select(p=>new KeyValuePair<string,string>(Path.GetFileName(p),p)).OrderBy(e=>e.Key,StringComparer.Ordinal).ToList():new List<KeyValuePair<string,string>>());
-   writer.Write(settings.Count);foreach(var e in settings){var d=ContentDigest(e.Value);writer.Write(e.Key);writer.Write(d);report?.Add("settings "+e.Key+" "+d.Substring(0,12));}
+   // Keys and passwords are each player's own: the settings are compared without them.
+   var compared=settings.Select(e=>new KeyValuePair<string,string?>(e.Key,SecretSettings.Digest(File.ReadAllBytes(e.Value)))).Where(e=>e.Value!=null).ToList();
+   writer.Write(compared.Count);foreach(var e in compared){var d=e.Value!;writer.Write(e.Key);writer.Write(d);report?.Add("settings "+e.Key+" "+d.Substring(0,12));}
    if(settingsValues!=null)foreach(var e in settingsValues.OrderBy(e=>e.Key,StringComparer.Ordinal)){string d;using(var sha=SHA256.Create())d=BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(e.Value))).Replace("-","");writer.Write("value:"+e.Key);writer.Write(d);report?.Add("settings "+e.Key+" "+d.Substring(0,12)+" ("+e.Value+")");}report?.AddRange(fileLines);writer.Flush();data.Position=0;using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(data)).Replace("-","");
   }
  }

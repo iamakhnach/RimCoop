@@ -84,7 +84,28 @@ Check("native game checkpoint rejects reordered chunks",()=>{var frames=GameChec
 Check("native game checkpoint rejects checksum mismatch",()=>{var frames=GameCheckpointWire.Encode(11,new byte[]{1,2,3,4});var payload=(byte[])frames[1].Payload.Clone();payload[payload.Length-1]^=1;frames[1].Payload=payload;var receiver=new GameCheckpointReceiver();receiver.Accept(frames[0]);receiver.Accept(frames[1]);Reject(()=>receiver.Accept(frames[2]));});
 Check("a last message is written before the connection closes",()=>{for(int i=0;i<50;i++){var sink=new SinkStream();bool closed=false;var peer=new Peer(sink,()=>{closed=true;sink.Unblock();});peer.SendAndClose(Kind.Error,Wire.Payload(w=>Wire.Text(w,"why")));peer.Send(Kind.Ping,Array.Empty<byte>());Assert(SpinWait.SpinUntil(()=>closed,2000));var bytes=new MemoryStream(sink.Written);var frame=Wire.Read(bytes);while(frame.Kind!=Kind.Error)frame=Wire.Read(bytes);Assert(Wire.Decode(frame.Payload,r=>Wire.Text(r))=="why"&&bytes.Position==bytes.Length);}});
 Check("chat, pings and presence need no host permission",()=>{Intent Dialog(int op)=>new Intent{Id=1,Action=ActionKind.Dialog,Value=op};foreach(int op in new[]{AuthorityPolicy.DialogPresence,AuthorityPolicy.DialogChat,AuthorityPolicy.DialogPing})Assert(AuthorityPolicy.Allows(Dialog(op),false,false,false));Assert(!AuthorityPolicy.Allows(Dialog(0),true,true,false));});
-Check("settings files with keys are not handed out",()=>{ModSettingsFile File(string xml)=>new ModSettingsFile{Key="k",Content=Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(xml))};Assert(ModSettingsSync.LooksSecret(File("<SettingsBlock><apiKey>sk-1</apiKey></SettingsBlock>")));Assert(ModSettingsSync.LooksSecret(File("<a><discordWebhook>https://x</discordWebhook></a>")));Assert(!ModSettingsSync.LooksSecret(File("<a><apiKey></apiKey><maxTokens>5</maxTokens><speed>2</speed></a>")));Assert(ModSettingsSync.LooksSecret(File("<a><OpenAIKey>abcd1234abcd1234abcd</OpenAIKey></a>")));Assert(ModSettingsSync.LooksSecret(File("<a><token>abcd1234abcd1234abcd</token></a>")));Assert(ModSettingsSync.LooksSecret(File("<a><keys><li>openai</li></keys><values><li>sk-abcdefghijklmnop1234</li></values></a>")));Assert(!ModSettingsSync.LooksSecret(File("<a><toggleKey>LeftShift</toggleKey><hotkey>Alpha1</hotkey><defKey>VFE_PowerGenerator</defKey></a>")));Assert(ModSettingsSync.LooksSecret(File("<a><service>q7Rk2Lm9Xb4Tn8Wc1Zp6Hd3F</service></a>")));Assert(ModSettingsSync.LooksSecret(File("<a><values><li>3f9a1c7e5b2d4f8a9c0e1b6d7a2f4c8e</li></values></a>")));Assert(!ModSettingsSync.LooksSecret(File("<a><li>VFE_PowerGenerator2</li><li>Gun_AssaultRifle_Mk2_Tier3</li><name>RimWorld15CompatibilityPatch2</name><id>12345678901234567890</id><mod>brrainz.achtung.steam1234567</mod></a>")));});
+Check("settings are copied without keys, and each player keeps their own",()=>{
+ byte[] B(string xml)=>System.Text.Encoding.UTF8.GetBytes(xml);string T(byte[] x)=>System.Text.Encoding.UTF8.GetString(x);
+ var host=B("<S><M><speed>2</speed><OpenAIKey>abcd1234abcd1234abcd</OpenAIKey><service>q7Rk2Lm9Xb4Tn8Wc1Zp6Hd3F</service><keys><li>openai password</li></keys><values><li>hunter2</li></values></M></S>");
+ var cut=new System.Collections.Generic.List<string>();var sent=SecretSettings.Strip(host,cut)!;
+ Assert(cut.Count==3&&T(sent).Contains("<speed>2</speed>")&&!T(sent).Contains("abcd1234")&&!T(sent).Contains("q7Rk2")&&!T(sent).Contains("hunter2"));
+ Assert(SecretSettings.Digest(sent)==SecretSettings.Digest(host));
+ var guest=B("<S>\r\n <M>\r\n  <speed>9</speed>\r\n  <OpenAIKey>zzzz9999zzzz9999zzzz</OpenAIKey>\r\n </M>\r\n</S>");
+ var merged=SecretSettings.KeepOwn(sent,guest);
+ Assert(T(merged).Contains("zzzz9999")&&T(merged).Contains("<speed>2</speed>")&&SecretSettings.Digest(merged)==SecretSettings.Digest(host));
+ var only=SecretSettings.OnlySecrets(guest)!;Assert(T(only).Contains("zzzz9999")&&!T(only).Contains("speed")&&SecretSettings.Digest(only)==null);
+ var plain=B("<S><showSecretPassages>False</showSecretPassages><secretCount>5</secretCount><toggleKey>LeftShift</toggleKey><li>VFE_PowerGenerator2</li><name>RimWorld15CompatibilityPatch2</name><id>12345678901234567890</id><guid>3f9a1c7e-5b2d-4f8a-9c0e-1b6d7a2f4c8e</guid></S>");
+ Assert(ReferenceEquals(SecretSettings.Strip(plain),plain));
+ // A dictionary's secret goes back under its own name, wherever that name stands in the host's file.
+ var hostMap=SecretSettings.Strip(B("<S><keys><li>colour</li><li>api_key</li></keys><values><li>red</li><li>hostsecret</li></values></S>"))!;
+ var ownMap=B("<S><keys><li>api_key</li><li>colour</li></keys><values><li>mysecret</li><li>blue</li></values></S>");
+ Assert(T(SecretSettings.KeepOwn(hostMap,ownMap)).Contains("<values><li>red</li><li>mysecret</li></values>"));
+ // A block holding only a key: the host need not have it, and the settings still match after it is put back.
+ var bare=B("<S><speed>2</speed></S>");var nested=B("<S><speed>9</speed><net Class=\"N\"><password>own</password></net></S>");
+ var back=SecretSettings.KeepOwn(bare,nested);
+ Assert(T(back).Contains("<net Class=\"N\"><password>own</password></net>")&&SecretSettings.Digest(back)==SecretSettings.Digest(bare));
+ Assert(SecretSettings.IsSecret("discordWebhook","https://x")&&SecretSettings.IsSecret("x","ghp_abcdefghijklmnopqrstu")&&!SecretSettings.IsSecret("apiKey",""));
+});
 Check("a small frame cannot unpack without limit",()=>{var ms=new MemoryStream();using(var gz=new System.IO.Compression.GZipStream(ms,System.IO.Compression.CompressionLevel.Optimal,true))using(var w=new BinaryWriter(gz)){w.Write("modlist-1");w.Write(new string('a',ModListWire.MaxListUnpacked+1));}bool refused=false;try{ModListWire.Decode(ms.ToArray());}catch(InvalidDataException){refused=true;}Assert(refused);});
 Check("a report line loses addresses and ids",()=>{foreach(var line in new[]{"Connecting to home.example.org:25555","joining 192.168.1.5:25555","peer fe80::1a2b:3c4d","peer 2001:db8:0:1:2:3:4:5","steam:76561198000000001 left"})Assert(Redact.Line(line)!=line&&!Redact.Line(line).Contains("example")&&!Redact.Line(line).Contains("db8")&&!Redact.Line(line).Contains("fe80")&&!Redact.Line(line).Contains("7656"));Assert(Redact.Line("12:34:56.789 | CoopMod::Update ran")=="12:34:56.789 | CoopMod::Update ran");});
 Check("older colony copies are moved aside, not deleted",()=>{string dir=Path.Combine(Path.GetTempPath(),"rimcoop-shelf-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(dir);try{for(int i=0;i<7;i++){string f=Path.Combine(dir,"RimCoop Town 2026-12-16 10-0"+i+".rws");File.WriteAllText(f,"x");File.SetLastWriteTimeUtc(f,DateTime.UtcNow.AddMinutes(i-10));}File.WriteAllText(Path.Combine(dir,"My save.rws"),"x");File.WriteAllText(Path.Combine(dir,"RimCoop mine.rws"),"x");Assert(BackupShelf.Tidy(dir)==2&&Directory.GetFiles(dir).Length==7&&File.Exists(Path.Combine(dir,BackupShelf.Folder,"RimCoop Town 2026-12-16 10-00.rws"))&&BackupShelf.Tidy(dir)==0);}finally{Directory.Delete(dir,true);}});
@@ -589,7 +610,7 @@ Check("taking the host's settings keeps a backup of the player's file", () => {
   string path = Path.Combine(root.FullName, "Mod_ab_Settings.xml");
   File.WriteAllText(path, "<guest/>");
   var bytes = Encoding.UTF8.GetBytes("<host/>");
-  var host = new ModSettingsFile { Key = "a.b/Settings", Hash = Convert.ToHexString(SHA256.HashData(bytes)).Substring(0, 12), Content = Convert.ToBase64String(bytes) };
+  var host = new ModSettingsFile { Key = "a.b/Settings", Hash = SecretSettings.Digest(bytes)!.Substring(0, 12), Content = Convert.ToBase64String(bytes) };
   string? backup = ModSettingsSync.Apply(path, host);
   Assert(File.ReadAllText(path) == "<host/>" && backup != null && File.ReadAllText(backup) == "<guest/>");
   File.Delete(path);

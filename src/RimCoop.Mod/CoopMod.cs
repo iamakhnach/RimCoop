@@ -163,7 +163,6 @@ public static partial class Session {
   var frames=new List<byte[]>();
   if(LocalModList==null)return frames;
   foreach(var f in LocalModList.Settings){try{
-   if(ModSettingsSync.LooksSecret(f)){CoopLog.Write("NET","Mod settings \""+f.Key+"\" seem to hold a key or password and are not sent to guests.");continue;}
    var b=ModListWire.EncodeSettingsFile(f);if(b!=null)frames.Add(b);}catch{}}
   return frames;
  }
@@ -176,7 +175,7 @@ public static partial class Session {
   }
   // Settings of mods that keep them outside Mod_*.xml (HugsLib's shared file): only the ones that change the game.
   values=new List<KeyValuePair<string,string>>();
-  if(ModHooks.SharedSettings!=null)values.AddRange(ModHooks.SharedSettings());
+  if(ModHooks.SharedSettings!=null)values.AddRange(ModHooks.SharedSettings().Where(v=>!SecretSettings.IsSecret(v.Key,v.Value)));
   // Names and generated texts are built by the language's own rules, so the players must use the same one.
   values.Add(new KeyValuePair<string,string>(ModListDiff.LanguageKey,GameLanguage()));
  }

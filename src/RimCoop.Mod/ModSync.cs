@@ -48,7 +48,14 @@ public static partial class Session {
   foreach (var s in settingsFiles) {
    if (!settingHashes.TryGetValue(s.Key, out var hash)) continue;
    string content = "";
-   try { var fi = new FileInfo(s.Value); if (fi.Exists && fi.Length <= 8 * 1024 * 1024) content = Convert.ToBase64String(File.ReadAllBytes(s.Value)); } catch { }
+   try { var fi = new FileInfo(s.Value); if (fi.Exists && fi.Length <= 8 * 1024 * 1024) {
+     // Keys and passwords are cut out here: nothing that leaves this computer is made from the whole file.
+     var cut = new List<string>();
+     var bytes = SecretSettings.Strip(File.ReadAllBytes(s.Value), cut);
+     if (bytes != null) content = Convert.ToBase64String(bytes);
+     if (bytes == null) CoopLog.Write("NET", "Mod settings \"" + s.Key + "\" cannot be read and seem to hold a key: not sent to other players.");
+     else if (cut.Count > 0) CoopLog.Write("NET", "Mod settings \"" + s.Key + "\": these keys or passwords are not sent to other players: " + string.Join(", ", cut.Distinct()) + ".");
+    } } catch { }
    info.Settings.Add(new ModSettingsFile { Key = s.Key, Hash = hash, Content = content });
   }
   info.Values.AddRange(values);
