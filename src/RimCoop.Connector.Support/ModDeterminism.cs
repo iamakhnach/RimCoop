@@ -54,6 +54,7 @@ internal static class ModDeterminism {
   Add(AccessTools.Method(typeof(System.Random), nameof(System.Random.Next), new[] { typeof(int) }), nameof(DeterminismShim.SystemNextMax));
   Add(AccessTools.Method(typeof(System.Random), nameof(System.Random.Next), new[] { typeof(int), typeof(int) }), nameof(DeterminismShim.SystemNextRange));
   Add(AccessTools.Method(typeof(System.Random), nameof(System.Random.NextDouble)), nameof(DeterminismShim.SystemNextDouble));
+  Add(AccessTools.Method(typeof(System.Random), nameof(System.Random.NextSingle)), nameof(DeterminismShim.SystemNextSingle));
   Add(AccessTools.Method(typeof(System.Random), nameof(System.Random.NextBytes), new[] { typeof(byte[]) }), nameof(DeterminismShim.SystemNextBytes));
   Add(AccessTools.PropertyGetter(typeof(Time), nameof(Time.time)), nameof(DeterminismShim.TimeTime));
   Add(AccessTools.PropertyGetter(typeof(Time), nameof(Time.unscaledTime)), nameof(DeterminismShim.TimeUnscaled));
@@ -172,6 +173,8 @@ public static class DeterminismShim {
  public static int SystemNextMax(System.Random r, int max, int site) => Shared ? (max <= 0 ? 0 : (int)(Unit(site) * max)) : r.Next(max);
  public static int SystemNextRange(System.Random r, int min, int max, int site) => Shared ? (max <= min ? min : min + (int)(Unit(site) * ((long)max - min))) : r.Next(min, max);
  public static double SystemNextDouble(System.Random r, int site) => Shared ? Unit(site) : r.NextDouble();
+ // The top 24 bits: rounding Unit() to float could give 1.
+ public static float SystemNextSingle(System.Random r, int site) => Shared ? (Next(site) >> 40) * (1f / (1 << 24)) : r.NextSingle();
  public static void SystemNextBytes(System.Random r, byte[] buffer, int site) {
   if (!Shared) { r.NextBytes(buffer); return; }
   for (int i = 0; i < buffer.Length; i++) buffer[i] = (byte)(Next(site) & 0xFF);
