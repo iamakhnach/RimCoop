@@ -12,7 +12,6 @@ public static class DesignationOrders {
  }}
  public static string? Apply(Intent c,Map map){
   if(map!=Find.CurrentMap)return "Host changed map; wait for its new view";
-  if(DebugSettings.godMode)return "Remote colony orders are disabled in god mode";
   var task=(ColonyTask)c.Value;var designator=Create(task);if(designator==null)return "Unknown colony order";
   var reason=ApplyOne(designator,c.Target!=0?new BatchTarget{Thing=c.Target}:new BatchTarget{X=c.X,Z=c.Z},map);
   if(reason==null)designator.Finalize(true);return reason;
@@ -20,7 +19,6 @@ public static class DesignationOrders {
  // A grouped drag: one designator for all targets, finalized once. Succeeds if any target was accepted.
  public static string? ApplyMany(Intent c,Map map){
   if(map!=Find.CurrentMap)return "Host changed map; wait for its new view";
-  if(DebugSettings.godMode)return "Remote colony orders are disabled in god mode";
   System.Collections.Generic.List<BatchTarget> targets;try{targets=TargetList.Decode(c.Option);}catch(System.IO.InvalidDataException){return "Invalid target list";}
   var task=(ColonyTask)c.Value;
   if(task==ColonyTask.MarkAdd||task==ColonyTask.MarkRemove)return ApplyMarks(c.Def,task==ColonyTask.MarkAdd,targets,map);

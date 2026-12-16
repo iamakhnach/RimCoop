@@ -19,7 +19,6 @@ public static class ZoneOrders {
  }
  public static string? Apply(Intent c,Map map){
   if(map!=Find.CurrentMap)return "Host changed map; wait for its new view";
-  if(DebugSettings.godMode)return "Remote colony orders are disabled in god mode";
   if(!Enum.IsDefined(typeof(ZoneAction),c.Value))return "Unknown zone action";
   var action=(ZoneAction)c.Value;var zone=map.zoneManager.AllZones.FirstOrDefault(z=>z.ID+1==c.Target);
   if(action==ZoneAction.Stockpile||action==ZoneAction.Growing||action==ZoneAction.Expand||action==ZoneAction.Shrink){

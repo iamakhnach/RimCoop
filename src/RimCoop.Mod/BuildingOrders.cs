@@ -46,7 +46,7 @@ public static class BuildingOrders {
    foreach(var o in Owners(map).Where(o=>Visible(o,map)&&Store(o)!=null))s.Sources.Add(new StorageChoice{Key=keys.Get(o),Label=o is Building building?building.LabelCap+" #"+building.thingIDNumber:((Zone_Stockpile)o).label});
   }return s;
  }
- public static string? Apply(Intent c,Map map){Reply=null;if(map!=Find.CurrentMap)return "Host changed map; reopen settings";if(DebugSettings.godMode)return "Remote settings unavailable in god mode";keys.Retain(Find.Maps.SelectMany(m=>Owners(m).Concat(m.mapPawns.AllPawnsSpawned.Cast<object>())));object? owner;
+ public static string? Apply(Intent c,Map map){Reply=null;if(map!=Find.CurrentMap)return "Host changed map; reopen settings";keys.Retain(Find.Maps.SelectMany(m=>Owners(m).Concat(m.mapPawns.AllPawnsSpawned.Cast<object>())));object? owner;
   if((BuildingAction)c.Value==BuildingAction.Inspect){if(c.X!=0&&c.X!=1)return "Unknown building target";owner=c.X==1?(object?)map.zoneManager.AllZones.OfType<Zone_Stockpile>().FirstOrDefault(z=>z.ID+1==c.Target):map.listerBuildings.allBuildingsColonist.FirstOrDefault(b=>b.thingIDNumber==c.Target);}
   else owner=keys.Resolve(c.Def,Owners(map));
   if(owner==null||!Owners(map).Contains(owner)||!Visible(owner,map))return "Building or stockpile is absent, hidden or belongs to another world";
