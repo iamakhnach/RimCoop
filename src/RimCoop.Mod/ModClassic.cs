@@ -6,6 +6,7 @@ using HarmonyLib;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.Sound;
 
 namespace RimCoop {
 /// <summary>
@@ -40,25 +41,60 @@ internal static class ModClassic {
   }
  }
 
- // The panel has its own folder button, so the game's entry for the same (Windows only) is left out of the menu.
+ // What the panel already has as a button is left out of the menu. A menu left with one entry is not needed: the
+ // panel shows that entry as its button (Known), found by running the copy unseen (Peek).
  [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
- static class NoSecondFolder {
-  static void Prefix(Window window) {
-   if (!Capturing || !(window is FloatMenu menu) || !(Options?.GetValue(menu) is List<FloatMenuOption> options)) return;
-   string folder = "ModFolder".Translate().ToString();
-   options.RemoveAll(o => o.Label == folder);
+ static class Menu {
+  static bool Prefix(Window window) {
+   if (!Capturing || !(window is FloatMenu menu) || !(Options?.GetValue(menu) is List<FloatMenuOption> options)) return true;
+   var shown = new List<string> { "ModFolder".Translate(), "WorkshopPage".Translate(), "Unsubscribe".Translate() };
+   if (websiteShown) shown.Add("ModWebsite".Translate());
+   options.RemoveAll(o => shown.Contains(o.Label));
+   captured = options.ToList();
+   if (peeking) return false;
    if (options.Count == 0) options.Add(Nothing());
+   return true;
   }
+ }
+
+ [HarmonyPatch(typeof(SoundStarter), nameof(SoundStarter.PlayOneShotOnCamera))]
+ static class Silent {
+  static bool Prefix() => !peeking;
  }
 
  static readonly System.Reflection.FieldInfo? Options = AccessTools.Field(typeof(FloatMenu), "options");
 
  static FloatMenuOption Nothing() => new FloatMenuOption(CoopUi.T("ModList.NoActions"), null);
 
+ static bool peeking, websiteShown, peekFailed;
+ static List<FloatMenuOption>? captured, known;
+ static ModMetaData? knownMod;
+ static float knownAt;
+
+ /// <summary>The menu's entries for this mod as last seen, or null while they are not known.</summary>
+ internal static List<FloatMenuOption>? Known(ModMetaData mod) => knownMod == mod ? known : null;
+
+ /// <summary>Looks what the menu holds, at most once a second. Call after the panel's own buttons are drawn.</summary>
+ internal static void Peek(Page_ModsConfig page, ModMetaData mod, bool hasWebsite) {
+  if (peekFailed || Event.current.type != EventType.Repaint) return;
+  if (knownMod == mod && Time.realtimeSinceStartup - knownAt < 1f) return;
+  peeking = true;
+  try { known = Run(page, mod, hasWebsite); }
+  finally { peeking = false; }
+  peekFailed = known == null;
+  knownMod = mod; knownAt = Time.realtimeSinceStartup;
+ }
+
  [MethodImpl(MethodImplOptions.NoInlining)]
  static void GamePanel(Page_ModsConfig page, Rect r, ModMetaData mod) => throw new NotImplementedException("Replaced by the game's method.");
 
- internal static void MoreActions(Page_ModsConfig page, ModMetaData mod) {
+ internal static void MoreActions(Page_ModsConfig page, ModMetaData mod, bool hasWebsite) {
+  // The game shows no menu for a mod it has nothing for, as a local mod without settings or a website.
+  if (Run(page, mod, hasWebsite) is { Count: 0 } && Find.WindowStack.WindowOfType<FloatMenu>() == null)
+   Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { Nothing() }));
+ }
+
+ static List<FloatMenuOption>? Run(Page_ModsConfig page, ModMetaData mod, bool hasWebsite) {
   var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
   try {
    // Made at the first use, when every mod's changes to the panel are in place.
@@ -67,14 +103,12 @@ internal static class ModClassic {
      new HarmonyMethod(AccessTools.Method(typeof(ModClassic), nameof(GamePanel)))).Patch(HarmonyReversePatchType.Snapshot);
     copied = true;
    }
-   Capturing = true;
-   int windows = Find.WindowStack.Count;
+   Capturing = true; websiteShown = hasWebsite; captured = null;
    GamePanel(page, new Rect(-9000f, -9000f, 600f, 700f), mod);
-   // The game shows no menu for a mod it has nothing for, as a local mod without settings or a website.
-   if (Find.WindowStack.Count == windows)
-    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { Nothing() }));
+   return captured ?? new List<FloatMenuOption>();
   } catch (Exception e) {
    Log.Warning("[RimCoop] The game's menu of this mod could not be opened: " + e);
+   return null;
   } finally {
    Capturing = false;
    Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color; Verse.Text.WordWrap = wrap;

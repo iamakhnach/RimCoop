@@ -578,7 +578,8 @@ internal static class ModManager {
    // The actions stand at the bottom; the description has what is left between.
    bool needed = Needed(mod), workshop = mod.Source == ContentSource.SteamWorkshop && !mod.Official;
    bool main = !mod.Active || !needed;
-   string url = workshop ? "https://steamcommunity.com/sharedfiles/filedetails/?id=" + mod.GetPublishedFileId().m_PublishedFileId : mod.Url;
+   // A local copy of an uploaded mod leads to its Workshop page too, as in the game.
+   string url = workshop || (mod.OnSteamWorkshop && !mod.Official) ? "https://steamcommunity.com/sharedfiles/filedetails/?id=" + mod.GetPublishedFileId().m_PublishedFileId : mod.Url;
    var lacking = new List<ulong>(); var unknown = new List<string>();
    if (main && mod.Dependencies.Count > 0)
     (lacking, unknown) = ModDependencies.Missing(mod, ModLister.AllInstalledMods.GroupBy(m => m.PackageIdNonUnique, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase));
@@ -616,10 +617,14 @@ internal static class ModManager {
    // Its own panel checks every frame; this one has to as well, or the first opening of the menu lacks the button.
    if (Prefs.DevMode && Verse.Steam.SteamManager.Initialized) mod.CanToUploadToWorkshop();
    // The game's menu: mod settings, its pages, and what other mods add there.
-   row.Add((T("MoreActions"), null, () => ModClassic.MoreActions(page, mod)));
+   bool website = url == mod.Url && !url.NullOrEmpty() && url.StartsWith("https://", StringComparison.Ordinal);
+   var menu = ModClassic.Known(mod);
+   if (menu is { Count: 1 }) row.Add((menu[0].Label, null, () => menu[0].action?.Invoke()));
+   else if (menu == null || menu.Count > 1) row.Add((T("MoreActions"), null, () => ModClassic.MoreActions(page, mod, website)));
    float w = row.Count == 0 ? 0f : (r.width - 6f * (row.Count - 1)) / row.Count;
    for (int i = 0; i < row.Count; i++)
     if (ModTheme.Flat(new Rect(r.x + i * (w + 6f), r.yMax - 32f, w, 32f), row[i].Label, false, true, row[i].Ink)) row[i].Act();
+   ModClassic.Peek(page, mod, website);
   }
  }
 
