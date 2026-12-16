@@ -223,8 +223,12 @@ public static partial class Session {
  /// <summary>The connection to the host was lost during a shared game: this player's copy (complete up to the
  /// last step) is saved, so the colony can be continued — for example by hosting it.</summary>
  static string SaveGuestBackup(){
-  try{string name="RimCoop "+(Find.World?.info?.name??"colony")+" "+DateTime.Now.ToString("yyyy-MM-dd HH-mm",System.Globalization.CultureInfo.InvariantCulture);name=GenFile.SanitizedFileName(name);GameDataSaveLoader.SaveGame(name);Log.Message("[RimCoop] Saved this player's copy of the shared colony as "+name);return name;}
+  try{string name="RimCoop "+(Find.World?.info?.name??"colony")+" "+DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss",System.Globalization.CultureInfo.InvariantCulture);name=GenFile.SanitizedFileName(name);GameDataSaveLoader.SaveGame(name);TidyBackups();Log.Message("[RimCoop] Saved this player's copy of the shared colony as "+name);return name;}
   catch(Exception e){Log.Warning("[RimCoop] Could not save a copy of the colony: "+e.Message);return "";}
+ }
+ static void TidyBackups(){
+  try{int moved=BackupShelf.Tidy(GenFilePaths.SavedGamesFolderPath);if(moved>0)Log.Message("[RimCoop] Moved "+moved+" older colony copies to the folder "+BackupShelf.Folder+" next to the saves.");}
+  catch(Exception e){Log.Warning("[RimCoop] Could not tidy the colony copies: "+e.Message);}
  }
  /// <summary>Guest: the host said why it is ending this connection.</summary>
  static void HandleHostError(string reason){

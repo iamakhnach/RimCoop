@@ -152,6 +152,7 @@ public static partial class Session {
    GameDataSaveLoader.SaveGame(name);
    if (!GenFilePaths.AllSavedGameFiles.Any(f => System.IO.Path.GetFileNameWithoutExtension(f.Name) == name)) throw new System.IO.IOException("RimWorld did not create the save");
    Inform(CoopUi.T("Edit.BackupSaved", name));
+   TidyBackups();
    return data;
   } catch (Exception e) {
    Log.Warning("[RimCoop] Could not save the colony before a guest's edit, the edit is dropped: " + e);
