@@ -295,6 +295,7 @@ public static partial class Session {
   if(lockHost!=null&&Current.ProgramState==ProgramState.Playing){LockstepSubmitLocal(LockstepLocalIntent(action,pawn,x,z,value,def,stuff,target,mapId.Length>0?mapId:LockstepMapId(),x2,z2,option));return;}
   if(!Connected||remoteBusy||View==null||View.Scope.Length!=32){CommandStatus="Wait for connection state";return;}
   LastOutcome=null;lastCommand=new Intent{Scope=View.Scope,Id=++commandId,Action=action,Map=mapId.Length>0?mapId:View.Map,Pawn=pawn,X=x,Z=z,Value=value,Def=def,Stuff=stuff,Target=target,X2=x2,Z2=z2,Option=option};
+  if(!IntentWire.Fits(lastCommand)){lastCommand=null;Notify(CommandTooLarge);return;}
   client!.Send(Kind.Command,IntentWire.Encode(lastCommand));DevJournal.TrackAdmission(lastCommand);CommandStatus="Command "+lastCommand.Id+" sent";
  }
  public static void RetryLast(){if(Connected&&lastCommand!=null&&View?.Scope==lastCommand.Scope){LastOutcome=null;client!.Send(Kind.Command,IntentWire.Encode(lastCommand));CommandStatus="Retrying command "+lastCommand.Id;}}

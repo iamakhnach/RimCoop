@@ -691,7 +691,7 @@ internal static class EditWatch {
   var part = new List<KeyValuePair<string, string>>();
   int length = 0;
   foreach (var c in changes) {
-   int size = c.Key.Length + c.Value.Length + 2;
+   int size = Wire.TextBytes(c.Key) + Wire.TextBytes(c.Value) + 2;
    if (part.Count > 0 && length + size > 7000) { Send(address, part, op, extra, map); part = new List<KeyValuePair<string, string>>(); length = 0; }
    part.Add(c); length += size;
   }
@@ -700,7 +700,7 @@ internal static class EditWatch {
 
  static void Send(string address, List<KeyValuePair<string, string>> changes, int op, string extra, string map) {
   string packed = EditState.Pack(changes);
-  if (packed.Length > 7900) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return; }
+  if (Wire.TextBytes(packed) > 7900) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return; }
   Session.SubmitLockstep(ActionKind.Edit, 0, value: op, def: address, stuff: extra, mapId: map, option: packed);
  }
 

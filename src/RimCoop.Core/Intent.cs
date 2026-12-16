@@ -12,6 +12,8 @@ public sealed class Outcome {
  public bool ProtocolViolation;public string Reason="",Scope="";public int Tick;
 }
 public static class IntentWire {
+ /// <summary>Whether every text of the command fits in a message; a command that does not must not be sent or queued.</summary>
+ public static bool Fits(Intent c)=>Wire.TextBytes(c.Map)<=Wire.MaxTextBytes&&Wire.TextBytes(c.Def)<=Wire.MaxTextBytes&&Wire.TextBytes(c.Stuff)<=Wire.MaxTextBytes&&Wire.TextBytes(c.Option)<=Wire.MaxTextBytes;
  public static byte[] Encode(Intent c)=>Wire.Payload(w=>{Wire.Text(w,c.Scope);w.Write(c.Id);w.Write((byte)c.Action);Wire.Text(w,c.Map);w.Write(c.Pawn);w.Write(c.X);w.Write(c.Z);w.Write(c.Value);Wire.Text(w,c.Def);Wire.Text(w,c.Stuff);w.Write(c.Target);w.Write(c.X2);w.Write(c.Z2);Wire.Text(w,c.Option);});
  public static Intent Decode(byte[] data)=>Wire.Decode(data,r=>{
   var c=new Intent{Scope=Wire.Text(r),Id=r.ReadInt64(),Action=(ActionKind)r.ReadByte(),Map=Wire.Text(r),Pawn=r.ReadInt32(),X=r.ReadInt32(),Z=r.ReadInt32(),Value=r.ReadInt32(),Def=Wire.Text(r),Stuff=Wire.Text(r),Target=r.ReadInt32(),X2=r.ReadInt32(),Z2=r.ReadInt32(),Option=Wire.Text(r)};

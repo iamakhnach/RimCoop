@@ -1188,9 +1188,13 @@ public static partial class Session {
 		return null;
 	}
 
+	const string CommandTooLarge = "This change is too large to synchronize at once; change fewer items at a time";
+
 	/// <summary>Host: queues an order produced by the local player.</summary>
 	internal static void LockstepSubmitLocal(Intent c) {
 		if (lockHost == null || Current.ProgramState != ProgramState.Playing || worldBusy) return;
+		// Such a command would fail only when the step is encoded, and reload the game for everyone.
+		if (!IntentWire.Fits(c)) { Notify(CommandTooLarge); return; }
 		switch (LockstepRouting.Route(c, out string reason)) {
 			case LockRoute.Reject:
 				Notify(reason);

@@ -31,11 +31,14 @@ public static class Wire {
    var result=read(r); if(s.Position!=s.Length) throw new InvalidDataException("Trailing payload"); return result;
   }
  }
+ /// <summary>The longest text one field of a message carries, in UTF-8 bytes (a Cyrillic letter takes two).</summary>
+ public const int MaxTextBytes=8192;
+ public static int TextBytes(string text)=>Encoding.UTF8.GetByteCount(text??"");
  public static void Text(BinaryWriter w,string text) {
-  var bytes=Encoding.UTF8.GetBytes(text??""); if(bytes.Length>8192) throw new InvalidDataException("Text too long"); w.Write(bytes.Length); w.Write(bytes);
+  var bytes=Encoding.UTF8.GetBytes(text??""); if(bytes.Length>MaxTextBytes) throw new InvalidDataException("Text too long"); w.Write(bytes.Length); w.Write(bytes);
  }
  public static string Text(BinaryReader r) {
-  int n=r.ReadInt32(); if(n<0||n>8192) throw new InvalidDataException("Invalid text size"); var b=r.ReadBytes(n); if(b.Length!=n) throw new EndOfStreamException(); return new UTF8Encoding(false,true).GetString(b);
+  int n=r.ReadInt32(); if(n<0||n>MaxTextBytes) throw new InvalidDataException("Invalid text size"); var b=r.ReadBytes(n); if(b.Length!=n) throw new EndOfStreamException(); return new UTF8Encoding(false,true).GetString(b);
  }
  static byte[] Exact(Stream s,int n) {
   var bytes=new byte[n]; int p=0; while(p<n) { int got=s.Read(bytes,p,n-p); if(got==0) throw new EndOfStreamException(); p+=got; } return bytes;

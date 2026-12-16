@@ -600,6 +600,13 @@ Check("a full or stopped host says so, after checking the code", () => {
  listener.Unavailable = "";
  Assert(Try("room") == "");
 });
+Check("the size of a command's text is counted in bytes", () => {
+ var command = new Intent { Scope = new string('s', 32), Id = 1, Action = ActionKind.Edit, Option = new string('ж', Wire.MaxTextBytes / 2) };
+ Assert(IntentWire.Fits(command) && IntentWire.Decode(IntentWire.Encode(command)).Option == command.Option);
+ command.Option += "ж";
+ Assert(!IntentWire.Fits(command));
+ Reject(() => IntentWire.Encode(command));
+});
 Check("refusals name their reason and carry the host's mod list",()=>{
  var r=Wire.ReadRefusal(Wire.Refusal(Wire.RefuseMods,"",new byte[]{1,2,3}));Assert(r.Code==Wire.RefuseMods&&r.Extra.Length==3);
  var old=Wire.ReadRefusal(Wire.Payload(w=>Wire.Text(w,"Wrong room code")));Assert(old.Code==""&&old.Detail=="Wrong room code");
