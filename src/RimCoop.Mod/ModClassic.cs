@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
@@ -25,12 +26,14 @@ internal static class ModClassic {
 
  // The menu is built inside the game's panel, between its drawing calls, and other mods add their entries there.
  // So a copy of the game's method with their changes is run far off the screen, with that one button pressed.
- static bool capturing, copied;
+ static bool copied;
+ /// <summary>The copy carries RimCoop's own panel patches too, which stand aside while it runs.</summary>
+ internal static bool Capturing { get; private set; }
 
  [HarmonyPatch(typeof(WidgetRow), nameof(WidgetRow.ButtonText))]
  static class Press {
   static bool Prefix(string label, ref bool __result) {
-   if (!capturing || label != "MoreActions".Translate().ToString()) return true;
+   if (!Capturing || label != "MoreActions".Translate().ToString()) return true;
    __result = true;
    return false;
   }
@@ -48,12 +51,16 @@ internal static class ModClassic {
      new HarmonyMethod(AccessTools.Method(typeof(ModClassic), nameof(GamePanel)))).Patch(HarmonyReversePatchType.Snapshot);
     copied = true;
    }
-   capturing = true;
+   Capturing = true;
+   int windows = Find.WindowStack.Count;
    GamePanel(page, new Rect(-9000f, -9000f, 600f, 700f), mod);
+   // The game shows no menu for a mod it has nothing for, as a local mod without settings or a website.
+   if (Find.WindowStack.Count == windows)
+    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { new FloatMenuOption(CoopUi.T("ModList.NoActions"), null) }));
   } catch (Exception e) {
    Log.Warning("[RimCoop] The game's menu of this mod could not be opened: " + e);
   } finally {
-   capturing = false;
+   Capturing = false;
    Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color; Verse.Text.WordWrap = wrap;
   }
  }

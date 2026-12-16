@@ -1052,6 +1052,7 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.NoActions>Других действий у этого мода нет</RimCoop.ModList.NoActions>
   <RimCoop.Translations.Title>Переводы: {0}</RimCoop.Translations.Title>
   <RimCoop.Translations.Language>Язык: {0}</RimCoop.Translations.Language>
   <RimCoop.Translations.OnlySure>Только для этого мода</RimCoop.Translations.OnlySure>
