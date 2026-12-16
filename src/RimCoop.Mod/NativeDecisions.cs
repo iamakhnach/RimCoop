@@ -36,6 +36,9 @@ internal static class Decisions {
  static readonly Dictionary<string, string> names = new Dictionary<string, string>();
  static Game? game;
 
+ /// <summary>The session ended: nothing keeps the old game's windows.</summary>
+ internal static void Release() { game = null; pending.Clear(); presence.Clear(); announced.Clear(); outbox.Clear(); }
+
  static void Check() {
   if (ReferenceEquals(game, Current.Game)) return;
   game = Current.Game; pending.Clear(); presence.Clear(); announced.Clear(); outbox.Clear();

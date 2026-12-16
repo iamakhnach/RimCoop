@@ -263,6 +263,9 @@ public static partial class Session {
 		lockHostLoadDeadline = 0;
 		DesignationBatcher.Clear();
 		LocalEditWatcher.Clear();
+		GizmoInput.menus.Clear();
+		DialogSync.Release();
+		Decisions.Release();
 	}
 
 	/// <summary>

@@ -387,7 +387,11 @@ static class GizmoWindowPatch {
    if (window is FloatMenu menu) replay.Menu = menu;
    return false;                                    // a replay never opens windows for this player
   }
-  if (GizmoInput.Local != null && window is FloatMenu local && !(window is FloatMenuMap)) GizmoInput.menus[local] = GizmoInput.Local;
+  if (GizmoInput.Local != null && window is FloatMenu local && !(window is FloatMenuMap)) {
+   // Menus closed since then are of no more use, and their options hold pawns and maps.
+   foreach (var closed in GizmoInput.menus.Keys.Where(m => !Find.WindowStack.Windows.Contains(m)).ToList()) GizmoInput.menus.Remove(closed);
+   GizmoInput.menus[local] = GizmoInput.Local;
+  }
   return true;
  }
 }

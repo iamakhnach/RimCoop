@@ -1120,6 +1120,8 @@ internal static class FieldWatcher {
    }
  }
 
+ internal static void Clear() => roots.Clear();
+
  /// <summary>Records the shared state; called right after a batch is applied.</summary>
  internal static void Record() {
   roots.Clear();

@@ -29,6 +29,9 @@ internal static class DialogSync {
 
  // Dialogs opened inside the shared simulation, numbered in opening order (equal on every peer).
  sealed class SimDialog { public Dialog_NodeTree Dialog = null!; public DiaNode Root = null!; public bool Resolved; }
+ /// <summary>The session ended: nothing keeps the old game's dialogs.</summary>
+ internal static void Release() { simDialogs.Clear(); letterDialogs.Clear(); paths.Clear(); }
+
  static readonly Dictionary<int, SimDialog> simDialogs = new Dictionary<int, SimDialog>();
  static readonly Dictionary<Dialog_NodeTree, int> simIds = new Dictionary<Dialog_NodeTree, int>(new RefEq<Dialog_NodeTree>());
  static int simSeq;
