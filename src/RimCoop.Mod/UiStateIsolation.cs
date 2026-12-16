@@ -102,7 +102,6 @@ static class TtlCacheUiIsolation {
 
  static IEnumerable<System.Reflection.MethodBase> TargetMethods() {
   var targets = new (string type, string member, bool getter)[] {
-   ("RimWorld.DangerWatcher", "DangerRating", true),
    ("Verse.Hediff_Deathrest", "Paused", true),
    ("RimWorld.Zone_Fishing", "AllFishableCellsFrozen", true),
    ("RimWorld.Zone_Fishing", "PausedDueToResourceCount", true),
@@ -121,7 +120,7 @@ static class TtlCacheUiIsolation {
   }
  }
 
- static System.Reflection.FieldInfo[] FieldsOf(Type type) {
+ internal static System.Reflection.FieldInfo[] FieldsOf(Type type) {
   if (fields.TryGetValue(type, out var found)) return found;
   var list = new List<System.Reflection.FieldInfo>();
   for (var t = type; t != null && t != typeof(object); t = t.BaseType)
@@ -163,6 +162,32 @@ static class SimWealthRecount {
   if (!Session.InSimulation || !Session.LockstepControllingClock || Current.ProgramState != ProgramState.Playing) return true;
   if (lastCountTick(__instance) != Find.TickManager.TicksGame) forceRecount.Invoke(__instance, new object[] { false });
   return false;
+ }
+}
+
+/// <summary>
+/// The danger rating is asked every frame by the music: with the cache put back each time it would be counted anew
+/// on every frame until the simulation asked. The answer for the interface is kept for half a second instead.
+/// </summary>
+[HarmonyPatch(typeof(DangerWatcher), nameof(DangerWatcher.DangerRating), MethodType.Getter)]
+static class DangerRatingUiIsolation {
+ sealed class Memo { public float At = -10f; public StoryDanger Value; }
+ static readonly System.Runtime.CompilerServices.ConditionalWeakTable<DangerWatcher, Memo> memos = new System.Runtime.CompilerServices.ConditionalWeakTable<DangerWatcher, Memo>();
+
+ static bool Prefix(DangerWatcher __instance, ref StoryDanger __result, out object?[]? __state) {
+  __state = null;
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  if (memos.TryGetValue(__instance, out var memo) && UnityEngine.Time.realtimeSinceStartup - memo.At < 0.5f) { __result = memo.Value; return false; }
+  __state = TtlCacheUiIsolation.FieldsOf(typeof(DangerWatcher)).Select(f => f.GetValue(__instance)).ToArray();
+  return true;
+ }
+
+ static void Postfix(DangerWatcher __instance, StoryDanger __result, object?[]? __state) {
+  if (__state == null) return;
+  var fields = TtlCacheUiIsolation.FieldsOf(typeof(DangerWatcher));
+  for (int i = 0; i < fields.Length; i++) fields[i].SetValue(__instance, __state[i]);
+  var memo = memos.GetValue(__instance, _ => new Memo());
+  memo.At = UnityEngine.Time.realtimeSinceStartup; memo.Value = __result;
  }
 }
 }
