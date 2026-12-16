@@ -135,6 +135,8 @@ public sealed class Peer : IDisposable {
 
  /// <summary>The permanent key this guest gave when it joined (host side; "" when it gave none).</summary>
  public string GuestKey="";
+ /// <summary>Where the guest came from (host side): the address, or "steam:&lt;id&gt;".</summary>
+ public string Source="";
  public long BytesSent=>Interlocked.Read(ref bytesSent);
  /// <summary>Milliseconds since the reader last got a whole frame (a heartbeat counts), measured on the reader's own thread so a busy game thread does not hide it.</summary>
  public long MsSinceLastFrame=>(Stopwatch.GetTimestamp()-Interlocked.Read(ref lastFrameTick))*1000/Stopwatch.Frequency;
@@ -202,15 +204,27 @@ public sealed class Listener : IDisposable {
  public bool AcceptsTcp=>listener!=null;
  // Each connection is admitted on its own thread: a player waiting for the host's answer does not hold up the others.
  void AcceptLoop(){while(Volatile.Read(ref closed)==0){TcpClient? c=null;try{
-  c=listener!.AcceptTcpClient();c.ReceiveTimeout=5000;c.SendTimeout=5000;var client=c;c=null;
-  new Thread(()=>Serve(client)){IsBackground=true,Name="RimCoop admit"}.Start();
+  c=listener!.AcceptTcpClient();c.ReceiveTimeout=5000;c.SendTimeout=5000;
+  // Connections being let in are counted: a stranger cannot make the host start threads without end.
+  if(Interlocked.Increment(ref admitting)>MaxAdmitting){Interlocked.Decrement(ref admitting);c.Close();c=null;continue;}
+  var client=c;c=null;
+  new Thread(()=>{try{Serve(client);}finally{Interlocked.Decrement(ref admitting);}}){IsBackground=true,Name="RimCoop admit"}.Start();
  }catch{c?.Close();}}}
- void Serve(TcpClient c){try{
+ public const int MaxAdmitting=16,MaxAsking=3,MaxWrongCodes=10;
+ /// <summary>The handshake may take this long plus the wait for the host's answer (a byte now and then does not extend it).</summary>
+ public int HandshakeTimeoutMs=20000;
+ int admitting,asking;
+ readonly ConcurrentDictionary<string,(int count,DateTime since)> wrongCodes=new ConcurrentDictionary<string,(int,DateTime)>();
+ void Serve(TcpClient c){
+  int done=0;
+  using var limit=new Timer(_=>{if(Volatile.Read(ref done)==0)c.Close();},null,HandshakeTimeoutMs+AskTimeoutMs,Timeout.Infinite);
+  try{
   string where=(c.Client.RemoteEndPoint as System.Net.IPEndPoint)?.Address.ToString()??"";
   var secure=SecureStream.Accept(c.GetStream(),out var first);
   if(secure==null){RefuseUnencrypted(new PrefixedStream(first,c.GetStream()));Thread.Sleep(500);c.Close();return;}
   if(!Admit(secure,where)){Thread.Sleep(500);c.Close();return;}
-  var p=new Peer(c,secure);p.GuestKey=TakeKey(secure);if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
+  Volatile.Write(ref done,1);
+  var p=new Peer(c,secure);p.GuestKey=TakeKey(secure);p.Source=where;if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
  }catch{c.Close();}}
  /// <summary>A connection by address without encryption is never let in: it is an older RimCoop (told which
  /// version the host runs) or not RimCoop at all.</summary>
@@ -267,7 +281,16 @@ public sealed class Listener : IDisposable {
    var h=Wire.ParseHello(Wire.Read(s));
    if(h.Key.Length>0&&Kicked.ContainsKey(h.Key)) throw new JoinRefusedException(Wire.RefuseKicked,"",Array.Empty<byte>());
    bool known=h.Key.Length>0&&IsKnown?.Invoke(h.Key)==true,codeOk=h.Token==token;
+   string source=steamId!=0?"steam:"+steamId:where;
+   if(source.Length>0&&h.Token.Length>0&&!codeOk&&!known){
+    // A six-digit code is not to be found by trying: after some wrong ones this source waits.
+    var seen=wrongCodes.AddOrUpdate(source,_=>(1,DateTime.UtcNow),(_,v)=>(DateTime.UtcNow-v.since).TotalMinutes>10?(1,DateTime.UtcNow):(v.count+1,v.since));
+    if(seen.count>MaxWrongCodes) throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
+   }
+   else if(codeOk&&source.Length>0&&wrongCodes.TryGetValue(source,out var tried)&&tried.count>MaxWrongCodes&&(DateTime.UtcNow-tried.since).TotalMinutes<=10) throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
    var admission=Wire.Decide(codeOk,h.Token.Length>0,known,AutoAdmitKnown,AskNew);
+   // Someone removed from the session may return under another key: from that address the host is asked.
+   if(admission==Wire.Admission.Accept&&source.Length>0&&Kicked.ContainsKey("from:"+source)) admission=Wire.Admission.Ask;
    if(admission==Wire.Admission.Refuse) throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
    var unavailable=Unavailable;if(unavailable.Length>0) throw new JoinRefusedException(unavailable,"",Array.Empty<byte>());
    // A "mods" refusal carries the host's mod list and settings files (some mods keep private keys there):
@@ -292,10 +315,14 @@ public sealed class Listener : IDisposable {
  }
  /// <summary>The guest is told to wait (it waits longer than the usual handshake), the host's window asks.</summary>
  void AskHost(Stream s,Wire.HelloInfo h,string where,ulong steamId,bool codeOk){
-  Wire.Write(s,new Frame{Kind=Kind.Pending,Sequence=1,Payload=Array.Empty<byte>()});
-  var request=new JoinRequest{Name=h.Name,Key=h.Key,Where=where,SteamId=steamId,CodeOk=codeOk};
-  Requests.Enqueue(request);
-  if(!request.Wait(AskTimeoutMs)||Volatile.Read(ref closed)!=0){request.Answer(false);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
+  // Only a few windows at once: strangers cannot bury the host in them.
+  if(Interlocked.Increment(ref asking)>MaxAsking){Interlocked.Decrement(ref asking);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
+  try{
+   Wire.Write(s,new Frame{Kind=Kind.Pending,Sequence=1,Payload=Array.Empty<byte>()});
+   var request=new JoinRequest{Name=h.Name,Key=h.Key,Where=where,SteamId=steamId,CodeOk=codeOk};
+   Requests.Enqueue(request);
+   if(!request.Wait(AskTimeoutMs)||Volatile.Read(ref closed)!=0){request.Answer(false);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
+  }finally{Interlocked.Decrement(ref asking);}
  }
  public static Peer Connect(string address,int port,string token,string fingerprint){
   var c=new TcpClient();try{

@@ -146,9 +146,13 @@ internal static class SteamTransport {
  /// <summary>A join that got no more than a header for 30 s after the welcome goes the other way on the next try.</summary>
  static void WatchJoin(SteamStream s) {
   if (s.Incoming || !s.Handshaken || s.StalledChecked) return;
-  if ((DateTime.UtcNow - s.WelcomeAt).TotalSeconds < StallSeconds) return;
+  double waited = (DateTime.UtcNow - s.WelcomeAt).TotalSeconds;
+  if (waited < StallSeconds) return;
+  long got = s.ReceivedBytes - s.ReceivedAtWelcome;
+  // Heartbeats arriving mean the link delivers: the host may still be saving a large colony, so wait longer.
+  if (got <= 16 * 1024 && got >= 256 && waited < StallSeconds * 5) return;
   s.StalledChecked = true;
-  if (s.ReceivedBytes - s.ReceivedAtWelcome > 16 * 1024) return;
+  if (got > 16 * 1024) return;
   if (s.Sockets) legacyFor[s.Remote] = true; else legacyFor.TryRemove(s.Remote, out _);
   Log.Message("[RimCoop] Steam " + (s.Sockets ? "sockets" : "P2P packets") + " from " + s.Remote + " stalled (" + (s.ReceivedBytes - s.ReceivedAtWelcome) + " bytes in " + StallSeconds + " s after the welcome); the next try goes through " + (s.Sockets ? "P2P packets." : "sockets."));
   s.Fail("Steam delivered no data; trying the other way");
@@ -454,7 +458,7 @@ internal static class SteamTransport {
     return;
    }
    ulong remote = stream.Remote;
-   var guest = new Peer(stream, () => Close(remote)) { GuestKey = listener.TakeKey(stream) };
+   var guest = new Peer(stream, () => Close(remote)) { GuestKey = listener.TakeKey(stream), Source = "steam:" + remote };
    if (!listener.Adopt(guest)) Close(remote);
   } catch { Close(stream.Remote); }
  }
@@ -466,7 +470,7 @@ internal static class SteamTransport {
   try {
    if (s != null && s.Sockets) return;
    SteamNetworking.SendP2PPacket(new CSteamID(remote), new byte[] { 0 }, 1, EP2PSend.k_EP2PSendReliable, ControlChannel);
-   new Timer(_ => { try { SteamNetworking.CloseP2PSessionWithUser(new CSteamID(remote)); } catch { } }, null, 1000, Timeout.Infinite);
+   new Timer(_ => { try { if (streams.ContainsKey(remote) || connectingTo == remote) return; SteamNetworking.CloseP2PSessionWithUser(new CSteamID(remote)); } catch { } }, null, 1000, Timeout.Infinite);
   } catch { }
  }
 }
@@ -483,7 +487,16 @@ internal sealed class SteamStream : Stream {
 
  internal SteamStream(ulong remote, bool incoming) { Remote = remote; Incoming = incoming; }
 
- internal void Receive(byte[] data) { Interlocked.Add(ref receivedBytes, data.Length); lock (received) { received.Enqueue(data); Monitor.PulseAll(received); } }
+ internal void Receive(byte[] data) {
+  Interlocked.Add(ref receivedBytes, data.Length);
+  lock (received) {
+   // The game reads a bounded amount; a sender that keeps pushing past it is cut off rather than kept in memory.
+   if (queuedBytes > MaxReceivedBytes) { error ??= "The other player sends faster than this game reads"; Monitor.PulseAll(received); return; }
+   queuedBytes += data.Length; received.Enqueue(data); Monitor.PulseAll(received);
+  }
+ }
+ const long MaxReceivedBytes = 48 * 1024 * 1024;
+ long queuedBytes;
  internal bool PeekOutgoing(out byte[] data) => outgoing.TryPeek(out data!);
  internal void DropOutgoing() => outgoing.TryDequeue(out _);
  internal readonly DateTime Created = DateTime.UtcNow;
@@ -504,7 +517,7 @@ internal sealed class SteamStream : Stream {
   lock (received) {
    var deadline = DateTime.UtcNow.AddMilliseconds(readTimeout);
    while (current == null || offset >= current.Length) {
-    if (received.Count > 0) { current = received.Dequeue(); offset = 0; continue; }
+    if (received.Count > 0) { current = received.Dequeue(); queuedBytes -= current.Length; offset = 0; continue; }
     if (error != null) throw new IOException(error);
     var left = deadline - DateTime.UtcNow;
     if (left <= TimeSpan.Zero) throw new TimeoutException("No data from the other player for " + readTimeout / 1000 + " s");
