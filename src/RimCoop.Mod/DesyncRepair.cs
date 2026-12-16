@@ -272,5 +272,34 @@ public static partial class Session {
    list.Clear(); list.AddRange(cells);
   }
  }
+
+#if RIMCOOP_QA
+ static bool repairInjected;
+
+ /// <summary>QA guest, "-rimcoopinject=research|filth|settings|area|pawn": changes its own game once, for real.</summary>
+ static void InjectDesync(int tick) {
+  if (repairInjected || tick < 600 || !GenCommandLine.TryGetCommandLineArg("rimcoopinject", out string part) || Find.CurrentMap == null) return;
+  repairInjected = true;
+  var map = Find.CurrentMap;
+  switch (part) {
+   case "research": {
+    var project = Find.ResearchManager.GetProject() ?? DefDatabase<ResearchProjectDef>.AllDefsListForReading.First(p => !p.IsFinished && p.knowledgeCategory == null);
+    researchCurrent(Find.ResearchManager) = project;
+    researchProgress(Find.ResearchManager)[project] = Find.ResearchManager.GetProgress(project) + 50f;
+    break;
+   }
+   case "filth": GenSpawn.Spawn(ThingMaker.MakeThing(ThingDefOf.Filth_Dirt), map.mapPawns.FreeColonistsSpawned.First().Position, map); break;
+   case "settings": {
+    var storage = EditState.SettingsObjects().Select(o => o.root).OfType<StorageSettings>().First();
+    storage.Priority = storage.Priority == StoragePriority.Important ? StoragePriority.Critical : StoragePriority.Important;
+    break;
+   }
+   case "area": { var home = map.areaManager.Home; var cell = map.Center; home[cell] = !home[cell]; break; }
+   case "pawn": { var pawn = map.mapPawns.FreeColonistsSpawned.First(); pawn.Position = GenAdj.CellsAdjacent8Way(pawn).First(c => c.Walkable(map)); break; }
+   default: Log.Warning("[RimCoop QA] unknown injection " + part); return;
+  }
+  Log.Warning("[RimCoop QA] injected a desync: " + part + " at tick " + tick);
+ }
+#endif
 }
 }

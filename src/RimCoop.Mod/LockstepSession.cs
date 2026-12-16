@@ -1527,6 +1527,9 @@ public static partial class Session {
 	static void LockstepDigestTick() {
 		int tick = Find.TickManager.TicksGame;
 		if (tick % LockDigestInterval != 0) return;
+#if RIMCOOP_QA
+		if (lockClient != null) InjectDesync(tick);
+#endif
 		string digest;
 		try { digest = LockstepDigest(tick); } catch (Exception e) { if (!digestFailLogged) { digestFailLogged = true; Log.Warning("[RimCoop] Digest failed: " + e); } else Log.Warning("[RimCoop] Digest failed: " + e.Message); return; }
 		if (lockHost != null) {

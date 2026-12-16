@@ -37,6 +37,7 @@
 #              when QA_ROOT points elsewhere: QA_ROOT only moves results and profiles.
 #              QA_RTT_MS, QA_JITTER_MS: optional loopback frame delay for the paired simulation.
 #              QA_EXPECT_LOCKSTEP_FAULT=gap|digest|checkpoint verifies both clocks stop on an injected fault.
+#              QA_EXPECT_LOCKSTEP_FAULT=repair changes the guest for real (QA_INJECT=research|filth|settings|area|pawn).
 #              QA_GUEST_ARCH=x86_64 runs the guest of the paired simulation under Rosetta (cross-architecture check).
 #              QA_PORT loopback port (default 30513). Parallel runs also need distinct QA_ROOT folders.
 #              QA_SAVE absolute path to a starting .rws fixture for the command/scenario/soak suites.
@@ -922,6 +923,7 @@ WRAP
 	case "${QA_EXPECT_LOCKSTEP_FAULT:-}" in
 		"") ;;
 		gap) fault_args='-rimcoopdropstep' ;;
+		repair) fault_args="-rimcoopinject=${QA_INJECT:-research}" ;;
 		digest) fault_pattern='State mismatch at tick'; fault_args='-rimcoopforcedesync' ;;
 		checkpoint) fault_pattern='Checkpoint checksum mismatch'; fault_args='-rimcoopforcecheckpointmismatch' ;;
 		*) echo "RESULT: FAIL (invalid QA_EXPECT_LOCKSTEP_FAULT)"; exit 1 ;;
@@ -962,6 +964,20 @@ WRAP
 			sleep 2; waited_ready=$((waited_ready + 2))
 		done
 		echo "RESULT: PASS (guest resumed after a step gap)"
+		echo "Logs: $run"
+		cleanup; exit 0
+	fi
+	# A small difference is copied without a resync; a pawn in another cell still needs one.
+	if [[ "${QA_EXPECT_LOCKSTEP_FAULT:-}" == repair ]]; then
+		local want='Silent repair confirmed' avoid='Resync scheduled'
+		if [[ "${QA_INJECT:-research}" == pawn ]]; then want='Resync scheduled: State mismatch'; avoid='Silent repair confirmed'; fi
+		if ! wait_for "$run/host.log" "$want" "$QA_TIMEOUT" "$host_pid"; then
+			echo "RESULT: FAIL (host did not report '$want', logs in $run)"; exit 1
+		fi
+		if ! grep -q 'injected a desync' "$run/guest.log" || grep -q "$avoid" "$run/host.log"; then
+			echo "RESULT: FAIL (nothing injected or '$avoid' appeared, logs in $run)"; exit 1
+		fi
+		echo "RESULT: PASS ($want after ${QA_INJECT:-research})"
 		echo "Logs: $run"
 		cleanup; exit 0
 	fi
