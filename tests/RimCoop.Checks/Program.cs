@@ -209,6 +209,7 @@ Check("map snapshot over real TCP with backpressure",()=>{
 string scope=new string('a',32);
 Intent Order(long id=1)=>new Intent{Id=id,Scope=scope,Action=ActionKind.Move,Map="map",Pawn=15,X=12,Z=13};
 Check("intent and result roundtrip",()=>{var c=IntentWire.Decode(IntentWire.Encode(Order()));Assert(c.Pawn==15&&c.X==12&&c.Scope==scope);var result=IntentWire.Result(IntentWire.Encode(new Outcome{Scope=scope,Id=1,Accepted=true,Replayed=true,Tick=99}));Assert(result.Accepted&&result.Replayed&&result.Tick==99);});
+Check("queued order flag roundtrip",()=>{var c=Order();Assert(!IntentWire.Decode(IntentWire.Encode(c)).Queued);c.Queued=true;Assert(IntentWire.Decode(IntentWire.Encode(c)).Queued);});
 Check("same command retry executes once",()=>{var ledger=new CommandLedger(scope);int n=0;var c=Order();var a=ledger.Execute(c,true,10,_=>{n++;return null;});var b=ledger.Execute(c,true,20,_=>{n++;return null;});Assert(n==1&&a.Accepted&&b.Accepted&&b.Replayed&&b.Tick==10);});
 Check("command ID cannot be reused for another destination",()=>{var ledger=new CommandLedger(scope);int n=0;var c=Order();ledger.Execute(c,true,1,_=>{n++;return null;});c.X++;var r=ledger.Execute(c,true,2,_=>{n++;return null;});Assert(!r.Accepted&&n==1);});
 Check("denied command stays denied on retry after permission changes",()=>{var ledger=new CommandLedger(scope);int n=0;ledger.Execute(Order(),false,1,_=>{n++;return null;});var r=ledger.Execute(Order(),true,2,_=>{n++;return null;});Assert(!r.Accepted&&r.Replayed&&n==0);});

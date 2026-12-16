@@ -226,8 +226,22 @@ static class NativeInputEvent {
  /// <summary>A drag over checkboxes asks for the same mark every frame until the shared order comes back: true for
  /// the repeats. A click is never a repeat.</summary>
  internal static bool RepeatedPaint(string kind,Def def,BatchTarget target)=>!IsPlayerInput()&&PaintedRecently(kind+def.defName+":"+target.Thing+":"+target.X+":"+target.Z);
+ /// <summary>This player's input holds the "queue order" key right now.</summary>
+ internal static bool QueueHeld()=>IsPlayerInput()&&(KeyBindingDefOf.QueueOrder.IsDownEvent||KeyBindingDefOf.QueueOrder.IsDown);
  internal static string MapOf(Pawn? pawn)=>MapOf(pawn?.Map);
  internal static string MapOf(Map? map)=>map?.uniqueID.ToString()??Session.LockstepMapId();
  internal static bool IsContextClick(){var current=Event.current;return current!=null&&(current.type==EventType.MouseUp||current.type==EventType.MouseDown)&&current.button==1;}
+}
+
+// The game reads the "queue order" key inside Pawn_JobTracker.TryTakeOrderedJob (and in a few other places). In the
+// shared simulation that is the key of the player who gave the order, sent with the command, never this keyboard.
+internal static class QueueReplay { internal static bool Held; }
+
+[HarmonyPatch(typeof(KeyBindingDef),nameof(KeyBindingDef.IsDownEvent),MethodType.Getter)]
+static class QueueOrderKeyPatch {
+ static bool Prefix(KeyBindingDef __instance,ref bool __result){
+  if(!Session.InSimulation||__instance!=KeyBindingDefOf.QueueOrder)return true;
+  __result=QueueReplay.Held;return false;
+ }
 }
 }

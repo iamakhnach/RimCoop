@@ -332,7 +332,7 @@ public static partial class Session {
  public static void SendOrder(ActionKind action,int pawn,int x=0,int z=0,int value=0,string def="",string stuff="",int target=0,string mapId="",int x2=0,int z2=0,string option=""){
   if(lockHost!=null&&Current.ProgramState==ProgramState.Playing){LockstepSubmitLocal(LockstepLocalIntent(action,pawn,x,z,value,def,stuff,target,mapId.Length>0?mapId:LockstepMapId(),x2,z2,option));return;}
   if(!Connected||remoteBusy||View==null||View.Scope.Length!=32){CommandStatus="Wait for connection state";return;}
-  LastOutcome=null;lastCommand=new Intent{Scope=View.Scope,Id=++commandId,Action=action,Map=mapId.Length>0?mapId:View.Map,Pawn=pawn,X=x,Z=z,Value=value,Def=def,Stuff=stuff,Target=target,X2=x2,Z2=z2,Option=option};
+  LastOutcome=null;lastCommand=new Intent{Scope=View.Scope,Id=++commandId,Action=action,Map=mapId.Length>0?mapId:View.Map,Pawn=pawn,X=x,Z=z,Value=value,Def=def,Stuff=stuff,Target=target,X2=x2,Z2=z2,Option=option,Queued=NativeInputEvent.QueueHeld()};
   if(!IntentWire.Fits(lastCommand)){lastCommand=null;Notify(CommandTooLarge);return;}
   client!.Send(Kind.Command,IntentWire.Encode(lastCommand));DevJournal.TrackAdmission(lastCommand);CommandStatus="Command "+lastCommand.Id+" sent";
  }

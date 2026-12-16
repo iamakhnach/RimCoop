@@ -57,7 +57,7 @@ public static class HostOrders {
 #endif
    // A continuing melee job may already have advanced past its attack toil after downing.
    // Restart the native order so an explicit finish-off also resets the driver state.
-   if(target is Pawn downed&&downed.Downed&&pawn.CurJobDef==JobDefOf.AttackMelee&&pawn.CurJob.targetA.Thing==target&&!pawn.CurJob.killIncappedTarget)
+   if(!c.Queued&&target is Pawn downed&&downed.Downed&&pawn.CurJobDef==JobDefOf.AttackMelee&&pawn.CurJob.targetA.Thing==target&&!pawn.CurJob.killIncappedTarget)
     pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
    action();
    bool accepted=(pawn.CurJobDef==JobDefOf.AttackMelee||pawn.CurJobDef==JobDefOf.AttackStatic)&&pawn.CurJob.targetA.Thing==target;
@@ -67,6 +67,8 @@ public static class HostOrders {
 #if RIMCOOP_QA
    Log.Message("[RimCoop QA ATTACK] accepted="+accepted+" killDowned="+pawn.CurJob?.killIncappedTarget+" job="+pawn.CurJobDef?.defName);
 #endif
+   // A queued attack waits its turn in the queue.
+   if(!accepted&&c.Queued)accepted=pawn.jobs.jobQueue.Any(q=>q.job.targetA.Thing==target);
    return accepted?null:"Pawn refused attack order";
   }
   if(c.Action!=ActionKind.Move)return "Unknown order";
@@ -74,8 +76,9 @@ public static class HostOrders {
   var cell=new IntVec3(c.X,0,c.Z);if(!cell.InBounds(map)||map.fogGrid.IsFogged(cell)||!cell.Standable(map))return "Destination is blocked or hidden";
   // As vanilla's PawnGotoAction: a move to the cell the pawn stands on finishes its walk, a move to where it
   // is already walking changes nothing.
-  if(pawn.Position==cell){if(pawn.CurJobDef==JobDefOf.Goto)pawn.jobs.EndCurrentJob(JobCondition.Succeeded);return null;}
-  if(pawn.CurJobDef==JobDefOf.Goto&&pawn.CurJob.targetA.Cell==cell)return null;
+  // A queued point (a route of several) is added even where the pawn stands or already walks.
+  if(!c.Queued&&pawn.Position==cell){if(pawn.CurJobDef==JobDefOf.Goto)pawn.jobs.EndCurrentJob(JobCondition.Succeeded);return null;}
+  if(!c.Queued&&pawn.CurJobDef==JobDefOf.Goto&&pawn.CurJob.targetA.Cell==cell)return null;
   var canGo=FloatMenuOptionProvider_DraftedMove.PawnCanGoto(pawn,cell);if(!canGo.Accepted)return "Destination cannot be reached";
   var job=JobMaker.MakeJob(JobDefOf.Goto,cell);job.playerForced=true;
   return pawn.jobs.TryTakeOrderedJob(job,JobTag.Misc)?null:"Pawn refused the move order";

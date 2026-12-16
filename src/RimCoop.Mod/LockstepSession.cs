@@ -1175,12 +1175,13 @@ public static partial class Session {
 			NoteCommander(c);
 			CurrentCommandScope = c.Scope;
 			DevTools.ForCommand(c.Scope);
+			QueueReplay.Held = c.Queued;
 			try {
 				bool colonyWide = c.Action == ActionKind.Research || c.Action == ActionKind.PolicyEdit || c.Action == ActionKind.Edit || c.Action == ActionKind.Dialog;
 				if (GravshipCutscene.StartsTransition(c)) outcome = HostOrders.Apply(c);
 				else if (map == null) outcome = colonyWide ? HostOrders.Apply(c) : "Map no longer exists";
 				else outcome = MapContext.Run(map, () => HostOrders.Apply(c));
-			} finally { CurrentCommandScope = null; DevTools.BeginSimulation(); }
+			} finally { CurrentCommandScope = null; QueueReplay.Held = false; DevTools.BeginSimulation(); }
 #if RIMCOOP_QA
 			if (GenCommandLine.CommandLineArgPassed("rimcoopcmdtrace")) {
 				Log.Message("[RimCoop QA CMDRESULT " + (lockHost != null ? "HOST" : "CLIENT") + "] tick=" + Find.TickManager.TicksGame
@@ -1250,7 +1251,7 @@ public static partial class Session {
 	}
 
 	internal static Intent LockstepLocalIntent(ActionKind action, int pawn, int x, int z, int value, string def, string stuff, int target, string map, int x2, int z2, string option) {
-		return new Intent { Scope = new string('h', 32), Id = ++lockLocalId, Action = action, Map = map, Pawn = pawn, X = x, Z = z, Value = value, Def = def, Stuff = stuff, Target = target, X2 = x2, Z2 = z2, Option = option };
+		return new Intent { Scope = new string('h', 32), Id = ++lockLocalId, Action = action, Map = map, Pawn = pawn, X = x, Z = z, Value = value, Def = def, Stuff = stuff, Target = target, X2 = x2, Z2 = z2, Option = option, Queued = NativeInputEvent.QueueHeld() };
 	}
 
 	internal static string LockstepMapId() => (lockHost != null ? Find.CurrentMap?.uniqueID.ToString() : View?.Map) ?? "";
