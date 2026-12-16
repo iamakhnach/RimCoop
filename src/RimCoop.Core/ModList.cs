@@ -59,9 +59,30 @@ public static class ModListWire {
    return ms.Length > MaxSettingsFrame ? null : ms.ToArray();
   }
  }
+ // What a few compressed kilobytes may unpack to: the other side is not trusted yet when this is read.
+ public const int MaxSettingsUnpacked = 80 * 1024 * 1024, MaxListUnpacked = 8 * 1024 * 1024;
+
+ sealed class LimitedStream : Stream {
+  readonly Stream inner; long left;
+  public LimitedStream(Stream inner, long limit) { this.inner = inner; left = limit; }
+  public override int Read(byte[] buffer, int offset, int count) {
+   int n = inner.Read(buffer, offset, count);
+   if ((left -= n) < 0) throw new InvalidDataException("Compressed data is too large");
+   return n;
+  }
+  protected override void Dispose(bool disposing) { if (disposing) inner.Dispose(); base.Dispose(disposing); }
+  public override bool CanRead => true; public override bool CanSeek => false; public override bool CanWrite => false;
+  public override long Length => throw new NotSupportedException();
+  public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+  public override void Flush() { }
+  public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+  public override void SetLength(long value) => throw new NotSupportedException();
+  public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+ }
+
  public static ModSettingsFile DecodeSettingsFile(byte[] bytes) {
   using (var ms = new MemoryStream(bytes, false))
-  using (var gz = new GZipStream(ms, CompressionMode.Decompress))
+  using (var gz = new LimitedStream(new GZipStream(ms, CompressionMode.Decompress), MaxSettingsUnpacked))
   using (var r = new BinaryReader(gz, Encoding.UTF8)) {
    if (r.ReadString() != "modsettings-1") throw new InvalidDataException("Unknown settings format");
    var f = new ModSettingsFile { Key = r.ReadString(), Hash = r.ReadString(), Content = r.ReadString() };
@@ -72,7 +93,7 @@ public static class ModListWire {
 
  public static ModListInfo Decode(byte[] bytes) {
   using (var ms = new MemoryStream(bytes, false))
-  using (var gz = new GZipStream(ms, CompressionMode.Decompress))
+  using (var gz = new LimitedStream(new GZipStream(ms, CompressionMode.Decompress), MaxListUnpacked))
   using (var r = new BinaryReader(gz, Encoding.UTF8)) {
    if (r.ReadString() != "modlist-1") throw new InvalidDataException("Unknown mod list format");
    var m = new ModListInfo { Game = r.ReadString(), RimCoop = r.ReadString() };

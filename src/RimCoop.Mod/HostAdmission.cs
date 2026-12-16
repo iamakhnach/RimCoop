@@ -99,8 +99,9 @@ internal static class HostAdmission {
 
  // ---- guest ----
 
- /// <summary>Before connecting: this player's key (made on first use) and name go with the handshake.</summary>
- internal static void PrepareHello() {
+ /// <summary>Before connecting: this player's key for that host and name go with the handshake. The key kept in
+ /// the settings is never sent: each host gets its own, so one host cannot enter another as this player.</summary>
+ internal static void PrepareHello(string host) {
   var s = RimCoopSettings.Current;
   if (string.IsNullOrEmpty(s.guestKey)) {
    using var rng = RandomNumberGenerator.Create();
@@ -108,7 +109,8 @@ internal static class HostAdmission {
    s.guestKey = string.Concat(bytes.Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
    try { s.Write(); } catch { }
   }
-  Wire.LocalGuestKey = s.guestKey;
+  using (var mac = new HMACSHA256(System.Text.Encoding.ASCII.GetBytes(s.guestKey)))
+   Wire.LocalGuestKey = string.Concat(mac.ComputeHash(System.Text.Encoding.UTF8.GetBytes("host:" + host.ToLowerInvariant())).Take(16).Select(b => b.ToString("x2", CultureInfo.InvariantCulture)));
   Wire.LocalGuestName = Session.PlayerName;
  }
 }
@@ -117,13 +119,11 @@ internal static class HostAdmission {
 internal sealed class Dialog_JoinRequest : Window {
  readonly JoinRequest request;
  readonly float timeout;
- readonly float openedAt;
  readonly string who;
 
  internal Dialog_JoinRequest(JoinRequest request, float timeoutSeconds) {
   this.request = request;
   timeout = timeoutSeconds;
-  openedAt = Time.realtimeSinceStartup;
   who = HostAdmission.Describe(request);
   doCloseX = false; doCloseButton = false; forcePause = false; absorbInputAroundWindow = false;
   closeOnClickedOutside = false; closeOnAccept = false; closeOnCancel = false; preventCameraMotion = false;
@@ -133,7 +133,8 @@ internal sealed class Dialog_JoinRequest : Window {
  public override Vector2 InitialSize => new Vector2(460f, 230f);
 
  public override void DoWindowContents(Rect rect) {
-  float left = timeout - (Time.realtimeSinceStartup - openedAt);
+  // Counted from when the player knocked: the window may open later (a loading screen).
+  float left = timeout - (float)(DateTime.UtcNow - request.Asked).TotalSeconds;
   if (request.Answered || left <= 0f) { if (!request.Answered) request.Answer(false); Close(false); return; }
   Text.Font = GameFont.Medium;
   Widgets.Label(new Rect(rect.x, rect.y, rect.width, 34f), T("Admit.Title"));

@@ -5,6 +5,17 @@ using System.Security.Cryptography;
 namespace RimCoop.Core {
 
 public static class ModSettingsSync {
+ static readonly System.Text.RegularExpressions.Regex secretName = new System.Text.RegularExpressions.Regex(
+  @"<[\w.]*(api_?key|(access|auth|bot|oauth)_?token|password|passwd|secret|webhook|private_?key)[\w.]*(\s[^>]*)?>\s*[^<\s]",
+  System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+ /// <summary>Whether a settings file seems to keep a key or a password: such a file is not sent to another player.</summary>
+ public static bool LooksSecret(ModSettingsFile file) {
+  if (string.IsNullOrEmpty(file.Content)) return false;
+  try { return secretName.IsMatch(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(file.Content))); }
+  catch (FormatException) { return true; }
+ }
+
  // A missing file and a listed file whose contents could not be sent have different meanings.
  public static bool CanApply(ModSettingsFile? hostFile) =>
   hostFile == null || !string.IsNullOrEmpty(hostFile.Content);

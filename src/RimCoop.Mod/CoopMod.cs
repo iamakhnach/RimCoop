@@ -162,7 +162,9 @@ public static partial class Session {
  static List<byte[]> SettingsFrames(){
   var frames=new List<byte[]>();
   if(LocalModList==null)return frames;
-  foreach(var f in LocalModList.Settings){try{var b=ModListWire.EncodeSettingsFile(f);if(b!=null)frames.Add(b);}catch{}}
+  foreach(var f in LocalModList.Settings){try{
+   if(ModSettingsSync.LooksSecret(f)){CoopLog.Write("NET","Mod settings \""+f.Key+"\" seem to hold a key or password and are not sent to guests.");continue;}
+   var b=ModListWire.EncodeSettingsFile(f);if(b!=null)frames.Add(b);}catch{}}
   return frames;
  }
  internal static void CollectSettings(out List<KeyValuePair<string,string>> settings,out List<KeyValuePair<string,string>> values){
@@ -217,7 +219,7 @@ public static partial class Session {
   Stop();Refusal=null;HostModList=null;ModDiff=null;NoteJoin(address,port,token);joinTarget=new JoinTarget{Address=address,Port=port,Token=token};StartConnecting();
   CoopLog.SessionStarted("GUEST","joining "+address+(SteamTransport.TryParseAddress(address,out _)?"":":"+port));
  }
- static void StartConnecting(){var target=joinTarget!;string hash=Fingerprint();Status="Connecting…";CoopLog.Write("NET","Connecting to "+target.Address+(SteamTransport.TryParseAddress(target.Address,out _)?" (Steam)":":"+target.Port));HostAdmission.PrepareHello();connecting=SteamTransport.TryParseAddress(target.Address,out ulong steamHost)?Task.Run(()=>SteamTransport.Connect(steamHost,target.Token,hash)):Task.Run(()=>Listener.Connect(target.Address,target.Port,target.Token,hash));}
+ static void StartConnecting(){var target=joinTarget!;string hash=Fingerprint();Status="Connecting…";CoopLog.Write("NET","Connecting to "+target.Address+(SteamTransport.TryParseAddress(target.Address,out _)?" (Steam)":":"+target.Port));HostAdmission.PrepareHello(SteamTransport.TryParseAddress(target.Address,out _)?target.Address:target.Address+":"+target.Port);connecting=SteamTransport.TryParseAddress(target.Address,out ulong steamHost)?Task.Run(()=>SteamTransport.Connect(steamHost,target.Token,hash)):Task.Run(()=>Listener.Connect(target.Address,target.Port,target.Token,hash));}
  /// <summary>The connection to the host was lost during a shared game: this player's copy (complete up to the
  /// last step) is saved, so the colony can be continued — for example by hosting it.</summary>
  static string SaveGuestBackup(){
