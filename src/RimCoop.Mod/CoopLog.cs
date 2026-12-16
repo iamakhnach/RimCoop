@@ -266,7 +266,8 @@ internal static class CoopLog {
   if (c.X != 0 || c.Z != 0) sb.Append(" | at ").Append(c.X).Append(',').Append(c.Z);
   if (c.Target > 0) sb.Append(" | target ").Append(Thing(c.Target));
   if (c.Map.Length > 0) sb.Append(" | map ").Append(c.Map);
-  if (c.Option.Length > 0) sb.Append(" | ").Append(Short(c.Option, 120));
+  // A chat message is its option: the log is handed to other people, what players say stays out of it.
+  if (c.Option.Length > 0 && !(c.Action == ActionKind.Dialog && c.Value == (int)DialogSync.Op.Chat)) sb.Append(" | ").Append(Short(c.Option, 120));
   return sb.ToString();
  }
 
