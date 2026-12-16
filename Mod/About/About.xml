@@ -65,6 +65,9 @@ KNOWN ISSUES
 • Joining and resyncs pause the game for everyone for a moment.
 • Gravship landing and games with 3+ players are tested less than the rest.
 
+BUG REPORTS
+Report bugs, desyncs, mod conflicts and ideas: https://github.com/iamakhnach/RimCoop/issues/new/choose
+
 ═══ РУССКИЙ ═══
 
 ЧТО ЭТО
@@ -105,5 +108,8 @@ KNOWN ISSUES
 • Моды, которые хранят настройки в своём файле или внутри сохранения, не сравниваются: проверьте их вручную.
 • Синхронизация модов скачивает только моды Мастерской; локальные нужно скопировать вручную.
 • Подключение и пересинхронизация ненадолго ставят игру на паузу у всех.
-• Посадка гравикорабля и игра втроём и больше проверены меньше остального.</description>
+• Посадка гравикорабля и игра втроём и больше проверены меньше остального.
+
+СООБЩИТЬ ОБ ОШИБКЕ
+Ошибки, рассинхроны, конфликты модов и предложения: https://github.com/iamakhnach/RimCoop/issues/new/choose</description>
 </ModMetaData>
