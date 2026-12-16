@@ -58,6 +58,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(AllowToolSupport.PackageId)) { AllowToolSupport.Register(); Log.Message("[RimCoop] Co-op support for Allow Tool enabled."); }
   if (ModSupport.Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
   GearMarkSupport.Register();
+  if (ModSupport.Active(CustomizeWeaponSupport.PackageId)) CustomizeWeaponSupport.Register();
   if (ModSupport.Active(HostageTakerSupport.PackageId)) HostageTakerSupport.Register();
   if (ModSupport.Active(WorksitesSupport.PackageId)) { WorksitesSupport.Register(); Log.Message("[RimCoop] Co-op support for Worksites Expanded enabled."); }
   if (ModSupport.Active(ReplaceStuffSupport.PackageId)) { ReplaceStuffSupport.Register(); Log.Message("[RimCoop] Co-op support for Replace Stuff enabled."); }

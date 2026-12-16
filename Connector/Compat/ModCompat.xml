@@ -603,8 +603,8 @@
   </mod>
   <mod packageId="Vortex.CustomizeWeapon" steamId="3550585103" status="Limited">
     <name>Customize Weapon</name>
-    <note lang="Russian">Окно настройки оружия меняет игру напрямую: пользоваться им лучше хосту, гости после этого могут перезагружаться и видеть окно только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">The weapon customization window changes the game directly: best used by the host; guests may reload afterwards and see it read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Окно настройки оружия у каждого игрока своё: модули, краска, облик, имя оружия, боеприпас подствольника и шаблоны сборок передаются всем. Разбор кода 16.12.2026 (RimCoop 0.71), в игре и в кооп не запускалось.</note>
+    <note lang="English">Each player has their own customization window: modules, dye, appearance, weapon name, launcher ammunition and module presets are sent to everyone. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game or in co-op.</note>
   </mod>
   <mod packageId="Mlie.FoodPoisoningStackFix" steamId="2843483188" status="CodeOnly">
     <name>Food Poisoning Stack Fix (Continued)</name>

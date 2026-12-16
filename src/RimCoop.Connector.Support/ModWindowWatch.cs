@@ -161,7 +161,12 @@ internal static class ModWindowWatch {
 
  static readonly Type[] NotRoots = { typeof(string), typeof(Type), typeof(Delegate), typeof(UnityEngine.Object), typeof(Def), typeof(Window), typeof(Texture), typeof(MemberInfo) };
 
+ /// <summary>A mod's window whose own support sends what it changes (it edits a preview, say): not watched.</summary>
+ internal static void LeaveAlone(Type window) => leftAlone.Add(window);
+ static readonly HashSet<Type> leftAlone = new HashSet<Type>();
+
  static Info? InfoFor(Type type) {
+  if (leftAlone.Contains(type)) return null;
   if (infos.TryGetValue(type, out var found)) return found;
   Load();
   Info? info = null;
