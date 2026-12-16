@@ -231,6 +231,12 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 - `battery state is read from pmset, Windows and sysfs`
 - `mod search: fields, typos, layout, initials, exclusions`
 - `mod list history: undo, redo and unsaved changes`
+- `a last message is written before the connection closes` — PASS: причина отключения целиком записана до закрытия, позднее сообщение не уходит
+- `chat, pings and presence need no host permission` — PASS: чат, пинги и отметки окон разрешены без прав, другие диалоги нет
+- `settings files with keys are not handed out` — PASS: XML с непустым ключом или вебхуком распознаётся, обычные настройки нет
+- `a small frame cannot unpack without limit` — PASS: слишком большой распакованный список модов отклоняется
+- `a report line loses addresses and ids` — PASS: имя хоста, IPv4, IPv6 и номер Steam заменены, время и `::` в коде не тронуты
+- `older colony copies are moved aside, not deleted` — PASS: во временной папке остаются пять копий колонии, старые в `RimCoopBackups`, чужие файлы на месте
 - `snapshot roundtrip with Unicode and identities`
 - `pawn digest is order-independent and detects gameplay state changes`
 - `diagnostic journal bounds work per tick and preserves chronological order`
