@@ -22,11 +22,32 @@ public static class DesignationOrders {
   if(map!=Find.CurrentMap)return "Host changed map; wait for its new view";
   if(DebugSettings.godMode)return "Remote colony orders are disabled in god mode";
   System.Collections.Generic.List<BatchTarget> targets;try{targets=TargetList.Decode(c.Option);}catch(System.IO.InvalidDataException){return "Invalid target list";}
-  var designator=Create((ColonyTask)c.Value);if(designator==null)return "Unknown colony order";
+  var task=(ColonyTask)c.Value;
+  if(task==ColonyTask.MarkAdd||task==ColonyTask.MarkRemove)return ApplyMarks(c.Def,task==ColonyTask.MarkAdd,targets,map);
+  var designator=Create(task);if(designator==null)return "Unknown colony order";
   int applied=0;string? first=null;
   foreach(var target in targets){var reason=ApplyOne(designator,target,map);if(reason==null)applied++;else if(first==null)first=reason;}
   if(applied==0)return first??"Order cannot be applied";
   designator.Finalize(true);return null;
+ }
+ static string? ApplyMarks(string name,bool add,System.Collections.Generic.List<BatchTarget> targets,Map map){
+  var def=DefDatabase<DesignationDef>.GetNamedSilentFail(name);if(def==null)return "Unknown colony order";
+  var marks=map.designationManager;
+  System.Collections.Generic.Dictionary<int,Thing>? things=null;
+  int applied=0;
+  foreach(var t in targets){
+   LocalTargetInfo target;
+   if(t.IsThing){
+    if(things==null){things=new System.Collections.Generic.Dictionary<int,Thing>();foreach(var x in map.listerThings.AllThings)things[x.thingIDNumber]=x;}
+    if(!things.TryGetValue(t.Thing,out var thing))continue;
+    target=thing;
+   }else{var cell=new IntVec3(t.X,0,t.Z);if(!cell.InBounds(map))continue;target=cell;}
+   var existing=t.IsThing?marks.DesignationOn(target.Thing,def):marks.DesignationAt(target.Cell,def);
+   if(add){if(existing==null&&(def.targetType==TargetType.Thing)==t.IsThing){marks.AddDesignation(new Designation(target,def));applied++;}}
+   else if(existing!=null){marks.RemoveDesignation(existing);applied++;}
+  }
+  // A removal that found nothing is no refusal: the mark is already gone.
+  return applied>0||!add?null:"Target no longer exists or is hidden";
  }
  static string? ApplyOne(Designator designator,BatchTarget t,Map map){
   if(t.IsThing){

@@ -118,15 +118,20 @@ static class NativeDesignationInputPatch {
  static readonly FieldInfo targetField=AccessTools.GetDeclaredFields(typeof(Designation)).FirstOrDefault(f=>f.FieldType==typeof(LocalTargetInfo));
  static MethodBase TargetMethod()=>AccessTools.Method(typeof(DesignationManager),"AddDesignation",new[]{typeof(Designation)});
  static bool Prefix(DesignationManager __instance,Designation __0){
-  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||__0==null||!NativeInputEvent.IsPlayerMouse())return true;
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||__0==null||!NativeInputEvent.IsPlayerPaint())return true;
   string map=NativeInputEvent.MapOf(__instance.map);
   if(targetField?.GetValue(__0) is not LocalTargetInfo target)return Block("Native designation target could not be read; order was not applied");
-  var task=TaskFor(__0.def?.defName??"");
-  if(task==ColonyTask.None)return Block("This native designation is not synchronized yet; it was not applied");
-  // A drag designates cell by cell; the batcher sends one command per frame for all of them.
-  if(target.HasThing){var thing=target.Thing;if(thing==null)return Block("Designation target disappeared");DesignationBatcher.Designate(map,task,new BatchTarget{Thing=thing.thingIDNumber});return false;}
-  var cell=target.Cell;if(!cell.IsValid)return Block("Designation cell is invalid");
-  DesignationBatcher.Designate(map,task,new BatchTarget{X=cell.x,Z=cell.z});return false;
+  if(__0.def==null)return Block("This native designation is not synchronized yet; it was not applied");
+  BatchTarget sent;
+  if(target.HasThing){var thing=target.Thing;if(thing==null)return Block("Designation target disappeared");sent=new BatchTarget{Thing=thing.thingIDNumber};}
+  else{var cell=target.Cell;if(!cell.IsValid)return Block("Designation cell is invalid");sent=new BatchTarget{X=cell.x,Z=cell.z};}
+  if(NativeInputEvent.RepeatedPaint("mark+",__0.def,sent))return false;
+  // A drag designates cell by cell; the batcher sends one command per frame for all of them. Marks without a
+  // task of their own (slaughter, release, tame, mods' marks) go by the def.
+  var task=TaskFor(__0.def.defName);
+  if(task==ColonyTask.None)DesignationBatcher.Mark(map,ColonyTask.MarkAdd,__0.def.defName,sent);
+  else DesignationBatcher.Designate(map,task,sent);
+  return false;
  }
  static ColonyTask TaskFor(string def){switch(def){
   case "Mine":return ColonyTask.Mine;case "CutPlant":return ColonyTask.Cut;case "HarvestPlant":return ColonyTask.Harvest;
@@ -149,16 +154,18 @@ static class NativeForbidInputPatch {
  }
 }
 
-// The native cancel tool removes marks through either the target or cell path.
-[HarmonyPatch]
+// Every removal of a mark ends in RemoveDesignation: the checkboxes of the animal tables, the cancel paths, "remove all"
+// in a tool's menu. The command names the one mark, so the other marks of the same thing stay.
+[HarmonyPatch(typeof(DesignationManager),nameof(DesignationManager.RemoveDesignation))]
 static class NativeDesignationRemoveInputPatch {
- static IEnumerable<MethodBase> TargetMethods()=>AccessTools.GetDeclaredMethods(typeof(DesignationManager)).Where(m=>m.Name=="TryRemoveDesignationOn"||m.Name=="TryRemoveDesignationAt").Where(m=>{var p=m.GetParameters();return p.Length>0&&(p[0].ParameterType==typeof(Thing)||p[0].ParameterType==typeof(IntVec3));});
- static bool Prefix(DesignationManager __instance,object[] __args){
-  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||!NativeInputEvent.IsPlayerMouse()||__args.Length==0)return true;
-  string map=NativeInputEvent.MapOf(__instance.map);
-  if(__args[0] is Thing thing){DesignationBatcher.Designate(map,ColonyTask.Cancel,new BatchTarget{Thing=thing.thingIDNumber});return false;}
-  if(__args[0] is IntVec3 cell&&cell.IsValid){DesignationBatcher.Designate(map,ColonyTask.Cancel,new BatchTarget{X=cell.x,Z=cell.z});return false;}
-  return true;
+ static bool Prefix(DesignationManager __instance,Designation __0){
+  if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||__0?.def==null||!NativeInputEvent.IsPlayerPaint())return true;
+  var target=__0.target;
+  if(target.HasThing&&target.Thing.thingIDNumber<=0)return true;
+  var sent=target.HasThing?new BatchTarget{Thing=target.Thing.thingIDNumber}:new BatchTarget{X=target.Cell.x,Z=target.Cell.z};
+  if(NativeInputEvent.RepeatedPaint("mark-",__0.def,sent))return false;
+  DesignationBatcher.Mark(NativeInputEvent.MapOf(__instance.map),ColonyTask.MarkRemove,__0.def.defName,sent);
+  return false;
  }
 }
 
@@ -216,6 +223,9 @@ static class NativeInputEvent {
   if(painted.TryGetValue(key,out float at)&&now-at<1f)return true;
   painted[key]=now;return false;
  }
+ /// <summary>A drag over checkboxes asks for the same mark every frame until the shared order comes back: true for
+ /// the repeats. A click is never a repeat.</summary>
+ internal static bool RepeatedPaint(string kind,Def def,BatchTarget target)=>!IsPlayerInput()&&PaintedRecently(kind+def.defName+":"+target.Thing+":"+target.X+":"+target.Z);
  internal static string MapOf(Pawn? pawn)=>MapOf(pawn?.Map);
  internal static string MapOf(Map? map)=>map?.uniqueID.ToString()??Session.LockstepMapId();
  internal static bool IsContextClick(){var current=Event.current;return current!=null&&(current.type==EventType.MouseUp||current.type==EventType.MouseDown)&&current.button==1;}

@@ -20,18 +20,24 @@ internal static class DesignationBatcher {
 
  internal static void Designate(string map, ColonyTask task, BatchTarget target) => Add(ActionKind.DesignateMany, map, (int)task, "", "", target);
 
+ /// <summary>A single mark set or removed by its own def (the animal tables, any removal by the player).</summary>
+ internal static void Mark(string map, ColonyTask task, string def, BatchTarget target) => Add(ActionKind.DesignateMany, map, (int)task, def, "", target);
+
  internal static void Build(string map, string def, string stuff, int rotation, int x, int z) => Add(ActionKind.BuildMany, map, rotation, def, stuff, new BatchTarget { X = x, Z = z });
 
  static void Add(ActionKind action, string map, int value, string def, string stuff, BatchTarget target) {
+  long key = target.IsThing ? -target.Thing : ((long)target.X << 20) | (uint)target.Z;
   Group? group = null;
-  foreach (var g in groups) {
+  // The newest group of this kind, but never one that would send this target ahead of an order given for it since.
+  for (int i = groups.Count - 1; i >= 0; i--) {
+   var g = groups[i];
    if (g.Action == action && g.Map == map && g.Value == value && g.Def == def && g.Stuff == stuff && g.Targets.Count < TargetList.MaxEntries) { group = g; break; }
+   if (g.Seen.Contains(key)) break;
   }
   if (group == null) {
    group = new Group { Action = action, Map = map, Value = value, Def = def, Stuff = stuff };
    groups.Add(group);
   }
-  long key = target.IsThing ? -target.Thing : ((long)target.X << 20) | (uint)target.Z;
   if (group.Seen.Add(key)) group.Targets.Add(target);
  }
 
