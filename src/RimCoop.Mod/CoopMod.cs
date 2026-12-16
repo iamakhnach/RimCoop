@@ -313,6 +313,7 @@ public static partial class Session {
   if(server!=null)SteamTransport.StopHosting();server?.Dispose();server=null;client?.Dispose();client=null;
   foreach(var p in guests)p.Dispose();guests.Clear();ForgetGuestSetups();SetupMirror.ForgetPeers();selectedMaps.Clear();ledgers.Clear();checkpointWaiting.Clear();checkpointAfterBarrier.Clear();checkpointSenders.Clear();checkpointReceiver.Reset();checkpointCaptureQueued=false;lockHostCheckpoint=null;lockHostReloadPending=false;lockHostLoadStarted=false;lockLoadedCheckpoint=false;lockSuppressWorldBarrier=false;LockstepReset();ClearNotices();ClearPauseNotice();ClearRoster();hostPauseAnnounced=false;lockPauseReason="";nativeClientLoaded=false;returningToMenu=false;commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";transfers.Clear();publishers.Clear();mapFailures=0;ClientMapRecoveries=ClientDeltaCommits=0;maps.Reset();hostMap=null;nextMap=0;
   var pending=connecting;connecting=null;
+  if(pending!=null&&!pending.IsCompleted){Listener.CancelConnect();SteamTransport.CancelJoin();}
   if(pending!=null)pending.ContinueWith(t=>{if(t.Status==TaskStatus.RanToCompletion)t.Result.Dispose();else if(t.IsFaulted){var ignored=t.Exception;}});
   AllowControl=false;AllowOrders=false;AllowBuild=false;BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();nextBuildMenu=0;View=null;SyncWarning="";syncMismatchCount=syncMatchCount=0;Status="Offline";
  }

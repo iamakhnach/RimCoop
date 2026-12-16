@@ -300,6 +300,9 @@ internal static class SteamTransport {
   if (hostListener != null || remote == connectingTo || streams.ContainsKey(remote)) SteamNetworking.AcceptP2PSessionWithUser(request.m_steamIDRemote);
  }
 
+ /// <summary>The player gave up while still joining: the stream closes, so the host sees them gone.</summary>
+ internal static void CancelJoin() { if (connectingTo != 0) Close(connectingTo); }
+
  static void OnSessionFail(P2PSessionConnectFail_t failure) {
   if (streams.TryGetValue(failure.m_steamIDRemote.m_SteamID, out var s)) s.Fail("Steam could not reach the other player (error " + failure.m_eP2PSessionError + ")");
  }

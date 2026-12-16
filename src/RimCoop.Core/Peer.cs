@@ -342,7 +342,7 @@ public sealed class Listener : IDisposable {
   }finally{Interlocked.Decrement(ref asking);}
  }
  public static Peer Connect(string address,int port,string token,string fingerprint){
-  var c=new TcpClient();try{
+  var c=new TcpClient();connecting=c;try{
    var task=c.ConnectAsync(address,port);if(!task.Wait(5000))throw new IOException("Connection timeout");
    // The first answer may wait for the host's key to be made.
    c.ReceiveTimeout=20000;c.SendTimeout=5000;
@@ -354,6 +354,9 @@ public sealed class Listener : IDisposable {
    if(reply.Kind==Kind.Error&&reply.Sequence==1){var refusal=Wire.ReadRefusal(reply.Payload);if(refusal.Code==Wire.RefuseMods)Wire.ReadSettingsFrames(s,refusal);throw refusal;}if(reply.Kind!=Kind.Welcome||reply.Sequence!=1)throw new JoinRefusedException(Wire.RefuseHandshake,"",Array.Empty<byte>());return new Peer(c,s);
   }catch{c.Close();throw;}
  }
+ static volatile TcpClient? connecting;
+ /// <summary>Guest: the player gave up while still connecting or waiting for the host's answer.</summary>
+ public static void CancelConnect(){try{connecting?.Close();}catch{}}
  /// <summary>Guest: the host is deciding whether to let this player in.</summary>
  public static volatile bool AwaitingApproval;
  /// <summary>Guest: how long to wait for the host's answer (a little longer than the host waits).</summary>
