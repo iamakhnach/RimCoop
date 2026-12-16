@@ -751,7 +751,9 @@ public static partial class Session {
 			return;
 		}
 		if (lockStepFailure.Length > 0) {
-			if (!HostOnlyWindows.AnyOpen && !lockHostReloadPending && !checkpointCaptureQueued) RepairFailedStep();
+			// A resync cannot start during a gravship cutscene or a guest's edit: the failure is kept until then,
+			// so the reload is not lost with the clock left on hold.
+			if (!HostOnlyWindows.AnyOpen && editPeer == null && !GravshipCutscene.Running && !lockHostReloadPending && !checkpointCaptureQueued) RepairFailedStep();
 			return;
 		}
 		// A guest is editing (GuestEdit.cs): no ticks and no orders until the edited colony is in.
