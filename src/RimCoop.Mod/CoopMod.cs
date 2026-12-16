@@ -208,7 +208,7 @@ public static partial class Session {
   if(Current.ProgramState!=ProgramState.Playing&&Current.ProgramState!=ProgramState.Entry)throw new InvalidOperationException("Open a lobby from the main menu or a loaded colony");
   var otherMultiplayer=ConflictingMultiplayerMod();if(otherMultiplayer!=null)throw new InvalidOperationException("Disable other multiplayer mods first ("+otherMultiplayer+")");
   bool pregame=Current.ProgramState==ProgramState.Entry;Stop();AllowControl=true;AllowOrders=true;AllowBuild=true;hostedGame=pregame?null:Current.Game;var cfg=RimCoopSettings.Current;bool viaSteam=cfg.allowSteam&&SteamTransport.Available;if(!cfg.allowIp&&!viaSteam)throw new InvalidOperationException(CoopUi.T("Host.NoWay"));server=new Listener(address,port,token,Fingerprint(),tcp:cfg.allowIp){ModList=LocalModList!=null?ModListWire.Encode(LocalModList):Array.Empty<byte>(),ModSettingsFrames=SettingsFrames(),RimCoopVersion=OwnVersion()};HostAdmission.Attach(server);if(viaSteam)SteamTransport.StartHosting(server,cfg.steamVisibility);lobbyActive=pregame;lobbyAddress=address;lobbyPort=port;lobbyCode=token;lobbyPhase="Lobby open — waiting for players";lobbyChat.Clear();selectedSave="";Lobby=pregame?CaptureLobby():null;Status=(pregame?"Lobby open on ":"Hosting on ")+address+":"+port;nextSnapshot=0;
-  CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+", room code "+token+(SteamTransport.Available?", Steam on":""));
+  CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+(SteamTransport.Available?", Steam on":""));
  }
  public static void Join(string address,int port,string token){
   DevTools.ResetForSession();
