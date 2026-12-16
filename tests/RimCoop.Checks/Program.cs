@@ -607,6 +607,12 @@ Check("the size of a command's text is counted in bytes", () => {
  Assert(!IntentWire.Fits(command));
  Reject(() => IntentWire.Encode(command));
 });
+Check("a command cannot name library types with side effects", () => {
+ foreach (var type in new[] { typeof(int), typeof(string), typeof(int?), typeof(List<string>), typeof(Dictionary<int, (string, bool)>), typeof(Intent[]) })
+  Assert(CommandTypes.MayBeNamed(type));
+ foreach (var type in new[] { typeof(FileStream), typeof(System.Diagnostics.Process), typeof(List<FileInfo>), typeof(FileInfo[]), typeof(object) })
+  Assert(!CommandTypes.MayBeNamed(type));
+});
 Check("refusals name their reason and carry the host's mod list",()=>{
  var r=Wire.ReadRefusal(Wire.Refusal(Wire.RefuseMods,"",new byte[]{1,2,3}));Assert(r.Code==Wire.RefuseMods&&r.Extra.Length==3);
  var old=Wire.ReadRefusal(Wire.Payload(w=>Wire.Text(w,"Wrong room code")));Assert(old.Code==""&&old.Detail=="Wrong room code");

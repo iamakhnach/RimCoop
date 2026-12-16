@@ -1,3 +1,4 @@
+using RimCoop.Core;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -91,6 +92,7 @@ public static class MpCodec {
    string name = r.ReadString();
    var actual = TypeByName(name) ?? throw new InvalidDataException("Unknown type " + name);
    if (!declared.IsAssignableFrom(actual)) throw new InvalidDataException(name + " is not a " + declared);
+   if (!CommandTypes.MayBeNamed(actual)) throw new InvalidDataException(name + " cannot be sent in a command");
    declared = actual;
   }
   return ReadValue(r, declared, expose);
