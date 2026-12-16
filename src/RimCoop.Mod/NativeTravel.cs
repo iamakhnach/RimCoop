@@ -25,7 +25,7 @@ internal static class TravelOrders {
    var type = GenTypes.GetTypeInAnyAssembly(parts[1].Split('\u001d')[0]);
    if (type == null || !typeof(TransportersArrivalAction).IsAssignableFrom(type))
     return "Invalid arrival action";
-   action = JobSync.DecodeFields(parts[1]) as TransportersArrivalAction;
+   action = JobSync.DecodeFields<TransportersArrivalAction>(parts[1]);
    var group = ship.TryGetComp<CompTransporter>()?.TransportersInGroup(ship.Map);
    if (action == null || group == null || !action.StillValid(group, destination.Tile))
     return "The arrival option is no longer available";

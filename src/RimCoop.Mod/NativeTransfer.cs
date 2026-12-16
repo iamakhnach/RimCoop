@@ -238,7 +238,7 @@ internal static class CaravanOrders {
   error = null;
   if (text == "-") return null;
   if (text.StartsWith("g", StringComparison.Ordinal)) {
-   try { return JobSync.DecodeFields(text.Substring(1)) as RimWorld.Planet.CaravanArrivalAction ?? throw new InvalidOperationException(); }
+   try { return JobSync.DecodeFields<RimWorld.Planet.CaravanArrivalAction>(text.Substring(1)); }
    catch { error = "The target no longer exists"; return null; }
   }
   var p = text.Split('|');

@@ -31,9 +31,11 @@ internal static class JobSync {
   return string.Join(Sep.ToString(), parts);
  }
 
- internal static object DecodeFields(string text) {
+ /// <summary>The type comes from another player's command: only a concrete <typeparamref name="T"/> is created.</summary>
+ internal static T DecodeFields<T>(string text) where T : class {
   var parts = text.Split(Sep);
   var type = GenTypes.GetTypeInAnyAssembly(parts[0]) ?? throw new InvalidOperationException("Unsupported value");
+  if (!typeof(T).IsAssignableFrom(type) || type.IsAbstract) throw new InvalidOperationException("Unsupported value");
   var o = Activator.CreateInstance(type, true);
   var fields = new Dictionary<string, FieldInfo>(StringComparer.Ordinal);
   for (var t = type; t != null && t != typeof(object); t = t.BaseType)
@@ -42,7 +44,7 @@ internal static class JobSync {
    int eq = parts[i].IndexOf(Eq);
    if (eq > 0 && fields.TryGetValue(parts[i].Substring(0, eq), out var f)) f.SetValue(o, Decode(parts[i].Substring(eq + 1), f.FieldType));
   }
-  return o;
+  return (T)o;
  }
 
  internal static int Replaying;
