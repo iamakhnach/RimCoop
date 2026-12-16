@@ -49,12 +49,15 @@ public static class BuildOrders {
   var def=Definitions().FirstOrDefault(d=>d.defName==c.Def);if(def==null||!Eligible(def,SharedGodMode)){error="Building is unavailable or research is incomplete";return null;}
   if(c.Value<0||c.Value>3||c.Value!=0&&!(def is ThingDef td&&td.rotatable)){error="Invalid building rotation";return null;}
   ThingDef? stuff=null;
-  if(def is ThingDef thing&&thing.MadeFromStuff){stuff=string.IsNullOrEmpty(c.Stuff)?GenStuff.DefaultStuffFor(thing):DefDatabase<ThingDef>.GetNamedSilentFail(c.Stuff);if(stuff==null||!stuff.IsStuff||!stuff.stuffProps.CanMake(thing)){error="Invalid building material";return null;}}
-  else if(c.Stuff!=""){error="This building does not accept a material";return null;}
+  // The material name may be followed by the tool's style settings (BuildStyle).
+  string material=BuildStyle.Material(c.Stuff);
+  if(def is ThingDef thing&&thing.MadeFromStuff){stuff=string.IsNullOrEmpty(material)?GenStuff.DefaultStuffFor(thing):DefDatabase<ThingDef>.GetNamedSilentFail(material);if(stuff==null||!stuff.IsStuff||!stuff.stuffProps.CanMake(thing)){error="Invalid building material";return null;}}
+  else if(material!=""){error="This building does not accept a material";return null;}
   // Use the actual designator to preserve refunds, place workers and terrain semantics.
   var designator=new Designator_Build(def);
   AccessTools.Field(typeof(Designator_Build),"stuffDef").SetValue(designator,stuff);
   AccessTools.Field(typeof(Designator_Place),"placingRot").SetValue(designator,new Rot4(c.Value));
+  BuildStyle.Apply(designator,c.Stuff);
   return designator;
  }
  static string? Place(Designator_Build designator,int x,int z,Map map){

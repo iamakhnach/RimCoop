@@ -182,7 +182,7 @@ static class NativeBuildInputPatch {
   // When no material was picked, the game builds with the default one for this building: send that, not nothing.
   var stuff=def is ThingDef td&&td.MadeFromStuff?(__instance.StuffDef??GenStuff.DefaultStuffFor(td)):null;
   var rotation=rotationField?.GetValue(__instance) is Rot4 r?r.AsInt:0;
-  DesignationBatcher.Build(NativeInputEvent.MapOf(Find.CurrentMap),def.defName,stuff?.defName??"",rotation,__0.x,__0.z);
+  DesignationBatcher.Build(NativeInputEvent.MapOf(Find.CurrentMap),def.defName,(stuff?.defName??"")+BuildStyle.Encode(__instance),rotation,__0.x,__0.z);
   return false;
  }
 }
