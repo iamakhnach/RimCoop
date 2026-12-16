@@ -459,7 +459,7 @@ internal static class SteamTransport {
    }
    ulong remote = stream.Remote;
    var guest = new Peer(stream, () => Close(remote)) { GuestKey = listener.TakeKey(stream), Source = "steam:" + remote };
-   if (!listener.Adopt(guest)) Close(remote);
+   listener.Adopt(guest);   // a refused guest is told why; disposing it closes the Steam stream
   } catch { Close(stream.Remote); }
  }
 

@@ -228,7 +228,7 @@ public sealed class Listener : IDisposable {
   if(secure==null){RefuseUnencrypted(new PrefixedStream(first,c.GetStream()));Thread.Sleep(500);c.Close();return;}
   if(!Admit(secure,where)){Thread.Sleep(500);c.Close();return;}
   Volatile.Write(ref done,1);
-  var p=new Peer(c,secure);p.GuestKey=TakeKey(secure);p.Source=where;if(Volatile.Read(ref closed)!=0||accepted.Count>=8)p.Dispose();else accepted.Enqueue(p);
+  var p=new Peer(c,secure);p.GuestKey=TakeKey(secure);p.Source=where;Adopt(p);
  }catch{c.Close();}}
  /// <summary>A connection by address without encryption is never let in: it is an older RimCoop (told which
  /// version the host runs) or not RimCoop at all.</summary>
@@ -257,7 +257,12 @@ public sealed class Listener : IDisposable {
  public readonly ConcurrentQueue<(string key,string name)> Admitted=new ConcurrentQueue<(string,string)>();
  public bool Poll(out Peer p)=>accepted.TryDequeue(out p!);
  /// <summary>A guest that passed the same handshake over another transport (Steam).</summary>
- public bool Adopt(Peer p){if(Volatile.Read(ref closed)!=0||accepted.Count>=8){p.Dispose();return false;}accepted.Enqueue(p);return true;}
+ public bool Adopt(Peer p){
+  if(Volatile.Read(ref closed)!=0){p.Dispose();return false;}
+  // The player already has its Welcome: tell it why the door closes.
+  if(accepted.Count>=8){p.SendAndClose(Kind.Error,Wire.Payload(w=>Wire.Text(w,"Too many players are waiting to join the host; try again in a moment")));return false;}
+  accepted.Enqueue(p);return true;
+ }
  public string Token=>token;public string Fingerprint=>fingerprint;
  /// <summary>The host changed a mod's settings during the session: later joins are compared with the new build fingerprint.</summary>
  public void UpdateFingerprint(string value){fingerprint=value;}
