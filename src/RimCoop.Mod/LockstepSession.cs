@@ -1547,7 +1547,12 @@ public static partial class Session {
 				while (guestDigestDetails.Count > TickTraceBuffer.Window / LockDigestInterval)
 					guestDigestDetails.Remove(guestDigestDetails.Keys.Min());
 			}
-			try { detail = DesyncDetail.Pack(WithoutState(lockLastDetail)); } catch { }
+			try {
+				// A very large colony's breakdown does not fit one message: send its beginning rather than nothing.
+				var lines = WithoutState(lockLastDetail).Split('\n');
+				detail = DesyncDetail.Pack(string.Join("\n", lines));
+				for (int keep = lines.Length / 2; detail.Length == 0 && keep > 0; keep /= 2) detail = DesyncDetail.Pack(string.Join("\n", lines.Take(keep)) + "\ndigest.partial=1");
+			} catch { }
 			try { client.Send(Kind.Desync, LockstepWire.PostTickDigest(checkpointReceiver.LastRevision, executingSequence, tick, digest, detail)); } catch (Exception e) { Log.Warning("[RimCoop] Digest send failed: " + e.Message); }
 		}
 	}
