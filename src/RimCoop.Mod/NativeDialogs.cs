@@ -328,7 +328,9 @@ internal static class DialogSync {
    }
    case Op.Trade: {
     var result = TradeSync.Apply(c);
-    SharedTrade.ApplyClose(c.Def, c.Pawn);
+    // A refused deal keeps the trade open: no parting quest, and the other windows stay. The player who
+    // accepted can open theirs again from the decisions panel.
+    if (result == null) SharedTrade.ApplyClose(c.Def, c.Pawn);
     return result;
    }
    case Op.TradeCounts: return SharedTrade.ApplyCounts(c);
