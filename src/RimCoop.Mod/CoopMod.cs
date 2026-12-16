@@ -233,6 +233,13 @@ public static partial class Session {
   pendingNotice=Localize(reason)+(backup.Length>0?"\n\n"+CoopUi.T("Connect.CopySaved",backup):"");pendingNoticeTitle=CoopUi.T("Connect.Ended");
   if(inSharedGame&&Current.ProgramState==ProgramState.Playing){returningToMenu=true;GenScene.GoToMainMenu();}
  }
+ /// <summary>Commands that order a pawn about through a button or a settings window, not through an order kind.</summary>
+ static bool ControlsPawn(Intent c){
+  if(c.Action==ActionKind.Dialog)return c.Value==(int)DialogSync.Op.Job;
+  if(c.Action!=ActionKind.Gizmo&&!(c.Action==ActionKind.Edit&&c.Value==(int)EditWatch.Op.Fields))return false;
+  var target=EditAddress.Resolve(c.Def);
+  return target is Pawn||target is RimWorld.Pawn_PlayerSettings||target is RimWorld.Pawn_TrainingTracker||target is RimWorld.Pawn_GuestTracker;
+ }
  static void ClearClientWorld(bool resetIds=true){SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;View=null;maps.Reset();mapFailures=0;remoteBusy=false;ConnectionScope="";if(resetIds)commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();}
  /// <summary>When the attempts to reach the host started (-1: connected or not retrying).</summary>
  static double retryingSince=-1;
@@ -371,7 +378,7 @@ public static partial class Session {
       if(frame.Kind==Kind.MapRequest){if(frame.Payload.Length!=0)throw new InvalidDataException("Invalid map request");publishers[p].Recover();transfers.Remove(p);continue;}
       if(frame.Kind!=Kind.Command){p.Dispose();break;}
       var intent=IntentWire.Decode(frame.Payload);
-      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent)&&ModHooks.GuestMayCall?.Invoke(intent)!=false;
+      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&(AllowOrders||!ControlsPawn(intent))&&DevTools.GuestMay(intent)&&ModHooks.GuestMayCall?.Invoke(intent)!=false;
       ClearReplies();
       var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
       if(outcome.ProtocolViolation)throw new InvalidDataException(outcome.Reason);
