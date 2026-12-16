@@ -108,8 +108,8 @@ internal static class ModListLayout {
    Text.Font=GameFont.Medium;GUI.color=ModTheme.Text;
    Widgets.Label(new Rect(__0.x+4f,top+1f,90f,34f),"Mods".Translate());
    GUI.color=color;Text.Font=GameFont.Small;
-   // The frame's close button closes the row.
-   float right=__0.xMax-42f;
+   // Room for the frame's close button in the corner.
+   float right=__0.xMax-16f;
    if(ModHooks.OpenCatalog!=null&&ModTheme.Flat(ModManager.HeaderButton(ref right,top,CoopUi.T("Catalog.Open")),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
    ModManager.Toolbar(__instance,ref right,top,()=>Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance))));
    string resolve="ResolveModOrder".Translate();
