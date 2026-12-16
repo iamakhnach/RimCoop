@@ -41,27 +41,34 @@ internal static class ModManager {
  static readonly Dictionary<ModMetaData, ModSearchHit> hits = new Dictionary<ModMetaData, ModSearchHit>();
  static readonly Dictionary<ModMetaData, bool> code = new Dictionary<ModMetaData, bool>();
 
- enum Show { Workshop, Local, Official, Problems, OtherVersion, Recent, WithCode, WithoutCode, Marked, Unmarked }
+ enum Show { Workshop, Local, Official, Problems, Duplicates, OtherVersion, Recent, WithCode, WithoutCode, Marked, Unmarked }
  static readonly HashSet<Show> filters = new HashSet<Show>();
  enum Order { Default, Name, Author, Added, Updated }
  static Order Sorting => (Order)Mathf.Clamp(RimCoopSettings.Current.modSort, 0, (int)Order.Updated);
 
- static readonly Show[] chips = { Show.Workshop, Show.Local, Show.Problems, Show.Recent, Show.Marked };
+ static readonly Show[] chips = { Show.Workshop, Show.Local, Show.Problems, Show.Duplicates, Show.Recent, Show.Marked };
+ // Ids installed more than once: a local copy beside the Workshop one.
+ static readonly HashSet<string> twice = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
  static readonly Dictionary<Show, int> counts = new Dictionary<Show, int>();
  static int total;
 
  static void Count(List<ModMetaData> all) {
   total = all.Count;
+  twice.Clear();
+  foreach (var copies in all.GroupBy(m => m.PackageIdNonUnique, StringComparer.OrdinalIgnoreCase)) if (copies.Count() > 1) twice.Add(copies.Key);
   foreach (var show in chips) counts[show] = all.Count(m => Is(m, show));
  }
 
  static ModSearchDoc Doc(ModMetaData m) {
-  if (!docs.TryGetValue(m, out var doc)) docs[m] = doc = new ModSearchDoc(m.Name, m.AuthorsString, m.PackageIdPlayerFacing, m.Description);
+  if (!docs.TryGetValue(m, out var doc)) docs[m] = doc = new ModSearchDoc(m.Name, m.AuthorsString, m.PackageIdPlayerFacing, m.Description,
+   string.Join(" ", m.Dependencies.Select(d => d.displayName + " " + d.packageId)));
   return doc;
  }
 
+ static readonly ModSearchField[] SearchFields = { ModSearchField.Name, ModSearchField.Tag, ModSearchField.Dependency, ModSearchField.Author, ModSearchField.PackageId, ModSearchField.Description };
+
  internal static string FieldNames(ModSearchField fields) => string.Join(", ",
-  new[] { ModSearchField.Name, ModSearchField.Author, ModSearchField.PackageId, ModSearchField.Description }
+  SearchFields
    .Where(f => (fields & f) != 0).Select(f => T("Field." + f)));
 
  static bool HasCode(ModMetaData m) {
@@ -85,6 +92,7 @@ internal static class ModManager {
   Show.Workshop => !m.Official && m.Source == ContentSource.SteamWorkshop,
   Show.Local => !m.Official && m.Source != ContentSource.SteamWorkshop,
   Show.Problems => Problem(m),
+  Show.Duplicates => twice.Contains(m.PackageIdNonUnique),
   Show.Recent => !m.Official && Added(m) >= DateTime.UtcNow.AddDays(-7),
   Show.Marked => ModHooks.Compat?.Invoke(m) != null,
   _ => false,
@@ -96,6 +104,7 @@ internal static class ModManager {
   bool anySource = filters.Contains(Show.Workshop) || filters.Contains(Show.Local) || filters.Contains(Show.Official);
   if (anySource && !filters.Contains(m.Official ? Show.Official : m.Source == ContentSource.SteamWorkshop ? Show.Workshop : Show.Local)) return false;
   if (filters.Contains(Show.Problems) && !Problem(m)) return false;
+  if (filters.Contains(Show.Duplicates) && !twice.Contains(m.PackageIdNonUnique)) return false;
   if (filters.Contains(Show.OtherVersion) && m.VersionCompatible) return false;
   if (filters.Contains(Show.Recent) && (m.Official || Added(m) < DateTime.UtcNow.AddDays(-7))) return false;
   if (filters.Contains(Show.WithCode) && !HasCode(m)) return false;
@@ -387,7 +396,7 @@ internal static class ModManager {
    Widgets.Label(under, Under(mod).Truncate(under.width));
    if (hit) {
     // The strongest answer is named in the row, all of them in the tooltip.
-    var first = new[] { ModSearchField.Name, ModSearchField.Author, ModSearchField.PackageId, ModSearchField.Description }.First(f => (found.Fields & f) != 0);
+    var first = SearchFields.First(f => (found.Fields & f) != 0);
     Verse.Text.Anchor = TextAnchor.MiddleRight;
     GUI.color = ModTheme.Amber;
     Widgets.Label(new Rect(end - TagWidth, under.y, TagWidth, under.height), (found.Inexact ? "≈ " : "") + T("Tag." + first));

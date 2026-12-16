@@ -26,6 +26,12 @@ Check("mod search: fields, typos, layout, initials, exclusions",()=>{
  Assert(Hit("vfecore").Fields==ModSearchField.PackageId);
  No("weapons");No("furniture weapons");No("furniture -oskar");No("author:furniture");No("стуля");
  Assert(Hit("furniture").Score>Hit("мебели").Score&&new ModSearch("  ").Empty);
+ // Dependencies answer only when asked for by name; tags answer any query.
+ var needs=new ModSearchDoc("Wall Lights","someone","x.lights","",dependencies:"Harmony brrainz.harmony",tags:"свет уют");
+ Assert(!new ModSearch("harmony").Match(needs,out _));
+ Assert(new ModSearch("зависимость:harmony").Match(needs,out var dep)&&dep.Fields==ModSearchField.Dependency);
+ Assert(new ModSearch("уют").Match(needs,out var tag)&&tag.Fields==ModSearchField.Tag);
+ Assert(new ModSearch("tag:свет").Match(needs,out _)&&!new ModSearch("тег:мебель").Match(needs,out _));
 });
 Check("mod list history: undo, redo and unsaved changes",()=>{
  var h=new ModListHistory();

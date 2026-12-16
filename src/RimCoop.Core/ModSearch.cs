@@ -4,12 +4,14 @@ using System.Text;
 
 namespace RimCoop.Core {
 [Flags]
-public enum ModSearchField { None = 0, Name = 1, Author = 2, PackageId = 4, Description = 8 }
+public enum ModSearchField { None = 0, Name = 1, Author = 2, PackageId = 4, Description = 8, Dependency = 16, Tag = 32 }
 
 /// <summary>What one mod offers to the search; normalized once.</summary>
 public sealed class ModSearchDoc {
- internal readonly string Name, Author, PackageId, Description, RawDescription;
- public ModSearchDoc(string? name, string? authors, string? packageId, string? description) {
+ internal readonly string Name, Author, PackageId, Description, RawDescription, Dependencies, Tags;
+ public ModSearchDoc(string? name, string? authors, string? packageId, string? description, string? dependencies = null, string? tags = null) {
+  Dependencies = ModSearch.Normalize(dependencies);
+  Tags = ModSearch.Normalize(tags);
   Name = ModSearch.Normalize(name);
   Author = ModSearch.Normalize(authors);
   PackageId = ModSearch.Normalize(packageId);
@@ -32,7 +34,8 @@ public struct ModSearchHit {
 /// Search of the mod lists. Every word of the query must be found somewhere: in the name, the authors, the package id
 /// or the description. Beside exact parts it accepts the start of a word, initials ("vfe"), words written together,
 /// one or two typos and a query typed in the wrong keyboard layout. "author:", "name:", "id:", "desc:" (also in
-/// Russian, and "@" for authors) limit a word to one field; "-word" hides mods that have it.
+/// Russian, and "@" for authors) limit a word to one field; "-word" hides mods that have it. "tag:" looks among the
+/// player's own tags and notes; "dep:" finds the mods that need the named one, and only it looks there.
 /// </summary>
 public sealed class ModSearch {
  struct Term { public string Text, Swapped; public ModSearchField Where; public bool Not; }
@@ -43,10 +46,11 @@ public sealed class ModSearch {
  static readonly KeyValuePair<string, ModSearchField>[] prefixes = {
   P("author:", ModSearchField.Author), P("автор:", ModSearchField.Author), P("@", ModSearchField.Author),
   P("name:", ModSearchField.Name), P("название:", ModSearchField.Name), P("имя:", ModSearchField.Name),
-  P("id:", ModSearchField.PackageId), P("desc:", ModSearchField.Description), P("описание:", ModSearchField.Description),
+  P("id:", ModSearchField.PackageId), P("tag:", ModSearchField.Tag), P("тег:", ModSearchField.Tag),
+  P("dep:", ModSearchField.Dependency), P("зависимость:", ModSearchField.Dependency), P("требует:", ModSearchField.Dependency), P("desc:", ModSearchField.Description), P("описание:", ModSearchField.Description),
  };
  static KeyValuePair<string, ModSearchField> P(string key, ModSearchField value) => new KeyValuePair<string, ModSearchField>(key, value);
- const ModSearchField Anywhere = ModSearchField.Name | ModSearchField.Author | ModSearchField.PackageId | ModSearchField.Description;
+ const ModSearchField Anywhere = ModSearchField.Name | ModSearchField.Author | ModSearchField.PackageId | ModSearchField.Description | ModSearchField.Tag;
 
  public ModSearch(string? query) {
   var pending = ModSearchField.None;
@@ -112,6 +116,8 @@ public sealed class ModSearch {
    Try(ModSearchField.Name, doc.Name, 10, true, true);
    Try(ModSearchField.Author, doc.Author, 8, true, false);
    Try(ModSearchField.PackageId, doc.PackageId, 7, false, false);
+   Try(ModSearchField.Tag, doc.Tags, 9, true, false);
+   Try(ModSearchField.Dependency, doc.Dependencies, 8, true, false);
    // A better answer already exists: the long description is not read.
    if (best == 0) Try(ModSearchField.Description, doc.Description, 4, false, false);
    if (term.Not) { if (best > 0) return false; continue; }
