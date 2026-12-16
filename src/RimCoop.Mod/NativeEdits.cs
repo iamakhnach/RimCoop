@@ -244,9 +244,16 @@ internal static class EditState {
   return state;
  }
 
- static void Walk(object o, string path, int depth, Dictionary<string, string> state) {
+ /// <summary>The same into a dictionary that is used again, without reading the fields named in <paramref name="skip"/>.</summary>
+ internal static void Take(object root, Dictionary<string, string> state, HashSet<string> skip) {
+  state.Clear();
+  Walk(root, "", 0, state, skip);
+ }
+
+ static void Walk(object o, string path, int depth, Dictionary<string, string> state, HashSet<string>? skip = null) {
   if (o is ThingFilter filter) { TakeFilter(filter, path, state); return; }
   foreach (var f in Collections ? FieldsAll(o.GetType()) : Fields(o.GetType())) {
+   if (skip != null && skip.Contains(f.Name)) continue;
    object? value = f.GetValue(o);
    string p = path.Length == 0 ? f.Name : path + "." + f.Name;
    var type = f.FieldType;
@@ -1096,7 +1103,15 @@ static class RewardPrefsEditPatch {
 /// </summary>
 internal static class FieldWatcher {
  sealed class Root { public object Obj = null!; public string Address = ""; public HashSet<string> Ignore = null!; public Dictionary<string, string> Before = null!; }
- static readonly List<Root> roots = new List<Root>();
+ static List<Root> roots = new List<Root>();
+ static List<Root> spare = new List<Root>();
+ // Record runs after every frame with a step: each object keeps its record and its address, so nothing is made anew.
+ static readonly Dictionary<object, Root> known = new Dictionary<object, Root>(new SameObject());
+ static readonly Dictionary<string, string> scratch = new Dictionary<string, string>(StringComparer.Ordinal);
+ sealed class SameObject : IEqualityComparer<object> {
+  public new bool Equals(object a, object b) => ReferenceEquals(a, b);
+  public int GetHashCode(object o) => System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(o);
+ }
 
  static readonly HashSet<string> SettingsIgnore = new HashSet<string>(StringComparer.Ordinal) { "medCare", "hostilityResponse", "selfTend", "displayOrder", "joinTick", "pawn" };
  static readonly HashSet<string> GuestIgnore = new HashSet<string>(StringComparer.Ordinal) {
@@ -1120,27 +1135,34 @@ internal static class FieldWatcher {
    }
  }
 
- internal static void Clear() => roots.Clear();
+ internal static void Clear() { roots.Clear(); spare.Clear(); known.Clear(); scratch.Clear(); }
 
  /// <summary>Records the shared state; called right after a batch is applied.</summary>
  internal static void Record() {
+  (roots, spare) = (spare, roots);
   roots.Clear();
-  if (Current.Game == null) return;
+  if (Current.Game == null) { Clear(); return; }
   foreach (var (obj, ignore) in Watched()) {
-   var address = EditAddress.Of(obj);
-   if (address == null) continue;
-   try { roots.Add(new Root { Obj = obj, Address = address, Ignore = ignore, Before = EditState.Take(obj) }); }
-   catch (Exception e) { Log.WarningOnce("[RimCoop] Could not record " + address + ": " + e.Message, address.GetHashCode()); }
+   if (!known.TryGetValue(obj, out var root)) {
+    var address = EditAddress.Of(obj);
+    if (address == null) continue;
+    known[obj] = root = new Root { Obj = obj, Address = address, Ignore = ignore, Before = new Dictionary<string, string>(StringComparer.Ordinal) };
+   }
+   // Fields that are never compared are not read at all.
+   try { EditState.Take(obj, root.Before, ignore); roots.Add(root); }
+   catch (Exception e) { Log.WarningOnce("[RimCoop] Could not record " + root.Address + ": " + e.Message, root.Address.GetHashCode()); }
   }
+  // Pawns that left are forgotten.
+  if (known.Count > roots.Count * 2 + 16) { known.Clear(); foreach (var root in roots) known[root.Obj] = root; }
  }
 
  /// <summary>Turns local edits made since the last batch into commands. Called once per frame outside the simulation.</summary>
  internal static void Check() {
   if (roots.Count == 0 || !EditWatch.Active) return;
   foreach (var root in roots) {
-   Dictionary<string, string> after;
-   try { after = EditState.Take(root.Obj); } catch { continue; }
-   var changes = EditState.Diff(root.Before, after).Where(c => !root.Ignore.Contains(c.Key.Split('.')[0])).ToList();
+   var after = scratch;
+   try { EditState.Take(root.Obj, after, root.Ignore); } catch { continue; }
+   var changes = EditState.Diff(root.Before, after);
    if (changes.Count == 0) continue;
    EditState.Revert(root.Obj, changes, root.Before);
    EditWatch.Queue(root.Address, EditState.AsDeltas(changes, root.Before));
