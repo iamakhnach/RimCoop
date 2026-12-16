@@ -102,6 +102,41 @@ Check("host decides at the door: waiting, let in, known without code, refused",(
  // A wrong code is refused at once.
  try{Listener.Connect("127.0.0.1",port,"999999","build").Dispose();Assert(false);}catch(JoinRefusedException e){Assert(e.Code==Wire.RefuseCode);}
  }finally{Wire.LocalGuestKey=sk;Wire.LocalGuestName=sn;}});
+Check("the mod list and settings go only to a player with the code or the host's approval", () => {
+ var reserve = new TcpListener(IPAddress.Loopback, 0);
+ reserve.Start();
+ int port = ((IPEndPoint)reserve.LocalEndpoint).Port;
+ reserve.Stop();
+ var mods = new ModListInfo { Game = "g" };
+ var settings = new ModSettingsFile { Key = "a.b/AMod", Hash = "H", Content = "secret" };
+ using var listener = new Listener("127.0.0.1", port, "room", "build") {
+  ModList = ModListWire.Encode(mods),
+  ModSettingsFrames = new System.Collections.Generic.List<byte[]> { ModListWire.EncodeSettingsFile(settings)! },
+ };
+ JoinRefusedException Try(string code) {
+  try { Listener.Connect("127.0.0.1", port, code, "other").Dispose(); }
+  catch (JoinRefusedException e) { return e; }
+  throw new Exception("not refused");
+ }
+ void Nothing(JoinRefusedException e, string code) => Assert(e.Code == code && e.Extra.Length == 0 && e.Settings.Count == 0);
+ Nothing(Try("wrong"), Wire.RefuseCode);
+ Nothing(Try(""), Wire.RefuseCode);
+ listener.AskNew = true;
+ Nothing(Try("wrong"), Wire.RefuseCode);
+ // Without a code the host is asked first; "no" gives nothing away, "yes" gives the list.
+ foreach (bool yes in new[] { false, true }) {
+  var knock = System.Threading.Tasks.Task.Run(() => Try(""));
+  JoinRequest? request = null;
+  Assert(SpinWait.SpinUntil(() => listener.Requests.TryDequeue(out request!), 3000));
+  request!.Answer(yes);
+  Assert(knock.Wait(3000));
+  if (yes) Assert(knock.Result.Code == Wire.RefuseMods && knock.Result.Settings.Count == 1);
+  else Nothing(knock.Result, Wire.RefuseDeclined);
+ }
+ // With the right code the mods are compared without a question.
+ var withCode = Try("room");
+ Assert(withCode.Code == Wire.RefuseMods && withCode.Settings.Count == 1 && listener.Requests.IsEmpty);
+});
 Check("a listener without TCP opens no port",()=>{var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
  using var listener=new Listener("127.0.0.1",port,"123456","build",tcp:false);Assert(!listener.AcceptsTcp);
  try{Listener.Connect("127.0.0.1",port,"123456","build").Dispose();Assert(false);}catch(JoinRefusedException){Assert(false);}catch(Exception){}});

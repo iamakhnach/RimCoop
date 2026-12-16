@@ -249,8 +249,8 @@ public sealed class Listener : IDisposable {
  /// <summary>Mod lists of guests refused for their mods (ModListWire; empty when the guest did not send one).</summary>
  public readonly ConcurrentQueue<byte[]> RefusedModLists=new ConcurrentQueue<byte[]>();
  /// <summary>
- /// Reads the guest's handshake from <paramref name="s"/> and answers it: Welcome when the room code and the
- /// mod list match, else a refusal the guest can explain (with the host's mod list, or its RimCoop version).
+ /// Reads the guest's handshake from <paramref name="s"/> and answers it: Welcome when the player may enter and
+ /// the mod list matches, else a refusal the guest can explain (with the host's mod list, or its RimCoop version).
  /// Also used for Steam connections.
  /// </summary>
  public bool Admit(Stream s,string where="",ulong steamId=0){
@@ -258,18 +258,15 @@ public sealed class Listener : IDisposable {
   try{
    var h=Wire.ParseHello(Wire.Read(s));
    if(h.Key.Length>0&&Kicked.ContainsKey(h.Key)) throw new JoinRefusedException(Wire.RefuseKicked,"",Array.Empty<byte>());
+   bool known=h.Key.Length>0&&IsKnown?.Invoke(h.Key)==true,codeOk=h.Token==token;
+   var admission=Wire.Decide(codeOk,h.Token.Length>0,known,AutoAdmitKnown,AskNew);
+   if(admission==Wire.Admission.Refuse) throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
+   // A "mods" refusal carries the host's mod list and settings files (some mods keep private keys there):
+   // only a player who has the room code, is known, or was let in by the host may get it.
+   if(admission==Wire.Admission.Ask&&!codeOk) AskHost(s,h,where,steamId,codeOk);
    if(h.Fingerprint!=fingerprint) throw new JoinRefusedException(Wire.RefuseMods,"",h.Mods);
-   bool known=h.Key.Length>0&&IsKnown?.Invoke(h.Key)==true;
-   switch(Wire.Decide(h.Token==token,h.Token.Length>0,known,AutoAdmitKnown,AskNew)){
-    case Wire.Admission.Refuse: throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
-    case Wire.Admission.Ask:
-     // The guest is told to wait (it waits longer than the usual handshake), the host's window asks.
-     Wire.Write(s,new Frame{Kind=Kind.Pending,Sequence=1,Payload=Array.Empty<byte>()});
-     var request=new JoinRequest{Name=h.Name,Key=h.Key,Where=where,SteamId=steamId,CodeOk=h.Token==token};
-     Requests.Enqueue(request);
-     if(!request.Wait(AskTimeoutMs)||Volatile.Read(ref closed)!=0){request.Answer(false);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
-     break;
-   }
+   // With the right code the host is asked only once the mods match.
+   if(admission==Wire.Admission.Ask&&codeOk) AskHost(s,h,where,steamId,codeOk);
    Wire.Write(s,new Frame{Kind=Kind.Welcome,Sequence=1,Payload=Wire.Payload(w=>Wire.Text(w,"Accepted"))});
    if(h.Key.Length>0){Admitted.Enqueue((h.Key,h.Name));keysByStream[s]=h.Key;}
    return true;
@@ -283,6 +280,13 @@ public sealed class Listener : IDisposable {
    if(code==Wire.RefuseMods)Wire.WriteSettingsFrames(s,ModSettingsFrames);
   }catch{}
   return false;
+ }
+ /// <summary>The guest is told to wait (it waits longer than the usual handshake), the host's window asks.</summary>
+ void AskHost(Stream s,Wire.HelloInfo h,string where,ulong steamId,bool codeOk){
+  Wire.Write(s,new Frame{Kind=Kind.Pending,Sequence=1,Payload=Array.Empty<byte>()});
+  var request=new JoinRequest{Name=h.Name,Key=h.Key,Where=where,SteamId=steamId,CodeOk=codeOk};
+  Requests.Enqueue(request);
+  if(!request.Wait(AskTimeoutMs)||Volatile.Read(ref closed)!=0){request.Answer(false);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
  }
  public static Peer Connect(string address,int port,string token,string fingerprint){
   var c=new TcpClient();try{
