@@ -121,8 +121,7 @@ internal static class DiagReport {
  }
 
  static string Private(string line) {
-  line = Regex.Replace(line, @"\b\d{1,3}(\.\d{1,3}){3}(:\d+)?\b", "<address>");
-  line = Regex.Replace(line, @"(?i)(code\D{0,4})\d{6}\b", "$1<code>");
+  line = RimCoop.Core.Redact.Line(line);
   string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
   return home.Length > 0 ? line.Replace(home, "~") : line;
  }
