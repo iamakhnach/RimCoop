@@ -26,6 +26,18 @@ Check("mod search: fields, typos, layout, initials, exclusions",()=>{
  No("weapons");No("furniture weapons");No("furniture -oskar");No("author:furniture");No("стуля");
  Assert(Hit("furniture").Score>Hit("мебели").Score&&new ModSearch("  ").Empty);
 });
+Check("mod list history: undo, redo and unsaved changes",()=>{
+ var h=new ModListHistory();
+ h.Record(new[]{"a","b","c","d"});h.Record(new[]{"a","b","c","d"});Assert(!h.CanUndo);
+ h.Record(new[]{"d","a","b","c"});h.Record(new[]{"d","a","c","e"});
+ var changes=ModListChanges.Between(h.Opened,new[]{"d","a","c","e"});
+ Assert(changes.Moved.SequenceEqual(new[]{"d"})&&changes.Enabled.SequenceEqual(new[]{"e"})&&changes.Disabled.SequenceEqual(new[]{"b"})&&changes.Count==3);
+ Assert(h.Undo()!.SequenceEqual(new[]{"d","a","b","c"})&&h.Undo()!.SequenceEqual(h.Opened)&&h.Undo()==null&&h.CanRedo);
+ Assert(h.Redo()!.SequenceEqual(new[]{"d","a","b","c"}));
+ h.Restored(new[]{"d","a","b"});h.Record(new[]{"d","a","b"});Assert(h.CanRedo);
+ h.Record(new[]{"a"});Assert(!h.CanRedo&&h.Undo()!.SequenceEqual(new[]{"d","a","b"}));
+ h.Reset();Assert(!h.CanUndo&&!h.CanRedo&&ModListChanges.Between(h.Opened,new string[0]).Count==0);
+});
 Check("snapshot roundtrip with Unicode and identities",()=>{
  var v=new ColonyView{Tick=125,Speed=2,Width=250,Height=250,Map="колония",CanControl=true};v.Pawns.Add(new PawnView{Id=42,X=3,Z=4,Name="Иван 🐈",Health=0.5f,Job="Haul"});
  var copy=Wire.Snapshot(Wire.Snapshot(v));Assert(copy.Tick==125&&copy.Pawns[0].Name==v.Pawns[0].Name&&copy.CanControl);

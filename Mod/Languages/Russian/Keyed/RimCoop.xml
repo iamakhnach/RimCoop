@@ -1052,6 +1052,18 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Undo>Отменить</RimCoop.ModList.Undo>
+  <RimCoop.ModList.UndoTip>Отменить последнее изменение списка: Ctrl или Cmd + Z. Отписку от мода отменить нельзя.</RimCoop.ModList.UndoTip>
+  <RimCoop.ModList.Redo>Вернуть</RimCoop.ModList.Redo>
+  <RimCoop.ModList.RedoTip>Вернуть отменённое: Ctrl или Cmd + Shift + Z, либо Ctrl + Y.</RimCoop.ModList.RedoTip>
+  <RimCoop.ModList.Changes>Изменения: {0}</RimCoop.ModList.Changes>
+  <RimCoop.ModList.ChangesTip>Что изменится после «Сохранить и закрыть».</RimCoop.ModList.ChangesTip>
+  <RimCoop.ModList.ChangesTitle>Несохранённые изменения</RimCoop.ModList.ChangesTitle>
+  <RimCoop.ModList.ChangesEnabled>Включены ({0})</RimCoop.ModList.ChangesEnabled>
+  <RimCoop.ModList.ChangesDisabled>Выключены ({0})</RimCoop.ModList.ChangesDisabled>
+  <RimCoop.ModList.ChangesMoved>Переставлены ({0})</RimCoop.ModList.ChangesMoved>
+  <RimCoop.ModList.ChangesNone>Изменений нет.</RimCoop.ModList.ChangesNone>
+  <RimCoop.ModList.ChangesRevert>Вернуть всё, как было при открытии</RimCoop.ModList.ChangesRevert>
   <RimCoop.ModList.Sort>Порядок: {0}</RimCoop.ModList.Sort>
   <RimCoop.ModList.SortTip>Порядок выключенных модов. Включённые всегда стоят в порядке загрузки. Во время поиска выше стоят лучшие совпадения.</RimCoop.ModList.SortTip>
   <RimCoop.ModList.Order.Default>как в игре</RimCoop.ModList.Order.Default>

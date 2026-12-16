@@ -19,6 +19,8 @@
 
 Проверка `mod search: fields, typos, layout, initials, exclusions` (та же команда, описание мода задано в самой проверке, без игры): PASS, когда поиск называет поле, в котором нашёл слово, принимает инициалы, опечатку, другую раскладку и «ё» вместо «е», а лишнее слово, чужое поле и `-слово` мод не показывают.
 
+Проверка `mod list history: undo, redo and unsaved changes` (та же команда, списки заданы в самой проверке, без игры): PASS, когда отмена и повтор возвращают прежние списки по шагам, новое изменение убирает повтор, а перенос одного мода называется одним перемещением.
+
 Проверка `taking the host's settings keeps a backup of the player's file` (та же команда, временный каталог): PASS, когда после замены файл содержит настройки хоста, прежний файл гостя лежит в `.bak`, а запись на пустое место копию не создаёт.
 
 Проверка `the mod list and settings go only to a player with the code or the host's approval` (та же команда, локальный TCP-хост): PASS, когда без кода, с неверным кодом и после отказа хоста список модов и настройки не приходят, а с верным кодом или после разрешения приходят.
@@ -226,6 +228,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 - `Linux battery is read from sysfs and device batteries are skipped`
 - `battery state is read from pmset, Windows and sysfs`
 - `mod search: fields, typos, layout, initials, exclusions`
+- `mod list history: undo, redo and unsaved changes`
 - `snapshot roundtrip with Unicode and identities`
 - `pawn digest is order-independent and detects gameplay state changes`
 - `diagnostic journal bounds work per tick and preserves chronological order`

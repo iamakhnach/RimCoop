@@ -1052,6 +1052,18 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Undo>Undo</RimCoop.ModList.Undo>
+  <RimCoop.ModList.UndoTip>Undo the last change of the list: Ctrl or Cmd + Z. Unsubscribing cannot be undone.</RimCoop.ModList.UndoTip>
+  <RimCoop.ModList.Redo>Redo</RimCoop.ModList.Redo>
+  <RimCoop.ModList.RedoTip>Redo: Ctrl or Cmd + Shift + Z, or Ctrl + Y.</RimCoop.ModList.RedoTip>
+  <RimCoop.ModList.Changes>Changes: {0}</RimCoop.ModList.Changes>
+  <RimCoop.ModList.ChangesTip>What "Save and close" will change.</RimCoop.ModList.ChangesTip>
+  <RimCoop.ModList.ChangesTitle>Unsaved changes</RimCoop.ModList.ChangesTitle>
+  <RimCoop.ModList.ChangesEnabled>Enabled ({0})</RimCoop.ModList.ChangesEnabled>
+  <RimCoop.ModList.ChangesDisabled>Disabled ({0})</RimCoop.ModList.ChangesDisabled>
+  <RimCoop.ModList.ChangesMoved>Moved ({0})</RimCoop.ModList.ChangesMoved>
+  <RimCoop.ModList.ChangesNone>No changes.</RimCoop.ModList.ChangesNone>
+  <RimCoop.ModList.ChangesRevert>Restore the list as it was when opened</RimCoop.ModList.ChangesRevert>
   <RimCoop.ModList.Sort>Order: {0}</RimCoop.ModList.Sort>
   <RimCoop.ModList.SortTip>Order of the disabled mods. Enabled mods always stay in load order. While searching, the best matches come first.</RimCoop.ModList.SortTip>
   <RimCoop.ModList.Order.Default>game default</RimCoop.ModList.Order.Default>
