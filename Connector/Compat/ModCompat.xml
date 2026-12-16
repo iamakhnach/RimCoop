@@ -578,8 +578,8 @@
   </mod>
   <mod packageId="hobtook.tradeui" steamId="2683622537" status="Limited">
     <name>Trade UI Revised</name>
-    <note lang="Russian">Перерисовывает окно торговли; совместная торговля с ним в игре не проверялась. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Redraws the trade window; shared trading with it was not tested. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Перерисовывает окно торговли; Connector добавляет в нём кнопки «всё»; совместная торговля с ним в игре не проверялась. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
+    <note lang="English">Redraws the trade window; the Connector adds its "all" buttons; shared trading with it was not tested. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
   <mod packageId="lebek.workhistory" steamId="3727287885" status="CodeOnly">
     <name>Work History</name>

@@ -225,15 +225,21 @@ internal static class SharedTrade {
 
 [HarmonyPatch(typeof(Dialog_Trade), nameof(Dialog_Trade.DoWindowContents))]
 static class SharedTradeWindowPatch {
- static void Prefix(ref Rect inRect, out SharedTrade.Snapshot? __state) {
-  __state = null;
+ static void Prefix(ref Rect inRect, out (bool grouped, SharedTrade.Snapshot? counts) __state) {
+  __state = default;
   if (!Session.LockstepControllingClock) return;
   // The window is made taller (SharedTradeSizePatch); the banner takes the top strip.
   SharedTrade.DrawBanner(new Rect(inRect.x, inRect.y, inRect.width, SharedTrade.BannerHeight - 4f));
-  inRect.yMin += SharedTrade.BannerHeight;
-  __state = SharedTrade.Before();
+  // The rest is a group of its own that starts at zero: the game and Trade UI Revised place the bottom rows
+  // by the height alone, which with a moved top drew them over the list.
+  Widgets.BeginGroup(new Rect(inRect.x, inRect.y + SharedTrade.BannerHeight, inRect.width, inRect.height - SharedTrade.BannerHeight));
+  inRect = new Rect(0f, 0f, inRect.width, inRect.height - SharedTrade.BannerHeight);
+  __state = (true, SharedTrade.Before());
  }
- static void Finalizer(SharedTrade.Snapshot? __state) => SharedTrade.After(__state);
+ static void Finalizer((bool grouped, SharedTrade.Snapshot? counts) __state) {
+  if (__state.grouped) Widgets.EndGroup();
+  SharedTrade.After(__state.counts);
+ }
 }
 
 [HarmonyPatch(typeof(Dialog_Trade), nameof(Dialog_Trade.InitialSize), MethodType.Getter)]
