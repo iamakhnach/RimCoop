@@ -112,6 +112,7 @@ internal static class ModManager {
 
   static void Postfix(Page_ModsConfig __instance, bool __state) {
    if (!__state) return;
+   if (ModClassic.On) { hits.Clear(); return; }
    if (!(ActiveAll?.GetValue(null) is List<ModMetaData> active) || !(InactiveAll?.GetValue(null) is List<ModMetaData> inactive)) return;
    if (!(ActiveShown?.GetValue(null) is List<ModMetaData> activeShown) || !(InactiveShown?.GetValue(null) is List<ModMetaData> inactiveShown)) return;
    var search = new ModSearch(Filter?.GetValue(__instance) as string);
@@ -217,6 +218,7 @@ internal static class ModManager {
    }
    bool previews = RimCoopSettings.Current.modPreviews;
    menu.Add(new FloatMenuOption(T(previews ? "PreviewsOn" : "PreviewsOff"), () => { RimCoopSettings.Current.modPreviews = !previews; Save(); }));
+   menu.Add(new FloatMenuOption(T("Classic"), () => ModClassic.Set(page, true)));
    Find.WindowStack.Add(new FloatMenu(menu));
   }
   TooltipHandler.TipRegion(view, T("SortTip"));
@@ -258,7 +260,7 @@ internal static class ModManager {
 
  // The game keeps 28 points for its folder or star icon, which the cards leave out.
  const float PlainRow = 26f, CardRow = 60f, ThumbWidth = 86f, NumberWidth = 26f, GameIcon = 28f;
- static float RowHeight() => CardRow;
+ static float RowHeight() => ModClassic.On ? PlainRow : CardRow;
 
  [HarmonyPatch]
  static class Heights {
@@ -298,6 +300,7 @@ internal static class ModManager {
   static void Prefix(Page_ModsConfig __instance, ref Rect r, ModMetaData mod, out (Rect Card, float Text) __state) {
    __state = (r, r.x);
    if (mod == null) return;
+   if (ModClassic.On) { if (ModHooks.RowBadge != null) r.width -= BadgeColumn; return; }
    var card = drawing = new Rect(r.x, r.y + 2f, r.width, r.height - 4f);
    ModTheme.Fill(card, ModTheme.Card);
    var stripe = Stripe(mod);
@@ -364,16 +367,17 @@ internal static class ModManager {
    draw(label);
    style.fontSize = size; Verse.Text.WordWrap = wrap;
   }
-  static void Name(Rect r, string label) { var line = Upper(r); Large(line, label, text => Widgets.Label(line, text)); }
-  static void NameWithIcon(Rect r, string label, Texture2D icon, float scale) { var line = Upper(r); Large(new Rect(line.x, line.y, line.width - 22f, line.height), label, text => Widgets.LabelWithIcon(line, text, icon, scale)); }
-  static void NoIcon(Rect r, ContentSource source, Action clicked) { }
-  static void NoStripes(Rect r) { }
-  static void Chosen(Rect r) => ModTheme.Fill(drawing, new Color(ModTheme.Amber.r, ModTheme.Amber.g, ModTheme.Amber.b, 0.2f));
-  static void Pointed(Rect r) { if (Mouse.IsOver(drawing)) ModTheme.Fill(drawing, new Color(1f, 1f, 1f, 0.05f)); }
+  static void Name(Rect r, string label) { if (ModClassic.On) { Widgets.Label(r, label); return; } var line = Upper(r); Large(line, label, text => Widgets.Label(line, text)); }
+  static void NameWithIcon(Rect r, string label, Texture2D icon, float scale) { if (ModClassic.On) { Widgets.LabelWithIcon(r, label, icon, scale); return; } var line = Upper(r); Large(new Rect(line.x, line.y, line.width - 22f, line.height), label, text => Widgets.LabelWithIcon(line, text, icon, scale)); }
+  static void NoIcon(Rect r, ContentSource source, Action clicked) { if (ModClassic.On) ContentSourceUtility.DrawContentSource(r, source, clicked); }
+  static void NoStripes(Rect r) { if (ModClassic.On) Widgets.DrawLightHighlight(r); }
+  static void Chosen(Rect r) { if (ModClassic.On) Widgets.DrawHighlightSelected(r); else ModTheme.Fill(drawing, new Color(ModTheme.Amber.r, ModTheme.Amber.g, ModTheme.Amber.b, 0.2f)); }
+  static void Pointed(Rect r) { if (ModClassic.On) Widgets.DrawHighlightIfMouseover(r); else if (Mouse.IsOver(drawing)) ModTheme.Fill(drawing, new Color(1f, 1f, 1f, 0.05f)); }
 
   static void Postfix((Rect Card, float Text) __state, ModMetaData mod) {
    if (mod == null) return;
    var row = __state.Card;
+   if (ModClassic.On) { ModHooks.RowBadge?.Invoke(new Rect(row.x, row.y, row.width - 6f, row.height), mod); return; }
    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
    bool hit = hits.TryGetValue(mod, out var found);
    Verse.Text.Font = GameFont.Small; Verse.Text.Anchor = TextAnchor.MiddleLeft; Verse.Text.WordWrap = false;
@@ -415,7 +419,7 @@ internal static class ModManager {
   // over this window's layout, so it is skipped. RimCoop's verdict card takes its room before this.
   [HarmonyPriority(Priority.HigherThanNormal)]
   static bool Prefix(Page_ModsConfig __instance, Rect r, ModMetaData mod) {
-   if (mod == null || Prefs.DevMode) return true;
+   if (mod == null || Prefs.DevMode || ModClassic.On) return true;
    if (mod != shown) { shown = mod; scroll = Vector2.zero; }
    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
    Verse.Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
@@ -516,9 +520,9 @@ internal static class ModManager {
    var row = new List<(string Label, Color? Ink, Action Act)>();
    if (!url.NullOrEmpty() && url.StartsWith("https://", StringComparison.Ordinal)) row.Add((T("Page"), null, () => Application.OpenURL(url)));
    if (!mod.Official) row.Add((T("Folder"), null, () => Application.OpenURL(new Uri(mod.RootDir.FullName).AbsoluteUri)));
-   var settings = AccessTools.Field(typeof(Page_ModsConfig), "primaryModHandle")?.GetValue(page) as Mod;
-   if (settings != null && !settings.SettingsCategory().NullOrEmpty()) row.Add((T("Options"), null, () => Find.WindowStack.Add(new Dialog_ModSettings(settings))));
    if (workshop && !needed) row.Add((T("UnsubscribeOne"), ModTheme.Red, () => Unsubscribe?.Invoke(page, new object[] { new List<ModMetaData> { mod } })));
+   // The game's menu: mod settings, its pages, and what other mods add there.
+   row.Add((T("MoreActions"), null, () => ModClassic.MoreActions(page, mod)));
    float w = row.Count == 0 ? 0f : (r.width - 6f * (row.Count - 1)) / row.Count;
    for (int i = 0; i < row.Count; i++)
     if (ModTheme.Flat(new Rect(r.x + i * (w + 6f), r.yMax - 32f, w, 32f), row[i].Label, false, true, 6f, row[i].Ink)) row[i].Act();
@@ -538,7 +542,7 @@ internal static class ModManager {
  static class Group {
   [HarmonyPriority(Priority.High)]
   static bool Prefix(Page_ModsConfig __instance, Rect r) {
-   if (!GroupShown(__instance)) return true;
+   if (ModClassic.On || !GroupShown(__instance)) return true;
    DrawGroup(__instance, r);
    return false;
   }

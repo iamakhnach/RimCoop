@@ -178,6 +178,8 @@ public sealed class RimCoopSettings : ModSettings {
  internal int devToolsPage;
  /// <summary>This player only, the mod window: preview pictures in the rows, and the order of the disabled list.</summary>
  public bool modPreviews = true;
+ /// <summary>The game's own mod window instead of RimCoop's.</summary>
+ public bool modClassic;
  public int modSort;
  /// <summary>Host: friends can join through Steam / by IP address (at least one stays on).</summary>
  public bool allowSteam = true, allowIp = true;
@@ -218,6 +220,7 @@ public sealed class RimCoopSettings : ModSettings {
  public override void ExposeData() {
   Scribe_Values.Look(ref modPreviews,"modPreviews",true);
   Scribe_Values.Look(ref modSort,"modSort",0);
+  Scribe_Values.Look(ref modClassic,"modClassic",false);
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);

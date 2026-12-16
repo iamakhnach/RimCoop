@@ -1052,6 +1052,9 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Classic>Стандартное окно игры</RimCoop.ModList.Classic>
+  <RimCoop.ModList.Modern>Окно RimCoop</RimCoop.ModList.Modern>
+  <RimCoop.ModList.MoreActions>Ещё…</RimCoop.ModList.MoreActions>
   <RimCoop.ModList.EnableOne>Включить</RimCoop.ModList.EnableOne>
   <RimCoop.ModList.View>Вид</RimCoop.ModList.View>
   <RimCoop.ModList.Actions>Действия</RimCoop.ModList.Actions>
@@ -1061,7 +1064,6 @@
   <RimCoop.ModList.Source.Local>Локальный</RimCoop.ModList.Source.Local>
   <RimCoop.ModList.CopyId>Нажмите, чтобы скопировать ID</RimCoop.ModList.CopyId>
   <RimCoop.ModList.Folder>Папка</RimCoop.ModList.Folder>
-  <RimCoop.ModList.Options>Настройки</RimCoop.ModList.Options>
   <RimCoop.ModList.SearchHint>Название, автор, ID, описание</RimCoop.ModList.SearchHint>
   <RimCoop.ModList.DisableOne>Выключить</RimCoop.ModList.DisableOne>
   <RimCoop.ModList.Page>Страница мода</RimCoop.ModList.Page>

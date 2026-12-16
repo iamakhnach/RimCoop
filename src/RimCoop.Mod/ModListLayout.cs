@@ -28,18 +28,18 @@ internal static class ModListLayout {
  static float Extra=>Mathf.Floor(Surplus*ListShare);
 
  // Stand-ins for the numbers written into the page's drawing code.
- static float Column()=>250f+Extra;
- static float SecondColumn()=>Column()+Gap;
- static float Lists()=>2f*Column()+Gap;
- static float Details()=>Lists()+17f;
- static float SearchWidth()=>Lists()-154f;
+ static float Column()=>ModClassic.On?250f:250f+Extra;
+ static float SecondColumn()=>ModClassic.On?254f:Column()+Gap;
+ static float Lists()=>ModClassic.On?508f:2f*Column()+Gap;
+ static float Details()=>ModClassic.On?525f:Lists()+17f;
+ static float SearchWidth()=>ModClassic.On?354f:Lists()-154f;
  // The game's own sort button and search field are replaced by the header's: the button is put out of sight.
- static float SortButton()=>-10000f;
- static float Row()=>Column()-2f*ListPadding;
+ static float SortButton()=>ModClassic.On?358f:-10000f;
+ static float Row()=>ModClassic.On?250f:Column()-2f*ListPadding;
  // Three buttons and the 4 points between them fill the lists' width; the game's row adds 16 to each.
- static float BottomButton()=>(Lists()-8f)/3f-16f;
+ static float BottomButton()=>ModClassic.On?150f:(Lists()-8f)/3f-16f;
  static readonly FieldInfo? SearchField=AccessTools.Field(typeof(Page_ModsConfig),"quickSearchWidget");
- static void NoSearch(QuickSearchWidget widget,Rect rect,Action onFilterChange,Action onClear){}
+ static void NoSearch(QuickSearchWidget widget,Rect rect,Action onFilterChange,Action onClear){if(ModClassic.On)widget.OnGUI(rect,onFilterChange,onClear);}
 
  static IEnumerable<CodeInstruction> Replace(IEnumerable<CodeInstruction> code,Dictionary<float,string> numbers){
   foreach(var instruction in code){
@@ -61,7 +61,7 @@ internal static class ModListLayout {
  /// <summary>The rows of a list, kept off the edges of its panel.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig),"DoModList")]
  static class Rows {
-  static void Prefix(ref Rect __0){__0.x+=ListPadding;__0.width-=2f*ListPadding;}
+  static void Prefix(ref Rect __0){if(ModClassic.On)return;__0.x+=ListPadding;__0.width-=2f*ListPadding;}
   static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code)=>Replace(code,new Dictionary<float,string>{{250f,nameof(Row)}});
  }
 
@@ -74,7 +74,7 @@ internal static class ModListLayout {
  [HarmonyPatch(typeof(Page),nameof(Page.InitialSize),MethodType.Getter)]
  static class Size {
   static void Postfix(Page __instance,ref Vector2 __result){
-   if(!(__instance is Page_ModsConfig))return;
+   if(!(__instance is Page_ModsConfig)||ModClassic.On)return;
    __result.x=Mathf.Min(__result.x+Surplus+PanelsWidth,Mathf.Max(__result.x,UI.screenWidth-10f));
    __result.y=Mathf.Clamp(UI.screenHeight-100f,__result.y,Mathf.Max(__result.y,MaxHeight));
   }
@@ -96,6 +96,11 @@ internal static class ModListLayout {
  static class Frame {
   // The title, search and filters are drawn here; the page itself starts in the strip where its search was.
   static void Prefix(Page_ModsConfig __instance,ref Rect __0){
+   // The game's window is left as it is, with one button back.
+   if(ModClassic.On){
+    if(Widgets.ButtonText(new Rect(__0.xMax-190f,__0.y,190f,28f),CoopUi.T("ModList.Modern")))ModClassic.Set(__instance,false);
+    return;
+   }
    ModTheme.Skinned=true;
    ModTheme.Fill(__0,ModTheme.Back,10f);
    var font=Text.Font;var color=GUI.color;
@@ -171,6 +176,7 @@ internal static class ModListLayout {
   }
 
   static void Header(Rect rect,TaggedString name){
+   if(ModClassic.On){Widgets.Label(rect,name);return;}
    var anchor=Text.Anchor;var color=GUI.color;
    var line=new Rect(rect.x+10f,rect.y-3f,rect.width-20f,28f);
    Text.Anchor=TextAnchor.MiddleLeft;GUI.color=ModTheme.Amber;
@@ -188,6 +194,8 @@ internal static class ModListLayout {
  static class Inside {
   [HarmonyPriority(Priority.First)]
   static void Prefix(ref Rect __0){
+   // Room for the button back.
+   if(ModClassic.On){__0.yMin+=16f;return;}
    __0.x+=Padding;__0.width-=2f*Padding;
    // The page counts the top twice (it opens a group at the rectangle and starts at its y again).
    __0.yMin+=42f;
