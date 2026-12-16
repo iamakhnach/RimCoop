@@ -11,7 +11,7 @@ public sealed class Peer : IDisposable {
  readonly Stream stream; readonly Action close;
  readonly ConcurrentQueue<Frame> incoming=new ConcurrentQueue<Frame>(), outgoing=new ConcurrentQueue<Frame>();
  readonly AutoResetEvent signal=new AutoResetEvent(false), incomingSpace=new AutoResetEvent(false);
- long sent, received; int closed; public string Error {get;private set;}="";
+ long sent, received; int closed, closing; public string Error {get;private set;}="";
  public bool Connected=>Volatile.Read(ref closed)==0;
  public Peer(TcpClient socket,long sent=1,long received=1):this(socket,socket.GetStream(),sent,received) {}
  /// <summary>A TCP connection read and written through <paramref name="stream"/> (the encrypted layer).</summary>
@@ -39,7 +39,7 @@ public sealed class Peer : IDisposable {
  }
  public void Send(Kind kind,byte[] payload) {
   lock(outgoing) {
-   if(!Connected)return;
+   if(!Connected||Volatile.Read(ref closing)!=0)return;
    if(payload.Length>Wire.MaxFrame-17){Fail("Frame too large");return;}
    int bytes=payload.Length+21;
    if(outgoing.Count>=MaxOutgoing||bytes>MaxQueuedBytes-Volatile.Read(ref outgoingBytes)){Fail("Slow receiver");return;}
@@ -48,6 +48,9 @@ public sealed class Peer : IDisposable {
   }
   signal.Set();
  }
+ /// <summary>A last message: the connection closes once it is written. <see cref="Dispose"/> right after
+ /// <see cref="Send"/> closes it before the writer thread has taken the message.</summary>
+ public void SendAndClose(Kind kind,byte[] payload){Send(kind,payload);Volatile.Write(ref closing,1);signal.Set();}
  void ReadLoop(){try{while(Connected){
   // Stop reading when the game thread is busy; TCP supplies bounded backpressure.
   var stalled=Stopwatch.StartNew();
@@ -148,6 +151,7 @@ public sealed class Peer : IDisposable {
    while (Connected) {
     if (probeTimer.ElapsedMilliseconds >= KeepAliveMs) { QueueProbe(); probeTimer.Restart(); }
     if (idle.ElapsedMilliseconds >= KeepAliveMs) Send(Kind.Ping, Array.Empty<byte>());
+    bool last = Volatile.Read(ref closing) != 0;
     while (Connected && outgoing.TryDequeue(out var frame)) {
      Interlocked.Add(ref outgoingBytes, -(frame.Payload.Length+21));
      if (frame.Kind == Kind.Ping && frame.Payload.Length == 9 && frame.Payload[0] == ProbeRequest) {
@@ -159,6 +163,7 @@ public sealed class Peer : IDisposable {
      Interlocked.Add(ref bytesSent, frame.Payload.Length + 21);
      if (frame.Kind != Kind.Ping || frame.Payload.Length == 0) idle.Restart();
     }
+    if (last) { Dispose(); break; }
     SampleTransferRate();
     signal.WaitOne(Math.Min(1000, KeepAliveMs));
    }

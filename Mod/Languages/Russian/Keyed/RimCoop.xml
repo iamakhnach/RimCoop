@@ -1529,4 +1529,6 @@
   <RimCoop.Ui.EveryNDays>Раз в N дней (0.1–25)</RimCoop.Ui.EveryNDays>
   <RimCoop.Ui.OnlyBelowMood>Только при настроении ниже, %</RimCoop.Ui.OnlyBelowMood>
   <RimCoop.Ui.OnlyBelowRecreation>Только при отдыхе ниже, %</RimCoop.Ui.OnlyBelowRecreation>
+  <RimCoop.Connect.Ended>Соединение с хостом закрыто</RimCoop.Connect.Ended>
+  <RimCoop.Connect.CopySaved>Ваша копия колонии сохранена: «{0}».</RimCoop.Connect.CopySaved>
 </LanguageData>

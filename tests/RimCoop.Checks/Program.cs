@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Security.Cryptography;
 using System.Net;
 using System.Net.Sockets;
@@ -66,6 +67,7 @@ Check("lobby setup UI and world mirror state roundtrip",()=>{var state=new Lobby
 Check("native game checkpoint transfers in bounded ordered chunks",()=>{var data=Enumerable.Range(0,GameCheckpointWire.ChunkBytes+37).Select(i=>(byte)(i*31)).ToArray();var frames=GameCheckpointWire.Encode(9,data);var receiver=new GameCheckpointReceiver();byte[]? result=null;foreach(var frame in frames)result=receiver.Accept(frame)??result;Assert(result!=null&&result.SequenceEqual(data)&&!receiver.Active);});
 Check("native game checkpoint rejects reordered chunks",()=>{var frames=GameCheckpointWire.Encode(10,new byte[GameCheckpointWire.ChunkBytes+5]);var receiver=new GameCheckpointReceiver();receiver.Accept(frames[0]);Reject(()=>receiver.Accept(frames[2]));});
 Check("native game checkpoint rejects checksum mismatch",()=>{var frames=GameCheckpointWire.Encode(11,new byte[]{1,2,3,4});var payload=(byte[])frames[1].Payload.Clone();payload[payload.Length-1]^=1;frames[1].Payload=payload;var receiver=new GameCheckpointReceiver();receiver.Accept(frames[0]);receiver.Accept(frames[1]);Reject(()=>receiver.Accept(frames[2]));});
+Check("a last message is written before the connection closes",()=>{for(int i=0;i<50;i++){var sink=new SinkStream();bool closed=false;var peer=new Peer(sink,()=>{closed=true;sink.Unblock();});peer.SendAndClose(Kind.Error,Wire.Payload(w=>Wire.Text(w,"why")));peer.Send(Kind.Ping,Array.Empty<byte>());Assert(SpinWait.SpinUntil(()=>closed,2000));var bytes=new MemoryStream(sink.Written);var frame=Wire.Read(bytes);while(frame.Kind!=Kind.Error)frame=Wire.Read(bytes);Assert(Wire.Decode(frame.Payload,r=>Wire.Text(r))=="why"&&bytes.Position==bytes.Length);}});
 Check("fragmented TCP reads",()=>{var f=Wire.Read(new Fragmented(Encode(F(Kind.Ping,Array.Empty<byte>()))));Assert(f.Kind==Kind.Ping);});
 Check("oversized frame rejected before allocation",()=>Reject(()=>Wire.Read(new MemoryStream(BitConverter.GetBytes(Wire.MaxFrame+1)))));
 Check("negative frame length rejected",()=>Reject(()=>Wire.Read(new MemoryStream(BitConverter.GetBytes(-1)))));
@@ -811,4 +813,17 @@ sealed class TapStream : Stream {
  public override long Position{get=>throw new NotSupportedException();set=>throw new NotSupportedException();}
  public override long Seek(long o,SeekOrigin w)=>throw new NotSupportedException();
  public override void SetLength(long v)=>throw new NotSupportedException();
+}
+
+// Keeps what is written; reading waits until the connection is closed.
+sealed class SinkStream : Stream {
+ readonly MemoryStream written=new MemoryStream();readonly ManualResetEventSlim closed=new ManualResetEventSlim();
+ public byte[] Written{get{lock(written)return written.ToArray();}}
+ public void Unblock()=>closed.Set();
+ public override int Read(byte[] buffer,int offset,int count){closed.Wait();return 0;}
+ public override void Write(byte[] buffer,int offset,int count){lock(written)written.Write(buffer,offset,count);}
+ public override void Flush(){}
+ public override bool CanRead=>true;public override bool CanWrite=>true;public override bool CanSeek=>false;
+ public override long Length=>throw new NotSupportedException();public override long Position{get=>throw new NotSupportedException();set=>throw new NotSupportedException();}
+ public override long Seek(long offset,SeekOrigin origin)=>throw new NotSupportedException();public override void SetLength(long value)=>throw new NotSupportedException();
 }

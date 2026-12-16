@@ -224,6 +224,15 @@ public static partial class Session {
   try{string name="RimCoop "+(Find.World?.info?.name??"colony")+" "+DateTime.Now.ToString("yyyy-MM-dd HH-mm",System.Globalization.CultureInfo.InvariantCulture);name=GenFile.SanitizedFileName(name);GameDataSaveLoader.SaveGame(name);Log.Message("[RimCoop] Saved this player's copy of the shared colony as "+name);return name;}
   catch(Exception e){Log.Warning("[RimCoop] Could not save a copy of the colony: "+e.Message);return "";}
  }
+ /// <summary>Guest: the host said why it is ending this connection.</summary>
+ static void HandleHostError(string reason){
+  CoopLog.Write("NET","The host ended the connection: "+reason);
+  bool inSharedGame=nativeClientLoaded||LockstepIsGuest;
+  string backup=inSharedGame&&Current.ProgramState==ProgramState.Playing?SaveGuestBackup():"";
+  Stop();Status="Stopped: "+reason;
+  pendingNotice=Localize(reason)+(backup.Length>0?"\n\n"+CoopUi.T("Connect.CopySaved",backup):"");pendingNoticeTitle=CoopUi.T("Connect.Ended");
+  if(inSharedGame&&Current.ProgramState==ProgramState.Playing){returningToMenu=true;GenScene.GoToMainMenu();}
+ }
  static void ClearClientWorld(bool resetIds=true){SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;View=null;maps.Reset();mapFailures=0;remoteBusy=false;ConnectionScope="";if(resetIds)commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();}
  /// <summary>When the attempts to reach the host started (-1: connected or not retrying).</summary>
  static double retryingSince=-1;
@@ -392,6 +401,7 @@ public static partial class Session {
     long networkStart=System.Diagnostics.Stopwatch.GetTimestamp();
     while(budget-->0&&NetworkFrameBudgetRemaining(networkStart)&&client.Poll(out var f)){
      if(f.Kind==Kind.Kick){HandleKicked();return;}
+     if(f.Kind==Kind.Error){HandleHostError(Wire.Decode(f.Payload,r=>Wire.Text(r)));return;}
      if(ClientHandleRoster(f))continue;
      if(ClientHandleCursors(f))continue;
      if(ClientHandleSettingsChanged(f))return;

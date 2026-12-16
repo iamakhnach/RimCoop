@@ -31,14 +31,24 @@ public static partial class Session {
     byte[] data=TakeEditedGame()??NativeGameCheckpoint.Capture();
     long captureMs=clock.ElapsedMilliseconds;
     lockHostCheckpoint=data;
+    captureFailures=0;
     lockHostReloadPending=true;
     LockstepPreSendCheckpoint(targets,data);
     Log.Message("[RimCoop] Captured native game checkpoint for "+targets.Length+" client(s), "+data.Length+" bytes in "+captureMs+" ms ("+lockPreSentBytes+" bytes compressed, queued in "+(clock.ElapsedMilliseconds-captureMs)+" ms); reloading the host from it while the guests load it.");
    }
-   catch(Exception e){lockResyncInProgress="";Log.Error("[RimCoop] Could not capture native client game: "+e);foreach(var peer in targets){try{peer.Send(Kind.Error,Wire.Payload(w=>Wire.Text(w,"Could not prepare native game copy")));}catch{}peer.Dispose();}LockstepResumeIfIdle();}
+   catch(Exception e){
+    Log.Error("[RimCoop] Could not capture native client game: "+e);
+    // During a resync the targets are every guest in the session: one failed save is tried again first.
+    if(++captureFailures<CaptureAttempts){foreach(var peer in targets)if(peer.Connected)checkpointWaiting.Add(peer);CoopLog.Write("NET","Saving the colony failed, trying again: "+e.Message);return;}
+    captureFailures=0;lockResyncInProgress="";
+    foreach(var peer in targets)peer.SendAndClose(Kind.Error,Wire.Payload(w=>Wire.Text(w,"Could not prepare native game copy")));
+    LockstepResumeIfIdle();
+   }
    finally{checkpointCaptureQueued=false;QueueNativeCheckpoint();}
   },"RimCoopNativeGameCheckpoint",false,null);
  }
+ const int CaptureAttempts=3;
+ static int captureFailures;
  static void PumpNativeCheckpoints(){
   foreach(var entry in checkpointSenders.ToArray()){
    var peer=entry.Key;var transfer=entry.Value;if(!peer.Connected){checkpointSenders.Remove(peer);continue;}

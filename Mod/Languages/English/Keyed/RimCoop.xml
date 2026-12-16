@@ -1529,4 +1529,6 @@
   <RimCoop.Ui.EveryNDays>Every N days (0.1–25)</RimCoop.Ui.EveryNDays>
   <RimCoop.Ui.OnlyBelowMood>Only below mood %</RimCoop.Ui.OnlyBelowMood>
   <RimCoop.Ui.OnlyBelowRecreation>Only below recreation %</RimCoop.Ui.OnlyBelowRecreation>
+  <RimCoop.Connect.Ended>The host closed the connection</RimCoop.Connect.Ended>
+  <RimCoop.Connect.CopySaved>Your copy of the colony was saved as "{0}".</RimCoop.Connect.CopySaved>
 </LanguageData>
