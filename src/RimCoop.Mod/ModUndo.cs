@@ -50,7 +50,7 @@ internal static class ModUndo {
   TooltipHandler.TipRegion(undo, T("UndoTip"));
   if (ModTheme.Flat(redo, T("Redo"), false, history.CanRedo && !moving)) Apply(page, history.Redo());
   TooltipHandler.TipRegion(redo, T("RedoTip"));
-  if (ModTheme.Flat(list, T("Changes", changes.Count.ToString()), false, changes.Count > 0, 6f, ModTheme.Amber)) Find.WindowStack.Add(new ChangesWindow(page));
+  if (ModTheme.Flat(list, T("Changes", changes.Count.ToString()), false, changes.Count > 0, ModTheme.Amber)) Find.WindowStack.Add(new ChangesWindow(page));
   TooltipHandler.TipRegion(list, T("ChangesTip"));
  }
 

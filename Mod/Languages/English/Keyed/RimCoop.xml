@@ -1052,6 +1052,14 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Refresh>Refresh</RimCoop.ModList.Refresh>
+  <RimCoop.ModList.RefreshTip>Read the installed mods again: new subscriptions appear without a restart</RimCoop.ModList.RefreshTip>
+  <RimCoop.ModList.Refreshed>List refreshed, new mods: {0}</RimCoop.ModList.Refreshed>
+  <RimCoop.ModList.RefreshedNone>List refreshed, no new mods. If Steam is still downloading, press again later</RimCoop.ModList.RefreshedNone>
+  <RimCoop.ModList.Fetch>Download requirements ({0})</RimCoop.ModList.Fetch>
+  <RimCoop.ModList.FetchNone>Requirements are not on the Workshop</RimCoop.ModList.FetchNone>
+  <RimCoop.ModList.FetchUnknown>No Workshop address: {0}</RimCoop.ModList.FetchUnknown>
+  <RimCoop.ModList.Fetching>Subscribing to the requirements. Press Refresh once Steam has downloaded them</RimCoop.ModList.Fetching>
   <RimCoop.Settings.Picture1>RimCoop: variant 1</RimCoop.Settings.Picture1>
   <RimCoop.Settings.Picture2>RimCoop: variant 2</RimCoop.Settings.Picture2>
   <RimCoop.ModList.NoActions>This mod has no other actions</RimCoop.ModList.NoActions>

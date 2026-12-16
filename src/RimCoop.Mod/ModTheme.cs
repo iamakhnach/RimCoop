@@ -18,46 +18,13 @@ internal static class ModTheme {
  /// <summary>True while the mod window draws: the game's own buttons on it take the flat look.</summary>
  internal static bool Skinned;
 
- static Texture2D? disc;
-
- /// <summary>A white antialiased circle: its quarters are the corners of every rounded box.</summary>
- static Texture2D Disc {
-  get {
-   if (disc != null) return disc;
-   const int size = 64;
-   disc = new Texture2D(size, size, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-   var pixels = new Color32[size * size];
-   for (int y = 0; y < size; y++)
-    for (int x = 0; x < size; x++) {
-     float dx = x + 0.5f - size / 2f, dy = y + 0.5f - size / 2f;
-     pixels[y * size + x] = new Color32(255, 255, 255, (byte)(255f * Mathf.Clamp01(size / 2f - Mathf.Sqrt(dx * dx + dy * dy))));
-    }
-   disc.SetPixels32(pixels);
-   disc.Apply();
-   return disc;
-  }
- }
-
- /// <summary>A filled box with rounded corners.</summary>
- internal static void Fill(Rect r, Color color, float radius = 6f) {
-  radius = Mathf.Floor(Mathf.Min(radius, Mathf.Min(r.width, r.height) / 2f));
-  if (radius < 1f) { Widgets.DrawBoxSolid(r, color); return; }
-  Widgets.DrawBoxSolid(new Rect(r.x + radius, r.y, r.width - 2f * radius, r.height), color);
-  Widgets.DrawBoxSolid(new Rect(r.x, r.y + radius, radius, r.height - 2f * radius), color);
-  Widgets.DrawBoxSolid(new Rect(r.xMax - radius, r.y + radius, radius, r.height - 2f * radius), color);
-  if (Event.current.type != EventType.Repaint) return;
-  var old = GUI.color; GUI.color = color;
-  GUI.DrawTextureWithTexCoords(new Rect(r.x, r.y, radius, radius), Disc, new Rect(0f, 0.5f, 0.5f, 0.5f));
-  GUI.DrawTextureWithTexCoords(new Rect(r.xMax - radius, r.y, radius, radius), Disc, new Rect(0.5f, 0.5f, 0.5f, 0.5f));
-  GUI.DrawTextureWithTexCoords(new Rect(r.x, r.yMax - radius, radius, radius), Disc, new Rect(0f, 0f, 0.5f, 0.5f));
-  GUI.DrawTextureWithTexCoords(new Rect(r.xMax - radius, r.yMax - radius, radius, radius), Disc, new Rect(0.5f, 0f, 0.5f, 0.5f));
-  GUI.color = old;
- }
+ /// <summary>A filled box. Square corners, as everything in the game.</summary>
+ internal static void Fill(Rect r, Color color) => Widgets.DrawBoxSolid(r, color);
 
  /// <summary>A flat button; "on" paints it amber (the main action or a chosen filter).</summary>
- internal static bool Flat(Rect r, string label, bool on = false, bool enabled = true, float radius = 6f, Color? ink = null) {
+ internal static bool Flat(Rect r, string label, bool on = false, bool enabled = true, Color? ink = null) {
   bool over = enabled && Mouse.IsOver(r);
-  Fill(r, on ? over ? Color.Lerp(Amber, Color.white, 0.12f) : Amber : over ? Hover : Button, radius);
+  Fill(r, on ? over ? Color.Lerp(Amber, Color.white, 0.12f) : Amber : over ? Hover : Button);
   var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap; var font = Verse.Text.Font;
   Verse.Text.Font = GameFont.Small;
   if (Verse.Text.CalcSize(label).x > r.width - 10f) Verse.Text.Font = GameFont.Tiny;

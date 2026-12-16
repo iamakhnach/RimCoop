@@ -3,7 +3,7 @@ using Verse;
 
 namespace RimCoop {
 /// <summary>
-/// The frame of the mod window: a rounded near-black panel with a thin edge, and a red
+/// The frame of the mod window: a square near-black panel with a thin edge, and a red
 /// corner bracket that closes it. With the game's own window chosen, the game draws both.
 /// </summary>
 internal sealed class ModFrame : IWindowDrawing {
@@ -20,8 +20,8 @@ internal sealed class ModFrame : IWindowDrawing {
  public void DoWindowBackground(Rect rect) {
   if (ModClassic.On) { game.DoWindowBackground(rect); return; }
   if (Event.current.type != EventType.Repaint) return;
-  ModTheme.Fill(rect, Edge, 14f);
-  ModTheme.Fill(rect.ContractedBy(1f), ModTheme.Back, 13f);
+  ModTheme.Fill(rect, Edge);
+  ModTheme.Fill(rect.ContractedBy(1f), ModTheme.Back);
  }
 
  public bool DoClostButtonSmall(Rect rect) {
@@ -29,8 +29,8 @@ internal sealed class ModFrame : IWindowDrawing {
   // A corner bracket instead of a cross: the whole square it spans closes the window.
   var button = new Rect(rect.xMax - Window.StandardMargin - 34f, rect.y + Window.StandardMargin, 34f, 34f);
   var ink = Mouse.IsOver(button) ? Color.Lerp(ModTheme.Red, Color.white, 0.3f) : ModTheme.Red;
-  ModTheme.Fill(new Rect(button.x, button.y, button.width, 7f), ink, 3f);
-  ModTheme.Fill(new Rect(button.xMax - 7f, button.y, 7f, button.height), ink, 3f);
+  ModTheme.Fill(new Rect(button.x, button.y, button.width, 7f), ink);
+  ModTheme.Fill(new Rect(button.xMax - 7f, button.y, 7f, button.height), ink);
   if (!Widgets.ButtonInvisible(button)) return false;
   CoopUi.Click();
   return true;

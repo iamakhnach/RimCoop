@@ -112,6 +112,10 @@ internal static class ModListLayout {
    float right=__0.xMax-42f;
    if(ModHooks.OpenCatalog!=null&&ModTheme.Flat(ModManager.HeaderButton(ref right,top,CoopUi.T("Catalog.Open")),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
    ModManager.Toolbar(__instance,ref right,top,()=>Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance))));
+   string refresh=CoopUi.T("ModList.Refresh");
+   var again=ModManager.HeaderButton(ref right,top,refresh);
+   if(ModTheme.Flat(again,refresh))ModManager.Refresh(__instance);
+   TooltipHandler.TipRegion(again,CoopUi.T("ModList.RefreshTip"));
    string resolve="ResolveModOrder".Translate();
    if(ModTheme.Flat(ModManager.HeaderButton(ref right,top,resolve),resolve)){ModsConfig.TrySortMods();ListsChanged?.SetValue(__instance,true);}
    var search=new Rect(__0.x+100f,top,right-__0.x-100f,34f);
@@ -140,10 +144,9 @@ internal static class ModListLayout {
    ModUndo.Bar(__instance,new Rect(__0.x+Details()+Padding,__0.yMax-36f-HistoryRow+4f,__0.width-Details()-2f*Padding,28f));
   }
   static void Panel(Rect r,bool header){
-   ModTheme.Fill(r,ModTheme.Panel,8f);
+   ModTheme.Fill(r,ModTheme.Panel);
    if(!header)return;
-   ModTheme.Fill(new Rect(r.x,r.y,r.width,34f),ModTheme.Head,8f);
-   Widgets.DrawBoxSolid(new Rect(r.x,r.y+24f,r.width,10f),ModTheme.Head);
+   ModTheme.Fill(new Rect(r.x,r.y,r.width,34f),ModTheme.Head);
   }
  }
 

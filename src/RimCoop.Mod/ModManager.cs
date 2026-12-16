@@ -193,6 +193,21 @@ internal static class ModManager {
 
  static void Changed(Page_ModsConfig page) => Dirty?.SetValue(page, true);
 
+ /// <summary>Reads the installed mods again, for what Steam has downloaded since the window was opened.</summary>
+ internal static void Refresh(Page_ModsConfig page) {
+  int before = ModLister.AllInstalledMods.Count();
+  string? chosen = (Primary?.GetValue(page) as ModMetaData)?.PackageId;
+  AccessTools.Method(typeof(Verse.Steam.WorkshopItems), "RebuildItemsList")?.Invoke(null, null);
+  ModLister.RebuildModList();
+  (Selected?.GetValue(page) as List<ModMetaData>)?.Clear();
+  Primary?.SetValue(page, ModLister.AllInstalledMods.FirstOrDefault(m => m.PackageId == chosen) ?? ModLister.AllInstalledMods.FirstOrDefault(m => m.Active));
+  docs.Clear(); hits.Clear(); code.Clear(); ModThumbnails.Clear();
+  Changed(page);
+  AccessTools.Method(typeof(Page_ModsConfig), "RecacheSelectedModInfo")?.Invoke(page, null);
+  int added = ModLister.AllInstalledMods.Count() - before;
+  Messages.Message(added > 0 ? T("Refreshed", added.ToString()) : T("RefreshedNone"), MessageTypeDefOf.NeutralEvent, false);
+ }
+
  /// <summary>A header button as wide as its words, placed left of "right"; moves "right" past it.</summary>
  internal static Rect HeaderButton(ref float right, float top, string label) {
   var font = Verse.Text.Font;
@@ -243,14 +258,14 @@ internal static class ModManager {
   TooltipHandler.TipRegion(view, T("SortTip"));
  }
 
- /// <summary>The filters as a row of pills with their counts; the rarer ones are behind the last one.</summary>
+ /// <summary>The filters as a row of buttons with their counts; the rarer ones are behind the last one.</summary>
  internal static void Chips(Page_ModsConfig page, Rect r) {
   float x = r.x;
   bool Chip(string label, bool on) {
    float width = Verse.Text.CalcSize(label).x + 28f;
    var box = new Rect(x, r.y, width, r.height);
    x += width + 6f;
-   return box.xMax <= r.xMax && ModTheme.Flat(box, label, on, true, r.height / 2f, on ? null : ModTheme.Muted);
+   return box.xMax <= r.xMax && ModTheme.Flat(box, label, on, true, on ? null : ModTheme.Muted);
   }
   Verse.Text.Font = GameFont.Small;
   if (Chip(T("All", total.ToString()), filters.Count == 0)) { filters.Clear(); Changed(page); }
@@ -350,7 +365,7 @@ internal static class ModManager {
 
   static void Star(Rect r) {
    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
-   ModTheme.Fill(r, ModTheme.Amber, 4f);
+   ModTheme.Fill(r, ModTheme.Amber);
    Verse.Text.Font = GameFont.Small; Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ModTheme.OnAmber;
    Widgets.Label(r, "★");
    Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color;
@@ -487,7 +502,7 @@ internal static class ModManager {
     float width = Verse.Text.CalcSize(text).x + 18f;
     if (x + width > r.xMax && x > r.x) { x = r.x; y += 26f; }
     var box = new Rect(x, y, width, 22f);
-    ModTheme.Fill(box, ModTheme.Card, 11f);
+    ModTheme.Fill(box, ModTheme.Card);
     Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ink;
     Widgets.Label(box, text);
     Verse.Text.Anchor = TextAnchor.UpperLeft;
@@ -553,10 +568,14 @@ internal static class ModManager {
    bool needed = Needed(mod), workshop = mod.Source == ContentSource.SteamWorkshop && !mod.Official;
    bool main = !mod.Active || !needed;
    string url = workshop ? "https://steamcommunity.com/sharedfiles/filedetails/?id=" + mod.GetPublishedFileId().m_PublishedFileId : mod.Url;
+   var lacking = new List<ulong>(); var unknown = new List<string>();
+   if (main && mod.Dependencies.Count > 0)
+    (lacking, unknown) = ModDependencies.Missing(mod, ModLister.AllInstalledMods.GroupBy(m => m.PackageIdNonUnique, StringComparer.OrdinalIgnoreCase).ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase));
+   bool needs = lacking.Count + unknown.Count > 0;
    float bottom = r.yMax - (main ? 74f : 32f);
 
    Verse.Text.Font = GameFont.Small; Verse.Text.WordWrap = true; GUI.color = new Color(0.8f, 0.79f, 0.75f);
-   var view = new Rect(r.x, y + 4f, r.width, bottom - y - 12f);
+   var view = new Rect(r.x, y + 4f, r.width, bottom - (needs ? 38f : 0f) - y - 12f);
    if (view.height > 20f) {
     string text = mod.Description ?? "";
     if (text.Trim().Length == 0) { text = T("NoDescription"); GUI.color = ModTheme.Muted; }
@@ -569,6 +588,11 @@ internal static class ModManager {
 
    if (main) {
     var box = new Rect(r.x, bottom, r.width, 36f);
+    if (needs) {
+     var fetch = new Rect(box.x, box.y - 38f, box.width, 32f);
+     if (ModTheme.Flat(fetch, lacking.Count > 0 ? T("Fetch", lacking.Count.ToString()) : T("FetchNone"), false, lacking.Count > 0 && Verse.Steam.SteamManager.Initialized, ModTheme.Amber)) ModDependencies.Fetch(lacking);
+     if (unknown.Count > 0) TooltipHandler.TipRegion(fetch, T("FetchUnknown", string.Join(", ", unknown)));
+    }
     if (mod.Active) { if (ModTheme.Flat(box, T("DisableOne"), true)) { mod.Active = false; Changed(page); } }
     else if (ModTheme.Flat(box, T("EnableOne"), true)) Enable(page, new List<ModMetaData> { mod }, true);
    }
@@ -581,7 +605,7 @@ internal static class ModManager {
    row.Add((T("MoreActions"), null, () => ModClassic.MoreActions(page, mod)));
    float w = row.Count == 0 ? 0f : (r.width - 6f * (row.Count - 1)) / row.Count;
    for (int i = 0; i < row.Count; i++)
-    if (ModTheme.Flat(new Rect(r.x + i * (w + 6f), r.yMax - 32f, w, 32f), row[i].Label, false, true, 6f, row[i].Ink)) row[i].Act();
+    if (ModTheme.Flat(new Rect(r.x + i * (w + 6f), r.yMax - 32f, w, 32f), row[i].Label, false, true, row[i].Ink)) row[i].Act();
   }
  }
 

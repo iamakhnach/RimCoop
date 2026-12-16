@@ -1052,6 +1052,14 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Refresh>Обновить</RimCoop.ModList.Refresh>
+  <RimCoop.ModList.RefreshTip>Перечитать установленные моды: новые подписки появятся в списке без перезапуска</RimCoop.ModList.RefreshTip>
+  <RimCoop.ModList.Refreshed>Список обновлён, новых модов: {0}</RimCoop.ModList.Refreshed>
+  <RimCoop.ModList.RefreshedNone>Список обновлён, новых модов нет. Если Steam ещё качает, нажмите позже</RimCoop.ModList.RefreshedNone>
+  <RimCoop.ModList.Fetch>Скачать зависимости ({0})</RimCoop.ModList.Fetch>
+  <RimCoop.ModList.FetchNone>Зависимости нет в Мастерской</RimCoop.ModList.FetchNone>
+  <RimCoop.ModList.FetchUnknown>Без адреса в Мастерской: {0}</RimCoop.ModList.FetchUnknown>
+  <RimCoop.ModList.Fetching>Подписываюсь на зависимости. Когда Steam докачает, нажмите «Обновить»</RimCoop.ModList.Fetching>
   <RimCoop.Settings.Picture1>RimCoop: вариант 1</RimCoop.Settings.Picture1>
   <RimCoop.Settings.Picture2>RimCoop: вариант 2</RimCoop.Settings.Picture2>
   <RimCoop.ModList.NoActions>Других действий у этого мода нет</RimCoop.ModList.NoActions>
