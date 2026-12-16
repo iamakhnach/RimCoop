@@ -112,8 +112,16 @@ public static class SecretSettings {
   return false;
  }
 
+ /// <summary>A file the game wrote with every value at its default: it has the mod's block and nothing in it.</summary>
+ static bool HoldsNoValues(XmlDocument document) {
+  var root = document.DocumentElement;
+  if (root == null || root.Name != "SettingsBlock") return false;
+  var blocks = Children(root).ToList();
+  return blocks.Count == 1 && blocks[0].Name == "ModSettings" && !Children(blocks[0]).Any() && blocks[0].InnerText.Trim().Length == 0;
+ }
+
  /// <summary>What two players' settings are compared by: the content without secrets, whatever its layout. Null
- /// when a file holds nothing but secrets: it counts as no file.</summary>
+ /// when a file holds nothing but secrets or no values at all: it counts as no file.</summary>
  public static string? Digest(byte[] file) {
   var document = Read(file, keepSpace: false);
   byte[] shared;
@@ -121,6 +129,7 @@ public static class SecretSettings {
    int start = file.Length >= 3 && file[0] == 0xEF && file[1] == 0xBB && file[2] == 0xBF ? 3 : 0;
    shared = file.Skip(start).Where(b => b != (byte)'\r').ToArray();
   } else {
+   if (HoldsNoValues(document)) return null;
    var secrets = Secrets(document);
    foreach (var element in secrets) Cut(element);
    var root = document.DocumentElement!;

@@ -17,6 +17,8 @@
 
 Проверки `queued order flag roundtrip`, `cursor frames do not fill the queue of a busy game`, `a large dragged area is one command` и дополненная `settings files with keys are not handed out` (команда `dotnet run -c Release --project tests/RimCoop.Checks`, данные заданы в самих проверках, без игры): PASS, когда флаг очереди приказов переживает кодирование; 400 сообщений курсора при незанятом читателе не обрывают соединение и не вытесняют команду; область 200×200 клеток помещается в одну команду; ключи под разными именами распознаются, а привязки клавиш нет.
 
+Проверка `a settings file without values counts as no file` (команда `dotnet run -c Release --project tests/RimCoop.Checks`, данные заданы в проверке, без игры): PASS, когда пустой блок `ModSettings` не участвует в сравнении, а блок со значением или с очищенным списком участвует.
+
 Проверка `sync backs up guest-only settings and the next join is accepted` запускается командой `dotnet run -c Release --project tests/RimCoop.Checks`. Она использует временный XML гостя и локальный TCP-хост без этого файла. PASS означает, что исходный отпечаток блокирует вход, XML сохраняется в резервной копии и после пересчёта отпечатка следующее подключение принимается. Проверка также проверяет повторное применение сброса и сохранность XML при недоступном содержимом файла хоста. RimWorld для неё не нужен.
 
 Проверка `mod search: fields, typos, layout, initials, exclusions` (та же команда, описание мода задано в самой проверке, без игры): PASS, когда поиск называет поле, в котором нашёл слово, принимает инициалы, опечатку, другую раскладку и «ё» вместо «е», а лишнее слово, чужое поле и `-слово` мод не показывают.

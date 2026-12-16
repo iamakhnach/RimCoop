@@ -565,6 +565,15 @@ Check("mod lists roundtrip and their differences are named",()=>{
  mine.Game="1.6.1";Assert(ModListDiff.Compare(host,mine).GameDiffers);
  Assert(ModListDiff.Normalize(" Brrainz.Harmony_steam ")=="brrainz.harmony");
 });
+Check("a settings file without values counts as no file", () => {
+ byte[] B(string xml) => System.Text.Encoding.UTF8.GetBytes(xml);
+ Assert(SecretSettings.Digest(B("<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n<SettingsBlock>\r\n\t<ModSettings Class=\"PickUpAndHaul.Settings\" />\r\n</SettingsBlock>")) == null);
+ Assert(SecretSettings.Digest(B("<SettingsBlock><ModSettings Class=\"A\"></ModSettings></SettingsBlock>")) == null);
+ Assert(SecretSettings.Digest(B("<SettingsBlock><ModSettings Class=\"A\"><allowCorpses>True</allowCorpses></ModSettings></SettingsBlock>")) != null);
+ // An emptied list is a choice of the player, not a default.
+ Assert(SecretSettings.Digest(B("<SettingsBlock><ModSettings Class=\"A\"><disabled /></ModSettings></SettingsBlock>")) != null);
+});
+
 Check("sync backs up guest-only settings and the next join is accepted", () => {
  var root = Directory.CreateTempSubdirectory("rimcoop-settings-");
  try {
