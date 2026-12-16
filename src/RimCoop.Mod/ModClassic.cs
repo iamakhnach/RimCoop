@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
@@ -39,6 +40,21 @@ internal static class ModClassic {
   }
  }
 
+ // The panel has its own folder button, so the game's entry for the same (Windows only) is left out of the menu.
+ [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+ static class NoSecondFolder {
+  static void Prefix(Window window) {
+   if (!Capturing || !(window is FloatMenu menu) || !(Options?.GetValue(menu) is List<FloatMenuOption> options)) return;
+   string folder = "ModFolder".Translate().ToString();
+   options.RemoveAll(o => o.Label == folder);
+   if (options.Count == 0) options.Add(Nothing());
+  }
+ }
+
+ static readonly System.Reflection.FieldInfo? Options = AccessTools.Field(typeof(FloatMenu), "options");
+
+ static FloatMenuOption Nothing() => new FloatMenuOption(CoopUi.T("ModList.NoActions"), null);
+
  [MethodImpl(MethodImplOptions.NoInlining)]
  static void GamePanel(Page_ModsConfig page, Rect r, ModMetaData mod) => throw new NotImplementedException("Replaced by the game's method.");
 
@@ -56,7 +72,7 @@ internal static class ModClassic {
    GamePanel(page, new Rect(-9000f, -9000f, 600f, 700f), mod);
    // The game shows no menu for a mod it has nothing for, as a local mod without settings or a website.
    if (Find.WindowStack.Count == windows)
-    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { new FloatMenuOption(CoopUi.T("ModList.NoActions"), null) }));
+    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> { Nothing() }));
   } catch (Exception e) {
    Log.Warning("[RimCoop] The game's menu of this mod could not be opened: " + e);
   } finally {
