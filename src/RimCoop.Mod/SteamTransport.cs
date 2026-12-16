@@ -479,7 +479,8 @@ internal static class SteamTransport {
   try {
    if (s != null && s.Sockets) return;
    SteamNetworking.SendP2PPacket(new CSteamID(remote), new byte[] { 0 }, 1, EP2PSend.k_EP2PSendReliable, ControlChannel);
-   new Timer(_ => { try { if (streams.ContainsKey(remote) || connectingTo == remote) return; SteamNetworking.CloseP2PSessionWithUser(new CSteamID(remote)); } catch { } }, null, 1000, Timeout.Infinite);
+   // Task.Delay is held by the runtime until it fires; a Timer nobody keeps could be collected before.
+   System.Threading.Tasks.Task.Delay(1000).ContinueWith(_ => { try { if (streams.ContainsKey(remote) || connectingTo == remote) return; SteamNetworking.CloseP2PSessionWithUser(new CSteamID(remote)); } catch { } });
   } catch { }
  }
 }
