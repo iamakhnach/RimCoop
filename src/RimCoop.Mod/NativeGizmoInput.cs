@@ -73,6 +73,9 @@ internal static class GizmoInput {
   // that looks like a UI button to the scan, so the press ran on the presser's copy only (fires vanished only on the
   // host, tick-8400 desync of 4 December). They change the world, so they are always replayed.
   if (action != null && action.Method.DeclaringType == typeof(Thing) && DevGizmos.IsDevLabel(c.defaultLabel)) ui = false;
+  // The storage buttons read the selection while they are built (into a list their action uses), not in the action:
+  // without it the replay sees one selected building and refuses to link ("select two or more").
+  if (action != null && action.Method.DeclaringType?.DeclaringType == typeof(StorageGroupUtility)) selection = true;
   var kind = ui ? Kind.LocalUi : selection ? Kind.Unsupported : Kind.Replay;
   kinds[key] = kind;
 #if RIMCOOP_QA
@@ -344,6 +347,7 @@ static class GizmoPressPatch {
  }
 
  [ThreadStatic] static int depth;
+ static int linkFrame = -1;
 
  // The event by position: overrides in mods may name the parameter otherwise (Vehicle Framework's
  // Command_Turret), and Harmony binds named parameters by name.
@@ -358,6 +362,12 @@ static class GizmoPressPatch {
   if (__instance is Command_Ability || __instance is Command_VerbTarget) return true;
   var ctx = GizmoInput.ContextFor(__instance, ev);
   if (ctx == null) return true;                     // not a button of a selected object (e.g. reverse designators)
+  // One click on the grouped "link storage" button presses it once per selected building, and each press would
+  // link the whole selection: only the first goes out, or the rest are refused with "already linked".
+  if (__instance.defaultLabel == "LinkStorageSettings".Translate().ToString()) {
+   if (linkFrame == Time.frameCount) return false;
+   linkFrame = Time.frameCount;
+  }
   switch (GizmoInput.Classify(__instance)) {
    case GizmoInput.Kind.Replay:
     GizmoInput.Submit(ctx, GizmoInput.Op.Press);
