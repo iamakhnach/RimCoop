@@ -333,7 +333,8 @@ internal static class Program
 
 	static void GuestCatchUp()
 	{
-		Check(AdaptiveFlow.GuestFrameBudgetMs(8, -0.05) == 8 && AdaptiveFlow.GuestFrameBudgetMs(8, 0.1) == 8, "a small backlog changed the budget");
+		Check(AdaptiveFlow.GuestFrameBudgetMs(8, -0.05) == 8 && AdaptiveFlow.GuestFrameBudgetMs(8, 0.05) == 8, "a small backlog changed the budget");
+		Check(AdaptiveFlow.GuestFrameBudgetMs(8, 0.2) == AdaptiveFlow.CatchUpBudgetMs, "the full budget comes too late");
 		Check(AdaptiveFlow.GuestFrameBudgetMs(8, 5) == AdaptiveFlow.CatchUpBudgetMs, "catch-up budget is unbounded");
 		// 360 ticks a second arrive; a tick costs 1.75 ms and the rest of a frame 10 ms.
 		double Backlog(bool adapt) {

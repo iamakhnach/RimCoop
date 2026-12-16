@@ -378,7 +378,7 @@ public sealed class AdaptiveFlow {
  /// second were capped by the frame rate, and the queue only grew on the higher speeds.
  /// </summary>
  public static double GuestFrameBudgetMs(double settingMs, double behindSeconds) =>
-  Math.Max(settingMs, Math.Min(CatchUpBudgetMs, settingMs + (behindSeconds - 0.1) * 100));
+  Math.Max(settingMs, Math.Min(CatchUpBudgetMs, settingMs + (behindSeconds - 0.05) * 250));
 
  double lastSample, stableSince = -1, smoothedDrift;
  int pressureSamples;
