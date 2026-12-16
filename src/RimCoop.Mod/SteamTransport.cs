@@ -62,6 +62,15 @@ internal static class SteamTransport {
   return new[] { rate, min, buf };
  }
 
+ // Any Steam account can connect: each connection gets a handshake thread, so their number is limited.
+ const int MaxHandshakes = 16;
+ static int handshakes;
+ static bool StartHandshake(SteamStream stream, Listener listener) {
+  if (Interlocked.Increment(ref handshakes) > MaxHandshakes) { Interlocked.Decrement(ref handshakes); return false; }
+  new Thread(() => { try { Handshake(stream, listener); } finally { Interlocked.Decrement(ref handshakes); } }) { IsBackground = true, Name = "RimCoop Steam handshake" }.Start();
+  return true;
+ }
+
  static void OnConnStatus(SteamNetConnectionStatusChangedCallback_t change) {
   try {
    var info = change.m_info;
@@ -77,7 +86,7 @@ internal static class SteamTransport {
     if (streams.TryRemove(remote, out var old)) { old.Fail("Replaced"); CloseSocket(old); }
     streams[remote] = stream;
     byConn[change.m_hConn.m_HSteamNetConnection] = stream;
-    new Thread(() => Handshake(stream, listener)) { IsBackground = true, Name = "RimCoop Steam handshake" }.Start();
+    if (!StartHandshake(stream, listener)) Close(remote);
    }
   } catch (Exception e) { Log.Warning("[RimCoop] Steam sockets: " + e.Message); }
  }
@@ -440,7 +449,7 @@ internal static class SteamTransport {
    if (listener == null) return;          // not hosting: data from strangers is dropped
    stream = new SteamStream(remote, incoming: true);
    if (!streams.TryAdd(remote, stream)) stream = streams[remote];
-   else { var accepted = stream; new Thread(() => Handshake(accepted, listener)) { IsBackground = true, Name = "RimCoop Steam handshake" }.Start(); }
+   else if (!StartHandshake(stream, listener)) { Close(remote); return; }
   }
   var copy = new byte[count];
   Buffer.BlockCopy(buffer, 0, copy, 0, count);
