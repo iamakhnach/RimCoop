@@ -248,6 +248,16 @@ public static partial class Session {
   if(cfg.guestsMaySpeed==AllowControl&&cfg.guestsMayOrderPawns==AllowOrders&&cfg.guestsMayOrderColony==AllowBuild)return;
   cfg.guestsMaySpeed=AllowControl;cfg.guestsMayOrderPawns=AllowOrders;cfg.guestsMayOrderColony=AllowBuild;cfg.Write();
  }
+ static bool SignsName(DialogSync.Op op)=>op==DialogSync.Op.Chat||op==DialogSync.Op.Ping||op==DialogSync.Op.Presence||op==DialogSync.Op.LetterChoice||op==DialogSync.Op.TreeChoice;
+ static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Peer,Queue<float>> talk=new System.Runtime.CompilerServices.ConditionalWeakTable<Peer,Queue<float>>();
+ /// <summary>Host: a guest may send eight chat lines or pings in five seconds.</summary>
+ static bool TalksTooMuch(Peer p,Intent c){
+  if(c.Action!=ActionKind.Dialog||c.Value!=(int)DialogSync.Op.Chat&&c.Value!=(int)DialogSync.Op.Ping)return false;
+  var sent=talk.GetOrCreateValue(p);float now=Time.realtimeSinceStartup;
+  while(sent.Count>0&&now-sent.Peek()>5f)sent.Dequeue();
+  if(sent.Count>=8)return true;
+  sent.Enqueue(now);return false;
+ }
  static void ClearClientWorld(bool resetIds=true){SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;View=null;maps.Reset();mapFailures=0;remoteBusy=false;ConnectionScope="";if(resetIds)commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";BuildChoice=null;BuildOptions.Clear();ZoneOptions.Clear();}
  /// <summary>When the attempts to reach the host started (-1: connected or not retrying).</summary>
  static double retryingSince=-1;
@@ -295,7 +305,7 @@ public static partial class Session {
  static readonly HashSet<Peer> checkpointAfterBarrier=new HashSet<Peer>();
  static void ResumeWorld(){bool replaced=!ReferenceEquals(hostedGame,Current.Game);worldBusy=false;hostedGame=Current.Game;foreach(var p in checkpointAfterBarrier)if(p.Connected&&guests.Contains(p))checkpointWaiting.Add(p);checkpointAfterBarrier.Clear();nextMap=nextSnapshot=nextBuildMenu=0;foreach(var p in guests)p.Send(Kind.WorldState,WorldStateWire.Encode(new WorldState{Scope=ledgers[p].Scope,Busy=false}));LockstepHostStarted(replaced);Status="Hosting — world resumed";}
  public static void Stop(){CoopLog.SessionEnded("left the session");takeoverSave="";takeoverDialog?.Close(false);takeoverDialog=null;
-  SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;ResearchOrders.Reset();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();lobbyActive=false;lobbyExpanded=false;lobbyPhase="Lobby open";selectedSave="";lobbyAddress=lobbyCode="";lobbyPort=0;lobbyChat.Clear();PolicyEditorOrders.Reply=null;joinTarget=null;retryAt=0;retryDelay=1;retryingSince=-1;hostedGame=null;worldBusy=false;remoteBusy=false;ConnectionScope="";nextHostPing=0;
+  SetupMirror.Clear();worldSetupFields.Clear();Visuals=null;Planet=null;Native=null;Lobby=null;VisualImages.Dispose();visualWanted.Clear();Information=null;Details=null;nextInformation=0;BuildingSettings=null;Care=null;PolicyEditor=null;Policies=null;nextPolicies=0;Areas=null;nextAreas=0;Production=null;nextProduction=0;Research=null;nextResearch=0;Works=null;nextWork=0;ResearchOrders.Reset();ProductionOrders.Reset();PawnPolicyOrders.Reset();PawnCareOrders.Reset();BuildingOrders.Reset();ColonyInfoOrders.Reset();VisualAssets.Reset();WorldOrders.Reset();nextWorld=0;visualDue.Clear();lobbyActive=false;lobbyExpanded=false;lobbyPhase="Lobby open";selectedSave="";lobbyAddress=lobbyCode="";lobbyPort=0;lobbyChat.Clear();CoopChat.Clear();PolicyEditorOrders.Reply=null;joinTarget=null;retryAt=0;retryDelay=1;retryingSince=-1;hostedGame=null;worldBusy=false;remoteBusy=false;ConnectionScope="";nextHostPing=0;
   if(server!=null)SteamTransport.StopHosting();server?.Dispose();server=null;client?.Dispose();client=null;
   foreach(var p in guests)p.Dispose();guests.Clear();selectedMaps.Clear();ledgers.Clear();checkpointWaiting.Clear();checkpointAfterBarrier.Clear();checkpointSenders.Clear();checkpointReceiver.Reset();checkpointCaptureQueued=false;lockHostCheckpoint=null;lockHostReloadPending=false;lockHostLoadStarted=false;lockLoadedCheckpoint=false;lockSuppressWorldBarrier=false;LockstepReset();ClearNotices();ClearPauseNotice();ClearRoster();hostPauseAnnounced=false;lockPauseReason="";nativeClientLoaded=false;returningToMenu=false;commandId=0;lastCommand=null;LastOutcome=null;CommandStatus="";transfers.Clear();publishers.Clear();mapFailures=0;ClientMapRecoveries=ClientDeltaCommits=0;maps.Reset();hostMap=null;nextMap=0;
   var pending=connecting;connecting=null;
@@ -386,7 +396,9 @@ public static partial class Session {
       if(frame.Kind==Kind.MapRequest){if(frame.Payload.Length!=0)throw new InvalidDataException("Invalid map request");publishers[p].Recover();transfers.Remove(p);continue;}
       if(frame.Kind!=Kind.Command){p.Dispose();break;}
       var intent=IntentWire.Decode(frame.Payload);
-      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&(AllowOrders||!ControlsPawn(intent))&&DevTools.GuestMay(intent)&&ModHooks.GuestMayCall?.Invoke(intent)!=false;
+      // The name shown with a chat line or a ping is the one the host knows the player by, not one the command claims.
+      if(intent.Action==ActionKind.Dialog&&SignsName((DialogSync.Op)intent.Value))intent.Def=NameOf(p);
+      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&(AllowOrders||!ControlsPawn(intent))&&DevTools.GuestMay(intent)&&!TalksTooMuch(p,intent)&&ModHooks.GuestMayCall?.Invoke(intent)!=false;
       ClearReplies();
       var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
       if(outcome.ProtocolViolation)throw new InvalidDataException(outcome.Reason);

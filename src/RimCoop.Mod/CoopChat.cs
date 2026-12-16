@@ -61,7 +61,8 @@ internal static class CoopChat {
   lines.Add(new Line { Author = author, Text = text, At = Time.realtimeSinceStartup, Mine = mine, Clock = DateTime.Now.ToString("HH:mm") });
   while (lines.Count > 300) lines.RemoveAt(0);
   Received++;
-  Log.Message("[RimCoop] Chat " + author + ": " + text);
+  // What players write stays out of the game's log: logs are handed to other people.
+  Log.Message("[RimCoop] Chat line from " + author + ".");
   if (!mine) SoundDefOf.Tick_High.PlayOneShotOnCamera();
   return null;
  }
