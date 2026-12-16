@@ -921,7 +921,7 @@ WRAP
 	local fault_pattern="" fault_args=""
 	case "${QA_EXPECT_LOCKSTEP_FAULT:-}" in
 		"") ;;
-		gap) fault_pattern='Step gap'; fault_args='-rimcoopdropstep' ;;
+		gap) fault_args='-rimcoopdropstep' ;;
 		digest) fault_pattern='State mismatch at tick'; fault_args='-rimcoopforcedesync' ;;
 		checkpoint) fault_pattern='Checkpoint checksum mismatch'; fault_args='-rimcoopforcecheckpointmismatch' ;;
 		*) echo "RESULT: FAIL (invalid QA_EXPECT_LOCKSTEP_FAULT)"; exit 1 ;;
@@ -946,6 +946,25 @@ WRAP
 	${QA_GUEST_ARCH:+arch -$QA_GUEST_ARCH} "$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" \
 		-rimcoopautoclient=127.0.0.1:$guest_port:$CODE -rimcoopautocommands -rimcoopcmdtrace -rimcoopqastopcheck $features $trace ${soak:+-rimcoopqasoak=$soak} $fault_args ${QA_GUEST_ARGS:-} > /dev/null 2>&1 &
 	local guest_pid=$!; PIDS+=("$guest_pid"); disown "$guest_pid"
+	# A dropped step is not fatal: the host reloads everyone and the guest plays on.
+	if [[ "${QA_EXPECT_LOCKSTEP_FAULT:-}" == gap ]]; then
+		if ! wait_for "$run/guest.log" 'Lockstep fault at tick .*: Step gap' "$QA_TIMEOUT" "$guest_pid"; then
+			echo "RESULT: FAIL (guest did not report the step gap, logs in $run)"; exit 1
+		fi
+		if ! wait_for "$run/host.log" 'Resync scheduled: Step gap' 120 "$host_pid"; then
+			echo "RESULT: FAIL (host did not schedule a resync, logs in $run)"; exit 1
+		fi
+		local waited_ready=0
+		until sed -n '/Lockstep fault at tick/,$p' "$run/guest.log" | grep -q 'Lockstep client ready at tick'; do
+			if (( waited_ready >= 300 )) || ! kill -0 "$guest_pid" 2>/dev/null; then
+				echo "RESULT: FAIL (guest did not resume after the step gap, logs in $run)"; exit 1
+			fi
+			sleep 2; waited_ready=$((waited_ready + 2))
+		done
+		echo "RESULT: PASS (guest resumed after a step gap)"
+		echo "Logs: $run"
+		cleanup; exit 0
+	fi
 	if [[ -n "$fault_pattern" ]]; then
 		local role log pid tick observed
 		for role in host guest; do

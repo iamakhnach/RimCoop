@@ -1347,9 +1347,10 @@ public static partial class Session {
 				return true;
 			case Kind.LockState:
 				LockstepWire.Lock(frame.Payload, out LockPhase reportedPhase, out string faultReason);
-				if (reportedPhase == LockPhase.Faulted && !lockWaiting.Contains(peer)) FaultHost(faultReason);
-				// From a guest, "resync" says that a step failed in its game.
-				if (reportedPhase == LockPhase.Resync && !lockWaiting.Contains(peer)) RecoverFromStepError(faultReason);
+				// From a guest, "resync" says that a step failed in its game, "faulted" that it could not follow
+				// the steps (a gap or a bad one). The host's game is sound either way: everyone reloads it, and the
+				// session stops only if the failure keeps coming back.
+				if ((reportedPhase == LockPhase.Faulted || reportedPhase == LockPhase.Resync) && !lockWaiting.Contains(peer)) RecoverFromStepError(faultReason);
 				return true;
 			default:
 				return false;
