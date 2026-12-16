@@ -69,7 +69,7 @@ public static partial class Session {
  internal static bool HostHandleProfile(Peer peer, Frame frame) {
   if (frame.Kind != Kind.Profile) return false;
   string name = RosterWire.Profile(frame.Payload);
-  peerNames[peer] = name.Length == 0 ? "" : name;
+  peerNames[peer] = RosterWire.UniqueName(name, guests.Where(g => g != peer).Select(NameOf).Concat(new[] { PlayerName }));
   CoopLog.Write("SESSION", "Player \"" + NameOf(peer) + "\" connected");
   nextRoster = 0;
   return true;

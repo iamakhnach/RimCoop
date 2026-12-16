@@ -574,6 +574,15 @@ Check("word lists of a translation change the fingerprint, documentation does no
   root.Delete(recursive: true);
  }
 });
+Check("players with the same name get different names", () => {
+ Assert(RosterWire.UniqueName("Ann", new[] { "Bob" }) == "Ann");
+ Assert(RosterWire.UniqueName("Ann", new[] { "ann" }) == "Ann (2)");
+ Assert(RosterWire.UniqueName("Ann", new[] { "Ann", "Ann (2)" }) == "Ann (3)");
+ Assert(RosterWire.UniqueName("", new[] { "" }) == "");
+ var longName = new string('x', RosterWire.MaxName);
+ var other = RosterWire.UniqueName(longName, new[] { longName });
+ Assert(other != longName && other.Length == RosterWire.MaxName);
+});
 Check("refusals name their reason and carry the host's mod list",()=>{
  var r=Wire.ReadRefusal(Wire.Refusal(Wire.RefuseMods,"",new byte[]{1,2,3}));Assert(r.Code==Wire.RefuseMods&&r.Extra.Length==3);
  var old=Wire.ReadRefusal(Wire.Payload(w=>Wire.Text(w,"Wrong room code")));Assert(old.Code==""&&old.Detail=="Wrong room code");

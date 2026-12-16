@@ -23,6 +23,8 @@
 
 Проверка `word lists of a translation change the fingerprint, documentation does not` (та же команда, временный мод): PASS, когда `Languages/*/Strings/*.txt` меняют отпечаток, переводы строк Windows и прочие `.txt` не меняют.
 
+Проверка `players with the same name get different names` (та же команда): PASS, когда совпавшее имя получает номер и остаётся не длиннее предела.
+
 ## Игровой раннер
 
 Нужны macOS, .NET SDK, изолированная копия RimWorld в `QA/games` и одинаковый набор модов у двух клиентов. Мод компилируется против библиотек этой копии (`QA/games/RimWorld17`). Версию фактически запущенной игры берите из строки запуска в журнале.

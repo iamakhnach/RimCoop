@@ -41,6 +41,17 @@ public static class RosterWire {
   foreach (var c in (name ?? "").Trim()) if (!char.IsControl(c) && chars.Count < MaxName) chars.Add(c);
   return new string(chars.ToArray());
  }
+ /// <summary>The name, with a number when another player already has it: the host picks players (to remove
+ /// one, for example) by name. An empty name stays empty.</summary>
+ public static string UniqueName(string name, IEnumerable<string> taken) {
+  var used = new HashSet<string>(taken, StringComparer.OrdinalIgnoreCase);
+  if (name.Length == 0 || !used.Contains(name)) return name;
+  for (int n = 2; ; n++) {
+   string suffix = " (" + n + ")";
+   string candidate = name.Substring(0, Math.Min(name.Length, MaxName - suffix.Length)) + suffix;
+   if (!used.Contains(candidate)) return candidate;
+  }
+ }
  public static byte[] Profile(string name) => Wire.Payload(w => Wire.Text(w, CleanName(name)));
  public static string Profile(byte[] bytes) => Wire.Decode(bytes, r => { var n = Wire.Text(r); if (n.Length > MaxName * 2) throw new InvalidDataException("Name too long"); return CleanName(n); });
  /// <param name="you">Index of the receiving player in the list (-1 for none).</param>
