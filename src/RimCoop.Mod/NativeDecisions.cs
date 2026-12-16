@@ -177,7 +177,7 @@ public sealed class RimCoopSettings : ModSettings {
  public string recentHosts = "";
  internal int devToolsPage;
  /// <summary>This player only, the mod window: preview pictures in the rows, and the order of the disabled list.</summary>
- public bool modPreviews;
+ public bool modPreviews = true;
  public int modSort;
  /// <summary>Host: friends can join through Steam / by IP address (at least one stays on).</summary>
  public bool allowSteam = true, allowIp = true;
@@ -216,7 +216,7 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>This player only: the game's debug log window drawn by RimCoop.</summary>
  public bool prettyConsole = true;
  public override void ExposeData() {
-  Scribe_Values.Look(ref modPreviews,"modPreviews",false);
+  Scribe_Values.Look(ref modPreviews,"modPreviews",true);
   Scribe_Values.Look(ref modSort,"modSort",0);
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);

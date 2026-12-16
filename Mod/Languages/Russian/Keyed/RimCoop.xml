@@ -1052,6 +1052,27 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.NoDescription>У мода нет описания.</RimCoop.ModList.NoDescription>
+  <RimCoop.ModList.SortButton>Сортировка</RimCoop.ModList.SortButton>
+  <RimCoop.ModList.Source.Game>Игра</RimCoop.ModList.Source.Game>
+  <RimCoop.ModList.Source.Workshop>Мастерская</RimCoop.ModList.Source.Workshop>
+  <RimCoop.ModList.Source.Local>Локальный</RimCoop.ModList.Source.Local>
+  <RimCoop.ModList.CopyId>Нажмите, чтобы скопировать ID</RimCoop.ModList.CopyId>
+  <RimCoop.ModList.Folder>Папка</RimCoop.ModList.Folder>
+  <RimCoop.ModList.Options>Настройки</RimCoop.ModList.Options>
+  <RimCoop.ModList.SearchHint>Название, автор, ID, описание</RimCoop.ModList.SearchHint>
+  <RimCoop.ModList.DisableOne>Выключить</RimCoop.ModList.DisableOne>
+  <RimCoop.ModList.Page>Страница мода</RimCoop.ModList.Page>
+  <RimCoop.ModList.UnsubscribeOne>Отписаться</RimCoop.ModList.UnsubscribeOne>
+  <RimCoop.ModList.All>Все {0}</RimCoop.ModList.All>
+  <RimCoop.ModList.Chip.Workshop>Мастерская {0}</RimCoop.ModList.Chip.Workshop>
+  <RimCoop.ModList.Chip.Local>Локальные {0}</RimCoop.ModList.Chip.Local>
+  <RimCoop.ModList.Chip.Problems>С предупреждениями {0}</RimCoop.ModList.Chip.Problems>
+  <RimCoop.ModList.Chip.Recent>Новые {0}</RimCoop.ModList.Chip.Recent>
+  <RimCoop.ModList.Chip.Marked>Отметки RimCoop {0}</RimCoop.ModList.Chip.Marked>
+  <RimCoop.ModList.More>Ещё…</RimCoop.ModList.More>
+  <RimCoop.ModList.MoreOn>Ещё: {0}</RimCoop.ModList.MoreOn>
+  <RimCoop.ModList.OnlyFor>только {0}</RimCoop.ModList.OnlyFor>
   <RimCoop.ModList.Undo>Отменить</RimCoop.ModList.Undo>
   <RimCoop.ModList.UndoTip>Отменить последнее изменение списка: Ctrl или Cmd + Z. Отписку от мода отменить нельзя.</RimCoop.ModList.UndoTip>
   <RimCoop.ModList.Redo>Вернуть</RimCoop.ModList.Redo>
@@ -1064,16 +1085,12 @@
   <RimCoop.ModList.ChangesMoved>Переставлены ({0})</RimCoop.ModList.ChangesMoved>
   <RimCoop.ModList.ChangesNone>Изменений нет.</RimCoop.ModList.ChangesNone>
   <RimCoop.ModList.ChangesRevert>Вернуть всё, как было при открытии</RimCoop.ModList.ChangesRevert>
-  <RimCoop.ModList.Sort>Порядок: {0}</RimCoop.ModList.Sort>
   <RimCoop.ModList.SortTip>Порядок выключенных модов. Включённые всегда стоят в порядке загрузки. Во время поиска выше стоят лучшие совпадения.</RimCoop.ModList.SortTip>
   <RimCoop.ModList.Order.Default>как в игре</RimCoop.ModList.Order.Default>
   <RimCoop.ModList.Order.Name>по названию</RimCoop.ModList.Order.Name>
   <RimCoop.ModList.Order.Author>по автору</RimCoop.ModList.Order.Author>
   <RimCoop.ModList.Order.Added>по добавлению</RimCoop.ModList.Order.Added>
   <RimCoop.ModList.Order.Updated>по обновлению</RimCoop.ModList.Order.Updated>
-  <RimCoop.ModList.Filters>Фильтры</RimCoop.ModList.Filters>
-  <RimCoop.ModList.FiltersOn>Фильтры: {0}</RimCoop.ModList.FiltersOn>
-  <RimCoop.ModList.FiltersClear>Сбросить фильтры</RimCoop.ModList.FiltersClear>
   <RimCoop.ModList.Show.Workshop>Из Мастерской Steam</RimCoop.ModList.Show.Workshop>
   <RimCoop.ModList.Show.Local>Из папки Mods</RimCoop.ModList.Show.Local>
   <RimCoop.ModList.Show.Official>Игра и дополнения</RimCoop.ModList.Show.Official>

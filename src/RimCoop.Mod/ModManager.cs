@@ -46,6 +46,15 @@ internal static class ModManager {
  enum Order { Default, Name, Author, Added, Updated }
  static Order Sorting => (Order)Mathf.Clamp(RimCoopSettings.Current.modSort, 0, (int)Order.Updated);
 
+ static readonly Show[] chips = { Show.Workshop, Show.Local, Show.Problems, Show.Recent, Show.Marked };
+ static readonly Dictionary<Show, int> counts = new Dictionary<Show, int>();
+ static int total;
+
+ static void Count(List<ModMetaData> all) {
+  total = all.Count;
+  foreach (var show in chips) counts[show] = all.Count(m => Is(m, show));
+ }
+
  static ModSearchDoc Doc(ModMetaData m) {
   if (!docs.TryGetValue(m, out var doc)) docs[m] = doc = new ModSearchDoc(m.Name, m.AuthorsString, m.PackageIdPlayerFacing, m.Description);
   return doc;
@@ -70,12 +79,23 @@ internal static class ModManager {
   } catch { return DateTime.MinValue; }
  }
 
+ static bool Problem(ModMetaData m) => !m.VersionCompatible || m.Active && Warnings?.GetValue(null) is Dictionary<string, string> w && w.TryGetValue(m.PackageId, out var text) && !text.NullOrEmpty();
+
+ static bool Is(ModMetaData m, Show show) => show switch {
+  Show.Workshop => !m.Official && m.Source == ContentSource.SteamWorkshop,
+  Show.Local => !m.Official && m.Source != ContentSource.SteamWorkshop,
+  Show.Problems => Problem(m),
+  Show.Recent => !m.Official && Added(m) >= DateTime.UtcNow.AddDays(-7),
+  Show.Marked => ModHooks.Compat?.Invoke(m) != null,
+  _ => false,
+ };
+
  static bool Passes(ModMetaData m) {
   if (filters.Count == 0) return true;
   // Sources add to each other; every other filter narrows.
   bool anySource = filters.Contains(Show.Workshop) || filters.Contains(Show.Local) || filters.Contains(Show.Official);
   if (anySource && !filters.Contains(m.Official ? Show.Official : m.Source == ContentSource.SteamWorkshop ? Show.Workshop : Show.Local)) return false;
-  if (filters.Contains(Show.Problems) && m.VersionCompatible && !(m.Active && Warnings?.GetValue(null) is Dictionary<string, string> w && w.TryGetValue(m.PackageId, out var text) && !text.NullOrEmpty())) return false;
+  if (filters.Contains(Show.Problems) && !Problem(m)) return false;
   if (filters.Contains(Show.OtherVersion) && m.VersionCompatible) return false;
   if (filters.Contains(Show.Recent) && (m.Official || Added(m) < DateTime.UtcNow.AddDays(-7))) return false;
   if (filters.Contains(Show.WithCode) && !HasCode(m)) return false;
@@ -103,6 +123,7 @@ internal static class ModManager {
     if (hit.Fields != ModSearchField.None) hits[m] = hit;
     return true;
    }
+   Count(active.Concat(inactive).ToList());
    activeShown.Clear();
    activeShown.AddRange(active.Where(Visible));
    var rest = inactive.Where(Visible);
@@ -147,13 +168,11 @@ internal static class ModManager {
 
  static void Changed(Page_ModsConfig page) => Dirty?.SetValue(page, true);
 
- /// <summary>Sorting, filters, previews and selection, in one row above the search.</summary>
- internal static void Toolbar(Page_ModsConfig page, Rect r) {
-  float w = (r.width - 3f * 4f) / 4f;
-  Rect Cell(int n) => new Rect(r.x + n * (w + 4f), r.y, w, r.height);
-  var font = Text.Font; Text.Font = GameFont.Tiny;
+ /// <summary>Sorting, previews and selection, at the right of the header; returns the left edge they reached.</summary>
+ internal static float Toolbar(Page_ModsConfig page, Rect r) {
+  Rect Cell(int n) => new Rect(r.xMax - (3 - n) * 138f + 6f, r.y, 132f, r.height);
 
-  if (Widgets.ButtonText(Cell(0), T("Sort", T("Order." + Sorting)))) {
+  if (ModTheme.Flat(Cell(0), Sorting == Order.Default ? T("SortButton") : T("Order." + Sorting))) {
    var menu = new List<FloatMenuOption>();
    foreach (Order order in Enum.GetValues(typeof(Order))) {
     var chosen = order;
@@ -163,21 +182,10 @@ internal static class ModManager {
   }
   TooltipHandler.TipRegion(Cell(0), T("SortTip"));
 
-  if (Widgets.ButtonText(Cell(1), filters.Count == 0 ? T("Filters") : T("FiltersOn", filters.Count.ToString()))) {
-   var menu = new List<FloatMenuOption>();
-   if (filters.Count > 0) menu.Add(new FloatMenuOption(T("FiltersClear"), () => { filters.Clear(); Changed(page); }));
-   foreach (Show show in Enum.GetValues(typeof(Show))) {
-    if ((show == Show.Marked || show == Show.Unmarked) && ModHooks.Compat == null) continue;
-    var chosen = show;
-    menu.Add(new FloatMenuOption(Mark(filters.Contains(show)) + T("Show." + show), () => { if (!filters.Remove(chosen)) filters.Add(chosen); Changed(page); }));
-   }
-   Find.WindowStack.Add(new FloatMenu(menu));
-  }
-
   bool previews = RimCoopSettings.Current.modPreviews;
-  if (Widgets.ButtonText(Cell(2), T(previews ? "PreviewsOn" : "PreviewsOff"))) { RimCoopSettings.Current.modPreviews = !previews; Save(); }
+  if (ModTheme.Flat(Cell(1), T(previews ? "PreviewsOn" : "PreviewsOff"))) { RimCoopSettings.Current.modPreviews = !previews; Save(); }
 
-  if (Widgets.ButtonText(Cell(3), T("Select"))) {
+  if (ModTheme.Flat(Cell(2), T("Select"))) {
    void Take(FieldInfo? list) {
     if (!(Selected?.GetValue(page) is List<ModMetaData> selected) || !(list?.GetValue(null) is List<ModMetaData> shown) || shown.Count == 0) return;
     selected.Clear();
@@ -190,8 +198,37 @@ internal static class ModManager {
     new FloatMenuOption(T("SelectNone"), () => (Selected?.GetValue(page) as List<ModMetaData>)?.Clear()),
    }));
   }
-  TooltipHandler.TipRegion(Cell(3), T("SelectTip"));
-  Text.Font = font;
+  TooltipHandler.TipRegion(Cell(2), T("SelectTip"));
+  return Cell(0).x - 6f;
+ }
+
+ /// <summary>The filters as a row of pills with their counts; the rarer ones are behind the last one.</summary>
+ internal static void Chips(Page_ModsConfig page, Rect r) {
+  float x = r.x;
+  bool Chip(string label, bool on) {
+   float width = Verse.Text.CalcSize(label).x + 28f;
+   var box = new Rect(x, r.y, width, r.height);
+   x += width + 6f;
+   return box.xMax <= r.xMax && ModTheme.Flat(box, label, on, true, r.height / 2f, on ? null : ModTheme.Muted);
+  }
+  Verse.Text.Font = GameFont.Small;
+  if (Chip(T("All", total.ToString()), filters.Count == 0)) { filters.Clear(); Changed(page); }
+  foreach (var show in chips) {
+   counts.TryGetValue(show, out int count);
+   // A filter that would show nothing is not offered.
+   if (show == Show.Marked && ModHooks.Compat == null || count == 0 && !filters.Contains(show)) continue;
+   if (Chip(T("Chip." + show, count.ToString()), filters.Contains(show))) { if (!filters.Remove(show)) filters.Add(show); Changed(page); }
+  }
+  int other = filters.Count(f => !chips.Contains(f));
+  if (Chip(other == 0 ? T("More") : T("MoreOn", other.ToString()), other > 0)) {
+   var menu = new List<FloatMenuOption>();
+   foreach (Show show in Enum.GetValues(typeof(Show))) {
+    if (chips.Contains(show) || show == Show.Unmarked && ModHooks.Compat == null) continue;
+    var chosen = show;
+    menu.Add(new FloatMenuOption(Mark(filters.Contains(show)) + T("Show." + show), () => { if (!filters.Remove(chosen)) filters.Add(chosen); Changed(page); }));
+   }
+   Find.WindowStack.Add(new FloatMenu(menu));
+  }
  }
 
  static string Mark(bool on) => on ? "✓ " : "    ";
@@ -199,8 +236,9 @@ internal static class ModManager {
 
  // ---- rows ----
 
- const float PlainRow = 26f, PreviewRow = 46f, ThumbWidth = 76f;
- static float RowHeight() => RimCoopSettings.Current.modPreviews ? PreviewRow : PlainRow;
+ // The game keeps 28 points for its folder or star icon, which the cards leave out.
+ const float PlainRow = 26f, CardRow = 48f, ThumbWidth = 64f, NumberWidth = 22f, GameIcon = 28f;
+ static float RowHeight() => CardRow;
 
  [HarmonyPatch]
  static class Heights {
@@ -216,40 +254,228 @@ internal static class ModManager {
   }
  }
 
+ /// <summary>The colour of the stripe at a card's edge: what matters about the mod at a glance.</summary>
+ static Color? Stripe(ModMetaData mod) {
+  if (!mod.VersionCompatible) return ModTheme.Red;
+  if (Problem(mod)) return ModTheme.Amber;
+  if (ModHooks.Compat?.Invoke(mod) is (var status, var color) && (status == ModCompatStatus.Native || status == ModCompatStatus.Limited || status == ModCompatStatus.CodeOnly)) return color;
+  return null;
+ }
+
+ static string Under(ModMetaData mod) {
+  if (!mod.VersionCompatible && mod.SupportedVersionsReadOnly.Count > 0)
+   return T("OnlyFor", string.Join(", ", mod.SupportedVersionsReadOnly.Select(v => v.Major + "." + v.Minor))) + " · " + mod.AuthorsString;
+  return mod.AuthorsString;
+ }
+
+ /// <summary>A row is a card: stripe, load number, picture, then the game's name line with the author under it.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig), "DoModRow")]
  static class Row {
   const float TagWidth = 74f;
+  // The card being drawn, for the marks the game puts under the name.
+  static Rect drawing;
 
-  static void Prefix(Page_ModsConfig __instance, ref Rect r, ModMetaData mod, out Rect __state) {
-   __state = r;
+  static void Prefix(Page_ModsConfig __instance, ref Rect r, ModMetaData mod, out (Rect Card, float Text) __state) {
+   __state = (r, r.x);
    if (mod == null) return;
+   var card = drawing = new Rect(r.x, r.y + 2f, r.width, r.height - 4f);
+   ModTheme.Fill(card, ModTheme.Card);
+   var stripe = Stripe(mod);
+   if (stripe != null) Widgets.DrawBoxSolid(new Rect(card.x, card.y + 6f, 3f, card.height - 12f), stripe.Value);
+   r.xMin += 6f;
+   if (mod.Active && ActiveAll?.GetValue(null) is List<ModMetaData> order) {
+    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
+    Verse.Text.Font = GameFont.Tiny; Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ModTheme.Muted;
+    Widgets.Label(new Rect(r.x, r.y, NumberWidth, r.height), (order.IndexOf(mod) + 1).ToString());
+    Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color;
+    r.xMin += NumberWidth;
+   }
    if (RimCoopSettings.Current.modPreviews) {
-    var thumb = new Rect(r.x + 1f, r.y + 2f, ThumbWidth, r.height - 4f);
+    var thumb = new Rect(r.x, r.y + 6f, ThumbWidth, r.height - 12f);
     ModThumbnails.Draw(thumb, mod);
     if (Widgets.ButtonInvisible(thumb)) AccessTools.Method(typeof(Page_ModsConfig), "SelectMod")?.Invoke(__instance, new object[] { mod });
-    r.xMin += ThumbWidth + 4f;
+    r.xMin += ThumbWidth + 8f;
    }
+   __state.Text = r.x;
+   r.xMin -= GameIcon;
    if (hits.ContainsKey(mod)) r.width -= TagWidth;
   }
 
-  static void Postfix(Rect __state, ModMetaData mod) {
-   if (mod == null || !hits.TryGetValue(mod, out var hit)) return;
-   // The strongest answer is named in the row, all of them in the tooltip.
-   var first = new[] { ModSearchField.Name, ModSearchField.Author, ModSearchField.PackageId, ModSearchField.Description }.First(f => (hit.Fields & f) != 0);
-   var tag = new Rect(__state.xMax - TagWidth, __state.y, TagWidth, __state.height);
-   var font = Text.Font; var anchor = Text.Anchor; var color = GUI.color; bool wrap = Text.WordWrap;
-   Text.Font = GameFont.Tiny; Text.Anchor = TextAnchor.MiddleRight; Text.WordWrap = false;
-   GUI.color = first == ModSearchField.Name ? new Color(0.6f, 0.85f, 0.6f) : first == ModSearchField.Author ? new Color(0.6f, 0.75f, 0.95f)
-    : first == ModSearchField.PackageId ? new Color(0.75f, 0.7f, 0.95f) : new Color(0.9f, 0.8f, 0.55f);
-   Widgets.Label(tag, (hit.Inexact ? "≈ " : "") + T("Tag." + first));
-   Text.Font = font; Text.Anchor = anchor; GUI.color = color; Text.WordWrap = wrap;
-   TooltipHandler.TipRegion(__state, () => {
-    string tip = T("FoundBy", FieldNames(hit.Fields));
-    if ((hit.Fields & ModSearchField.Author) != 0) tip += "\n" + T("Field.Author") + ": " + mod.AuthorsString;
-    if (hit.Snippet.Length > 0) tip += "\n\n" + hit.Snippet;
-    if (hit.Inexact) tip += "\n\n" + T("Inexact");
-    return tip;
-   }, mod.GetHashCode() ^ 0x52434D53);
+  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) {
+   foreach (var instruction in code) {
+    if (instruction.operand is MethodInfo called) {
+     if (called == AccessTools.Method(typeof(Widgets), nameof(Widgets.Label), new[] { typeof(Rect), typeof(string) })) instruction.operand = AccessTools.Method(typeof(Row), nameof(Name));
+     else if (called.DeclaringType == typeof(Widgets) && called.Name == "LabelWithIcon") instruction.operand = AccessTools.Method(typeof(Row), nameof(NameWithIcon));
+     else if (called.DeclaringType == typeof(ContentSourceUtility) && called.Name == "DrawContentSource") instruction.operand = AccessTools.Method(typeof(Row), nameof(NoIcon));
+     else if (called.DeclaringType == typeof(Widgets) && called.Name == "DrawLightHighlight") instruction.operand = AccessTools.Method(typeof(Row), nameof(NoStripes));
+     else if (called.DeclaringType == typeof(Widgets) && called.Name == "DrawHighlightSelected") instruction.operand = AccessTools.Method(typeof(Row), nameof(Chosen));
+     else if (called.DeclaringType == typeof(Widgets) && called.Name == "DrawHighlightIfMouseover") instruction.operand = AccessTools.Method(typeof(Row), nameof(Pointed));
+    }
+    yield return instruction;
+   }
+  }
+
+  // The game's name line moves to the upper half of the card; names of disabled mods stay readable.
+  static Rect Upper(Rect r) {
+   if (GUI.color == Color.grey) GUI.color = new Color(0.78f, 0.76f, 0.72f);
+   else if (GUI.color == Color.white) GUI.color = ModTheme.Text;
+   return new Rect(r.x, r.y + 4f, r.width, 22f);
+  }
+  static void Name(Rect r, string label) => Widgets.Label(Upper(r), label);
+  static void NameWithIcon(Rect r, string label, Texture2D icon, float scale) => Widgets.LabelWithIcon(Upper(r), label, icon, scale);
+  static void NoIcon(Rect r, ContentSource source, Action clicked) { }
+  static void NoStripes(Rect r) { }
+  static void Chosen(Rect r) => ModTheme.Fill(drawing, new Color(ModTheme.Amber.r, ModTheme.Amber.g, ModTheme.Amber.b, 0.2f));
+  static void Pointed(Rect r) { if (Mouse.IsOver(drawing)) ModTheme.Fill(drawing, new Color(1f, 1f, 1f, 0.05f)); }
+
+  static void Postfix((Rect Card, float Text) __state, ModMetaData mod) {
+   if (mod == null) return;
+   var row = __state.Card;
+   var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
+   bool hit = hits.TryGetValue(mod, out var found);
+   Verse.Text.Font = GameFont.Tiny; Verse.Text.Anchor = TextAnchor.MiddleLeft; Verse.Text.WordWrap = false;
+   GUI.color = ModTheme.Muted;
+   var under = new Rect(__state.Text, row.y + 25f, row.xMax - __state.Text - 4f - (hit ? TagWidth : 0f), 18f);
+   Widgets.Label(under, Under(mod).Truncate(under.width));
+   if (hit) {
+    // The strongest answer is named in the row, all of them in the tooltip.
+    var first = new[] { ModSearchField.Name, ModSearchField.Author, ModSearchField.PackageId, ModSearchField.Description }.First(f => (found.Fields & f) != 0);
+    Verse.Text.Anchor = TextAnchor.MiddleRight;
+    GUI.color = ModTheme.Amber;
+    Widgets.Label(new Rect(row.xMax - TagWidth - 4f, row.y, TagWidth, row.height), (found.Inexact ? "≈ " : "") + T("Tag." + first));
+    TooltipHandler.TipRegion(row, () => {
+     string tip = T("FoundBy", FieldNames(found.Fields));
+     if ((found.Fields & ModSearchField.Author) != 0) tip += "\n" + T("Field.Author") + ": " + mod.AuthorsString;
+     if (found.Snippet.Length > 0) tip += "\n\n" + found.Snippet;
+     if (found.Inexact) tip += "\n\n" + T("Inexact");
+     return tip;
+    }, mod.GetHashCode() ^ 0x52434D53);
+   }
+   Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color; Verse.Text.WordWrap = wrap;
+  }
+ }
+
+ // ---- the chosen mod ----
+
+ /// <summary>
+ /// The panel of the chosen mod, drawn anew: picture, name, author, badges, what is missing, the description, and
+ /// the actions that are possible. Developer mode keeps the game's panel, which has the upload to the Workshop.
+ /// </summary>
+ [HarmonyPatch(typeof(Page_ModsConfig), "DoModInfo")]
+ static class Details {
+  static Vector2 scroll;
+  static ModMetaData? shown;
+
+  // Last of the prefixes, so that the others have taken their room first.
+  [HarmonyPriority(Priority.Low)]
+  static bool Prefix(Page_ModsConfig __instance, Rect r, ModMetaData mod) {
+   if (mod == null || Prefs.DevMode) return true;
+   if (mod != shown) { shown = mod; scroll = Vector2.zero; }
+   var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
+   Verse.Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   Draw(__instance, r, mod);
+   Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color; Verse.Text.WordWrap = wrap;
+   return false;
+  }
+
+  static void Draw(Page_ModsConfig page, Rect r, ModMetaData mod) {
+   float y = r.y;
+   var picture = mod.PreviewImage;
+   if (picture != null && picture.width > 0) {
+    var box = new Rect(r.x, y, r.width, Mathf.Min(r.width * picture.height / picture.width, r.height * 0.3f));
+    ModTheme.Fill(box, ModTheme.Head);
+    GUI.color = Color.white;
+    GUI.DrawTexture(box, picture, ScaleMode.ScaleToFit);
+    y = box.yMax + 8f;
+   }
+   Verse.Text.Font = GameFont.Medium; Verse.Text.WordWrap = true; GUI.color = ModTheme.Text;
+   float height = Verse.Text.CalcHeight(mod.Name, r.width);
+   Widgets.Label(new Rect(r.x, y, r.width, height), mod.Name);
+   y += height;
+   Verse.Text.Font = GameFont.Small; GUI.color = ModTheme.Amber;
+   string authors = mod.AuthorsString;
+   if (!authors.NullOrEmpty()) { height = Verse.Text.CalcHeight(authors, r.width); Widgets.Label(new Rect(r.x, y, r.width, height), authors); y += height + 6f; }
+
+   // Badges: where the mod is from, whether it is for this game, its own version.
+   Verse.Text.Font = GameFont.Tiny; Verse.Text.WordWrap = false;
+   float x = r.x;
+   void Badge(string text, Color ink) {
+    float width = Verse.Text.CalcSize(text).x + 18f;
+    if (x + width > r.xMax && x > r.x) { x = r.x; y += 26f; }
+    var box = new Rect(x, y, width, 22f);
+    ModTheme.Fill(box, ModTheme.Card, 11f);
+    Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ink;
+    Widgets.Label(box, text);
+    Verse.Text.Anchor = TextAnchor.UpperLeft;
+    x += width + 6f;
+   }
+   Badge(T(mod.Official ? "Source.Game" : mod.Source == ContentSource.SteamWorkshop ? "Source.Workshop" : "Source.Local"), ModTheme.Muted);
+   var versions = string.Join(", ", mod.SupportedVersionsReadOnly.Select(v => v.Major + "." + v.Minor));
+   if (!mod.Official && versions.Length > 0)
+    Badge(mod.VersionCompatible ? "RimWorld " + VersionControl.CurrentMajor + "." + VersionControl.CurrentMinor : T("OnlyFor", versions), mod.VersionCompatible ? CoopUi.Good : ModTheme.Red);
+   if (!mod.ModVersion.NullOrEmpty()) Badge("v " + mod.ModVersion, ModTheme.Muted);
+   y += 26f;
+   var id = new Rect(r.x, y, r.width, 18f);
+   GUI.color = Mouse.IsOver(id) ? ModTheme.Text : ModTheme.Muted;
+   Widgets.Label(id, mod.PackageId.Truncate(r.width));
+   TooltipHandler.TipRegion(id, T("CopyId"));
+   if (Widgets.ButtonInvisible(id)) GUIUtility.systemCopyBuffer = mod.PackageId;
+   y += 24f;
+
+   // What stands in the way: the game's warnings, then what the mod needs and lacks (a click acts, as in the game).
+   Verse.Text.WordWrap = true;
+   if (Warnings?.GetValue(null) is Dictionary<string, string> all && mod.Active && all.TryGetValue(mod.PackageId, out var warning) && !warning.NullOrEmpty()) {
+    height = Mathf.Min(Verse.Text.CalcHeight(warning, r.width - 16f) + 10f, 90f);
+    var box = new Rect(r.x, y, r.width, height);
+    ModTheme.Fill(box, new Color(ModTheme.Amber.r, ModTheme.Amber.g, ModTheme.Amber.b, 0.14f));
+    GUI.color = ModTheme.Amber;
+    Widgets.Label(box.ContractedBy(8f, 5f), warning);
+    TooltipHandler.TipRegion(box, warning);
+    y += height + 4f;
+   }
+   foreach (var need in mod.GetRequirements().Where(n => !n.IsSatisfied).Take(4)) {
+    var box = new Rect(r.x, y, r.width, 26f);
+    ModTheme.Fill(box, Mouse.IsOver(box) ? ModTheme.Hover : ModTheme.Card);
+    GUI.color = ModTheme.Red; Verse.Text.Anchor = TextAnchor.MiddleLeft; Verse.Text.WordWrap = false;
+    Widgets.Label(box.ContractedBy(8f, 0f), (need.RequirementTypeLabel + " " + (need.displayName ?? need.packageId)).Truncate(box.width - 16f));
+    Verse.Text.Anchor = TextAnchor.UpperLeft;
+    TooltipHandler.TipRegion(box, need.Tooltip);
+    if (Widgets.ButtonInvisible(box)) need.OnClicked(page);
+    y += 30f;
+   }
+
+   // The actions stand at the bottom; the description has what is left between.
+   bool needed = Needed(mod), workshop = mod.Source == ContentSource.SteamWorkshop && !mod.Official;
+   bool main = !mod.Active || !needed;
+   string url = workshop ? "https://steamcommunity.com/sharedfiles/filedetails/?id=" + mod.GetPublishedFileId().m_PublishedFileId : mod.Url;
+   float bottom = r.yMax - (main ? 74f : 32f);
+
+   Verse.Text.Font = GameFont.Small; Verse.Text.WordWrap = true; GUI.color = new Color(0.8f, 0.79f, 0.75f);
+   var view = new Rect(r.x, y + 4f, r.width, bottom - y - 12f);
+   if (view.height > 20f) {
+    string text = mod.Description ?? "";
+    if (text.Trim().Length == 0) { text = T("NoDescription"); GUI.color = ModTheme.Muted; }
+    var inner = new Rect(0f, 0f, view.width - 18f, Verse.Text.CalcHeight(text, view.width - 18f));
+    Widgets.BeginScrollView(view, ref scroll, inner);
+    Widgets.Label(inner, text);
+    Widgets.EndScrollView();
+   }
+   GUI.color = Color.white;
+
+   if (main) {
+    var box = new Rect(r.x, bottom, r.width, 36f);
+    if (mod.Active) { if (ModTheme.Flat(box, T("DisableOne"), true)) { mod.Active = false; Changed(page); } }
+    else if (ModTheme.Flat(box, T("EnableDeps"), true)) Enable(page, new List<ModMetaData> { mod }, true);
+   }
+   var row = new List<(string Label, Color? Ink, Action Act)>();
+   if (!url.NullOrEmpty() && url.StartsWith("https://", StringComparison.Ordinal)) row.Add((T("Page"), null, () => Application.OpenURL(url)));
+   if (!mod.Official) row.Add((T("Folder"), null, () => Application.OpenURL(new Uri(mod.RootDir.FullName).AbsoluteUri)));
+   var settings = AccessTools.Field(typeof(Page_ModsConfig), "primaryModHandle")?.GetValue(page) as Mod;
+   if (settings != null && !settings.SettingsCategory().NullOrEmpty()) row.Add((T("Options"), null, () => Find.WindowStack.Add(new Dialog_ModSettings(settings))));
+   if (workshop && !needed) row.Add((T("UnsubscribeOne"), ModTheme.Red, () => Unsubscribe?.Invoke(page, new object[] { new List<ModMetaData> { mod } })));
+   float w = row.Count == 0 ? 0f : (r.width - 6f * (row.Count - 1)) / row.Count;
+   for (int i = 0; i < row.Count; i++)
+    if (ModTheme.Flat(new Rect(r.x + i * (w + 6f), r.yMax - 32f, w, 32f), row[i].Label, false, true, 6f, row[i].Ink)) row[i].Act();
   }
  }
 

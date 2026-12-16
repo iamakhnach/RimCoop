@@ -477,8 +477,8 @@ static class ModRowCompatBadgePatch {
 /// <summary>Takes a strip off the bottom of the chosen mod's information and puts the co-op verdict there.</summary>
 [HarmonyPatch(typeof(Page_ModsConfig), "DoModInfo")]
 static class ModInfoCompatCardPatch {
- // The page's "save and close" button lies over the bottom of this area.
- const float ButtonsHeight = 46f;
+ // The mod window has already left room for what lies under this area.
+ const float ButtonsHeight = 0f;
 
  // RimCoop's own page needs no verdict about RimCoop.
  static bool Shown(ModMetaData mod) => mod != null && !ModManager.GroupOpen && !ModCompatBook.InfoOf(mod).Self;

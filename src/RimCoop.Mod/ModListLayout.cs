@@ -17,7 +17,7 @@ namespace RimCoop {
 /// drawing code is kept, so everything it does (dragging, keys, selection) works as before.
 /// </summary>
 internal static class ModListLayout {
- const float MaxExtra=90f,MaxHeight=1000f,TitleHeight=38f,ToolbarHeight=64f;
+ const float MaxExtra=90f,MaxHeight=1000f,TopHeight=76f,SearchRow=40f,HistoryRow=40f;
  // The room between the two lists' panels (the game leaves 4 points between the lists), the padding of the
  // chosen mod's panel and of the lists inside theirs.
  const float Gap=10f,Padding=10f,ListPadding=6f;
@@ -31,10 +31,13 @@ internal static class ModListLayout {
  static float Lists()=>2f*Column()+Gap;
  static float Details()=>Lists()+17f;
  static float SearchWidth()=>Lists()-154f;
- static float SortButton()=>Lists()-150f;
+ // The game's own sort button and search field are replaced by the header's: the button is put out of sight.
+ static float SortButton()=>-10000f;
  static float Row()=>Column()-2f*ListPadding;
  // Three buttons and the 4 points between them fill the lists' width; the game's row adds 16 to each.
  static float BottomButton()=>(Lists()-8f)/3f-16f;
+ static readonly FieldInfo? SearchField=AccessTools.Field(typeof(Page_ModsConfig),"quickSearchWidget");
+ static void NoSearch(QuickSearchWidget widget,Rect rect,Action onFilterChange,Action onClear){}
 
  static IEnumerable<CodeInstruction> Replace(IEnumerable<CodeInstruction> code,Dictionary<float,string> numbers){
   foreach(var instruction in code){
@@ -75,27 +78,66 @@ internal static class ModListLayout {
   }
  }
 
+ /// <summary>The page's search field is drawn by the header instead.</summary>
+ [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
+ static class HiddenSearch {
+  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code){
+   foreach(var instruction in code){
+    if(instruction.operand is MethodInfo called&&called.DeclaringType==typeof(QuickSearchWidget)&&called.Name=="OnGUI"){instruction.opcode=OpCodes.Call;instruction.operand=AccessTools.Method(typeof(ModListLayout),nameof(NoSearch));}
+    yield return instruction;
+   }
+  }
+ }
+
  /// <summary>The title and the panels behind the lists and the chosen mod.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
  static class Frame {
-  // The page draws into a lower rectangle, which leaves the top for the title.
+  // The title, search and filters are drawn here; the page itself starts in the strip where its search was.
   static void Prefix(Page_ModsConfig __instance,ref Rect __0){
-   var font=Text.Font;Text.Font=GameFont.Medium;
-   Widgets.Label(new Rect(__0.x,__0.y-4f,300f,TitleHeight),"Mods".Translate());
-   Text.Font=font;
-   if(Widgets.ButtonText(new Rect(__0.x+Lists()-220f,__0.y,220f,30f),CoopUi.T("ModList.DisableAll")))
+   ModTheme.Skinned=true;
+   ModTheme.Fill(__0,ModTheme.Back,10f);
+   var font=Text.Font;var color=GUI.color;
+   var top=__0.y;
+   Text.Font=GameFont.Medium;GUI.color=ModTheme.Text;
+   Widgets.Label(new Rect(__0.x+4f,top+1f,90f,34f),"Mods".Translate());
+   GUI.color=color;Text.Font=GameFont.Small;
+   float right=__0.xMax;
+   Rect Next(float width){right-=width;var r=new Rect(right,top,width,34f);right-=6f;return r;}
+   if(ModHooks.OpenCatalog!=null&&ModTheme.Flat(Next(132f),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
+   if(ModTheme.Flat(Next(132f),CoopUi.T("ModList.DisableAll")))
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance)));
-   if(ModHooks.OpenCatalog!=null&&Widgets.ButtonText(new Rect(__0.x+Lists()-428f,__0.y,200f,30f),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
-   __0.yMin+=TitleHeight;
-   ModManager.Toolbar(__instance,new Rect(__0.x,__0.y,Lists(),28f));
-   ModUndo.Toolbar(__instance,new Rect(__0.x,__0.y+32f,Lists(),28f));
-   __0.yMin+=ToolbarHeight;
-   TooltipHandler.TipRegion(new Rect(__0.x,__0.y,SearchWidth(),30f),CoopUi.T("ModList.SearchTip"));
+   right=ModManager.Toolbar(__instance,new Rect(__0.x,top,right-__0.x,34f));
+   if(ModTheme.Flat(Next(132f),"ResolveModOrder".Translate())){ModsConfig.TrySortMods();ListsChanged?.SetValue(__instance,true);}
+   var search=new Rect(__0.x+100f,top,right-__0.x-100f,34f);
+   ModTheme.Fill(search,ModTheme.Panel);
+   if(SearchField?.GetValue(__instance) is QuickSearchWidget widget){
+    widget.OnGUI(search.ContractedBy(5f));
+    // The field's own frame is painted over.
+    var field=search.ContractedBy(5f);field.xMin+=24f;
+    var edge=GUI.color;GUI.color=ModTheme.Panel;Widgets.DrawBox(field,2);GUI.color=edge;
+    if(widget.filter.Text.Length==0){
+     GUI.color=ModTheme.Muted;Text.Anchor=TextAnchor.MiddleLeft;
+     Widgets.Label(new Rect(search.x+40f,search.y,search.width-44f,search.height),CoopUi.T("ModList.SearchHint"));
+     Text.Anchor=TextAnchor.UpperLeft;GUI.color=color;
+    }
+   }
+   TooltipHandler.TipRegion(search,CoopUi.T("ModList.SearchTip"));
+   ModManager.Chips(__instance,new Rect(__0.x,top+42f,__0.width,28f));
+   Text.Font=font;GUI.color=color;
+   __0.yMin+=TopHeight-SearchRow;
    // Where the page puts them: the lists' names at 40, the lists from 70 to 40 above the bottom.
    float height=__0.height-34f-36f;
-   Widgets.DrawMenuSection(new Rect(__0.x,__0.y+34f,Column(),height));
-   Widgets.DrawMenuSection(new Rect(__0.x+SecondColumn(),__0.y+34f,Column(),height));
-   Widgets.DrawMenuSection(new Rect(__0.x+Details(),__0.y,__0.width-Details(),__0.height-36f));
+   Panel(new Rect(__0.x,__0.y+34f,Column(),height),true);
+   Panel(new Rect(__0.x+SecondColumn(),__0.y+34f,Column(),height),true);
+   Panel(new Rect(__0.x+Details(),__0.y+34f,__0.width-Details(),height),false);
+   // Undo and redo close the chosen mod's panel.
+   ModUndo.Bar(__instance,new Rect(__0.x+Details()+Padding,__0.yMax-36f-HistoryRow+4f,__0.width-Details()-2f*Padding,28f));
+  }
+  static void Panel(Rect r,bool header){
+   ModTheme.Fill(r,ModTheme.Panel,8f);
+   if(!header)return;
+   ModTheme.Fill(new Rect(r.x,r.y,r.width,34f),ModTheme.Head,8f);
+   Widgets.DrawBoxSolid(new Rect(r.x,r.y+24f,r.width,10f),ModTheme.Head);
   }
  }
 
@@ -130,15 +172,13 @@ internal static class ModListLayout {
 
   static void Header(Rect rect,TaggedString name){
    var anchor=Text.Anchor;var color=GUI.color;
-   var line=new Rect(rect.x+10f,36f+rect.y-40f,rect.width-20f,28f);
-   Text.Anchor=TextAnchor.MiddleLeft;
+   var line=new Rect(rect.x+10f,rect.y-3f,rect.width-20f,28f);
+   Text.Anchor=TextAnchor.MiddleLeft;GUI.color=ModTheme.Amber;
    Widgets.Label(line,name);
    if((rect.x<1f?Disabled:Enabled)?.GetValue(null) is ICollection mods){
-    Text.Anchor=TextAnchor.MiddleRight;GUI.color=Color.gray;
+    Text.Anchor=TextAnchor.MiddleRight;GUI.color=ModTheme.Muted;
     Widgets.Label(line,mods.Count.ToString());
    }
-   GUI.color=new Color(1f,1f,1f,0.2f);
-   Widgets.DrawLineHorizontal(rect.x+1f,line.yMax+2f,rect.width-2f);
    Text.Anchor=anchor;GUI.color=color;
   }
  }
@@ -150,7 +190,9 @@ internal static class ModListLayout {
   static void Prefix(ref Rect __0){
    __0.x+=Padding;__0.width-=2f*Padding;
    // The page counts the top twice (it opens a group at the rectangle and starts at its y again).
-   __0.yMin+=Padding/2f;
+   __0.yMin+=42f;
+   // Room under it for undo and redo, and for the save button.
+   __0.height-=38f+HistoryRow+6f;
   }
  }
 }

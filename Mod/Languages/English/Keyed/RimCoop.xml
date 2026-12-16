@@ -1052,6 +1052,27 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.NoDescription>The mod has no description.</RimCoop.ModList.NoDescription>
+  <RimCoop.ModList.SortButton>Sort</RimCoop.ModList.SortButton>
+  <RimCoop.ModList.Source.Game>Game</RimCoop.ModList.Source.Game>
+  <RimCoop.ModList.Source.Workshop>Workshop</RimCoop.ModList.Source.Workshop>
+  <RimCoop.ModList.Source.Local>Local</RimCoop.ModList.Source.Local>
+  <RimCoop.ModList.CopyId>Click to copy the ID</RimCoop.ModList.CopyId>
+  <RimCoop.ModList.Folder>Folder</RimCoop.ModList.Folder>
+  <RimCoop.ModList.Options>Settings</RimCoop.ModList.Options>
+  <RimCoop.ModList.SearchHint>Name, author, ID, description</RimCoop.ModList.SearchHint>
+  <RimCoop.ModList.DisableOne>Disable</RimCoop.ModList.DisableOne>
+  <RimCoop.ModList.Page>Mod page</RimCoop.ModList.Page>
+  <RimCoop.ModList.UnsubscribeOne>Unsubscribe</RimCoop.ModList.UnsubscribeOne>
+  <RimCoop.ModList.All>All {0}</RimCoop.ModList.All>
+  <RimCoop.ModList.Chip.Workshop>Workshop {0}</RimCoop.ModList.Chip.Workshop>
+  <RimCoop.ModList.Chip.Local>Local {0}</RimCoop.ModList.Chip.Local>
+  <RimCoop.ModList.Chip.Problems>Warnings {0}</RimCoop.ModList.Chip.Problems>
+  <RimCoop.ModList.Chip.Recent>New {0}</RimCoop.ModList.Chip.Recent>
+  <RimCoop.ModList.Chip.Marked>RimCoop marks {0}</RimCoop.ModList.Chip.Marked>
+  <RimCoop.ModList.More>More…</RimCoop.ModList.More>
+  <RimCoop.ModList.MoreOn>More: {0}</RimCoop.ModList.MoreOn>
+  <RimCoop.ModList.OnlyFor>for {0} only</RimCoop.ModList.OnlyFor>
   <RimCoop.ModList.Undo>Undo</RimCoop.ModList.Undo>
   <RimCoop.ModList.UndoTip>Undo the last change of the list: Ctrl or Cmd + Z. Unsubscribing cannot be undone.</RimCoop.ModList.UndoTip>
   <RimCoop.ModList.Redo>Redo</RimCoop.ModList.Redo>
@@ -1064,16 +1085,12 @@
   <RimCoop.ModList.ChangesMoved>Moved ({0})</RimCoop.ModList.ChangesMoved>
   <RimCoop.ModList.ChangesNone>No changes.</RimCoop.ModList.ChangesNone>
   <RimCoop.ModList.ChangesRevert>Restore the list as it was when opened</RimCoop.ModList.ChangesRevert>
-  <RimCoop.ModList.Sort>Order: {0}</RimCoop.ModList.Sort>
   <RimCoop.ModList.SortTip>Order of the disabled mods. Enabled mods always stay in load order. While searching, the best matches come first.</RimCoop.ModList.SortTip>
   <RimCoop.ModList.Order.Default>game default</RimCoop.ModList.Order.Default>
   <RimCoop.ModList.Order.Name>by name</RimCoop.ModList.Order.Name>
   <RimCoop.ModList.Order.Author>by author</RimCoop.ModList.Order.Author>
   <RimCoop.ModList.Order.Added>by date added</RimCoop.ModList.Order.Added>
   <RimCoop.ModList.Order.Updated>by update</RimCoop.ModList.Order.Updated>
-  <RimCoop.ModList.Filters>Filters</RimCoop.ModList.Filters>
-  <RimCoop.ModList.FiltersOn>Filters: {0}</RimCoop.ModList.FiltersOn>
-  <RimCoop.ModList.FiltersClear>Clear filters</RimCoop.ModList.FiltersClear>
   <RimCoop.ModList.Show.Workshop>Steam Workshop</RimCoop.ModList.Show.Workshop>
   <RimCoop.ModList.Show.Local>Mods folder</RimCoop.ModList.Show.Local>
   <RimCoop.ModList.Show.Official>Game and expansions</RimCoop.ModList.Show.Official>

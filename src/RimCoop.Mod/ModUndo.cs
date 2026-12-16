@@ -29,8 +29,8 @@ internal static class ModUndo {
   static void Prefix() => history.Reset();
  }
 
- /// <summary>The row of buttons; also takes the keys, and notes the list's state.</summary>
- internal static void Toolbar(Page_ModsConfig page, Rect r) {
+ /// <summary>The band under the window; also takes the keys, and notes the list's state.</summary>
+ internal static void Bar(Page_ModsConfig page, Rect r) {
   // The game moves dragged mods over several frames: they are one step, noted when the move has ended.
   bool moving = Pending?.GetValue(page) is System.Collections.ICollection pending && pending.Count > 0;
   if (!moving) history.Record(Now());
@@ -43,17 +43,15 @@ internal static class ModUndo {
    else if (e.keyCode == KeyCode.Y || e.keyCode == KeyCode.Z) { Apply(page, history.Redo()); e.Use(); }
   }
 
-  float w = (r.width - 2f * 4f) / 3f;
-  Rect Cell(int n) => new Rect(r.x + n * (w + 4f), r.y, w, r.height);
-  var font = Text.Font; Text.Font = GameFont.Tiny;
-  if (CoopUi.SecondaryButton(Cell(0), T("Undo"), history.CanUndo && !moving)) Apply(page, history.Undo());
-  TooltipHandler.TipRegion(Cell(0), T("UndoTip"));
-  if (CoopUi.SecondaryButton(Cell(1), T("Redo"), history.CanRedo && !moving)) Apply(page, history.Redo());
-  TooltipHandler.TipRegion(Cell(1), T("RedoTip"));
   var changes = ModListChanges.Between(history.Opened, Now());
-  if (CoopUi.SecondaryButton(Cell(2), T("Changes", changes.Count.ToString()), changes.Count > 0)) Find.WindowStack.Add(new ChangesWindow(page));
-  TooltipHandler.TipRegion(Cell(2), T("ChangesTip"));
-  Text.Font = font;
+  float w = (r.width - 12f) / 3f;
+  var undo = new Rect(r.x, r.y, w, r.height); var redo = new Rect(undo.xMax + 6f, r.y, w, r.height); var list = new Rect(redo.xMax + 6f, r.y, w, r.height);
+  if (ModTheme.Flat(undo, T("Undo"), false, history.CanUndo && !moving)) Apply(page, history.Undo());
+  TooltipHandler.TipRegion(undo, T("UndoTip"));
+  if (ModTheme.Flat(redo, T("Redo"), false, history.CanRedo && !moving)) Apply(page, history.Redo());
+  TooltipHandler.TipRegion(redo, T("RedoTip"));
+  if (ModTheme.Flat(list, T("Changes", changes.Count.ToString()), false, changes.Count > 0, 6f, ModTheme.Amber)) Find.WindowStack.Add(new ChangesWindow(page));
+  TooltipHandler.TipRegion(list, T("ChangesTip"));
  }
 
  static void Apply(Page_ModsConfig page, string[]? list) {
