@@ -33,6 +33,8 @@ static class LoadingBackgroundPatch {
 
  static bool Prefix() {
   if (failed || !RimCoopSettings.Current.menuBackground || !LoadingPanel.Usable || !LoadingPanel.StartupDone || !LoadingPanel.HasEvent || LoadingPanel.Hidden) return true;
+  // While the data is loaded again there is no language yet, and the panel's words would only fill the log.
+  if (LanguageDatabase.activeLanguage == null) return true;
   try { LoadingPanel.Draw(); return false; }
   catch (Exception e) {
    failed = true;
