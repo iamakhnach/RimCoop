@@ -115,4 +115,25 @@ static class StaticShuffleDeterminism {
   list.AddRange(canonical);
  }
 }
+
+/// <summary>
+/// Zone.Cells shuffles a zone's cells once, the first time anything asks for them, and the save does not keep
+/// the fact that it did: after a checkpoint every peer shuffled its stockpiles again, at its own moment (often
+/// from drawing or a window) and so with its own Rand. The store cell search stops early in that list, so a
+/// hauler carried the same thing to another cell on the host and on a guest. In a session the list stays in the
+/// order it was loaded and edited in, which is the same for everyone.
+/// </summary>
+[HarmonyPatch(typeof(Zone), nameof(Zone.Cells), MethodType.Getter)]
+static class ZoneCellOrderDeterminism {
+ static readonly FieldInfo? shuffled = AccessTools.Field(typeof(Zone), "cellsShuffled");
+
+ static bool Prepare() {
+  if (shuffled == null) Log.Warning("[RimCoop] Zone.cellsShuffled was not found; zone cell order may differ between players.");
+  return shuffled != null;
+ }
+
+ static void Prefix(Zone __instance) {
+  if (Session.InCoopSession) shuffled!.SetValue(__instance, true);
+ }
+}
 }
