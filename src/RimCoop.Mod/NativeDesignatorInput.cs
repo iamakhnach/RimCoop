@@ -112,6 +112,7 @@ static class NativeDesignatorInputPatch {
   if (__instance is Designator_Build || __instance is Designator_Eyedropper) return true;
   if (__instance is Designator_Install install && __originalMethod.Name == "DesignateSingleCell") return InstallInput.Submit(install, (IntVec3)__args[0]);
   if (__instance is Designator_MoveGravship move) { if (__originalMethod.Name == "DesignateSingleCell") GravshipSync.CaptureMove(move, (IntVec3)__args[0]); return false; }
+  if (PlanPaste.Is(__instance) && __originalMethod.Name == "DesignateSingleCell" && (__instance.Map ?? Find.CurrentMap) is Map pasteMap) return PlanPaste.Submit(__instance, (IntVec3)__args[0], pasteMap);
   string? key = DesignatorRegistry.KeyOf(__instance);
   var map = __instance.Map ?? Find.CurrentMap;
   if (key == null || map == null) { Log.Message("[RimCoop] Unsynchronized designator " + __instance.GetType().FullName + " \"" + __instance.Label + "\" (" + __originalMethod.Name + ")"); Session.Notify("This designator is not synchronized in co-op yet; it was not applied"); return false; }
@@ -154,6 +155,7 @@ static class NativeDesignatorInputPatch {
  /// <summary>Executes a <see cref="ActionKind.Designator"/> command on this peer (inside the shared simulation).</summary>
  internal static string? Apply(Intent c, Map map) {
   if (c.Def.StartsWith(InstallInput.Prefix, StringComparison.Ordinal)) return InstallInput.Apply(c, map);
+  if (c.Def == PlanPaste.Prefix) return PlanPaste.Apply(c, map);
   // Shift/Ctrl the issuing player held (mods' designators read them, e.g. Allow Tool's harvest filter).
   return ModSupport.WithModifiers(c.X, () => {
    if (string.IsNullOrEmpty(c.Stuff)) return ApplyWithSelection(c, map);
