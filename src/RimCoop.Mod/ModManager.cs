@@ -333,9 +333,11 @@ internal static class ModManager {
    if (withDependencies)
     foreach (var need in mod.Dependencies) {
      if (need.IsSatisfied) continue;
-     var found = installed.FirstOrDefault(m => Is(m, need.packageId));
+     // Another mod may stand in for the required one (alternativePackageIds).
+     var ids = new[] { need.packageId }.Concat(need.alternativePackageIds ?? Enumerable.Empty<string>()).ToList();
+     var found = ids.Select(id => installed.FirstOrDefault(m => Is(m, id))).FirstOrDefault(m => m != null);
      if (found == null) missing.Add(need.displayName ?? need.packageId);
-     else { if (!mods.Contains(found)) added = true; One(found); }
+     else { if (!found.Active) added = true; One(found); }
     }
    if (!mod.Active) TryEnable?.Invoke(page, new object[] { mod });
   }

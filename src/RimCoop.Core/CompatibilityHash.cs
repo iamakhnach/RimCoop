@@ -26,9 +26,11 @@ public static class CompatibilityHash {
  /// They differ between a Workshop copy, a local copy and a git checkout without changing the game.</summary>
  static readonly HashSet<string> NotLoadedExtensions=new HashSet<string>(StringComparer.OrdinalIgnoreCase){".cs",".csproj",".sln",".user",".cache",".pdb",".props",".targets",".dotsettings",".nupkg",".tt",".manifest",".psd",".pdn",".xcf",".kra",".blend",".old",".bak",".backup",".orig",".log",".zip",".rar",".7z",".gitignore",".gitattributes"};
  static readonly HashSet<string> NotLoadedFolders=new HashSet<string>(StringComparer.OrdinalIgnoreCase){"Source","Sources","src","obj"};
+ static readonly HashSet<string> ContentFolders=new HashSet<string>(StringComparer.OrdinalIgnoreCase){"Textures","Sounds","Defs","Patches","Languages","Assemblies","AssetBundles"};
  static bool NotLoaded(string relative){
   var parts=relative.Split('/');string name=parts[parts.Length-1];
-  for(int i=0;i<parts.Length-1;i++)if(NotLoadedFolders.Contains(parts[i]))return true;
+  // A folder of that name inside the game's content (Textures/.../src) is loaded like any other.
+  for(int i=0;i<parts.Length-1;i++){if(ContentFolders.Contains(parts[i]))break;if(NotLoadedFolders.Contains(parts[i]))return true;}
   if(NotLoadedExtensions.Contains(Path.GetExtension(name)))return true;
   // A .txt is documentation, except the word lists the game makes names and texts from.
   if(string.Equals(Path.GetExtension(name),".txt",StringComparison.OrdinalIgnoreCase))return !IsWordList(parts);

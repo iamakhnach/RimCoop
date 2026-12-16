@@ -30,6 +30,8 @@ internal static class JoinHelpers {
   if (address.Equals("localhost", StringComparison.OrdinalIgnoreCase)) return Kind.Self;
   if (IPAddress.TryParse(address, out var ip)) {
    if (ip.AddressFamily != AddressFamily.InterNetwork) return Kind.Other;
+   // "192.168.1" or "5" are read as shortened addresses: here they are typing mistakes.
+   if (address.Split('.').Length != 4) return Kind.Bad;
    var b = ip.GetAddressBytes();
    if (b[0] == 127 || b[0] == 0) return Kind.Self;
    if (b[0] == 192 && b[1] == 168 || b[0] == 10 || b[0] == 172 && b[1] >= 16 && b[1] <= 31) return Kind.Lan;
