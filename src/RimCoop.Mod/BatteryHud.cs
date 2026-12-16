@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using HarmonyLib;
 using RimCoop.Core;
 using RimWorld;
+using RimWorld.Planet;
 using UnityEngine;
 using Verse;
 
@@ -33,8 +34,13 @@ internal static class BatteryHud {
  /// <summary>The indicator is on screen: wanted, and this computer has a battery.</summary>
  internal static bool Shown => Wanted && BatteryCharge.Present;
 
- // Drawn along with the time controls (on the colony and the world map alike), in the top left corner.
+ // The world map has no resource list, so there the indicator is drawn along with the time controls.
  static void Postfix() {
+  if (!WorldRendererUtility.DrawingMap) Draw();
+ }
+
+ /// <summary>The indicator in the top left corner of the screen.</summary>
+ internal static void Draw() {
   if (!Wanted) return;
   if (Event.current.type == EventType.Repaint) BatteryCharge.Refresh();
   if (!BatteryCharge.Present) return;
@@ -42,7 +48,7 @@ internal static class BatteryHud {
   var reading = BatteryCharge.Reading;
   var panel = new Rect(7f, 6f, Width, Height);
   if (Event.current.type == EventType.Repaint) {
-   Draw(panel, reading);
+   DrawRow(panel, reading);
    WarnWhenLow(reading);
   }
   if (Mouse.IsOver(panel)) {
@@ -62,7 +68,7 @@ internal static class BatteryHud {
  }
 
  // A row of the game's own resource list: a small icon and a number, no frame around them.
- static void Draw(Rect panel, PowerReading r) {
+ static void DrawRow(Rect panel, PowerReading r) {
   var previousColor = GUI.color;
   var previousFont = Text.Font;
   var previousAnchor = Text.Anchor;
@@ -179,10 +185,13 @@ internal static class BatteryHud {
  }
 }
 
-/// <summary>The game's resource list starts below the battery indicator.</summary>
+/// <summary>On the colony map the indicator is drawn with the game's resource list, which starts below it.
+/// The time controls belong to the block in the bottom right corner: on Windows the indicator drawn from
+/// there slid sideways while the camera moved, and the resource list stayed in place.</summary>
 [HarmonyPatch(typeof(ResourceReadout), nameof(ResourceReadout.ResourceReadoutOnGUI))]
 internal static class BatteryResourceReadoutPatch {
  static void Prefix(out bool __state) {
+  BatteryHud.Draw();
   __state = BatteryHud.Shown;
   if (__state) Widgets.BeginGroup(new Rect(0f, BatteryHud.RowHeight, UI.screenWidth, UI.screenHeight - BatteryHud.RowHeight));
  }
