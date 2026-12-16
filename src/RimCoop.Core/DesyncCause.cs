@@ -26,7 +26,8 @@ public sealed class DesyncCause {
   if (string.IsNullOrEmpty(host) || string.IsNullOrEmpty(guest)) return null;
   var h = Trace(host, out bool hFull); var g = Trace(guest, out bool gFull);
   if (h == null || g == null) return null;
-  foreach (var key in h.Keys.Union(g.Keys).OrderBy(k => k, StringComparer.Ordinal)) {
+  // By tick (and the place within it) first: sorted as whole keys, map10 would come before map2 whatever the time.
+  foreach (var key in h.Keys.Union(g.Keys).OrderBy(k => k.Substring(k.IndexOf(Marker, StringComparison.Ordinal)), StringComparer.Ordinal).ThenBy(k => k, StringComparer.Ordinal)) {
    h.TryGetValue(key, out var hv); g.TryGetValue(key, out var gv);
    // The method chain is left out of the comparison: the JIT may inline differently on another system.
    if (Event(hv) == Event(gv)) continue;
