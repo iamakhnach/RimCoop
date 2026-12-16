@@ -483,6 +483,8 @@ static class ModInfoCompatCardPatch {
  // RimCoop's own page needs no verdict about RimCoop.
  static bool Shown(ModMetaData mod) => mod != null && !ModManager.GroupOpen && !ModCompatBook.InfoOf(mod).Self;
 
+ // Before the mod window's own panel, which stops the prefixes that come after it.
+ [HarmonyPriority(Priority.VeryHigh)]
  static void Prefix(ref Rect r, ModMetaData mod, out Rect __state) {
   __state = r;
   if (Shown(mod)) r.height -= ModCompatBook.CardHeight + ButtonsHeight + 8f;

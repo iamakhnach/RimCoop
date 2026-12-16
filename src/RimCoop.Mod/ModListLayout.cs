@@ -17,13 +17,15 @@ namespace RimCoop {
 /// drawing code is kept, so everything it does (dragging, keys, selection) works as before.
 /// </summary>
 internal static class ModListLayout {
- const float MaxExtra=90f,MaxHeight=1000f,TopHeight=76f,SearchRow=40f,HistoryRow=40f;
+ const float MaxSurplus=520f,ListShare=0.34f,MaxHeight=1000f,TopHeight=76f,SearchRow=40f,HistoryRow=40f;
  // The room between the two lists' panels (the game leaves 4 points between the lists), the padding of the
  // chosen mod's panel and of the lists inside theirs.
  const float Gap=10f,Padding=10f,ListPadding=6f;
  // What the panels add to the window's width besides the wider lists, so the description keeps its room.
  const float PanelsWidth=Gap-4f+2f*Padding;
- static float Extra=>Mathf.Clamp(Mathf.Floor((UI.screenWidth-Page.StandardSize.x-PanelsWidth-40f)/2f),0f,MaxExtra);
+ // A wide screen gives the window its spare width: about a third to each list, the rest to the chosen mod's panel.
+ static float Surplus=>Mathf.Clamp(UI.screenWidth-Page.StandardSize.x-PanelsWidth-40f,0f,MaxSurplus);
+ static float Extra=>Mathf.Floor(Surplus*ListShare);
 
  // Stand-ins for the numbers written into the page's drawing code.
  static float Column()=>250f+Extra;
@@ -73,7 +75,7 @@ internal static class ModListLayout {
  static class Size {
   static void Postfix(Page __instance,ref Vector2 __result){
    if(!(__instance is Page_ModsConfig))return;
-   __result.x=Mathf.Min(__result.x+2f*Extra+PanelsWidth,Mathf.Max(__result.x,UI.screenWidth-10f));
+   __result.x=Mathf.Min(__result.x+Surplus+PanelsWidth,Mathf.Max(__result.x,UI.screenWidth-10f));
    __result.y=Mathf.Clamp(UI.screenHeight-100f,__result.y,Mathf.Max(__result.y,MaxHeight));
   }
  }
@@ -102,12 +104,10 @@ internal static class ModListLayout {
    Widgets.Label(new Rect(__0.x+4f,top+1f,90f,34f),"Mods".Translate());
    GUI.color=color;Text.Font=GameFont.Small;
    float right=__0.xMax;
-   Rect Next(float width){right-=width;var r=new Rect(right,top,width,34f);right-=6f;return r;}
-   if(ModHooks.OpenCatalog!=null&&ModTheme.Flat(Next(132f),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
-   if(ModTheme.Flat(Next(132f),CoopUi.T("ModList.DisableAll")))
-    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance)));
-   right=ModManager.Toolbar(__instance,new Rect(__0.x,top,right-__0.x,34f));
-   if(ModTheme.Flat(Next(132f),"ResolveModOrder".Translate())){ModsConfig.TrySortMods();ListsChanged?.SetValue(__instance,true);}
+   if(ModHooks.OpenCatalog!=null&&ModTheme.Flat(ModManager.HeaderButton(ref right,top,CoopUi.T("Catalog.Open")),CoopUi.T("Catalog.Open")))ModHooks.OpenCatalog();
+   ModManager.Toolbar(__instance,ref right,top,()=>Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModList.DisableAllConfirm"),()=>DisableAll(__instance))));
+   string resolve="ResolveModOrder".Translate();
+   if(ModTheme.Flat(ModManager.HeaderButton(ref right,top,resolve),resolve)){ModsConfig.TrySortMods();ListsChanged?.SetValue(__instance,true);}
    var search=new Rect(__0.x+100f,top,right-__0.x-100f,34f);
    ModTheme.Fill(search,ModTheme.Panel);
    if(SearchField?.GetValue(__instance) is QuickSearchWidget widget){

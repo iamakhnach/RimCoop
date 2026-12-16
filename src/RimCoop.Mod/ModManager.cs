@@ -150,10 +150,19 @@ internal static class ModManager {
   }
  }
 
- /// <summary>Command selects like Control: the Mac's usual key.</summary>
+ /// <summary>
+ /// Several mods are chosen only while Ctrl or Command (one by one) or Shift (a run) is down at the click itself.
+ /// The game asks the keyboard's state, where a Mac keeps Command "held" after switching away or taking a
+ /// screenshot, and every click then added to the group.
+ /// </summary>
  [HarmonyPatch(typeof(Page_ModsConfig), "get_ControlIsHeld")]
- static class Command {
-  static void Postfix(ref bool __result) => __result |= Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand);
+ static class ControlAtClick {
+  static void Postfix(ref bool __result) { if (Event.current is { } e) __result = e.control || e.command; }
+ }
+
+ [HarmonyPatch(typeof(Page_ModsConfig), "get_ShiftIsHeld")]
+ static class ShiftAtClick {
+  static void Postfix(ref bool __result) { if (Event.current is { } e) __result = e.shift; }
  }
 
  [HarmonyPatch(typeof(Page_ModsConfig), "PreOpen")]
@@ -168,24 +177,22 @@ internal static class ModManager {
 
  static void Changed(Page_ModsConfig page) => Dirty?.SetValue(page, true);
 
- /// <summary>Sorting, previews and selection, at the right of the header; returns the left edge they reached.</summary>
- internal static float Toolbar(Page_ModsConfig page, Rect r) {
-  Rect Cell(int n) => new Rect(r.xMax - (3 - n) * 138f + 6f, r.y, 132f, r.height);
+ /// <summary>A header button as wide as its words, placed left of "right"; moves "right" past it.</summary>
+ internal static Rect HeaderButton(ref float right, float top, string label) {
+  var font = Verse.Text.Font;
+  Verse.Text.Font = GameFont.Small;
+  float width = Verse.Text.CalcSize(label).x + 28f;
+  Verse.Text.Font = font;
+  right -= width;
+  var r = new Rect(right, top, width, 34f);
+  right -= 6f;
+  return r;
+ }
 
-  if (ModTheme.Flat(Cell(0), Sorting == Order.Default ? T("SortButton") : T("Order." + Sorting))) {
-   var menu = new List<FloatMenuOption>();
-   foreach (Order order in Enum.GetValues(typeof(Order))) {
-    var chosen = order;
-    menu.Add(new FloatMenuOption(Mark(order == Sorting) + T("Order." + order), () => { RimCoopSettings.Current.modSort = (int)chosen; Save(); Changed(page); }));
-   }
-   Find.WindowStack.Add(new FloatMenu(menu));
-  }
-  TooltipHandler.TipRegion(Cell(0), T("SortTip"));
-
-  bool previews = RimCoopSettings.Current.modPreviews;
-  if (ModTheme.Flat(Cell(1), T(previews ? "PreviewsOn" : "PreviewsOff"))) { RimCoopSettings.Current.modPreviews = !previews; Save(); }
-
-  if (ModTheme.Flat(Cell(2), T("Select"))) {
+ /// <summary>The look of the lists and the actions on many mods, each a menu at the right of the header.</summary>
+ internal static void Toolbar(Page_ModsConfig page, ref float right, float top, Action disableAll) {
+  var actions = HeaderButton(ref right, top, T("Actions"));
+  if (ModTheme.Flat(actions, T("Actions"))) {
    void Take(FieldInfo? list) {
     if (!(Selected?.GetValue(page) is List<ModMetaData> selected) || !(list?.GetValue(null) is List<ModMetaData> shown) || shown.Count == 0) return;
     selected.Clear();
@@ -196,10 +203,23 @@ internal static class ModManager {
     new FloatMenuOption(T("SelectDisabled"), () => Take(InactiveShown)),
     new FloatMenuOption(T("SelectEnabled"), () => Take(ActiveShown)),
     new FloatMenuOption(T("SelectNone"), () => (Selected?.GetValue(page) as List<ModMetaData>)?.Clear()),
+    new FloatMenuOption(T("DisableAll"), disableAll),
    }));
   }
-  TooltipHandler.TipRegion(Cell(2), T("SelectTip"));
-  return Cell(0).x - 6f;
+  TooltipHandler.TipRegion(actions, T("SelectTip"));
+
+  var view = HeaderButton(ref right, top, T("View"));
+  if (ModTheme.Flat(view, T("View"))) {
+   var menu = new List<FloatMenuOption>();
+   foreach (Order order in Enum.GetValues(typeof(Order))) {
+    var chosen = order;
+    menu.Add(new FloatMenuOption(Mark(order == Sorting) + T("Order." + order), () => { RimCoopSettings.Current.modSort = (int)chosen; Save(); Changed(page); }));
+   }
+   bool previews = RimCoopSettings.Current.modPreviews;
+   menu.Add(new FloatMenuOption(T(previews ? "PreviewsOn" : "PreviewsOff"), () => { RimCoopSettings.Current.modPreviews = !previews; Save(); }));
+   Find.WindowStack.Add(new FloatMenu(menu));
+  }
+  TooltipHandler.TipRegion(view, T("SortTip"));
  }
 
  /// <summary>The filters as a row of pills with their counts; the rarer ones are behind the last one.</summary>
@@ -237,7 +257,7 @@ internal static class ModManager {
  // ---- rows ----
 
  // The game keeps 28 points for its folder or star icon, which the cards leave out.
- const float PlainRow = 26f, CardRow = 48f, ThumbWidth = 64f, NumberWidth = 22f, GameIcon = 28f;
+ const float PlainRow = 26f, CardRow = 60f, ThumbWidth = 86f, NumberWidth = 26f, GameIcon = 28f;
  static float RowHeight() => CardRow;
 
  [HarmonyPatch]
@@ -293,12 +313,24 @@ internal static class ModManager {
    if (RimCoopSettings.Current.modPreviews) {
     var thumb = new Rect(r.x, r.y + 6f, ThumbWidth, r.height - 12f);
     ModThumbnails.Draw(thumb, mod);
-    if (Widgets.ButtonInvisible(thumb)) AccessTools.Method(typeof(Page_ModsConfig), "SelectMod")?.Invoke(__instance, new object[] { mod });
+    if (Widgets.ButtonInvisible(thumb)) ClickPicture(__instance, mod);
     r.xMin += ThumbWidth + 8f;
    }
    __state.Text = r.x;
    r.xMin -= GameIcon;
    if (hits.ContainsKey(mod)) r.width -= TagWidth;
+  }
+
+  // The picture is outside the game's clickable line: it selects the same way.
+  static void ClickPicture(Page_ModsConfig page, ModMetaData mod) {
+   var e = Event.current;
+   if ((e.control || e.command) && Selected?.GetValue(page) is List<ModMetaData> selected && selected.All(m => m.Active == mod.Active)) {
+    if (!selected.Remove(mod)) { selected.Add(mod); Primary?.SetValue(page, mod); }
+    else if (selected.Count > 0) Primary?.SetValue(page, selected[0]);
+    else selected.Add(mod);
+    return;
+   }
+   AccessTools.Method(typeof(Page_ModsConfig), "SelectMod")?.Invoke(page, new object[] { mod });
   }
 
   static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) {
@@ -319,10 +351,20 @@ internal static class ModManager {
   static Rect Upper(Rect r) {
    if (GUI.color == Color.grey) GUI.color = new Color(0.78f, 0.76f, 0.72f);
    else if (GUI.color == Color.white) GUI.color = ModTheme.Text;
-   return new Rect(r.x, r.y + 4f, r.width, 22f);
+   return new Rect(r.x, r.y + 7f, r.width, 26f);
   }
-  static void Name(Rect r, string label) => Widgets.Label(Upper(r), label);
-  static void NameWithIcon(Rect r, string label, Texture2D icon, float scale) => Widgets.LabelWithIcon(Upper(r), label, icon, scale);
+  const int NameSize = 18;
+  // Larger than the game's small print; the name is cut again to fit at this size.
+  static void Large(Rect r, string label, Action<string> draw) {
+   var style = Verse.Text.CurFontStyle;
+   int size = style.fontSize; bool wrap = Verse.Text.WordWrap;
+   style.fontSize = NameSize; Verse.Text.WordWrap = false;
+   while (label.Length > 4 && Verse.Text.CalcSize(label).x > r.width) label = label.Substring(0, label.Length - 4).TrimEnd('.', ' ') + "...";
+   draw(label);
+   style.fontSize = size; Verse.Text.WordWrap = wrap;
+  }
+  static void Name(Rect r, string label) { var line = Upper(r); Large(line, label, text => Widgets.Label(line, text)); }
+  static void NameWithIcon(Rect r, string label, Texture2D icon, float scale) { var line = Upper(r); Large(new Rect(line.x, line.y, line.width - 22f, line.height), label, text => Widgets.LabelWithIcon(line, text, icon, scale)); }
   static void NoIcon(Rect r, ContentSource source, Action clicked) { }
   static void NoStripes(Rect r) { }
   static void Chosen(Rect r) => ModTheme.Fill(drawing, new Color(ModTheme.Amber.r, ModTheme.Amber.g, ModTheme.Amber.b, 0.2f));
@@ -333,9 +375,9 @@ internal static class ModManager {
    var row = __state.Card;
    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap;
    bool hit = hits.TryGetValue(mod, out var found);
-   Verse.Text.Font = GameFont.Tiny; Verse.Text.Anchor = TextAnchor.MiddleLeft; Verse.Text.WordWrap = false;
+   Verse.Text.Font = GameFont.Small; Verse.Text.Anchor = TextAnchor.MiddleLeft; Verse.Text.WordWrap = false;
    GUI.color = ModTheme.Muted;
-   var under = new Rect(__state.Text, row.y + 25f, row.xMax - __state.Text - 4f - (hit ? TagWidth : 0f), 18f);
+   var under = new Rect(__state.Text, row.y + 31f, row.xMax - __state.Text - 4f - (hit ? TagWidth : 0f), 22f);
    Widgets.Label(under, Under(mod).Truncate(under.width));
    if (hit) {
     // The strongest answer is named in the row, all of them in the tooltip.
@@ -366,8 +408,9 @@ internal static class ModManager {
   static Vector2 scroll;
   static ModMetaData? shown;
 
-  // Last of the prefixes, so that the others have taken their room first.
-  [HarmonyPriority(Priority.Low)]
+  // Before other mods' panels: one that redraws the whole panel (as some authors' own pages do) would draw
+  // over this window's layout, so it is skipped. RimCoop's verdict card takes its room before this.
+  [HarmonyPriority(Priority.HigherThanNormal)]
   static bool Prefix(Page_ModsConfig __instance, Rect r, ModMetaData mod) {
    if (mod == null || Prefs.DevMode) return true;
    if (mod != shown) { shown = mod; scroll = Vector2.zero; }

@@ -1052,8 +1052,9 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.View>Вид</RimCoop.ModList.View>
+  <RimCoop.ModList.Actions>Действия</RimCoop.ModList.Actions>
   <RimCoop.ModList.NoDescription>У мода нет описания.</RimCoop.ModList.NoDescription>
-  <RimCoop.ModList.SortButton>Сортировка</RimCoop.ModList.SortButton>
   <RimCoop.ModList.Source.Game>Игра</RimCoop.ModList.Source.Game>
   <RimCoop.ModList.Source.Workshop>Мастерская</RimCoop.ModList.Source.Workshop>
   <RimCoop.ModList.Source.Local>Локальный</RimCoop.ModList.Source.Local>
@@ -1103,7 +1104,6 @@
   <RimCoop.ModList.Show.Unmarked>Без отметки RimCoop</RimCoop.ModList.Show.Unmarked>
   <RimCoop.ModList.PreviewsOn>Превью: вкл</RimCoop.ModList.PreviewsOn>
   <RimCoop.ModList.PreviewsOff>Превью: выкл</RimCoop.ModList.PreviewsOff>
-  <RimCoop.ModList.Select>Выделить…</RimCoop.ModList.Select>
   <RimCoop.ModList.SelectDisabled>Все показанные выключенные</RimCoop.ModList.SelectDisabled>
   <RimCoop.ModList.SelectEnabled>Все показанные включённые</RimCoop.ModList.SelectEnabled>
   <RimCoop.ModList.SelectNone>Снять выделение</RimCoop.ModList.SelectNone>
