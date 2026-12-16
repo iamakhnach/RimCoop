@@ -44,7 +44,7 @@ internal static class MiniMapDetail {
  }
 
  /// <summary>The map style changed: every chunk is drawn again.</summary>
- internal static void Reset() { foreach (var each in levels) Drop(each, each.Pieces.Keys); }
+ internal static void Reset() { foreach (var each in levels) Drop(each, each.Pieces.Keys); drawn = null; }
 
  /// <summary>Draws missing chunks for up to a few milliseconds a frame, then keeps the visible ones fresh.</summary>
  internal static void Update(Map map, MiniMapView view, int detail) {

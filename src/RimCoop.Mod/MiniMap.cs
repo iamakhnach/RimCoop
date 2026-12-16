@@ -49,6 +49,13 @@ internal static class MiniMap {
  const float PassInterval = 1.5f;
  const int SlicesPerPass = 10;
 
+ /// <summary>The session ended: the picture's video memory and the map are let go.</summary>
+ internal static void Release() {
+  if (picture != null) UnityEngine.Object.Destroy(picture);
+  picture = null; pictured = null; pixels = Array.Empty<Color32>();
+  MiniMapDetail.Reset();
+ }
+
  /// <summary>Every frame: a few rows of the picture, so that a large map never costs one long frame.</summary>
  internal static void Update() {
   if (!Wanted || Settings.miniMapCollapsed) return;

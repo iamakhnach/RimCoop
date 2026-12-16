@@ -266,6 +266,7 @@ public static partial class Session {
 		GizmoInput.menus.Clear();
 		DialogSync.Release();
 		Decisions.Release();
+		MiniMap.Release();
 	}
 
 	/// <summary>
