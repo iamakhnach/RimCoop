@@ -389,11 +389,13 @@ public static partial class Session {
 #if RIMCOOP_QA
     QaHostAutosave();
 #endif
-    PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();SampleClock();if(!worldBusy)HostFeeds(now);
+    PumpNativeCheckpoints();LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpHost();SampleClock();
+    // The panels sent to guests are only information: a mod that breaks one of them does not end the session.
+    if(!worldBusy)try{HostFeeds(now);}catch(Exception e){Log.ErrorOnce("[RimCoop] Could not send the colony panels to guests: "+e,0x52435354);}
    }
    if(client!=null){
     LockstepPollClientLoad();
-    if(!client.Connected){string reason=client.Error;client.Dispose();client=null;bool inSharedGame=nativeClientLoaded||LockstepIsGuest;LockstepReset();nativeClientLoaded=false;ScheduleRetry(reason);if(inSharedGame&&Current.ProgramState==ProgramState.Playing){string backup=SaveGuestBackup();if(backup.Length>0)OfferTakeover(backup);returningToMenu=true;Status="Connection lost — returning to the main menu to reconnect: "+reason+(backup.Length>0?"\nYour copy of the colony was saved as \""+backup+"\"":"");GenScene.GoToMainMenu();}return;}
+    if(!client.Connected){string reason=client.Error;client.Dispose();client=null;bool inSharedGame=nativeClientLoaded||LockstepIsGuest;LockstepReset();nativeClientLoaded=false;ScheduleRetry(reason);if(inSharedGame)LeaveToReconnect(reason);return;}
     if(Current.ProgramState==ProgramState.Playing&&!nativeClientLoaded&&!lockClientPending){Stop();Status="Connection stopped because a local colony was loaded";return;}
     double now=Time.realtimeSinceStartup;if(now>=nextPing){nextPing=now+5;client.Send(Kind.Ping,Array.Empty<byte>());}PumpCursors();
     if(now>=nextVisualRequest&&View!=null&&!remoteBusy){nextVisualRequest=now+0.1;int images=2;while(images-->0&&visualWanted.Count>0&&client.OutgoingCount<16)client.Send(Kind.VisualRequest,VisualWire.Request(ConnectionScope,View.Map,visualWanted.Dequeue()));}
@@ -442,7 +444,30 @@ public static partial class Session {
     }
     if(lockClient!=null){LocalEditWatcher.Check();EditWatch.Flush();SharedTrade.Flush();GizmoInput.FlushMenus();Decisions.Update();LockstepPumpClient();SampleClock();}
    }
-  }catch(Exception e){Stop();Status="Stopped: "+e.Message;Log.Warning("[RimCoop] "+e);}
+  }catch(Exception e){HandlePumpError(e);}
+ }
+ /// <summary>Guest, after the connection to a shared colony is gone: a copy is kept and the game goes to the menu.</summary>
+ static void LeaveToReconnect(string reason){
+  if(Current.ProgramState!=ProgramState.Playing)return;
+  string backup=SaveGuestBackup();if(backup.Length>0)OfferTakeover(backup);returningToMenu=true;Status="Connection lost — returning to the main menu to reconnect: "+reason+(backup.Length>0?"\nYour copy of the colony was saved as \""+backup+"\"":"");GenScene.GoToMainMenu();
+ }
+ static readonly StepFailureBudget pumpFailures=new StepFailureBudget();
+ /// <summary>
+ /// An error in the per-frame session work. A few of them are recovered from (the host reloads everyone,
+ /// a guest reconnects); one that keeps coming back ends the session.
+ /// </summary>
+ static void HandlePumpError(Exception e){
+  Log.Warning("[RimCoop] "+e);
+  CoopLog.Write("ERROR","Session error: "+e.GetType().Name+": "+e.Message);
+  bool retry=pumpFailures.Take(Time.realtimeSinceStartup);
+  try{
+   if(retry&&server!=null&&!ClockFaulted&&!lobbyActive&&Current.ProgramState==ProgramState.Playing){RequestResync("host error: "+e.Message);return;}
+   if(retry&&server==null&&client!=null){
+    client.Dispose();client=null;bool inSharedGame=nativeClientLoaded||LockstepIsGuest;LockstepReset();nativeClientLoaded=false;ScheduleRetry(e.Message);
+    if(inSharedGame)LeaveToReconnect(e.Message);return;
+   }
+  }catch(Exception second){Log.Warning("[RimCoop] Could not recover from the session error: "+second);}
+  Stop();Status="Stopped: "+e.Message;
  }
  // The frame-count limit also bounds very small messages; finish a frame once dequeued.
  static bool NetworkFrameBudgetRemaining(long start) =>
