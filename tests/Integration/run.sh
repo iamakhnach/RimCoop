@@ -773,7 +773,7 @@ WRAP
 		for lang in ru; do
 			dir="$profiles/ui-$lang"; rm -rf "$dir"; profile "$dir"
 			check_game_slot 0 || exit 1
-			"$bin" "${window[@]}" -savedatafolder="$dir" -logFile "$run/ui-$lang.log" -rimcoopuitour -rimcoopqashot="$run/ui.png" > /dev/null 2>&1 &
+			"$bin" "${window[@]}" -savedatafolder="$dir" -logFile "$run/ui-$lang.log" -rimcoopuitour -rimcoopqashot="$run/ui.png" ${QA_HOST_ARGS:-} > /dev/null 2>&1 &
 			pid=$!; PIDS+=("$pid"); disown "$pid"
 			wait_for "$run/ui-$lang.log" '\[RimCoop QA UITOUR DONE\]' 240 "$pid"
 			w=$?

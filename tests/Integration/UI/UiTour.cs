@@ -21,7 +21,10 @@ static class UiTour {
   float now = Time.realtimeSinceStartup;
   if (step < 0) { step = 0; at = now + 6f; lang = LanguageDatabase.activeLanguage?.folderName ?? "?"; Log.Message("[RimCoop QA UITOUR] language " + lang); return; }
   if (now < at) return;
-  at = now + 2f;
+  // -rimcoopuitourmods: only the mod window, each view held long enough to be captured from outside the game.
+  bool modsOnly = GenCommandLine.CommandLineArgPassed("rimcoopuitourmods");
+  if (modsOnly && step < 17) step = 17;
+  at = now + (modsOnly && (step == 18 || step == 20 || step == 22) ? 60f : 4f);
   switch (step++) {
    // The QA copy is not started from Steam: close the "Steam API" message before the first shot.
    case 0: CloseAll(); Shot("1-main-menu"); break;
@@ -57,10 +60,38 @@ static class UiTour {
    case 16: Shot("9-join-two-copies"); break;
    case 17: CloseAll(); Session.DuplicateWarning = ""; Find.WindowStack.Add(new Page_ModsConfig()); break;
    case 18: Shot("10-mods"); break;
-   case 19: CloseAll(); HostPeek.Sync("menu\nСообщество\nСурово\nЭкстремально трудно\nПотеря всего"); break;
-   case 20: Shot("11-host-menu"); break;
-   case 21: HostPeek.Close(); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
+   // The mod window with previews in the rows and several mods selected, then a search by author.
+   case 19: RimCoopSettings.Current.modPreviews = true; SelectSomeMods(); break;
+   case 20: LogModWindow("selected"); Shot("11-mods-previews-selected"); break;
+   case 21: SearchMods("oskar"); break;
+   case 22: LogModWindow("search"); Shot("12-mods-search"); break;
+   case 23: RimCoopSettings.Current.modPreviews = false; CloseAll(); HostPeek.Sync("menu\nСообщество\nСурово\nЭкстремально трудно\nПотеря всего"); break;
+   case 24: Shot("13-host-menu"); break;
+   case 25: HostPeek.Close(); Log.Message("[RimCoop QA UITOUR DONE]"); step = 99; break;
   }
+ }
+
+ static object? PageField(Page_ModsConfig page, string name) => HarmonyLib.AccessTools.Field(typeof(Page_ModsConfig), name)?.GetValue(page);
+
+ static void SelectSomeMods() {
+  if (Find.WindowStack.WindowOfType<Page_ModsConfig>() is not Page_ModsConfig page) return;
+  if (PageField(page, "selectedMods") is not System.Collections.Generic.List<ModMetaData> selected || PageField(page, "filteredInactiveModListOrderCached") is not System.Collections.Generic.List<ModMetaData> shown) return;
+  selected.Clear();
+  selected.AddRange(shown.Where(m => !m.Official).Take(3));
+  if (selected.Count > 0) HarmonyLib.AccessTools.Field(typeof(Page_ModsConfig), "primarySelectedMod")?.SetValue(page, selected[0]);
+ }
+
+ static void SearchMods(string text) {
+  if (Find.WindowStack.WindowOfType<Page_ModsConfig>() is not Page_ModsConfig page) return;
+  (PageField(page, "selectedMods") as System.Collections.Generic.List<ModMetaData>)?.Clear();
+  if (PageField(page, "quickSearchWidget") is QuickSearchWidget search) search.filter.Text = text;
+ }
+
+ static void LogModWindow(string view) {
+  if (Find.WindowStack.WindowOfType<Page_ModsConfig>() is not Page_ModsConfig page) return;
+  int selected = (PageField(page, "selectedMods") as System.Collections.ICollection)?.Count ?? -1;
+  int shown = (PageField(page, "filteredInactiveModListOrderCached") as System.Collections.ICollection)?.Count ?? -1;
+  Log.Message("[RimCoop QA UITOUR] mods " + view + ": selected " + selected + ", disabled shown " + shown + ", filter '" + PageField(page, "filter") + "', group " + ModManager.GroupShown(page));
  }
 
  static void ChatSample() {
