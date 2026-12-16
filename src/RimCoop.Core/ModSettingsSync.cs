@@ -31,6 +31,18 @@ public static class ModSettingsSync {
  public static bool CanApply(ModSettingsFile? hostFile) =>
   hostFile == null || !string.IsNullOrEmpty(hostFile.Content);
 
+ /// <summary>Of backups with the same contents only the newest is kept: nothing a player had is lost, and switching
+ /// between a host's settings and one's own does not pile up files.</summary>
+ static void PruneBackups(string path) {
+  try {
+   var folder = new DirectoryInfo(Path.GetDirectoryName(Path.GetFullPath(path))!);
+   var backups = folder.GetFiles(Path.GetFileName(path) + ".*.bak");
+   Array.Sort(backups, (a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+   var seen = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+   foreach (var file in backups) if (!seen.Add(Convert.ToBase64String(File.ReadAllBytes(file.FullName)))) file.Delete();
+  } catch (IOException) { } catch (UnauthorizedAccessException) { }
+ }
+
  /// <summary>Applies an available host file, or removes a guest-only file from its active XML path. The player's
  /// previous file is never lost: returns the path of its backup (null when there was no file or nothing changed).</summary>
  public static string? Apply(string path, ModSettingsFile? hostFile) {
@@ -39,6 +51,7 @@ public static class ModSettingsSync {
    if (!File.Exists(path)) return null;
    string backup = path + "." + Guid.NewGuid().ToString("N") + ".bak";
    File.Move(path, backup);
+   PruneBackups(path);
    return backup;
   }
 
@@ -58,6 +71,7 @@ public static class ModSettingsSync {
   } finally {
    if (File.Exists(temp)) File.Delete(temp);
   }
+  PruneBackups(path);
   return previous;
  }
 }
