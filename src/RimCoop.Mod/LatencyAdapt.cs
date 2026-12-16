@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using RimCoop.Core;
@@ -117,6 +118,7 @@ public static partial class Session {
  static void ClearStepTiming() {
   issuedAt.Clear(); peerAckTick.Clear(); slowGuestName = ""; slowGuestSeconds = 0;
   flow = new AdaptiveFlow(); sustainableByPeer.Clear();
+  foreach (var gone in peerDelay.Keys.Where(p => !p.Connected).ToList()) peerDelay.Remove(gone);
   clockSampleAt = -1; actualTps = tickCostMs = 0; clockStatus = "";
  }
 

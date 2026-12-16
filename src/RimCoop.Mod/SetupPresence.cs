@@ -20,6 +20,7 @@ namespace RimCoop {
 public static partial class Session {
  sealed class GuestSetup { public string World = ""; public int Tile = -1; }
  static readonly Dictionary<Peer, GuestSetup> guestSetup = new Dictionary<Peer, GuestSetup>();
+ internal static void ForgetGuestSetups() => guestSetup.Clear();
 
  /// <summary>Host: a guest's setup status.</summary>
  static bool HostHandleLobbyStatus(Peer peer, RimCoop.Core.Frame frame) {

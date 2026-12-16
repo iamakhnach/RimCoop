@@ -243,6 +243,7 @@ internal static class SetupMirror {
 
  static readonly Dictionary<string, (string hash, byte[] data)> hostBlobs = new Dictionary<string, (string, byte[])>(StringComparer.Ordinal);
  static readonly Dictionary<Peer, Dictionary<string, string>> sent = new Dictionary<Peer, Dictionary<string, string>>();
+ internal static void ForgetPeers() => sent.Clear();
  static Game? blobGame, scenarioGame;
  static string pawnPrint = "", ideoPrint = "";
  static float pawnsAt = -100f, ideosAt = -100f;
