@@ -319,6 +319,7 @@ public static partial class Session {
    LoadingScreen.Update();
    CheckOwnDuplicates();
    if(server!=null){
+    server.Unavailable=ClockFaulted?Wire.RefuseStopped:guests.Count>=8?Wire.RefuseFull:"";
     ReportRefusals();HostAdmission.Tick(server);
     if(lobbyActive&&Current.ProgramState==ProgramState.Playing){lobbyActive=false;hostedGame=Current.Game;nextMap=nextSnapshot=nextBuildMenu=0;foreach(var peer in guests)checkpointWaiting.Add(peer);LockstepHostStarted();foreach(var peer in guests)LockstepPeerJoined(peer);Status="Hosting — world created or loaded";}
     if(lobbyActive){PumpLobby();return;}

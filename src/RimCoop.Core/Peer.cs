@@ -244,6 +244,9 @@ public sealed class Listener : IDisposable {
  public System.Collections.Generic.List<byte[]> ModSettingsFrames=new System.Collections.Generic.List<byte[]>();
  /// <summary>The host's RimCoop version text, sent with a "protocol" refusal.</summary>
  public string RimCoopVersion="";
+ /// <summary>Why nobody can join right now (<see cref="Wire.RefuseFull"/>, <see cref="Wire.RefuseStopped"/>), "" when
+ /// players can. Set by the host's game thread; told to the guest instead of dropping it without a word.</summary>
+ public volatile string Unavailable="";
  /// <summary>Joins this host refused (refusal codes), for telling the host.</summary>
  public readonly ConcurrentQueue<string> Refused=new ConcurrentQueue<string>();
  /// <summary>Mod lists of guests refused for their mods (ModListWire; empty when the guest did not send one).</summary>
@@ -261,6 +264,7 @@ public sealed class Listener : IDisposable {
    bool known=h.Key.Length>0&&IsKnown?.Invoke(h.Key)==true,codeOk=h.Token==token;
    var admission=Wire.Decide(codeOk,h.Token.Length>0,known,AutoAdmitKnown,AskNew);
    if(admission==Wire.Admission.Refuse) throw new JoinRefusedException(Wire.RefuseCode,"",Array.Empty<byte>());
+   var unavailable=Unavailable;if(unavailable.Length>0) throw new JoinRefusedException(unavailable,"",Array.Empty<byte>());
    // A "mods" refusal carries the host's mod list and settings files (some mods keep private keys there):
    // only a player who has the room code, is known, or was let in by the host may get it.
    if(admission==Wire.Admission.Ask&&!codeOk) AskHost(s,h,where,steamId,codeOk);

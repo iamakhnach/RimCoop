@@ -756,6 +756,10 @@
   <RimCoop.Takeover.Failed>Не получилось открыть игру. Копия колонии «{0}» осталась в сохранениях.</RimCoop.Takeover.Failed>
   <RimCoop.Refused.Kicked>Хост убрал вас из этой сессии.</RimCoop.Refused.Kicked>
   <RimCoop.HostRefused.Kicked>Убранный вами игрок пытался вернуться, его не впустили.</RimCoop.HostRefused.Kicked>
+  <RimCoop.Refused.Full>В игре хоста нет свободных мест.</RimCoop.Refused.Full>
+  <RimCoop.HostRefused.Full>Игрок не вошёл: свободных мест нет.</RimCoop.HostRefused.Full>
+  <RimCoop.Refused.Stopped>Общая игра у хоста остановлена из-за ошибки синхронизации. Попросите хоста загрузить сохранение или открыть игру заново и подключитесь снова.</RimCoop.Refused.Stopped>
+  <RimCoop.HostRefused.Stopped>Игрок не вошёл: общая игра остановлена. Загрузите сохранение или откройте игру заново.</RimCoop.HostRefused.Stopped>
   <RimCoop.Host.HideSetup>Скрывать создание колонии от игроков</RimCoop.Host.HideSetup>
   <RimCoop.Host.HideSetupHint>Пока вы создаёте новую колонию (сценарий, рассказчик, планета, колонисты), игроки видят экран ожидания, а не ваши страницы настройки.</RimCoop.Host.HideSetupHint>
   <RimCoop.Loading.Setup>Хост создаёт колонию</RimCoop.Loading.Setup>

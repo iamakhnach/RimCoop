@@ -67,6 +67,8 @@ public static partial class Session {
    case Wire.RefuseCode: return CoopUi.T(string.IsNullOrEmpty(joinTarget?.Token) ? "Refused.NeedCode" : "Refused.Code");
    case Wire.RefuseDeclined: return CoopUi.T("Refused.Declined");
    case Wire.RefuseKicked: return CoopUi.T("Refused.Kicked");
+   case Wire.RefuseFull: return CoopUi.T("Refused.Full");
+   case Wire.RefuseStopped: return CoopUi.T("Refused.Stopped");
    case Wire.RefuseProtocol: {
     var p = e.Detail.Split('|');
     string host = p.Length > 1 && p[1].Length > 0 ? p[1] : (p.Length > 0 ? "#" + p[0] : "?");
@@ -125,6 +127,8 @@ public static partial class Session {
     Wire.RefuseProtocol => CoopUi.T("HostRefused.Protocol"),
     Wire.RefuseDeclined => CoopUi.T("HostRefused.Declined"),
     Wire.RefuseKicked => CoopUi.T("HostRefused.Kicked"),
+    Wire.RefuseFull => CoopUi.T("HostRefused.Full"),
+    Wire.RefuseStopped => CoopUi.T("HostRefused.Stopped"),
     _ => CoopUi.T("HostRefused.Other"),
    };
    string why = "";

@@ -95,7 +95,7 @@ public static class Wire {
   return Admission.Refuse;
  }
  /// <summary>Why a host refuses a join. The guest shows each in its own words (and language).</summary>
- public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full", RefuseDeclined="declined", RefuseKicked="kicked";
+ public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full", RefuseDeclined="declined", RefuseKicked="kicked", RefuseStopped="stopped";
  const string RefusalMark="RIMCOOP-REFUSED";
  /// <summary>A refusal: a code, a detail (for "protocol": the host's protocol and RimCoop version) and extra data (for "mods": the host's mod list).</summary>
  public static byte[] Refusal(string code,string detail,byte[]? extra=null)=>Payload(w=>{Text(w,RefusalMark+"\t"+code+"\t"+detail);var x=extra??Array.Empty<byte>();w.Write(x.Length);w.Write(x);});

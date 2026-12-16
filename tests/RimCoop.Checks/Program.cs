@@ -583,6 +583,23 @@ Check("players with the same name get different names", () => {
  var other = RosterWire.UniqueName(longName, new[] { longName });
  Assert(other != longName && other.Length == RosterWire.MaxName);
 });
+Check("a full or stopped host says so, after checking the code", () => {
+ var reserve = new TcpListener(IPAddress.Loopback, 0);
+ reserve.Start();
+ int port = ((IPEndPoint)reserve.LocalEndpoint).Port;
+ reserve.Stop();
+ using var listener = new Listener("127.0.0.1", port, "room", "build");
+ string Try(string code) {
+  try { Listener.Connect("127.0.0.1", port, code, "build").Dispose(); return ""; }
+  catch (JoinRefusedException e) { return e.Code; }
+ }
+ foreach (var reason in new[] { Wire.RefuseFull, Wire.RefuseStopped }) {
+  listener.Unavailable = reason;
+  Assert(Try("room") == reason && Try("wrong") == Wire.RefuseCode);
+ }
+ listener.Unavailable = "";
+ Assert(Try("room") == "");
+});
 Check("refusals name their reason and carry the host's mod list",()=>{
  var r=Wire.ReadRefusal(Wire.Refusal(Wire.RefuseMods,"",new byte[]{1,2,3}));Assert(r.Code==Wire.RefuseMods&&r.Extra.Length==3);
  var old=Wire.ReadRefusal(Wire.Payload(w=>Wire.Text(w,"Wrong room code")));Assert(old.Code==""&&old.Detail=="Wrong room code");
