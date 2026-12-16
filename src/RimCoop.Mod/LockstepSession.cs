@@ -1176,7 +1176,8 @@ public static partial class Session {
 		try {
 			if (c.Action == ActionKind.Speed) {
 				// Applied on every peer, so the guests' clocks and speed buttons follow the host.
-				var speed = (TimeSpeed)Mathf.Clamp(c.Value, 0, 4);
+				// Ultrafast is a developer speed: the game and its snapshots go up to 3.
+				var speed = (TimeSpeed)Mathf.Clamp(c.Value, 0, 3);
 				Find.TickManager.CurTimeSpeed = speed;
 				if (lockHost != null) lockAnnouncedSpeed = (int)speed;
 				return null;
