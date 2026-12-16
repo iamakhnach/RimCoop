@@ -24,7 +24,7 @@ static class UiTour {
   // -rimcoopuitourmods: only the mod window, each view held long enough to be captured from outside the game.
   bool modsOnly = GenCommandLine.CommandLineArgPassed("rimcoopuitourmods");
   if (modsOnly && step < 17) step = 17;
-  at = now + (modsOnly && (step == 18 || step == 20 || step == 22) ? 45f : 4f);
+  at = now + (modsOnly && step == 18 && GenCommandLine.CommandLineArgPassed("rimcoopuitourmodshold") ? 900f : modsOnly && (step == 18 || step == 20 || step == 22) ? 45f : 4f);
   switch (step++) {
    // The QA copy is not started from Steam: close the "Steam API" message before the first shot.
    case 0: CloseAll(); Shot("1-main-menu"); break;
