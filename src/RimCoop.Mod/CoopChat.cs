@@ -86,7 +86,7 @@ internal static class CoopChat {
   foreach (var p in pings) if (p.Map == map.uniqueID && now - p.At <= PingSeconds) yield return (p.Cell, p.Author, now - p.At);
  }
 
- internal static void Clear() { lines.Clear(); pings.Clear(); }
+ internal static void Clear() { lines.Clear(); pings.Clear(); Sent.Clear(); }
 #if RIMCOOP_QA
  /// <summary>UI tour: a message in the history without the network.</summary>
  internal static void QaAddLine(string author, string text, bool mine, string clock) { lines.Add(new Line { Author = author, Text = text, Mine = mine, Clock = clock, At = Time.realtimeSinceStartup }); Received++; }
