@@ -544,6 +544,11 @@ public static partial class Session {
 		long reloadMs = lockReloadClock.ElapsedMilliseconds;
 		if (data != null) {
 			long revision = ++checkpointRevision;
+			// The same compression as the early send: a save is XML and shrinks about tenfold.
+			if (guests.Any(g => g.Connected && !lockPreSent.ContainsKey(g))) {
+				try { data = GameCheckpointWire.Pack(data); }
+				catch (Exception e) { Log.Warning("[RimCoop] Could not compress the checkpoint, sending it as it is: " + e.Message); }
+			}
 			foreach (var guest in guests.ToArray()) {
 				if (!guest.Connected) continue;
 				// No Join() here: the guest's StepReady for this tick is the acknowledgement, and
