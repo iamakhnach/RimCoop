@@ -430,7 +430,9 @@ public static partial class Session {
     if(Current.ProgramState==ProgramState.Playing&&!nativeClientLoaded&&!lockClientPending){Stop();Status="Connection stopped because a local colony was loaded";return;}
     double now=Time.realtimeSinceStartup;if(now>=nextPing){nextPing=now+5;client.Send(Kind.Ping,Array.Empty<byte>());}PumpCursors();
     if(now>=nextVisualRequest&&View!=null&&!remoteBusy){nextVisualRequest=now+0.1;int images=2;while(images-->0&&visualWanted.Count>0&&client.OutgoingCount<16)client.Send(Kind.VisualRequest,VisualWire.Request(ConnectionScope,View.Map,visualWanted.Dequeue()));}
-    int budget=32;
+    // On the higher speeds the host sends hundreds of small steps a second. A lower cap left them unread, the
+    // transport stopped reading and the ping grew with the backlog. The time budget still bounds the frame.
+    int budget=512;
     long networkStart=System.Diagnostics.Stopwatch.GetTimestamp();
     while(budget-->0&&NetworkFrameBudgetRemaining(networkStart)&&client.Poll(out var f)){
      if(f.Kind==Kind.Kick){HandleKicked();return;}
