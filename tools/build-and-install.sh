@@ -22,6 +22,11 @@ find_game() {
 }
 GAME="${RIMWORLD_DIR:-$(find_game || true)}"
 [ -n "$GAME" ] && [ -d "$GAME" ] || { echo "RimWorld not found in the Steam libraries: set RIMWORLD_DIR to the game folder"; exit 1; }
+# On macOS the game may keep Data, Version.txt and Mods inside RimWorld.app: that is then the game folder, and a Mods
+# folder next to the app is not read. RIMWORLD_DIR may name either one.
+GAME="${GAME%/}"
+[ -f "$GAME/RimWorld.app/Version.txt" ] && GAME="$GAME/RimWorld.app"
+case "$GAME" in */RimWorld.app) STEAMAPPS="$GAME/../../..";; *) STEAMAPPS="$GAME/../..";; esac
 echo "Game: $GAME"
 MODS="$GAME/Mods"
 [ -d "$MODS" ] || { echo "Mods folder not found: $MODS (set RIMWORLD_DIR)"; exit 1; }
@@ -29,7 +34,7 @@ MODS="$GAME/Mods"
 # The mod compiles against the libraries of RimWorld 1.7 itself.
 find_managed() {
   local dir
-  for dir in "${RimWorldManaged:-}" "$GAME/RimWorld.app/Contents/MacOS" "$GAME" \
+  for dir in "${RimWorldManaged:-}" "$GAME/Contents/MacOS" "$GAME/RimWorld.app/Contents/MacOS" "$GAME" \
       "$ROOT/../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS"; do
     [ -n "$dir" ] && [ -f "$dir/Waylith.UnityCompat.dll" ] && [ -f "$dir/Assembly-CSharp.dll" ] && { echo "$dir"; return 0; }
   done
@@ -48,7 +53,7 @@ is_mod() {
 }
 
 # Copies in the Steam Workshop folder break joining next to the one installed here: say so, never delete them.
-for about in "$GAME"/../../workshop/content/294100/*/About/About.xml; do
+for about in "$STEAMAPPS"/workshop/content/294100/*/About/About.xml; do
   is_mod "$about" stickeers.rimcoop && echo "WARNING: a Workshop copy of RimCoop is also installed ($(dirname "$(dirname "$about")")). Unsubscribe from it in Steam."
 done
 

@@ -187,7 +187,7 @@ tools/build-and-install.sh                                    # собрать �
 tools/build-and-install.sh --connector                        # то же и RimCoop Connector (дальше он обновляется сам)
 ```
 
-Игру `tools/build-and-install.sh` ищет в библиотеках Steam сам (другую папку можно указать через `RIMWORLD_DIR`).
+Игру `tools/build-and-install.sh` ищет в библиотеках Steam сам (другую папку можно указать через `RIMWORLD_DIR`). На Mac, если `Version.txt` игры лежит внутри `RimWorld.app`, мод ставится в `RimWorld.app/Mods`.
 Мод собирается прямо против библиотек установленной RimWorld 1.7 (запасное место: копия в `QA/games/RimWorld17`);
 другую папку с `Assembly-CSharp.dll` можно указать через `RimWorldManaged`. Правила работы с репозиторием описаны в
 [`CLAUDE.md`](CLAUDE.md), история изменений в [`CHANGELOG.md`](CHANGELOG.md), устройство lockstep в
