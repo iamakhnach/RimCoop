@@ -49,6 +49,13 @@ internal static class SharedTrade {
   current = new Info { Trader = address, Negotiator = negotiator.thingIDNumber, OwnerScope = scope, Owner = Session.IsLocalScope(scope) };
  }
 
+ /// <summary>The owner left the session: the deal passes to the host.</summary>
+ internal static void OwnerLeft(string scope) {
+  if (current == null || current.OwnerScope != scope) return;
+  current.OwnerScope = Session.HostScopeId;
+  current.Owner = Session.IsLocalScope(Session.HostScopeId);
+ }
+
  /// <summary>The trade session open on this game is the shared one.</summary>
  internal static bool IsShared => current != null && TradeSession.Active && TradeSession.trader != null && TradeSync.TraderAddress(TradeSession.trader) == current.Trader;
 

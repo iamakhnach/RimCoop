@@ -120,6 +120,11 @@ internal static class Decisions {
   NoteName(c.Scope, c.Def);
   var parts = (c.Option ?? "").Split('\n');
   if (parts.Length < 2) return "Invalid presence";
+  // The host's notice that a player left: nothing of theirs stays open or waited for.
+  if (parts[0] == "gone") {
+   if (Session.IsHostScope(c.Scope)) Leave(parts[1]);
+   return null;
+  }
   string key = parts[1];
   if (parts[0] == "open") {
    // Stale: the decision was answered before this player's window was announced.
@@ -130,6 +135,12 @@ internal static class Decisions {
   Log.Message("[RimCoop QA DECISION] presence " + parts[0] + " " + key + " by '" + c.Def + "' local=" + Session.IsLocalScope(c.Scope));
 #endif
   return null;
+ }
+
+ static void Leave(string scope) {
+  foreach (var key in presence.Where(p => p.Value.Scope == scope).Select(p => p.Key).ToList()) presence.Remove(key);
+  Session.ForgetCommander(scope);
+  SharedTrade.OwnerLeft(scope);
  }
 
  internal static Presence? PresenceOf(string key) { Check(); return presence.TryGetValue(key, out var p) ? p : null; }

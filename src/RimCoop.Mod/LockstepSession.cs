@@ -336,6 +336,9 @@ public static partial class Session {
 	}
 
 	internal static void LockstepPeerLeft(Peer peer) {
+		// What this player left behind (open decisions, pawns' windows, a shared trade) passes to the host on every peer.
+		if (lockHost != null && ledgers.TryGetValue(peer, out var ledger))
+			lockQueue.Add((LockstepLocalIntent(ActionKind.Dialog, 0, 0, 0, (int)DialogSync.Op.Presence, Decisions.PlayerName, "", 0, LockstepMapId(), 0, 0, "gone\n" + ledger.Scope), null));
 		if (lockPeerKeys.TryGetValue(peer, out string? key)) {
 			lockHost?.Leave(key);
 			lockPeerKeys.Remove(peer);
@@ -1076,6 +1079,7 @@ public static partial class Session {
 	}
 
 	static readonly string HostScope = new string('h', 32);
+	internal static string HostScopeId => HostScope;
 
 	/// <summary>Scope of the command being executed right now (null between commands and during ticks).</summary>
 	internal static string? CurrentCommandScope;
@@ -1097,6 +1101,11 @@ public static partial class Session {
 		if (scope == HostScope) return "host";
 		if (lockHost != null) foreach (var entry in ledgers) if (entry.Value.Scope == scope) return "guest \"" + NameOf(entry.Key) + "\"";
 		return Decisions.NameOf(scope, "another player");
+	}
+
+	/// <summary>A player left: their pawns' windows open for the host again.</summary>
+	internal static void ForgetCommander(string scope) {
+		foreach (var pawn in commanders.Where(entry => entry.Value == scope).Select(entry => entry.Key).ToList()) commanders.Remove(pawn);
 	}
 
 	internal static bool IsLocalScope(string scope) => scope == LocalScope;
