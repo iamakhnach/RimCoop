@@ -642,6 +642,10 @@ internal static class EditWatch {
   foreach (var (root, address, before) in scope.Roots) {
    Dictionary<string, string> after;
    try { after = EditState.Take(root); } catch { continue; }
+   // A value that can no longer be written down (a list grown too long, an emptied optional value, an object with no
+   // address) would stay changed here only: it is put back.
+   var lost = before.Keys.Where(k => k.IndexOf('[') < 0 && !after.ContainsKey(k)).Select(k => new KeyValuePair<string, string>(k, "")).ToList();
+   if (lost.Count > 0) { EditState.Revert(root, lost, before); Session.Notify("This change cannot be synchronized in co-op yet; it was not applied"); }
    var changes = EditState.Diff(before, after);
    if (changes.Count == 0) continue;
    EditState.Revert(root, changes, before);
