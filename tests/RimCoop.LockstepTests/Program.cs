@@ -33,6 +33,7 @@ internal static class Program
 		Test("client rejects a batch that skips ticks", ClientRejectsGap);
 		Test("paused batches cannot be replayed or skipped at the same tick", ClientRejectsPausedBatchReplayAndGap);
 		Test("adaptive pacing ignores a spike and backs off under sustained drift", AdaptivePacing);
+		Test("a guest behind on x3 spends more of the frame and catches up", GuestCatchUp);
 		Test("ordered commits preserve one million modeled ticks with different TPS and delays", DelayedCommitMatrix);
 		Test("digest schedule fires every interval", DigestScheduleWorks);
 		Test("filth snapshot round-trips", FilthRoundTrip);
@@ -327,6 +328,27 @@ internal static class Program
 		Check(hitch.EffectiveTps < 100, "a long hitch did not reduce speed");
 		for (int i = 9; i <= 22; i++) hitch.Sample(i * 0.25, 180, 20, 700, 9);
 		Check(hitch.EffectiveTps == 180, "speed did not recover within 3.5 s after a long hitch");
+	}
+
+	static void GuestCatchUp()
+	{
+		Check(AdaptiveFlow.GuestFrameBudgetMs(8, -0.05) == 8 && AdaptiveFlow.GuestFrameBudgetMs(8, 0.1) == 8, "a small backlog changed the budget");
+		Check(AdaptiveFlow.GuestFrameBudgetMs(8, 5) == AdaptiveFlow.CatchUpBudgetMs, "catch-up budget is unbounded");
+		// 360 ticks a second arrive; a tick costs 1.75 ms and the rest of a frame 10 ms.
+		double Backlog(bool adapt) {
+			const double tickMs = 1.75, renderMs = 10, tps = 360;
+			double queued = 0, elapsed = 0, frameMs = renderMs + 8;
+			while (elapsed < 60000) {
+				queued += tps * frameMs / 1000;
+				double budget = adapt ? AdaptiveFlow.GuestFrameBudgetMs(8, queued / tps) : 8;
+				int played = Math.Min((int)Math.Min(queued, 30), (int)Math.Ceiling(budget / tickMs));
+				queued -= played;
+				elapsed += frameMs = renderMs + played * tickMs;
+			}
+			return queued / tps;
+		}
+		Check(Backlog(false) > 5, "the model does not reproduce the growing queue");
+		Check(Backlog(true) < 0.5, "the guest did not keep up on x3");
 	}
 
 	static void DelayedCommitMatrix()

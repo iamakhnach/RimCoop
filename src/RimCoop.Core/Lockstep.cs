@@ -370,6 +370,16 @@ public sealed class AdaptiveFlow {
  public static double ReportDelayTicks(double effectiveTps, double requestedTps, double rttMs, double reportSeconds) =>
   Math.Min(requestedTps * 0.75, effectiveTps * (Math.Max(0, rttMs) / 1000 + reportSeconds / 2));
 
+ /// <summary>The most one rendered frame may spend catching up: RimWorld itself lets its speeds take about this much.</summary>
+ public const double CatchUpBudgetMs = 40;
+ /// <summary>
+ /// Guest: how long one rendered frame may simulate committed ticks. With a small backlog it is the player's setting.
+ /// A guest that falls behind trades frame rate for ticks, as single-player does; with a fixed budget the ticks per
+ /// second were capped by the frame rate, and the queue only grew on the higher speeds.
+ /// </summary>
+ public static double GuestFrameBudgetMs(double settingMs, double behindSeconds) =>
+  Math.Max(settingMs, Math.Min(CatchUpBudgetMs, settingMs + (behindSeconds - 0.1) * 100));
+
  double lastSample, stableSince = -1, smoothedDrift;
  int pressureSamples;
 

@@ -549,6 +549,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 - `guests can never send the host-only save sync`
 - `checkpoints travel compressed and survive the round trip`
 - `checkpoint revisions advance within one connection and reset on reconnect`
+- `a guest behind on x3 spends more of the frame and catches up` — бюджет кадра гостя растёт с отставанием и ограничен; модель (тик 1,75 мс, остальной кадр 10 мс, 360 тиков в секунду, без игры): PASS, когда с постоянными 8 мс очередь растёт больше 5 с, а с переменным бюджетом держится меньше 0,5 с. Команда `dotnet run -c Release --project tests/RimCoop.LockstepTests`.
 - `cursor frames carry the building being placed and reject a broken one` — передача выбранной постройки, материала, поворота и протягиваемых клеток; ограничение числа клеток, прямоугольник зоны двумя углами и отказ на неверный поворот или неполный прямоугольник. Отрисовку в игре не проверяет.
 - `cursor frames carry the host's music` — передача композиции хоста и места в ней, отказ на неверное время. Воспроизведение звука не проверяет.
 - `shared math agrees with the system math, is exact on whole powers and gives the recorded bits` — сравнивает `DeterministicMath` с системной математикой (допуск 1e-11), проверяет особые значения и точные степени и сверяет отпечаток результатов с записанным на Mac ARM (`SharedMathFingerprint`). На Windows тот же запуск должен дать тот же отпечаток; там пока не запускался.

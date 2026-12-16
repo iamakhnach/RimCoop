@@ -268,6 +268,7 @@ public static partial class Session {
    double factor = Math.Max(0.6, Math.Min(3.0, 1 + (buffered - target) / Math.Max(target, 0.05) * 0.5));
    guestPlayAcc = Math.Min(guestPlayAcc + dt * rate * factor, Math.Max(guestQueuedTicks, 1));
   }
+  double frameBudget = AdaptiveFlow.GuestFrameBudgetMs(FrameTickBudgetMs, buffered - target);
   var clock = System.Diagnostics.Stopwatch.StartNew();
   int played = 0;
   try {
@@ -278,7 +279,7 @@ public static partial class Session {
     }
     bool overdue = now - guestArrivals.Peek().time > target + MaxExtraDelaySeconds;
     if (next.Ticks > 0 && guestPlayAcc < next.Ticks * 0.5 && !overdue) break;
-    if (played >= LockMaxTicksPerFrame || (played > 0 && clock.Elapsed.TotalMilliseconds >= FrameTickBudgetMs)) break;
+    if (played >= LockMaxTicksPerFrame || (played > 0 && clock.Elapsed.TotalMilliseconds >= frameBudget)) break;
     guestSteps.Dequeue();
     guestQueueBytes -= guestArrivals.Dequeue().bytes;
     guestQueuedTicks -= next.Ticks;
