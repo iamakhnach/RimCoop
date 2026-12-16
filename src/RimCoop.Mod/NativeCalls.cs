@@ -384,6 +384,11 @@ internal static class PsychicRitualSync {
    roleAssignments.SetValue(assignments, roles);
    pawnAssignments.SetValue(assignments, byPawn);
    spectators.SetValue(assignments, p[4].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(Find1).ToList());
+   // The window may have been open since before another player started a ritual: the game checks the cooldown
+   // only when the window is opened.
+   var can = Find.PsychicRitualManager.CanInvoke(def, map);
+   if (!can.Accepted) return string.IsNullOrEmpty(can.Reason) ? "This ritual could not start" : can.Reason;
+   if (def.BlockingIssues(assignments, map).FirstOrDefault() is string issue) return issue;
    var lord = def.MakeNewLord(assignments);
    if (lord == null) return "This ritual could not start";
    Find.PsychicRitualManager.RegisterCooldown(def);
