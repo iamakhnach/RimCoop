@@ -372,7 +372,11 @@ public static partial class Session {
 		peerAckTick.Remove(peer);
 		verifiedTicks.Remove(peer);
 		if (lockAwaitingCheckpointReady) LockstepResumeCheckpoint();
-		else if (!checkpointCaptureQueued && !lockHostReloadPending && checkpointWaiting.All(p => !p.Connected)) LockstepResumeIfIdle();
+		else if (!checkpointCaptureQueued && !lockHostReloadPending && checkpointWaiting.All(p => !p.Connected)) {
+			// Nobody is left to receive the resync that was due: it is over, or error recovery and checks stay off.
+			if (checkpointSenders.Keys.All(p => p == peer || !p.Connected)) lockResyncInProgress = "";
+			LockstepResumeIfIdle();
+		}
 	}
 
 	internal static void LockstepBeforeCheckpointCapture() {
