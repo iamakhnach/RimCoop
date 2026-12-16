@@ -220,19 +220,20 @@ internal static class ModTradingWindows {
 
  // The sales the game itself opened, on every computer in the same order. A window is no proof: the player who
  // answered has closed theirs before the command runs.
- static readonly List<(Game game, object process)> sales = new List<(Game, object)>();
+ // Weak by game: the sales of a game that is over go with it.
+ static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Game, List<object>> sales = new System.Runtime.CompilerServices.ConditionalWeakTable<Game, List<object>>();
+ static List<object> Sales => sales.GetValue(Current.Game, _ => new List<object>());
 
  static void SaleOpened(object __instance) {
   if (!Session.InSimulation || Get(__instance, "transactionProcess") is not object process) return;
-  sales.RemoveAll(s => s.game != Current.Game);
-  if (!sales.Any(s => s.process == process)) sales.Add((Current.Game, process));
+  if (!Sales.Contains(process)) Sales.Add(process);
  }
 
- static object? Sale(string price) => sales.FirstOrDefault(s => s.game == Current.Game && Shared(s.process) && Price(s.process) == price).process;
+ static object? Sale(string price) => Sales.FirstOrDefault(s => Shared(s) && Price(s) == price);
 
  /// <summary>Answered: forget it, close whoever still has its window and run the sale's closing action.</summary>
  static void EndSale(object process) {
-  sales.RemoveAll(s => s.process == process);
+  Sales.Remove(process);
   foreach (var window in Find.WindowStack.Windows.Where(w => SaleWindowProcess(w) == process).ToList()) window.Close(false);
   Method(processType!, "PostClose").Invoke(process, null);
  }

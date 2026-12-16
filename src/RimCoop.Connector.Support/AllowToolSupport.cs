@@ -251,8 +251,9 @@ internal static class AllowToolSupport {
  // ---- urgent hauling list, the same on every peer ----
 
  static DesignationDef? haulUrgently;
- static readonly Dictionary<int, (int tick, List<Thing> things)> haulCache = new Dictionary<int, (int, List<Thing>)>();
- internal static void ForgetHaulCache() => haulCache.Clear();
+ // Weak by map: a map of a game that is over takes its list with it.
+ static System.Runtime.CompilerServices.ConditionalWeakTable<Map, Tuple<int, List<Thing>>> haulCache = new System.Runtime.CompilerServices.ConditionalWeakTable<Map, Tuple<int, List<Thing>>>();
+ internal static void ForgetHaulCache() => haulCache = new System.Runtime.CompilerServices.ConditionalWeakTable<Map, Tuple<int, List<Thing>>>();
 
  /// <summary>
  /// Things designated for urgent hauling that still need hauling, in the map's own order: the mod's
@@ -261,14 +262,14 @@ internal static class AllowToolSupport {
  /// </summary>
  internal static IReadOnlyList<Thing> UrgentHaulables(Map map) {
   int tick = Find.TickManager.TicksGame;
-  if (Session.InSimulation && haulCache.TryGetValue(map.uniqueID, out var cached) && cached.tick == tick) return cached.things;
+  if (Session.InSimulation && haulCache.TryGetValue(map, out var cached) && cached.Item1 == tick) return cached.Item2;
   haulUrgently ??= DefDatabase<DesignationDef>.GetNamedSilentFail("HaulUrgentlyDesignation");
   var designated = new HashSet<Thing>();
   var all = map.designationManager.AllDesignations;
   for (int i = 0; i < all.Count; i++) if (all[i].def == haulUrgently && all[i].target.Thing != null) designated.Add(all[i].target.Thing);
   var result = new List<Thing>();
   if (designated.Count > 0) foreach (var t in map.listerHaulables.ThingsPotentiallyNeedingHauling()) if (designated.Contains(t)) result.Add(t);
-  if (Session.InSimulation) haulCache[map.uniqueID] = (tick, result);
+  if (Session.InSimulation) { haulCache.Remove(map); haulCache.Add(map, Tuple.Create(tick, result)); }
   return result;
  }
 
