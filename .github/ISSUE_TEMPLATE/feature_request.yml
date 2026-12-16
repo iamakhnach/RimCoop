@@ -1,0 +1,31 @@
+name: "💡 Предложение"
+description: "Предложить новую функцию или улучшение"
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    id: duplicate
+    attributes:
+      label: Проверка существующих заявок
+      options:
+        - label: Я проверил открытые заявки и не нашёл дубликат
+          required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Какую проблему нужно решить"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Предлагаемое решение"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Другие варианты (необязательно)"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."

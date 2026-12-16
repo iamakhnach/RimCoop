@@ -1,0 +1,43 @@
+name: "🔄 Десинхронизация"
+description: "Сообщить о рассинхронизации клиентов"
+title: "[DESYNC] "
+labels: ["desync"]
+body:
+  - type: checkboxes
+    id: duplicate
+    attributes:
+      label: Проверка существующих заявок
+      options:
+        - label: Я проверил открытые заявки и не нашёл дубликат
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Версия RimCoop и RimWorld"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: input
+    id: players
+    attributes:
+      label: "Количество игроков и хост"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Что делали игроки перед рассинхронизацией"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Список активных модов и порядок загрузки"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Логи хоста и клиентов (приложите файлы)"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."

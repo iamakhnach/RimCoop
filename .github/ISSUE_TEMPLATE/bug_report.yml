@@ -1,0 +1,45 @@
+name: "🐛 Ошибка RimCoop"
+description: "Сообщить об ошибке в работе RimCoop"
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: duplicate
+    attributes:
+      label: Проверка существующих заявок
+      options:
+        - label: Я проверил открытые заявки и не нашёл дубликат
+          required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Версия RimCoop"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: "Версия RimWorld"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Как воспроизвести ошибку"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Что ожидалось и что произошло"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Логи, скриншоты и список модов (ссылки или вложения)"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."

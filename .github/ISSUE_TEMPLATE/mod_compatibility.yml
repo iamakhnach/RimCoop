@@ -1,0 +1,55 @@
+name: "🧩 Совместимость с модом"
+description: "Запросить поддержку или сообщить о конфликте"
+title: "[MOD] "
+labels: ["mod-compatibility"]
+body:
+  - type: checkboxes
+    id: duplicate
+    attributes:
+      label: Проверка существующих заявок
+      options:
+        - label: Я проверил открытые заявки и не нашёл дубликат
+          required: true
+  - type: input
+    id: mod
+    attributes:
+      label: "Название мода"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: input
+    id: workshop
+    attributes:
+      label: "Ссылка на Steam Workshop / ID"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: "Версии RimWorld и RimCoop"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: "Тип запроса"
+      options:
+        - Запрос поддержки
+        - Конфликт / ошибка
+        - Оптимизация производительности
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: "Что не работает или что нужно адаптировать"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Логи и шаги воспроизведения (если есть)"
+      description: "Не публикуйте пароли, токены, IP-адреса и личные данные."
