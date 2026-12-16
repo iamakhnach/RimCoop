@@ -129,7 +129,15 @@ static class NativeDesignatorInputPatch {
   // Placement designators of mods read their rotation and often the selection: both travel with the command.
   string selection = __instance is Designator_ZoneAdd ? "" : GizmoInput.EncodeSelection();
   if (__instance is Designator_Place place) context = placingRot(place).AsInt;
-  // A large drag is split into several commands of at most TargetList.MaxEntries cells each.
+  // A dragged area travels as runs of cells, in one command: split, each part of a new zone would be a zone of its own.
+  if (mode == Mode.MultiCell) {
+   string runs = CellRuns.Encode(targets.Select(t => (t.X, t.Z)), map.Size.x);
+   if (Wire.TextBytes(runs) <= Wire.MaxTextBytes) {
+    Session.SubmitLockstep(ActionKind.Designator, 0, ModSupport.Modifiers(), value: (int)mode, def: WithColor(__instance, key), stuff: selection, target: context, mapId: mapId, option: runs);
+    return false;
+   }
+  }
+  // Too ragged for one command (or a list of things): several commands of at most TargetList.MaxEntries each.
   for (int i = 0; i < targets.Count; i += TargetList.MaxEntries) {
    var part = targets.GetRange(i, Math.Min(TargetList.MaxEntries, targets.Count - i));
    Session.SubmitLockstep(ActionKind.Designator, 0, ModSupport.Modifiers(), value: (int)mode, def: WithColor(__instance, key), stuff: selection, target: context, mapId: mapId, option: TargetList.Encode(part));
@@ -170,7 +178,11 @@ static class NativeDesignatorInputPatch {
   var designator = DesignatorRegistry.Resolve(mark < 0 ? c.Def : c.Def.Substring(0, mark));
   if (designator == null) return "Designator unavailable on this peer";
   List<BatchTarget> targets;
-  try { targets = TargetList.Decode(c.Option); } catch (System.IO.InvalidDataException) { return "Invalid target list"; }
+  try {
+   targets = c.Option != null && c.Option.Length > 0 && c.Option[0] == CellRuns.Mark
+    ? CellRuns.Decode(c.Option).Select(cell => new BatchTarget { X = cell.x, Z = cell.z }).ToList()
+    : TargetList.Decode(c.Option);
+  } catch (System.IO.InvalidDataException) { return "Invalid target list"; }
   if (designator is Designator_Place place) placingRot(place) = new Rot4(c.Target & 3);
   var selector = Find.Selector;
   var previousSelection = selector.SelectedObjects.ToArray();
