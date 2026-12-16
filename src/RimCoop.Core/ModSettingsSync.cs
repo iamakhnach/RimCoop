@@ -9,10 +9,21 @@ public static class ModSettingsSync {
   @"<[\w.]*(api_?key|(access|auth|bot|oauth)_?token|password|passwd|secret|webhook|private_?key)[\w.]*(\s[^>]*)?>\s*[^<\s]",
   System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
+ // "<OpenAIKey>", "<token>", "<DiscordToken>": a name ending in key or token holding something long with digits in it
+ // (a key binding or a setting's name has none).
+ static readonly System.Text.RegularExpressions.Regex secretValue = new System.Text.RegularExpressions.Regex(
+  @"<[\w.]*([Kk][Ee][Yy]|[Tt][Oo][Kk][Ee][Nn])(\s[^>]*)?>\s*(?=[^<\s]*\d)[A-Za-z0-9_\-.:+/=]{16,}\s*<");
+ // Well-known forms of keys wherever they are, so also inside lists and dictionaries.
+ static readonly System.Text.RegularExpressions.Regex secretForm = new System.Text.RegularExpressions.Regex(
+  @">\s*(sk-[A-Za-z0-9_\-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9\-]{10,}|AIza[A-Za-z0-9_\-]{30,}|eyJ[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]{10,}\.[A-Za-z0-9_\-]+|[MNO][A-Za-z0-9_\-]{23,}\.[A-Za-z0-9_\-]{6}\.[A-Za-z0-9_\-]{27,}|https://(\w+\.)?discord(app)?\.com/api/webhooks/)");
+
  /// <summary>Whether a settings file seems to keep a key or a password: such a file is not sent to another player.</summary>
  public static bool LooksSecret(ModSettingsFile file) {
   if (string.IsNullOrEmpty(file.Content)) return false;
-  try { return secretName.IsMatch(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(file.Content))); }
+  try {
+   string text = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(file.Content));
+   return secretName.IsMatch(text) || secretValue.IsMatch(text) || secretForm.IsMatch(text);
+  }
   catch (FormatException) { return true; }
  }
 
