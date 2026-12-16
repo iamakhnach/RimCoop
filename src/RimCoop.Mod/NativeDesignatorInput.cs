@@ -131,12 +131,18 @@ static class NativeDesignatorInputPatch {
   // A large drag is split into several commands of at most TargetList.MaxEntries cells each.
   for (int i = 0; i < targets.Count; i += TargetList.MaxEntries) {
    var part = targets.GetRange(i, Math.Min(TargetList.MaxEntries, targets.Count - i));
-   Session.SubmitLockstep(ActionKind.Designator, 0, ModSupport.Modifiers(), value: (int)mode, def: key, stuff: selection, target: context, mapId: mapId, option: TargetList.Encode(part));
+   Session.SubmitLockstep(ActionKind.Designator, 0, ModSupport.Modifiers(), value: (int)mode, def: WithColor(__instance, key), stuff: selection, target: context, mapId: mapId, option: TargetList.Encode(part));
   }
   return false;
  }
 
  static readonly AccessTools.FieldRef<Designator_Place, Rot4> placingRot = AccessTools.FieldRefAccess<Designator_Place, Rot4>("placingRot");
+
+ // A paint or plan tool keeps the colour picked by this player in its own field: it travels with the command,
+ // after the tool's key, or every computer would use the colour picked there.
+ const char ColorMark = '\u001e';
+ static FieldInfo? ColorField(Designator d) => AccessTools.Field(d.GetType(), "colorDef") is { } f && f.FieldType == typeof(ColorDef) ? f : null;
+ static string WithColor(Designator d, string key) => ColorField(d) is { } f ? key + ColorMark + ((ColorDef?)f.GetValue(d))?.defName : key;
 
  /// <summary>UI state the designator reads: the selected zone (zone add/expand) or the selected allowed area.</summary>
  static int Context(Designator d) {
@@ -158,7 +164,8 @@ static class NativeDesignatorInputPatch {
  }
 
  static string? ApplyWithSelection(Intent c, Map map) {
-  var designator = DesignatorRegistry.Resolve(c.Def);
+  int mark = c.Def.IndexOf(ColorMark);
+  var designator = DesignatorRegistry.Resolve(mark < 0 ? c.Def : c.Def.Substring(0, mark));
   if (designator == null) return "Designator unavailable on this peer";
   List<BatchTarget> targets;
   try { targets = TargetList.Decode(c.Option); } catch (System.IO.InvalidDataException) { return "Invalid target list"; }
@@ -166,7 +173,10 @@ static class NativeDesignatorInputPatch {
   var selector = Find.Selector;
   var previousSelection = selector.SelectedObjects.ToArray();
   var previousArea = Designator_AreaAllowed.selectedArea;
+  var colorField = mark < 0 ? null : ColorField(designator);
+  var previousColor = colorField?.GetValue(designator);
   try {
+   colorField?.SetValue(designator, DefDatabase<ColorDef>.GetNamedSilentFail(c.Def.Substring(mark + 1)));
    if (designator is Designator_ZoneAdd) {
     selector.ClearSelection();
     var zone = c.Target == 0 ? null : map.zoneManager.AllZones.FirstOrDefault(z => z.ID + 1 == c.Target);
@@ -205,6 +215,7 @@ static class NativeDesignatorInputPatch {
     default: return "Unknown designation mode";
    }
   } finally {
+   colorField?.SetValue(designator, previousColor);
    if (designator is Designator_AreaAllowed) Designator_AreaAllowed.selectedArea = previousArea;
    if (designator is Designator_ZoneAdd) {
     // Selection is per-player UI state; put back what this player had selected.
