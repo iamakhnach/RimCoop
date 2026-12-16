@@ -129,6 +129,15 @@ public static partial class Session {
 
  /// <summary>This computer's addresses on the local network (what friends type to join).</summary>
  public static List<string> LocalAddresses() {
+  // Asked for while windows are drawn, several times a frame; listing the network cards is a system call.
+  if (addresses != null && (DateTime.UtcNow - addressesAt).TotalSeconds < 5) return addresses;
+  addressesAt = DateTime.UtcNow;
+  return addresses = ReadAddresses();
+ }
+ static List<string>? addresses;
+ static DateTime addressesAt;
+
+ static List<string> ReadAddresses() {
   var found = new List<string>();
   try {
    foreach (var nic in NetworkInterface.GetAllNetworkInterfaces()) {
