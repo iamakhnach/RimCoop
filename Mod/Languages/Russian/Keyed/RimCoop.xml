@@ -1184,24 +1184,45 @@
   <RimCoop.ModList.Copied>Скопировано модов: {0}</RimCoop.ModList.Copied>
   <RimCoop.ModList.Missing>Не установлены нужные моды: {0}</RimCoop.ModList.Missing>
   <RimCoop.Catalog.Open>Каталог RimCoop</RimCoop.Catalog.Open>
-  <RimCoop.Edit.Ask>Править</RimCoop.Edit.Ask>
-  <RimCoop.Edit.Setting>Гостям можно править в Character Editor</RimCoop.Edit.Setting>
-  <RimCoop.Edit.SettingTip>Действует у хоста. Пока гость правит, игра стоит на паузе, а в конце все загружают получившуюся колонию.</RimCoop.Edit.SettingTip>
-  <RimCoop.Edit.Waiting>Ждём, пока игра остановится…</RimCoop.Edit.Waiting>
-  <RimCoop.Edit.Started>Можно править. Закончите кнопкой «Применить».</RimCoop.Edit.Started>
-  <RimCoop.Edit.Mine>Вы правите колонию, игра на паузе</RimCoop.Edit.Mine>
-  <RimCoop.Edit.Sending>Отправляем изменения…</RimCoop.Edit.Sending>
-  <RimCoop.Edit.Apply>Применить</RimCoop.Edit.Apply>
-  <RimCoop.Edit.Cancel>Отменить</RimCoop.Edit.Cancel>
-  <RimCoop.Edit.HostStarted>{0} правит колонию: игра на паузе.</RimCoop.Edit.HostStarted>
-  <RimCoop.Edit.HostHolds>{0} правит колонию</RimCoop.Edit.HostHolds>
-  <RimCoop.Edit.HostStop>Прервать</RimCoop.Edit.HostStop>
-  <RimCoop.Edit.Stopped>Хост прервал правку, изменения не сохранены.</RimCoop.Edit.Stopped>
-  <RimCoop.Edit.BackupFailed>Не удалось сохранить колонию перед правкой, поэтому правка не применена.</RimCoop.Edit.BackupFailed>
+  <RimCoop.Edit.Setting>Гостям можно менять пешек в Character Editor</RimCoop.Edit.Setting>
+  <RimCoop.Edit.SettingTip>Действует у хоста. Игрок правит копию пешки, игра идёт. После «Готово» игра встаёт на паузу, изменения переносятся на пешку, и все загружают получившуюся колонию.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.Draft>Черновик</RimCoop.Edit.Draft>
+  <RimCoop.Edit.Changed>Изменено пешек: {0}. В игре пока всё по-старому.</RimCoop.Edit.Changed>
+  <RimCoop.Edit.Done>Готово</RimCoop.Edit.Done>
+  <RimCoop.Edit.Discard>Отменить черновик</RimCoop.Edit.Discard>
+  <RimCoop.Edit.Sent>Черновик отправлен.</RimCoop.Edit.Sent>
+  <RimCoop.Edit.NothingSent>Отправлять нечего или нет связи. Черновик сохранён.</RimCoop.Edit.NothingSent>
+  <RimCoop.Edit.Applied>{0}: изменения пешки {1} применены, игра на паузе.</RimCoop.Edit.Applied>
+  <RimCoop.Edit.TheHost>Хост</RimCoop.Edit.TheHost>
+  <RimCoop.Edit.Skipped>{0}: не перенесено: {1}.</RimCoop.Edit.Skipped>
+  <RimCoop.Edit.NoDraft>Не удалось сделать черновик: {0}. Эту пешку здесь править нельзя.</RimCoop.Edit.NoDraft>
+  <RimCoop.Edit.NotInDraft>В черновике это действие отключено.</RimCoop.Edit.NotInDraft>
   <RimCoop.Edit.BackupSaved>Колония до правки сохранена: {0}</RimCoop.Edit.BackupSaved>
-  <RimCoop.Edit.Refused.Off>Хост запретил гостям править.</RimCoop.Edit.Refused.Off>
-  <RimCoop.Edit.Refused.Taken>Сейчас правит другой игрок.</RimCoop.Edit.Refused.Taken>
-  <RimCoop.Edit.Refused.Busy>Сейчас нельзя: игра занята или у хоста открыт редактор. Попробуйте чуть позже.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.Edit.Refused.Off>{0}: хост запретил гостям править. Черновик сохранён.</RimCoop.Edit.Refused.Off>
+  <RimCoop.Edit.Refused.Busy>{0}: хост занят, попробуйте позже. Черновик сохранён.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.Edit.Refused.Gone>{0}: пешки больше нет или она мертва. Черновик сохранён.</RimCoop.Edit.Refused.Gone>
+  <RimCoop.Edit.Refused.Backup>{0}: не удалось сохранить колонию перед правкой, изменения не применены.</RimCoop.Edit.Refused.Backup>
+  <RimCoop.Edit.Refused.Failed>{0}: при переносе произошла ошибка, часть изменений могла примениться. Черновик сохранён.</RimCoop.Edit.Refused.Failed>
+  <RimCoop.Edit.Part.Name>имя</RimCoop.Edit.Part.Name>
+  <RimCoop.Edit.Part.Age>возраст</RimCoop.Edit.Part.Age>
+  <RimCoop.Edit.Part.Body>пол и телосложение</RimCoop.Edit.Part.Body>
+  <RimCoop.Edit.Part.Look>внешность</RimCoop.Edit.Part.Look>
+  <RimCoop.Edit.Part.Backstory>предыстория</RimCoop.Edit.Part.Backstory>
+  <RimCoop.Edit.Part.Skills>навыки</RimCoop.Edit.Part.Skills>
+  <RimCoop.Edit.Part.Traits>черты</RimCoop.Edit.Part.Traits>
+  <RimCoop.Edit.Part.Health>здоровье</RimCoop.Edit.Part.Health>
+  <RimCoop.Edit.Part.Weapons>оружие</RimCoop.Edit.Part.Weapons>
+  <RimCoop.Edit.Part.Apparel>одежда</RimCoop.Edit.Part.Apparel>
+  <RimCoop.Edit.Part.Items>предметы</RimCoop.Edit.Part.Items>
+  <RimCoop.Edit.Part.Work>приоритеты работ</RimCoop.Edit.Part.Work>
+  <RimCoop.Edit.Part.Needs>потребности</RimCoop.Edit.Part.Needs>
+  <RimCoop.Edit.Part.Abilities>способности</RimCoop.Edit.Part.Abilities>
+  <RimCoop.Edit.Part.Genes>гены</RimCoop.Edit.Part.Genes>
+  <RimCoop.Edit.Part.Faction>фракция и вид пешки</RimCoop.Edit.Part.Faction>
+  <RimCoop.Edit.Part.Title>титул</RimCoop.Edit.Part.Title>
+  <RimCoop.Edit.Part.Thoughts>мысли</RimCoop.Edit.Part.Thoughts>
+  <RimCoop.Edit.Part.Records>записи</RimCoop.Edit.Part.Records>
+  <RimCoop.Edit.Part.Other>прочее</RimCoop.Edit.Part.Other>
   <RimCoop.NoConnector.Title>Сторонние моды без RimCoop Connector: {0}</RimCoop.NoConnector.Title>
   <RimCoop.NoConnector.Text>{0} — без коннектора эти моды не поддерживаются, игра может разойтись. Поставьте RimCoop Connector сразу после RimCoop всем игрокам.</RimCoop.NoConnector.Text>
   <!-- Окна и панели обзора колонии (зоны, счета, политики, исследования, планета, панель лобби). -->

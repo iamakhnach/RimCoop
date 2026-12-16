@@ -21,7 +21,7 @@ public static class ConnectorModule {
   ModHooks.Register = Register;
   ModHooks.Rewrite = ModDeterminism.Install;
   ModHooks.Update = () => {
-   MpApi.MpBridge.Update(); ModWindowWatch.Update();
+   MpApi.MpBridge.Update(); ModWindowWatch.Update(); CharacterEditorDraft.Update();
 #if RIMCOOP_QA
    QaCharacterEditor.Update();
 #endif
@@ -49,8 +49,8 @@ public static class ConnectorModule {
   ModHooks.OpenCatalog = () => Find.WindowStack.Add(new ModCatalogWindow());
 
   ModHooks.EditorPresent = () => CharacterEditorSupport.Present;
-  ModHooks.EditorOpen = () => CharacterEditorSupport.EditorOpen;
-  ModHooks.CloseEditors = CharacterEditorSupport.CloseWindows;
+  ModHooks.ApplyDraft = CharacterEditorDraft.Apply;
+  ModHooks.DraftAnswered = CharacterEditorDraft.Answered;
   ModHooks.StartingPawnsReplaced = CharacterEditorSupport.FollowPawns;
  }
 

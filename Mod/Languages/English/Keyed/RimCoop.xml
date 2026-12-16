@@ -1184,24 +1184,45 @@
   <RimCoop.ModList.Copied>Mods copied: {0}</RimCoop.ModList.Copied>
   <RimCoop.ModList.Missing>Required mods are not installed: {0}</RimCoop.ModList.Missing>
   <RimCoop.Catalog.Open>RimCoop catalog</RimCoop.Catalog.Open>
-  <RimCoop.Edit.Ask>Edit</RimCoop.Edit.Ask>
-  <RimCoop.Edit.Setting>Guests may edit with Character Editor</RimCoop.Edit.Setting>
-  <RimCoop.Edit.SettingTip>The host's setting. While a guest edits, the game is paused; afterwards everyone loads the resulting colony.</RimCoop.Edit.SettingTip>
-  <RimCoop.Edit.Waiting>Waiting for the game to stop…</RimCoop.Edit.Waiting>
-  <RimCoop.Edit.Started>You can edit now. Finish with "Apply".</RimCoop.Edit.Started>
-  <RimCoop.Edit.Mine>You are editing the colony, the game is paused</RimCoop.Edit.Mine>
-  <RimCoop.Edit.Sending>Sending the changes…</RimCoop.Edit.Sending>
-  <RimCoop.Edit.Apply>Apply</RimCoop.Edit.Apply>
-  <RimCoop.Edit.Cancel>Cancel</RimCoop.Edit.Cancel>
-  <RimCoop.Edit.HostStarted>{0} is editing the colony: the game is paused.</RimCoop.Edit.HostStarted>
-  <RimCoop.Edit.HostHolds>{0} is editing the colony</RimCoop.Edit.HostHolds>
-  <RimCoop.Edit.HostStop>Stop</RimCoop.Edit.HostStop>
-  <RimCoop.Edit.Stopped>The host stopped the editing, the changes are lost.</RimCoop.Edit.Stopped>
-  <RimCoop.Edit.BackupFailed>The colony could not be saved before the edit, so the edit was not applied.</RimCoop.Edit.BackupFailed>
+  <RimCoop.Edit.Setting>Guests may change pawns with Character Editor</RimCoop.Edit.Setting>
+  <RimCoop.Edit.SettingTip>The host's setting. A player edits a copy of the pawn while the game runs. On "Done" the game pauses, the changes go onto the pawn and everyone loads the resulting colony.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.Draft>Draft</RimCoop.Edit.Draft>
+  <RimCoop.Edit.Changed>Pawns changed: {0}. Nothing in the game has changed yet.</RimCoop.Edit.Changed>
+  <RimCoop.Edit.Done>Done</RimCoop.Edit.Done>
+  <RimCoop.Edit.Discard>Discard draft</RimCoop.Edit.Discard>
+  <RimCoop.Edit.Sent>The draft is sent.</RimCoop.Edit.Sent>
+  <RimCoop.Edit.NothingSent>Nothing to send, or no connection. The draft is kept.</RimCoop.Edit.NothingSent>
+  <RimCoop.Edit.Applied>{0}: the changes to {1} are applied, the game is paused.</RimCoop.Edit.Applied>
+  <RimCoop.Edit.TheHost>The host</RimCoop.Edit.TheHost>
+  <RimCoop.Edit.Skipped>{0}: not carried over: {1}.</RimCoop.Edit.Skipped>
+  <RimCoop.Edit.NoDraft>No draft could be made of {0}. This pawn cannot be edited here.</RimCoop.Edit.NoDraft>
+  <RimCoop.Edit.NotInDraft>This action is off in a draft.</RimCoop.Edit.NotInDraft>
   <RimCoop.Edit.BackupSaved>The colony as it was before the edit is saved: {0}</RimCoop.Edit.BackupSaved>
-  <RimCoop.Edit.Refused.Off>The host does not let guests edit.</RimCoop.Edit.Refused.Off>
-  <RimCoop.Edit.Refused.Taken>Another player is editing now.</RimCoop.Edit.Refused.Taken>
-  <RimCoop.Edit.Refused.Busy>Not now: the game is busy or the host has the editor open. Try again shortly.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.Edit.Refused.Off>{0}: the host does not let guests edit. The draft is kept.</RimCoop.Edit.Refused.Off>
+  <RimCoop.Edit.Refused.Busy>{0}: the host is busy, try later. The draft is kept.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.Edit.Refused.Gone>{0}: the pawn is gone or dead. The draft is kept.</RimCoop.Edit.Refused.Gone>
+  <RimCoop.Edit.Refused.Backup>{0}: the colony could not be saved before the edit, nothing was applied.</RimCoop.Edit.Refused.Backup>
+  <RimCoop.Edit.Refused.Failed>{0}: applying failed, some changes may be in. The draft is kept.</RimCoop.Edit.Refused.Failed>
+  <RimCoop.Edit.Part.Name>name</RimCoop.Edit.Part.Name>
+  <RimCoop.Edit.Part.Age>age</RimCoop.Edit.Part.Age>
+  <RimCoop.Edit.Part.Body>gender and body</RimCoop.Edit.Part.Body>
+  <RimCoop.Edit.Part.Look>appearance</RimCoop.Edit.Part.Look>
+  <RimCoop.Edit.Part.Backstory>backstory</RimCoop.Edit.Part.Backstory>
+  <RimCoop.Edit.Part.Skills>skills</RimCoop.Edit.Part.Skills>
+  <RimCoop.Edit.Part.Traits>traits</RimCoop.Edit.Part.Traits>
+  <RimCoop.Edit.Part.Health>health</RimCoop.Edit.Part.Health>
+  <RimCoop.Edit.Part.Weapons>weapons</RimCoop.Edit.Part.Weapons>
+  <RimCoop.Edit.Part.Apparel>apparel</RimCoop.Edit.Part.Apparel>
+  <RimCoop.Edit.Part.Items>items</RimCoop.Edit.Part.Items>
+  <RimCoop.Edit.Part.Work>work priorities</RimCoop.Edit.Part.Work>
+  <RimCoop.Edit.Part.Needs>needs</RimCoop.Edit.Part.Needs>
+  <RimCoop.Edit.Part.Abilities>abilities</RimCoop.Edit.Part.Abilities>
+  <RimCoop.Edit.Part.Genes>genes</RimCoop.Edit.Part.Genes>
+  <RimCoop.Edit.Part.Faction>faction and pawn kind</RimCoop.Edit.Part.Faction>
+  <RimCoop.Edit.Part.Title>title</RimCoop.Edit.Part.Title>
+  <RimCoop.Edit.Part.Thoughts>thoughts</RimCoop.Edit.Part.Thoughts>
+  <RimCoop.Edit.Part.Records>records</RimCoop.Edit.Part.Records>
+  <RimCoop.Edit.Part.Other>other</RimCoop.Edit.Part.Other>
   <RimCoop.NoConnector.Title>Other mods without RimCoop Connector: {0}</RimCoop.NoConnector.Title>
   <RimCoop.NoConnector.Text>{0} — without the connector these mods are not supported and the games may drift apart. Every player should install RimCoop Connector right after RimCoop.</RimCoop.NoConnector.Text>
   <!-- Windows and panels of the colony view (zones, bills, policies, research, planet, lobby panel). -->

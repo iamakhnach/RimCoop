@@ -8,12 +8,10 @@ using Verse;
 
 namespace RimCoop {
 /// <summary>
-/// Character Editor in co-op (void.charactereditor). Only the host edits: ModWindowWatch shows its
-/// windows to guests read-only and reloads the guests after the host's edits. This adds what a guest
-/// needs to look around, always by naming what is allowed (everything else stays blocked):
-/// the editor's own methods that only change what is shown (tabs, pawn list and its filters, close
-/// buttons) take clicks, and a small panel beside the editor opens the other windows read-only.
-/// A host's click that only looked around does not reload the guests.
+/// Character Editor in co-op (void.charactereditor). In a running colony every player edits a draft
+/// (CharacterEditorDraft). On the colony setup only the host edits: guests see its windows read-only, take
+/// clicks on the editor's own methods that only change what is shown (tabs, pawn list and its filters, close
+/// buttons), and a small panel beside the editor opens the other windows.
 /// </summary>
 internal static class CharacterEditorSupport {
  static readonly Type? editorType = AccessTools.TypeByName("CharacterEditor.CEditor+EditorUI");
@@ -60,10 +58,6 @@ internal static class CharacterEditorSupport {
  };
 
  internal static bool IsEditor(object window) => editorType != null && window.GetType() == editorType;
- internal static bool EditorOpen => editorType != null && Find.WindowStack?.Windows.Any(IsEditor) == true;
- internal static void CloseWindows() {
-  foreach (var w in Find.WindowStack.Windows.Where(w => w.GetType().FullName.StartsWith("CharacterEditor.", StringComparison.Ordinal)).ToList()) w.Close(false);
- }
 
  /// <summary>Calls a method of the editor window (block empty) or of one of its blocks.</summary>
  internal static bool Call(Window editor, string block, string method) {
@@ -109,9 +103,8 @@ internal static class CharacterEditorSupport {
  internal static void GuestPanel(Window editor) {
   // At the colony setup the editor closes on a click outside it, which the panel's buttons would be.
   editor.closeOnClickedOutside = false;
-  bool onMap = Current.ProgramState == ProgramState.Playing;
   const float width = 190f;
-  float height = onMap ? 210f : 146f;
+  float height = 146f;
   var at = editor.windowRect;
   float x = at.xMax + 6f;
   if (x + width > UI.screenWidth) x = at.x - width - 6f;
@@ -121,7 +114,7 @@ internal static class CharacterEditorSupport {
    var r = rect.AtZero().ContractedBy(8f);
    Text.Font = GameFont.Small;
    GUI.color = CoopUi.Warn;
-   Widgets.Label(new Rect(r.x, r.y, r.width, 24f), CoopUi.T(onMap ? "CE.Viewing" : "CE.ViewOnly"));
+   Widgets.Label(new Rect(r.x, r.y, r.width, 24f), CoopUi.T("CE.ViewOnly"));
    GUI.color = Color.white;
    float y = r.y + 28f, half = (r.width - 4f) / 2f;
    if (CoopUi.SecondaryButton(new Rect(r.x, y, half, 28f), "<")) Call(editor, "BlockPerson", "AChoosePrevPawn");
@@ -130,12 +123,6 @@ internal static class CharacterEditorSupport {
    if (CoopUi.SecondaryButton(new Rect(r.x, y, half, 28f), CoopUi.T("CE.List"))) Call(editor, "", "AShowList");
    if (CoopUi.SecondaryButton(new Rect(r.x + half + 4f, y, half, 28f), CoopUi.T("CE.Tabs"))) Call(editor, "", "AShowTabs");
    y += 32f;
-   if (onMap) {
-    if (CoopUi.SecondaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("CE.ToPawn"))) Call(editor, "BlockPerson", "AJumpToPawn");
-    y += 32f;
-    if (CoopUi.PrimaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("Edit.Ask"))) Session.GuestAskEdit();
-    y += 32f;
-   }
    if (CoopUi.SecondaryButton(new Rect(r.x, y, r.width, 28f), CoopUi.T("CE.Windows")))
     Find.WindowStack.Add(new FloatMenu(Available.Select(w => new FloatMenuOption(CoopUi.T(w.key), () => Call(editor, w.block, w.method))).ToList()));
   });

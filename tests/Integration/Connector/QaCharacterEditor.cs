@@ -36,8 +36,9 @@ static class QaCharacterEditor {
   changed = true;
  }
 
- // --chareditor-edit: in a running game the guest takes its turn, changes a colonist's hair and places a new
- // stack of steel (as the editor does: straight into its own game), applies; both must have it and stay in step.
+ // --chareditor-edit: in a running game the guest opens the editor on a colonist, changes the hair colour of the
+ // draft and checks that the colonist has not changed, then presses "Done": both must have the colour, the game
+ // must stand paused and run on in step afterwards.
  static readonly bool editHost = GenCommandLine.CommandLineArgPassed("rimcoopqaceedithost");
  static readonly bool editGuest = GenCommandLine.CommandLineArgPassed("rimcoopqaceeditguest");
  static readonly bool cancel = GenCommandLine.CommandLineArgPassed("rimcoopqacecancel");
@@ -45,45 +46,35 @@ static class QaCharacterEditor {
 
  static Pawn? Colonist => Find.CurrentMap?.mapPawns.FreeColonists.OrderBy(p => p.thingIDNumber).FirstOrDefault();
  static bool Marked_(Color c) => Mathf.Abs(c.r - Marked.r) < 0.01f && Mathf.Abs(c.b - Marked.b) < 0.01f;
- static string Steel() => string.Join(",", Find.CurrentMap.listerThings.ThingsOfDef(RimWorld.ThingDefOf.Plasteel).Select(t => t.thingIDNumber + "x" + t.stackCount).OrderBy(x => x));
+ static object Api => AccessTools.Property(AccessTools.TypeByName("CharacterEditor.CEditor"), "API").GetValue(null);
+ static void Draft(string method) => AccessTools.Method(typeof(CharacterEditorDraft), method).Invoke(null, null);
 
  static void EditUpdate(float now) {
   if (Colonist == null || Current.ProgramState != ProgramState.Playing || LongEventHandler.AnyEventNowOrWaiting) return;
   if (since < 0) since = now;
   if (now - since > 240f) { done = true; Log.Message("[RimCoop QA CE] FAIL timed out at step " + editStep); return; }
   if (editGuest && editStep < 3) {
-   if (editStep == 0 && now - since > 15f) { Session.GuestAskEdit(); if (Session.GuestEditBusy) editStep = 1; return; }
-   if (editStep == 1 && Session.GuestEditing) {
-    editedAtTick = Find.TickManager.TicksGame;
-    Colonist.story.HairColor = Marked;
-    Colonist.Drawer.renderer.SetAllGraphicsDirty();
-    var thing = ThingMaker.MakeThing(RimWorld.ThingDefOf.Plasteel);
-    thing.stackCount = 7;
-    GenPlace.TryPlaceThing(thing, Colonist.Position, Find.CurrentMap, ThingPlaceMode.Near);
-    Log.Message("[RimCoop QA CE] guest edited at tick " + editedAtTick + " plasteel=" + Steel());
+   if (editStep == 0 && now - since > 15f) { AccessTools.Method(Api.GetType(), "StartEditor").Invoke(Api, new object[] { Colonist }); editStep = 1; next = now + 3f; return; }
+   if (editStep == 1) {
+    var copy = (Pawn)AccessTools.Property(Api.GetType(), "Pawn").GetValue(Api);
+    copy.story.HairColor = Marked;
+    Log.Message("[RimCoop QA CE] draft edited, separate=" + (copy != Colonist) + " real unchanged=" + !Marked_(Colonist.story.HairColor));
     editStep = 2; next = now + 3f; return;
    }
-   if (editStep == 2) { if (cancel) Session.GuestCancelEdit(); else Session.GuestApplyEdit(); editStep = 3; next = now + 15f; return; }
-  }
-  if (cancel) {
-   // Cancelled: both end up without the edit, and the game runs on.
-   if (editGuest && editStep < 3 || editHost && now - since < 45f) return;
-   if (editedAtTick == 0 || editGuest && editStep == 3) { editStep = 4; editedAtTick = Find.TickManager.TicksGame; }
-   if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused) Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
-   if (Find.TickManager.TicksGame < editedAtTick + 600) return;
-   done = true;
-   bool gone = !Marked_(Colonist.story.HairColor) && Steel().Length == 0;
-   Log.Message("[RimCoop QA CE] " + (gone && !Session.ClockFaulted ? "PASS" : "FAIL") + " " + (editHost ? "host" : "guest") + " is without the cancelled edit, plasteel=" + Steel());
+   if (editStep == 2) { Draft(cancel ? "Discard" : "Done"); editStep = 3; next = now + 15f; return; }
    return;
   }
-  // Both: the edit is in, and the game has run on for a while without a fault.
-  if (!Marked_(Colonist.story.HairColor)) return;
-  if (editGuest && editStep < 3) return;
-  if (editedAtTick == 0) editedAtTick = Find.TickManager.TicksGame;
+  if (editedAtTick == 0) {
+   if (cancel ? editHost && now - since < 45f : !Marked_(Colonist.story.HairColor) || Find.TickManager.CurTimeSpeed != TimeSpeed.Paused) return;
+   editedAtTick = Find.TickManager.TicksGame;
+   Log.Message("[RimCoop QA CE] paused=" + (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused));
+   next = now + 5f; return;
+  }
   if (Find.TickManager.CurTimeSpeed == TimeSpeed.Paused) Find.TickManager.CurTimeSpeed = TimeSpeed.Superfast;
   if (Find.TickManager.TicksGame < editedAtTick + 900) return;
   done = true;
-  Log.Message("[RimCoop QA CE] " + (Session.ClockFaulted ? "FAIL faulted" : "PASS") + " " + (editHost ? "host" : "guest") + " has the edit, plasteel=" + Steel() + " tick=" + Find.TickManager.TicksGame);
+  bool right = Marked_(Colonist.story.HairColor) != cancel;
+  Log.Message("[RimCoop QA CE] " + (right && !Session.ClockFaulted ? "PASS" : "FAIL") + " " + (editHost ? "host" : "guest") + (cancel ? " is without the discarded draft" : " has the draft") + ", tick=" + Find.TickManager.TicksGame);
  }
 
  internal static void Update() {

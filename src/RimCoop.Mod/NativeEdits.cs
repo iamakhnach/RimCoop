@@ -625,7 +625,7 @@ internal static class EditWatch {
 
  /// <summary>Player input only: never while a game loads (a host reload builds a new Game, whose
  /// constructor makes the starting policies) or while any other long event runs.</summary>
- internal static bool Active => Session.LockstepInputActive && !Session.InSimulation && !Session.ApplyingNativeSnapshot && !LongEventHandler.AnyEventNowOrWaiting && Current.Game != null;
+ internal static bool Active => Session.LockstepInputActive && Session.DraftDepth == 0 && !Session.InSimulation && !Session.ApplyingNativeSnapshot && !LongEventHandler.AnyEventNowOrWaiting && Current.Game != null;
 
  internal static Scope? Begin(params object?[] roots) {
   if (!Active) return null;

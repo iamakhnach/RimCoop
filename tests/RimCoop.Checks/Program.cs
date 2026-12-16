@@ -697,6 +697,19 @@ Check("the size of a command's text is counted in bytes", () => {
  Assert(!IntentWire.Fits(command));
  Reject(() => IntentWire.Encode(command));
 });
+Check("a pawn draft travels and only its changes are read", () => {
+ var patch = new PawnPatch { PawnId = 7, Label = "Иван", Before = "a*Kind*x|1:y|2*", After = "a*Kind*x|1:y|3:z|1*" };
+ var copy = PawnPatch.Decode(patch.Encode());
+ Assert(copy.PawnId == 7 && copy.Label == "Иван" && copy.Before == patch.Before && copy.After == patch.After);
+ Assert(PawnPatch.Changed(patch.Before, patch.After).SequenceEqual(new[] { 2 }));
+ Assert(PawnPatch.Changed("a*b", "a*b").Count == 0 && PawnPatch.Changed("a", "a*b").SequenceEqual(new[] { 1 }));
+ var d = PawnPatch.Diff("x|1:y|2:q|1", "x|1:y|3:z|1", f => f[0]);
+ Assert(d.Removed.SequenceEqual(new[] { "q|1" }) && d.Added.SequenceEqual(new[] { "z|1" }) && d.Altered.Count == 1 && d.Altered[0] == ("y|2", "y|3"));
+ var twice = PawnPatch.Diff("s|1:s|1", "s|1", f => f[0]);
+ Assert(twice.Removed.SequenceEqual(new[] { "s|1" }) && twice.Added.Count == 0 && twice.Altered.Count == 0);
+ patch.After = new string('ж', PawnPatch.MaxTextBytes);
+ Reject(() => patch.Encode());
+});
 Check("a command cannot name library types with side effects", () => {
  foreach (var type in new[] { typeof(int), typeof(string), typeof(int?), typeof(List<string>), typeof(Dictionary<int, (string, bool)>), typeof(Intent[]) })
   Assert(CommandTypes.MayBeNamed(type));
