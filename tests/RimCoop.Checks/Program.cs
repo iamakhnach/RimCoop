@@ -710,6 +710,16 @@ Check("a pawn draft travels and only its changes are read", () => {
  patch.After = new string('ж', PawnPatch.MaxTextBytes);
  Reject(() => patch.Encode());
 });
+Check("draft operations are cut to the size of a command and read back", () => {
+ var ops = Enumerable.Range(0, 400).Select(i => new[] { "item+", "Thing" + i, new string('ж', 20), "" }).ToList();
+ var pieces = DraftOps.Pieces(ops);
+ Assert(pieces.Count > 1 && pieces.All(p => Wire.TextBytes(p) <= DraftOps.PieceBytes));
+ var back = pieces.SelectMany(DraftOps.Read).ToList();
+ Assert(back.Count == ops.Count && back.Zip(ops, (a, b) => a.SequenceEqual(b)).All(x => x));
+ Assert(DraftOps.Read(DraftOps.Pieces(new[] { new[] { "name1", "a\tb\nc" } })[0])[0].SequenceEqual(new[] { "name1", "a b c" }));
+ Assert(DraftOps.Digest("a") == DraftOps.Digest("a") && DraftOps.Digest("a") != DraftOps.Digest("b"));
+ Assert(!AuthorityPolicy.Allows(new Intent { Action = ActionKind.PawnDraft }, true, true, true));
+});
 Check("a command cannot name library types with side effects", () => {
  foreach (var type in new[] { typeof(int), typeof(string), typeof(int?), typeof(List<string>), typeof(Dictionary<int, (string, bool)>), typeof(Intent[]) })
   Assert(CommandTypes.MayBeNamed(type));

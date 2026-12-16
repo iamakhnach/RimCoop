@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 namespace RimCoop.Core {
-public enum ActionKind:byte{Speed=1,Draft=2,Move=3,Build=4,Cancel=5,Attack=6,Stop=7,Designate=8,Zone=9,Work=10,Schedule=11,WorkMode=12,Research=13,Bill=14,Area=15,PawnPolicy=16,ScheduleBatch=17,PawnCare=18,PolicyEdit=19,Building=20,Info=21,World=22,DesignateMany=23,BuildMany=24,FloatOption=25,Designator=26,SaveSync=27,Edit=28,Gizmo=29,Dialog=30,Ability=31}
+public enum ActionKind:byte{Speed=1,Draft=2,Move=3,Build=4,Cancel=5,Attack=6,Stop=7,Designate=8,Zone=9,Work=10,Schedule=11,WorkMode=12,Research=13,Bill=14,Area=15,PawnPolicy=16,ScheduleBatch=17,PawnCare=18,PolicyEdit=19,Building=20,Info=21,World=22,DesignateMany=23,BuildMany=24,FloatOption=25,Designator=26,SaveSync=27,Edit=28,Gizmo=29,Dialog=30,Ability=31,PawnDraft=32}
 public sealed class Intent {
  public string Scope="",Map="",Def="",Stuff="",Option="";public long Id;public ActionKind Action;public int Pawn,X,Z,Value,Target,X2,Z2;
  /// <summary>The player held the "queue order" key: the order joins the pawn's queue instead of replacing its job.</summary>

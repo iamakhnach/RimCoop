@@ -1192,7 +1192,7 @@ public static partial class Session {
 			DevTools.ForCommand(c.Scope);
 			QueueReplay.Held = c.Queued;
 			try {
-				bool colonyWide = c.Action == ActionKind.Research || c.Action == ActionKind.PolicyEdit || c.Action == ActionKind.Edit || c.Action == ActionKind.Dialog;
+				bool colonyWide = c.Action == ActionKind.Research || c.Action == ActionKind.PolicyEdit || c.Action == ActionKind.Edit || c.Action == ActionKind.Dialog || c.Action == ActionKind.PawnDraft;
 				if (GravshipCutscene.StartsTransition(c)) outcome = HostOrders.Apply(c);
 				else if (map == null) outcome = colonyWide ? HostOrders.Apply(c) : "Map no longer exists";
 				else outcome = MapContext.Run(map, () => HostOrders.Apply(c));
@@ -1383,6 +1383,7 @@ public static partial class Session {
 					LockstepCompareDigest(peer, report.tick, report.appliedSequence, report.digest, report.detail);
 				return true;
 			case Kind.EditPatch:
+			case Kind.EditCheck:
 				return HostHandleEditFrame(peer, frame);
 			case Kind.ResyncRequest:
 #if RIMCOOP_QA

@@ -49,7 +49,7 @@ public static class ConnectorModule {
   ModHooks.OpenCatalog = () => Find.WindowStack.Add(new ModCatalogWindow());
 
   ModHooks.EditorPresent = () => CharacterEditorSupport.Present;
-  ModHooks.ApplyDraft = CharacterEditorDraft.Apply;
+  ModHooks.PlanDraft = CharacterEditorDraft.Plan;
   ModHooks.DraftAnswered = CharacterEditorDraft.Answered;
   ModHooks.StartingPawnsReplaced = CharacterEditorSupport.FollowPawns;
  }

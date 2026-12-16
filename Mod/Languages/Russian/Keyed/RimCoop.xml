@@ -1185,7 +1185,7 @@
   <RimCoop.ModList.Missing>Не установлены нужные моды: {0}</RimCoop.ModList.Missing>
   <RimCoop.Catalog.Open>Каталог RimCoop</RimCoop.Catalog.Open>
   <RimCoop.Edit.Setting>Гостям можно менять пешек в Character Editor</RimCoop.Edit.Setting>
-  <RimCoop.Edit.SettingTip>Действует у хоста. Игрок правит копию пешки, игра идёт. После «Готово» игра встаёт на паузу, изменения переносятся на пешку, и все загружают получившуюся колонию.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.SettingTip>Действует у хоста. Игрок правит копию пешки, игра идёт. После «Готово» игра встаёт на паузу, и изменения переносятся на пешку у всех сразу, без загрузки.</RimCoop.Edit.SettingTip>
   <RimCoop.Edit.Draft>Черновик</RimCoop.Edit.Draft>
   <RimCoop.Edit.Changed>Изменено пешек: {0}. В игре пока всё по-старому.</RimCoop.Edit.Changed>
   <RimCoop.Edit.Done>Готово</RimCoop.Edit.Done>

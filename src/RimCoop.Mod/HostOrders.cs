@@ -15,6 +15,7 @@ public static class HostOrders {
   if(c.Action==ActionKind.Speed){if(c.Value<0||c.Value>4)return "Invalid speed";Find.TickManager.CurTimeSpeed=(TimeSpeed)c.Value;return (int)Find.TickManager.CurTimeSpeed==c.Value?null:"Time change refused by the game";}
   if(c.Action==ActionKind.Research)return ResearchOrders.Apply(c);
   if(c.Action==ActionKind.Edit)return EditWatch.Apply(c);
+  if(c.Action==ActionKind.PawnDraft)return Session.ApplyDraftCommand(c);
   if(c.Action==ActionKind.Dialog)return DialogSync.Apply(c);
   if(c.Action==ActionKind.Ability)return AbilityInput.Apply(c);
   var map=Find.Maps.FirstOrDefault(m=>m.uniqueID.ToString()==c.Map);if(map==null)return "Map no longer exists";

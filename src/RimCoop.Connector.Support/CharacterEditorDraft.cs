@@ -160,8 +160,7 @@ internal static class CharacterEditorDraft {
  }
  internal static void ShowCopy() { if (Shown is Pawn p && !IsCopy(p)) PawnProperty.SetValue(Api, p); }
 
- static Pawn? RealPawn(int id) => PawnsFinder.AllMapsWorldAndTemporary_AliveOrDead.FirstOrDefault(p => p.thingIDNumber == id)
-  ?? Find.Maps.SelectMany(m => m.listerThings.ThingsInGroup(ThingRequestGroup.Corpse)).OfType<Corpse>().Select(c => c.InnerPawn).FirstOrDefault(p => p?.thingIDNumber == id);
+ static Pawn? RealPawn(int id) => DraftOpsRunner.Find_(id);
 
  static void Sync() {
   foreach (var d in drafts.Values) {
@@ -258,16 +257,14 @@ internal static class CharacterEditorDraft {
   } catch (Exception e) { Log.Warning("[RimCoop] Could not read the saved drafts: " + e.Message); }
  }
 
- // ---- host: a finished draft goes onto the pawn ----
+ // ---- host: what a finished draft does to the pawn ----
 
- internal static (string Problem, string Skipped) Apply(PawnPatch patch) {
+ internal static (string Problem, List<string[]> Ops, string Skipped) Plan(PawnPatch patch) {
   var real = RealPawn(patch.PawnId);
-  if (real == null || real.Dead || real.Destroyed) return ("Gone", "");
-  // The values are taken from a copy built from the player's draft; the pawn gets new objects with new IDs.
-  var copy = Build(patch.After);
-  Session.DraftDepth++;
-  try { return ("", string.Join(",", CharacterEditorApply.Run(real, copy, patch))); }
-  finally { Session.DraftDepth--; }
+  if (real == null || real.Dead || real.Destroyed) return ("Gone", new List<string[]>(), "");
+  // Only read: the copy takes no part in the shared game, and every player makes the new objects itself.
+  var (ops, skipped) = CharacterEditorApply.Plan(real, Build(patch.After), patch);
+  return ("", ops, string.Join(",", skipped));
  }
 
  /// <summary>The IDs the copy takes are given back, so every player keeps issuing the same ones.</summary>

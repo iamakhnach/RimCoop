@@ -8,13 +8,19 @@ namespace RimCoop {
 /// <summary>
 /// Editing pawns with an editor mod (Character Editor) in a running game. Every player, the host included,
 /// edits a copy of a pawn while the game runs on (CharacterEditorDraft in the Connector). "Done" sends the
-/// draft to the host, which pauses the game, puts what was changed onto the real pawn and restarts the
-/// guests from the result, like any resync. The game stays paused.
+/// draft to the host, which pauses the game and turns it into operations (DraftOps) that every player runs at
+/// the same tick, with no reload. Each guest then tells the host what its pawn looks like; only if that differs
+/// does everyone restart from the host's colony. The game stays paused.
 /// </summary>
 public static partial class Session {
- // Host: finished drafts waiting for a moment when the colony can be restarted.
+ // Host: finished drafts waiting for a moment when their operations can be run.
  static readonly List<(Peer? From, PawnPatch Patch)> editPending = new List<(Peer?, PawnPatch)>();
- static bool editPauseAfterReload;
+ sealed class SentDraft { public Peer? From; public PawnPatch Patch = null!; public string Skipped = ""; public string? Digest; }
+ // Host: drafts whose operations are on the way or were run, by their number, for the answer and the check.
+ static readonly SortedDictionary<int, SentDraft> editSent = new SortedDictionary<int, SentDraft>();
+ static int editNumber;
+ // Every player: what the pieces of a draft run so far could not carry over, by the draft's number.
+ static readonly Dictionary<int, SortedSet<string>> editFailed = new Dictionary<int, SortedSet<string>>();
 
  /// <summary>Inside the editor's windows while they work on a draft: nothing done there is an order to the colony.</summary>
  internal static int DraftDepth;
@@ -22,7 +28,7 @@ public static partial class Session {
  /// <summary>In a running shared colony, editors work on drafts.</summary>
  internal static bool DraftsActive => Current.ProgramState == ProgramState.Playing && LockstepInputActive;
 
- static void ResetGuestEdit() { editPending.Clear(); editPauseAfterReload = false; }
+ static void ResetGuestEdit() { editPending.Clear(); editSent.Clear(); editFailed.Clear(); }
 
  /// <summary>This player finished a draft. False when it could not be sent, and the draft is kept.</summary>
  internal static bool SubmitPawnPatch(PawnPatch patch) {
@@ -36,6 +42,7 @@ public static partial class Session {
  }
 
  static bool HostHandleEditFrame(Peer peer, Frame frame) {
+  if (frame.Kind == Kind.EditCheck) { HostCheckDraft(peer, frame); return true; }
   if (frame.Kind != Kind.EditPatch) return false;
   var patch = PawnPatch.Decode(frame.Payload);
   if (!RimCoopSettings.Current.guestEditors || ModHooks.EditorPresent?.Invoke() != true) SendEditAnswer(peer, patch, "Off", "");
@@ -67,36 +74,63 @@ public static partial class Session {
   if (mine && skipped.Length > 0) Notify(CoopUi.T("Edit.Skipped", label, string.Join(", ", skipped.Split(',').Select(s => CoopUi.T("Edit.Part." + s)))));
  }
 
- // ---- every frame ----
+ // ---- every frame (host) ----
 
  internal static void UpdateGuestEdit() {
-  if (lockHost == null) return;
+  if (lockHost == null || editPending.Count == 0) return;
   bool ready = lockHost.Phase == LockPhase.Running && !worldBusy && !lockAwaitingCheckpointReady && lockWaiting.Count == 0
    && checkpointWaiting.Count == 0 && !checkpointCaptureQueued && !lockHostReloadPending && !HostOnlyWindows.AnyOpen && !GravshipCutscene.Running
    && Current.ProgramState == ProgramState.Playing && !LongEventHandler.AnyEventNowOrWaiting;
   if (!ready) return;
-  if (editPauseAfterReload) {
-   editPauseAfterReload = false;
-   Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
-  }
-  if (editPending.Count == 0) return;
   Find.TickManager.CurTimeSpeed = TimeSpeed.Paused;
   var batch = editPending.ToArray(); editPending.Clear();
   // The colony as it was stays in the host's saves; without that copy nothing is applied.
   if (!SaveBeforeEdit()) { foreach (var (from, patch) in batch) SendEditAnswer(from, patch, "Backup", ""); return; }
-  bool changed = false;
   foreach (var (from, patch) in batch) {
-   string problem = "Failed", skipped = "";
-   try { if (ModHooks.ApplyDraft != null) (problem, skipped) = ModHooks.ApplyDraft(patch); }
-   catch (Exception e) { Log.Error("[RimCoop] Could not apply the draft of " + patch.Label + ": " + e); }
-   // A failure part of the way may have changed the pawn already: the guests get the host's colony anyway.
-   changed |= problem.Length == 0 || problem == "Failed";
-   Log.Message("[RimCoop] Draft of " + patch.Label + " from " + (from == null ? "the host" : NameOf(from)) + ": " + (problem.Length == 0 ? "applied" : problem));
-   SendEditAnswer(from, patch, problem, skipped);
+   string problem = "Failed", skipped = ""; List<string> pieces = new List<string>();
+   try {
+    if (ModHooks.PlanDraft != null) {
+     var plan = ModHooks.PlanDraft(patch);
+     problem = plan.Problem; skipped = plan.Skipped;
+     if (problem.Length == 0) pieces = DraftOps.Pieces(plan.Ops);
+    }
+   } catch (Exception e) { problem = "Failed"; Log.Error("[RimCoop] Could not apply the draft of " + patch.Label + ": " + e); }
+   Log.Message("[RimCoop] Draft of " + patch.Label + " from " + (from == null ? "the host" : NameOf(from)) + ": " + (problem.Length > 0 ? problem : pieces.Count + " piece(s) of operations"));
+   // Nothing to run (only parts that cannot be carried over were changed): answered at once.
+   if (problem.Length > 0 || pieces.Count == 0) { SendEditAnswer(from, patch, problem, skipped); continue; }
+   int number = ++editNumber;
+   editSent[number] = new SentDraft { From = from, Patch = patch, Skipped = skipped };
+   while (editSent.Count > 32) editSent.Remove(editSent.Keys.First());
+   for (int i = 0; i < pieces.Count; i++)
+    SubmitLockstep(ActionKind.PawnDraft, patch.PawnId, x: i, z: pieces.Count, value: number, option: pieces[i]);
   }
-  if (!changed) return;
-  LocalEditWatcher.Record();
-  if (guests.Count > 0) { editPauseAfterReload = true; LockstepScheduleResync("a pawn was edited", urgent: true); }
+ }
+
+ /// <summary>One piece of a draft's operations, run by every player inside the shared simulation.</summary>
+ internal static string? ApplyDraftCommand(Intent c) {
+  var pawn = DraftOpsRunner.Find_(c.Pawn);
+  if (!editFailed.TryGetValue(c.Value, out var failed)) editFailed[c.Value] = failed = new SortedSet<string>(StringComparer.Ordinal);
+  bool last = c.X == c.Z - 1;
+  if (pawn != null) failed.UnionWith(DraftOpsRunner.Run(pawn, DraftOps.Read(c.Option)));
+  if (!last) return null;
+  editFailed.Remove(c.Value);
+  string digest = pawn == null ? "" : DraftOps.Digest(DraftOpsRunner.Print(pawn));
+  if (!Hosting) {
+   client?.Send(Kind.EditCheck, Wire.Payload(w => { w.Write(c.Value); Wire.Text(w, digest); }));
+  } else if (editSent.TryGetValue(c.Value, out var sent)) {
+   sent.Digest = digest;
+   var skipped = new SortedSet<string>(failed.Concat(sent.Skipped.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)), StringComparer.Ordinal);
+   SendEditAnswer(sent.From, sent.Patch, pawn == null ? "Gone" : "", string.Join(",", skipped));
+  }
+  return pawn == null ? "Pawn no longer exists" : null;
+ }
+
+ /// <summary>A guest ran a draft differently: everyone takes the host's colony, as after any divergence.</summary>
+ static void HostCheckDraft(Peer peer, Frame frame) {
+  var (number, digest) = Wire.Decode(frame.Payload, r => (r.ReadInt32(), Wire.Text(r)));
+  if (!editSent.TryGetValue(number, out var sent) || sent.Digest == null || sent.Digest == digest) return;
+  Log.Warning("[RimCoop] " + NameOf(peer) + " has " + sent.Patch.Label + " differently after the draft; reloading the guests.");
+  LockstepScheduleResync("an edited pawn differs between players", urgent: true);
  }
 
  static bool SaveBeforeEdit() {

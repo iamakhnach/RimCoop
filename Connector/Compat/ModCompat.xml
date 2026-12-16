@@ -196,8 +196,8 @@
   </mod>
   <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
     <name>Character Editor</name>
-    <note lang="Russian">На создании колонии правит только хост, гости открывают редактор для просмотра. В идущей игре каждый правит копию пешки: игра не останавливается, а по «Готово» встаёт на паузу, изменения переносятся на пешку и все загружают получившуюся колонию (несколько секунд).</note>
-    <note lang="English">At colony setup only the host edits; guests open the editor to look. In a running game everyone edits a copy of a pawn: the game runs on, and on "Done" it pauses, the changes go onto the pawn and everyone loads the resulting colony (a few seconds).</note>
+    <note lang="Russian">На создании колонии правит только хост, гости открывают редактор для просмотра. В идущей игре каждый правит копию пешки: игра не останавливается, а по «Готово» встаёт на паузу, и изменения переносятся на пешку у всех без загрузки.</note>
+    <note lang="English">At colony setup only the host edits; guests open the editor to look. In a running game everyone edits a copy of a pawn: the game runs on, and on "Done" it pauses and the changes go onto the pawn for everyone, with no loading.</note>
   </mod>
 
   <!-- ===== Synchronized by Multiplayer Compatibility modules (install it) ===== -->

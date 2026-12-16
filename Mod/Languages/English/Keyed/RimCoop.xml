@@ -1185,7 +1185,7 @@
   <RimCoop.ModList.Missing>Required mods are not installed: {0}</RimCoop.ModList.Missing>
   <RimCoop.Catalog.Open>RimCoop catalog</RimCoop.Catalog.Open>
   <RimCoop.Edit.Setting>Guests may change pawns with Character Editor</RimCoop.Edit.Setting>
-  <RimCoop.Edit.SettingTip>The host's setting. A player edits a copy of the pawn while the game runs. On "Done" the game pauses, the changes go onto the pawn and everyone loads the resulting colony.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.SettingTip>The host's setting. A player edits a copy of the pawn while the game runs. On "Done" the game pauses and the changes go onto the pawn for everyone at once, with no loading.</RimCoop.Edit.SettingTip>
   <RimCoop.Edit.Draft>Draft</RimCoop.Edit.Draft>
   <RimCoop.Edit.Changed>Pawns changed: {0}. Nothing in the game has changed yet.</RimCoop.Edit.Changed>
   <RimCoop.Edit.Done>Done</RimCoop.Edit.Done>

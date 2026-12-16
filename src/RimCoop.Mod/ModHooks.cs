@@ -52,8 +52,8 @@ internal static class ModHooks {
 
  // ---- editor mods ----
  internal static Func<bool>? EditorPresent;
- /// <summary>Host, game paused: puts a finished draft onto its pawn. Gives the problem (empty when applied) and the parts it could not carry over.</summary>
- internal static Func<RimCoop.Core.PawnPatch, (string Problem, string Skipped)>? ApplyDraft;
+ /// <summary>Host: turns a finished draft into operations on its pawn. Gives the problem (empty when there is none), the operations and the parts that cannot be carried over.</summary>
+ internal static Func<RimCoop.Core.PawnPatch, (string Problem, System.Collections.Generic.List<string[]> Ops, string Skipped)>? PlanDraft;
  /// <summary>This player's draft of the pawn was applied or refused.</summary>
  internal static Action<int, bool>? DraftAnswered;
  /// <summary>The starting colonists were replaced by copies: (before, after).</summary>
