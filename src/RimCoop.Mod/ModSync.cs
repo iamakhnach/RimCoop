@@ -205,7 +205,6 @@ internal sealed class Dialog_ModSync : Window {
  readonly ModListInfo host;
  readonly ModListReport diff;
  Vector2 scroll;
- bool takeSettings;
  bool settingsConfirmed;
  // Syncing: Workshop items to download, then the list and settings, then a restart.
  enum Phase { Review, Downloading, Done }
@@ -216,7 +215,6 @@ internal sealed class Dialog_ModSync : Window {
 
  public Dialog_ModSync(ModListInfo host, ModListReport diff) {
   this.host = host; this.diff = diff;
-  takeSettings = SettingsOnly && SettingsAvailable;
   doCloseX = true; doCloseButton = false; forcePause = true; absorbInputAroundWindow = true; closeOnClickedOutside = false;
  }
  public override Vector2 InitialSize => new Vector2(Math.Min(820f, UI.screenWidth - 40f), Math.Min(760f, UI.screenHeight - 40f));
@@ -250,10 +248,11 @@ internal sealed class Dialog_ModSync : Window {
   }
  }
 
- bool SettingsAvailable => diff.Settings.Any(key => HostSettings(key) != null) || HugsValues.Any();
+ bool SettingsAvailable => diff.Settings.Any(CanApplySettings) || HugsValues.Any();
 
- ModSettingsFile? HostSettings(string key) =>
-  host.Settings.FirstOrDefault(s => Same(s.Key, key) && !string.IsNullOrEmpty(s.Content));
+ ModSettingsFile? HostSettings(string key) => host.Settings.FirstOrDefault(s => Same(s.Key, key));
+
+ bool CanApplySettings(string key) => ModSettingsSync.CanApply(HostSettings(key));
 
  bool Blocked => diff.GameDiffers || diff.Missing.Any(e => FixFor(e) == Fix.Dlc);
 
@@ -274,13 +273,12 @@ internal sealed class Dialog_ModSync : Window {
 
   float by = rect.yMax - 84f;
   if (phase == Phase.Downloading) { DrawDownloads(new Rect(rect.x, by, rect.width, 84f)); return; }
-  if (SettingsAvailable) Widgets.CheckboxLabeled(new Rect(rect.x, by, Math.Min(rect.width, 520f), 26f), CoopUi.T("ModSync.TakeSettings"), ref takeSettings);
   if (problem.Length > 0) { GUI.color = CoopUi.Bad; Widgets.Label(new Rect(rect.x, by + 26f, rect.width, 24f), problem); GUI.color = Color.white; }
   var button = new Rect(rect.xMax - 330f, rect.yMax - 40f, 330f, 40f);
   if (Blocked) {
    GUI.color = CoopUi.Warn; Widgets.Label(new Rect(rect.x, rect.yMax - 36f, rect.width - 340f, 36f), CoopUi.T("ModSync.Blocked")); GUI.color = Color.white;
    Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: false);
-  } else if (Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: !SettingsOnly || HostLanguage != null || (takeSettings && SettingsAvailable))) ConfirmApply();
+  } else if (Widgets.ButtonText(button, CoopUi.T("ModSync.Apply"), active: !SettingsOnly || HostLanguage != null || SettingsAvailable)) ConfirmApply();
   if (Widgets.ButtonText(new Rect(button.x - 170f, button.y, 160f, 40f), CoopUi.T("ModSync.Close"))) Close();
  }
 
@@ -330,7 +328,11 @@ internal sealed class Dialog_ModSync : Window {
   if (diff.OrderDiffers) { Header(CoopUi.T("ModSync.OrderHeader"), CoopUi.Subtle); Line(CoopUi.T("ModSync.OrderLine"), ""); }
   if (diff.Settings.Count > 0) {
    Header(CoopUi.T("ModSync.SettingsHeader", diff.Settings.Count), CoopUi.Subtle);
-   foreach (var key in diff.Settings) Line(SettingsName(key), HostSettings(key) != null ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.SettingsManual"));
+   foreach (var key in diff.Settings) {
+    var settings = HostSettings(key);
+    Line(SettingsName(key), CoopUi.T(settings == null ? "ModSync.SettingsReset"
+     : ModSettingsSync.CanApply(settings) ? "ModSync.SettingsTake" : "ModSync.SettingsManual"));
+   }
   }
   if (diff.Values.Count > 0) {
    Header(CoopUi.T("ModSync.ValuesHeader", diff.Values.Count), CoopUi.Subtle);
@@ -353,13 +355,11 @@ internal sealed class Dialog_ModSync : Window {
 
  void ConfirmApply() {
   settingsConfirmed = false;
-  if (!takeSettings || !SettingsAvailable) { Start(); return; }
-  int count = diff.Settings.Count(key => HostSettings(key) != null) + HugsValues.Count();
+  if (!SettingsAvailable) { Start(); return; }
+  int count = diff.Settings.Count(CanApplySettings) + HugsValues.Count();
   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.SettingsConfirmFirst", count), () => {
-   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.SettingsConfirmFinal"), () => {
-    settingsConfirmed = true;
-    Start();
-   }, true));
+   settingsConfirmed = true;
+   Start();
   }, true));
  }
 
@@ -434,32 +434,31 @@ internal sealed class Dialog_ModSync : Window {
   }
  }
 
- /// <summary>The host's saved settings, written where this computer's game reads them ("Mod_&lt;folder&gt;_&lt;class&gt;.xml").</summary>
+ /// <summary>Apply the host's saved files and clear guest-only files from the active config; this player's
+ /// previous files stay next to them as backups.</summary>
  void WriteSettings() {
-  foreach (var v in HugsValues) ModHooks.ApplySetting?.Invoke(v.Key, v.Value);
+  Session.CollectSettings(out var localFiles, out _);
   foreach (var key in diff.Settings) {
-   var s = HostSettings(key);
-   if (s == null) continue;
-   int slash = s.Key.IndexOf('/');
-   if (slash < 0) continue;
-   var mod = Installed(new ModEntry { Id = s.Key.Substring(0, slash), Workshop = host.Mods.FirstOrDefault(m => ModListDiff.Normalize(m.Id) == ModListDiff.Normalize(s.Key.Substring(0, slash)))?.Workshop ?? 0 });
-   if (mod == null) continue;
-   string file = Path.Combine(GenFilePaths.ConfigFolderPath, GenText.SanitizeFilename("Mod_" + mod.FolderName + "_" + s.Key.Substring(slash + 1) + ".xml"));
-   string temp = file + "." + Guid.NewGuid().ToString("N") + ".tmp";
-   try {
-    byte[] bytes = Convert.FromBase64String(s.Content);
-    using (var sha = System.Security.Cryptography.SHA256.Create()) {
-     string hash = BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
-     if (!hash.StartsWith(s.Hash, StringComparison.OrdinalIgnoreCase) || s.Hash.Length != 12)
-      throw new InvalidDataException("Host settings checksum mismatch for " + s.Key);
+   var settings = HostSettings(key);
+   if (!ModSettingsSync.CanApply(settings)) continue;
+   if (settings == null) {
+    // Use only paths RimWorld actually reads for loaded mods on this machine.
+    foreach (var local in localFiles.Where(entry => Same(entry.Key, key))) {
+     var backup = ModSettingsSync.Apply(local.Value, null);
+     if (backup != null) Log.Message("[RimCoop] Reset guest-only settings " + key + "; backup: " + backup);
     }
-    File.WriteAllBytes(temp, bytes);
-    if (File.Exists(file)) File.Replace(temp, file, null);
-    else File.Move(temp, file);
-   } finally {
-    if (File.Exists(temp)) File.Delete(temp);
+    continue;
    }
+
+   int slash = settings.Key.IndexOf('/');
+   if (slash < 0) continue;
+   var mod = Installed(new ModEntry { Id = settings.Key.Substring(0, slash), Workshop = host.Mods.FirstOrDefault(m => Same(m.Id, settings.Key.Substring(0, slash)))?.Workshop ?? 0 });
+   if (mod == null) continue;
+   string file = Path.Combine(GenFilePaths.ConfigFolderPath, GenText.SanitizeFilename("Mod_" + mod.FolderName + "_" + settings.Key.Substring(slash + 1) + ".xml"));
+   var previous = ModSettingsSync.Apply(file, settings);
+   if (previous != null) Log.Message("[RimCoop] Took the host's settings " + key + "; backup of yours: " + previous);
   }
+  foreach (var v in HugsValues) ModHooks.ApplySetting?.Invoke(v.Key, v.Value);
  }
 }
 }

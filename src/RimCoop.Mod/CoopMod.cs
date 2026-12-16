@@ -165,7 +165,7 @@ public static partial class Session {
   foreach(var f in LocalModList.Settings){try{var b=ModListWire.EncodeSettingsFile(f);if(b!=null)frames.Add(b);}catch{}}
   return frames;
  }
- static void CollectSettings(out List<KeyValuePair<string,string>> settings,out List<KeyValuePair<string,string>> values){
+ internal static void CollectSettings(out List<KeyValuePair<string,string>> settings,out List<KeyValuePair<string,string>> values){
   settings=new List<KeyValuePair<string,string>>();
   foreach(var handle in LoadedModManager.ModHandles){
    if(handle is CoopMod||handle.Content==null||ModListDiff.HasPersonalSettings(handle.Content.PackageId))continue;

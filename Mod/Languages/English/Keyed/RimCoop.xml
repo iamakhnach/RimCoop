@@ -379,12 +379,11 @@
   <RimCoop.ModSync.OrderLine>Your mods are in another order: it will be set like the host's.</RimCoop.ModSync.OrderLine>
   <RimCoop.ModSync.SettingsHeader>Mod settings ({0})</RimCoop.ModSync.SettingsHeader>
   <RimCoop.ModSync.SettingsTake>Can be copied from the host’s settings file.</RimCoop.ModSync.SettingsTake>
+  <RimCoop.ModSync.SettingsReset>Reset the local file because the host has none. A backup will stay in the settings folder.</RimCoop.ModSync.SettingsReset>
   <RimCoop.ModSync.SettingsManual>Open this mod's settings and set them like the host's.</RimCoop.ModSync.SettingsManual>
   <RimCoop.ModSync.ValuesHeader>Single settings ({0})</RimCoop.ModSync.ValuesHeader>
   <RimCoop.ModSync.ValueHost>The host has: {0}. Change it in the mod's settings.</RimCoop.ModSync.ValueHost>
-  <RimCoop.ModSync.SettingsConfirmFirst>Use the host’s mod settings? The host’s files will be written for {0} differing settings entries. Your previous settings in those files will be removed when they are replaced.</RimCoop.ModSync.SettingsConfirmFirst>
-  <RimCoop.ModSync.SettingsConfirmFinal>Final confirmation. RimCoop cannot restore the previous settings in the replaced files. After syncing, the game will restart and try to rejoin. Continue?</RimCoop.ModSync.SettingsConfirmFinal>
-  <RimCoop.ModSync.TakeSettings>Also take the host's mod settings</RimCoop.ModSync.TakeSettings>
+  <RimCoop.ModSync.SettingsConfirmFirst>Apply the host’s mod settings for {0} differing entries? RimCoop will copy the available host files and keep your previous settings files as backups (*.bak) next to them. The game will then restart and try to rejoin.</RimCoop.ModSync.SettingsConfirmFirst>
   <RimCoop.ModSync.Apply>Match the host and restart</RimCoop.ModSync.Apply>
   <RimCoop.ModSync.Close>Close</RimCoop.ModSync.Close>
   <RimCoop.ModSync.Cancel>Cancel</RimCoop.ModSync.Cancel>

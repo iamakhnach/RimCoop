@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Net;
 using System.Net.Sockets;
 using RimCoop.Core;
@@ -447,6 +448,68 @@ Check("mod lists roundtrip and their differences are named",()=>{
  Assert(d.Settings.SequenceEqual(new[]{"a.b/AMod"})&&d.Values.Count==1&&!d.Same);
  mine.Game="1.6.1";Assert(ModListDiff.Compare(host,mine).GameDiffers);
  Assert(ModListDiff.Normalize(" Brrainz.Harmony_steam ")=="brrainz.harmony");
+});
+Check("sync backs up guest-only settings and the next join is accepted", () => {
+ var root = Directory.CreateTempSubdirectory("rimcoop-settings-");
+ try {
+  const string key = "a.b/Settings";
+  string path = Path.Combine(root.FullName, "Mod_ab_Settings.xml");
+  File.WriteAllText(path, "<guest/>");
+  var files = new[] { new KeyValuePair<string, string>(key, path) };
+  var packs = new[] { new ContentPack { Id = "a.b", Root = root.FullName, Official = true } };
+  string Fingerprint(IEnumerable<KeyValuePair<string, string>> settings) =>
+   CompatibilityHash.Compute("", packs, root.FullName, "1.7", settingsFiles: settings);
+
+  var host = new ModListInfo();
+  host.Mods.Add(new ModEntry { Id = "a.b" });
+  var guest = ModListWire.Decode(ModListWire.Encode(host));
+  guest.Settings.Add(new ModSettingsFile { Key = key, Hash = "123456789012" });
+  Assert(ModListDiff.Compare(host, guest).Settings.SequenceEqual(new[] { key }));
+
+  var reserve = new TcpListener(IPAddress.Loopback, 0);
+  reserve.Start();
+  int port = ((IPEndPoint)reserve.LocalEndpoint).Port;
+  reserve.Stop();
+  using var listener = new Listener("127.0.0.1", port, "room", Fingerprint(Array.Empty<KeyValuePair<string, string>>())) {
+   ModList = ModListWire.Encode(host)
+  };
+  try {
+   using var refused = Listener.Connect("127.0.0.1", port, "room", Fingerprint(files));
+   Assert(false);
+  } catch (JoinRefusedException e) {
+   Assert(e.Code == Wire.RefuseMods);
+   host = ModListWire.Decode(e.Extra);
+  }
+
+  var unavailable = new ModSettingsFile { Key = key, Hash = "123456789012" };
+  Assert(!ModSettingsSync.CanApply(unavailable));
+  Assert(ModSettingsSync.Apply(path, unavailable) == null && File.ReadAllText(path) == "<guest/>");
+
+  var hostFile = host.Settings.SingleOrDefault(settings => settings.Key == key);
+  Assert(ModSettingsSync.CanApply(hostFile));
+  string? backup = ModSettingsSync.Apply(path, hostFile);
+  Assert(!File.Exists(path) && backup != null && File.ReadAllText(backup) == "<guest/>");
+  Assert(ModSettingsSync.Apply(path, hostFile) == null);
+  using var joined = Listener.Connect("127.0.0.1", port, "room", Fingerprint(files));
+  Assert(joined.Connected);
+ } finally {
+  root.Delete(recursive: true);
+ }
+});
+Check("taking the host's settings keeps a backup of the player's file", () => {
+ var root = Directory.CreateTempSubdirectory("rimcoop-settings-");
+ try {
+  string path = Path.Combine(root.FullName, "Mod_ab_Settings.xml");
+  File.WriteAllText(path, "<guest/>");
+  var bytes = Encoding.UTF8.GetBytes("<host/>");
+  var host = new ModSettingsFile { Key = "a.b/Settings", Hash = Convert.ToHexString(SHA256.HashData(bytes)).Substring(0, 12), Content = Convert.ToBase64String(bytes) };
+  string? backup = ModSettingsSync.Apply(path, host);
+  Assert(File.ReadAllText(path) == "<host/>" && backup != null && File.ReadAllText(backup) == "<guest/>");
+  File.Delete(path);
+  Assert(ModSettingsSync.Apply(path, host) == null && File.ReadAllText(path) == "<host/>");
+ } finally {
+  root.Delete(recursive: true);
+ }
 });
 Check("refusals name their reason and carry the host's mod list",()=>{
  var r=Wire.ReadRefusal(Wire.Refusal(Wire.RefuseMods,"",new byte[]{1,2,3}));Assert(r.Code==Wire.RefuseMods&&r.Extra.Length==3);

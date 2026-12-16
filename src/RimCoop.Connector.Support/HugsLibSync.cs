@@ -56,6 +56,8 @@ internal static class HugsLibSync {
   return result;
  }
 
+ static bool backedUp;
+
  /// <summary>Puts the host's element into this player's file (an empty value removes the element).</summary>
  internal static void Apply(string key, string value) {
   string name = key.Substring(Prefix.Length);
@@ -71,7 +73,12 @@ internal static class HugsLibSync {
   string temp = FilePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
   try {
    doc.Save(temp);
-   if (File.Exists(FilePath)) File.Replace(temp, FilePath, null); else File.Move(temp, FilePath);
+   if (!File.Exists(FilePath)) File.Move(temp, FilePath);
+   else {
+    // One copy of the player's own file, made before the first change (the game restarts after the sync).
+    File.Replace(temp, FilePath, backedUp ? null : FilePath + "." + Guid.NewGuid().ToString("N") + ".bak");
+    backedUp = true;
+   }
   } finally { if (File.Exists(temp)) File.Delete(temp); }
  }
 }
