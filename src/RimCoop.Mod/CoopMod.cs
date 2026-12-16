@@ -362,7 +362,7 @@ public static partial class Session {
       if(frame.Kind==Kind.MapRequest){if(frame.Payload.Length!=0)throw new InvalidDataException("Invalid map request");publishers[p].Recover();transfers.Remove(p);continue;}
       if(frame.Kind!=Kind.Command){p.Dispose();break;}
       var intent=IntentWire.Decode(frame.Payload);
-      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent);
+      bool allowed=AuthorityPolicy.Allows(intent,AllowControl,AllowOrders,AllowBuild)&&DevTools.GuestMay(intent)&&ModHooks.GuestMayCall?.Invoke(intent)!=false;
       ClearReplies();
       var outcome=ledgers[p].Execute(intent,allowed,worldBusy?0:Find.TickManager.TicksGame,c=>worldBusy?"Host is saving or loading; issue a new order afterwards":LockstepEnqueueRemote(p,c));
       if(outcome.ProtocolViolation)throw new InvalidDataException(outcome.Reason);

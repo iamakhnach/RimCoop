@@ -69,6 +69,18 @@ internal static partial class MpBridge {
   ModSupport.Register(MethodKind, ApplyMethod);
   ModSupport.Register(FieldKind, ApplyField);
   ModSupport.Register(DelegateKind, ApplyDelegate);
+  ModHooks.GuestMayCall = GuestMayCall;
+ }
+
+ static bool GuestMayCall(Intent c) {
+  if (c.Action != ActionKind.Dialog || c.Value != (int)DialogSync.Op.Mod) return true;
+  string key = c.Stuff.Split('\u001f')[0];
+  bool debugAllowed = DevTools.GuestAccess == DevTools.Everyone;
+  if (c.Def == FieldKind) return !fields.TryGetValue(key, out var field) || !field.HostOnly;
+  CallRegistration? call = null;
+  if (c.Def == MethodKind && methodsByKey.TryGetValue(key, out var method)) call = method;
+  if (c.Def == DelegateKind && delegatesByKey.TryGetValue(key, out var lambda)) call = lambda;
+  return call == null || !call.HostOnly && (!call.DebugOnly || debugAllowed);
  }
 
  /// <summary>

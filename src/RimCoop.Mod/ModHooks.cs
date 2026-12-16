@@ -41,6 +41,10 @@ internal static class ModHooks {
  internal static Func<ModMetaData, (ModCompatStatus Status, Color Color)?>? Compat;
  internal static Action? OpenCatalog;
 
+ /// <summary>Host: false when a guest's synchronized mod call is one the mod leaves to the host or to debugging.
+ /// The mod's own checks run where the button is pressed, which a changed client can skip.</summary>
+ internal static Func<RimCoop.Core.Intent, bool>? GuestMayCall;
+
  // ---- editor mods ----
  internal static Func<bool>? EditorPresent, EditorOpen;
  internal static Action? CloseEditors;
