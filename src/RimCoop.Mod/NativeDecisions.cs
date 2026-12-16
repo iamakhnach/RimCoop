@@ -182,6 +182,9 @@ public sealed class RimCoopSettings : ModSettings {
  public bool modClassic;
  /// <summary>One line per mod in the mod window.</summary>
  public bool modCompact;
+ /// <summary>The player's marks on mods, by package id.</summary>
+ public List<string> modFavorites = new List<string>();
+ public Dictionary<string, string> modTags = new Dictionary<string, string>(), modNotes = new Dictionary<string, string>();
  public int modSort;
  /// <summary>Host: friends can join through Steam / by IP address (at least one stays on).</summary>
  public bool allowSteam = true, allowIp = true;
@@ -224,6 +227,12 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref modSort,"modSort",0);
   Scribe_Values.Look(ref modClassic,"modClassic",false);
   Scribe_Values.Look(ref modCompact,"modCompact",false);
+  Scribe_Collections.Look(ref modFavorites, "modFavorites", LookMode.Value);
+  Scribe_Collections.Look(ref modTags, "modTags", LookMode.Value, LookMode.Value);
+  Scribe_Collections.Look(ref modNotes, "modNotes", LookMode.Value, LookMode.Value);
+  modFavorites ??= new List<string>();
+  modTags ??= new Dictionary<string, string>();
+  modNotes ??= new Dictionary<string, string>();
   Scribe_Values.Look(ref desyncLogs, "desyncLogs", true);
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);

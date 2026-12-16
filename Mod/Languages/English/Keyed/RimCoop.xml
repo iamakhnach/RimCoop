@@ -1052,6 +1052,14 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Chip.Favorite>Favourites {0}</RimCoop.ModList.Chip.Favorite>
+  <RimCoop.ModList.Show.Favorite>Favourites</RimCoop.ModList.Show.Favorite>
+  <RimCoop.ModList.Favorite>Add to favourites</RimCoop.ModList.Favorite>
+  <RimCoop.ModList.Unfavorite>In favourites</RimCoop.ModList.Unfavorite>
+  <RimCoop.ModList.EditNotes>Tags and note…</RimCoop.ModList.EditNotes>
+  <RimCoop.ModList.TagsField>Tags (comma separated). Search: tag:name</RimCoop.ModList.TagsField>
+  <RimCoop.ModList.NoteField>Note</RimCoop.ModList.NoteField>
+  <RimCoop.ModList.Save>Save</RimCoop.ModList.Save>
   <RimCoop.ModList.Compact>Compact rows</RimCoop.ModList.Compact>
   <RimCoop.ModList.Chip.Duplicates>Duplicates {0}</RimCoop.ModList.Chip.Duplicates>
   <RimCoop.ModList.Show.Duplicates>Duplicates</RimCoop.ModList.Show.Duplicates>

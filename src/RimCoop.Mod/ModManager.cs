@@ -41,12 +41,12 @@ internal static class ModManager {
  static readonly Dictionary<ModMetaData, ModSearchHit> hits = new Dictionary<ModMetaData, ModSearchHit>();
  static readonly Dictionary<ModMetaData, bool> code = new Dictionary<ModMetaData, bool>();
 
- enum Show { Workshop, Local, Official, Problems, Duplicates, OtherVersion, Recent, WithCode, WithoutCode, Marked, Unmarked }
+ enum Show { Favorite, Workshop, Local, Official, Problems, Duplicates, OtherVersion, Recent, WithCode, WithoutCode, Marked, Unmarked }
  static readonly HashSet<Show> filters = new HashSet<Show>();
  enum Order { Default, Name, Author, Added, Updated }
  static Order Sorting => (Order)Mathf.Clamp(RimCoopSettings.Current.modSort, 0, (int)Order.Updated);
 
- static readonly Show[] chips = { Show.Workshop, Show.Local, Show.Problems, Show.Duplicates, Show.Recent, Show.Marked };
+ static readonly Show[] chips = { Show.Favorite, Show.Workshop, Show.Local, Show.Problems, Show.Duplicates, Show.Recent, Show.Marked };
  // Ids installed more than once: a local copy beside the Workshop one.
  static readonly HashSet<string> twice = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
  static readonly Dictionary<Show, int> counts = new Dictionary<Show, int>();
@@ -61,7 +61,7 @@ internal static class ModManager {
 
  static ModSearchDoc Doc(ModMetaData m) {
   if (!docs.TryGetValue(m, out var doc)) docs[m] = doc = new ModSearchDoc(m.Name, m.AuthorsString, m.PackageIdPlayerFacing, m.Description,
-   string.Join(" ", m.Dependencies.Select(d => d.displayName + " " + d.packageId)));
+   string.Join(" ", m.Dependencies.Select(d => d.displayName + " " + d.packageId)), ModNotes.Tags(m) + " " + ModNotes.Note(m));
   return doc;
  }
 
@@ -89,6 +89,7 @@ internal static class ModManager {
  static bool Problem(ModMetaData m) => !m.VersionCompatible || m.Active && Warnings?.GetValue(null) is Dictionary<string, string> w && w.TryGetValue(m.PackageId, out var text) && !text.NullOrEmpty();
 
  static bool Is(ModMetaData m, Show show) => show switch {
+  Show.Favorite => ModNotes.Favorite(m),
   Show.Workshop => !m.Official && m.Source == ContentSource.SteamWorkshop,
   Show.Local => !m.Official && m.Source != ContentSource.SteamWorkshop,
   Show.Problems => Problem(m),
@@ -103,6 +104,7 @@ internal static class ModManager {
   // Sources add to each other; every other filter narrows.
   bool anySource = filters.Contains(Show.Workshop) || filters.Contains(Show.Local) || filters.Contains(Show.Official);
   if (anySource && !filters.Contains(m.Official ? Show.Official : m.Source == ContentSource.SteamWorkshop ? Show.Workshop : Show.Local)) return false;
+  if (filters.Contains(Show.Favorite) && !ModNotes.Favorite(m)) return false;
   if (filters.Contains(Show.Problems) && !Problem(m)) return false;
   if (filters.Contains(Show.Duplicates) && !twice.Contains(m.PackageIdNonUnique)) return false;
   if (filters.Contains(Show.OtherVersion) && m.VersionCompatible) return false;
@@ -329,13 +331,22 @@ internal static class ModManager {
    if (RimCoopSettings.Current.modPreviews) {
     var thumb = Compact ? new Rect(r.x, r.y + 3f, CompactThumb, r.height - 6f) : new Rect(r.x, r.y + 6f, ThumbWidth, r.height - 12f);
     ModThumbnails.Draw(thumb, mod);
+    if (ModNotes.Favorite(mod)) Star(new Rect(thumb.x, thumb.y, 18f, 18f));
     if (Widgets.ButtonInvisible(thumb)) ClickPicture(__instance, mod);
     r.xMin += thumb.width + 8f;
-   }
+   } else if (ModNotes.Favorite(mod)) { Star(new Rect(r.x, r.y + (r.height - 18f) / 2f, 18f, 18f)); r.xMin += 22f; }
    __state.Text = r.x;
    r.xMin -= GameIcon;
    // A compact card has one line, so the search's tag stands beside the name.
    if (Compact && hits.ContainsKey(mod)) r.width -= TagWidth;
+  }
+
+  static void Star(Rect r) {
+   var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
+   ModTheme.Fill(r, ModTheme.Amber, 4f);
+   Verse.Text.Font = GameFont.Small; Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ModTheme.OnAmber;
+   Widgets.Label(r, "★");
+   Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color;
   }
 
   // The picture is outside the game's clickable line: it selects the same way.
@@ -487,6 +498,27 @@ internal static class ModManager {
    TooltipHandler.TipRegion(id, T("CopyId"));
    if (Widgets.ButtonInvisible(id)) GUIUtility.systemCopyBuffer = mod.PackageId;
    y += 24f;
+
+   // The player's own marks.
+   Verse.Text.Font = GameFont.Small; Verse.Text.WordWrap = false;
+   bool favorite = ModNotes.Favorite(mod);
+   float half = (r.width - 6f) / 2f;
+   if (ModTheme.Flat(new Rect(r.x, y, half, 28f), T(favorite ? "Unfavorite" : "Favorite"), favorite)) { ModNotes.Toggle(mod); Changed(page); }
+   if (ModTheme.Flat(new Rect(r.x + half + 6f, y, half, 28f), T("EditNotes"))) Find.WindowStack.Add(new ModNotes.Editor(mod, () => { docs.Remove(mod); Changed(page); }));
+   y += 34f;
+   string tags = ModNotes.Tags(mod), note = ModNotes.Note(mod);
+   if (tags.Length + note.Length > 0) {
+    string mine = (tags.Length > 0 ? "# " + tags : "") + (tags.Length > 0 && note.Length > 0 ? "\n" : "") + note;
+    Verse.Text.Anchor = TextAnchor.UpperLeft; Verse.Text.WordWrap = true;
+    float tall = Mathf.Min(Verse.Text.CalcHeight(mine, r.width - 16f) + 10f, 76f);
+    var box = new Rect(r.x, y, r.width, tall);
+    ModTheme.Fill(box, ModTheme.Card);
+    GUI.color = ModTheme.Amber;
+    Widgets.Label(box.ContractedBy(8f, 5f), mine);
+    TooltipHandler.TipRegion(box, mine);
+    y += tall + 4f;
+   }
+   Verse.Text.Font = GameFont.Small;
 
    // What stands in the way: the game's warnings, then what the mod needs and lacks (a click acts, as in the game).
    Verse.Text.WordWrap = true;
