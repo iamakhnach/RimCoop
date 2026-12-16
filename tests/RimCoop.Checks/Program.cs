@@ -12,6 +12,15 @@ void Assert(bool value){if(!value)throw new Exception("Assertion failed");}
 void Reject(Action action){try{action();}catch(InvalidDataException){return;}catch(JoinRefusedException){return;}catch(ProtocolMismatchException){return;}catch(EndOfStreamException){return;}throw new Exception("Malformed data accepted");}
 Frame F(Kind k,byte[] data)=>new Frame{Kind=k,Sequence=1,Payload=data};
 byte[] Encode(Frame f){using var s=new MemoryStream();Wire.Write(s,f);return s.ToArray();}
+Check("mod starts: newest first, a list once, the newest other",()=>{
+ var lines=ModStarts.Add(new string[0],"1",new[]{"a","b"});
+ lines=ModStarts.Add(lines,"2",new[]{"a"});
+ lines=ModStarts.Add(lines,"3",new[]{"A","B"});
+ Assert(lines.Count==2&&lines[0]=="3|A,B"&&ModStarts.Other(lines,new[]{"a","b"}) is {When:"2"});
+ Assert(ModStarts.Other(ModStarts.Add(new string[0],"1",new[]{"a"}),new[]{"a"})==null);
+ for(int i=0;i<9;i++)lines=ModStarts.Add(lines,"x",new[]{"m"+i});
+ Assert(lines.Count==ModStarts.Kept);
+});
 Check("mod search: fields, typos, layout, initials, exclusions",()=>{
  var doc=new ModSearchDoc("Vanilla Furniture Expanded","Oskar Potocki, Taranchuk","vanillaexpanded.vfecore","Добавляет много мебели: столы, стулья и ёлку.");
  ModSearchHit Hit(string q){Assert(new ModSearch(q).Match(doc,out var h));return h;}

@@ -1052,6 +1052,11 @@
   <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Restore>Restore the list of the start at {0}…</RimCoop.ModList.Restore>
+  <RimCoop.ModList.RestoreNone>Earlier starts had this same list</RimCoop.ModList.RestoreNone>
+  <RimCoop.ModList.RestoreAsk>Restore the mods the game started with at {0}? This will change:</RimCoop.ModList.RestoreAsk>
+  <RimCoop.ModList.LoadAsk>Load this mod list? This will change:</RimCoop.ModList.LoadAsk>
+  <RimCoop.ModList.Missing>Not installed: {0}</RimCoop.ModList.Missing>
   <RimCoop.ModList.Chip.Favorite>Favourites {0}</RimCoop.ModList.Chip.Favorite>
   <RimCoop.ModList.Show.Favorite>Favourites</RimCoop.ModList.Show.Favorite>
   <RimCoop.ModList.Favorite>Add to favourites</RimCoop.ModList.Favorite>

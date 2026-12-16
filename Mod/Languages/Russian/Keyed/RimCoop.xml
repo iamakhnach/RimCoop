@@ -1052,6 +1052,11 @@
   <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
   <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
   <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Restore>Вернуть сборку запуска {0}…</RimCoop.ModList.Restore>
+  <RimCoop.ModList.RestoreNone>Прошлые запуски были с этой же сборкой</RimCoop.ModList.RestoreNone>
+  <RimCoop.ModList.RestoreAsk>Вернуть моды, с которыми игра запускалась {0}? Изменится:</RimCoop.ModList.RestoreAsk>
+  <RimCoop.ModList.LoadAsk>Загрузить список модов? Изменится:</RimCoop.ModList.LoadAsk>
+  <RimCoop.ModList.Missing>Не установлено: {0}</RimCoop.ModList.Missing>
   <RimCoop.ModList.Chip.Favorite>Избранные {0}</RimCoop.ModList.Chip.Favorite>
   <RimCoop.ModList.Show.Favorite>Избранные</RimCoop.ModList.Show.Favorite>
   <RimCoop.ModList.Favorite>В избранное</RimCoop.ModList.Favorite>

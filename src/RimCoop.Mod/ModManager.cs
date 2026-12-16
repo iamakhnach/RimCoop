@@ -211,7 +211,10 @@ internal static class ModManager {
     selected.AddRange(shown.Where(m => !m.Official));
     if (selected.Count > 0) Primary?.SetValue(page, selected[0]);
    }
+   var start = ModLastStart.Previous;
    Find.WindowStack.Add(new FloatMenu(new List<FloatMenuOption> {
+    // Disabled when every remembered start had the list that is shown now.
+    new FloatMenuOption(start is { } s ? T("Restore", s.When) : T("RestoreNone"), start == null ? null : () => ModLastStart.Restore(page)),
     new FloatMenuOption(T("SelectDisabled"), () => Take(InactiveShown)),
     new FloatMenuOption(T("SelectEnabled"), () => Take(ActiveShown)),
     new FloatMenuOption(T("SelectNone"), () => (Selected?.GetValue(page) as List<ModMetaData>)?.Clear()),
