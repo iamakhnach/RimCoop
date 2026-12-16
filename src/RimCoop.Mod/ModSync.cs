@@ -310,7 +310,7 @@ internal sealed class Dialog_ModSync : Window {
    foreach (var e in diff.Missing) {
     string note = FixFor(e) switch {
      Fix.Enable => CoopUi.T("ModSync.WillEnable"),
-     Fix.Download => CoopUi.T("ModSync.WillDownload"),
+     Fix.Download => CoopUi.T("ModSync.WillDownload") + " " + WorkshopPage(e.Workshop),
      Fix.Dlc => CoopUi.T("ModSync.NeedDlc"),
      _ => e.Workshop != 0 ? CoopUi.T("ModSync.NeedSteam", e.Workshop.ToString()) : CoopUi.T("ModSync.NeedFiles"),
     };
@@ -321,7 +321,7 @@ internal sealed class Dialog_ModSync : Window {
    Header(CoopUi.T("ModSync.DifferentHeader", diff.Different.Count), CoopUi.Warn);
    foreach (var (h, m) in diff.Different) {
     string versions = h.Version.Length > 0 || m.Version.Length > 0 ? CoopUi.T("ModSync.Versions", Or(h.Version), Or(m.Version)) + " " : "";
-    string note = h.Workshop != 0 && Steam ? CoopUi.T("ModSync.WillUpdate") : CoopUi.T("ModSync.NeedSameFiles");
+    string note = h.Workshop != 0 && Steam ? CoopUi.T("ModSync.WillUpdate") + " " + WorkshopPage(h.Workshop) : CoopUi.T("ModSync.NeedSameFiles");
     Line(Label(h), versions + note);
    }
   }
@@ -348,7 +348,8 @@ internal sealed class Dialog_ModSync : Window {
  static string Or(string v) => v.Length > 0 ? v : "?";
  static string LocalVersion() => VersionControl.CurrentVersionString;
  static bool Same(string a, string b) => ModListDiff.Normalize(a.Split('/')[0]) == ModListDiff.Normalize(b.Split('/')[0]) && a.Substring(a.IndexOf('/') + 1) == b.Substring(b.IndexOf('/') + 1);
- static string Label(ModEntry e) => e.Name.Length > 0 && e.Name != e.Id ? e.Name : e.Id;
+ // The host's words: no rich text tags, which could hide or restyle what is shown.
+ static string Label(ModEntry e) => CoopChat.Clean(e.Name.Length > 0 && e.Name != e.Id ? e.Name : e.Id);
  string SettingsName(string key) {
   string id = key.Split('/')[0];
   var mod = host.Mods.FirstOrDefault(m => ModListDiff.Normalize(m.Id) == ModListDiff.Normalize(id)) ?? Session.LocalModList?.Mods.FirstOrDefault(m => ModListDiff.Normalize(m.Id) == ModListDiff.Normalize(id));
@@ -357,7 +358,17 @@ internal sealed class Dialog_ModSync : Window {
 
  // ---- syncing ----
 
+ static string WorkshopPage(ulong id) => "steamcommunity.com/sharedfiles/filedetails/?id=" + id;
+
+ /// <summary>A mod is a program, and the host chooses which ones are downloaded: the player sees each page first.</summary>
  void ConfirmApply() {
+  var fetched = !Steam ? new List<ModEntry>() : diff.Missing.Where(e => FixFor(e) == Fix.Download).Concat(diff.Different.Select(d => d.Item1).Where(h => h.Workshop != 0)).ToList();
+  if (fetched.Count == 0) { ConfirmSettings(); return; }
+  string list = string.Join("\n", fetched.Select(e => Label(e) + " — " + WorkshopPage(e.Workshop)));
+  Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.DownloadConfirm", list), ConfirmSettings, true));
+ }
+
+ void ConfirmSettings() {
   settingsConfirmed = false;
   if (!SettingsAvailable) { Start(); return; }
   int count = diff.Settings.Count(CanApplySettings) + HugsValues.Count();

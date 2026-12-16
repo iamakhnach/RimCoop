@@ -372,6 +372,7 @@
   <RimCoop.ModSync.DifferentHeader>Another mod version ({0})</RimCoop.ModSync.DifferentHeader>
   <RimCoop.ModSync.Versions>Host's version: {0}, yours: {1}.</RimCoop.ModSync.Versions>
   <RimCoop.ModSync.WillUpdate>It will be updated from the Steam Workshop. If the versions still differ afterwards, the host should update this mod too.</RimCoop.ModSync.WillUpdate>
+  <RimCoop.ModSync.DownloadConfirm>The host asks to download from the Steam Workshop:\n{0}\n\nA mod is a program: it can do on this computer anything the game can. The host sent these names, so check each page address. Download and enable them?</RimCoop.ModSync.DownloadConfirm>
   <RimCoop.ModSync.NeedSameFiles>The mod's files differ. Get the same version from the host (its folder in Mods).</RimCoop.ModSync.NeedSameFiles>
   <RimCoop.ModSync.ExtraHeader>Extra mods ({0})</RimCoop.ModSync.ExtraHeader>
   <RimCoop.ModSync.WillDisable>The host does not use it: it will be turned off (not deleted).</RimCoop.ModSync.WillDisable>
