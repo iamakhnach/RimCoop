@@ -24,7 +24,7 @@ internal static class ChatUi {
   return Palette[sum % Palette.Length];
  }
 
- const float Stripe = 3f, PadX = 10f, PadY = 4f, Head = 20f;
+ const float Stripe = 3f, PadX = 10f, PadY = 5f, Head = 20f, ClockW = 42f, Indent = 22f;
 
  static bool Starts(IList<Message> m, int i) => i == 0 || m[i - 1].Author != m[i].Author || m[i - 1].Mine != m[i].Mine;
 
@@ -41,8 +41,8 @@ internal static class ChatUi {
   var heights = new float[messages.Count];
   float total = 0f;
   for (int i = 0; i < messages.Count; i++) {
-   heights[i] = Text.CalcHeight(messages[i].Text, width - Stripe - 2f * PadX) + 2f * PadY + (Starts(messages, i) ? Head : 0f);
-   total += heights[i] + (i == 0 ? 0f : Starts(messages, i) ? 7f : 2f);
+   heights[i] = Text.CalcHeight(messages[i].Text, width - Indent - Stripe - 2f * PadX - ClockW) + 2f * PadY + (Starts(messages, i) ? Head : 0f);
+   total += heights[i] + (i == 0 ? 0f : Starts(messages, i) ? 9f : 2f);
   }
   float height = Math.Max(area.height, total), bottom = Math.Max(0f, height - area.height);
   if (follow) { scroll.y = bottom; seen = stamp; }
@@ -55,8 +55,8 @@ internal static class ChatUi {
   float y = height - total;
   for (int i = 0; i < messages.Count; i++) {
    bool starts = Starts(messages, i);
-   if (i > 0) y += starts ? 7f : 2f;
-   var row = new Rect(0f, y, width, heights[i]);
+   if (i > 0) y += starts ? 9f : 2f;
+   var row = messages[i].Mine ? new Rect(Indent, y, width - Indent, heights[i]) : new Rect(0f, y, width - Indent, heights[i]);
    y += heights[i];
    // Only the rows in view are drawn: the history keeps hundreds of messages.
    if (row.yMax < scroll.y || row.y > scroll.y + area.height) continue;
@@ -64,19 +64,20 @@ internal static class ChatUi {
    var color = ColorOf(m.Author, m.Mine);
    Widgets.DrawBoxSolid(row, m.Mine ? new Color(color.r, color.g, color.b, 0.13f) : new Color(1f, 1f, 1f, 0.055f));
    Widgets.DrawBoxSolid(new Rect(row.x, row.y, Stripe, row.height), color);
-   float x = row.x + Stripe + PadX, inner = width - Stripe - 2f * PadX, top = row.y + PadY;
+   float x = row.x + Stripe + PadX, inner = row.width - Stripe - 2f * PadX, top = row.y + PadY;
+   if (m.Clock.Length > 0) {
+    // The time is on every message, not only on the first of a run.
+    Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle; Text.Anchor = TextAnchor.UpperRight;
+    Widgets.Label(new Rect(x, top + (starts ? 2f : 0f), inner, 18f), m.Clock);
+    Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+   }
    if (starts) {
     GUI.color = color;
-    Widgets.Label(new Rect(x, top, inner - 50f, 22f), m.Author.Truncate(inner - 50f));
-    if (m.Clock.Length > 0) {
-     Text.Font = GameFont.Tiny; GUI.color = CoopUi.Subtle; Text.Anchor = TextAnchor.UpperRight;
-     Widgets.Label(new Rect(x, top + 2f, inner, 18f), m.Clock);
-     Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft;
-    }
+    Widgets.Label(new Rect(x, top, inner - ClockW, 22f), m.Author.Truncate(inner - ClockW));
     GUI.color = Color.white;
     top += Head;
    }
-   Widgets.Label(new Rect(x, top, inner, row.yMax - top), m.Text);
+   Widgets.Label(new Rect(x, top, inner - ClockW, row.yMax - top), m.Text);
   }
   Widgets.EndScrollView();
   follow = scroll.y >= bottom - 4f;

@@ -202,7 +202,7 @@ internal sealed class Dialog_CoopChat : Window {
  int recall = -1;
  readonly List<ChatUi.Message> messages = new List<ChatUi.Message>();
  public override Vector2 InitialSize => new Vector2(560f, 400f);
- public Dialog_CoopChat() { closeOnClickedOutside = true; doCloseX = true; absorbInputAroundWindow = false; preventCameraMotion = false; forcePause = false; draggable = true; resizeable = true; }
+ public Dialog_CoopChat() { closeOnClickedOutside = true; closeOnAccept = false; doCloseX = true; absorbInputAroundWindow = false; preventCameraMotion = false; forcePause = false; draggable = true; resizeable = true; }
  protected override void SetInitialSizeAndPosition() { windowRect = new Rect(12f, UI.screenHeight - InitialSize.y - 80f, InitialSize.x, InitialSize.y); }
 
  public override void DoWindowContents(Rect inRect) {
