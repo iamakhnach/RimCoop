@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Keela kõik modid</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Kas keelata kõik modid? Mäng koos lisadega, Harmony ja Mod Window Redux jäävad aktiivseks. Muudatus salvestatakse alles pärast valikut „Salvesta ja sulge”.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Värskenda</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Loe installitud modid uuesti sisse: uued tellimused ilmuvad ilma taaskäivitamiseta</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Loend värskendatud, uusi mode: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Loend värskendatud, uusi mode pole. Kui Steam veel alla laadib, proovi hiljem uuesti</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Laadi sõltuvused alla ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Sõltuvusi pole Workshopis saadaval</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Workshopi aadress puudub: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Sõltuvuste tellimine. Kui Steam on need alla laadinud, vajuta „Värskenda”</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Sellel modil pole muid toiminguid</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Tõlked: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Keel: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Ainult sellele modile</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Ainult versioonile {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Vajalik on Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Workshopist otsimine…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshop ei vastanud.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Midagi ei leitud. Tühista „Ainult sellele modile” või vali teine keel.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Leitud: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>vajab seda modi</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>selle modi järgi nimetatud</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>sarnane</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>Tellijaid: {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Tellitud</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Telli</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Tellitud. Tõlge ilmub modide loendisse, kui Steam on selle alla laadinud.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steami leht</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Tõlked…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Need muudatused ei puuduta koodiga mode, seega saab neid rakendada ilma taaskäivitamiseta: mäng laadib andmed uuesti, nagu keele vahetamisel. See on katseline funktsioon. Probleemide korral taaskäivita mäng.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Rakenda taaskäivitamiseta</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Taaskäivita</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Taasta käivitamisel {0} kasutatud loend…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Varasematel käivitustel oli sama loend</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Kas taastada modid, millega mäng käivitati ajal {0}? See muudab järgmist:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Kas laadida see modide loend? See muudab järgmist:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Vajalikud modid pole installitud: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Pole installitud: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Lemmikud {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Lemmikud</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Lisa lemmikutesse</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Lemmikutes</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Muuda silte ja märkust…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Sildid (komadega eraldatud). Otsing: tag:nimi</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Märkus</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Salvesta</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Kompaktsed read</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplikaadid {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplikaadid</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>sõltuvused</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>sildid ja märkus</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>vajab</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>silt</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Tagasi Mod Window Reduxi kujunduse juurde</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Tagasi Mod Window Reduxi tumeda akna juurde (kujundust saab valida ka modi seadetes).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Kandiline kujundus</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Ümar kujundus</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Algne kujundus (mängu aken)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Mängu enda aken</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Veel…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Luba</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Vaade</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Toimingud</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Modil puudub kirjeldus.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Mäng</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Kohalik</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Klõpsa ID kopeerimiseks</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Kaust</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Nimi, autor, ID, kirjeldus</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Keela</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Modi leht</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Tühista tellimus</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Kõik {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Kohalikud {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Hoiatused {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Uued {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Reduxi märgised {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Veel…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Veel: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>ainult {0} jaoks</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Võta tagasi</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Võta loendi viimane muudatus tagasi: Ctrl või Cmd + Z. Tellimusest loobumist ei saa tagasi võtta.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Tee uuesti</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Tee uuesti: Ctrl või Cmd + Shift + Z või Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Muudatused: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Mida „Salvesta ja sulge” muudab.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Salvestamata muudatused</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Lubatud ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Keelatud ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Teisaldatud ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Muudatusi pole.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Taasta loend avamiseelsesse olekusse</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Keelatud modide järjestus. Lubatud modid jäävad alati laadimisjärjekorda. Otsingu ajal kuvatakse parimad vasted esimesena.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>mängu vaikejärjestus</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>nime järgi</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>autori järgi</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>lisamise kuupäeva järgi</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>uuendamise järgi</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Modide kaust</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Mäng ja lisad</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Hoiatustega</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Ei sobi selle mängu versiooniga</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Lisatud viimase 7 päeva jooksul</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Koodiga (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Ilma koodita</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Mod Window Reduxi märgistusega</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Ilma Mod Window Reduxi märgistuseta</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Eelvaated: sees</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Eelvaated: väljas</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Kõik kuvatud keelatud modid</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Kõik kuvatud lubatud modid</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Tühista valik</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Mitut modi saab valida ka hiirega: Ctrl või Cmd abil ükshaaval, Shift abil vahemikuna.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Otsib nimedest, autoritest, ID-dest ja kirjeldustest ning arvestab kirjavigade ja vale klaviatuuripaigutusega.\n\nauthor:nimi või @nimi — ainult autorid\nname:, id:, desc: — ainult vastav väli\n-sõna — peida seda sõna sisaldavad modid</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>nimi</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>autor</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>modi ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>kirjeldus</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>nimi</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>autor</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>kirjeldus</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Leitud välja järgi: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ tähistab ebatäpset vastet: kirjaviga või teine klaviatuuripaigutus.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Valitud mode: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Luba ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Koos sõltuvustega</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Luba valitud modid koos nende vajalike installitud modidega ja järjesta loend.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Keela ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Loobu tellimusest ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Kopeeri loend</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Kopeeritud mode: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Modide akna kujundus</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Kandiline: Mod Window Reduxi tumeda sirgete nurkadega aken (vaikimisi). Ümar: sama ümarate nurkadega. Algne: mängu enda aken, mille paremas alanurgas on tagasipöördumise nupp; siit saab samuti tagasi minna. Mõjutab ainult sinu ekraani.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>See mod ei tee midagi: RimCoop on aktiivne ja kasutab sama modide akent. Keela üks neist kahest.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Modide pildid loendis</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Näita modide eelvaatepilte loendi kaartidel.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Kompaktne loend</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Üks rida modi kohta kaardi asemel.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Kataloog</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

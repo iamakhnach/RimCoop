@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Desativer todos os mods</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Desativar todos os mods? O jogo, as expansões, o Harmony e o Mod Window Redux continuarão ativos. A alteração só será salva depois que você selecionar "Salvar e fechar".</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Atualizar</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Recarregar os mods instalados: novas inscrições aparecem sem precisar reiniciar o jogo</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Lista atualizada, novos mods: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Lista atualizada, sem novos mods. Se o Steam ainda estiver baixando arquivos, tente novamente mais tarde</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Baixar dependências ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>As dependências não estão disponíveis na Oficina Steam</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Sem link da Oficina Steam: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Inscrevendo-se nas dependências. Selecione Atualizar quando o Steam terminar os downloads</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Este mod não tem outras ações</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Traduções: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Idioma: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Somente para este mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Somente para {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>É necessário o Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Consultando a Oficina Steam…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>A Oficina Steam não respondeu.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Nenhum resultado. Desative "Somente para este mod" ou escolha outro idioma.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Encontrados: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>requer este mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>nome relacionado com este mod</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>semelhante</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>Inscritos: {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Inscrito</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Inscrever-se</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Inscrição concluída. A tradução aparecerá na lista de mods depois que o Steam terminar o download.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Página do Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Traduções…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Essas alterações não afetam mods com código e, por isso, podem ser aplicadas sem reiniciar: o jogo recarrega os dados, assim como ao mudar de idioma. Este recurso é experimental. Se algo der errado, reinicie o jogo.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Aplicar sem reiniciar</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Reiniciar</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Restaurar a lista da inicialização das {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>As inicializações anteriores usavam esta mesma lista</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Restaurar os mods ativos quando o jogo foi iniciado às {0}? Isso alterará:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Carregar esta lista de mods? Isso alterará:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Os mods necessários não estão instalados: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Não instalados: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Favoritos {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Favoritos</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Adicionar aos favoritos</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Nos favoritos</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Etiquetas e nota…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Etiquetas (separadas por vírgulas). Pesquisa: tag:nome</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Nota</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Salvar</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Linhas compactas</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplicados {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplicados</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>dependências</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>etiquetas e nota</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>requer</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>etiqueta</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Voltar para o visual do Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Voltar para a janela escura do Mod Window Redux (você também pode escolher a aparência nas configurações do mod).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Visual quadrado</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Visual arredondado</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Visual original (janela do jogo)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Janela original do jogo</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Mais…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Ativar</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Ver</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Ações</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Este mod não tem descrição.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Jogo</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Oficina</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Local</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Clique para copiar o ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Pasta</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Nome, autor, ID, descrição</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Desativar</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Página do mod</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Desinscrever</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Todos {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Oficina {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Locais {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Avisos {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Novos {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Marcações do Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Mais…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Mais: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>somente para {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Desfazer</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Desfazer a última alteração na lista: Ctrl ou Cmd + Z. Não é possível desfazer o cancelamento de uma inscrição.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Refazer</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Refazer: Ctrl ou Cmd + Shift + Z, ou Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Alterações: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>O que será alterado ao selecionar "Salvar e fechar".</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Alterações não salvas</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Ativados ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Desativedos ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Movidos ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Sem alterações.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Restaurar a lista como estava ao abrir a janela</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Ordem dos mods desativados. Os mods ativados sempre mantêm a ordem de carregamento. Durante a pesquisa, os resultados mais relevantes aparecem primeiro.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>padrão do jogo</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>por nome</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>por autor</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>por data de adição</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>por atualização</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Oficina Steam</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Pasta de mods</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Jogo e expansões</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Com avisos</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Incompatíveis com esta versão do jogo</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Adicionados nos últimos 7 dias</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Com código (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Sem código</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Marcados pelo Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Não marcados pelo Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Pré-visualizações: ativadas</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Pré-visualizações: desativadas</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Todos os mods desativedos visíveis</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Todos os mods ativados visíveis</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Limpar seleção</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Você também pode selecionar vários mods com o mouse: Ctrl ou Cmd para selecionar individualmente, Shift para selecionar um intervalo.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Pesquise nomes, autores, IDs e descrições, mesmo com erros de digitação ou layout de teclado incorreto.\n\nauthor:nome ou @nome — somente autores\nname:, id:, desc: — somente esse campo\n-palavra — ocultar mods que contenham essa palavra</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>nome</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>autor</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID do mod</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>descrição</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>nome</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>autor</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>descrição</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Encontrado por: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ indica uma correspondência aproximada: erro de digitação ou outro layout de teclado.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Mods selecionedos: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Ativar ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Com dependências</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Ativar os mods selecionados junto com as dependências instaladas necessárias e organizar a lista.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Desativer ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Cancelar inscrição ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Copiar lista</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Mods copiados: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Visual da janela de mods</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Quadrado: janela escura do Mod Window Redux com cantos quadrados (padrão). Arredondado: a mesma janela com cantos arredondados. Original: a janela do jogo, com um botão no canto inferior direito para voltar a este visual; você também pode voltar por aqui. Afeta apenas a sua tela.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Este mod não tem efeito: o RimCoop está ativo e usa a mesma janela de mods. Desative um dos dois.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Imagens dos mods na lista</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Mostrar as pré-visualizações dos mods nos cartões da lista.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Lista compacta</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Uma linha por mod em vez de um cartão.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Catálogo</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

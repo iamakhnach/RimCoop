@@ -45,7 +45,7 @@ internal static class ModLastStart {
   Part("ChangesEnabled", changes.Enabled.Except(missing).ToList());
   Part("ChangesDisabled", changes.Disabled);
   Part("ChangesMoved", changes.Moved);
-  Part("Missing", missing);
+  Part("NotInstalled", missing);
   return string.Join("\n\n", text);
  }
 

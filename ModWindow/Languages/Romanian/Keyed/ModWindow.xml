@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Dezactivează toate modurile</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Dezactivezi toate modurile? Jocul, expansiunile sale, Harmony și Mod Window Redux vor rămâne active. Modificarea se păstrează doar după „Salvează și închide”.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Reîmprospătează</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Reîncarcă lista modurilor instalate: abonamentele noi apar fără repornirea jocului</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Listă actualizată, moduri noi: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Listă actualizată, fără moduri noi. Dacă Steam încă descarcă fișiere, încearcă din nou mai târziu</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Descarcă dependențele ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Dependențele nu sunt disponibile în Atelier</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Nu există adresă în Atelier: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Se efectuează abonarea la dependențe. Apasă Reîmprospătează după ce Steam termină descărcarea</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Acest mod nu are alte acțiuni</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Traduceri: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Limbă: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Doar pentru acest mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Doar pentru {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Este necesar Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Se caută în Atelier…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Atelierul nu a răspuns.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Niciun rezultat. Dezactivează „Doar pentru acest mod” sau alege altă limbă.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Găsite: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>necesită acest mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>cu nume asociat acestui mod</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>similar</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>Abonați: {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Abonat</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Abonează-te</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Abonare reușită. Traducerea va apărea în lista de moduri după ce Steam o descarcă.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Pagina Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Traduceri…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Aceste modificări nu afectează modurile cu cod, așa că pot fi aplicate fără repornire: jocul își reîncarcă datele, la fel ca la schimbarea limbii. Funcția este experimentală. Dacă apar probleme, repornește jocul.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Aplică fără repornire</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Repornește</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Restaurează lista de la pornirea din {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Pornirile anterioare aveau aceeași listă</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Restaurezi modurile active la pornirea jocului din {0}? Se vor modifica:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Încarci această listă de moduri? Se vor modifica:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Modurile necesare nu sunt instalate: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Neinstalate: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Favorite {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Favorite</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Adaugă la favorite</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>În favorite</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Etichete și notă…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Etichete (separate prin virgulă). Căutare: tag:nume</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Notă</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Salvează</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Rânduri compacte</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplicate {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplicate</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>dependențe</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>etichete și notă</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>necesită</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>etichetă</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Înapoi la aspectul Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Revino la fereastra întunecată Mod Window Redux (aspectul poate fi ales și din setările modului).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Aspect cu colțuri drepte</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Aspect cu colțuri rotunjite</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Aspect original (fereastra jocului)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Fereastra originală a jocului</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Mai multe…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Activează</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Vizualizează</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Acțiuni</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Acest mod nu are descriere.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Joc</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Atelier</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Local</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Apasă pentru a copia ID-ul</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Dosar</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Nume, autor, ID, descriere</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Dezactivează</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Pagina modului</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Dezabonare</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Toate {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Atelier {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Locale {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Avertismente {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Noi {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Marcaje Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Mai multe…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Mai multe: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>doar pentru {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Anulează</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Anulează ultima modificare a listei: Ctrl sau Cmd + Z. Dezabonarea nu poate fi anulată.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Refă</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Refă: Ctrl sau Cmd + Shift + Z ori Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Modificări: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Ce se va modifica după „Salvează și închide”.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Modificări nesalvate</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Activate ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Dezactivate ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Mutate ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Nicio modificare.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Restaurează lista așa cum era la deschidere</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Ordinea modurilor dezactivate. Modurile active rămân întotdeauna în ordinea de încărcare. În timpul căutării, cele mai bune potriviri apar primele.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>implicită a jocului</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>după nume</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>după autor</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>după data adăugării</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>după actualizare</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Atelierul Steam</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Dosarul modurilor</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Joc și expansiuni</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Cu avertismente</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Nu sunt pentru această versiune a jocului</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Adăugate în ultimele 7 zile</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Cu cod (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Fără cod</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Marcate de Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Nemarcate de Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Previzualizări: activate</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Previzualizări: dezactivate</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Toate modurile dezactivate afișate</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Toate modurile active afișate</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Golește selecția</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Poți selecta mai multe moduri și cu mouse-ul: Ctrl sau Cmd pentru selecție individuală, Shift pentru un interval.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Caută în nume, autori, ID-uri și descrieri; tolerează greșelile de tastare și o configurație greșită a tastaturii.\n\nauthor:nume sau @nume — doar autori\nname:, id:, desc: — doar câmpul respectiv\n-cuvânt — ascunde modurile care conțin acest cuvânt</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>nume</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>autor</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID mod</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>descriere</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>nume</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>autor</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>descriere</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Găsit după: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ indică o potrivire aproximativă: o greșeală de tastare sau altă configurație a tastaturii.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Moduri selectate: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Activează ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Cu dependențe</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Activează modurile selectate împreună cu dependențele instalate de care au nevoie și sortează lista.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Dezactivează ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Dezabonează-te ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Copiază lista</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Moduri copiate: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Aspectul ferestrei de moduri</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Colțuri drepte: fereastra întunecată Mod Window Redux cu colțuri drepte (implicit). Colțuri rotunjite: aceeași fereastră, cu colțuri rotunjite. Original: fereastra jocului, cu un buton în dreapta jos pentru revenire, sau poți reveni de aici. Afectează doar afișarea ta.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Acest mod nu face nimic: RimCoop este activ și folosește aceeași fereastră de moduri. Dezactivează unul dintre cele două moduri.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Imagini ale modurilor în listă</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Afișează imaginile de previzualizare ale modurilor în cardurile listei.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Listă compactă</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Un rând pentru fiecare mod, în loc de un card.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Catalog</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Vypnúť všetky mody</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Vypnúť všetky mody? Hra, jej rozšírenia, Harmony a Mod Window Redux zostanú zapnuté. Zmena sa zachová až po kliknutí na „Uložiť a zavrieť“.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Obnoviť</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Znova načítať nainštalované mody: nové odbery sa zobrazia bez reštartovania</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Zoznam obnovený, nové mody: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Zoznam obnovený, žiadne nové mody. Ak Steam ešte sťahuje, skúste to neskôr</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Stiahnuť požadované mody ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Požadované mody nie sú v dielni Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Chýba adresa v dielni Workshop: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Prebieha prihlasovanie odberu požadovaných modov. Po dokončení sťahovania v Steame kliknite na Obnoviť</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Tento mod nemá ďalšie akcie</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Preklady: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Jazyk: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Iba pre tento mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Iba pre {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Vyžaduje sa Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Vyhľadáva sa v dielni Workshop…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Dielňa Workshop neodpovedala.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Nič sa nenašlo. Vypnite „Iba pre tento mod“ alebo vyberte iný jazyk.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Nájdené: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>vyžaduje tento mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>s názvom odvodeným od tohto modu</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>podobné</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>Odberatelia: {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Odber aktívny</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Prihlásiť odber</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Odber bol prihlásený. Preklad sa zobrazí v zozname modov po stiahnutí cez Steam.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Stránka na Steame</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Preklady…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Tieto zmeny neovplyvňujú mody s kódom, preto ich možno použiť bez reštartovania: hra znova načíta údaje, podobne ako pri zmene jazyka. Táto funkcia je experimentálna. Ak niečo nebude fungovať správne, reštartujte hru.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Použiť bez reštartovania</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Reštartovať</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Obnoviť zoznam zo spustenia {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Predchádzajúce spustenia mali rovnaký zoznam</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Obnoviť aktívne mody pri spustení hry {0}? Zmení sa:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Načítať tento zoznam modov? Zmení sa:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Požadované mody nie sú nainštalované: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Nenainštalované: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Obľúbené {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Obľúbené</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Pridať medzi obľúbené</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>V obľúbených</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Štítky a poznámka…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Štítky (oddelené čiarkou). Hľadanie: tag:názov</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Poznámka</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Uložiť</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Kompaktné riadky</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplikáty {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplikáty</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>závislosti</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>štítky a poznámka</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>vyžaduje</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>štítok</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Späť na vzhľad Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Späť na tmavé okno Mod Window Redux (vzhľad možno vybrať aj v nastaveniach modu).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Hranatý vzhľad</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Zaoblený vzhľad</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Pôvodný vzhľad (okno hry)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Pôvodné okno hry</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Viac…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Zapnúť</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Zobraziť</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Akcie</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Tento mod nemá opis.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Hra</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Lokálne</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Kliknutím skopírujete ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Priečinok</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Názov, autor, ID, opis</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Vypnúť</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Stránka modu</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Zrušiť odber</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Všetky {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Lokálne {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Upozornenia {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Nové {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Označenia Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Viac…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Viac: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>iba pre {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Späť</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Vrátiť poslednú zmenu zoznamu: Ctrl alebo Cmd + Z. Zrušenie odberu nemožno vrátiť späť.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Znova</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Zopakovať: Ctrl alebo Cmd + Shift + Z, prípadne Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Zmeny: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Čo sa zmení po kliknutí na „Uložiť a zavrieť“.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Neuložené zmeny</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Zapnuté ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Vypnuté ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Presunuté ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Žiadne zmeny.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Obnoviť zoznam do stavu pri otvorení</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Poradie vypnutých modov. Zapnuté mody zostávajú vždy v poradí načítania. Pri vyhľadávaní sa najlepšie zhody zobrazujú ako prvé.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>predvolené poradie hry</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>podľa názvu</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>podľa autora</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>podľa dátumu pridania</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>podľa aktualizácie</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Dielňa Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Priečinok modov</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Hra a rozšírenia</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>S upozorneniami</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Nie pre túto verziu hry</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Pridané za posledných 7 dní</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>S kódom (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Bez kódu</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Označené Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Neoznačené Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Náhľady: zapnuté</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Náhľady: vypnuté</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Všetky zobrazené vypnuté mody</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Všetky zobrazené zapnuté mody</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Zrušiť výber</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Viacero modov môžete vybrať aj myšou: Ctrl alebo Cmd pre jednotlivé položky, Shift pre rozsah.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Vyhľadáva názvy, autorov, ID a opisy; toleruje preklepy aj nesprávne rozloženie klávesnice.\n\nauthor:meno alebo @meno — iba autori\nname:, id:, desc: — iba dané pole\n-slovo — skryť mody obsahujúce toto slovo</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>názov</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>autor</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID modu</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>opis</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>názov</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>autor</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>opis</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Nájdené podľa: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ označuje nepresnú zhodu: preklep alebo iné rozloženie klávesnice.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Vybrané mody: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Zapnúť ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>So závislosťami</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Zapnúť vybrané mody spolu s nainštalovanými modmi, ktoré potrebujú, a zoradiť zoznam.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Vypnúť ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Zrušiť odber ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Kopírovať zoznam</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Skopírované mody: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Vzhľad okna modov</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Hranatý: tmavé okno Mod Window Redux s rovnými rohmi (predvolené). Zaoblený: rovnaké okno so zaoblenými rohmi. Pôvodný: vlastné okno hry s tlačidlom návratu v pravom dolnom rohu okna modov alebo tu. Mení sa iba zobrazenie na vašej obrazovke.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Tento mod nemá žiadny účinok: RimCoop je aktívny s rovnakým oknom modov. Vypnite jeden z týchto dvoch modov.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Obrázky modov v zozname</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Zobrazovať náhľady modov na kartách v zozname.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Kompaktný zoznam</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Jeden riadok na mod namiesto karty.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Katalóg</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

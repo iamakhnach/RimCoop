@@ -36,7 +36,7 @@
   <ModWindow.ModList.RestoreNone>Earlier starts had this same list</ModWindow.ModList.RestoreNone>
   <ModWindow.ModList.RestoreAsk>Restore the mods the game started with at {0}? This will change:</ModWindow.ModList.RestoreAsk>
   <ModWindow.ModList.LoadAsk>Load this mod list? This will change:</ModWindow.ModList.LoadAsk>
-  <ModWindow.ModList.Missing>Not installed: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Not installed: {0}</ModWindow.ModList.NotInstalled>
   <ModWindow.ModList.Chip.Favorite>Favourites {0}</ModWindow.ModList.Chip.Favorite>
   <ModWindow.ModList.Show.Favorite>Favourites</ModWindow.ModList.Show.Favorite>
   <ModWindow.ModList.Favorite>Add to favourites</ModWindow.ModList.Favorite>

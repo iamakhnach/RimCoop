@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Tüm modları devre dışı bırak</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Tüm modlar devre dışı bırakılsın mı? Oyun, genişleme paketleri, Harmony ve Mod Window Redux etkin kalır. Değişiklik yalnızca "Kaydet ve kapat" seçildiğinde kaydedilir.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Yenile</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Yüklü modları yeniden tara: yeni abonelikler oyunu yeniden başlatmadan görünür</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Liste yenilendi, yeni modlar: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Liste yenilendi, yeni mod yok. Steam hâlâ indiriyorsa daha sonra tekrar deneyin</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Gereksinimleri indir ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Gereksinimler Workshop'ta bulunmuyor</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Workshop adresi yok: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Gereksinimlere abone olunuyor. Steam indirmeyi bitirdiğinde Yenile'ye basın</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Bu mod için başka işlem yok</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Çeviriler: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Dil: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Yalnızca bu mod için</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Yalnızca {0} için</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam gerekli.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Workshop'ta aranıyor…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshop yanıt vermedi.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Sonuç bulunamadı. "Yalnızca bu mod için" seçimini kaldırın veya başka bir dil seçin.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Bulunan: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>bu modu gerektiriyor</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>bu modun adını taşıyor</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>benzer</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} abone</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Abone olundu</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Abone ol</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Abone olundu. Steam indirdikten sonra çeviri mod listesinde görünecek.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam sayfası</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Çeviriler…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Bu değişiklikler kod içeren modları etkilemediğinden oyun yeniden başlatılmadan uygulanabilir: dil değiştirildiğinde olduğu gibi oyun verileri yeniden yükler. Bu özellik deneyseldir; sorun yaşarsanız oyunu yeniden başlatın.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Yeniden başlatmadan uygula</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Yeniden başlat</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>{0} tarihindeki başlangıç listesini geri yükle…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Önceki açılışlarda da aynı liste kullanıldı</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Oyun {0} tarihinde açılırken kullanılan modlar geri yüklensin mi? Şunlar değişecek:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Bu mod listesi yüklensin mi? Şunlar değişecek:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Gerekli modlar yüklü değil: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Yüklü değil: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Favoriler {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Favoriler</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Favorilere ekle</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Favorilerde</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Etiketler ve not…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Etiketler (virgülle ayırın). Arama: tag:ad</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Not</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Kaydet</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Kompakt satırlar</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Yinelenenler {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Yinelenenler</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>bağımlılıklar</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>etiketler ve not</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>gerektirir</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>etiket</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Mod Window Redux tasarımına dön</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Mod Window Redux'un koyu penceresine dön (tasarımı mod ayarlarından da seçebilirsiniz).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Köşeli tasarım</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Yuvarlatılmış tasarım</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Orijinal tasarım (oyunun penceresi)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Oyunun kendi penceresi</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Daha fazla…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Etkinleştir</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Görünüm</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>İşlemler</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Bu modun açıklaması yok.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Oyun</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Yerel</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Kimliği kopyalamak için tıklayın</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Klasör</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Ad, geliştirici, kimlik, açıklama</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Devre dışı bırak</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Mod sayfası</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Abonelikten çık</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Tümü {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Yerel {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Uyarılar {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Yeni {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux işaretleri {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Daha fazla…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Daha fazla: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>yalnızca {0} için</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Geri al</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Listedeki son değişikliği geri al: Ctrl veya Cmd + Z. Abonelikten çıkma işlemi geri alınamaz.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Yinele</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Yinele: Ctrl veya Cmd + Shift + Z ya da Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Değişiklikler: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>"Kaydet ve kapat" seçildiğinde yapılacak değişiklikler.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Kaydedilmemiş değişiklikler</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Etkinleştirilenler ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Devre dışı bırakılanlar ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Taşınanlar ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Değişiklik yok.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Listeyi pencere açıldığındaki durumuna geri yükle</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Devre dışı modların sıralaması. Etkin modlar her zaman yükleme sırasını korur. Arama sırasında en iyi eşleşmeler önce gösterilir.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>oyun varsayılanı</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>ada göre</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>geliştiriciye göre</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>eklenme tarihine göre</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>güncellenme tarihine göre</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Mod klasörü</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Oyun ve genişleme paketleri</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Uyarısı olanlar</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Bu oyun sürümüyle uyumsuz</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Son 7 günde eklenenler</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Kod içerenler (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Kod içermeyenler</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Mod Window Redux tarafından işaretlenenler</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Mod Window Redux tarafından işaretlenmeyenler</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Önizlemeler: açık</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Önizlemeler: kapalı</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Gösterilen tüm devre dışı modlar</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Gösterilen tüm etkin modlar</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Seçimi temizle</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Fareyle birden fazla mod da seçebilirsiniz: tek tek seçmek için Ctrl veya Cmd, aralık seçmek için Shift kullanın.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Adlarda, geliştiricilerde, kimliklerde ve açıklamalarda arama yapar; yazım hatalarını ve yanlış klavye düzenini tolere eder.\n\nauthor:ad veya @ad — yalnızca geliştiriciler\nname:, id:, desc: — yalnızca ilgili alan\n-kelime — bu kelimeyi içeren modları gizle</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>ad</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>geliştirici</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>mod kimliği</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>açıklama</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>ad</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>geliştirici</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>kimlik</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>açıklama</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Eşleşen alan: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ yaklaşık eşleşmeyi belirtir: yazım hatası veya farklı klavye düzeni.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Seçili modlar: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Etkinleştir ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Bağımlılıklarla birlikte</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Seçili modları yüklü bağımlılıklarıyla birlikte etkinleştir ve listeyi sırala.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Devre dışı bırak ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Abonelikten çık ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Listeyi kopyala</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Kopyalanan modlar: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Mod penceresi tasarımı</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Köşeli: Mod Window Redux'un düz köşeli koyu penceresi (varsayılan). Yuvarlatılmış: aynı pencerenin yuvarlak köşeli hâli. Orijinal: oyunun kendi penceresi; geri dönmek için mod penceresinin sağ altındaki düğmeyi veya buradaki seçeneği kullanabilirsiniz. Yalnızca sizin ekranınızı etkiler.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Bu modun etkisi yok: RimCoop aynı mod penceresiyle etkin. İkisinden birini devre dışı bırakın.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Listede mod görselleri</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Modların önizleme görsellerini listedeki kartlarda göster.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Kompakt liste</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Kart yerine her mod için tek satır göster.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Katalog</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>sürüm {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

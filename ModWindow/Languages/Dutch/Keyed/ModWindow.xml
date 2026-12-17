@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Alle mods uitschakelen</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Alle mods uitschakelen? Het spel, de uitbreidingen, Harmony en Mod Window Redux blijven ingeschakeld. De wijziging wordt pas opgeslagen na 'Opslaan en sluiten'.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Vernieuwen</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Lees de geïnstalleerde mods opnieuw in: nieuwe abonnementen verschijnen zonder herstart</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Lijst vernieuwd, nieuwe mods: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Lijst vernieuwd, geen nieuwe mods. Als Steam nog downloadt, probeer het later opnieuw</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Vereisten downloaden ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Vereisten zijn niet beschikbaar in de Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Geen Workshop-adres: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Abonneren op de vereiste mods. Klik op Vernieuwen zodra Steam ze heeft gedownload</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Deze mod heeft geen andere acties</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Vertalingen: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Taal: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Alleen voor deze mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Alleen voor {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam is vereist.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Workshop wordt geraadpleegd…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>De Workshop reageert niet.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Niets gevonden. Schakel 'Alleen voor deze mod' uit of kies een andere taal.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Gevonden: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>vereist deze mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>naar deze mod vernoemd</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>vergelijkbaar</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} abonnees</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Geabonneerd</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Abonneren</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Geabonneerd. De vertaling verschijnt in de modlijst zodra Steam deze heeft gedownload.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam-pagina</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Vertalingen…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Deze wijzigingen raken geen mods met code en kunnen daarom zonder herstart worden toegepast: het spel laadt de gegevens opnieuw, net als bij een taalwissel. Dit is experimenteel. Herstart het spel als iets niet goed werkt.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Toepassen zonder herstart</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Herstarten</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Lijst herstellen van de start om {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Eerdere starts hadden dezelfde lijst</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>De mods herstellen waarmee het spel om {0} is gestart? Dit wordt gewijzigd:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Deze modlijst laden? Dit wordt gewijzigd:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Vereiste mods zijn niet geïnstalleerd: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Niet geïnstalleerd: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Favorieten {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Favorieten</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Toevoegen aan favorieten</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>In favorieten</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Labels en notitie…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Labels (gescheiden door komma's). Zoeken: tag:naam</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Notitie</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Opslaan</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Compacte rijen</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplicaten {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplicaten</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>afhankelijkheden</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>labels en notitie</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>vereist</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>label</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Terug naar het ontwerp van Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Terug naar het donkere venster van Mod Window Redux (het ontwerp is ook te kiezen in de modinstellingen).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Hoekig ontwerp</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Afgerond ontwerp</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Standaardontwerp (spelvenster)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Het oorspronkelijke spelvenster</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Meer…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Inschakelen</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Bekijken</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Acties</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Deze mod heeft geen beschrijving.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Spel</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Lokaal</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Klik om de ID te kopiëren</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Map</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Naam, auteur, ID, beschrijving</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Uitschakelen</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Modpagina</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Uitschrijven</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Alle {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Lokaal {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Waarschuwingen {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Nieuw {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Markeringen van Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Meer…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Meer: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>alleen voor {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Ongedaan maken</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Laatste wijziging in de lijst ongedaan maken: Ctrl of Cmd + Z. Een opgezegd abonnement kan niet ongedaan worden gemaakt.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Opnieuw uitvoeren</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Opnieuw uitvoeren: Ctrl of Cmd + Shift + Z, of Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Wijzigingen: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Wat er verandert bij 'Opslaan en sluiten'.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Niet-opgeslagen wijzigingen</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Ingeschakeld ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Uitgeschakeld ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Verplaatst ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Geen wijzigingen.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Lijst herstellen naar de toestand bij het openen</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Volgorde van uitgeschakelde mods. Ingeschakelde mods blijven altijd in laadvolgorde. Tijdens het zoeken staan de beste overeenkomsten bovenaan.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>standaardvolgorde van het spel</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>op naam</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>op auteur</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>op toevoegdatum</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>op update</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Modmap</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Spel en uitbreidingen</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Met waarschuwingen</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Niet voor deze spelversie</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Toegevoegd in de afgelopen 7 dagen</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Met code (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Zonder code</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Gemarkeerd door Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Niet gemarkeerd door Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Voorbeelden: aan</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Voorbeelden: uit</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Alle zichtbare uitgeschakelde mods</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Alle zichtbare ingeschakelde mods</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Selectie wissen</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Je kunt ook meerdere mods met de muis selecteren: Ctrl of Cmd voor afzonderlijke mods, Shift voor een reeks.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Zoekt in namen, auteurs, ID's en beschrijvingen en herkent typefouten en een verkeerde toetsenbordindeling.\n\nauthor:naam of @naam — alleen auteurs\nname:, id:, desc: — alleen dat veld\n-woord — verberg mods met dit woord</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>naam</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>auteur</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>mod-ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>beschrijving</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>naam</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>auteur</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>beschrijving</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Gevonden via: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ betekent een onnauwkeurige overeenkomst: een typefout of een andere toetsenbordindeling.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Geselecteerde mods: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Inschakelen ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Met afhankelijkheden</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Schakel de geselecteerde mods in samen met de geïnstalleerde mods die ze nodig hebben en sorteer de lijst.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Uitschakelen ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Abonnement opzeggen ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Lijst kopiëren</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Gekopieerde mods: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Ontwerp van het modvenster</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Hoekig: het donkere venster van Mod Window Redux met rechte hoeken (standaard). Afgerond: hetzelfde met afgeronde hoeken. Standaard: het oorspronkelijke spelvenster, met rechtsonder een knop om terug te keren, of via deze instelling. Alleen zichtbaar op jouw scherm.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Deze mod doet niets: RimCoop is actief met hetzelfde modvenster. Schakel een van beide uit.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Modafbeeldingen in de lijst</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Toon de voorbeeldafbeeldingen van mods op de kaarten in de lijst.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Compacte lijst</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Eén regel per mod in plaats van een kaart.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Catalogus</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

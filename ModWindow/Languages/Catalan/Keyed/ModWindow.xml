@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Desactiva tots els mods</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Vols desactivar tots els mods? El joc, les expansions, Harmony i Mod Window Redux continuaran activats. El canvi només es conservarà després de «Desa i tanca».</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Actualitza</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Torna a llegir els mods instal·lats: les subscripcions noves apareixeran sense reiniciar el joc</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Llista actualitzada; mods nous: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Llista actualitzada; no hi ha mods nous. Si Steam encara els està baixant, torna-ho a provar més tard</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Baixa les dependències ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Les dependències no són al Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>No hi ha cap adreça del Workshop: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>S'està fent la subscripció a les dependències. Prem «Actualitza» quan Steam les hagi baixat</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Aquest mod no té més accions</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Traduccions: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Idioma: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Només per a aquest mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Només per a {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Cal Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>S'està consultant el Workshop…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>El Workshop no ha respost.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>No s'ha trobat res. Desmarca «Només per a aquest mod» o tria un altre idioma.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Trobats: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>requereix aquest mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>porta el seu nom</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>semblant</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} subscriptors</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Subscrit</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Subscriu-t'hi</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Subscripció feta. La traducció apareixerà a la llista de mods quan Steam l'hagi baixat.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Pàgina de Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Traduccions…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Aquests canvis no afecten cap mod amb codi, de manera que es poden aplicar sense reiniciar: el joc tornarà a carregar les dades, com quan es canvia d'idioma. Aquesta funció és experimental: reinicia el joc si alguna cosa no funciona bé.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Aplica sense reiniciar</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Reinicia</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Restaura la llista de l'inici de les {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Els inicis anteriors tenien la mateixa llista</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Vols restaurar els mods amb què es va iniciar el joc a les {0}? Això canviarà:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Vols carregar aquesta llista de mods? Això canviarà:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Falten mods necessaris que no estan instal·lats: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>No instal·lats: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Preferits {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Preferits</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Afegeix als preferits</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Als preferits</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Edita les etiquetes i la nota…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Etiquetes (separades per comes). Cerca: tag:nom</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Nota</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Desa</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Files compactes</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplicats {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplicats</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>dependències</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>etiquetes i nota</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>necessita</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>etiqueta</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Torna al disseny de Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Torna a la finestra fosca de Mod Window Redux (també pots triar el disseny a la configuració del mod).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Disseny quadrat</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Disseny arrodonit</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Disseny original (finestra del joc)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Finestra original del joc</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Més…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Activa</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Visualitza</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Accions</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Aquest mod no té descripció.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Joc</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Local</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Fes clic per copiar l'ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Carpeta</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Nom, autor, ID, descripció</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Desactiva</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Pàgina del mod</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Cancel·la la subscripció</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Tots {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Locals {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Avisos {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Nous {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Marques de Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Més…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Més: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>només per a {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Desfés</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Desfés l'últim canvi de la llista: Ctrl o Cmd + Z. No es pot desfer una cancel·lació de subscripció.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Refés</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Refés: Ctrl o Cmd + Maj + Z, o Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Canvis: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Què canviarà en prémer «Desa i tanca».</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Canvis sense desar</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Activats ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Desactivats ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Moguts ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>No hi ha canvis.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Restaura la llista tal com era en obrir-la</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Ordre dels mods desactivats. Els mods activats sempre mantenen l'ordre de càrrega. Durant una cerca, les coincidències més bones apareixen primer.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>ordre predeterminat del joc</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>per nom</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>per autor</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>per data d'addició</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>per actualització</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Carpeta de mods</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Joc i expansions</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Amb avisos</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>No compatibles amb aquesta versió del joc</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Afegits durant els últims 7 dies</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Amb codi (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Sense codi</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Marcats per Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>No marcats per Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Previsualitzacions: activades</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Previsualitzacions: desactivades</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Tots els mods desactivats que es mostren</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Tots els mods activats que es mostren</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Neteja la selecció</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>També pots seleccionar diversos mods amb el ratolí: Ctrl o Cmd per seleccionar-los un a un, Maj per seleccionar un interval.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Cerca noms, autors, ID i descripcions; tolera errades tipogràfiques i una distribució de teclat incorrecta.\n\nauthor:nom o @nom — només autors\nname:, id:, desc: — només aquest camp\n-paraula — amaga els mods que continguin aquesta paraula</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>nom</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>autor</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID del mod</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>descripció</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>nom</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>autor</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>descripció</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Trobat per: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ indica una coincidència aproximada: una errada tipogràfica o una altra distribució de teclat.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Mods seleccionats: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Activa ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Amb dependències</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Activa els mods seleccionats juntament amb els mods instal·lats que necessiten i ordena la llista.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Desactiva ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Cancel·la la subscripció ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Copia la llista</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Mods copiats: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Disseny de la finestra de mods</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Quadrat: finestra fosca de Mod Window Redux amb cantonades rectes (predeterminat). Arrodonit: la mateixa finestra amb cantonades arrodonides. Original: la finestra del joc, amb un botó a la part inferior dreta per tornar-hi, o des d'aquí. Només afecta la teva pantalla.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Aquest mod no fa res: RimCoop està actiu amb la mateixa finestra de mods. Desactiva un dels dos.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Imatges dels mods a la llista</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Mostra les previsualitzacions dels mods a les targetes de la llista.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Llista compacta</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Una línia per mod en lloc d'una targeta.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Catàleg</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

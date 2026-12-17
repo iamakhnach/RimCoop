@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Deaktiver alle mods</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Deaktiver alle mods? Spillet med udvidelser, Harmony og Mod Window Redux forbliver aktive. Ændringen gemmes først, når du klikker på "Gem og luk".</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Opdater</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Indlæs de installerede mods igen: nye abonnementer vises uden genstart</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Listen er opdateret, nye mods: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Listen er opdateret, ingen nye mods. Hvis Steam stadig downloader, så prøv igen senere</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Download afhængigheder ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Afhængighederne findes ikke i Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Ingen Workshop-adresse: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Abonnerer på de nødvendige mods. Klik på Opdater, når Steam har downloadet dem</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Denne mod har ingen andre handlinger</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Oversættelser: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Sprog: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Kun til denne mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Kun til {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam er påkrævet.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Henter oplysninger fra Workshop…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshop svarede ikke.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Intet fundet. Fjern markeringen af "Kun til denne mod", eller vælg et andet sprog.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Fundet: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>kræver denne mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>opkaldt efter den</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>lignende</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} abonnenter</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Abonnerer</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Abonner</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Abonnement oprettet. Oversættelsen vises på modlisten, når Steam har downloadet den.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam-side</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Oversættelser…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Disse ændringer berører ingen mods med kode og kan derfor anvendes uden genstart: spillet indlæser data igen, ligesom ved sprogskift. Funktionen er eksperimentel. Genstart spillet, hvis noget ikke fungerer korrekt.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Anvend uden genstart</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Genstart</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Gendan listen fra opstarten kl. {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Tidligere opstarter havde den samme liste</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Gendan de mods, som spillet blev startet med kl. {0}? Dette ændres:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Indlæs denne modliste? Dette ændres:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Påkrævede mods er ikke installeret: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Ikke installeret: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Favoritter {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Favoritter</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Føj til favoritter</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>I favoritter</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Mærkater og note…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Mærkater (adskilt med komma). Søgning: tag:navn</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Note</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Gem</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Kompakte rækker</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Dubletter {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Dubletter</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>afhængigheder</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>mærkater og note</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>kræver</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>mærkat</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Tilbage til Mod Window Redux-designet</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Vend tilbage til Mod Window Redux' mørke vindue (designet kan også vælges i moddens indstillinger).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Kantet design</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Afrundet design</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Originalt design (spillets vindue)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Spillets eget vindue</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Mere…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Aktivér</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Vis</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Handlinger</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Denne mod har ingen beskrivelse.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Spil</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Lokal</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Klik for at kopiere ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Mappe</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Navn, forfatter, ID, beskrivelse</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Deaktiver</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Modside</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Afmeld</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Alle {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Lokale {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Advarsler {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Nye {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux-markeringer {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Mere…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Mere: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>kun til {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Fortryd</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Fortryd den seneste ændring af listen: Ctrl eller Cmd + Z. Opsigelse af abonnement kan ikke fortrydes.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Annuller fortryd</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Annuller fortryd: Ctrl eller Cmd + Shift + Z eller Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Ændringer: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Det, der ændres, når du klikker på "Gem og luk".</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Ikke-gemte ændringer</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Aktiveret ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Deaktiveret ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Flyttet ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Ingen ændringer.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Gendan listen, som den var, da vinduet blev åbnet</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Sortering af de deaktiverede mods. Aktiverede mods forbliver altid i indlæsningsrækkefølgen. Under søgning vises de bedste resultater først.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>spillets standardrækkefølge</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>efter navn</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>efter forfatter</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>efter tilføjelsesdato</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>efter opdatering</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Mods-mappe</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Spil og udvidelser</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Med advarsler</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Ikke til denne spilversion</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Tilføjet inden for de seneste 7 dage</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Med kode (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Uden kode</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Markeret af Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Ikke markeret af Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Forhåndsvisninger: til</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Forhåndsvisninger: fra</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Alle viste deaktiverede mods</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Alle viste aktiverede mods</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Ryd markering</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Du kan også markere flere mods med musen: Ctrl eller Cmd for at vælge enkeltvis, Shift for at vælge et interval.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Søger i navne, forfattere, ID'er og beskrivelser, tolererer tastefejl og forkert tastaturlayout.\n\nauthor:navn eller @navn — kun forfattere\nname:, id:, desc: — kun det pågældende felt\n-ord — skjul mods med dette ord</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>navn</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>forfatter</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>mod-ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>beskrivelse</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>navn</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>forfatter</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>beskrivelse</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Fundet via: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ betyder et upræcist match: en tastefejl eller et andet tastaturlayout.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Valgte mods: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Aktivér ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Med afhængigheder</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Aktivér de valgte mods sammen med de installerede mods, de kræver, og sorter listen.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Deaktiver ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Opsig abonnement ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Kopiér liste</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Kopierede mods: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Modvinduets design</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Kantet: Mod Window Redux' mørke vindue med lige hjørner (standard). Afrundet: samme vindue med afrundede hjørner. Originalt: spillets eget vindue med en knap nederst til højre i modvinduet til at skifte tilbage, eller her. Gælder kun din skærm.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Denne mod gør ingenting: RimCoop er aktiv med det samme modvindue. Deaktiver en af de to.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Modbilleder på listen</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Vis moddenes forhåndsvisninger på kortene i listen.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Kompakt liste</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Én linje pr. mod i stedet for et kort.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Katalog</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

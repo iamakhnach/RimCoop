@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>모든 모드 비활성화</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>모든 모드를 비활성화하시겠습니까? 기본 게임과 확장팩, Harmony, Mod Window Redux는 활성 상태로 유지됩니다. 변경 사항은 '저장 후 닫기'를 누른 뒤에 확정됩니다.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>새로고침</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>설치된 모드를 다시 읽습니다. 새로 구독한 모드도 재시작 없이 표시됩니다.</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>목록을 새로고침했습니다. 새 모드: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>목록을 새로고침했습니다. 새 모드가 없습니다. Steam에서 다운로드 중이라면 나중에 다시 시도하세요.</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>필수 모드 다운로드 ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>필수 모드가 창작마당에 없습니다.</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>창작마당 주소 없음: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>필수 모드를 구독하는 중입니다. Steam 다운로드가 끝나면 '새로고침'을 누르세요.</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>이 모드에는 다른 작업이 없습니다.</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>번역: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>언어: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>이 모드만</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>{0} 전용</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam이 필요합니다.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>창작마당에 요청하는 중…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>창작마당에서 응답하지 않았습니다.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>검색 결과가 없습니다. '이 모드만'을 해제하거나 다른 언어를 선택하세요.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>검색 결과: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>이 모드를 필요로 함</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>이 모드의 이름을 따름</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>유사함</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>구독자 {0}명</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>구독 중</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>구독</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>구독했습니다. Steam 다운로드가 완료되면 번역이 모드 목록에 나타납니다.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam 페이지</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>번역…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>이 변경 사항은 코드가 포함된 모드에 영향을 주지 않으므로 재시작 없이 적용할 수 있습니다. 언어를 변경할 때처럼 게임 데이터를 다시 불러옵니다. 실험적인 기능이므로 문제가 발생하면 게임을 재시작하세요.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>재시작 없이 적용</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>재시작</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>{0}에 시작했을 때의 목록 복원…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>이전 실행에서도 같은 목록을 사용했습니다.</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>{0}에 게임을 시작했을 때의 모드 목록을 복원하시겠습니까? 다음 항목이 변경됩니다:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>이 모드 목록을 불러오시겠습니까? 다음 항목이 변경됩니다:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>필수 모드가 설치되지 않았습니다: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>설치되지 않음: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>즐겨찾기 {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>즐겨찾기</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>즐겨찾기에 추가</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>즐겨찾기에 등록됨</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>태그와 메모…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>태그(쉼표로 구분). 검색: tag:이름</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>메모</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>저장</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>간단한 행 보기</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>중복 {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>중복</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>의존성</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>태그와 메모</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>필요</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>태그</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Mod Window Redux 디자인으로 돌아가기</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Mod Window Redux의 어두운 창으로 돌아갑니다. 디자인은 모드 설정에서도 변경할 수 있습니다.</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>각진 디자인</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>둥근 디자인</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>기본 디자인(게임 기본 창)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>게임 기본 창</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>더 보기…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>활성화</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>보기</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>작업</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>이 모드에는 설명이 없습니다.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>게임</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>창작마당</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>로컬</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>클릭하여 ID 복사</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>폴더</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>이름, 제작자, ID, 설명</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>비활성화</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>모드 페이지</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>구독 해제</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>전체 {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>창작마당 {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>로컬 {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>경고 {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>신규 {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux 표시 {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>더 보기…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>더 보기: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>{0} 전용</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>실행 취소</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>목록의 마지막 변경을 취소합니다: Ctrl 또는 Cmd + Z. 구독 취소는 되돌릴 수 없습니다.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>다시 실행</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>다시 실행: Ctrl 또는 Cmd + Shift + Z, 또는 Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>변경 사항: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>'저장 후 닫기'를 누르면 적용될 변경 사항입니다.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>저장하지 않은 변경 사항</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>활성화됨 ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>비활성화됨 ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>이동됨 ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>변경 사항이 없습니다.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>창을 열었을 때의 목록으로 복원</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>비활성화된 모드의 정렬 순서입니다. 활성화된 모드는 항상 불러오기 순서를 유지합니다. 검색 중에는 일치도가 높은 항목이 먼저 표시됩니다.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>게임 기본 순서</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>이름순</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>제작자순</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>추가한 날짜순</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>업데이트순</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam 창작마당</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>모드 폴더</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>게임 및 확장팩</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>경고가 있는 모드</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>현재 게임 버전과 호환되지 않음</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>최근 7일 이내 추가됨</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>코드 포함(DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>코드 없음</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Mod Window Redux로 표시됨</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Mod Window Redux로 표시되지 않음</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>미리보기: 켜짐</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>미리보기: 꺼짐</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>표시된 비활성 모드 모두 선택</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>표시된 활성 모드 모두 선택</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>선택 해제</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>마우스로 여러 모드를 선택할 수도 있습니다. Ctrl 또는 Cmd를 누르면 개별 선택, Shift를 누르면 범위 선택이 가능합니다.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>이름, 제작자, ID, 설명을 검색합니다. 오타와 다른 키보드 배열도 인식합니다.\n\nauthor:이름 또는 @이름 — 제작자만 검색\nname:, id:, desc: — 지정된 항목만 검색\n-단어 — 해당 단어가 포함된 모드 제외</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>이름</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>제작자</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>모드 ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>설명</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>이름</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>제작자</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>설명</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>일치한 항목: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈는 오타 또는 다른 키보드 배열로 인한 유사 일치를 뜻합니다.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>선택한 모드: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>활성화 ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>의존 모드 포함</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>선택한 모드와 필요한 설치된 의존 모드를 함께 활성화하고 목록을 정렬합니다.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>비활성화 ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>구독 취소 ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>목록 복사</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>복사한 모드: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>모드 창 디자인</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>각진 디자인: 모서리가 각진 Mod Window Redux의 어두운 창(기본값). 둥근 디자인: 모서리가 둥근 동일한 창. 기본 디자인: 게임의 원래 창. 모드 창 오른쪽 아래 버튼이나 이 설정에서 다시 변경할 수 있습니다. 변경 사항은 자신의 화면에만 적용됩니다.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>이 모드는 작동하지 않습니다. 동일한 모드 창을 사용하는 RimCoop이 활성화되어 있습니다. 둘 중 하나를 비활성화하세요.</ModWindow.Off>
+  <ModWindow.Settings.Previews>목록에 모드 이미지 표시</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>목록의 카드에 모드 미리보기 이미지를 표시합니다.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>간단한 목록</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>카드 대신 모드당 한 줄로 표시합니다.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>카탈로그</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

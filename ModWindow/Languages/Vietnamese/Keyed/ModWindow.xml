@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Tắt tất cả mod</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Tắt tất cả mod? Trò chơi cùng các bản mở rộng, Harmony và Mod Window Redux vẫn được bật. Thay đổi chỉ được lưu sau khi nhấn “Lưu và đóng”.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Làm mới</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Quét lại các mod đã cài đặt: các mod mới đăng ký sẽ xuất hiện mà không cần khởi động lại</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Đã làm mới danh sách, số mod mới: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Đã làm mới danh sách, không có mod mới. Nếu Steam vẫn đang tải, hãy thử lại sau</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Tải các mod phụ thuộc ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Không tìm thấy các mod phụ thuộc trên Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Không có địa chỉ Workshop: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Đang đăng ký các mod phụ thuộc. Nhấn Làm mới sau khi Steam tải xong</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Mod này không có thao tác nào khác</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Bản dịch: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Ngôn ngữ: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Chỉ dành cho mod này</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Chỉ dành cho {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Cần có Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Đang tìm trên Workshop…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshop không phản hồi.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Không tìm thấy kết quả. Bỏ chọn “Chỉ dành cho mod này” hoặc chọn ngôn ngữ khác.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Đã tìm thấy: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>yêu cầu mod này</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>được đặt tên theo mod này</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>tương tự</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} người đăng ký</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Đã đăng ký</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Đăng ký</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Đã đăng ký. Bản dịch sẽ xuất hiện trong danh sách mod sau khi Steam tải xong.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Trang Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Bản dịch…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Các thay đổi này không ảnh hưởng đến mod có mã thực thi, nên có thể áp dụng mà không cần khởi động lại: trò chơi sẽ tải lại dữ liệu như khi đổi ngôn ngữ. Đây là tính năng thử nghiệm; hãy khởi động lại nếu gặp vấn đề.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Áp dụng không cần khởi động lại</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Khởi động lại</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Khôi phục danh sách khi khởi chạy lúc {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Các lần khởi chạy trước đã dùng cùng danh sách này</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Khôi phục các mod được dùng khi trò chơi khởi chạy lúc {0}? Những mục sau sẽ thay đổi:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Tải danh sách mod này? Những mục sau sẽ thay đổi:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Chưa cài các mod bắt buộc: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Chưa cài đặt: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Yêu thích {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Yêu thích</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Thêm vào yêu thích</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Đã có trong yêu thích</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Thẻ và ghi chú…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Thẻ (phân cách bằng dấu phẩy). Tìm kiếm: tag:tên</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Ghi chú</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Lưu</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Hàng thu gọn</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Trùng lặp {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Trùng lặp</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>các mod phụ thuộc</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>thẻ và ghi chú</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>cần</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>thẻ</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Quay lại giao diện Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Quay lại cửa sổ tối của Mod Window Redux (cũng có thể chọn giao diện trong phần cài đặt mod).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Giao diện góc vuông</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Giao diện bo góc</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Giao diện mặc định (cửa sổ trò chơi)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Cửa sổ gốc của trò chơi</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Thêm…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Bật</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Hiển thị</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Thao tác</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Mod này không có mô tả.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Trò chơi</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Cục bộ</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Nhấp để sao chép ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Thư mục</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Tên, tác giả, ID, mô tả</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Vô hiệu hóa</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Trang mod</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Hủy đăng ký</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Tất cả {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Cục bộ {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Cảnh báo {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Mới {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Đánh dấu Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Thêm…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Thêm: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>chỉ dành cho {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Hoàn tác</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Hoàn tác thay đổi danh sách gần nhất: Ctrl hoặc Cmd + Z. Không thể hoàn tác việc hủy đăng ký.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Làm lại</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Làm lại: Ctrl hoặc Cmd + Shift + Z, hoặc Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Thay đổi: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Những gì sẽ thay đổi khi nhấn “Lưu và đóng”.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Thay đổi chưa lưu</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Đã bật ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Đã tắt ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Đã di chuyển ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Không có thay đổi.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Khôi phục danh sách về trạng thái khi mở</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Thứ tự các mod đã tắt. Mod đang bật luôn giữ thứ tự tải. Khi tìm kiếm, kết quả khớp nhất sẽ hiện trước.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>thứ tự mặc định của trò chơi</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>theo tên</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>theo tác giả</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>theo ngày thêm</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>theo lần cập nhật</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Thư mục mod</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Trò chơi và bản mở rộng</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Có cảnh báo</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Không dành cho phiên bản trò chơi này</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Được thêm trong 7 ngày qua</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Có mã thực thi (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Không có mã thực thi</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Được Mod Window Redux đánh dấu</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Không được Mod Window Redux đánh dấu</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Xem trước: bật</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Xem trước: tắt</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Tất cả mod đang tắt được hiển thị</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Tất cả mod đang bật được hiển thị</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Bỏ chọn tất cả</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Bạn cũng có thể chọn nhiều mod bằng chuột: giữ Ctrl hoặc Cmd để chọn từng mod, Shift để chọn một khoảng.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Tìm trong tên, tác giả, ID và mô tả; chấp nhận lỗi gõ và sai bố cục bàn phím.\n\nauthor:tên hoặc @tên — chỉ tìm tác giả\nname:, id:, desc: — chỉ tìm trong trường tương ứng\n-từ — ẩn mod có chứa từ này</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>tên</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>tác giả</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID mod</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>mô tả</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>tên</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>tác giả</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>mô tả</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Tìm thấy theo: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ biểu thị kết quả khớp gần đúng: lỗi gõ hoặc bố cục bàn phím khác.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Số mod đã chọn: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Bật ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Kèm mod phụ thuộc</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Bật các mod đã chọn cùng những mod phụ thuộc đã cài đặt, rồi sắp xếp danh sách.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Tắt ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Hủy đăng ký ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Sao chép danh sách</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Số mod đã sao chép: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Giao diện cửa sổ mod</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Góc vuông: cửa sổ tối của Mod Window Redux với góc vuông (mặc định). Bo góc: giao diện tương tự với góc bo tròn. Mặc định: cửa sổ gốc của trò chơi, có nút ở góc dưới bên phải để quay lại, hoặc chọn tại đây. Chỉ ảnh hưởng đến màn hình của bạn.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Mod này không hoạt động: RimCoop đang bật và sử dụng cùng cửa sổ mod. Hãy tắt một trong hai mod.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Ảnh mod trong danh sách</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Hiển thị ảnh xem trước của mod trên các thẻ trong danh sách.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Danh sách thu gọn</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Hiển thị mỗi mod trên một dòng thay vì một thẻ.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Danh mục</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

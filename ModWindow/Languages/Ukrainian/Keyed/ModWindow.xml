@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Вимкнути всі моди</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Вимкнути всі моди? Гра з доповненнями, Harmony та Mod Window Redux залишаться ввімкненими. Зміни збережуться лише після натискання «Зберегти й закрити».</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Оновити</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Повторно перевірити встановлені моди: нові підписки з’являться без перезапуску</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Список оновлено, нових модів: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Список оновлено, нових модів немає. Якщо Steam ще завантажує файли, спробуйте пізніше</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Завантажити залежності ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Залежностей немає в Майстерні</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Немає адреси Майстерні: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Триває підписка на залежності. Натисніть «Оновити», коли Steam завершить завантаження</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Для цього мода немає інших дій</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Переклади: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Мова: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Лише для цього мода</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Лише для {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Потрібен Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Пошук у Майстерні…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Майстерня не відповіла.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Нічого не знайдено. Зніміть позначку «Лише для цього мода» або виберіть іншу мову.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Знайдено: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>потребує цього мода</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>названо на його честь</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>схоже</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>Підписників: {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Підписку оформлено</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Підписатися</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Підписку оформлено. Переклад з’явиться у списку модів після завантаження Steam.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Сторінка Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Переклади…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Ці зміни не зачіпають модів із кодом, тому їх можна застосувати без перезапуску: гра повторно завантажить дані, як під час зміни мови. Функція експериментальна: якщо виникнуть проблеми, перезапустіть гру.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Застосувати без перезапуску</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Перезапустити</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Відновити список із запуску {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Під час попередніх запусків використовувався той самий список</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Відновити моди, з якими гра запускалася {0}? Буде змінено:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Завантажити цей список модів? Буде змінено:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Не встановлено необхідні моди: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Не встановлено: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Обрані {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Обрані</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Додати до обраного</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>В обраному</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Мітки та нотатка…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Мітки (через кому). Пошук: tag:назва</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Нотатка</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Зберегти</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Компактні рядки</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Дублікати {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Дублікати</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>залежності</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>мітки та нотатка</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>потребує</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>мітка</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Повернутися до оформлення Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Повернутися до темного вікна Mod Window Redux (оформлення також можна вибрати в налаштуваннях мода).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Прямокутне оформлення</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Заокруглене оформлення</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Стандартне оформлення (вікно гри)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Власне вікно гри</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Більше…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Увімкнути</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Вигляд</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Дії</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Цей мод не має опису.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Гра</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Майстерня</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Локальний</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Натисніть, щоб скопіювати ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Папка</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Назва, автор, ID, опис</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Вимкнути</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Сторінка мода</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Відписатися</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Усі {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Майстерня {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Локальні {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Попередження {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Нові {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Позначки Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Більше…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Більше: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>лише для {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Скасувати</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Скасувати останню зміну списку: Ctrl або Cmd + Z. Відписку скасувати неможливо.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Повторити</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Повторити: Ctrl або Cmd + Shift + Z чи Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Зміни: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Що зміниться після натискання «Зберегти й закрити».</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Незбережені зміни</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Увімкнено ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Вимкнено ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Переміщено ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Змін немає.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Відновити список до стану на момент відкриття</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Порядок вимкнених модів. Увімкнені моди завжди залишаються в порядку завантаження. Під час пошуку найкращі збіги відображаються першими.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>стандартний порядок гри</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>за назвою</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>за автором</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>за датою додавання</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>за оновленням</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Майстерня Steam</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Папка модів</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Гра та доповнення</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Із попередженнями</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Не для цієї версії гри</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Додані за останні 7 днів</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Із кодом (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Без коду</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Позначені Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Не позначені Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Попередній перегляд: увімкнено</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Попередній перегляд: вимкнено</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Усі показані вимкнені моди</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Усі показані ввімкнені моди</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Очистити вибір</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Також можна вибрати кілька модів мишею: Ctrl або Cmd — по одному, Shift — діапазон.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Пошук за назвами, авторами, ID та описами з урахуванням помилок і неправильної розкладки клавіатури.\n\nauthor:ім’я або @ім’я — лише автори\nname:, id:, desc: — лише відповідне поле\n-слово — приховати моди з цим словом</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>назва</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>автор</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID мода</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>опис</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>назва</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>автор</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>опис</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Знайдено за: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ означає неточний збіг: друкарську помилку або іншу розкладку клавіатури.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Вибрано модів: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Увімкнути ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Із залежностями</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Увімкнути вибрані моди разом із встановленими залежностями та впорядкувати список.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Вимкнути ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Відписатися ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Копіювати список</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Скопійовано модів: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Оформлення вікна модів</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Прямокутне: темне вікно Mod Window Redux із прямими кутами (типово). Заокруглене: те саме із заокругленими кутами. Стандартне: власне вікно гри з кнопкою повернення внизу праворуч або тут. Змінюється лише на вашому екрані.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Цей мод нічого не робить: RimCoop активний і використовує таке саме вікно модів. Вимкніть один із двох модів.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Зображення модів у списку</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Показувати зображення модів у картках списку.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Компактний список</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Один рядок на мод замість картки.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Каталог</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>в. {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

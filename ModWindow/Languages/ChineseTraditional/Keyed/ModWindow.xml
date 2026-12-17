@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>停用所有模組</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>確定要停用所有模組嗎？游戲本體、資料片、Harmony 和 Mod Window Redux 將保持啓用。只有點選“儲存並關閉”後才會保留更改。</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>刷新</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>重新讀取已安裝的模組：無需重啓即可顯示新訂閱的模組</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>列表已刷新，新模組：{0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>列表已刷新，沒有新模組。如果 Steam 仍在下載，請稍後再次刷新</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>下載前置依賴（{0}）</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>工作坊中沒有這些依賴項</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>沒有工作坊鏈接：{0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>正在訂閱所需依賴項。Steam 下載完成後請點選“刷新”</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>此模組沒有其他操作</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>翻譯：{0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>語言：{0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>僅限此模組</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>僅限 {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>需要 Steam。</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>正在查詢工作坊…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>工作坊未響應。</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>未找到結果。請取消勾選“僅限此模組”或選擇其他語言。</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>找到：{0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>需要此模組</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>名稱包含該模組名稱</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>相似</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} 位訂閱者</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>已訂閱</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>訂閱</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>訂閱成功。Steam 下載完成後，翻譯模組將出現在模組列表中。</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam 頁面</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>翻譯…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>這些更改不涉及含程式碼的模組，因此可以無需重啓直接應用：游戲會像切換語言時一樣重新載入數據。此功能仍處於實驗階段；如出現異常，請重啓游戲。</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>無需重啓即可應用</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>重啓</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>恢復 {0} 啓動時的列表…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>之前啓動時使用的也是這份列表</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>要恢復 {0} 啓動游戲時使用的模組嗎？這將更改：</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>要載入此模組列表嗎？這將更改：</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>尚未安裝所需模組：{0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>未安裝：{0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>收藏 {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>收藏</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>加入收藏</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>已收藏</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>編輯標籤和備注…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>標籤（用逗號分隔）。搜索：tag:名稱</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>備注</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>儲存</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>緊湊行</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>重復項 {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>重復項</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>依賴項</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>標籤和備注</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>需要</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>標籤</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>返回 Mod Window Redux 界面</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>返回 Mod Window Redux 的深色視窗（也可以在模組設置中選擇界面樣式）。</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>方角樣式</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>圓角樣式</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>原版樣式（游戲自帶視窗）</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>游戲原版視窗</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>更多操作…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>啟用</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>查看</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>操作</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>此模組沒有描述。</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>游戲</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>工作坊</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>本地</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>點選複製 ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>資料夾</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>名稱、作者、ID、描述</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>停用</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>模組頁面</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>取消訂閱</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>全部 {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>工作坊 {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>本地 {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>警告 {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>新增 {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux 標記 {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>更多…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>更多：{0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>僅適用於 {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>撤銷</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>撤銷上一次列表更改：Ctrl 或 Cmd + Z。取消訂閱無法撤銷。</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>重做</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>重做：Ctrl 或 Cmd + Shift + Z，或 Ctrl + Y。</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>更改：{0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>查看“儲存並關閉”將應用的更改。</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>未儲存的更改</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>已啓用（{0}）</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>已停用（{0}）</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>已移動（{0}）</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>沒有更改。</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>將列表恢復到打開時的狀態</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>已停用模組的排序方式。已啓用的模組始終保持載入順序。搜索時，最匹配的結果優先顯示。</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>游戲默認</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>按名稱</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>按作者</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>按添加日期</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>按更新時間</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam 工作坊</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>模組資料夾</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>游戲本體與資料片</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>存在警告</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>不適用於當前游戲版本</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>最近 7 天添加</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>包含程式碼（DLL）</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>不包含程式碼</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>由 Mod Window Redux 標記</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>未被 Mod Window Redux 標記</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>預覽：開啓</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>預覽：關閉</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>所有顯示的已停用模組</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>所有顯示的已啓用模組</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>清除選擇</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>也可以使用鼠標多選模組：按住 Ctrl 或 Cmd 逐個選擇，按住 Shift 選擇連續範圍。</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>搜索名稱、作者、ID 和描述，支持拼寫錯誤和錯誤的鍵盤佈局。\n\nauthor:名稱 或 @名稱 — 僅搜索作者\nname:、id:、desc: — 僅搜索指定字段\n-單詞 — 隱藏包含該單詞的模組</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>名稱</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>作者</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>模組 ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>描述</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>名稱</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>作者</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>描述</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>匹配字段：{0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ 表示非精確匹配：可能存在拼寫錯誤或使用了其他鍵盤佈局。</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>已選擇模組：{0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>啓用（{0}）</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>包含依賴項</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>啓用所選模組及其已安裝的前置依賴，並對列表排序。</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>停用（{0}）</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>取消訂閱（{0}）</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>複製列表</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>已複製模組：{0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>模組視窗樣式</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>方角：Mod Window Redux 的深色直角視窗（默認）。圓角：相同界面，但使用圓角。原版：游戲自帶視窗，可通過模組視窗右下角的按鈕或此處切換回來。僅影響你的屏幕。</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>此模組不會生效：RimCoop 已啓用相同的模組視窗。請停用其中一個。</ModWindow.Off>
+  <ModWindow.Settings.Previews>在列表中顯示模組圖片</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>在列表卡片中顯示模組預覽圖片。</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>緊湊列表</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>每個模組顯示為一行，而非卡片。</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>目錄</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

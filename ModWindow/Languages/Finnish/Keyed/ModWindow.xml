@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Poista kaikki modit käytöstä</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Poistetaanko kaikki modit käytöstä? Peli lisäosineen, Harmony ja Mod Window Redux pysyvät käytössä. Muutos tallennetaan vasta, kun valitset ”Tallenna ja sulje”.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Päivitä</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Lue asennetut modit uudelleen: uudet tilaukset näkyvät ilman uudelleenkäynnistystä</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Luettelo päivitetty, uusia modeja: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Luettelo päivitetty, ei uusia modeja. Jos Steam lataa vielä, yritä myöhemmin uudelleen</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Lataa vaaditut modit ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Vaadittuja modeja ei löydy Workshopista</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Workshop-osoite puuttuu: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Tilataan vaadittuja modeja. Paina Päivitä, kun Steam on ladannut ne</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Tälle modille ei ole muita toimintoja</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Käännökset: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Kieli: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Vain tälle modille</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Vain versiolle {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam vaaditaan.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Haetaan Workshopista…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshop ei vastannut.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Mitään ei löytynyt. Poista valinta ”Vain tälle modille” tai valitse toinen kieli.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Löytyi: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>vaatii tämän modin</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>nimetty tämän modin mukaan</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>samankaltainen</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>Tilaajia: {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Tilattu</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Tilaa</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Tilattu. Käännös näkyy modiluettelossa, kun Steam on ladannut sen.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam-sivu</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Käännökset…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Nämä muutokset eivät koske koodia sisältäviä modeja, joten ne voidaan ottaa käyttöön ilman uudelleenkäynnistystä: peli lataa tiedot uudelleen kuten kieltä vaihdettaessa. Tämä on kokeellinen ominaisuus. Käynnistä peli uudelleen, jos jokin ei toimi.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Ota käyttöön käynnistämättä uudelleen</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Käynnistä uudelleen</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Palauta käynnistyksen {0} modiluettelo…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Aiemmissa käynnistyksissä oli sama luettelo</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Palautetaanko modit, joilla peli käynnistettiin {0}? Tämä muuttaa seuraavia:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Ladataanko tämä modiluettelo? Tämä muuttaa seuraavia:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Vaadittuja modeja ei ole asennettu: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Ei asennettu: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Suosikit {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Suosikit</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Lisää suosikkeihin</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Suosikeissa</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Tunnisteet ja muistiinpano…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Tunnisteet (erota pilkuilla). Haku: tag:nimi</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Muistiinpano</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Tallenna</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Tiiviit rivit</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Kaksoiskappaleet {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Kaksoiskappaleet</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>riippuvuudet</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>tunnisteet ja muistiinpano</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>vaatii</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>tunniste</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Takaisin Mod Window Redux -ulkoasuun</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Takaisin Mod Window Reduxin tummaan ikkunaan (ulkoasun voi valita myös modin asetuksista).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Kulmikas ulkoasu</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Pyöristetty ulkoasu</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Pelin alkuperäinen ulkoasu (pelin ikkuna)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Pelin oma ikkuna</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Lisää…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Ota käyttöön</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Näkymä</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Toiminnot</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Modilla ei ole kuvausta.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Peli</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Paikallinen</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Kopioi tunnus napsauttamalla</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Kansio</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Nimi, tekijä, tunnus, kuvaus</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Poista käytöstä</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Modin sivu</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Poista tilaus</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Kaikki {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Paikalliset {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Varoitukset {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Uudet {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux -merkinnät {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Lisää…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Lisää: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>vain kohteelle {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Kumoa</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Kumoa luettelon viimeisin muutos: Ctrl tai Cmd + Z. Tilauksen peruuttamista ei voi kumota.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Tee uudelleen</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Tee uudelleen: Ctrl tai Cmd + Shift + Z tai Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Muutokset: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Mitä ”Tallenna ja sulje” muuttaa.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Tallentamattomat muutokset</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Otettu käyttöön ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Poistettu käytöstä ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Siirretty ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Ei muutoksia.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Palauta luettelo avaushetken tilaan</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Käytöstä poistettujen modien järjestys. Käytössä olevat modit pysyvät aina latausjärjestyksessä. Haun aikana parhaat osumat näkyvät ensin.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>pelin oletusjärjestys</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>nimen mukaan</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>tekijän mukaan</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>lisäyspäivän mukaan</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>päivityksen mukaan</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Modikansio</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Peli ja lisäosat</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Sisältää varoituksia</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Ei tälle peliversiolle</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Lisätty viimeisten 7 päivän aikana</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Sisältää koodia (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Ei sisällä koodia</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Mod Window Reduxin merkitsemät</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Ei Mod Window Reduxin merkitsemät</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Esikatselukuvat: käytössä</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Esikatselukuvat: pois käytöstä</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Kaikki näkyvät käytöstä poistetut modit</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Kaikki näkyvät käytössä olevat modit</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Tyhjennä valinta</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Voit valita useita modeja myös hiirellä: Ctrl tai Cmd valitsee yksitellen, Shift valitsee välin.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Hakee nimistä, tekijöistä, tunnuksista ja kuvauksista sekä sietää kirjoitusvirheitä ja väärää näppäimistöasettelua.\n\nauthor:nimi tai @nimi — vain tekijät\nname:, id:, desc: — vain kyseinen kenttä\n-sana — piilota modit, joissa esiintyy sana</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>nimi</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>tekijä</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>modin tunnus</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>kuvaus</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>nimi</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>tekijä</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>tunnus</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>kuvaus</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Löytyi perusteella: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ tarkoittaa epätarkkaa osumaa: kirjoitusvirhettä tai toista näppäimistöasettelua.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Valittuja modeja: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Ota käyttöön ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Riippuvuuksineen</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Ota valitut modit ja niiden tarvitsemat asennetut modit käyttöön sekä järjestä luettelo.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Poista käytöstä ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Peru tilaus ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Kopioi luettelo</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Kopioituja modeja: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Modi-ikkunan ulkoasu</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Kulmikas: Mod Window Reduxin tumma ikkuna suorilla kulmilla (oletus). Pyöristetty: sama pyöristetyillä kulmilla. Alkuperäinen: pelin oma ikkuna, jonka oikeassa alakulmassa on paluupainike. Voit palata myös tästä. Vaikuttaa vain omaan näkymääsi.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Tämä modi ei tee mitään: RimCoop on käytössä ja sisältää saman modi-ikkunan. Poista toinen niistä käytöstä.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Modien kuvat luettelossa</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Näytä modien esikatselukuvat luettelon korteissa.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Tiivis luettelo</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Yksi rivi modia kohti kortin sijaan.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Luettelo</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

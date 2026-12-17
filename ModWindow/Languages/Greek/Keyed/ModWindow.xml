@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Απενεργοποίηση όλων των mods</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Απενεργοποίηση όλων των mods; Το παιχνίδι, οι επεκτάσεις του, το Harmony και το Mod Window Redux θα παραμείνουν ενεργά. Η αλλαγή θα εφαρμοστεί μόνο με «Αποθήκευση και κλείσιμο».</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Ανανέωση</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Επανέλεγχος εγκατεστημένων mods: οι νέες συνδρομές εμφανίζονται χωρίς επανεκκίνηση</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Η λίστα ανανεώθηκε, νέα mods: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Η λίστα ανανεώθηκε, χωρίς νέα mods. Αν το Steam συνεχίζει τη λήψη, δοκιμάστε ξανά αργότερα</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Λήψη εξαρτήσεων ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Οι εξαρτήσεις δεν είναι διαθέσιμες στο Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Δεν υπάρχει διεύθυνση Workshop: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Γίνεται εγγραφή στις εξαρτήσεις. Μόλις ολοκληρωθεί η λήψη από το Steam, πατήστε «Ανανέωση»</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Δεν υπάρχουν άλλες ενέργειες για αυτό το mod</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Μεταφράσεις: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Γλώσσα: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Μόνο για αυτό το mod</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Μόνο για {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Απαιτείται Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Αναζήτηση στο Workshop…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Το Workshop δεν ανταποκρίνεται.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Δεν βρέθηκε τίποτα. Απενεργοποιήστε το «Μόνο για αυτό το mod» ή επιλέξτε άλλη γλώσσα.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Βρέθηκαν: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>απαιτεί αυτό το mod</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>έχει πάρει το όνομά του από αυτό</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>παρόμοιο</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} συνδρομητές</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Εγγεγραμμένος</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Εγγραφή</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Η εγγραφή ολοκληρώθηκε. Η μετάφραση θα εμφανιστεί στη λίστα mods μόλις τη λάβει το Steam.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Σελίδα Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Μεταφράσεις…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Αυτές οι αλλαγές δεν επηρεάζουν mods με κώδικα και μπορούν να εφαρμοστούν χωρίς επανεκκίνηση: το παιχνίδι θα φορτώσει ξανά τα δεδομένα του όπως όταν αλλάζετε γλώσσα. Αυτή η λειτουργία είναι πειραματική: αν παρουσιαστούν προβλήματα, επανεκκινήστε το παιχνίδι.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Εφαρμογή χωρίς επανεκκίνηση</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Επανεκκίνηση</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Επαναφορά λίστας mods από την εκκίνηση στις {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Οι προηγούμενες εκκινήσεις είχαν την ίδια λίστα</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Επαναφορά των mods με τα οποία ξεκίνησε το παιχνίδι στις {0}; Θα γίνουν οι εξής αλλαγές:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Φόρτωση αυτής της λίστας mods; Θα γίνουν οι εξής αλλαγές:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Δεν έχουν εγκατασταθεί τα απαιτούμενα mods: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Δεν είναι εγκατεστημένα: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Αγαπημένα {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Αγαπημένα</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Προσθήκη στα αγαπημένα</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>Στα αγαπημένα</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Ετικέτες και σημείωση…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Ετικέτες (χωρισμένες με κόμματα). Αναζήτηση: tag:name</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Σημείωση</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Αποθήκευση</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Συμπαγείς γραμμές</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Διπλότυπα {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Διπλότυπα</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>Εξαρτήσεις</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>Ετικέτες και σημείωση</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>απαιτεί</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>Ετικέτα</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Επιστροφή στο σχέδιο του Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Επιστροφή στο σκούρο παράθυρο του Mod Window Redux (μπορείτε επίσης να επιλέξετε το σχέδιο στις ρυθμίσεις του mod).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Σχέδιο με γωνίες</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Σχέδιο με στρογγυλεμένες γωνίες</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Αρχικό σχέδιο (παράθυρο παιχνιδιού)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Αρχικό παράθυρο παιχνιδιού</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Περισσότερες ενέργειες…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Ενεργοποίηση</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Εμφάνιση</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Ενέργειες</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Αυτό το mod δεν έχει περιγραφή.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Παιχνίδι</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Τοπικό</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Κάντε κλικ για αντιγραφή του ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Φάκελος</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Όνομα, δημιουργός, ID, περιγραφή</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Απενεργοποίηση</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Σελίδα mod</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Κατάργηση συνδρομής</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Όλα {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Τοπικά {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Προειδοποιήσεις {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Νέα {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Επισημάνσεις Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Περισσότερα…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Περισσότερα: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>μόνο για {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Αναίρεση</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Αναίρεση της τελευταίας αλλαγής στη λίστα: Ctrl ή Cmd + Z. Η κατάργηση εγγραφής δεν μπορεί να αναιρεθεί.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Επανάληψη</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Επανάληψη: Ctrl ή Cmd + Shift + Z ή Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Αλλαγές: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Τι θα αλλάξει με την «Αποθήκευση και κλείσιμο».</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Μη αποθηκευμένες αλλαγές</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Ενεργοποιήθηκαν ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Απενεργοποιήθηκαν ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Μετακινήθηκαν ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Καμία αλλαγή.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Επαναφορά της λίστας στην κατάσταση κατά το άνοιγμα</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Ταξινόμηση απενεργοποιημένων mods. Τα ενεργά mods παραμένουν πάντα σε σειρά φόρτωσης. Κατά την αναζήτηση εμφανίζονται πρώτα τα καλύτερα αποτελέσματα.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>Προεπιλογή παιχνιδιού</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>κατά όνομα</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>κατά δημιουργό</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>κατά ημερομηνία προσθήκης</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>κατά ενημέρωση</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Φάκελος mods</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Παιχνίδι και επεκτάσεις</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Με προειδοποιήσεις</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Όχι για αυτή την έκδοση παιχνιδιού</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Προστέθηκαν τις τελευταίες 7 ημέρες</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Με κώδικα (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Χωρίς κώδικα</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Με επισήμανση από το Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Χωρίς επισήμανση από το Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Προεπισκοπήσεις: ενεργές</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Προεπισκοπήσεις: ανενεργές</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Όλα τα εμφανιζόμενα απενεργοποιημένα mods</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Όλα τα εμφανιζόμενα ενεργά mods</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Κατάργηση επιλογής</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Μπορείτε επίσης να επιλέξετε πολλά mods με το ποντίκι: Ctrl ή Cmd για μεμονωμένα mods, Shift για εύρος.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Αναζήτηση σε ονόματα, δημιουργούς, ID και περιγραφές· αναγνωρίζει τυπογραφικά λάθη και λανθασμένη διάταξη πληκτρολογίου.\n\nauthor:name ή @name — μόνο δημιουργοί\nname:, id:, desc: — μόνο αυτό το πεδίο\n-word — απόκρυψη mods με αυτή τη λέξη</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>Όνομα</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>Δημιουργός</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID mod</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>Περιγραφή</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>Όνομα</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>Δημιουργός</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>Περιγραφή</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Βρέθηκε μέσω: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>Το ≈ δηλώνει κατά προσέγγιση αντιστοίχιση: τυπογραφικό λάθος ή άλλη διάταξη πληκτρολογίου.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Επιλεγμένα mods: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Ενεργοποίηση ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Με εξαρτήσεις</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Ενεργοποίηση των επιλεγμένων mods μαζί με τις εγκατεστημένες εξαρτήσεις τους και ταξινόμηση της λίστας.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Απενεργοποίηση ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Κατάργηση εγγραφής ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Αντιγραφή λίστας</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Αντιγράφηκαν mods: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Σχέδιο παραθύρου mods</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Γωνίες: σκούρο παράθυρο Mod Window Redux με ίσιες γωνίες (προεπιλογή). Στρογγυλεμένο: το ίδιο με στρογγυλεμένες γωνίες. Αρχικό: το αρχικό παράθυρο παιχνιδιού, με κουμπί κάτω δεξιά για επιστροφή· εναλλακτικά, χρησιμοποιήστε αυτή τη ρύθμιση. Επηρεάζει μόνο τη δική σας εμφάνιση.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Αυτό το mod δεν έχει αποτέλεσμα: το RimCoop είναι ενεργό με το ίδιο παράθυρο mods. Απενεργοποιήστε ένα από τα δύο mods.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Εικόνες mods στη λίστα</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Εμφάνιση εικόνων προεπισκόπησης στις κάρτες των mods.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Συμπαγής λίστα</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Μία γραμμή ανά mod αντί για κάρτα.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Κατάλογος</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>έκδ. {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

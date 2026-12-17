@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Összes mod letiltása</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Letiltod az összes modot? A játék, a kiegészítők, a Harmony és a Mod Window Redux aktív marad. A módosítás csak a „Mentés és bezárás” után lép érvénybe.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Frissítés</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>A telepített modok újbóli beolvasása: az új feliratkozások újraindítás nélkül megjelennek</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Lista frissítve, új modok: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Lista frissítve, nincsenek új modok. Ha a Steam még tölt le, próbáld újra később</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Függőségek letöltése ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>A szükséges modok nem találhatók a Workshopban</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Nincs Workshop-cím: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Feliratkozás a szükséges modokra. Ha a Steam letöltötte őket, nyomd meg a Frissítés gombot</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Ehhez a modhoz nem tartozik más művelet</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Fordítások: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Nyelv: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Csak ehhez a modhoz</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Csak ehhez: {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam szükséges.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Workshop lekérdezése…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>A Workshop nem válaszolt.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Nincs találat. Kapcsold ki a „Csak ehhez a modhoz” szűrőt, vagy válassz másik nyelvet.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Találatok: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>megköveteli ezt a modot</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>erről kapta a nevét</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>hasonló</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} feliratkozó</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Feliratkozva</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Feliratkozás</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Feliratkozva. A fordítás megjelenik a modlistában, amint a Steam letöltötte.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam-oldal</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Fordítások…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Ezek a módosítások nem érintenek kódot tartalmazó modokat, ezért újraindítás nélkül is alkalmazhatók: a játék újratölti az adatokat, mint nyelvváltáskor. Ez kísérleti funkció: ha bármi hibásnak tűnik, indítsd újra a játékot.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Alkalmazás újraindítás nélkül</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Újraindítás</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>A(z) {0} időpontban használt lista visszaállítása…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>A korábbi indításoknál ugyanez a lista volt használatban</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Visszaállítod a(z) {0} időpontban betöltött modokat? A következők változnak:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Betöltöd ezt a modlistát? A következők változnak:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>A szükséges modok nincsenek telepítve: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Nincs telepítve: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Kedvencek {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Kedvencek</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Hozzáadás a kedvencekhez</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>A kedvencek között</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Címkék és megjegyzés…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Címkék (vesszővel elválasztva). Keresés: tag:név</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Megjegyzés</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Mentés</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Tömör sorok</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Duplikátumok {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Duplikátumok</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>függőségek</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>címkék és megjegyzés</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>szükséges hozzá</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>címke</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Vissza a Mod Window Redux megjelenéséhez</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Vissza a Mod Window Redux sötét ablakához (a megjelenés a mod beállításaiban is kiválasztható).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Szögletes megjelenés</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Lekerekített megjelenés</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Eredeti megjelenés (a játék ablaka)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>A játék saját ablaka</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Továbbiak…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Engedélyez</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Nézet</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Műveletek</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>A modhoz nincs leírás.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Játék</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Helyi</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Kattints az azonosító másolásához</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Mappa</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Név, szerző, azonosító, leírás</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Kikapcsol</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Mod oldala</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Leiratkozás</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Összes {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Helyi {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Figyelmeztetések {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Új {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux jelölések {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Továbbiak…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Továbbiak: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>csak ehhez: {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Visszavonás</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>A lista utolsó módosításának visszavonása: Ctrl vagy Cmd + Z. A leiratkozás nem vonható vissza.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Újra végrehajtás</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Újra végrehajtás: Ctrl vagy Cmd + Shift + Z, illetve Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Módosítások: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>A „Mentés és bezárás” által végrehajtott módosítások.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Nem mentett módosítások</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Engedélyezve ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Letiltva ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Áthelyezve ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Nincs módosítás.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>A lista megnyitáskori állapotának visszaállítása</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>A letiltott modok sorrendje. Az engedélyezett modok mindig betöltési sorrendben maradnak. Kereséskor a legjobb találatok kerülnek előre.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>a játék alapértelmezése</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>név szerint</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>szerző szerint</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>hozzáadás dátuma szerint</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>frissítés szerint</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Modok mappája</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Játék és kiegészítők</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Figyelmeztetéssel</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Nem ehhez a játékverzióhoz</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Az elmúlt 7 napban hozzáadva</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Kódot tartalmaz (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Kód nélkül</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Mod Window Redux által megjelölve</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Nincs megjelölve a Mod Window Redux által</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Előnézetek: be</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Előnézetek: ki</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Minden látható letiltott mod</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Minden látható engedélyezett mod</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Kijelölés törlése</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Egérrel is kijelölhetsz több modot: Ctrl vagy Cmd a külön kijelöléshez, Shift egy tartományhoz.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Nevekben, szerzőkben, azonosítókban és leírásokban keres; felismeri az elgépeléseket és a hibás billentyűzetkiosztást.\n\nauthor:név vagy @név — csak szerzők\nname:, id:, desc: — csak az adott mező\n-szó — az ezt tartalmazó modok elrejtése</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>név</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>szerző</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>modazonosító</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>leírás</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>név</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>szerző</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>azonosító</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>leírás</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Találat oka: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>A ≈ pontatlan egyezést jelent: elgépelés vagy másik billentyűzetkiosztás.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Kijelölt modok: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Engedélyezés ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Függőségekkel együtt</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>A kijelölt modok engedélyezése a szükséges, telepített függőségeikkel együtt, majd a lista rendezése.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Letiltás ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Leiratkozás ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Lista másolása</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Másolt modok: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Modablak megjelenése</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Szögletes: a Mod Window Redux sötét ablaka egyenes sarkokkal (alapértelmezett). Lekerekített: ugyanez lekerekített sarkokkal. Eredeti: a játék saját ablaka, amelyből a jobb alsó gombbal vagy itt térhetsz vissza. Csak a te képernyődön érvényes.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Ez a mod nem csinál semmit: a RimCoop ugyanilyen modablakkal aktív. Kapcsold ki az egyiket.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Modképek a listában</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>A modok előnézeti képeinek megjelenítése a listakártyákon.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Tömör lista</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Modonként egy sor kártya helyett.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Katalógus</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

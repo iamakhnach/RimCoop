@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>すべてのMODを無効化</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>すべてのMODを無効にしますか？ ゲーム本体と拡張コンテンツ、Harmony、Mod Window Reduxは有効のままです。変更は「保存して閉じる」を押した後に確定します。</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>更新</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>インストール済みMODを再読み込みします。新しくサブスクライブしたMODも再起動せずに表示されます</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>一覧を更新しました。新しいMOD：{0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>一覧を更新しました。新しいMODはありません。Steamがダウンロード中の場合は、後でもう一度お試しください</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>必要なMODをダウンロード（{0}）</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>必要なMODがWorkshopにありません</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Workshopのアドレスがありません：{0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>必要なMODをサブスクライブしています。Steamでのダウンロード完了後に「更新」を押してください</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>このMODにはほかの操作がありません</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>翻訳：{0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>言語：{0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>このMODのみ</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>{0}のみ</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steamが必要です。</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Workshopに問い合わせ中…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshopから応答がありませんでした。</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>見つかりませんでした。「このMODのみ」を解除するか、別の言語を選んでください。</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>検索結果：{0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>このMODが必要</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>このMODにちなんだ名前</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>類似</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>サブスクライバー：{0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>サブスクライブ済み</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>サブスクライブ</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>サブスクライブしました。Steamでのダウンロード完了後、翻訳がMOD一覧に表示されます。</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steamページ</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>翻訳…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>これらの変更はコードを含むMODに影響しないため、再起動せずに適用できます。言語を変更したときと同様に、ゲームデータが再読み込みされます。これは試験的な機能です。問題が発生した場合はゲームを再起動してください。</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>再起動せずに適用</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>再起動</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>{0}の起動時の一覧を復元…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>以前の起動でも同じ一覧が使われていました</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>{0}にゲームを起動したときのMOD一覧を復元しますか？ 次の変更が行われます：</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>このMOD一覧を読み込みますか？ 次の変更が行われます：</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>必要なMODがインストールされていません：{0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>未インストール：{0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>お気に入り {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>お気に入り</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>お気に入りに追加</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>お気に入り登録済み</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>タグとメモ…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>タグ（カンマ区切り）。検索：tag:名前</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>メモ</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>保存</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>コンパクト表示</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>重複 {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>重複</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>依存関係</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>タグとメモ</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>必要</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>タグ</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Mod Window Reduxのデザインに戻す</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Mod Window Reduxのダークテーマ画面に戻します（デザインはMOD設定からも変更できます）。</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>角ばったデザイン</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>角丸デザイン</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>標準デザイン（ゲーム本来の画面）</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>ゲーム本来の画面</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>その他…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>有効</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>表示</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>操作</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>このMODには説明がありません。</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>ゲーム</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>ローカル</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>クリックしてIDをコピー</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>フォルダー</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>名前、作者、ID、説明</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>無効</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>MODページ</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>サブスクライブを解除</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>すべて {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>ローカル {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>警告 {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>新着 {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Reduxのマーク {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>その他…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>その他：{0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>{0}のみ</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>元に戻す</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>一覧への最後の変更を元に戻します：CtrlまたはCmd + Z。サブスクライブ解除は元に戻せません。</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>やり直す</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>やり直し：CtrlまたはCmd + Shift + Z、またはCtrl + Y。</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>変更：{0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>「保存して閉じる」で適用される変更です。</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>未保存の変更</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>有効化（{0}）</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>無効化（{0}）</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>移動（{0}）</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>変更はありません。</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>開いたときの一覧に戻す</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>無効なMODの並び順です。有効なMODは常にロード順で表示されます。検索中は一致度の高いものから表示されます。</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>ゲームの標準順</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>名前順</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>作者順</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>追加日順</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>更新順</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>MODフォルダー</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>ゲーム本体と拡張コンテンツ</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>警告あり</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>現在のゲームバージョンに非対応</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>過去7日間に追加</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>コードあり（DLL）</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>コードなし</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Mod Window Reduxでマーク済み</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Mod Window Reduxで未マーク</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>プレビュー：オン</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>プレビュー：オフ</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>表示中の無効なMODをすべて選択</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>表示中の有効なMODをすべて選択</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>選択を解除</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>マウスでも複数のMODを選択できます。CtrlまたはCmdで個別選択、Shiftで範囲選択します。</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>名前、作者、ID、説明を検索します。誤字やキーボード配列の違いにも対応します。\n\nauthor:名前 または @名前 — 作者のみ\nname:、id:、desc: — 指定項目のみ\n-単語 — その単語を含むMODを除外</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>名前</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>作者</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>MOD ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>説明</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>名前</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>作者</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>説明</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>一致した項目：{0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈はあいまい一致を表します。入力ミスやキーボード配列の違いによる一致です。</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>選択中のMOD：{0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>有効化（{0}）</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>依存MODも含める</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>選択したMODと、それらに必要なインストール済みMODを有効化し、一覧を並べ替えます。</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>無効化（{0}）</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>サブスクライブ解除（{0}）</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>一覧をコピー</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>コピーしたMOD：{0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>MOD画面のデザイン</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>角ばったデザイン：直角のダークテーマ画面（標準）。角丸デザイン：同じ画面を角丸で表示。標準デザイン：ゲーム本来の画面。MOD画面右下のボタン、またはこの設定から戻せます。変更は自分の画面にのみ適用されます。</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>このMODは動作しません。同じMOD画面を使用するRimCoopが有効です。どちらか一方を無効にしてください。</ModWindow.Off>
+  <ModWindow.Settings.Previews>一覧にMODの画像を表示</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>一覧のカードにMODのプレビュー画像を表示します。</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>コンパクトな一覧</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>カード表示の代わりに、MODごとに1行で表示します。</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>カタログ</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>

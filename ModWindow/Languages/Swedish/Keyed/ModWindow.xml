@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Inaktivera alla moddar</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Inaktivera alla moddar? Spelet, dess expansioner, Harmony och Mod Window Redux förblir aktiva. Ändringen sparas först när du klickar på ”Spara och stäng”.</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Uppdatera</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Läs in installerade moddar igen: nya prenumerationer visas utan omstart</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Listan har uppdaterats; nya moddar: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Listan har uppdaterats; inga nya moddar. Om Steam fortfarande laddar ned, försök igen senare</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Ladda ned beroenden ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Beroendena finns inte i Workshop</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Ingen Workshop-adress: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Prenumererar på beroenden. Klicka på Uppdatera när Steam har laddat ned dem</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Den här modden har inga fler åtgärder</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Översättningar: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Språk: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Endast för den här modden</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Endast för {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Steam krävs.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Söker i Workshop…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Workshop svarade inte.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Inga resultat. Avmarkera ”Endast för den här modden” eller välj ett annat språk.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Hittade: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>kräver den här modden</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>med ett relaterat namn</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>liknande</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>{0} prenumeranter</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Prenumererar</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Prenumerera</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Prenumerationen har lagts till. Översättningen visas i moddlistan när Steam har laddat ned den.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Steam-sida</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Översättningar…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Dessa ändringar påverkar inte moddar med kod och kan därför tillämpas utan omstart: spelet läser in deras data igen, precis som vid språkbyte. Funktionen är experimentell; starta om om något går fel.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Tillämpa utan omstart</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Starta om</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Återställ startlistan från {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Tidigare starter hade samma lista</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Återställa moddarna som användes när spelet startades den {0}? Följande ändras:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Ladda den här moddlistan? Följande ändras:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Nödvändiga moddar saknas: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.NotInstalled>Inte installerade: {0}</ModWindow.ModList.NotInstalled>
+  <ModWindow.ModList.Chip.Favorite>Favoriter {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Favoriter</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>Lägg till i favoriter</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>I favoriter</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Taggar och anteckning…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Taggar (avgränsade med kommatecken). Sök med: tag:namn</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Anteckning</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Spara</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Kompakta rader</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Dubbletter {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Dubbletter</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>beroenden</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>taggar och anteckning</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>kräver</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>tagg</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Återgå till Mod Window Redux-layouten</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Återgå till det mörka Mod Window Redux-fönstret (du kan också välja layout i moddinställningarna).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Kantig layout</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Rundad layout</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Originallayout (spelfönster)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Spelets ursprungliga fönster</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Mer…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Aktivera</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Visa</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Åtgärder</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>Den här modden saknar beskrivning.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Spel</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Workshop</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Lokal</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Klicka för att kopiera ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Mapp</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Namn, skapare, ID, beskrivning</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Inaktivera</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Moddsida</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Avprenumerera</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Alla {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Workshop {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Lokala {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>Varningar {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Nya {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Mod Window Redux-markeringar {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Mer…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Mer: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>endast för {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Ångra</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Ångra den senaste ändringen i listan: Ctrl eller Cmd + Z. Avslutade prenumerationer kan inte ångras.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Gör om</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Gör om: Ctrl eller Cmd + Skift + Z, eller Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Ändringar: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Det som ändras när du klickar på ”Spara och stäng”.</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Osparade ändringar</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Aktiverade ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Inaktiverade ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Flyttade ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Inga ändringar.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Återställ listan som den såg ut när fönstret öppnades</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Sortering av inaktiverade moddar. Aktiva moddar behåller alltid sin laddningsordning. Vid sökning visas de bästa träffarna först.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>spelets standard</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>på namn</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>på skapare</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>på tilläggsdatum</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>på uppdatering</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Steam Workshop</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Moddmapp</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Spel och expansioner</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>Med varningar</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Inte kompatibla med den här spelversionen</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Tillagda de senaste 7 dagarna</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>Med kod (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Utan kod</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>Markerade av Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Inte markerade av Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Förhandsbilder: på</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Förhandsbilder: av</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Alla synliga moddar inaktiverade</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Alla synliga moddar aktiverade</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Rensa markering</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Du kan också markera flera moddar med musen: Ctrl eller Cmd för enskilda moddar, Skift för ett intervall.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Sök efter namn, skapare, ID och beskrivningar; stavfel och fel tangentbordslayout tolereras.\n\nauthor:namn eller @namn — endast skapare\nname:, id:, desc: — endast det fältet\n-ord — dölj moddar med det ordet</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>namn</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>skapare</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>modd-ID</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>beskrivning</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>namn</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>skapare</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>beskrivning</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Träff i: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ betyder ungefärlig träff: ett stavfel eller en annan tangentbordslayout.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Markerade moddar: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Aktivera ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>Med beroenden</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Aktivera markerade moddar tillsammans med deras installerade beroenden och sortera listan.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Inaktivera ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Avsluta prenumeration ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Kopiera lista</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Kopierade moddar: {0}</ModWindow.ModList.Copied>
+  <ModWindow.Settings.Style>Moddfönstrets layout</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Kantig: mörkt Mod Window Redux-fönster med raka hörn (standard). Rundad: samma fönster med rundade hörn. Original: spelets fönster, med en knapp längst ned till höger för att återgå, eller härifrån. Påverkar bara din skärm.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Den här modden gör ingenting: RimCoop är aktivt med samma moddfönster. Inaktivera en av dem.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Moddbilder i listan</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Visa moddarnas förhandsbilder på korten i listan.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Kompakt lista</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>En rad per modd i stället för ett kort.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Katalog</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+</LanguageData>
