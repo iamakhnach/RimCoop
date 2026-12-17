@@ -142,4 +142,7 @@
   <ModWindow.Settings.PreviewsTip>Show the mods' previews in the cards of the list.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Compact list</ModWindow.Settings.Compact>
   <ModWindow.Settings.CompactTip>One line per mod instead of a card.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Catalog</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
 </LanguageData>

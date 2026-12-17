@@ -22,7 +22,7 @@ public sealed class ReduxMod : Mod {
   catch (Exception e) { Log.Error("[Mod Window Redux] The patches could not be applied, the game's own window stays: " + e); }
  }
 
- public override string SettingsCategory() => "Mod Window Redux";
+ public override string SettingsCategory() => Ui.T("Name");
 
  public override void DoSettingsWindowContents(Rect rect) {
   var list = new Listing_Standard();

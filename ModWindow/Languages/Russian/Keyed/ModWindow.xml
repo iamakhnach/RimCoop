@@ -142,4 +142,7 @@
   <ModWindow.Settings.PreviewsTip>Показывать превью модов в карточках списка.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Компактный список</ModWindow.Settings.Compact>
   <ModWindow.Settings.CompactTip>Одна строка на мод вместо карточки.</ModWindow.Settings.CompactTip>
+  <ModWindow.Name>Mod Window Redux</ModWindow.Name>
+  <ModWindow.Catalog.Open>Каталог</ModWindow.Catalog.Open>
+  <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
 </LanguageData>

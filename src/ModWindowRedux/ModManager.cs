@@ -526,7 +526,7 @@ internal static class ModManager {
    var versions = string.Join(", ", mod.SupportedVersionsReadOnly.Select(v => v.Major + "." + v.Minor));
    if (!mod.Official && versions.Length > 0)
     Badge(mod.VersionCompatible ? "RimWorld " + VersionControl.CurrentMajor + "." + VersionControl.CurrentMinor : T("OnlyFor", versions), mod.VersionCompatible ? Ui.Good : ModTheme.Red);
-   if (!mod.ModVersion.NullOrEmpty()) Badge("v " + mod.ModVersion, ModTheme.Muted);
+   if (!mod.ModVersion.NullOrEmpty()) Badge(T("VersionBadge", mod.ModVersion), ModTheme.Muted);
    y += 26f;
    var id = new Rect(r.x, y, r.width, 18f);
    GUI.color = Mouse.IsOver(id) ? ModTheme.Text : ModTheme.Muted;
