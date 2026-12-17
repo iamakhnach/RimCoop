@@ -21,7 +21,7 @@ public sealed class WelcomeWindow : Window {
  static readonly Texture2D?[] pictures = new Texture2D?[Shots];
  static bool picturesLoaded;
  Vector2 scroll;
- float contentHeight = 600f;
+ float contentHeight = 600f, bodyHeight = 500f;
  float openedAt;
 
  static string G(string key) => T("Guide." + key);
@@ -69,6 +69,7 @@ public sealed class WelcomeWindow : Window {
   var body = new Rect(rect.x + rail + 14f, rect.y + 72f, rect.width - rail - 14f, rect.height - 72f - footer - 12f);
   DrawRail(railRect);
 
+  bodyHeight = body.height;
   var view = new Rect(0f, 0f, body.width - (contentHeight > body.height ? 16f : 0f), Math.Max(contentHeight, body.height));
   Widgets.BeginScrollView(body, ref scroll, view);
   var area = new Rect(0f, 0f, view.width, 0f);
@@ -120,7 +121,7 @@ public sealed class WelcomeWindow : Window {
   if (PrimaryButton(next, last ? G("Done") : G("Next"))) { if (last) Close(); else Go(page + 1); }
   Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   var hint = new Rect(r.x + 340f, r.y, open.x - r.x - 350f, r.height);
-  if (hint.width > 120f) Widgets.Label(hint, G("ReopenHint"));
+  if (hint.width > 120f && Text.CalcHeight(G("ReopenHint"), hint.width) <= hint.height + 1f) Widgets.Label(hint, G("ReopenHint"));
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
  }
 
@@ -280,7 +281,7 @@ public sealed class WelcomeWindow : Window {
   float y = Heading(a, 0f, G("Page2"), G("Host.Lede"));
   y = Steps(a, y, new[] { "Host.S1", "Host.S2", "Host.S3" }, new Action<Rect, int>[] {
    (r, i) => Mock(new Rect(r.x + r.width * 0.15f, r.y, r.width * 0.7f, r.height), T("MainMenuButton"), Good),
-   (r, i) => { Mock(new Rect(r.x, r.y, r.width * 0.5f - 3f, r.height), T("RoomCode") + " 482913", Accent, true); Mock(new Rect(r.center.x + 3f, r.y, r.width * 0.5f - 3f, r.height), T("OpenLobby"), Accent); },
+   (r, i) => { Mock(new Rect(r.x, r.y, r.width * 0.5f - 3f, r.height), "482 913", Accent, true); Mock(new Rect(r.center.x + 3f, r.y, r.width * 0.5f - 3f, r.height), T("OpenLobby"), Accent); },
    (r, i) => { Mock(new Rect(r.x, r.y, r.width * 0.5f - 3f, r.height), G("Mock.New"), Good); Mock(new Rect(r.center.x + 3f, r.y, r.width * 0.5f - 3f, r.height), G("Mock.Load"), Blue); },
   });
   Text.Font = GameFont.Small; GUI.color = Accent;
@@ -344,7 +345,7 @@ public sealed class WelcomeWindow : Window {
 
  float PageShots(Rect a) {
   float y = Heading(a, 0f, G("Page5"), G("Shots.Lede"));
-  float width = Math.Min(a.width - 30f, 700f);
+  float width = Math.Max(240f, Math.Min(Math.Min(a.width - 30f, 700f), (bodyHeight - y - 170f - Measure(a.width - 60f, G("Shot" + (shot + 1) + ".Text"))) * 16f / 9f));
   var big = new Rect(a.x + (a.width - width) / 2f, y + 3f, width, width * 9f / 16f);
   Picture(big, shot);
   y = big.yMax + 14f;
@@ -463,11 +464,13 @@ public sealed class WelcomeWindow : Window {
   if (!LoadingPanel.StartupDone || Current.ProgramState != ProgramState.Entry || Find.WindowStack == null || RimCoopSettings.Current == null) return;
   if (readyAt < 0f) { readyAt = Time.realtimeSinceStartup + 1.2f; return; }
   if (Time.realtimeSinceStartup < readyAt) return;
-  autoChecked = true;
   var settings = RimCoopSettings.Current;
-  if (settings.welcomeSeen && !settings.welcomeEveryStart) return;
-  // A join that waits for a restart for the host's mods, or any other window already open: not this time.
-  if (settings.pendingJoin.Length > 0 || Session.Connected || Find.WindowStack.Windows.Count > 0) return;
+  if (settings.welcomeSeen && !settings.welcomeEveryStart) { autoChecked = true; return; }
+  // A join that waits for a restart for the host's mods: not this time.
+  if (settings.pendingJoin.Length > 0 || Session.Connected) { autoChecked = true; return; }
+  // Another window is open (the Steam notice, a message): wait until the player closes it.
+  if (Find.WindowStack.Windows.Count > 0) return;
+  autoChecked = true;
   Open();
 #endif
  }
