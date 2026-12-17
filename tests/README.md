@@ -173,6 +173,21 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 | Allow Tool | `f-at-drag`, `f-at-context`, `f-at-allowall`, `f-at-stripmine`, `f-at-hunt`. Требуется активный мод и его зависимости. |
 | Моды Андромеды (RimCoop Connector) | `f-andromeda-bill-paste`, `f-andromeda-bill-new` (Nice Bill Tab), `f-andromeda-health` (Nice Health Tab), `f-andromeda-help-me-build` (Help me build). Гость вызывает те же методы, что кнопки модов; PASS: результат есть у гостя и состояние совпадает у хоста. Команда: `QA_PACKS=core QA_TRACE=off QA_ONLY=f-andromeda-bill-paste,f-andromeda-bill-new,f-andromeda-health,f-andromeda-help-me-build QA_MODS="brrainz.harmony andromeda.milkyway Andromeda.NiceHealthTab Andromeda.NiceBillTab Andromeda.HelpMeBuild Andromeda.UsefulMarks" bash tests/Integration/run.sh --features`. Моды должны стоять в мастерской. Не охвачено: отрисовка вкладки заказов (правки полей, перетаскивание), порядок операций Nice Health Tab, меню разработчика, Useful Marks. |
 
+`f-vaccines-history` проверяет чтение карточки эпидемиологии гостем. Нужны Harmony,
+RimCoop Connector, Medical Expansion — Vaccines и сейв тестовой колонии с этим модом,
+где у первой по `defName` кампании ещё нет истории. Один и тот же сейв используется до и после исправления.
+
+```bash
+QA_PACKS=core QA_TRACE=off QA_ONLY=f-vaccines-history \
+  QA_MODS=onofre150.me.vaccines QA_SAVE=/абсолютный/путь/к/fixture.rws \
+  bash tests/Integration/run.sh --features
+```
+
+Проба вызывает настоящий метод карточки до чтения истории, пропуская графические команды.
+Ожидаются `f-vaccines-history PASS` в журнале гостя и `saved history=False` в строках
+`QA FSTATE` обоих игроков. Создание записи при чтении выдаёт FAIL и разные значения
+у хоста и гостя. Отрисовка виджетов и установка русского перевода в эту пробу не входят.
+
 ### Встроенные проверки и диагностика
 
 | Где | Назначение и запуск |

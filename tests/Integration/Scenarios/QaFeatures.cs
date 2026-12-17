@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using HarmonyLib;
 using RimCoop.Core;
 using RimWorld;
@@ -70,6 +71,38 @@ internal static class QaFeatures {
 
  static object? Call(object target, string method, params object?[] args) =>
   AccessTools.Method(target is Type ? (Type)target : target.GetType(), method)!.Invoke(target is Type ? null : target, args);
+
+ static Def EpidemiologyCampaign() {
+  var type = AccessTools.TypeByName("MedicalExpansionVaccines.EpidemiologyCampaignDef");
+  var defs = (System.Collections.IEnumerable)AccessTools.Property(typeof(DefDatabase<>).MakeGenericType(type), "AllDefsListForReading").GetValue(null);
+  return defs.Cast<Def>().OrderBy(def => def.defName, StringComparer.Ordinal).First();
+ }
+
+ static GameComponent EpidemiologyComponent() {
+  var type = AccessTools.TypeByName("MedicalExpansionVaccines.GameComponent_Epidemiology");
+  return (GameComponent)AccessTools.Property(type, "Instance").GetValue(null);
+ }
+
+ static bool HasEpidemiologyHistory() {
+  var component = EpidemiologyComponent();
+  var histories = (System.Collections.IEnumerable)AccessTools.Field(component.GetType(), "histories").GetValue(component);
+  var campaign = EpidemiologyCampaign().defName;
+  return histories.Cast<object>().Any(history => (string)AccessTools.Field(history.GetType(), "campaignDefName").GetValue(history) == campaign);
+ }
+
+ // Run the real details reader through its history lookup even when the OS suspends window rendering.
+ static IEnumerable<CodeInstruction> EpidemiologyReadOnlyProbe(IEnumerable<CodeInstruction> instructions) {
+  var code = instructions.ToList();
+  int background = code.FindIndex(i => i.operand is MethodInfo m && m.DeclaringType == typeof(Widgets) && m.Name == "DrawMenuSection");
+  int history = code.FindIndex(i => i.operand is MethodInfo m &&
+   (m.Name == "GetHistory" && m.DeclaringType?.FullName == "MedicalExpansionVaccines.GameComponent_Epidemiology" ||
+    m.Name == "ReadHistory" && m.DeclaringType?.FullName == "RimCoop.VaccinesEpidemiologyHistoryPatch"));
+  if (background < 0 || history <= background) throw new InvalidOperationException("epidemiology details IL changed");
+  code[background].opcode = OpCodes.Pop;
+  code[background].operand = null;
+  code.InsertRange(history + 1, new[] { new CodeInstruction(OpCodes.Pop), new CodeInstruction(OpCodes.Ret) });
+  return code;
+ }
 
  // ---- the tests ----------------------------------------------------------------------------
  static List<Feature>? list;
@@ -402,6 +435,23 @@ internal static class QaFeatures {
    } },
    Verify = () => { var spot = T("craftspot") as Building_WorkTable; var r = DefDatabase<RecipeDef>.AllDefsListForReading.ElementAtOrDefault(ids.TryGetValue("newRecipe", out int ri) ? ri : -1); bool ok = spot != null && spot.billStack.Count == 4 && spot.billStack.Bills.Any(b => b.recipe == r && b is Bill_Production); return (ok, "count=" + spot?.billStack.Count + " order=" + Bills(spot)); },
    State = () => Bills(T("craftspot") as Building_WorkTable) + "|" + string.Join(",", ((T("craftspot") as Building_WorkTable)?.billStack.Bills.OfType<Bill_Production>().Select(b => b.repeatMode.defName + ":" + b.repeatCount) ?? new string[0])),
+  });
+  f.Add(new Feature {
+   Name = "f-vaccines-history", Need = "mod:onofre150.me.vaccines",
+   Steps = new Func<string>[] { () => {
+    var campaign = EpidemiologyCampaign();
+    if (HasEpidemiologyHistory()) throw new Exception("fixture already has a history for " + campaign.defName);
+    var window = AccessTools.TypeByName("MedicalExpansionVaccines.MainTabWindow_Epidemiology");
+    var draw = AccessTools.DeclaredMethod(window, "DrawCampaignDetails");
+    var qa = new Harmony("local.rimcoop.qa.vaccines");
+    var transpiler = new HarmonyMethod(typeof(QaFeatures), nameof(EpidemiologyReadOnlyProbe)) { priority = Priority.Last };
+    qa.Patch(draw, transpiler: transpiler);
+    try { draw.Invoke(null, new object[] { new Rect(), EpidemiologyComponent(), campaign }); }
+    finally { qa.Unpatch(draw, HarmonyPatchType.Transpiler, qa.Id); }
+    return "read epidemiology details for " + campaign.defName;
+   } },
+   Verify = () => (!HasEpidemiologyHistory(), "saved history for " + EpidemiologyCampaign().defName + "=" + HasEpidemiologyHistory()),
+   State = () => "saved history=" + HasEpidemiologyHistory(),
   });
   f.Add(new Feature {
    Name = "f-andromeda-health", Need = "mod:Andromeda.NiceHealthTab",
