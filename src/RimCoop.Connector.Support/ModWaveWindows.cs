@@ -54,7 +54,11 @@ internal static class ModWaveWindows {
  static int Seed(object window) => seeds.TryGetValue(window, out var seed) ? (int)seed : 0;
 
  static void DrawSeed(object __instance) {
-  if (Session.LockstepControllingClock) seeds.Add(__instance, Rand.Int);
+  if (!Session.LockstepControllingClock) return;
+  int seed = Rand.Int;
+  seeds.Add(__instance, seed);
+  // A new window owns its seed: one left from an earlier window (same RNG position after a load) must not swallow its reward.
+  if (answered.Count > 256) answered.Clear(); else answered.Remove(seed);
  }
 
  static void RollPrefix(object __instance, out bool __state) {

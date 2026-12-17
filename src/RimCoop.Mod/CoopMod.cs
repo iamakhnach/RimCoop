@@ -27,7 +27,11 @@ public sealed class CoopMod : Mod {
    if(many!=null&&many.Invoke(null,null) is IEnumerable<System.Reflection.MethodBase> list)targets.AddRange(list.Where(m=>m!=null));
    else if(one!=null&&one.Invoke(null,null) is System.Reflection.MethodBase m1)targets.Add(m1);
   }catch(Exception e){bad.Add("targets: "+e.GetBaseException().Message);return 0;}
-  HarmonyMethod? H(string name){var m=type.GetMethod(name,F);return m!=null?new HarmonyMethod(m):null;}
+  // The class's own ordering ([HarmonyPriority], [HarmonyBefore], [HarmonyAfter]) goes with every method that has none of its own.
+  HarmonyMethod? classWide=null;try{classWide=HarmonyMethod.Merge(HarmonyMethodExtensions.GetFromType(type));}catch{}
+  HarmonyMethod? H(string name){var m=type.GetMethod(name,F);if(m==null)return null;var h=new HarmonyMethod(m);
+   if(classWide!=null){if(h.priority==-1&&classWide.priority!=-1)h.priority=classWide.priority;if(h.before==null&&classWide.before!=null)h.before=classWide.before;if(h.after==null&&classWide.after!=null)h.after=classWide.after;}
+   return h;}
   var prefix=H("Prefix");var postfix=H("Postfix");var transpiler=H("Transpiler");var finalizer=H("Finalizer");
   foreach(var target in targets.Distinct()){
    try{

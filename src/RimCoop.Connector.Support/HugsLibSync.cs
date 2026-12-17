@@ -35,8 +35,7 @@ internal static class HugsLibSync {
 
  /// <summary>An element with its children in a fixed order and no formatting, so equal settings give equal text.</summary>
  static string Canonical(XElement el) {
-  var copy = new XElement(el.Name, el.Elements().OrderBy(c => c.Name.LocalName, StringComparer.Ordinal).Select(c => new XElement(c.Name, c.Value.Trim())));
-  return copy.ToString(SaveOptions.DisableFormatting);
+  return RimCoop.Core.XmlCanonical.Text(el);
  }
 
  internal static IEnumerable<KeyValuePair<string, string>> Collect() {

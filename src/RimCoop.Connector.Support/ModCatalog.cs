@@ -134,7 +134,11 @@ internal static class CatalogData {
     if (SteamUGC.GetQueryUGCPreviewURL(result.m_handle, i, out var url, 1024)) item.PreviewUrl = url;
     if (SteamUGC.GetQueryUGCStatistic(result.m_handle, i, EItemStatistic.k_EItemStatistic_NumSubscriptions, out ulong subscribers)) item.Subscribers = subscribers;
    }
-  } finally { SteamUGC.ReleaseQueryUGCRequest(result.m_handle); }
+  } finally {
+   SteamUGC.ReleaseQueryUGCRequest(result.m_handle);
+   // Nothing is being asked any more: an ID the Workshop gave no row for must not stay awaited and block a new subscription.
+   if (waiting == 0) awaited.Clear();
+  }
  }
 
  /// <summary>Workshop text without its BBCode and without tags the game's labels would read as formatting.</summary>
@@ -302,7 +306,10 @@ internal sealed class ModCatalogWindow : Window {
    one.Active = true;
    foreach (var need in one.Dependencies) {
     if (need.IsSatisfied) continue;
-    var found = installed.FirstOrDefault(m => string.Equals(m.PackageIdNonUnique, need.packageId, StringComparison.OrdinalIgnoreCase));
+    // Another installed mod may stand in for the required one (alternativePackageIds).
+    var found = new[] { need.packageId }.Concat(need.alternativePackageIds ?? Enumerable.Empty<string>())
+     .Select(pid => installed.FirstOrDefault(m => string.Equals(m.PackageIdNonUnique, pid, StringComparison.OrdinalIgnoreCase)))
+     .FirstOrDefault(m => m != null);
     if (found != null) { added = true; With(found); continue; }
     var url = Regex.Match(need.steamWorkshopUrl ?? "", @"(?:id=|CommunityFilePage/)(\d+)");
     if (url.Success && ulong.TryParse(url.Groups[1].Value, out var id) && SteamManager.Initialized) {

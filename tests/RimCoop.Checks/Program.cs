@@ -192,6 +192,16 @@ Check("hello carries the player's key and name; an older hello reads without the
  Wire.LocalGuestKey="abc123";Wire.LocalGuestName="Иван";var h=Wire.ParseHello(F(Kind.Hello,Wire.Hello("111111","fp")));Assert(h.Token=="111111"&&h.Fingerprint=="fp"&&h.Key=="abc123"&&h.Name=="Иван");
  var old=Wire.ParseHello(F(Kind.Hello,Wire.Payload(w=>{Wire.Text(w,"222222");Wire.Text(w,"fp");w.Write(0);})));Assert(old.Token=="222222"&&old.Key==""&&old.Name=="");
  }finally{Wire.LocalGuestKey=sk;Wire.LocalGuestName=sn;}});
+Check("hello with a truncated mod list is rejected; a complete one reads whole",()=>{
+ var cut=Wire.Payload(w=>{Wire.Text(w,"333333");Wire.Text(w,"fp");w.Write(10);w.Write(new byte[]{1,2,3});});
+ bool rejected=false;try{Wire.ParseHello(F(Kind.Hello,cut));}catch(InvalidDataException){rejected=true;}Assert(rejected);
+ var full=Wire.ParseHello(F(Kind.Hello,Wire.Payload(w=>{Wire.Text(w,"333333");Wire.Text(w,"fp");w.Write(3);w.Write(new byte[]{1,2,3});})));Assert(full.Mods.Length==3);});
+Check("HugsLib settings keep nested elements and attributes, in a fixed order",()=>{
+ var a=System.Xml.Linq.XElement.Parse("<Mod><B><Enabled>true</Enabled><Level v=\"2\">5</Level></B><A> x </A></Mod>");
+ var b=System.Xml.Linq.XElement.Parse("<Mod><A>x</A><B><Level v=\"2\">5</Level><Enabled>true</Enabled></B></Mod>");
+ var text=XmlCanonical.Text(a);Assert(text==XmlCanonical.Text(b));
+ Assert(text=="<Mod><A>x</A><B><Enabled>true</Enabled><Level v=\"2\">5</Level></B></Mod>");
+ Assert(XmlCanonical.Text(System.Xml.Linq.XElement.Parse("<Mod><B><Enabled>true</Enabled></B></Mod>"))!=XmlCanonical.Text(System.Xml.Linq.XElement.Parse("<Mod><B>true</B></Mod>")));});
 Check("host decides at the door: waiting, let in, known without code, refused",()=>{var sk=Wire.LocalGuestKey;var sn=Wire.LocalGuestName;try{
  var reserve=new TcpListener(IPAddress.Loopback,0);reserve.Start();int port=((IPEndPoint)reserve.LocalEndpoint).Port;reserve.Stop();
  using var listener=new Listener("127.0.0.1",port,"123456","build"){AskNew=true,AutoAdmitKnown=true,AskTimeoutMs=4000};

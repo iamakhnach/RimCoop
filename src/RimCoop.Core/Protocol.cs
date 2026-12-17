@@ -75,7 +75,7 @@ public static class Wire {
  public static HelloInfo ParseHello(Frame f) {
   if(f.Kind!=Kind.Hello||f.Sequence!=1) throw new JoinRefusedException(RefuseHandshake,"",Array.Empty<byte>());
   return Decode(f.Payload,r=>{var h=new HelloInfo{Token=Text(r),Fingerprint=Text(r)};
-   if(r.BaseStream.Position+4<=r.BaseStream.Length){int n=r.ReadInt32();if(n<0||n>MaxFrame)throw new InvalidDataException("Invalid mod list");h.Mods=r.ReadBytes(n);}
+   if(r.BaseStream.Position+4<=r.BaseStream.Length){int n=r.ReadInt32();if(n<0||n>MaxFrame)throw new InvalidDataException("Invalid mod list");h.Mods=r.ReadBytes(n);if(h.Mods.Length!=n)throw new InvalidDataException("Truncated mod list");}
    if(r.BaseStream.Position<r.BaseStream.Length){h.Key=Clip(Text(r),64);h.Name=Clip(Text(r),40);}
    return h;});
  }
@@ -106,7 +106,7 @@ public static class Wire {
  public static JoinRefusedException ReadRefusal(byte[] payload){
   using(var s=new MemoryStream(payload,false))using(var r=new BinaryReader(s,Encoding.UTF8)){
    string text=Text(r);byte[] extra=Array.Empty<byte>();
-   if(s.Position+4<=s.Length){int n=r.ReadInt32();if(n<0||n>MaxFrame)throw new InvalidDataException("Invalid refusal");extra=r.ReadBytes(n);}
+   if(s.Position+4<=s.Length){int n=r.ReadInt32();if(n<0||n>MaxFrame)throw new InvalidDataException("Invalid refusal");extra=r.ReadBytes(n);if(extra.Length!=n)throw new InvalidDataException("Truncated refusal");}
    var parts=text.Split('\t');
    if(parts.Length>=3&&parts[0]==RefusalMark)return new JoinRefusedException(parts[1],parts[2],extra);
    return new JoinRefusedException("",text,extra);

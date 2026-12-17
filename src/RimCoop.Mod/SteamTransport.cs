@@ -504,7 +504,7 @@ internal sealed class SteamStream : Stream {
   Interlocked.Add(ref receivedBytes, data.Length);
   lock (received) {
    // The game reads a bounded amount; a sender that keeps pushing past it is cut off rather than kept in memory.
-   if (queuedBytes > MaxReceivedBytes) { error ??= "The other player sends faster than this game reads"; Monitor.PulseAll(received); return; }
+   if (queuedBytes + data.Length > MaxReceivedBytes) { error ??= "The other player sends faster than this game reads"; Monitor.PulseAll(received); return; }
    queuedBytes += data.Length; received.Enqueue(data); Monitor.PulseAll(received);
   }
  }
