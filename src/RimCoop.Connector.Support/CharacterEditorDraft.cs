@@ -348,6 +348,26 @@ static class DraftGenerationPatch {
  }
 }
 
+/// <summary>The editor's pawn text gives a copy its title the way a player would: it asks to confirm the loss of
+/// the title the generator gave the copy, then grants the title with rewards and a letter, which only this
+/// computer would get and the games would part. The copy only has to show the title, so it is just written.</summary>
+[HarmonyPatch]
+static class DraftTitlePatch {
+ static bool Prepare() => CharacterEditorSupport.Present;
+ static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("CharacterEditor.NameTool"), "SetRoyalTitleFromSeparatedString");
+ static bool Prefix(Pawn __0, string __1) {
+  if (!CharacterEditorDraft.Building) return true;
+  if (__0?.royalty == null) return false;
+  var titles = __0.royalty.AllTitlesForReading;
+  titles.Clear();
+  var def = string.IsNullOrEmpty(__1) ? null : DefDatabase<RoyalTitleDef>.GetNamedSilentFail(__1);
+  var faction = def == null ? null : Find.FactionManager.AllFactionsListForReading
+   .Where(f => f.def.RoyalTitlesAwardableInSeniorityOrderForReading.Contains(def)).OrderBy(f => f.loadID).FirstOrDefault();
+  if (faction != null) titles.Add(new RoyalTitle { def = def, faction = faction, pawn = __0, receivedTick = Find.TickManager.TicksGame });
+  return false;
+ }
+}
+
 [HarmonyPatch]
 static class DraftQuietPatch {
  static bool Prepare() => CharacterEditorSupport.Present && AccessTools.TypeByName("CharacterEditor.MessageTool") != null;
