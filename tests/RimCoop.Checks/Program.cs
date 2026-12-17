@@ -30,6 +30,14 @@ Check("desync class: what a silent repair may copy",()=>{
  Assert(Of(("hash=AA","hash=AB"),("research=A:10","research=A:12")).Blocker=="unexplained-map");
  Assert(Of().Blocker=="nothing-to-copy"&&!DesyncClass.Of("","",n=>false).Repairable);
 });
+Check("desync class: a local notification does not block a policy repair",()=>{
+ const string host="colony.ids=Thing:10 Job:5 Message:74\ncolony.settings=host\nsettings.policy.apparel.1 Any=host";
+ const string guest="colony.ids=Thing:10 Job:5 Message:75\ncolony.settings=guest\nsettings.policy.apparel.1 Any=guest";
+ var policy=DesyncClass.Of(host,guest,_=>false);
+ Assert(policy.Repairable&&policy.Parts.SetEquals(new[]{"settings"})&&policy.Settings.Count==1);
+ var jobs=DesyncClass.Of(host,guest.Replace("Job:5","Job:6"),_=>false);
+ Assert(!jobs.Repairable&&jobs.Blocker=="ids");
+});
 Check("repair wire: round trip, broken data refused",()=>{
  var order=new RepairOrder{Checkpoint=7,Batch=9,Tick=120,NextThingId=55,Research=true,ResearchProject="A",ResearchProgress=1.5f};
  order.Settings.Add(new RepairSetting{Key="settings.x",Hash="H",State=new(){new("@defs",new string('a',20000))}});

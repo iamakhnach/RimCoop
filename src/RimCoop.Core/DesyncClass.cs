@@ -39,6 +39,8 @@ public sealed class DesyncClass {
    if (key == "colony.ids") {
     var hi = Ids(hv); var gi = Ids(gv);
     foreach (var name in hi.Keys.Union(gi.Keys)) {
+     // Each player can receive local notices between shared ticks. Their IDs are only for the message UI.
+     if (name == "Message") continue;
      hi.TryGetValue(name, out var a); gi.TryGetValue(name, out var b);
      if (a == b) continue;
      if (name == "Thing") thingId = true; else otherIds = true;

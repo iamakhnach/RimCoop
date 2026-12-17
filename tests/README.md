@@ -190,6 +190,11 @@ QA_PACKS=core QA_TRACE=off QA_ONLY=f-vaccines-history \
 
 ### Встроенные проверки и диагностика
 
+Проверка `desync class: a local notification does not block a policy repair` запускается командой
+`dotnet run -c Release --project tests/RimCoop.Checks`. Она использует два текстовых снимка с разными
+настройками политики одежды и одним дополнительным локальным уведомлением. Тест проходит, если
+доступно тихое исправление настроек, а при добавлении разницы в счётчике заданий оно блокируется.
+
 | Где | Назначение и запуск |
 | --- | --- |
 | `Session/QaLockstepSmoke`, `Session/QaSetupMirror`, `Scenarios/LockstepCommandProbe` | Запуск хоста и гостя, шаги настройки и основной сценарий. Управляются обычными режимами раннера. `-rimcoopsaveprobe` на QA-хосте включает отдельный снимок сохранения. |
