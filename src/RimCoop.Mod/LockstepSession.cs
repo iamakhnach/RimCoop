@@ -1003,8 +1003,10 @@ public static partial class Session {
 #if RIMCOOP_QA
 		if (batch.Commands.Count > 0) RandCallTrace.BeginIfIdle();
 #endif
-		foreach (var command in batch.Commands) ApplyLockCommand(command);
-		for (int i = 0; i < batch.Ticks; i++) RunSharedTick();
+		SimMap.Run(() => {
+			foreach (var command in batch.Commands) ApplyLockCommand(command);
+			for (int i = 0; i < batch.Ticks; i++) RunSharedTick();
+		});
 #if RIMCOOP_QA
 		if (batch.Ticks > 0 && GenCommandLine.CommandLineArgPassed("rimcooppawntrace")) LogPawnTrace();
 #endif
@@ -1257,11 +1259,11 @@ public static partial class Session {
 				lockSimDepth++; SimEpoch++;
 				try {
 					string? result;
-					if (c.Action == ActionKind.World) result = WorldOrders.Apply(c);
-					else {
+					result = HostOnlyScope.Run(() => {
+						if (c.Action == ActionKind.World) return WorldOrders.Apply(c);
 						var map = Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == c.Map);
-						result = map == null ? "Map no longer exists" : MapContext.Run(map, () => HostOrders.Apply(c));
-					}
+						return map == null ? "Map no longer exists" : MapContext.Run(map, () => HostOrders.Apply(c));
+					});
 					if (result == null) CommandStatus = "Applied"; else Notify(result);
 				} catch (Exception e) { Notify("Command execution failed: " + e.Message); }
 				finally { lockSimDepth--; }
