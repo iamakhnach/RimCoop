@@ -50,7 +50,7 @@ static class UiTour {
    case 10: Shot("6-pause"); break;
    case 11: CloseAll(); Session.QaShowPause("", "", -1f); Session.QaShowResync(); break;
    case 12: Shot("7-resync-cause"); break;
-   case 13: CloseAll(); Session.QaShowPause("", "", -1f); ChatSample(); Find.WindowStack.Add(new Dialog_CoopChat()); break;
+   case 13: CloseAll(); Session.QaShowPause("", "", -1f); ChatSample(); CoopChat.OpenPanel(); break;
    case 14: Shot("8-chat"); break;
    case 15:
     CloseAll(); CoopChat.Clear();

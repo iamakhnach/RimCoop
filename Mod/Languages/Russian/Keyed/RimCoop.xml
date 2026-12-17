@@ -274,6 +274,7 @@
   <RimCoop.JoinRefused>Хост не пустил в игру:</RimCoop.JoinRefused>
   <RimCoop.ChatSomeone>Кто-то</RimCoop.ChatSomeone>
   <RimCoop.PingMessage>{0} отметил(а) место на карте</RimCoop.PingMessage>
+  <RimCoop.ChatHide>Скрыть</RimCoop.ChatHide>
   <RimCoop.ChatSend>Отправить</RimCoop.ChatSend>
   <RimCoop.ChatNewBelow>↓ Новые сообщения</RimCoop.ChatNewBelow>
   <RimCoop.ChatKeys>Enter — отправить, Esc — закрыть, ↑ ↓ — прошлые сообщения, Alt + клик — метка на карте</RimCoop.ChatKeys>

@@ -274,6 +274,7 @@
   <RimCoop.JoinRefused>The host refused the connection:</RimCoop.JoinRefused>
   <RimCoop.ChatSomeone>Someone</RimCoop.ChatSomeone>
   <RimCoop.PingMessage>{0} marked a place on the map</RimCoop.PingMessage>
+  <RimCoop.ChatHide>Hide</RimCoop.ChatHide>
   <RimCoop.ChatSend>Send</RimCoop.ChatSend>
   <RimCoop.ChatNewBelow>↓ New messages</RimCoop.ChatNewBelow>
   <RimCoop.ChatKeys>Enter sends, Esc closes, Up/Down recall your messages, Alt + click marks the map</RimCoop.ChatKeys>

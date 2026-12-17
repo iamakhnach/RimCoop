@@ -119,8 +119,8 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
    GUI.color = Subtle;
    Widgets.Label(new Rect(tips.x, tips.y + th + 6f, tips.width, 24f), T("SessionTipKeys").Truncate(tips.width));
    GUI.color = Color.white;
-   if (Widgets.ButtonText(new Rect(tips.x, tips.yMax - 28f, tips.width, 28f), T("ChatOpen")) && Find.WindowStack.WindowOfType<Dialog_CoopChat>() == null)
-    Find.WindowStack.Add(new Dialog_CoopChat());
+   if (Widgets.ButtonText(new Rect(tips.x, tips.yMax - 28f, tips.width, 28f), T("ChatOpen")))
+    CoopChat.OpenPanel();
   }
   if (scrolls) Widgets.EndScrollView();
 

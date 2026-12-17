@@ -165,7 +165,7 @@ static class QaUiMonkey {
   }
   yield return new UiState { Name = "world", Setup = () => { if (Find.World != null) Find.World.renderer.wantedMode = WorldRenderMode.Planet; } };
   var modWindows = new (string, Func<Window>)[] {
-   ("win-CoopMenu", () => new CoopMenuWindow()), ("win-CoopMenuJoin", () => new CoopMenuWindow(join: true)), ("win-Chat", () => new Dialog_CoopChat()),
+   ("win-CoopMenu", () => new CoopMenuWindow()), ("win-CoopMenuJoin", () => new CoopMenuWindow(join: true)),
    ("win-Decisions", () => new CoopDecisionsWindow()), ("win-DevTools", () => new DevToolsWindow()),
   };
   foreach (var (name, make) in modWindows) { var mk = make; yield return new UiState { Name = name, Setup = () => Find.WindowStack.Add(mk()) }; }
