@@ -73,6 +73,7 @@ public sealed class CoopMenuWindow : Window {
    Widgets.Label(new Rect(rect.xMax - 200f, rect.y + 10f, 170f, 20f), "RimCoop " + version);
    GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft; Text.Font = GameFont.Small;
   }
+  if (SecondaryButton(new Rect(rect.xMax - 200f, rect.y + 32f, 170f, 26f), T("Guide.Open"))) WelcomeWindow.Open();
   int chosen = consoleTab ? 2 : joinTab ? 1 : 0;
   int clicked = Tabs(new Rect(rect.x, rect.y + 68f, rect.width, 36f), new[] { T("TabHost"), T("TabJoin"), T("TabConsole") }, chosen);
   if (clicked >= 0) { consoleTab = clicked == 2; if (clicked < 2) joinTab = clicked == 1; error = ""; }

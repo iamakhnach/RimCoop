@@ -141,9 +141,10 @@ internal static class SettingsPanel {
   height = y;
   Widgets.EndScrollView();
 
-  float bottom = rect.yMax - footer, w = (rect.width - 20f) / 3f;
+  float bottom = rect.yMax - footer, w = (rect.width - 30f) / 4f;
   if (Widgets.ButtonText(new Rect(rect.x, bottom, w, footer), T("OpenCoop"))) Find.WindowStack.Add(new CoopMenuWindow());
-  var logs = new Rect(rect.x + w + 10f, bottom, w, footer);
+  if (Widgets.ButtonText(new Rect(rect.x + w + 10f, bottom, w, footer), T("Guide.Open"))) WelcomeWindow.Open();
+  var logs = new Rect(rect.x + 2f * (w + 10f), bottom, w, footer);
   TooltipHandler.TipRegion(logs, T("OpenLogsTip"));
   if (Widgets.ButtonText(logs, T("OpenLogs"))) CoopLog.OpenFolder();
   if (dialog != null && Widgets.ButtonText(new Rect(rect.xMax - w, bottom, w, footer), "CloseButton".Translate())) dialog.Close();

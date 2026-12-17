@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.Guide.Open>Гайд по RimCoop</RimCoop.Guide.Open>
+  <RimCoop.Guide.Title>Добро пожаловать в RimCoop</RimCoop.Guide.Title>
+  <RimCoop.Guide.Subtitle>Короткий гайд: как это работает, как подключиться и что можно настроить.</RimCoop.Guide.Subtitle>
+  <RimCoop.Guide.Page0>Знакомство</RimCoop.Guide.Page0>
+  <RimCoop.Guide.Page1>Как это работает</RimCoop.Guide.Page1>
+  <RimCoop.Guide.Page2>Хост: создаём игру</RimCoop.Guide.Page2>
+  <RimCoop.Guide.Page3>Гость: подключаемся</RimCoop.Guide.Page3>
+  <RimCoop.Guide.Page4>Перед игрой</RimCoop.Guide.Page4>
+  <RimCoop.Guide.Page5>Скриншоты</RimCoop.Guide.Page5>
+  <RimCoop.Guide.Page6>Настройки</RimCoop.Guide.Page6>
+  <RimCoop.Guide.Page7>Управление и помощь</RimCoop.Guide.Page7>
+  <RimCoop.Guide.Back>Назад</RimCoop.Guide.Back>
+  <RimCoop.Guide.Next>Далее</RimCoop.Guide.Next>
+  <RimCoop.Guide.Done>Готово</RimCoop.Guide.Done>
+  <RimCoop.Guide.EveryStart>Показывать при каждом запуске</RimCoop.Guide.EveryStart>
+  <RimCoop.Guide.EveryStartTip>По умолчанию гайд открывается один раз после установки мода.</RimCoop.Guide.EveryStartTip>
+  <RimCoop.Guide.ReopenHint>Гайд всегда можно открыть в окне «Кооператив» и в настройках мода.</RimCoop.Guide.ReopenHint>
+  <RimCoop.Guide.Welcome.Headline>Одна колония на всех</RimCoop.Guide.Welcome.Headline>
+  <RimCoop.Guide.Welcome.Lede>RimCoop превращает RimWorld в кооператив: вы с друзьями одновременно играете в одной колонии. У каждого своё окно и своя камера, а поселенцы, запасы и последствия решений общие.</RimCoop.Guide.Welcome.Lede>
+  <RimCoop.Guide.Welcome.Tag1>Игра вместе в реальном времени</RimCoop.Guide.Welcome.Tag1>
+  <RimCoop.Guide.Welcome.Tag2>Steam или адрес и код комнаты</RimCoop.Guide.Welcome.Tag2>
+  <RimCoop.Guide.Welcome.Tag3>Хост сохраняет за всех</RimCoop.Guide.Welcome.Tag3>
+  <RimCoop.Guide.Feature1.Title>Общая колония</RimCoop.Guide.Feature1.Title>
+  <RimCoop.Guide.Feature1.Text>Все одновременно строят, назначают работы и воюют на одной карте. Чужие курсоры видны на карте.</RimCoop.Guide.Feature1.Text>
+  <RimCoop.Guide.Feature2.Title>Свой экран у каждого</RimCoop.Guide.Feature2.Title>
+  <RimCoop.Guide.Feature2.Text>Своя камера, свои вкладки и окна. Чужое окно вам не мешает.</RimCoop.Guide.Feature2.Text>
+  <RimCoop.Guide.Feature3.Title>Общая торговля и решения</RimCoop.Guide.Feature3.Title>
+  <RimCoop.Guide.Feature3.Text>У торговца все видят один список. Письма и выборы могут ждать общего ответа (настройка хоста).</RimCoop.Guide.Feature3.Text>
+  <RimCoop.Guide.Feature4.Title>Права и сохранения</RimCoop.Guide.Feature4.Title>
+  <RimCoop.Guide.Feature4.Text>Хост задаёт, что могут гости, и сохраняет игру. У гостей остаётся копия сохранения.</RimCoop.Guide.Feature4.Text>
+  <RimCoop.Guide.How.Lede>Схема проста: у каждого запущена своя игра, а между ними ходят только приказы игроков.</RimCoop.Guide.How.Lede>
+  <RimCoop.Guide.How.Host>Хост</RimCoop.Guide.How.Host>
+  <RimCoop.Guide.How.HostSub>компьютер, который ведёт колонию и сохраняет игру</RimCoop.Guide.How.HostSub>
+  <RimCoop.Guide.How.World>Общая колония</RimCoop.Guide.How.World>
+  <RimCoop.Guide.How.Guest>Гость {0}</RimCoop.Guide.How.Guest>
+  <RimCoop.Guide.How.GuestSub>свой экран, камера и окна</RimCoop.Guide.How.GuestSub>
+  <RimCoop.Guide.How.Orders>приказы игроков</RimCoop.Guide.How.Orders>
+  <RimCoop.Guide.How.State>общий ход игры</RimCoop.Guide.How.State>
+  <RimCoop.Guide.How.C1.Title>У каждого свой экран</RimCoop.Guide.How.C1.Title>
+  <RimCoop.Guide.How.C1.Text>Камера, вкладки и окна у каждого свои. Общие только мир, колонисты и приказы.</RimCoop.Guide.How.C1.Text>
+  <RimCoop.Guide.How.C2.Title>Игры идут шаг в шаг</RimCoop.Guide.How.C2.Title>
+  <RimCoop.Guide.How.C2.Text>Игра у всех просчитывается одинаково, поэтому достаточно передавать приказы. Нужны одинаковые версии, моды и порядок модов.</RimCoop.Guide.How.C2.Text>
+  <RimCoop.Guide.How.C3.Title>Рассинхрон лечится</RimCoop.Guide.How.C3.Title>
+  <RimCoop.Guide.How.C3.Text>Если игры разошлись, RimCoop ставит паузу и заново загружает состояние хоста. Малые отличия чинятся тихо.</RimCoop.Guide.How.C3.Text>
+  <RimCoop.Guide.Host.Lede>Три шага от главного меню до общей колонии.</RimCoop.Guide.Host.Lede>
+  <RimCoop.Guide.Host.S1.Title>Откройте «Кооператив»</RimCoop.Guide.Host.S1.Title>
+  <RimCoop.Guide.Host.S1.Text>В главном меню нажмите зелёную кнопку «Кооператив», вкладка «Создать игру».</RimCoop.Guide.Host.S1.Text>
+  <RimCoop.Guide.Host.S2.Title>Откройте лобби</RimCoop.Guide.Host.S2.Title>
+  <RimCoop.Guide.Host.S2.Text>Выберите способ входа и нажмите «Открыть лобби». Покажите друзьям код комнаты и адрес.</RimCoop.Guide.Host.S2.Text>
+  <RimCoop.Guide.Host.S3.Title>Начните колонию</RimCoop.Guide.Host.S3.Title>
+  <RimCoop.Guide.Host.S3.Text>Когда все в лобби, начните новую колонию или загрузите сохранение. В идущей игре есть «Открыть колонию для друзей».</RimCoop.Guide.Host.S3.Text>
+  <RimCoop.Guide.Mock.New>Новая колония</RimCoop.Guide.Mock.New>
+  <RimCoop.Guide.Mock.Load>Загрузить игру</RimCoop.Guide.Mock.Load>
+  <RimCoop.Guide.Host.WaysTitle>Три способа позвать друга</RimCoop.Guide.Host.WaysTitle>
+  <RimCoop.Guide.Host.W1.Title>Steam</RimCoop.Guide.Host.W1.Title>
+  <RimCoop.Guide.Host.W1.Text>Друг заходит через список друзей Steam или кнопку «Присоединиться к игре». Адрес не нужен.</RimCoop.Guide.Host.W1.Text>
+  <RimCoop.Guide.Host.W2.Title>Адрес и порт</RimCoop.Guide.Host.W2.Title>
+  <RimCoop.Guide.Host.W2.Text>Адрес хоста, порт 30503 и код комнаты. Через интернет может понадобиться открыть порт на роутере.</RimCoop.Guide.Host.W2.Text>
+  <RimCoop.Guide.Host.W3.Title>Виртуальная сеть</RimCoop.Guide.Host.W3.Title>
+  <RimCoop.Guide.Host.W3.Text>Нет прямого адреса? Объединитесь в виртуальную сеть (например, Radmin VPN или ZeroTier) и используйте её адрес.</RimCoop.Guide.Host.W3.Text>
+  <RimCoop.Guide.Host.Open>Открыть окно «Кооператив»</RimCoop.Guide.Host.Open>
+  <RimCoop.Guide.Join.Lede>Выберите способ, который предложил хост. Оба ведут в одно лобби.</RimCoop.Guide.Join.Lede>
+  <RimCoop.Guide.Join.SteamTitle>Через Steam</RimCoop.Guide.Join.SteamTitle>
+  <RimCoop.Guide.Join.A1.Title>Список друзей</RimCoop.Guide.Join.A1.Title>
+  <RimCoop.Guide.Join.A1.Text>Откройте список друзей Steam. Хост должен играть в RimWorld с RimCoop.</RimCoop.Guide.Join.A1.Text>
+  <RimCoop.Guide.Join.A2.Title>Присоединиться</RimCoop.Guide.Join.A2.Title>
+  <RimCoop.Guide.Join.A2.Text>Нажмите «Присоединиться к игре» у друга или примите приглашение.</RimCoop.Guide.Join.A2.Text>
+  <RimCoop.Guide.Join.A3.Title>Вы в лобби</RimCoop.Guide.Join.A3.Title>
+  <RimCoop.Guide.Join.A3.Text>Если хост включил подтверждение, он сначала впустит вас вручную.</RimCoop.Guide.Join.A3.Text>
+  <RimCoop.Guide.Join.IpTitle>По адресу</RimCoop.Guide.Join.IpTitle>
+  <RimCoop.Guide.Join.B1.Title>Вкладка «Подключиться»</RimCoop.Guide.Join.B1.Title>
+  <RimCoop.Guide.Join.B1.Text>Главное меню → «Кооператив» → «Подключиться».</RimCoop.Guide.Join.B1.Text>
+  <RimCoop.Guide.Join.B2.Title>Приглашение</RimCoop.Guide.Join.B2.Title>
+  <RimCoop.Guide.Join.B2.Text>Скопируйте приглашение хоста и нажмите «Вставить приглашение»: адрес, порт и код заполнятся сами. Или введите их вручную.</RimCoop.Guide.Join.B2.Text>
+  <RimCoop.Guide.Join.B3.Title>Подключиться</RimCoop.Guide.Join.B3.Title>
+  <RimCoop.Guide.Join.B3.Text>Нажмите «Подключиться». Прошлые хосты запоминаются: следующий раз в один клик.</RimCoop.Guide.Join.B3.Text>
+  <RimCoop.Guide.Join.After.Title>Что дальше</RimCoop.Guide.Join.After.Title>
+  <RimCoop.Guide.Join.After.Text>В лобби можно общаться в чате, пока хост настраивает игру. Потом колония загрузится у всех, и вы окажетесь в игре. Если связь оборвалась, подключитесь снова из списка прошлых хостов.</RimCoop.Guide.Join.After.Text>
+  <RimCoop.Guide.Join.Open>Открыть вкладку «Подключиться»</RimCoop.Guide.Join.Open>
+  <RimCoop.Guide.Check.Lede>Большинство проблем решает эта проверка. Сделайте её вместе с друзьями.</RimCoop.Guide.Check.Lede>
+  <RimCoop.Guide.Check.I1.Title>Одна версия RimWorld 1.7 и RimCoop</RimCoop.Guide.Check.I1.Title>
+  <RimCoop.Guide.Check.I1.Text>Версии игры и мода должны совпасть у всех, мод проверит это при подключении.</RimCoop.Guide.Check.I1.Text>
+  <RimCoop.Guide.Check.I2.Title>Одинаковые моды и их порядок</RimCoop.Guide.Check.I2.Title>
+  <RimCoop.Guide.Check.I2.Text>Список модов, порядок и настройки у хоста и гостей должны совпасть. Окно модов RimCoop покажет отличия.</RimCoop.Guide.Check.I2.Text>
+  <RimCoop.Guide.Check.I3.Title>Те же дополнения</RimCoop.Guide.Check.I3.Title>
+  <RimCoop.Guide.Check.I3.Text>Активные дополнения (DLC) должны совпасть.</RimCoop.Guide.Check.I3.Text>
+  <RimCoop.Guide.Check.I4.Title>RimCoop Connector для сторонних модов</RimCoop.Guide.Check.I4.Title>
+  <RimCoop.Guide.Check.I4.Text>Моды с собственным кодом лучше всего работают с RimCoop Connector. Без него игры могут разойтись.</RimCoop.Guide.Check.I4.Text>
+  <RimCoop.Guide.Check.I5.Title>Отключите другие мультиплеерные моды</RimCoop.Guide.Check.I5.Title>
+  <RimCoop.Guide.Check.I5.Text>RimCoop не уживается с другими модами сетевой игры.</RimCoop.Guide.Check.I5.Text>
+  <RimCoop.Guide.Check.I6.Title>Сделайте копию сохранения</RimCoop.Guide.Check.I6.Title>
+  <RimCoop.Guide.Check.I6.Text>Для первого вечера возьмите копию любимого сейва.</RimCoop.Guide.Check.I6.Text>
+  <RimCoop.Guide.Check.Warn.Title>Экспериментальная версия</RimCoop.Guide.Check.Warn.Title>
+  <RimCoop.Guide.Check.Warn.Text>Часть действий и окон сторонних модов пока ограничена. Игра втроём и большими группами проверялась реже. Steam Deck не поддерживается.</RimCoop.Guide.Check.Warn.Text>
+  <RimCoop.Guide.Shots.Lede>Нажмите на миниатюру, чтобы посмотреть кадр.</RimCoop.Guide.Shots.Lede>
+  <RimCoop.Guide.Shot1.Title>Общая стройка</RimCoop.Guide.Shot1.Title>
+  <RimCoop.Guide.Shot1.Text>Друг ставит метку у костра, и на вашей карте сразу появляется контур стен.</RimCoop.Guide.Shot1.Text>
+  <RimCoop.Guide.Shot2.Title>Работы колонии</RimCoop.Guide.Shot2.Title>
+  <RimCoop.Guide.Shot2.Text>Один размечает спальни, другой назначает работы или берётся за исследования.</RimCoop.Guide.Shot2.Text>
+  <RimCoop.Guide.Shot3.Title>Торговля с другом</RimCoop.Guide.Shot3.Title>
+  <RimCoop.Guide.Shot3.Text>У торговца все видят один список. Друг добавляет предметы, пока вы считаете серебро.</RimCoop.Guide.Shot3.Text>
+  <RimCoop.Guide.Shot4.Title>Рассказчик глазами гостя</RimCoop.Guide.Shot4.Title>
+  <RimCoop.Guide.Shot4.Text>Гость видит те же события и письма, что и хост.</RimCoop.Guide.Shot4.Text>
+  <RimCoop.Guide.Shot5.Title>Выбор поселенцев</RimCoop.Guide.Shot5.Title>
+  <RimCoop.Guide.Shot5.Text>Гости заглядывают в карточки колонистов до высадки.</RimCoop.Guide.Shot5.Text>
+  <RimCoop.Guide.Settings.Lede>Настройки модов → RimCoop. Четыре вкладки; настройки игрока действуют только у вас, настройки хоста — для всей сессии.</RimCoop.Guide.Settings.Lede>
+  <RimCoop.Guide.Settings.Tab>Вкладка</RimCoop.Guide.Settings.Tab>
+  <RimCoop.Guide.Settings.Player1>Имя игрока, которое видят друзья</RimCoop.Guide.Settings.Player1>
+  <RimCoop.Guide.Settings.Player2>Запоминать хосты для подключения в один клик</RimCoop.Guide.Settings.Player2>
+  <RimCoop.Guide.Settings.Player3>Чужие курсоры и полоса игроков на экране</RimCoop.Guide.Settings.Player3>
+  <RimCoop.Guide.Settings.Player4>Миникарта и её внешний вид</RimCoop.Guide.Settings.Player4>
+  <RimCoop.Guide.Settings.Player5>Фон главного меню и стиль окна модов</RimCoop.Guide.Settings.Player5>
+  <RimCoop.Guide.Settings.Game1>Пауза на решениях и письмах</RimCoop.Guide.Settings.Game1>
+  <RimCoop.Guide.Settings.Game2>Сохранение у всех игроков вместе с хостом</RimCoop.Guide.Settings.Game2>
+  <RimCoop.Guide.Settings.Game3>Журналы рассинхронов</RimCoop.Guide.Settings.Game3>
+  <RimCoop.Guide.Settings.Game4>Тихое лечение небольших отличий</RimCoop.Guide.Settings.Game4>
+  <RimCoop.Guide.Settings.Game5>Бюджет кадра: время на шаг игры</RimCoop.Guide.Settings.Game5>
+  <RimCoop.Guide.Settings.Host1>Способы входа: Steam и адрес</RimCoop.Guide.Settings.Host1>
+  <RimCoop.Guide.Settings.Host2>Кто видит игру в Steam: все, по запросу или по приглашению</RimCoop.Guide.Settings.Host2>
+  <RimCoop.Guide.Settings.Host3>Впускать знакомых сразу, о новых спрашивать</RimCoop.Guide.Settings.Host3>
+  <RimCoop.Guide.Settings.Host4>Скрыть создание колонии от гостей</RimCoop.Guide.Settings.Host4>
+  <RimCoop.Guide.Settings.Cheats1>Читы и инструменты разработчика для себя</RimCoop.Guide.Settings.Cheats1>
+  <RimCoop.Guide.Settings.Cheats2>Кто из игроков может пользоваться ими: никто, хост или все</RimCoop.Guide.Settings.Cheats2>
+  <RimCoop.Guide.Settings.Open>Открыть настройки RimCoop</RimCoop.Guide.Settings.Open>
+  <RimCoop.Guide.Help.ControlsTitle>Управление</RimCoop.Guide.Help.ControlsTitle>
+  <RimCoop.Guide.Help.Click>щелчок</RimCoop.Guide.Help.Click>
+  <RimCoop.Guide.Help.TabCap>Вкладка внизу</RimCoop.Guide.Help.TabCap>
+  <RimCoop.Guide.Help.MiniCap>Миникарта</RimCoop.Guide.Help.MiniCap>
+  <RimCoop.Guide.Help.Alt>Поставить метку на карте: её увидят все игроки.</RimCoop.Guide.Help.Alt>
+  <RimCoop.Guide.Help.Enter>Открыть чат и написать друзьям.</RimCoop.Guide.Help.Enter>
+  <RimCoop.Guide.Help.Tab>Вкладка «Кооператив» в нижней панели: игроки, права гостей и приглашение.</RimCoop.Guide.Help.Tab>
+  <RimCoop.Guide.Help.Mini>Миникарта показывает, где сейчас друзья; её можно настроить.</RimCoop.Guide.Help.Mini>
+  <RimCoop.Guide.Help.FixTitle>Если что-то пошло не так</RimCoop.Guide.Help.FixTitle>
+  <RimCoop.Guide.Help.Fix1>Рассинхрон: игра ставит паузу и заново загружает состояние хоста. Подождите.</RimCoop.Guide.Help.Fix1>
+  <RimCoop.Guide.Help.Fix2>Не подключается: проверьте код комнаты, порт и одинаковые моды. В окне подключения есть подсказки.</RimCoop.Guide.Help.Fix2>
+  <RimCoop.Guide.Help.Fix3>RimCoop пишет журнал каждой сессии: кнопка ниже откроет папку.</RimCoop.Guide.Help.Fix3>
+  <RimCoop.Guide.Help.Fix4>Нашли ошибку? Пришлите самый новый журнал на GitHub.</RimCoop.Guide.Help.Fix4>
+  <RimCoop.Guide.Help.Issues>Сообщить об ошибке</RimCoop.Guide.Help.Issues>
+  <RimCoop.Guide.Help.Play>Играть вместе</RimCoop.Guide.Help.Play>
+</LanguageData>

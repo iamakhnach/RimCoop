@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.Guide.Open>RimCoop guide</RimCoop.Guide.Open>
+  <RimCoop.Guide.Title>Welcome to RimCoop</RimCoop.Guide.Title>
+  <RimCoop.Guide.Subtitle>A short guide: how it works, how to connect and what you can set up.</RimCoop.Guide.Subtitle>
+  <RimCoop.Guide.Page0>Meet RimCoop</RimCoop.Guide.Page0>
+  <RimCoop.Guide.Page1>How it works</RimCoop.Guide.Page1>
+  <RimCoop.Guide.Page2>Host: start a game</RimCoop.Guide.Page2>
+  <RimCoop.Guide.Page3>Guest: join a game</RimCoop.Guide.Page3>
+  <RimCoop.Guide.Page4>Before you play</RimCoop.Guide.Page4>
+  <RimCoop.Guide.Page5>Screenshots</RimCoop.Guide.Page5>
+  <RimCoop.Guide.Page6>Settings</RimCoop.Guide.Page6>
+  <RimCoop.Guide.Page7>Controls and help</RimCoop.Guide.Page7>
+  <RimCoop.Guide.Back>Back</RimCoop.Guide.Back>
+  <RimCoop.Guide.Next>Next</RimCoop.Guide.Next>
+  <RimCoop.Guide.Done>Done</RimCoop.Guide.Done>
+  <RimCoop.Guide.EveryStart>Show on every start</RimCoop.Guide.EveryStart>
+  <RimCoop.Guide.EveryStartTip>By default the guide opens once after the mod is installed.</RimCoop.Guide.EveryStartTip>
+  <RimCoop.Guide.ReopenHint>The guide can always be opened from the co-op window and the mod's settings.</RimCoop.Guide.ReopenHint>
+  <RimCoop.Guide.Welcome.Headline>One colony for everyone</RimCoop.Guide.Welcome.Headline>
+  <RimCoop.Guide.Welcome.Lede>RimCoop turns RimWorld into a co-op game: you and your friends play one colony at the same time. Everyone has their own window and camera, while colonists, stocks and the consequences of decisions are shared.</RimCoop.Guide.Welcome.Lede>
+  <RimCoop.Guide.Welcome.Tag1>Play together in real time</RimCoop.Guide.Welcome.Tag1>
+  <RimCoop.Guide.Welcome.Tag2>Steam or address and room code</RimCoop.Guide.Welcome.Tag2>
+  <RimCoop.Guide.Welcome.Tag3>The host saves for everyone</RimCoop.Guide.Welcome.Tag3>
+  <RimCoop.Guide.Feature1.Title>A shared colony</RimCoop.Guide.Feature1.Title>
+  <RimCoop.Guide.Feature1.Text>Everyone builds, assigns work and fights on one map at once. Other players' cursors show on the map.</RimCoop.Guide.Feature1.Text>
+  <RimCoop.Guide.Feature2.Title>Your own screen</RimCoop.Guide.Feature2.Title>
+  <RimCoop.Guide.Feature2.Text>Your own camera, tabs and windows. Nobody else's window gets in your way.</RimCoop.Guide.Feature2.Text>
+  <RimCoop.Guide.Feature3.Title>Shared trade and decisions</RimCoop.Guide.Feature3.Title>
+  <RimCoop.Guide.Feature3.Text>Everyone sees one list at a trader. Letters and choices can wait for a shared answer (a host setting).</RimCoop.Guide.Feature3.Text>
+  <RimCoop.Guide.Feature4.Title>Rights and saves</RimCoop.Guide.Feature4.Title>
+  <RimCoop.Guide.Feature4.Text>The host sets what guests may do and saves the game. Guests keep a copy of the save.</RimCoop.Guide.Feature4.Text>
+  <RimCoop.Guide.How.Lede>The idea is simple: everyone runs their own game, and only the players' orders travel between them.</RimCoop.Guide.How.Lede>
+  <RimCoop.Guide.How.Host>Host</RimCoop.Guide.How.Host>
+  <RimCoop.Guide.How.HostSub>the computer that runs the colony and saves the game</RimCoop.Guide.How.HostSub>
+  <RimCoop.Guide.How.World>Shared colony</RimCoop.Guide.How.World>
+  <RimCoop.Guide.How.Guest>Guest {0}</RimCoop.Guide.How.Guest>
+  <RimCoop.Guide.How.GuestSub>own screen, camera and windows</RimCoop.Guide.How.GuestSub>
+  <RimCoop.Guide.How.Orders>players' orders</RimCoop.Guide.How.Orders>
+  <RimCoop.Guide.How.State>the shared game step</RimCoop.Guide.How.State>
+  <RimCoop.Guide.How.C1.Title>Everyone has a screen</RimCoop.Guide.How.C1.Title>
+  <RimCoop.Guide.How.C1.Text>Camera, tabs and windows are your own. Only the world, colonists and orders are shared.</RimCoop.Guide.How.C1.Text>
+  <RimCoop.Guide.How.C2.Title>Games run in step</RimCoop.Guide.How.C2.Title>
+  <RimCoop.Guide.How.C2.Text>The game is calculated the same way for everyone, so passing orders is enough. Versions, mods and mod order must match.</RimCoop.Guide.How.C2.Text>
+  <RimCoop.Guide.How.C3.Title>Desyncs get repaired</RimCoop.Guide.How.C3.Title>
+  <RimCoop.Guide.How.C3.Text>If the games drift apart, RimCoop pauses and reloads the host's state. Small differences are repaired quietly.</RimCoop.Guide.How.C3.Text>
+  <RimCoop.Guide.Host.Lede>Three steps from the main menu to a shared colony.</RimCoop.Guide.Host.Lede>
+  <RimCoop.Guide.Host.S1.Title>Open Co-op</RimCoop.Guide.Host.S1.Title>
+  <RimCoop.Guide.Host.S1.Text>In the main menu press the green Co-op button, tab Host a game.</RimCoop.Guide.Host.S1.Text>
+  <RimCoop.Guide.Host.S2.Title>Open the lobby</RimCoop.Guide.Host.S2.Title>
+  <RimCoop.Guide.Host.S2.Text>Choose how friends enter and press Open lobby. Give them the room code and address.</RimCoop.Guide.Host.S2.Text>
+  <RimCoop.Guide.Host.S3.Title>Start the colony</RimCoop.Guide.Host.S3.Title>
+  <RimCoop.Guide.Host.S3.Text>When everyone is in the lobby, start a new colony or load a save. In a running game use Open the colony for friends.</RimCoop.Guide.Host.S3.Text>
+  <RimCoop.Guide.Mock.New>New colony</RimCoop.Guide.Mock.New>
+  <RimCoop.Guide.Mock.Load>Load game</RimCoop.Guide.Mock.Load>
+  <RimCoop.Guide.Host.WaysTitle>Three ways to invite a friend</RimCoop.Guide.Host.WaysTitle>
+  <RimCoop.Guide.Host.W1.Title>Steam</RimCoop.Guide.Host.W1.Title>
+  <RimCoop.Guide.Host.W1.Text>A friend joins from the Steam friends list or with Join game. No address needed.</RimCoop.Guide.Host.W1.Text>
+  <RimCoop.Guide.Host.W2.Title>Address and port</RimCoop.Guide.Host.W2.Title>
+  <RimCoop.Guide.Host.W2.Text>The host's address, port 30503 and the room code. Over the internet you may need to open the port on your router.</RimCoop.Guide.Host.W2.Text>
+  <RimCoop.Guide.Host.W3.Title>Virtual network</RimCoop.Guide.Host.W3.Title>
+  <RimCoop.Guide.Host.W3.Text>No direct address? Join a virtual network (for example Radmin VPN or ZeroTier) and use its address.</RimCoop.Guide.Host.W3.Text>
+  <RimCoop.Guide.Host.Open>Open the Co-op window</RimCoop.Guide.Host.Open>
+  <RimCoop.Guide.Join.Lede>Pick the way your host offered. Both lead to the same lobby.</RimCoop.Guide.Join.Lede>
+  <RimCoop.Guide.Join.SteamTitle>Through Steam</RimCoop.Guide.Join.SteamTitle>
+  <RimCoop.Guide.Join.A1.Title>Friends list</RimCoop.Guide.Join.A1.Title>
+  <RimCoop.Guide.Join.A1.Text>Open your Steam friends list. The host must be playing RimWorld with RimCoop.</RimCoop.Guide.Join.A1.Text>
+  <RimCoop.Guide.Join.A2.Title>Join game</RimCoop.Guide.Join.A2.Title>
+  <RimCoop.Guide.Join.A2.Text>Press Join game next to your friend, or accept the invitation.</RimCoop.Guide.Join.A2.Text>
+  <RimCoop.Guide.Join.A3.Title>You are in the lobby</RimCoop.Guide.Join.A3.Title>
+  <RimCoop.Guide.Join.A3.Text>If the host asks about new players, they will let you in first.</RimCoop.Guide.Join.A3.Text>
+  <RimCoop.Guide.Join.IpTitle>By address</RimCoop.Guide.Join.IpTitle>
+  <RimCoop.Guide.Join.B1.Title>The Join tab</RimCoop.Guide.Join.B1.Title>
+  <RimCoop.Guide.Join.B1.Text>Main menu → Co-op → Join.</RimCoop.Guide.Join.B1.Text>
+  <RimCoop.Guide.Join.B2.Title>The invitation</RimCoop.Guide.Join.B2.Title>
+  <RimCoop.Guide.Join.B2.Text>Copy the host's invitation and press Paste invitation: address, port and code fill in. Or type them in.</RimCoop.Guide.Join.B2.Text>
+  <RimCoop.Guide.Join.B3.Title>Connect</RimCoop.Guide.Join.B3.Title>
+  <RimCoop.Guide.Join.B3.Text>Press Join. Past hosts are remembered: next time it takes one click.</RimCoop.Guide.Join.B3.Text>
+  <RimCoop.Guide.Join.After.Title>What next</RimCoop.Guide.Join.After.Title>
+  <RimCoop.Guide.Join.After.Text>In the lobby you can chat while the host sets the game up. Then the colony loads for everyone and you are in. If the link drops, reconnect from the list of past hosts.</RimCoop.Guide.Join.After.Text>
+  <RimCoop.Guide.Join.Open>Open the Join tab</RimCoop.Guide.Join.Open>
+  <RimCoop.Guide.Check.Lede>This check solves most problems. Do it together with your friends.</RimCoop.Guide.Check.Lede>
+  <RimCoop.Guide.Check.I1.Title>The same RimWorld 1.7 and RimCoop</RimCoop.Guide.Check.I1.Title>
+  <RimCoop.Guide.Check.I1.Text>Game and mod versions must match for everyone; the mod checks it when you connect.</RimCoop.Guide.Check.I1.Text>
+  <RimCoop.Guide.Check.I2.Title>The same mods in the same order</RimCoop.Guide.Check.I2.Title>
+  <RimCoop.Guide.Check.I2.Text>The mod list, order and settings of host and guests must match. RimCoop's mod window shows the differences.</RimCoop.Guide.Check.I2.Text>
+  <RimCoop.Guide.Check.I3.Title>The same DLC</RimCoop.Guide.Check.I3.Title>
+  <RimCoop.Guide.Check.I3.Text>Active expansions (DLC) must match.</RimCoop.Guide.Check.I3.Text>
+  <RimCoop.Guide.Check.I4.Title>RimCoop Connector for other mods</RimCoop.Guide.Check.I4.Title>
+  <RimCoop.Guide.Check.I4.Text>Mods with their own code work best with RimCoop Connector. Without it the games may drift apart.</RimCoop.Guide.Check.I4.Text>
+  <RimCoop.Guide.Check.I5.Title>Turn off other multiplayer mods</RimCoop.Guide.Check.I5.Title>
+  <RimCoop.Guide.Check.I5.Text>RimCoop does not get along with other network-play mods.</RimCoop.Guide.Check.I5.Text>
+  <RimCoop.Guide.Check.I6.Title>Back up your save</RimCoop.Guide.Check.I6.Title>
+  <RimCoop.Guide.Check.I6.Text>For the first evening, take a copy of your favourite save.</RimCoop.Guide.Check.I6.Text>
+  <RimCoop.Guide.Check.Warn.Title>Experimental version</RimCoop.Guide.Check.Warn.Title>
+  <RimCoop.Guide.Check.Warn.Text>Some actions and windows of other mods are still limited. Games with three or more players were tested less. Steam Deck is not supported.</RimCoop.Guide.Check.Warn.Text>
+  <RimCoop.Guide.Shots.Lede>Click a thumbnail to see the shot.</RimCoop.Guide.Shots.Lede>
+  <RimCoop.Guide.Shot1.Title>Building together</RimCoop.Guide.Shot1.Title>
+  <RimCoop.Guide.Shot1.Text>A friend marks a spot by the campfire and the outline of walls appears on your map.</RimCoop.Guide.Shot1.Text>
+  <RimCoop.Guide.Shot2.Title>Colony work</RimCoop.Guide.Shot2.Title>
+  <RimCoop.Guide.Shot2.Text>One marks bedrooms, another assigns work or takes up research.</RimCoop.Guide.Shot2.Text>
+  <RimCoop.Guide.Shot3.Title>Trading with a friend</RimCoop.Guide.Shot3.Title>
+  <RimCoop.Guide.Shot3.Text>Everyone sees one list at a trader. A friend adds items while you count silver.</RimCoop.Guide.Shot3.Text>
+  <RimCoop.Guide.Shot4.Title>The storyteller through a guest's eyes</RimCoop.Guide.Shot4.Title>
+  <RimCoop.Guide.Shot4.Text>A guest sees the same events and letters as the host.</RimCoop.Guide.Shot4.Text>
+  <RimCoop.Guide.Shot5.Title>Choosing settlers</RimCoop.Guide.Shot5.Title>
+  <RimCoop.Guide.Shot5.Text>Guests look at the colonists' cards before the landing.</RimCoop.Guide.Shot5.Text>
+  <RimCoop.Guide.Settings.Lede>Mod settings → RimCoop. Four tabs; player settings affect only you, host settings affect the whole session.</RimCoop.Guide.Settings.Lede>
+  <RimCoop.Guide.Settings.Tab>Tab</RimCoop.Guide.Settings.Tab>
+  <RimCoop.Guide.Settings.Player1>The name your friends see</RimCoop.Guide.Settings.Player1>
+  <RimCoop.Guide.Settings.Player2>Remember hosts for one-click joining</RimCoop.Guide.Settings.Player2>
+  <RimCoop.Guide.Settings.Player3>Other players' cursors and the player strip</RimCoop.Guide.Settings.Player3>
+  <RimCoop.Guide.Settings.Player4>The minimap and its look</RimCoop.Guide.Settings.Player4>
+  <RimCoop.Guide.Settings.Player5>Main menu background and mod window style</RimCoop.Guide.Settings.Player5>
+  <RimCoop.Guide.Settings.Game1>Pause for decisions and letters</RimCoop.Guide.Settings.Game1>
+  <RimCoop.Guide.Settings.Game2>Save for every player together with the host</RimCoop.Guide.Settings.Game2>
+  <RimCoop.Guide.Settings.Game3>Desync logs</RimCoop.Guide.Settings.Game3>
+  <RimCoop.Guide.Settings.Game4>Quiet repair of small differences</RimCoop.Guide.Settings.Game4>
+  <RimCoop.Guide.Settings.Game5>Frame budget: time for a game step</RimCoop.Guide.Settings.Game5>
+  <RimCoop.Guide.Settings.Host1>Ways in: Steam and address</RimCoop.Guide.Settings.Host1>
+  <RimCoop.Guide.Settings.Host2>Who sees the game in Steam: everyone, by request or invite only</RimCoop.Guide.Settings.Host2>
+  <RimCoop.Guide.Settings.Host3>Admit known players, ask about new ones</RimCoop.Guide.Settings.Host3>
+  <RimCoop.Guide.Settings.Host4>Hide colony creation from guests</RimCoop.Guide.Settings.Host4>
+  <RimCoop.Guide.Settings.Cheats1>Cheats and developer tools for yourself</RimCoop.Guide.Settings.Cheats1>
+  <RimCoop.Guide.Settings.Cheats2>Who may use them: nobody, the host or everyone</RimCoop.Guide.Settings.Cheats2>
+  <RimCoop.Guide.Settings.Open>Open RimCoop settings</RimCoop.Guide.Settings.Open>
+  <RimCoop.Guide.Help.ControlsTitle>Controls</RimCoop.Guide.Help.ControlsTitle>
+  <RimCoop.Guide.Help.Click>click</RimCoop.Guide.Help.Click>
+  <RimCoop.Guide.Help.TabCap>Bottom tab</RimCoop.Guide.Help.TabCap>
+  <RimCoop.Guide.Help.MiniCap>Minimap</RimCoop.Guide.Help.MiniCap>
+  <RimCoop.Guide.Help.Alt>Place a mark on the map for all players to see.</RimCoop.Guide.Help.Alt>
+  <RimCoop.Guide.Help.Enter>Open the chat and write to your friends.</RimCoop.Guide.Help.Enter>
+  <RimCoop.Guide.Help.Tab>The Co-op tab in the bottom bar: players, guest rights and the invitation.</RimCoop.Guide.Help.Tab>
+  <RimCoop.Guide.Help.Mini>The minimap shows where your friends are; it can be tuned.</RimCoop.Guide.Help.Mini>
+  <RimCoop.Guide.Help.FixTitle>If something goes wrong</RimCoop.Guide.Help.FixTitle>
+  <RimCoop.Guide.Help.Fix1>Desync: the game pauses and reloads the host's state. Wait a moment.</RimCoop.Guide.Help.Fix1>
+  <RimCoop.Guide.Help.Fix2>Cannot connect: check the room code, the port and that mods match. The join window has hints.</RimCoop.Guide.Help.Fix2>
+  <RimCoop.Guide.Help.Fix3>RimCoop writes a log of every session: the button below opens the folder.</RimCoop.Guide.Help.Fix3>
+  <RimCoop.Guide.Help.Fix4>Found a bug? Send the newest log on GitHub.</RimCoop.Guide.Help.Fix4>
+  <RimCoop.Guide.Help.Issues>Report a problem</RimCoop.Guide.Help.Issues>
+  <RimCoop.Guide.Help.Play>Play together</RimCoop.Guide.Help.Play>
+</LanguageData>
