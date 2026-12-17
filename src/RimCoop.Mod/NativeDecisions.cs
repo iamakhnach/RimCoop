@@ -87,6 +87,8 @@ internal static class Decisions {
 
  /// <summary>Another player holds this window: it cannot be opened here until they close it.</summary>
  internal static bool TakenByAnother(string key) => Exclusive(key) && PresenceOf(key) is { Local: false };
+ /// <summary>This player has read an information window: it leaves their panel only; the others keep theirs.</summary>
+ internal static void Forget(Window window) { Check(); pending.RemoveAll(p => ReferenceEquals(p.Window, window)); }
 
  internal static void Open(Pending p) {
   if (Find.WindowStack.IsOpen(p.Window) || TakenByAnother(p.Key)) return;

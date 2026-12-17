@@ -188,6 +188,13 @@ internal static class DialogSync {
   if (option.action != null && LeavesSharedGame(option.action)) return false;
   int index = curNode(dialog)?.options.IndexOf(option) ?? -1;
   if (index < 0) return false;
+  // Just looking: "Close" on a letter, or the lone "OK" of an information window. It closes this
+  // player's window only; the letter or the entry in the decisions panel stays for the others.
+  if (IsPlainClose(option, op, dialog)) {
+   suppressed = option.action;
+   if (op == Op.TreeChoice) Decisions.Forget(dialog);
+   return true;
+  }
   if (!paths.TryGetValue(dialog, out var path)) paths[dialog] = path = new List<int>();
   // Every action is replayed; its camera jumps, selections and windows only happen for this player
   // (UiForIssuerPatch), so "accept and look" options work for everyone.
@@ -199,6 +206,18 @@ internal static class DialogSync {
   }
   if (option.link != null || option.linkLateBind != null) path.Add(index);
   return true;
+ }
+
+ static bool IsPlainClose(DiaOption option, Op op, Dialog_NodeTree dialog) {
+  if (!option.resolveTree) return false;
+  if (op == Op.LetterChoice) {
+   // The letter's own "Close" removes it from the stack; the answers (accept, reject) are not this.
+   string text = optionText(option) ?? "";
+   return option.action != null && (text == "Close".Translate().ToString() || text == "OK".Translate().ToString());
+  }
+  if (option.action != null || Decisions.PendingFor(dialog) == null) return false;
+  var node = curNode(dialog);
+  return node != null && node.options.Count == 1 && node.options[0].link == null && node.options[0].linkLateBind == null;
  }
 
  /// <summary>The options of a lost or finished game: going to the main menu and choosing new wanderers.</summary>
