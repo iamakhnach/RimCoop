@@ -268,8 +268,8 @@ internal static class DialogSync {
     var root = new DiaNode("") ; root.options.AddRange(letter.Choices);
     var result = Choose(root, c.Option, out bool resolve, out string chosen);
     if (result == null && resolve) {
-     foreach (var d in letterDialogs.Where(e => e.Value == c.Target).Select(e => e.Key).ToList()) if (Find.WindowStack.IsOpen(d)) d.Close(false);
-     Decisions.Resolve("letter:" + c.Target);
+     foreach (var d in letterDialogs.Where(e => e.Value == c.Target).Select(e => e.Key).ToList()) Finish(d, c);
+     Decisions.Resolve("letter:" + c.Target, closeWindow: false);
      Tell(c, "ToldLetter", letter.Label.ToString().StripTags(), chosen);
     }
     return result;
@@ -280,8 +280,8 @@ internal static class DialogSync {
     var result = Choose(sim.Root, c.Option, out bool resolve, out string chosen);
     if (result == null && resolve) {
      sim.Resolved = true;
-     if (Find.WindowStack.IsOpen(sim.Dialog)) sim.Dialog.Close(false);
-     Decisions.Resolve("sim:" + c.Target);
+     Finish(sim.Dialog, c);
+     Decisions.Resolve("sim:" + c.Target, closeWindow: false);
      Tell(c, "ToldChose", chosen);
     }
     return result;
@@ -368,6 +368,16 @@ internal static class DialogSync {
    default: return "Unknown dialog command";
   }
  }
+
+ /// <summary>Someone answered. Their own window closes; the others' stay open to read, without the answer buttons.</summary>
+ static void Finish(Dialog_NodeTree dialog, Intent c) {
+  if (!Find.WindowStack.IsOpen(dialog)) return;
+  if (Session.IsLocalScope(c.Scope)) { dialog.Close(false); return; }
+  curNode(dialog)?.options.Clear();
+ }
+
+ internal static bool IsResolvedSim(string key) =>
+  key.StartsWith("sim:", StringComparison.Ordinal) && int.TryParse(key.Substring(4), out int id) && simDialogs.TryGetValue(id, out var d) && d.Resolved;
 
  static Letter? FindLetter(int id) =>
   Find.LetterStack.LettersListForReading.FirstOrDefault(l => l.ID == id) ?? Find.Archive.ArchivablesListForReading.OfType<Letter>().FirstOrDefault(l => l.ID == id);

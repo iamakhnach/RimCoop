@@ -70,11 +70,11 @@ internal static class Decisions {
  internal static Pending? PendingFor(Window window) { Check(); return pending.FirstOrDefault(p => ReferenceEquals(p.Window, window)); }
 
  /// <summary>The decision is answered or gone: drop it and close this player's window for it.</summary>
- internal static void Resolve(string key) {
+ internal static void Resolve(string key, bool closeWindow = true) {
   Check();
   foreach (var p in pending.Where(p => p.Key == key).ToList()) {
    pending.Remove(p);
-   if (Find.WindowStack.IsOpen(p.Window)) p.Window.Close(false);
+   if (closeWindow && Find.WindowStack.IsOpen(p.Window)) p.Window.Close(false);
   }
   presence.Remove(key);
 #if RIMCOOP_QA
@@ -415,7 +415,7 @@ internal sealed class Dialog_WatchDecision : Window {
  public override Vector2 InitialSize { get { var size = target.InitialSize; return new Vector2(size.x, size.y + Banner); } }
 
  public override void DoWindowContents(Rect rect) {
-  if (Decisions.PresenceOf(key) == null && !Decisions.IsPending(key)) { Close(false); return; }
+  if (Decisions.PresenceOf(key) == null && !Decisions.IsPending(key) && !DialogSync.IsResolvedSim(key)) { Close(false); return; }
   var banner = new Rect(rect.x, rect.y, rect.width - 30f, Banner - 6f);
   Widgets.DrawBoxSolid(banner, new Color(0.08f, 0.08f, 0.08f, 0.9f));
   GUI.color = CoopUi.Warn; Widgets.DrawBox(banner);
