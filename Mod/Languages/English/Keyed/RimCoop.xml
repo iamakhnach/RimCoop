@@ -1105,8 +1105,14 @@
   <RimCoop.ModList.Field.Tag>tags and note</RimCoop.ModList.Field.Tag>
   <RimCoop.ModList.Tag.Dependency>needs</RimCoop.ModList.Tag.Dependency>
   <RimCoop.ModList.Tag.Tag>tag</RimCoop.ModList.Tag.Tag>
+  <RimCoop.ModList.Modern>Back to the RimCoop design</RimCoop.ModList.Modern>
+  <RimCoop.ModList.ModernTip>Back to RimCoop's dark window (the design can also be chosen in the mod's settings).</RimCoop.ModList.ModernTip>
+  <RimCoop.ModList.Style.0>Square design</RimCoop.ModList.Style.0>
+  <RimCoop.ModList.Style.1>Rounded design</RimCoop.ModList.Style.1>
+  <RimCoop.ModList.Style.2>Vanilla design (the game's window)</RimCoop.ModList.Style.2>
+  <RimCoop.Settings.ModStyle>Mod window design</RimCoop.Settings.ModStyle>
+  <RimCoop.Settings.ModStyleTip>Square: RimCoop's dark window with straight corners (the default). Rounded: the same with rounded corners. Vanilla: the game's own window, with a button in the bottom right of the mod window to come back, or here. Only on your screen.</RimCoop.Settings.ModStyleTip>
   <RimCoop.ModList.Classic>The game's own window</RimCoop.ModList.Classic>
-  <RimCoop.ModList.Modern>RimCoop window</RimCoop.ModList.Modern>
   <RimCoop.ModList.MoreActions>More…</RimCoop.ModList.MoreActions>
   <RimCoop.ModList.EnableOne>Enable</RimCoop.ModList.EnableOne>
   <RimCoop.ModList.View>View</RimCoop.ModList.View>

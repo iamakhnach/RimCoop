@@ -198,6 +198,8 @@ public sealed class RimCoopSettings : ModSettings {
  public bool modPreviews = true;
  /// <summary>The game's own mod window instead of RimCoop's.</summary>
  public bool modClassic;
+ /// <summary>RimCoop's mod window with rounded corners (off: square).</summary>
+ public bool modRound;
  /// <summary>One line per mod in the mod window.</summary>
  public bool modCompact;
  /// <summary>The player's marks on mods, by package id.</summary>
@@ -248,6 +250,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref modPreviews,"modPreviews",true);
   Scribe_Values.Look(ref modSort,"modSort",0);
   Scribe_Values.Look(ref modClassic,"modClassic",false);
+  Scribe_Values.Look(ref modRound,"modRound",false);
   Scribe_Values.Look(ref modCompact,"modCompact",false);
   Scribe_Collections.Look(ref modFavorites, "modFavorites", LookMode.Value);
   Scribe_Collections.Look(ref modTags, "modTags", LookMode.Value, LookMode.Value);

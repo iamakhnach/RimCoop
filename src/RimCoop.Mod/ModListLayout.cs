@@ -91,16 +91,25 @@ internal static class ModListLayout {
   }
  }
 
+ /// <summary>The way back from the game's own window: a button beside the game's "Save", drawn after the game's
+ /// widgets so that none of them covers it.</summary>
+ [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
+ static class Back {
+  static void Postfix(Page_ModsConfig __instance,Rect __0){
+   if(!ModClassic.On)return;
+   var button=new Rect(__0.xMax-200f-8f-220f,__0.yMax-30f,220f,30f);
+   TooltipHandler.TipRegion(button,CoopUi.T("ModList.ModernTip"));
+   if(Widgets.ButtonText(button,CoopUi.T("ModList.Modern")))ModClassic.SetStyle(0);
+  }
+ }
+
  /// <summary>The title and the panels behind the lists and the chosen mod.</summary>
  [HarmonyPatch(typeof(Page_ModsConfig),nameof(Page_ModsConfig.DoWindowContents))]
  static class Frame {
   // The title, search and filters are drawn here; the page itself starts in the strip where its search was.
   static void Prefix(Page_ModsConfig __instance,ref Rect __0){
-   // The game's window is left as it is, with one button back.
-   if(ModClassic.On){
-    if(Widgets.ButtonText(new Rect(__0.xMax-190f,__0.y,190f,28f),CoopUi.T("ModList.Modern")))ModClassic.Set(__instance,false);
-    return;
-   }
+   // The game's window is left as it is; the way back to RimCoop's stands on it (Back).
+   if(ModClassic.On)return;
    ModTheme.Skinned=true;
    // The frame is the background already: painting it here would cover the close button, drawn before the page.
    var font=Text.Font;var color=GUI.color;
@@ -144,9 +153,10 @@ internal static class ModListLayout {
    ModUndo.Bar(__instance,new Rect(__0.x+Details()+Padding,__0.yMax-36f-HistoryRow+4f,__0.width-Details()-2f*Padding,28f));
   }
   static void Panel(Rect r,bool header){
-   ModTheme.Fill(r,ModTheme.Panel);
+   ModTheme.Fill(r,ModTheme.Panel,8f);
    if(!header)return;
-   ModTheme.Fill(new Rect(r.x,r.y,r.width,34f),ModTheme.Head);
+   ModTheme.Fill(new Rect(r.x,r.y,r.width,34f),ModTheme.Head,8f);
+   Widgets.DrawBoxSolid(new Rect(r.x,r.y+24f,r.width,10f),ModTheme.Head);
   }
  }
 

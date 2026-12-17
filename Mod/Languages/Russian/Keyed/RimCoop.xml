@@ -1105,8 +1105,14 @@
   <RimCoop.ModList.Field.Tag>теги и заметка</RimCoop.ModList.Field.Tag>
   <RimCoop.ModList.Tag.Dependency>зависимость</RimCoop.ModList.Tag.Dependency>
   <RimCoop.ModList.Tag.Tag>тег</RimCoop.ModList.Tag.Tag>
+  <RimCoop.ModList.Modern>Вернуть дизайн RimCoop</RimCoop.ModList.Modern>
+  <RimCoop.ModList.ModernTip>Вернуть тёмное окно RimCoop (дизайн можно выбрать и в настройках мода).</RimCoop.ModList.ModernTip>
+  <RimCoop.ModList.Style.0>Квадратный дизайн</RimCoop.ModList.Style.0>
+  <RimCoop.ModList.Style.1>Округлый дизайн</RimCoop.ModList.Style.1>
+  <RimCoop.ModList.Style.2>Ванильный дизайн (окно игры)</RimCoop.ModList.Style.2>
+  <RimCoop.Settings.ModStyle>Дизайн окна модов</RimCoop.Settings.ModStyle>
+  <RimCoop.Settings.ModStyleTip>Квадратный: тёмное окно RimCoop с прямыми углами (по умолчанию). Округлый: то же со скруглёнными углами. Ванильный: стандартное окно игры, из него вернуться можно кнопкой в правом нижнем углу окна модов или здесь. Только на вашем экране.</RimCoop.Settings.ModStyleTip>
   <RimCoop.ModList.Classic>Стандартное окно игры</RimCoop.ModList.Classic>
-  <RimCoop.ModList.Modern>Окно RimCoop</RimCoop.ModList.Modern>
   <RimCoop.ModList.MoreActions>Ещё…</RimCoop.ModList.MoreActions>
   <RimCoop.ModList.EnableOne>Включить</RimCoop.ModList.EnableOne>
   <RimCoop.ModList.View>Вид</RimCoop.ModList.View>

@@ -83,6 +83,12 @@ internal static class SettingsPanel {
    if (BatteryCharge.Present) Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
    Check(r, ref y, "Settings.MenuBackground", "Settings.MenuBackgroundTip", ref settings.menuBackground);
    Check(r, ref y, "Settings.PrettyConsole", "Settings.PrettyConsoleTip", ref settings.prettyConsole);
+   Choice(r, ref y, "Settings.ModStyle", ModClassic.StyleLabel(ModClassic.Style), () => {
+    var options = new List<FloatMenuOption>();
+    for (int style = 0; style < 3; style++) { int chosen = style; options.Add(new FloatMenuOption(ModClassic.StyleLabel(style), () => ModClassic.SetStyle(chosen))); }
+    return options;
+   });
+   y += CoopUi.Hint(new Rect(r.x, y, r.width, 80f), T("Settings.ModStyleTip")) + 6f;
    End(ref y, "Settings.Screen");
   } else if (tab == 1) {
    Begin(ref y, "Settings.Game");

@@ -252,7 +252,10 @@ internal static class ModManager {
    bool previews = RimCoopSettings.Current.modPreviews;
    menu.Add(new FloatMenuOption(T(previews ? "PreviewsOn" : "PreviewsOff"), () => { RimCoopSettings.Current.modPreviews = !previews; Save(); }));
    menu.Add(new FloatMenuOption(Mark(Compact) + T("Compact"), () => { RimCoopSettings.Current.modCompact = !Compact; Save(); }));
-   menu.Add(new FloatMenuOption(T("Classic"), () => ModClassic.Set(page, true)));
+   for (int style = 0; style < 3; style++) {
+    int chosen = style;
+    menu.Add(new FloatMenuOption(Mark(style == ModClassic.Style) + ModClassic.StyleLabel(style), () => ModClassic.SetStyle(chosen)));
+   }
    Find.WindowStack.Add(new FloatMenu(menu));
   }
   TooltipHandler.TipRegion(view, T("SortTip"));
@@ -265,7 +268,7 @@ internal static class ModManager {
    float width = Verse.Text.CalcSize(label).x + 28f;
    var box = new Rect(x, r.y, width, r.height);
    x += width + 6f;
-   return box.xMax <= r.xMax && ModTheme.Flat(box, label, on, true, on ? null : ModTheme.Muted);
+   return box.xMax <= r.xMax && ModTheme.Flat(box, label, on, true, on ? null : ModTheme.Muted, r.height / 2f);
   }
   Verse.Text.Font = GameFont.Small;
   if (Chip(T("All", total.ToString()), filters.Count == 0)) { filters.Clear(); Changed(page); }
@@ -372,7 +375,7 @@ internal static class ModManager {
 
   static void Star(Rect r) {
    var font = Verse.Text.Font; var anchor = Verse.Text.Anchor; var color = GUI.color;
-   ModTheme.Fill(r, ModTheme.Amber);
+   ModTheme.Fill(r, ModTheme.Amber, 4f);
    Verse.Text.Font = GameFont.Small; Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ModTheme.OnAmber;
    Widgets.Label(r, "★");
    Verse.Text.Font = font; Verse.Text.Anchor = anchor; GUI.color = color;
@@ -513,7 +516,7 @@ internal static class ModManager {
     float width = Verse.Text.CalcSize(text).x + 18f;
     if (x + width > r.xMax && x > r.x) { x = r.x; y += 26f; }
     var box = new Rect(x, y, width, 22f);
-    ModTheme.Fill(box, ModTheme.Card);
+    ModTheme.Fill(box, ModTheme.Card, 11f);
     Verse.Text.Anchor = TextAnchor.MiddleCenter; GUI.color = ink;
     Widgets.Label(box, text);
     Verse.Text.Anchor = TextAnchor.UpperLeft;
