@@ -30,7 +30,7 @@ internal static class DialogSync {
  // Dialogs opened inside the shared simulation, numbered in opening order (equal on every peer).
  sealed class SimDialog { public Dialog_NodeTree Dialog = null!; public DiaNode Root = null!; public bool Resolved; }
  /// <summary>The session ended: nothing keeps the old game's dialogs.</summary>
- internal static void Release() { simDialogs.Clear(); letterDialogs.Clear(); paths.Clear(); }
+ internal static void Release() { simDialogs.Clear(); letterDialogs.Clear(); paths.Clear(); HiddenLetters.Clear(); }
 
  static readonly Dictionary<int, SimDialog> simDialogs = new Dictionary<int, SimDialog>();
  static readonly Dictionary<Dialog_NodeTree, int> simIds = new Dictionary<Dialog_NodeTree, int>(new RefEq<Dialog_NodeTree>());
@@ -39,12 +39,14 @@ internal static class DialogSync {
 
  // Letter dialogs this player opened, and the options taken so far in every tracked dialog.
  internal static Letter? OpeningLetter;
+ /// <summary>Letters this player dismissed: hidden from their letter stack only, the others keep theirs.</summary>
+ internal static readonly HashSet<int> HiddenLetters = new HashSet<int>();
  static readonly Dictionary<Dialog_NodeTree, int> letterDialogs = new Dictionary<Dialog_NodeTree, int>(new RefEq<Dialog_NodeTree>());
  static readonly Dictionary<Dialog_NodeTree, List<int>> paths = new Dictionary<Dialog_NodeTree, List<int>>(new RefEq<Dialog_NodeTree>());
 
  static void CheckGame() {
   if (ReferenceEquals(simGame, Current.Game)) return;
-  simGame = Current.Game; simSeq = 0; simDialogs.Clear(); simIds.Clear(); letterDialogs.Clear(); paths.Clear();
+  simGame = Current.Game; simSeq = 0; simDialogs.Clear(); simIds.Clear(); letterDialogs.Clear(); paths.Clear(); HiddenLetters.Clear();
  }
 
  internal static bool Active => EditWatch.Active;
@@ -535,8 +537,29 @@ static class DialogChoicePatch {
 static class LetterRemovePatch {
  static bool Prefix(Letter let) {
   if (!DialogSync.Active || let == null) return true;
-  DialogSync.SubmitLetterRemove(let);
+  // Each player clears their own letters (the stack itself is shared and stays as it is).
+  DialogSync.HiddenLetters.Add(let.ID);
   return false;
+ }
+}
+
+/// <summary>The letter stack draws without the letters this player dismissed.</summary>
+[HarmonyPatch(typeof(LetterStack), nameof(LetterStack.LettersOnGUI))]
+static class LetterHidePatch {
+ static readonly AccessTools.FieldRef<LetterStack, List<Letter>> letters = AccessTools.FieldRefAccess<LetterStack, List<Letter>>("letters");
+ static void Prefix(LetterStack __instance, out List<Letter>? __state) {
+  __state = null;
+  if (DialogSync.HiddenLetters.Count == 0) return;
+  var list = letters(__instance);
+  if (!list.Any(l => DialogSync.HiddenLetters.Contains(l.ID))) return;
+  __state = new List<Letter>(list);
+  list.RemoveAll(l => DialogSync.HiddenLetters.Contains(l.ID));
+ }
+ static void Finalizer(LetterStack __instance, List<Letter>? __state) {
+  if (__state == null) return;
+  var list = letters(__instance);
+  var added = list.Where(l => !__state.Contains(l)).ToList();
+  list.Clear(); list.AddRange(__state); list.AddRange(added);
  }
 }
 
