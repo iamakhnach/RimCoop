@@ -36,7 +36,8 @@
 #              The game is cloned once into QA/games (QA_GAMES) and both instances run from that one copy, also
 #              when QA_ROOT points elsewhere: QA_ROOT only moves results and profiles.
 #              QA_RTT_MS, QA_JITTER_MS: optional loopback frame delay for the paired simulation.
-#              QA_EXPECT_LOCKSTEP_FAULT=gap|digest|checkpoint verifies both clocks stop on an injected fault.
+#              QA_EXPECT_LOCKSTEP_FAULT=checkpoint verifies both clocks stop on an injected fault; gap: the guest resumes after a resync;
+#              digest: a forced digest difference ends in a resync and a desync report naming the first command with different RNG use.
 #              QA_EXPECT_LOCKSTEP_FAULT=repair changes the guest for real (QA_INJECT=research|filth|settings|area|pawn).
 #              QA_GUEST_ARCH=x86_64 runs the guest of the paired simulation under Rosetta (cross-architecture check).
 #              QA_PORT loopback port (default 30513). Parallel runs also need distinct QA_ROOT folders.
@@ -924,7 +925,7 @@ WRAP
 		"") ;;
 		gap) fault_args='-rimcoopdropstep' ;;
 		repair) fault_args="-rimcoopinject=${QA_INJECT:-research}" ;;
-		digest) fault_pattern='State mismatch at tick'; fault_args='-rimcoopforcedesync' ;;
+		digest) fault_args='-rimcoopforcedesync' ;;
 		checkpoint) fault_pattern='Checkpoint checksum mismatch'; fault_args='-rimcoopforcecheckpointmismatch' ;;
 		*) echo "RESULT: FAIL (invalid QA_EXPECT_LOCKSTEP_FAULT)"; exit 1 ;;
 	esac
@@ -977,7 +978,40 @@ WRAP
 		if ! grep -q 'injected a desync' "$run/guest.log" || grep -q "$avoid" "$run/host.log"; then
 			echo "RESULT: FAIL (nothing injected or '$avoid' appeared, logs in $run)"; exit 1
 		fi
+		# A resync follows a pawn difference: wait for the guest's trace and the host's comparison (it names the first command with a different RNG use).
+		if [[ "${QA_INJECT:-research}" == pawn ]]; then
+			local plogs="$profiles/host/RimCoop/Logs" pwaited=0
+			until grep -qs 'First command with different RNG use' "$plogs"/RimCoop*.log; do
+				if (( pwaited >= 60 )) || ! kill -0 "$host_pid" 2>/dev/null; then
+					echo "RESULT: FAIL (host did not compare the guest's trace after the pawn difference, logs in $run)"; exit 1
+				fi
+				sleep 2; pwaited=$((pwaited + 2))
+			done
+		fi
 		echo "RESULT: PASS ($want after ${QA_INJECT:-research})"
+		echo "Logs: $run"
+		cleanup; exit 0
+	fi
+	# A forced digest difference is repaired by a resync, not by stopping: both peers write "Last desync", the host
+	# compares the guest's trace and names the first command with a different RNG use.
+	if [[ "${QA_EXPECT_LOCKSTEP_FAULT:-}" == digest ]]; then
+		if ! wait_for "$run/host.log" 'Resync scheduled: State mismatch at tick' "$QA_TIMEOUT" "$host_pid"; then
+			echo "RESULT: FAIL (host did not schedule a resync for the forced desync, logs in $run)"; exit 1
+		fi
+		if ! grep -q 'forced desync digest' "$run/guest.log"; then
+			echo "RESULT: FAIL (nothing was forced, logs in $run)"; exit 1
+		fi
+		local logs="$profiles/host/RimCoop/Logs" waited_trace=0
+		until grep -qs 'First command with different RNG use' "$logs"/RimCoop*.log; do
+			if (( waited_trace >= 60 )) || ! kill -0 "$host_pid" 2>/dev/null; then
+				echo "RESULT: FAIL (host did not compare the guest's trace: no 'First command with different RNG use', logs in $run)"; exit 1
+			fi
+			sleep 2; waited_trace=$((waited_trace + 2))
+		done
+		if [[ ! -s "$logs/Last desync host.txt" || ! -s "$logs/Last desync guest.txt" ]]; then
+			echo "RESULT: FAIL (Last desync host/guest.txt missing, logs in $run)"; exit 1
+		fi
+		echo "RESULT: PASS (resync after a forced digest difference; $(grep -h -o 'First command with different RNG use: [^.]*' "$logs"/RimCoop*.log | head -1))"
 		echo "Logs: $run"
 		cleanup; exit 0
 	fi
