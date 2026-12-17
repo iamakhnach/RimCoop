@@ -1104,7 +1104,12 @@ public static partial class Session {
 	static void ApplyLockCommand(Intent c) {
 		if (ThingTrace.TryRecord(out int traceTick))
 			ThingTrace.Record(traceTick, "command #" + c.Id + " " + c.Action + " map=" + c.Map + " p" + c.Pawn + " rng=" + ThingTrace.RandState());
+		uint iterationsBefore = CurrentRandIterations();
 		string? result = ApplyLockCommandInner(c);
+		// The RNG state after the command and how many draws it took: the desync report names the first command
+		// whose use of the RNG differs between host and guest (CommandRngReport).
+		if (ThingTrace.TryRecord(out int doneTick))
+			ThingTrace.Record(doneTick, "command-done #" + c.Id + " def=" + (string.IsNullOrEmpty(c.Def) ? "-" : c.Def.Replace(' ', '_')) + " rng=" + ThingTrace.RandState() + " draws=" + ((long)CurrentRandIterations() - iterationsBefore));
 		CoopLog.Order(c, result);
 		// The host tells the issuing guest how the command actually ended and sends the window reply
 		// produced while executing it (the admission answer only meant "queued").
@@ -1517,6 +1522,7 @@ public static partial class Session {
 		var cause = DesyncCause.Find(desyncHostTrace, guest);
 		if (cause != null) NoteDesyncCause(cause);
 		var report = new List<string>(DesyncDetail.Diff(WithoutOperations(desyncHostTrace), WithoutOperations(guest)));
+		report.Insert(0, CommandRngSummary(desyncHostTrace, guest));
 		report.Add("Recorded operation differences (limited trace window):");
 		report.AddRange(OperationDifferences(desyncHostTrace, guest));
 		if (cause != null) report.Add("Earliest differing event in the journal: " + cause);
@@ -1751,6 +1757,28 @@ public static partial class Session {
 		var payload = LockstepWire.Lock(LockPhase.Resync, reason);
 		foreach (var peer in guests) if (peer.Connected) peer.Send(Kind.LockState, payload);
 		LockstepScheduleResync(reason);
+	}
+
+	/// <summary>One line naming the first command whose RNG use differs, and the mod that owns its definition.</summary>
+	static string CommandRngSummary(string host, string guest) {
+		try {
+			var verdict = CommandRngReport.Analyze(host, guest);
+			string line = "First command with different RNG use: " + verdict.Summary;
+			string? mod = verdict.Found ? ModOfDef(verdict.Def) : null;
+			if (mod != null) line += " Its definition comes from the mod \"" + mod + "\": look for it in the output of tools/modscan.";
+			return line;
+		} catch (Exception e) { return "First command with different RNG use: could not be determined (" + e.GetType().Name + ")."; }
+	}
+
+	/// <summary>The mod that defines a thing, terrain or recipe by name; null for the base game and DLC or an unknown name.</summary>
+	static string? ModOfDef(string defName) {
+		if (string.IsNullOrEmpty(defName) || defName == "-") return null;
+		string name = defName.Replace(' ', '_');
+		Def? def = DefDatabase<ThingDef>.GetNamedSilentFail(name);
+		def ??= DefDatabase<TerrainDef>.GetNamedSilentFail(name);
+		def ??= DefDatabase<RecipeDef>.GetNamedSilentFail(name);
+		var pack = def?.modContentPack;
+		return pack == null || pack.IsOfficialMod ? null : pack.Name;
 	}
 
 	static string WithoutOperations(string detail) =>
