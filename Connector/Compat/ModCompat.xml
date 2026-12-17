@@ -156,8 +156,8 @@
   </mod>
   <mod packageId="Fuu.BloodAnimations" steamId="3228047321" status="CodeOnly">
     <name>Blood Animations</name>
-    <note lang="Russian">Поддерживается (RimCoop 0.24): гильзы и брызги крови больше не влияют на общую случайность. В кооперативе кровь от летящих брызг не оставляет пятен (обычные пятна крови от ран остаются).</note>
-    <note lang="English">Supported (RimCoop 0.24): casings and blood flecks no longer touch the shared random stream. In co-op, flying blood flecks leave no filth (normal blood filth from wounds stays).</note>
+    <note lang="Russian">Поддерживается (RimCoop 0.24): гильзы и брызги крови больше не влияют на общую случайность. Пятна от летящих брызг крови и обломков решаются внутри общей симуляции в момент броска, на общем зерне случайности, и у всех игроков совпадают; настройка «пятна» берётся от хоста. В игре не проверялось.</note>
+    <note lang="English">Supported (RimCoop 0.24): casings and blood flecks no longer touch the shared random stream. Stains from flying blood flecks and debris are decided inside the shared simulation when the fleck is thrown, on a shared seeded random stream, so every player gets the same ones; the filth setting comes from the host. Not tried in the game.</note>
   </mod>
   <mod packageId="avilmask.NonUnoPinata" steamId="1778821244" status="Native">
     <name>Non uno Pinata (don't drop items)</name>

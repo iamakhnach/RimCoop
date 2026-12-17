@@ -6,6 +6,7 @@ using System.Reflection.Emit;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
+using UnityEngine;
 using Verse;
 
 namespace RimCoop {
@@ -13,8 +14,11 @@ namespace RimCoop {
 /// Small fixes for mods that would make the players' games drift apart, each one only when its mod is
 /// loaded:
 ///  - Blood Animations: shell casings appear only where a player's camera looks and its blood flecks
-///    draw random numbers; both are kept out of the shared random stream, and filth made by a flying
-///    blood fleck (a picture that is not saved and exists only where it was drawn) is not made in co-op;
+///    draw random numbers; both are kept out of the shared random stream. The mod makes the blood that
+///    stays on the floor when a flying fleck lands, which happens in drawing code, at a moment and on a
+///    cell that depend on the player's frame rate and camera. In co-op that decision is taken in the
+///    simulation instead, when the fleck is thrown: the landing cell is computed from the fleck's flight
+///    and the chance is rolled on a random stream seeded from the tick, so every player gets the same stains;
 ///  - Choose Where To Land: arriving pods opened a targeting cursor on every computer from inside the
 ///    simulation; in co-op they land near the colony, as the mod does when the cursor is cancelled;
 ///  - Prisoner Management Panel: the automatic gene extraction ran on the map the player looks at, with
@@ -42,6 +46,33 @@ internal static class ModFixes {
   if (names.Length == 0 || names.Contains(".ctor"))
    foreach (var c in type.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly))
     if (c.GetMethodBody() != null) yield return c;
+ }
+
+ /// <summary>Blood Animations' own settings (they are shared with guests like every Mod_*.xml file).</summary>
+ static readonly AccessTools.FieldRef<float>? filthMultiplierRef = Ref("filthMultiplier");
+ static AccessTools.FieldRef<float>? Ref(string name) {
+  var f = AccessTools.Field("BloodAnimations.Settings:" + name);
+  return f != null && f.IsStatic && f.FieldType == typeof(float) ? AccessTools.StaticFieldRefAccess<float>(f) : null;
+ }
+ internal static float BloodFilthChance => filthMultiplierRef == null ? 0.15f : filthMultiplierRef();
+
+ static int seededTick = -1, seededCount;
+ /// <summary>A seed for a random stream that is the same on every player: the tick, the order of the calls inside
+ /// this tick (the simulation makes them in the same order everywhere) and what the call is about.</summary>
+ internal static int SimSeed(Map map, IntVec3 cell, int salt) {
+  int tick = Find.TickManager.TicksGame;
+  if (tick != seededTick) { seededTick = tick; seededCount = 0; }
+  return Gen.HashCombineInt(Gen.HashCombineInt(Gen.HashCombineInt(tick, ++seededCount), map.uniqueID), Gen.HashCombineInt(cell.x * 7919 + cell.z, salt));
+ }
+
+ /// <summary>FilthMaker.TryMakeFilth called from the mod's effecter trigger (a meat explosion): made by the simulation
+ /// on a seeded stream, and never from drawing code.</summary>
+ internal static bool SimFilth(IntVec3 c, Map map, ThingDef filthDef, int count, FilthSourceFlags additionalFlags, bool shouldPropagate) {
+  if (!Session.LockstepControllingClock) return FilthMaker.TryMakeFilth(c, map, filthDef, count, additionalFlags, shouldPropagate);
+  if (!Session.InSimulation || map == null) return false;
+  Rand.PushState(SimSeed(map, c, filthDef?.shortHash ?? 0));
+  try { return FilthMaker.TryMakeFilth(c, map, filthDef, count, additionalFlags, shouldPropagate); }
+  finally { Rand.PopState(); }
  }
 
  /// <summary>FilthMaker.TryMakeFilth called from a visual effect: not in co-op.</summary>
@@ -89,13 +120,83 @@ static class BloodAnimationsVisualFilth {
  static IEnumerable<MethodBase> TargetMethods() =>
   ModFixes.DeclaredMethods("BloodAnimations.FleckThrownBlood", "TimeInterval")
    .Concat(ModFixes.DeclaredMethods("BloodAnimations.SubEffecter_SprayerTriggeredBlood", "SubTrigger"));
- static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
-  var replacement = AccessTools.Method(typeof(ModFixes), nameof(ModFixes.VisualFilth));
+ // A fleck's own landing is drawing code: no stain from it. The stain of a thrown fleck is made when it is
+ // thrown (BloodAnimationsSimFilth); the stain of a meat explosion is made by the simulation on a seeded stream.
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, MethodBase __originalMethod) {
+  bool effecter = __originalMethod.DeclaringType?.Name == "SubEffecter_SprayerTriggeredBlood";
+  var replacement = AccessTools.Method(typeof(ModFixes), effecter ? nameof(ModFixes.SimFilth) : nameof(ModFixes.VisualFilth));
   foreach (var i in instructions) {
    if (tryMakeFilth != null && i.Calls(tryMakeFilth)) { i.opcode = OpCodes.Call; i.operand = replacement; }
    yield return i;
   }
  }
+}
+
+/// <summary>
+/// The blood a thrown fleck leaves where it lands. The mod decides that while the fleck is drawn: when the
+/// fleck reaches the floor (a time that follows the frame rate), with a chance drawn from the random stream.
+/// Here it is decided in the simulation as the fleck is created: its landing cell is worked out from the
+/// direction, speed and flight time given to it (stopping before a wall, as the fleck does), and the chance
+/// and the neighbouring cell are drawn from a stream seeded by the tick, so all players get the same blood.
+/// The fleck still flies and lands in the picture on every screen; it just no longer makes the stain itself.
+/// </summary>
+[ForMod(ModFixes.BloodAnimations)]
+[HarmonyPatch]
+static class BloodAnimationsSimFilth {
+ static MethodBase? TargetMethod() => AccessTools.Method(typeof(FleckManager), nameof(FleckManager.CreateFleck), new[] { typeof(FleckCreationData) });
+ static bool Prepare() => TargetMethod() != null && AccessTools.TypeByName("BloodAnimations.FleckSystemThrownBlood") != null;
+
+ static readonly Type? thrownSystem = AccessTools.TypeByName("BloodAnimations.FleckSystemThrownBlood");
+ static readonly AccessTools.FieldRef<FleckManager, Map>? mapField = MapField();
+ static AccessTools.FieldRef<FleckManager, Map>? MapField() {
+  var f = AccessTools.Field(typeof(FleckManager), "map");
+  return f != null && f.FieldType == typeof(Map) ? AccessTools.FieldRefAccess<FleckManager, Map>(f) : null;
+ }
+
+ static void Postfix(FleckManager __instance, FleckCreationData fleckData) {
+  try {
+   if (!Session.LockstepControllingClock || !Session.InSimulation || fleckData.def == null || fleckData.def.fleckSystemClass != thrownSystem) return;
+   var map = mapField?.Invoke(__instance);
+   if (map == null) return;
+   float chance = ModFixes.BloodFilthChance;
+   if (chance <= 0f) return;
+   var target = fleckData.link.Target;
+   if (!target.IsValid || !target.HasThing) return;
+
+   var start = new IntVec3(fleckData.spawnPosition);
+   Rand.PushState(ModFixes.SimSeed(map, start, fleckData.def.shortHash));
+   try {
+    if (!Rand.Chance(chance)) return;
+    // The cell the fleck comes down on: its path for as long as it is in the air, cut short by a wall.
+    float air = fleckData.airTimeLeft ?? 0f;
+    var velocity = Quaternion.AngleAxis(fleckData.velocityAngle, Vector3.up) * Vector3.forward * fleckData.velocitySpeed;
+    if (fleckData.velocity.HasValue) velocity += fleckData.velocity.Value;
+    var cell = start;
+    int steps = Mathf.CeilToInt(velocity.MagnitudeHorizontal() * air * 4f);
+    for (int i = 1; i <= steps; i++) {
+     var next = new IntVec3(fleckData.spawnPosition + velocity * (air * i / steps));
+     if (next == cell) continue;
+     if (!next.InBounds(map) || (fleckData.def.collide && next.Filled(map))) break;
+     cell = next;
+    }
+    if (!cell.InBounds(map)) return;
+
+    Thing thing = target.Thing;
+    Pawn? pawn = thing as Pawn ?? (thing as Corpse)?.InnerPawn;
+    if (pawn != null) {
+     // Blood of what was hit (the mod's own table of blood types), on any floor that takes blood.
+     if (!FilthMaker.TerrainAcceptsFilth(cell.GetTerrain(map), ThingDefOf.Filth_Blood, 0)) return;
+     var blood = bloodDefOf?.Invoke(null, new object[] { pawn }) as ThingDef;
+     if (blood != null && pawn.MapHeld != null) FilthMaker.TryMakeFilth(cell, pawn.MapHeld, blood, 1, 0, false);
+    } else if (thing.def?.filthLeaving != null && thing.MapHeld != null && FilthMaker.TerrainAcceptsFilth(cell.GetTerrain(map), ThingDefOf.Filth_Blood, 0)) {
+     // Rubble of a wall or sandbags, flying out of a building that is being hit.
+     FilthMaker.TryMakeFilth(cell, thing.MapHeld, thing.def.filthLeaving, 1, 0, true);
+    }
+   } finally { Rand.PopState(); }
+  } catch (Exception e) { PatchSafety.Report(e, MethodBase.GetCurrentMethod()); }
+ }
+
+ static readonly MethodInfo? bloodDefOf = AccessTools.Method("BloodAnimations.BloodDefUtility:GetBloodDef");
 }
 
 // ---- Choose Where To Land -----------------------------------------------------------------
