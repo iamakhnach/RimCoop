@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ModWindow.ModList.DisableAll>Отключить все моды</ModWindow.ModList.DisableAll>
+  <ModWindow.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и Mod Window Redux. Изменение сохранится только после «Сохранить и закрыть».</ModWindow.ModList.DisableAllConfirm>
+  <ModWindow.ModList.Refresh>Обновить</ModWindow.ModList.Refresh>
+  <ModWindow.ModList.RefreshTip>Перечитать установленные моды: новые подписки появятся в списке без перезапуска</ModWindow.ModList.RefreshTip>
+  <ModWindow.ModList.Refreshed>Список обновлён, новых модов: {0}</ModWindow.ModList.Refreshed>
+  <ModWindow.ModList.RefreshedNone>Список обновлён, новых модов нет. Если Steam ещё качает, нажмите позже</ModWindow.ModList.RefreshedNone>
+  <ModWindow.ModList.Fetch>Скачать зависимости ({0})</ModWindow.ModList.Fetch>
+  <ModWindow.ModList.FetchNone>Зависимости нет в Мастерской</ModWindow.ModList.FetchNone>
+  <ModWindow.ModList.FetchUnknown>Без адреса в Мастерской: {0}</ModWindow.ModList.FetchUnknown>
+  <ModWindow.ModList.Fetching>Подписываюсь на зависимости. Когда Steam докачает, нажмите «Обновить»</ModWindow.ModList.Fetching>
+  <ModWindow.ModList.NoActions>Других действий у этого мода нет</ModWindow.ModList.NoActions>
+  <ModWindow.Translations.Title>Переводы: {0}</ModWindow.Translations.Title>
+  <ModWindow.Translations.Language>Язык: {0}</ModWindow.Translations.Language>
+  <ModWindow.Translations.OnlySure>Только для этого мода</ModWindow.Translations.OnlySure>
+  <ModWindow.Translations.OnlyVersion>Только для {0}</ModWindow.Translations.OnlyVersion>
+  <ModWindow.Translations.NoSteam>Нужен запущенный Steam.</ModWindow.Translations.NoSteam>
+  <ModWindow.Translations.Loading>Спрашиваем Мастерскую…</ModWindow.Translations.Loading>
+  <ModWindow.Translations.Failed>Мастерская не ответила.</ModWindow.Translations.Failed>
+  <ModWindow.Translations.None>Ничего не нашлось. Снимите «Только для этого мода» или выберите другой язык.</ModWindow.Translations.None>
+  <ModWindow.Translations.Count>Найдено: {0}</ModWindow.Translations.Count>
+  <ModWindow.Translations.Requires>требует этот мод</ModWindow.Translations.Requires>
+  <ModWindow.Translations.ByName>название совпадает</ModWindow.Translations.ByName>
+  <ModWindow.Translations.Similar>похожее</ModWindow.Translations.Similar>
+  <ModWindow.Translations.Subscribers>подписчиков {0}</ModWindow.Translations.Subscribers>
+  <ModWindow.Translations.Subscribed>Вы подписаны</ModWindow.Translations.Subscribed>
+  <ModWindow.Translations.Subscribe>Подписаться</ModWindow.Translations.Subscribe>
+  <ModWindow.Translations.WillAppear>Подписка оформлена. Когда Steam скачает перевод, он появится в списке модов.</ModWindow.Translations.WillAppear>
+  <ModWindow.Translations.Page>Страница в Steam</ModWindow.Translations.Page>
+  <ModWindow.ModList.Translations>Переводы…</ModWindow.ModList.Translations>
+  <ModWindow.ModList.ApplyAsk>Изменения не затрагивают моды с кодом, поэтому их можно применить без перезапуска: игра загрузит данные заново, как при смене языка. Это опыт: если что-то выглядит не так, перезапустите игру.</ModWindow.ModList.ApplyAsk>
+  <ModWindow.ModList.ApplyNow>Применить без перезапуска</ModWindow.ModList.ApplyNow>
+  <ModWindow.ModList.ApplyRestart>Перезапустить</ModWindow.ModList.ApplyRestart>
+  <ModWindow.ModList.Restore>Вернуть сборку запуска {0}…</ModWindow.ModList.Restore>
+  <ModWindow.ModList.RestoreNone>Прошлые запуски были с этой же сборкой</ModWindow.ModList.RestoreNone>
+  <ModWindow.ModList.RestoreAsk>Вернуть моды, с которыми игра запускалась {0}? Изменится:</ModWindow.ModList.RestoreAsk>
+  <ModWindow.ModList.LoadAsk>Загрузить список модов? Изменится:</ModWindow.ModList.LoadAsk>
+  <ModWindow.ModList.Missing>Не установлено: {0}</ModWindow.ModList.Missing>
+  <ModWindow.ModList.Chip.Favorite>Избранные {0}</ModWindow.ModList.Chip.Favorite>
+  <ModWindow.ModList.Show.Favorite>Избранные</ModWindow.ModList.Show.Favorite>
+  <ModWindow.ModList.Favorite>В избранное</ModWindow.ModList.Favorite>
+  <ModWindow.ModList.Unfavorite>В избранном</ModWindow.ModList.Unfavorite>
+  <ModWindow.ModList.EditNotes>Теги и заметка…</ModWindow.ModList.EditNotes>
+  <ModWindow.ModList.TagsField>Теги (через запятую). Поиск: тег:название</ModWindow.ModList.TagsField>
+  <ModWindow.ModList.NoteField>Заметка</ModWindow.ModList.NoteField>
+  <ModWindow.ModList.Save>Сохранить</ModWindow.ModList.Save>
+  <ModWindow.ModList.Compact>Компактные строки</ModWindow.ModList.Compact>
+  <ModWindow.ModList.Chip.Duplicates>Дубликаты {0}</ModWindow.ModList.Chip.Duplicates>
+  <ModWindow.ModList.Show.Duplicates>Дубликаты</ModWindow.ModList.Show.Duplicates>
+  <ModWindow.ModList.Field.Dependency>зависимости</ModWindow.ModList.Field.Dependency>
+  <ModWindow.ModList.Field.Tag>теги и заметка</ModWindow.ModList.Field.Tag>
+  <ModWindow.ModList.Tag.Dependency>зависимость</ModWindow.ModList.Tag.Dependency>
+  <ModWindow.ModList.Tag.Tag>тег</ModWindow.ModList.Tag.Tag>
+  <ModWindow.ModList.Modern>Вернуть дизайн Mod Window Redux</ModWindow.ModList.Modern>
+  <ModWindow.ModList.ModernTip>Вернуть тёмное окно Mod Window Redux (дизайн можно выбрать и в настройках мода).</ModWindow.ModList.ModernTip>
+  <ModWindow.ModList.Style.0>Квадратный дизайн</ModWindow.ModList.Style.0>
+  <ModWindow.ModList.Style.1>Округлый дизайн</ModWindow.ModList.Style.1>
+  <ModWindow.ModList.Style.2>Ванильный дизайн (окно игры)</ModWindow.ModList.Style.2>
+  <ModWindow.ModList.Classic>Стандартное окно игры</ModWindow.ModList.Classic>
+  <ModWindow.ModList.MoreActions>Ещё…</ModWindow.ModList.MoreActions>
+  <ModWindow.ModList.EnableOne>Включить</ModWindow.ModList.EnableOne>
+  <ModWindow.ModList.View>Вид</ModWindow.ModList.View>
+  <ModWindow.ModList.Actions>Действия</ModWindow.ModList.Actions>
+  <ModWindow.ModList.NoDescription>У мода нет описания.</ModWindow.ModList.NoDescription>
+  <ModWindow.ModList.Source.Game>Игра</ModWindow.ModList.Source.Game>
+  <ModWindow.ModList.Source.Workshop>Мастерская</ModWindow.ModList.Source.Workshop>
+  <ModWindow.ModList.Source.Local>Локальный</ModWindow.ModList.Source.Local>
+  <ModWindow.ModList.CopyId>Нажмите, чтобы скопировать ID</ModWindow.ModList.CopyId>
+  <ModWindow.ModList.Folder>Папка</ModWindow.ModList.Folder>
+  <ModWindow.ModList.SearchHint>Название, автор, ID, описание</ModWindow.ModList.SearchHint>
+  <ModWindow.ModList.DisableOne>Выключить</ModWindow.ModList.DisableOne>
+  <ModWindow.ModList.Page>Страница мода</ModWindow.ModList.Page>
+  <ModWindow.ModList.UnsubscribeOne>Отписаться</ModWindow.ModList.UnsubscribeOne>
+  <ModWindow.ModList.All>Все {0}</ModWindow.ModList.All>
+  <ModWindow.ModList.Chip.Workshop>Мастерская {0}</ModWindow.ModList.Chip.Workshop>
+  <ModWindow.ModList.Chip.Local>Локальные {0}</ModWindow.ModList.Chip.Local>
+  <ModWindow.ModList.Chip.Problems>С предупреждениями {0}</ModWindow.ModList.Chip.Problems>
+  <ModWindow.ModList.Chip.Recent>Новые {0}</ModWindow.ModList.Chip.Recent>
+  <ModWindow.ModList.Chip.Marked>Отметки Mod Window Redux {0}</ModWindow.ModList.Chip.Marked>
+  <ModWindow.ModList.More>Ещё…</ModWindow.ModList.More>
+  <ModWindow.ModList.MoreOn>Ещё: {0}</ModWindow.ModList.MoreOn>
+  <ModWindow.ModList.OnlyFor>только {0}</ModWindow.ModList.OnlyFor>
+  <ModWindow.ModList.Undo>Отменить</ModWindow.ModList.Undo>
+  <ModWindow.ModList.UndoTip>Отменить последнее изменение списка: Ctrl или Cmd + Z. Отписку от мода отменить нельзя.</ModWindow.ModList.UndoTip>
+  <ModWindow.ModList.Redo>Вернуть</ModWindow.ModList.Redo>
+  <ModWindow.ModList.RedoTip>Вернуть отменённое: Ctrl или Cmd + Shift + Z, либо Ctrl + Y.</ModWindow.ModList.RedoTip>
+  <ModWindow.ModList.Changes>Изменения: {0}</ModWindow.ModList.Changes>
+  <ModWindow.ModList.ChangesTip>Что изменится после «Сохранить и закрыть».</ModWindow.ModList.ChangesTip>
+  <ModWindow.ModList.ChangesTitle>Несохранённые изменения</ModWindow.ModList.ChangesTitle>
+  <ModWindow.ModList.ChangesEnabled>Включены ({0})</ModWindow.ModList.ChangesEnabled>
+  <ModWindow.ModList.ChangesDisabled>Выключены ({0})</ModWindow.ModList.ChangesDisabled>
+  <ModWindow.ModList.ChangesMoved>Переставлены ({0})</ModWindow.ModList.ChangesMoved>
+  <ModWindow.ModList.ChangesNone>Изменений нет.</ModWindow.ModList.ChangesNone>
+  <ModWindow.ModList.ChangesRevert>Вернуть всё, как было при открытии</ModWindow.ModList.ChangesRevert>
+  <ModWindow.ModList.SortTip>Порядок выключенных модов. Включённые всегда стоят в порядке загрузки. Во время поиска выше стоят лучшие совпадения.</ModWindow.ModList.SortTip>
+  <ModWindow.ModList.Order.Default>как в игре</ModWindow.ModList.Order.Default>
+  <ModWindow.ModList.Order.Name>по названию</ModWindow.ModList.Order.Name>
+  <ModWindow.ModList.Order.Author>по автору</ModWindow.ModList.Order.Author>
+  <ModWindow.ModList.Order.Added>по добавлению</ModWindow.ModList.Order.Added>
+  <ModWindow.ModList.Order.Updated>по обновлению</ModWindow.ModList.Order.Updated>
+  <ModWindow.ModList.Show.Workshop>Из Мастерской Steam</ModWindow.ModList.Show.Workshop>
+  <ModWindow.ModList.Show.Local>Из папки Mods</ModWindow.ModList.Show.Local>
+  <ModWindow.ModList.Show.Official>Игра и дополнения</ModWindow.ModList.Show.Official>
+  <ModWindow.ModList.Show.Problems>С предупреждениями</ModWindow.ModList.Show.Problems>
+  <ModWindow.ModList.Show.OtherVersion>Не для этой версии игры</ModWindow.ModList.Show.OtherVersion>
+  <ModWindow.ModList.Show.Recent>Добавлены за 7 дней</ModWindow.ModList.Show.Recent>
+  <ModWindow.ModList.Show.WithCode>С кодом (DLL)</ModWindow.ModList.Show.WithCode>
+  <ModWindow.ModList.Show.WithoutCode>Без кода</ModWindow.ModList.Show.WithoutCode>
+  <ModWindow.ModList.Show.Marked>С отметкой Mod Window Redux</ModWindow.ModList.Show.Marked>
+  <ModWindow.ModList.Show.Unmarked>Без отметки Mod Window Redux</ModWindow.ModList.Show.Unmarked>
+  <ModWindow.ModList.PreviewsOn>Превью: вкл</ModWindow.ModList.PreviewsOn>
+  <ModWindow.ModList.PreviewsOff>Превью: выкл</ModWindow.ModList.PreviewsOff>
+  <ModWindow.ModList.SelectDisabled>Все показанные выключенные</ModWindow.ModList.SelectDisabled>
+  <ModWindow.ModList.SelectEnabled>Все показанные включённые</ModWindow.ModList.SelectEnabled>
+  <ModWindow.ModList.SelectNone>Снять выделение</ModWindow.ModList.SelectNone>
+  <ModWindow.ModList.SelectTip>Несколько модов можно выделить и мышью: Ctrl или Cmd — по одному, Shift — подряд.</ModWindow.ModList.SelectTip>
+  <ModWindow.ModList.SearchTip>Ищет по названию, автору, ID и описанию, прощает опечатки и неверную раскладку.\n\nавтор:имя или @имя — только по автору\nназвание:, id:, описание: — только по этому полю\n-слово — скрыть моды с этим словом</ModWindow.ModList.SearchTip>
+  <ModWindow.ModList.Field.Name>название</ModWindow.ModList.Field.Name>
+  <ModWindow.ModList.Field.Author>автор</ModWindow.ModList.Field.Author>
+  <ModWindow.ModList.Field.PackageId>ID мода</ModWindow.ModList.Field.PackageId>
+  <ModWindow.ModList.Field.Description>описание</ModWindow.ModList.Field.Description>
+  <ModWindow.ModList.Tag.Name>название</ModWindow.ModList.Tag.Name>
+  <ModWindow.ModList.Tag.Author>автор</ModWindow.ModList.Tag.Author>
+  <ModWindow.ModList.Tag.PackageId>ID</ModWindow.ModList.Tag.PackageId>
+  <ModWindow.ModList.Tag.Description>описание</ModWindow.ModList.Tag.Description>
+  <ModWindow.ModList.FoundBy>Найдено: {0}</ModWindow.ModList.FoundBy>
+  <ModWindow.ModList.Inexact>≈ — неточное совпадение: опечатка или другая раскладка.</ModWindow.ModList.Inexact>
+  <ModWindow.ModList.Selected>Выбрано модов: {0}</ModWindow.ModList.Selected>
+  <ModWindow.ModList.Enable>Включить ({0})</ModWindow.ModList.Enable>
+  <ModWindow.ModList.EnableDeps>С зависимостями</ModWindow.ModList.EnableDeps>
+  <ModWindow.ModList.EnableDepsTip>Включить выбранные вместе с установленными модами, которые им нужны, и отсортировать список.</ModWindow.ModList.EnableDepsTip>
+  <ModWindow.ModList.Disable>Выключить ({0})</ModWindow.ModList.Disable>
+  <ModWindow.ModList.Unsubscribe>Отписаться ({0})</ModWindow.ModList.Unsubscribe>
+  <ModWindow.ModList.Copy>Скопировать список</ModWindow.ModList.Copy>
+  <ModWindow.ModList.Copied>Скопировано модов: {0}</ModWindow.ModList.Copied>
+  <ModWindow.ModList.Missing>Не установлены нужные моды: {0}</ModWindow.ModList.Missing>
+  <ModWindow.Settings.Style>Дизайн окна модов</ModWindow.Settings.Style>
+  <ModWindow.Settings.StyleTip>Квадратный: тёмное окно Mod Window Redux с прямыми углами (по умолчанию). Округлый: то же со скруглёнными углами. Ванильный: стандартное окно игры, из него вернуться можно кнопкой в правом нижнем углу окна модов или здесь. Только на вашем экране.</ModWindow.Settings.StyleTip>
+  <ModWindow.Off>Мод не работает: активен RimCoop с таким же окном модов. Выключите один из двух.</ModWindow.Off>
+  <ModWindow.Settings.Previews>Картинки модов в списке</ModWindow.Settings.Previews>
+  <ModWindow.Settings.PreviewsTip>Показывать превью модов в карточках списка.</ModWindow.Settings.PreviewsTip>
+  <ModWindow.Settings.Compact>Компактный список</ModWindow.Settings.Compact>
+  <ModWindow.Settings.CompactTip>Одна строка на мод вместо карточки.</ModWindow.Settings.CompactTip>
+</LanguageData>
