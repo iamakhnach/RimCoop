@@ -45,8 +45,20 @@ public sealed class WelcomeWindow : Window {
  public override void PostOpen() {
   base.PostOpen();
   openedAt = Time.realtimeSinceStartup;
-  var settings = RimCoopSettings.Current;
-  if (!settings.welcomeSeen) { settings.welcomeSeen = true; Save(); }
+  // The mark is written when the window is closed (read), not when it opens.
+ }
+
+ public override void PostClose() {
+  base.PostClose();
+  MarkRead();
+ }
+
+ /// <summary>The file that says this player has read the guide: in the game's Config folder, so it outlives the mod's settings.</summary>
+ static string ReadMarkPath => System.IO.Path.Combine(GenFilePaths.ConfigFolderPath, "RimCoop_GuideRead.txt");
+ internal static bool Read => System.IO.File.Exists(ReadMarkPath);
+ static void MarkRead() {
+  try { System.IO.File.WriteAllText(ReadMarkPath, "read " + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + " RimCoop " + Core.Wire.Version + "\n"); }
+  catch (Exception e) { Log.Warning("[RimCoop] Could not write the guide's mark: " + e.Message); }
  }
 
  static void Save() { try { LoadedModManager.GetMod<CoopMod>()?.WriteSettings(); } catch (Exception e) { Log.Warning("[RimCoop] Could not save the guide's setting: " + e.Message); } }
@@ -465,7 +477,7 @@ public sealed class WelcomeWindow : Window {
   if (readyAt < 0f) { readyAt = Time.realtimeSinceStartup + 1.2f; return; }
   if (Time.realtimeSinceStartup < readyAt) return;
   var settings = RimCoopSettings.Current;
-  if (settings.welcomeSeen && !settings.welcomeEveryStart) { autoChecked = true; return; }
+  if (Read && !settings.welcomeEveryStart) { autoChecked = true; return; }
   // A join that waits for a restart for the host's mods: not this time.
   if (settings.pendingJoin.Length > 0 || Session.Connected) { autoChecked = true; return; }
   // Another window is open (the Steam notice, a message): wait until the player closes it.
