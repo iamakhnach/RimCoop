@@ -99,6 +99,8 @@ internal static class ModClassic {
   knownMod = mod; knownAt = Time.realtimeSinceStartup;
  }
 
+ static bool IsLink(string? url) => url != null && (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || url.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+
  [MethodImpl(MethodImplOptions.NoInlining)]
  static void GamePanel(Page_ModsConfig page, Rect r, ModMetaData mod) => throw new NotImplementedException("Replaced by the game's method.");
 
@@ -117,7 +119,8 @@ internal static class ModClassic {
      new HarmonyMethod(AccessTools.Method(typeof(ModClassic), nameof(GamePanel)))).Patch(HarmonyReversePatchType.Snapshot);
     copied = true;
    }
-   Capturing = true; websiteShown = hasWebsite; captured = null;
+   // A website that is no link (an About.xml with "none" there) leads nowhere: left out as the shown one is.
+   Capturing = true; websiteShown = hasWebsite || !IsLink(mod.Url); captured = null;
    GamePanel(page, new Rect(-9000f, -9000f, 600f, 700f), mod);
    return captured ?? new List<FloatMenuOption>();
   } catch (Exception e) {

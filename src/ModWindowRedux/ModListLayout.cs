@@ -97,9 +97,15 @@ internal static class ModListLayout {
  static class Back {
   static void Postfix(Page_ModsConfig __instance,Rect __0){
    if(!ModClassic.On)return;
-   var button=new Rect(__0.xMax-200f-8f-220f,__0.yMax-30f,220f,30f);
+   // As wide as its words need, within the room left of "save and close"; a longer translation takes the small font.
+   var label=Ui.T("ModList.Modern");var font=Verse.Text.Font;
+   Verse.Text.Font=GameFont.Small;
+   float width=Mathf.Clamp(Verse.Text.CalcSize(label).x+16f,220f,250f);
+   if(Verse.Text.CalcSize(label).x+12f>width)Verse.Text.Font=GameFont.Tiny;
+   var button=new Rect(__0.xMax-200f-8f-width,__0.yMax-30f,width,30f);
    TooltipHandler.TipRegion(button,Ui.T("ModList.ModernTip"));
-   if(Widgets.ButtonText(button,Ui.T("ModList.Modern")))ModClassic.SetStyle(0);
+   if(Widgets.ButtonText(button,label))ModClassic.SetStyle(0);
+   Verse.Text.Font=font;
   }
  }
 
