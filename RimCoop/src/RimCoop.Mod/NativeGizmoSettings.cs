@@ -11,8 +11,8 @@ namespace RimCoop {
 /// Settings that the game's own non-button gizmos write directly while they draw: the hemogen target
 /// slider and the "allow hemogen packs" checkbox (Biotech), the suppression threshold and its checkbox
 /// of an entity's activity (Anomaly), how many mechs a mech carrier keeps (Biotech), a refuelable
-/// building's target fuel level and auto-refuel checkbox, and a Gauranlen tree's desired connection
-/// strength (Ideology).
+/// building's target fuel level and auto-refuel checkbox, a Gauranlen tree's desired connection
+/// strength (Ideology), and a psycaster's meditation target and neural heat limit (Royalty).
 ///
 /// These gizmos are not commands (GizmoInput only sees Command buttons), so their changes stayed on
 /// the editing player's game until a later desync. Now the object each one edits is recorded around
@@ -39,6 +39,7 @@ static class GizmoSettingsEditPatch {
    Add("RimWorld.MechCarrierGizmo", "carrier");
    Add("RimWorld.Gizmo_SetFuelLevel", "refuelable");
    Add("RimWorld.Gizmo_PruningConfig", "connection");
+   Add("RimWorld.PsychicEntropyGizmo", "tracker");
    // Sliders of mods (RimCoop Connector names them): the same recording around their drawing.
    foreach (var pair in ModHooks.EditedGizmos?.Invoke() ?? Enumerable.Empty<KeyValuePair<Type, FieldInfo>>()) edited[pair.Key] = pair.Value;
   }
@@ -86,6 +87,21 @@ static class GizmoSettingsEditPatch {
   if (__state == null) return;
   depth--;
   EditWatch.End(__state);
+ }
+}
+
+/// <summary>
+/// The psyfocus gizmo keeps its own copy of the target, read once when it is made: after a shared edit
+/// the copy is brought up to date, or the other players would see the old mark. Not while this player
+/// drags the bar: the mark must stay under the mouse.
+/// </summary>
+internal static class PsyfocusGizmo {
+ static readonly AccessTools.FieldRef<Pawn_PsychicEntropyTracker, Gizmo> gizmo = AccessTools.FieldRefAccess<Pawn_PsychicEntropyTracker, Gizmo>("gizmo");
+ static readonly AccessTools.FieldRef<PsychicEntropyGizmo, float> target = AccessTools.FieldRefAccess<PsychicEntropyGizmo, float>("targetValue");
+ static readonly FieldInfo dragging = AccessTools.Field(typeof(PsychicEntropyGizmo), "draggingBar");
+
+ internal static void Refresh(Pawn_PsychicEntropyTracker tracker) {
+  if (gizmo(tracker) is PsychicEntropyGizmo shown && !(bool)dragging.GetValue(null)) target(shown) = tracker.TargetPsyfocus;
  }
 }
 }

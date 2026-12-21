@@ -198,6 +198,8 @@ internal static class EditState {
  static readonly HashSet<string> Skip = new HashSet<string>(StringComparer.Ordinal) {
   "billStack", "recipe", "loadID", "deleted", "xenogerm", "owner", "id", "sourceDef", "lastIngredientSearchFailTicks", "nextTickToSearchForIngredients",
   "boundUftInt", "boundWorkerInt", "settingsChangedCallback", "map", "members", "zoneManager", "cells", "parent", "cacheDirty", "props",
+  // Pawn_PsychicEntropyTracker: values its getters cache per tick, also while the gizmo is drawn.
+  "psylinkCached", "psylinkCachedForTick", "psychicSensitivityCached", "psychicSensitivityCachedTick",
  };
  static readonly Dictionary<Type, FieldInfo[]> fieldCache = new Dictionary<Type, FieldInfo[]>();
 
@@ -748,6 +750,7 @@ internal static class EditWatch {
     try { EditState.Apply(root, changes); } catch (Exception e) { return "Edit not applied: " + e.Message; }
     if (root is AutoSlaughterManager slaughter) slaughter.Notify_ConfigChanged();
     if (root is Storyteller storyteller) AfterStorytellerEdit(storyteller, changes);
+    if (root is Pawn_PsychicEntropyTracker entropy) PsyfocusGizmo.Refresh(entropy);
     return null;
    }
    case Op.Rename: {
