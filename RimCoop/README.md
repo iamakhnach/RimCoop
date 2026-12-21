@@ -185,7 +185,7 @@
 dotnet build src/RimCoop.Mod/RimCoop.Mod.csproj -c Release   # сборка мода
 cd tests/RimCoop.Checks && dotnet run -c Release              # проверки
 cd tests/RimCoop.LockstepTests && dotnet run -c Release       # тесты lockstep
-tools/build-and-install.sh                                    # собрать и поставить в Mods и в ~/Downloads/RimCoop
+tools/build-and-install.sh                                    # собрать и поставить в Mods игры
 tools/build-and-install.sh --connector                        # то же и RimCoop Connector (дальше он обновляется сам)
 ```
 

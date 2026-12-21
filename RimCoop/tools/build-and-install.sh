@@ -1,12 +1,11 @@
 #!/bin/bash
-# Builds RimCoop (Release) and fully replaces the mod in the game's Mods folder and in ~/Downloads/RimCoop.
-# Mod Window Redux (the redesigned Mods page, a separate mod) is installed with --window, to Mods/ModWindowRedux and
-# ~/Downloads/ModWindowRedux; once installed it is updated on every run.
-# RimCoop Connector (support of third-party mods) is installed with --connector, to Mods/RimCoopConnector and
-# ~/Downloads/RimCoopConnector; once installed it is updated on every run, since both mods must have one version.
+# Builds RimCoop (Release) and fully replaces the mod in the game's Mods folder, and nowhere else.
+# Mod Window Redux (the redesigned Mods page, a separate mod) is installed with --window, to
+# Mods/ModWindowRedux; once installed it is updated on every run.
+# RimCoop Connector (support of third-party mods) is installed with --connector, to Mods/RimCoopConnector;
+# once installed it is updated on every run, since both mods must have one version.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-DOWNLOADS="$HOME/Downloads/RimCoop"
 CONNECTOR=0
 WINDOW=0
 for arg in "$@"; do
@@ -69,10 +68,9 @@ for d in "$MODS"/*/; do
   is_mod "$d/About/About.xml" stickeers.rimcoop && TARGETS+=("${d%/}")
 done
 [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/RimCoop")
-TARGETS+=("$DOWNLOADS")
 
 for t in "${TARGETS[@]}"; do
-  case "$t" in */Mods/*|"$DOWNLOADS") ;; *) echo "Refusing to touch $t"; exit 1;; esac
+  case "$t" in */Mods/*) ;; *) echo "Refusing to touch $t"; exit 1;; esac
   mkdir -p "$t"
   # The Workshop id the game writes after the first upload: keep it, and remember it in the project.
   if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/Mod/About/PublishedFileId.txt" ]; then
@@ -94,9 +92,8 @@ if [ "$CONNECTOR" = 1 ]; then
     is_mod "$d/About/About.xml" stickeers.rimcoop.connector && TARGETS+=("${d%/}")
   done
   [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/RimCoopConnector")
-  TARGETS+=("$HOME/Downloads/RimCoopConnector")
   for t in "${TARGETS[@]}"; do
-    case "$t" in */Mods/*|"$HOME/Downloads/RimCoopConnector") ;; *) echo "Refusing to touch $t"; exit 1;; esac
+    case "$t" in */Mods/*) ;; *) echo "Refusing to touch $t"; exit 1;; esac
     mkdir -p "$t"
     # The connector is a Workshop item of its own: it keeps its own id, never RimCoop's.
     if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/../RimCoopConnector/Mod/About/PublishedFileId.txt" ]; then
@@ -119,9 +116,8 @@ if [ "$WINDOW" = 1 ]; then
     is_mod "$d/About/About.xml" stickeers.modwindowredux && TARGETS+=("${d%/}")
   done
   [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/ModWindowRedux")
-  TARGETS+=("$HOME/Downloads/ModWindowRedux")
   for t in "${TARGETS[@]}"; do
-    case "$t" in */Mods/*|"$HOME/Downloads/ModWindowRedux") ;; *) echo "Refusing to touch $t"; exit 1;; esac
+    case "$t" in */Mods/*) ;; *) echo "Refusing to touch $t"; exit 1;; esac
     mkdir -p "$t"
     if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt" ]; then
       cp "$t/About/PublishedFileId.txt" "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt"

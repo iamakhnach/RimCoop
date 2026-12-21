@@ -32,7 +32,7 @@
 - Мод должен быть одинаковым у всех игроков: любое изменение файлов меняет хеш совместимости. После правок собрать и сказать, что другу нужна свежая копия.
 - Не удалять сохранения и настройки игрока (`~/Library/Application Support/RimWorld`, `~/Library/Application Support/Ludeon Studios`) и не трогать чужие моды.
 - Не запускать `pkill`/`killall` по имени RimWorld: у владельца может идти настоящая игра. Останавливать только свои процессы по PID.
-- Мастерская-копия мода и копия в `Mods` не должны стоять вместе: два экземпляра ломают подключение. Установочный скрипт ставит только в `Mods/RimCoop` и `~/Downloads/RimCoop`.
+- Мастерская-копия мода и копия в `Mods` не должны стоять вместе: два экземпляра ломают подключение. Установочный скрипт ставит только в `Mods` игры. В `~/Downloads` копии не класть.
 - Всё, что относится к Windows или к другой версии RimWorld (1.7), честно помечать как непроверенное.
 
 ## Тесты и расследование рассинхронов
@@ -58,7 +58,7 @@
 dotnet build RimCoop/src/RimCoop.Mod/RimCoop.Mod.csproj -c Release   # сборка мода
 dotnet run -c Release --project RimCoop/tests/RimCoop.Checks
 dotnet run -c Release --project RimCoop/tests/RimCoop.LockstepTests
-RimCoop/tools/build-and-install.sh                                    # собрать и поставить в Mods и в ~/Downloads/RimCoop
+RimCoop/tools/build-and-install.sh                                    # собрать и поставить в Mods игры
 ```
 
 Корень репозитория — папка `Моды`. В ней рядом лежат `RimCoop`, `RimCoopConnector` и `ModWindowRedux`; в каждой `src` с кодом и `Mod` с файлами мода.

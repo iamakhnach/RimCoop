@@ -20,7 +20,7 @@
 tools/build-and-install.sh --window
 ```
 
-Ставит в `Mods/ModWindowRedux` и `~/Downloads/ModWindowRedux`; после первой установки обновляется при каждом запуске скрипта.
+Ставит в `Mods/ModWindowRedux`; после первой установки обновляется при каждом запуске скрипта.
 
 ## Не проверено
 
