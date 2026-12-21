@@ -750,6 +750,8 @@ internal static class EditWatch {
     try { EditState.Apply(root, changes); } catch (Exception e) { return "Edit not applied: " + e.Message; }
     if (root is AutoSlaughterManager slaughter) slaughter.Notify_ConfigChanged();
     if (root is Storyteller storyteller) AfterStorytellerEdit(storyteller, changes);
+    // "Paused, enough fish" follows from the settings and the stock: every peer works it out at this tick.
+    if (root is Zone_Fishing fishing) fishing.RecheckPausedDueToResourceCount();
     if (root is Pawn_PsychicEntropyTracker entropy) PsyfocusGizmo.Refresh(entropy);
     return null;
    }
@@ -844,6 +846,16 @@ static class StorageTabEditPatch {
   var parent = selParent.Invoke(__instance, null) as IStoreSettingsParent;
   __state = EditWatch.Begin(parent?.GetStoreSettings());
  }
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
+/// <summary>
+/// Fishing zone tab (Odyssey): repeat mode, counts, pause and the population to keep. The repeat mode menu
+/// is its own window and inherits the zone (<see cref="EditWatch.OnAdd"/>).
+/// </summary>
+[HarmonyPatch(typeof(ITab_Fishing), "FillTab")]
+static class FishingTabEditPatch {
+ static void Prefix(ITab_Fishing __instance, out EditWatch.Scope? __state) => __state = EditWatch.Active ? EditWatch.Begin(__instance.SelZone) : null;
  static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
 }
 
