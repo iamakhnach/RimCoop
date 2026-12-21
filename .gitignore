@@ -1,10 +1,8 @@
 # Build output
 **/bin/
 **/obj/
-# Собранные файлы мода: их делает tools/build-and-install.sh
-Mod/**/Assemblies/*.dll
-Connector/**/Assemblies/*.dll
-ModWindow/**/Assemblies/*.dll
+# Собранные файлы мода: их делает RimCoop/tools/build-and-install.sh
+**/Mod/Assemblies/*.dll
 
 # Старые снимки проекта (копии перед правками), в истории git они не нужны
 backup/
