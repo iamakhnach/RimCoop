@@ -21,7 +21,10 @@ namespace RimCoop {
 /// mutators' post-terrain step. Mountains are the cells where GenStep_RocksFromGrid would put rock (elevation
 /// above 0.7 and no cave); no thing is spawned. The picture therefore shows land, water, soil types,
 /// mountains and caves, not ruins, plants or animals; nor the glaciers of glacial plains (their own step
-/// places ice as things).
+/// places ice as things). The kind of stone in a mountain is the game's own answer for the cell
+/// (GenStep_RocksFromGrid.RockDefAt). Pollution comes from the game's pollution step: how much of the map is
+/// polluted is exact, where the spots lie is not (they depend on the number the map gets when it is made, on the
+/// colonists' starting place and on ruins), so the window calls them approximate.
 ///
 /// Isolation, because this runs in a co-op game: the map is never added to the game; Verse.Rand is pushed
 /// and popped around everything; every counter of the UniqueIDsManager is restored afterwards; the
@@ -63,6 +66,14 @@ internal static class TilePreview {
   public Texture2D? Fertility; public int Rich, Normal, Poor;
   /// <summary>Where the game will put steam geysers (their lower left cell).</summary>
   public readonly List<IntVec3> Geysers = new List<IntVec3>();
+  /// <summary>The same map with the mountains painted by their stone, and the cells of each stone.</summary>
+  public Texture2D? Stones; public readonly Dictionary<ThingDef, int> StoneCells = new Dictionary<ThingDef, int>();
+  /// <summary>The same map with the polluted ground; made only when asked for (<see cref="HasPollution"/>).</summary>
+  public Texture2D? Pollution; public bool HasPollution; public int Polluted;
+  /// <summary>Per cell: the stone standing there, null on open ground.</summary>
+  public ThingDef?[] Stone = Array.Empty<ThingDef?>();
+  /// <summary>Per cell: whether the ground is polluted.</summary>
+  public bool[] Dirty = Array.Empty<bool>();
   /// <summary>Per cell (index z * width + x): the terrain and whether rock stands there (for checks).</summary>
   public TerrainDef?[] Terrain = Array.Empty<TerrainDef?>(); public bool[] Rock = Array.Empty<bool>();
  }
@@ -76,7 +87,39 @@ internal static class TilePreview {
  internal static IntVec3 MapSize => Current.ProgramState != ProgramState.Playing && Find.GameInitData is GameInitData init && init.mapSize > 0
   ? new IntVec3(init.mapSize, 1, init.mapSize) : Find.World.info.initialMapSize;
 
- internal static Result Generate(PlanetTile tile, int reroll) {
+ // The colours of the pollution view.
+ internal static readonly Color DirtyColor = new Color(0.62f, 0.30f, 0.62f), CleanColor = new Color(0.38f, 0.47f, 0.33f), NeverDirtyColor = new Color(0.21f, 0.21f, 0.22f);
+ static readonly Color StoneViewWater = new Color(0.12f, 0.19f, 0.29f);
+ static List<ThingDef>? stoneDefs;
+
+ /// <summary>The colour of a stone in the stone view. The stones' own greys can hardly be told apart, so every
+ /// natural rock among the loaded defs (mods' too) gets a hue of its own, the same on every tile.</summary>
+ internal static Color StoneColor(ThingDef stone) {
+  stoneDefs ??= DefDatabase<ThingDef>.AllDefs.Where(d => d.building != null && d.building.isNaturalRock && !d.building.isResourceRock).OrderBy(d => d.defName, StringComparer.Ordinal).ToList();
+  int i = Math.Max(0, stoneDefs.IndexOf(stone));
+  return Color.HSVToRGB((0.08f + i * 0.618f) % 1f, 0.45f, i % 2 == 0 ? 0.80f : 0.62f);
+ }
+
+ static readonly AccessTools.FieldRef<PollutionGrid, BoolGrid> pollutionCells = AccessTools.FieldRefAccess<PollutionGrid, BoolGrid>("grid");
+ static readonly FieldInfo playerStart = AccessTools.Field(typeof(MapGenerator), "playerStartSpotInt");
+ static readonly FieldInfo nextMapId = AccessTools.Field(typeof(UniqueIDsManager), "nextMapID");
+
+ internal static void SetPolluted(PollutionGrid grid, IntVec3 c, bool polluted) => pollutionCells(grid).Set(c, polluted);
+
+ /// <summary>The game's pollution step. It weighs cells by the colonists' starting place, which is not known here
+ /// (the middle of the map stands in), and by a noise seeded with the map's number (the next free one stands in).</summary>
+ static void Pollute(GenStep step, Map map) {
+  var savedStart = playerStart.GetValue(null);
+  int savedId = map.uniqueID;
+  try {
+   playerStart.SetValue(null, map.Center);
+   map.uniqueID = (int)nextMapId.GetValue(Find.UniqueIDsManager);
+   step.Generate(map, default);
+  } finally { map.uniqueID = savedId; playerStart.SetValue(null, savedStart); }
+ }
+
+ /// <param name="pollution">Also spread the pollution (slow on a badly polluted tile, so only for its view).</param>
+ internal static Result Generate(PlanetTile tile, int reroll, bool pollution = false) {
   var result = new Result();
   if (Generating) { result.Error = "busy"; return result; }
   var watch = Stopwatch.StartNew();
@@ -115,11 +158,13 @@ internal static class TilePreview {
    var steps = StepsFor(map);
    for (int i = 0; i < steps.Count; i++) {
     var def = steps[i];
-    if (def.genStep == null || !terrainSteps.Contains(def.genStep.GetType())) continue;
+    if (def.genStep == null) continue;
+    bool pollutes = def.genStep is GenStep_Pollution;
+    if (pollutes ? !pollution || !ModsConfig.BiotechActive || map.TileInfo.pollution <= 0f : !terrainSteps.Contains(def.genStep.GetType())) continue;
     int part = def.genStep.SeedPart, earlier = 0;
     for (int j = 0; j < i; j++) if (steps[j].genStep?.SeedPart == part) earlier++;
     Rand.PushState(Gen.HashCombineInt(seed, part + earlier));
-    try { def.genStep.Generate(map, default); }
+    try { if (pollutes) Pollute(def.genStep, map); else def.genStep.Generate(map, default); }
     catch (Exception e) { Log.Warning("[RimCoop] Map preview: step " + def.defName + " failed: " + e); }
     finally {
      Rand.PopState();
@@ -127,6 +172,7 @@ internal static class TilePreview {
      if (def.genStep is GenStep_Scatterer) (usedSpots.GetValue(def.genStep) as System.Collections.IList)?.Clear();
     }
    }
+   result.HasPollution = pollution;
    result.Texture = Draw(map, result);
   } catch (Exception e) {
    result.Error = e.Message;
@@ -165,7 +211,10 @@ internal static class TilePreview {
   var size = map.Size;
   var pixels = new Color32[size.x * size.z];
   var soil = new Color32[pixels.Length];
+  var stones = new Color32[pixels.Length];
+  var dirt = new Color32[result.HasPollution ? pixels.Length : 0];
   result.Terrain = new TerrainDef?[pixels.Length]; result.Rock = new bool[pixels.Length];
+  result.Stone = new ThingDef?[pixels.Length]; result.Dirty = new bool[pixels.Length];
   var elevation = MapGenerator.Elevation;
   var caves = MapGenerator.Caves;
   bool waterTile = map.TileInfo.WaterCovered;
@@ -187,10 +236,26 @@ internal static class TilePreview {
     else kind = 3;
    }
    pixels[index] = color;
+   if (kind == 4) {
+    var stone = GenStep_RocksFromGrid.RockDefAt(c);
+    result.Stone[index] = stone;
+    result.StoneCells.TryGetValue(stone, out int n);
+    result.StoneCells[stone] = n + 1;
+    stones[index] = StoneColor(stone);
+   }
+   else if (kind == 5) stones[index] = StoneViewWater;
+   else { float grey = 0.12f + 0.30f * color.grayscale; stones[index] = new Color(grey, grey, grey); }
+   if (result.HasPollution) {
+    bool dirty = kind != 4 && map.pollutionGrid.IsPolluted(c);
+    if (dirty) { result.Dirty[index] = true; result.Polluted++; }
+    dirt[index] = dirty ? DirtyColor : kind != 4 && (result.Terrain[index]?.canBePolluted ?? false) ? CleanColor : NeverDirtyColor;
+   }
    soil[index] = Soils[kind].Color;
    result.Cells++;
   }
   result.Fertility = Picture(size, soil);
+  result.Stones = Picture(size, stones);
+  if (result.HasPollution) result.Pollution = Picture(size, dirt);
   return Picture(size, pixels);
  }
 
@@ -282,6 +347,25 @@ static class GeyserPatches {
  }
 }
 
+/// <summary>The pollution step on a preview map: the mountains are not there as things, and polluting a cell must
+/// only mark it (the game also redraws the map and tells the water bodies).</summary>
+[HarmonyPatch(typeof(PollutionGrid))]
+static class PreviewPollutionPatches {
+ [HarmonyPatch(nameof(PollutionGrid.EverPollutable)), HarmonyPrefix]
+ static bool EverPollutable(IntVec3 cell, ref bool __result) {
+  if (!TilePreview.Generating || !cell.InBounds(MapGenerator.mapBeingGenerated) || !TilePreview.RockAt(cell)) return true;
+  __result = false;
+  return false;
+ }
+
+ [HarmonyPatch(nameof(PollutionGrid.SetPolluted)), HarmonyPrefix]
+ static bool SetPolluted(PollutionGrid __instance, IntVec3 cell, bool isPolluted) {
+  if (!TilePreview.Generating) return true;
+  if (cell.InBounds(MapGenerator.mapBeingGenerated)) TilePreview.SetPolluted(__instance, cell, isPolluted);
+  return false;
+ }
+}
+
 /// <summary>The preview of a world tile's map: browse the variants (locally, nothing changes) and pick one for everyone.</summary>
 internal sealed class TilePreviewWindow : Window {
  readonly PlanetTile tile;
@@ -289,19 +373,20 @@ internal sealed class TilePreviewWindow : Window {
  int generatedFor = -1;   // the variant the texture shows
  IntVec3 generatedSize;   // the map size it was made for
  TilePreview.Result? result;
- bool soilView;           // the picture shows fertility instead of the terrain
+ enum View { Terrain, Soil, Stone, Pollution }
+ View painted;            // what the picture is painted by
  Vector2 sideScroll;
  float sideHeight;
  List<(string Header, List<(string Name, string Value)> Lines)>? about;
  float aboutAt;           // when the tile's description was last read
  static bool showGeysers;          // kept while the game runs: the player's own view, nothing shared
 
- const float Header = 62f, TabHeight = 30f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
- const float Around = Header + TabHeight + 6f + 6f + LegendHeight + 4f + NavHeight;   // everything above and below the map
+ const float Header = 62f, TabHeight = 30f, ToggleHeight = 28f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
+ const float Around = Header + TabHeight + 6f + ToggleHeight + 6f + 6f + LegendHeight + 4f + NavHeight;   // everything above and below the map
 
  public override Vector2 InitialSize {
   get {
-   float height = Mathf.Min(720f, UI.screenHeight - 20f);
+   float height = Mathf.Min(754f, UI.screenHeight - 20f);
    return new Vector2(height - 2f * Margin - Around + Between + SideWidth + 2f * Margin, height);
   }
  }
@@ -317,10 +402,11 @@ internal sealed class TilePreviewWindow : Window {
   // Opened on the starting site page: it goes when the setup moves on. Left open, the next page opened
   // above it, and a click where its buttons had been pressed that page's Next.
   if (Current.ProgramState == ProgramState.Entry && !(Find.WindowStack.Windows.LastOrDefault(w => w is Page) is Page_SelectStartingSite)) { Close(false); return; }
-  if ((generatedFor == shown && generatedSize == TilePreview.MapSize) || MapReroll.HasMap(tile)) return;
+  bool pollution = painted == View.Pollution;
+  if ((generatedFor == shown && generatedSize == TilePreview.MapSize && (!pollution || result == null || result.HasPollution || result.Error != null)) || MapReroll.HasMap(tile)) return;
   // Outside any input event: none of RimCoop's input captures sees the generation as the player's action.
   Free();
-  result = TilePreview.Generate(tile, shown);
+  result = TilePreview.Generate(tile, shown, pollution);
   generatedFor = shown;
   generatedSize = TilePreview.MapSize;
   Log.Message("[RimCoop] Map preview of tile " + tile + ", variant " + shown + ": " + result.Millis.ToString("F0") + " ms" + (result.Error != null ? ", error " + result.Error : "") + ".");
@@ -358,11 +444,14 @@ internal sealed class TilePreviewWindow : Window {
   // left: the view switch, the map, its legend, browsing
   float side = inRect.width - SideWidth - Between;
   float y = inRect.y + Header;
-  const float toggleWidth = 170f;
-  int tab = CoopUi.Tabs(new Rect(inRect.x, y, side - toggleWidth - 6f, TabHeight), new[] { CoopUi.T("MapPreview.ViewTerrain"), CoopUi.T("MapPreview.ViewSoil") }, soilView ? 1 : 0);
-  if (tab >= 0) soilView = tab == 1;
-  if (CoopUi.SecondaryButton(new Rect(inRect.x + side - toggleWidth, y, toggleWidth, TabHeight), CoopUi.T(showGeysers ? "MapPreview.HideGeysers" : "MapPreview.ShowGeysers"))) showGeysers = !showGeysers;
+  var labels = new List<string> { CoopUi.T("MapPreview.ViewTerrain"), CoopUi.T("MapPreview.ViewSoil"), CoopUi.T("MapPreview.ViewStone") };
+  if (ModsConfig.BiotechActive) labels.Add(CoopUi.T("MapPreview.ViewPollution"));
+  int tab = CoopUi.Tabs(new Rect(inRect.x, y, side, TabHeight), labels.ToArray(), (int)painted);
+  if (tab >= 0) painted = (View)tab;
   y += TabHeight + 6f;
+  float toggleWidth = (side - 6f) / 2f;
+  if (CoopUi.SecondaryButton(new Rect(inRect.x, y, toggleWidth, ToggleHeight), CoopUi.T(showGeysers ? "MapPreview.HideGeysers" : "MapPreview.ShowGeysers"))) showGeysers = !showGeysers;
+  y += ToggleHeight + 6f;
   var frame = new Rect(inRect.x, y, side, side);
   var picture = frame.ContractedBy(6f);
   CoopUi.Panel(frame);
@@ -373,14 +462,14 @@ internal sealed class TilePreviewWindow : Window {
    Centered(new Rect(picture.x, picture.center.y + 34f, picture.width, 26f), CoopUi.T("MapPreview.Making"), CoopUi.Subtle);
   }
   else if (result!.Texture != null) {
-   GUI.DrawTexture(picture, soilView ? result.Fertility! : result.Texture, ScaleMode.ScaleToFit);
+   GUI.DrawTexture(picture, Painted(result), ScaleMode.ScaleToFit);
    if (showGeysers) Geysers(picture, result);
-   UnderCursor(picture, result);
+   UnderCursor(picture, result, painted);
   }
   else Centered(picture.ContractedBy(10f), CoopUi.T("MapPreview.Failed", result.Error ?? "?"), CoopUi.Bad);
   y = frame.yMax + 6f;
   var legend = new Rect(inRect.x, y, side, LegendHeight);
-  if (soilView) Legend(legend);
+  if (painted != View.Terrain) Legend(legend, LegendOf(painted, ready ? result : null));
   else Centered(legend, CoopUi.T(showGeysers ? "MapPreview.Hover" : "MapPreview.HoverPlain"), CoopUi.Subtle, GameFont.Tiny);
   y += LegendHeight + 4f;
   const float navWidth = 140f;
@@ -480,7 +569,10 @@ internal sealed class TilePreviewWindow : Window {
   ground.Add(("Forageability".Translate(), biome.foragedFood != null && biome.forageability > 0f
    ? biome.forageability.ToStringPercent() + " (" + biome.foragedFood.label + ")" : "0%"));
   ground.Add(("AverageDiseaseFrequency".Translate(), (60f / biome.diseaseMtbDays).ToString("F1") + " " + "PerYear".Translate()));
-  if (ModsConfig.BiotechActive) ground.Add(("TilePollution".Translate(), info.pollution.ToStringPercent()));
+  if (ModsConfig.BiotechActive) {
+   ground.Add(("TilePollution".Translate(), info.pollution.ToStringPercent()));
+   ground.Add(("TilePollutionNearby".Translate(), WorldPollutionUtility.CalculateNearbyPollutionScore(tile).ToStringByStyle(ToStringStyle.FloatTwo)));
+  }
   ground.Add(("TimeZone".Translate(), GenDate.TimeZoneAt(Find.WorldGrid.LongLatOf(tile).x).ToStringWithSign()));
 
   var cards = new List<(string, List<(string, string)>)> { (CoopUi.T("MapPreview.CardClimate"), climate), (CoopUi.T("MapPreview.CardTile"), ground) };
@@ -498,14 +590,37 @@ internal sealed class TilePreviewWindow : Window {
   return text.StartsWith("(") && text.EndsWith(")") ? text.Substring(1, text.Length - 2) : text;
  }
 
- static void Legend(Rect r) {
-  float width = r.width / TilePreview.Soils.Length;
+ /// <summary>The picture of the chosen view; the plain terrain until the pollution has been spread.</summary>
+ Texture2D Painted(TilePreview.Result map) => (painted switch {
+  View.Soil => map.Fertility, View.Stone => map.Stones, View.Pollution => map.Pollution, _ => map.Texture,
+ }) ?? map.Texture!;
+
+ static List<(Color Color, string Text)> LegendOf(View view, TilePreview.Result? map) {
+  if (view == View.Soil) return TilePreview.Soils.Select(s => (s.Color, CoopUi.T("MapPreview." + s.Key + "Short"))).ToList();
+  var list = new List<(Color, string)>();
+  if (view == View.Stone) {
+   if (map != null) foreach (var e in map.StoneCells.OrderByDescending(e => e.Value).ThenBy(e => e.Key.defName, StringComparer.Ordinal))
+    list.Add((TilePreview.StoneColor(e.Key), e.Key.LabelCap + " " + (100f * e.Value / Math.Max(1, map.Mountain)).ToString("0") + "%"));
+   if (list.Count == 0) list.Add((Color.clear, CoopUi.T("MapPreview.NoStone")));
+   return list;
+  }
+  list.Add((TilePreview.DirtyColor, CoopUi.T("MapPreview.Polluted")));
+  list.Add((TilePreview.CleanColor, CoopUi.T("MapPreview.Clean")));
+  list.Add((TilePreview.NeverDirtyColor, CoopUi.T("MapPreview.NeverPolluted")));
+  list.Add((Color.clear, CoopUi.T("MapPreview.PollutionApprox")));
+  return list;
+ }
+
+ static void Legend(Rect r, List<(Color Color, string Text)> entries) {
+  float width = r.width / entries.Count;
   Text.Font = GameFont.Tiny;
-  for (int i = 0; i < TilePreview.Soils.Length; i++) {
-   var (key, color) = TilePreview.Soils[i];
-   float x = r.x + i * width;
-   Widgets.DrawBoxSolid(new Rect(x, r.y + 6f, 10f, 10f), color);
-   Widgets.Label(new Rect(x + 14f, r.y + 2f, width - 14f, 20f), CoopUi.T("MapPreview." + key + "Short").Truncate(width - 14f));
+  for (int i = 0; i < entries.Count; i++) {
+   var (color, text) = entries[i];
+   float x = r.x + i * width, indent = color.a > 0f ? 14f : 0f;
+   if (indent > 0f) Widgets.DrawBoxSolid(new Rect(x, r.y + 6f, 10f, 10f), color);
+   var label = new Rect(x + indent, r.y + 2f, width - indent - 2f, 20f);
+   Widgets.Label(label, text.Truncate(label.width));
+   TooltipHandler.TipRegion(label, text);
   }
   Text.Font = GameFont.Small;
  }
@@ -533,7 +648,7 @@ internal sealed class TilePreviewWindow : Window {
  }
 
  /// <summary>The ground of the cell under the mouse, in a corner of the picture.</summary>
- static void UnderCursor(Rect picture, TilePreview.Result map) {
+ static void UnderCursor(Rect picture, TilePreview.Result map, View view) {
   if (!Mouse.IsOver(picture)) return;
   var drawn = Drawn(picture, map, out float scale);
   int width = map.Texture!.width, height = map.Texture.height;
@@ -543,7 +658,9 @@ internal sealed class TilePreviewWindow : Window {
   int cz = Mathf.Clamp((int)((drawn.yMax - mouse.y) / scale), 0, height - 1);
   int i = cz * width + cx;
   var terrain = map.Terrain[i];
-  string text = map.Rock[i] ? CoopUi.T("MapPreview.Rock") : terrain == null ? "—"
+  string text = map.Rock[i] ? map.Stone[i]?.LabelCap.ToString() ?? CoopUi.T("MapPreview.Rock")
+   : view == View.Pollution && map.HasPollution ? CoopUi.T(map.Dirty[i] ? "MapPreview.Polluted" : terrain?.canBePolluted == true ? "MapPreview.Clean" : "MapPreview.NeverPolluted")
+   : terrain == null ? "—"
    : CoopUi.T("MapPreview.Cell", terrain.LabelCap, terrain.fertility.ToStringPercent());
   if (showGeysers && map.Geysers.Any(g => GeyserRect(drawn, scale, g).Contains(mouse))) text = ThingDefOf.SteamGeyser.LabelCap;
   var box = new Rect(drawn.x + 6f, drawn.yMax - 32f, Mathf.Min(drawn.width - 12f, Text.CalcSize(text).x + 20f), 26f);
@@ -567,6 +684,8 @@ internal sealed class TilePreviewWindow : Window {
  void Free() {
   if (result?.Texture != null) UnityEngine.Object.Destroy(result.Texture);
   if (result?.Fertility != null) UnityEngine.Object.Destroy(result.Fertility);
+  if (result?.Stones != null) UnityEngine.Object.Destroy(result.Stones);
+  if (result?.Pollution != null) UnityEngine.Object.Destroy(result.Pollution);
   result = null;
  }
 }

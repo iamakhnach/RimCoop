@@ -12,7 +12,7 @@ namespace RimCoop {
 /// For an empty land tile next to the colony: previews of variants 0 and 3 must leave the game unchanged
 /// (Rand state, every UniqueIDsManager counter, maps, world objects) and differ from each other; then
 /// variant 3 is picked, a player settlement is founded there and its map generated the game's way, and the
-/// preview's rock and terrain are compared with the map cell by cell.
+/// preview's rock, terrain and kinds of stone are compared with the map cell by cell.
 /// Log lines: "[RimCoop QA PREVIEW] ..." and "[RimCoop QA PREVIEW DONE] PASS|FAIL".
 /// </summary>
 static class PreviewCheck {
@@ -178,6 +178,7 @@ static class PreviewCheck {
   RerolledMapSeeds.Get()!.Set(tile, variant);
   SettleUtility.AddNewHome(tile, Faction.OfPlayer);
   var map = GetOrGenerateMapUtility.GetOrGenerateMap(tile, Find.World.info.initialMapSize, null);
+  int stoneSame = 0, stoneCells = 0;
   int rockSame = 0, terrainSame = 0, terrainCells = 0, cells = 0, onlyPreviewRock = 0, onlyRealRock = 0;
   var confusions = new System.Collections.Generic.Dictionary<string, int>();
   foreach (var c in map.AllCells) {
@@ -187,6 +188,8 @@ static class PreviewCheck {
    bool rock = edifice?.def.building?.isNaturalRock == true && edifice.def.defName != "SolidIce";
    cells++;
    if (rock == shown.Rock[i]) rockSame++; else if (rock) onlyRealRock++; else onlyPreviewRock++;
+   // The kind of stone: every plain rock wall (ores hide theirs) must be the stone the preview names.
+   if (rock && shown.Rock[i] && !edifice!.def.building.isResourceRock) { stoneCells++; if (edifice.def == shown.Stone[i]) stoneSame++; }
    if (!rock && !shown.Rock[i]) {
     terrainCells++;
     var real = map.terrainGrid.TerrainAt(c);
@@ -196,10 +199,11 @@ static class PreviewCheck {
   }
   Log.Message("[RimCoop QA PREVIEW]   rock only on the map " + onlyRealRock + ", only in the preview " + onlyPreviewRock + "; terrain map->preview: " + string.Join(", ", confusions.OrderByDescending(x => x.Value).Take(6).Select(x => x.Key + " " + x.Value)));
   float rockPct = 100f * rockSame / Math.Max(1, cells), terrainPct = 100f * terrainSame / Math.Max(1, terrainCells);
-  ok &= rockPct >= 97f && terrainPct >= 90f;
+  float stonePct = stoneCells == 0 ? 100f : 100f * stoneSame / stoneCells;
+  ok &= rockPct >= 97f && terrainPct >= 90f && stonePct >= 99f;
   if (pictures++ < 2) SavePictures(tile, shown, map);
   Log.Message("[RimCoop QA PREVIEW] " + what + ": state unchanged " + unchanged + (unchanged ? "" : " (" + before + " -> " + after + ")") + ", ms " + p0.Millis.ToString("F0") + "/" + p3.Millis.ToString("F0")
-   + ", variants differ in " + differ + " cells, rock matches " + rockPct.ToString("F1") + "%, terrain " + terrainPct.ToString("F1") + "% -> " + (ok ? "ok" : "BAD"));
+   + ", variants differ in " + differ + " cells, rock matches " + rockPct.ToString("F1") + "%, terrain " + terrainPct.ToString("F1") + "%, stone " + stonePct.ToString("F1") + "% -> " + (ok ? "ok" : "BAD"));
   return ok;
  }
 }

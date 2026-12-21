@@ -413,6 +413,13 @@
   <RimCoop.MapPreview.PickDone>Этот вариант уже выбран</RimCoop.MapPreview.PickDone>
   <RimCoop.MapPreview.ViewTerrain>Местность</RimCoop.MapPreview.ViewTerrain>
   <RimCoop.MapPreview.ViewSoil>Плодородие</RimCoop.MapPreview.ViewSoil>
+  <RimCoop.MapPreview.ViewStone>Камень</RimCoop.MapPreview.ViewStone>
+  <RimCoop.MapPreview.ViewPollution>Загрязнение</RimCoop.MapPreview.ViewPollution>
+  <RimCoop.MapPreview.NoStone>На этой карте нет скал</RimCoop.MapPreview.NoStone>
+  <RimCoop.MapPreview.Polluted>Загрязнено</RimCoop.MapPreview.Polluted>
+  <RimCoop.MapPreview.Clean>Чисто</RimCoop.MapPreview.Clean>
+  <RimCoop.MapPreview.NeverPolluted>Не загрязняется</RimCoop.MapPreview.NeverPolluted>
+  <RimCoop.MapPreview.PollutionApprox>Места примерные</RimCoop.MapPreview.PollutionApprox>
   <RimCoop.MapPreview.SoilRich>Богатая почва</RimCoop.MapPreview.SoilRich>
   <RimCoop.MapPreview.SoilNormal>Обычная почва</RimCoop.MapPreview.SoilNormal>
   <RimCoop.MapPreview.SoilPoor>Бедная почва</RimCoop.MapPreview.SoilPoor>

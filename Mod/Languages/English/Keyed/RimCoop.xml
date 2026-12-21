@@ -413,6 +413,13 @@
   <RimCoop.MapPreview.PickDone>This variant is picked</RimCoop.MapPreview.PickDone>
   <RimCoop.MapPreview.ViewTerrain>Terrain</RimCoop.MapPreview.ViewTerrain>
   <RimCoop.MapPreview.ViewSoil>Fertility</RimCoop.MapPreview.ViewSoil>
+  <RimCoop.MapPreview.ViewStone>Stone</RimCoop.MapPreview.ViewStone>
+  <RimCoop.MapPreview.ViewPollution>Pollution</RimCoop.MapPreview.ViewPollution>
+  <RimCoop.MapPreview.NoStone>No rock on this map</RimCoop.MapPreview.NoStone>
+  <RimCoop.MapPreview.Polluted>Polluted</RimCoop.MapPreview.Polluted>
+  <RimCoop.MapPreview.Clean>Clean</RimCoop.MapPreview.Clean>
+  <RimCoop.MapPreview.NeverPolluted>Never polluted</RimCoop.MapPreview.NeverPolluted>
+  <RimCoop.MapPreview.PollutionApprox>Spots approximate</RimCoop.MapPreview.PollutionApprox>
   <RimCoop.MapPreview.SoilRich>Rich soil</RimCoop.MapPreview.SoilRich>
   <RimCoop.MapPreview.SoilNormal>Normal soil</RimCoop.MapPreview.SoilNormal>
   <RimCoop.MapPreview.SoilPoor>Poor soil</RimCoop.MapPreview.SoilPoor>
