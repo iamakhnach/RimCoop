@@ -7,7 +7,8 @@ using Verse;
 using Verse.AI;
 namespace RimCoop {
 public static class HostOrders {
- public static bool Controllable(Pawn p)=>p.Spawned&&!p.Dead&&!p.Downed&&p.IsColonistPlayerControlled&&!p.InMentalState&&p.drafter!=null;
+ // Pawn.CanTakeOrder is the game's own rule: colonists, the player's mechs (Biotech) and draftable ghouls (Anomaly).
+ public static bool Controllable(Pawn p)=>p.Spawned&&!p.Dead&&!p.Downed&&p.CanTakeOrder&&!p.InMentalState&&p.drafter!=null;
  public static string? Apply(Intent c){
   // PlayerHasControl depends on local UI (screen fade, gravship camera); under lockstep every peer must
   // reach the same decision, so the check only guards the legacy host-authoritative path.
@@ -39,7 +40,11 @@ public static class HostOrders {
   var pawn=map.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.thingIDNumber==c.Pawn);
   if(pawn==null)return "Pawn no longer exists on this map";
   if(!Controllable(pawn))return "Pawn cannot receive player orders";
-  if(c.Action==ActionKind.Draft){if(c.Value!=0&&c.Value!=1)return "Invalid draft state";pawn.drafter.Drafted=c.Value==1;return null;}
+  if(c.Action==ActionKind.Draft){if(c.Value!=0&&c.Value!=1)return "Invalid draft state";
+   // The draft button of a mech is disabled without bandwidth, charge or a mechanitor; by the time the command runs that may have changed.
+   if(c.Value==1&&!pawn.Drafted&&pawn.IsColonyMech){var can=MechanitorUtility.CanDraftMech(pawn);if(!can.Accepted)return string.IsNullOrEmpty(can.Reason)?"Pawn cannot receive player orders":can.Reason;}
+   pawn.drafter.Drafted=c.Value==1;return null;
+  }
   if(c.Action==ActionKind.Stop){
    if(!pawn.Drafted)return "Draft the pawn first";
    pawn.jobs.ClearQueuedJobs();pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);pawn.pather.StopDead();return null;
