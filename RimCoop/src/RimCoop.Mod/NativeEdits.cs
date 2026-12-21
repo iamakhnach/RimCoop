@@ -818,6 +818,22 @@ internal static class EditWatch {
 
 // ---- watched windows ----------------------------------------------------------------------
 
+/// <summary>
+/// A window opened by a watched one (a float menu, a slider) edits the same objects: it inherits them when it is
+/// added and is watched while it handles input. RimCoop Connector does the same inside its own window watch; its
+/// inner recording takes the change first, and this one then finds nothing left to send.
+/// </summary>
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+static class ChildWindowAddPatch {
+ static void Postfix(Window window) { if (window != null) EditWatch.OnAdd(window); }
+}
+
+[HarmonyPatch(typeof(Window), "InnerWindowOnGUI")]
+static class ChildWindowContentsPatch {
+ static void Prefix(Window __instance, out EditWatch.Scope? __state) => __state = EditWatch.BeginChild(__instance);
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
 [HarmonyPatch(typeof(Dialog_BillConfig), nameof(Dialog_BillConfig.DoWindowContents))]
 static class BillConfigEditPatch {
  static readonly AccessTools.FieldRef<Dialog_BillConfig, Bill_Production> bill = AccessTools.FieldRefAccess<Dialog_BillConfig, Bill_Production>("bill");
