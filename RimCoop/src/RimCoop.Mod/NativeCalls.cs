@@ -59,6 +59,9 @@ internal static class CallSync {
   ("RimWorld.Pawn_FoodRestrictionTracker", "SetBabyFoodAllowed", null),
   // Contents tabs: dropping one thing (genepack holders, transporters, map portals).
   ("RimWorld.ITab_ContentsBase", "OnDropThing", null),
+  // Renouncing a royal title on the character card.
+  ("RimWorld.Pawn_RoyaltyTracker", "SetTitle", new[] { typeof(Faction), typeof(RoyalTitleDef), typeof(bool), typeof(bool), typeof(bool) }),
+  ("RimWorld.Pawn_RoyaltyTracker", "ResetPermitsAndPoints", new[] { typeof(Faction), typeof(RoyalTitleDef) }),
   // Banishing from the character card and from a caravan: the two-argument Banish only calls this one.
   ("RimWorld.PawnBanishUtility", "Banish", new[] { typeof(Pawn), typeof(RimWorld.Planet.PlanetTile), typeof(bool) }),
  };
