@@ -68,10 +68,38 @@ static class NativeAreaRestrictionPatch {
  static bool Prefix(Pawn_PlayerSettings __instance, Area value) {
   if (!Session.LockstepInputActive || Session.ApplyingNativeSnapshot || !NativeInputEvent.IsPlayerPaint()) return true;
   var pawn = pawnRef(__instance);
-  if (pawn == null || !pawn.Spawned) return true;
+  if (pawn == null) return true;
+  if (!pawn.Spawned) return !OffMapAreaSync.Submit(pawn, value);
   if (NativeInputEvent.PaintedRecently("area:" + pawn.thingIDNumber + ":" + (value == null ? 0 : value.ID + 1))) return false;
   Session.SubmitLockstep(ActionKind.Area, pawn.thingIDNumber, value: (int)AreaAction.Assign, target: value == null ? 0 : value.ID + 1, mapId: ColonyInput.MapOf(pawn.Map));
   return false;
+ }
+}
+
+/// <summary>
+/// Allowed area of a pawn that is on a map but not spawned there (a baby being carried, a pawn in a cryptosleep
+/// casket): the Area command looks among spawned pawns only, so it goes as a command of its own.
+/// </summary>
+internal static class OffMapAreaSync {
+ const string Kind = "coop.offmaparea";
+
+ internal static void Register() => ModSupport.Register(Kind, Apply);
+
+ /// <summary>False when there is no map whose area could be set (the setter then changes nothing).</summary>
+ internal static bool Submit(Pawn pawn, Area? area) {
+  if (pawn.MapHeld == null || pawn.thingIDNumber <= 0) return false;
+  string? address = area == null ? "" : EditAddress.Of(area);
+  if (address == null) return false;
+  if (!NativeInputEvent.PaintedRecently("area:" + pawn.thingIDNumber + ":" + (area == null ? 0 : area.ID + 1))) ModSupport.Submit(Kind, pawn.MapHeld, address, target: pawn.thingIDNumber);
+  return true;
+ }
+
+ static string? Apply(Intent c) {
+  if (!(EditAddress.FindThing(c.Target) is Pawn pawn) || pawn.Dead || pawn.playerSettings == null) return "This pawn no longer exists";
+  Area? area = null;
+  if (!string.IsNullOrEmpty(c.Option) && (area = EditAddress.Resolve(c.Option) as Area) == null) return "Allowed area no longer exists";
+  pawn.playerSettings.AreaRestrictionInPawnCurrentMap = area;
+  return null;
  }
 }
 

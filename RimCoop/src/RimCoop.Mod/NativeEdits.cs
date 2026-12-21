@@ -866,6 +866,23 @@ static class StorageTabEditPatch {
 }
 
 /// <summary>
+/// Health card of a pawn that is not on a map (a caravan's health tab, a carried pawn): medical care and
+/// self-tend. For pawns on a map ColonyInput compares these settings itself.
+/// </summary>
+[HarmonyPatch(typeof(HealthCardUtility), nameof(HealthCardUtility.DrawPawnHealthCard))]
+static class OffMapHealthCardEditPatch {
+ static void Prefix(Pawn pawn, out EditWatch.Scope? __state) => __state = EditWatch.Active && pawn != null && !pawn.Spawned ? EditWatch.Begin(pawn.playerSettings) : null;
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
+/// <summary>Caravan health tab: the "carry if sick" checkbox of each row.</summary>
+[HarmonyPatch(typeof(RimWorld.Planet.WITab_Caravan_Health), "DoRow", new[] { typeof(UnityEngine.Rect), typeof(Pawn) })]
+static class CaravanHealthRowEditPatch {
+ static void Prefix(Pawn p, out EditWatch.Scope? __state) => __state = EditWatch.Active ? EditWatch.Begin(p.health) : null;
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
+/// <summary>
 /// Fishing zone tab (Odyssey): repeat mode, counts, pause and the population to keep. The repeat mode menu
 /// is its own window and inherits the zone (<see cref="EditWatch.OnAdd"/>).
 /// </summary>

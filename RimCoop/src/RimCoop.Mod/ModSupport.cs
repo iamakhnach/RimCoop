@@ -53,6 +53,7 @@ internal static class ModSupport {
   registered = true;
   try {
    MapReroll.Register();
+   OffMapAreaSync.Register();
    DevTools.Register();
    ModHooks.Register?.Invoke();
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
