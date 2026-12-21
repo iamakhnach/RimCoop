@@ -70,6 +70,11 @@ internal static class TilePreview {
  /// <summary>The settlement map generator: the map a colony founded on the tile gets.</summary>
  static MapGeneratorDef Generator => MapGeneratorDefOf.Base_Player;
 
+ /// <summary>The size the colony's map will have. Before the game starts that is the size picked on the starting
+ /// site page (GameInitData; the game copies it into the world only when the game begins), afterwards the world's.</summary>
+ internal static IntVec3 MapSize => Find.GameInitData is GameInitData init && init.mapSize > 0
+  ? new IntVec3(init.mapSize, 1, init.mapSize) : Find.World.info.initialMapSize;
+
  internal static Result Generate(PlanetTile tile, int reroll) {
   var result = new Result();
   if (Generating) { result.Error = "busy"; return result; }
@@ -87,7 +92,7 @@ internal static class TilePreview {
   Rand.PushState();
   try {
    clearWorkingData();
-   var size = Find.World.info.initialMapSize;
+   var size = MapSize;
    var parent = new MapParent { def = WorldObjectDefOf.Settlement };
    objectTile(parent) = tile;
    var map = new Map { uniqueID = -0x52434F, generatorDef = Generator };
@@ -281,6 +286,7 @@ internal sealed class TilePreviewWindow : Window {
  readonly PlanetTile tile;
  int shown;               // the variant on screen
  int generatedFor = -1;   // the variant the texture shows
+ IntVec3 generatedSize;   // the map size it was made for
  TilePreview.Result? result;
  bool soilView;           // the picture shows fertility instead of the terrain
  Vector2 sideScroll;
@@ -310,11 +316,12 @@ internal sealed class TilePreviewWindow : Window {
   // Opened on the starting site page: it goes when the setup moves on. Left open, the next page opened
   // above it, and a click where its buttons had been pressed that page's Next.
   if (Current.ProgramState == ProgramState.Entry && !(Find.WindowStack.Windows.LastOrDefault(w => w is Page) is Page_SelectStartingSite)) { Close(false); return; }
-  if (generatedFor == shown || MapReroll.HasMap(tile)) return;
+  if ((generatedFor == shown && generatedSize == TilePreview.MapSize) || MapReroll.HasMap(tile)) return;
   // Outside any input event: none of RimCoop's input captures sees the generation as the player's action.
   Free();
   result = TilePreview.Generate(tile, shown);
   generatedFor = shown;
+  generatedSize = TilePreview.MapSize;
   Log.Message("[RimCoop] Map preview of tile " + tile + ", variant " + shown + ": " + result.Millis.ToString("F0") + " ms" + (result.Error != null ? ", error " + result.Error : "") + ".");
  }
 
