@@ -847,6 +847,22 @@ static class StorageTabEditPatch {
  static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
 }
 
+/// <summary>Mechs table, "auto repair" column: the checkbox writes the comp's field.</summary>
+[HarmonyPatch(typeof(PawnColumnWorker_AutoRepair), nameof(PawnColumnWorker_AutoRepair.DoCell))]
+static class AutoRepairColumnEditPatch {
+ static void Prefix(Pawn pawn, out EditWatch.Scope? __state) => __state = EditWatch.Active ? EditWatch.Begin(pawn.GetComp<CompMechRepairable>()) : null;
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
+/// <summary>Study notes tab (Anomaly): its "study" checkbox writes the comp's field (the button of the same name is a command).</summary>
+[HarmonyPatch(typeof(ITab_StudyNotes), "FillTab")]
+static class StudyNotesEditPatch {
+ static readonly MethodInfo studied = AccessTools.PropertyGetter(typeof(ITab_StudyNotes), "StudiableThing");
+ static void Prefix(ITab_StudyNotes __instance, out EditWatch.Scope? __state) =>
+  __state = EditWatch.Active ? EditWatch.Begin((studied.Invoke(__instance, null) as Thing)?.TryGetComp<CompStudiable>()) : null;
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
 /// <summary>Policy dialogs: the selected policy's contents (each dialog draws them in DoContentsRect).</summary>
 [HarmonyPatch]
 static class PolicyContentsEditPatch {
