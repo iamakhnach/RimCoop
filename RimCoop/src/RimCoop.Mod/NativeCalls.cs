@@ -59,6 +59,8 @@ internal static class CallSync {
   ("RimWorld.Pawn_FoodRestrictionTracker", "SetBabyFoodAllowed", null),
   // Contents tabs: dropping one thing (genepack holders, transporters, map portals).
   ("RimWorld.ITab_ContentsBase", "OnDropThing", null),
+  // Banishing from the character card and from a caravan: the two-argument Banish only calls this one.
+  ("RimWorld.PawnBanishUtility", "Banish", new[] { typeof(Pawn), typeof(RimWorld.Planet.PlanetTile), typeof(bool) }),
  };
 
  static Dictionary<MethodBase, MethodInfo>? baseOf;
@@ -158,6 +160,7 @@ internal static class CallCodec {
    case Trait t: return "T" + t.def.defName + "|" + t.Degree.ToString(CultureInfo.InvariantCulture);
    case UnityEngine.Color col: return "c" + string.Join(";", new[] { col.r, col.g, col.b, col.a }.Select(x => x.ToString("R", CultureInfo.InvariantCulture)));
    case ColorInt ci: return "C" + ci.r + ";" + ci.g + ";" + ci.b + ";" + ci.a;
+   case RimWorld.Planet.PlanetTile tile: return tile.Valid ? "p" + tile.Layer.LayerID.ToString(CultureInfo.InvariantCulture) + ";" + tile.tileId.ToString(CultureInfo.InvariantCulture) : "p";
    case RimWorld.Planet.GlobalTargetInfo g: return "g" + WorldTargets.Encode(g);
    case Rot4 r: return "r" + r.AsInt.ToString(CultureInfo.InvariantCulture);
    case BodyPartRecord part: { int index = part.body?.AllParts.IndexOf(part) ?? -1; return index < 0 ? null : "b" + part.body!.defName + "|" + index.ToString(CultureInfo.InvariantCulture); }
@@ -180,6 +183,11 @@ internal static class CallCodec {
   if (type == typeof(Rot4) && text.StartsWith("r", StringComparison.Ordinal)) return new Rot4(int.Parse(text.Substring(1), CultureInfo.InvariantCulture));
   if (type == typeof(ColorInt) && text.StartsWith("C", StringComparison.Ordinal)) { var p = text.Substring(1).Split(';').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray(); return new ColorInt(p[0], p[1], p[2], p[3]); }
   if (type == typeof(RimWorld.Planet.GlobalTargetInfo) && text.StartsWith("g", StringComparison.Ordinal)) return WorldTargets.TryDecode(text.Substring(1), out var g) ? g : throw new InvalidOperationException("The target no longer exists");
+  if (type == typeof(RimWorld.Planet.PlanetTile) && text.StartsWith("p", StringComparison.Ordinal)) {
+   if (text.Length == 1) return RimWorld.Planet.PlanetTile.Invalid;
+   var p = text.Substring(1).Split(';').Select(x => int.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+   return new RimWorld.Planet.PlanetTile(p[1], p[0]);
+  }
   if (type == typeof(bool)) return text == "1";
   if (type == typeof(int)) return int.Parse(text, CultureInfo.InvariantCulture);
   if (type == typeof(float)) return float.Parse(text, CultureInfo.InvariantCulture);
