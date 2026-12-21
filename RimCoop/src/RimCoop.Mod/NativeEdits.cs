@@ -24,7 +24,7 @@ internal static class EditAddress {
    case Policy policy: { var kind = PolicyKind(policy); return kind == null ? null : "policy:" + kind + ":" + policy.id; }
    case Zone zone: return zone.Map == null ? null : "zone:" + zone.Map.uniqueID + ":" + zone.ID;
    case Area area: return area.Map == null ? null : "area:" + area.Map.uniqueID + ":" + area.ID;
-   case StorageGroup group: { var map = group.Map; if (map == null) return null; int i = map.storageGroups.StorageGroupsForReading.IndexOf(group); return i < 0 ? null : "sgroup:" + map.uniqueID + ":" + i; }
+   case StorageGroup group: { var map = group.Map; if (map == null) return null; return map.storageGroups.StorageGroupsForReading.Contains(group) ? "sgroup:" + map.uniqueID + ":" + group.loadID : null; }
    case SlotGroup slot: { var parent = Of(slot.parent); return parent == null ? null : "slot:" + parent; }
    case ThingComp comp: return comp.parent == null || comp.parent.thingIDNumber <= 0 ? null : "comp:" + comp.parent.thingIDNumber + ":" + comp.GetType().FullName;
    case Thing thing: return thing.thingIDNumber > 0 ? "thing:" + thing.thingIDNumber : null;
@@ -93,7 +93,7 @@ internal static class EditAddress {
    }
    case "zone": { var (map, n) = MapAnd(rest); return map?.zoneManager.AllZones.FirstOrDefault(z => z.ID == n); }
    case "area": { var (map, n) = MapAnd(rest); return map?.areaManager.AllAreas.FirstOrDefault(a => a.ID == n); }
-   case "sgroup": { var (map, n) = MapAnd(rest); var list = map?.storageGroups.StorageGroupsForReading; return list != null && n >= 0 && n < list.Count ? list[n] : null; }
+   case "sgroup": { var (map, n) = MapAnd(rest); return map?.storageGroups.StorageGroupsForReading.FirstOrDefault(g => g.loadID == n); }
    case "slot": return (Resolve(rest) as ISlotGroupParent)?.GetSlotGroup();
    case "comp": {
     int c = rest.IndexOf(':'); if (c < 0 || !int.TryParse(rest.Substring(0, c), out int tid)) return null;
