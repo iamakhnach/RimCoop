@@ -882,6 +882,13 @@ static class CaravanHealthRowEditPatch {
  static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
 }
 
+/// <summary>Character card: the mark "to be executed" on a guilty colonist.</summary>
+[HarmonyPatch(typeof(CharacterCardUtility), nameof(CharacterCardUtility.DrawCharacterCard))]
+static class GuiltMarkEditPatch {
+ static void Prefix(Pawn pawn, out EditWatch.Scope? __state) => __state = EditWatch.Active ? EditWatch.Begin(pawn?.guilt) : null;
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
 /// <summary>
 /// Fishing zone tab (Odyssey): repeat mode, counts, pause and the population to keep. The repeat mode menu
 /// is its own window and inherits the zone (<see cref="EditWatch.OnAdd"/>).
