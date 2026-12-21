@@ -2,11 +2,11 @@
 <!-- The support of third-party mods (RimCoop Connector). It uses RimCoop's own types, so RimCoop.Connector.dll
      calls into it only after checking that RimCoop has the same version. -->
 <PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>RimCoop.Connector.Support</AssemblyName><NoStdLib>true</NoStdLib><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
-<RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
+<RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
 <PropertyGroup Condition="'$(Qa)' == 'true'"><DefineConstants>$(DefineConstants);RIMCOOP_QA</DefineConstants></PropertyGroup><ItemGroup Condition="'$(Qa)' == 'true'">
-  <Compile Include="../../tests/Integration/Connector/**/*.cs" />
+  <Compile Include="../../../tests/Integration/Connector/**/*.cs" />
 </ItemGroup>
-<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/><ProjectReference Include="../RimCoop.Mod/RimCoop.Mod.csproj" Private="false"/><ProjectReference Include="../RimCoop.Core/RimCoop.Core.csproj" Private="false"/><ProjectReference Include="../Multiplayer.Bridge/Multiplayer.Bridge.csproj"/></ItemGroup>
+<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/><ProjectReference Include="../../../src/RimCoop.Mod/RimCoop.Mod.csproj" Private="false"/><ProjectReference Include="../../../src/RimCoop.Core/RimCoop.Core.csproj" Private="false"/><ProjectReference Include="../Multiplayer.Bridge/Multiplayer.Bridge.csproj"/></ItemGroup>
 <ItemGroup><EmbeddedResource Include="MpApi/sync-catalog.txt" LogicalName="sync-catalog.txt"/></ItemGroup>
 <ItemGroup>
   <Reference Include="$(RimWorldManaged)/System*.dll" Private="false"/>
@@ -20,4 +20,4 @@
   <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
   <Reference Include="Microsoft.Win32.Registry"><HintPath>$(RimWorldManaged)/Microsoft.Win32.Registry.dll</HintPath><Private>false</Private></Reference>
 </ItemGroup>
-<Target Name="PackageSupport" AfterTargets="Build" Condition="'$(Qa)' != 'true'"><ItemGroup><SupportFiles Include="$(TargetDir)RimCoop.Connector.Support.dll;$(TargetDir)Multiplayer.dll;../../lib/0MultiplayerAPI.dll"/></ItemGroup><Copy SourceFiles="@(SupportFiles)" DestinationFolder="../../Connector/Assemblies"/></Target></Project>
+<Target Name="PackageSupport" AfterTargets="Build" Condition="'$(Qa)' != 'true'"><ItemGroup><SupportFiles Include="$(TargetDir)RimCoop.Connector.Support.dll;$(TargetDir)Multiplayer.dll;../../../lib/0MultiplayerAPI.dll"/></ItemGroup><Copy SourceFiles="@(SupportFiles)" DestinationFolder="../../Mod/Assemblies"/></Target></Project>

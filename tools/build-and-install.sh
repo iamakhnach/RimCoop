@@ -88,7 +88,7 @@ for d in "$MODS"/*/; do
   is_mod "$d/About/About.xml" stickeers.rimcoop.connector && CONNECTOR=1
 done
 if [ "$CONNECTOR" = 1 ]; then
-  dotnet build "$ROOT/src/RimCoop.Connector/RimCoop.Connector.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
+  dotnet build "$ROOT/Connector/src/RimCoop.Connector/RimCoop.Connector.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
   TARGETS=()
   for d in "$MODS"/*/; do
     is_mod "$d/About/About.xml" stickeers.rimcoop.connector && TARGETS+=("${d%/}")
@@ -99,11 +99,11 @@ if [ "$CONNECTOR" = 1 ]; then
     case "$t" in */Mods/*|"$HOME/Downloads/RimCoopConnector") ;; *) echo "Refusing to touch $t"; exit 1;; esac
     mkdir -p "$t"
     # The connector is a Workshop item of its own: it keeps its own id, never RimCoop's.
-    if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/Connector/About/PublishedFileId.txt" ]; then
-      cp "$t/About/PublishedFileId.txt" "$ROOT/Connector/About/PublishedFileId.txt"
+    if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/Connector/Mod/About/PublishedFileId.txt" ]; then
+      cp "$t/About/PublishedFileId.txt" "$ROOT/Connector/Mod/About/PublishedFileId.txt"
     fi
-    rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/Connector/" "$t/"
-    [ -f "$ROOT/Connector/About/PublishedFileId.txt" ] && cp "$ROOT/Connector/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
+    rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/Connector/Mod/" "$t/"
+    [ -f "$ROOT/Connector/Mod/About/PublishedFileId.txt" ] && cp "$ROOT/Connector/Mod/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
     echo "Installed -> $t"
   done
 fi
@@ -113,7 +113,7 @@ for d in "$MODS"/*/; do
   is_mod "$d/About/About.xml" stickeers.modwindowredux && WINDOW=1
 done
 if [ "$WINDOW" = 1 ]; then
-  dotnet build "$ROOT/src/ModWindowRedux/ModWindowRedux.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
+  dotnet build "$ROOT/ModWindow/src/ModWindowRedux/ModWindowRedux.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
   TARGETS=()
   for d in "$MODS"/*/; do
     is_mod "$d/About/About.xml" stickeers.modwindowredux && TARGETS+=("${d%/}")
@@ -123,11 +123,11 @@ if [ "$WINDOW" = 1 ]; then
   for t in "${TARGETS[@]}"; do
     case "$t" in */Mods/*|"$HOME/Downloads/ModWindowRedux") ;; *) echo "Refusing to touch $t"; exit 1;; esac
     mkdir -p "$t"
-    if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/ModWindow/About/PublishedFileId.txt" ]; then
-      cp "$t/About/PublishedFileId.txt" "$ROOT/ModWindow/About/PublishedFileId.txt"
+    if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/ModWindow/Mod/About/PublishedFileId.txt" ]; then
+      cp "$t/About/PublishedFileId.txt" "$ROOT/ModWindow/Mod/About/PublishedFileId.txt"
     fi
-    rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/ModWindow/" "$t/"
-    [ -f "$ROOT/ModWindow/About/PublishedFileId.txt" ] && cp "$ROOT/ModWindow/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
+    rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/ModWindow/Mod/" "$t/"
+    [ -f "$ROOT/ModWindow/Mod/About/PublishedFileId.txt" ] && cp "$ROOT/ModWindow/Mod/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
     echo "Installed -> $t"
   done
   echo "NOTE: Mod Window Redux does nothing while RimCoop is active (the window is the same): turn one of them off."

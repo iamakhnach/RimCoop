@@ -14,7 +14,7 @@ namespace RimCoop {
 /// <summary>
 /// Co-op compatibility of every mod, shown in the game's mod list: a short coloured tag at the end of
 /// each row and a tooltip with the explanation. Mods RimCoop has checked come from
-/// Connector/Compat/ModCompat.xml; for the others the verdict is automatic: translation-only packs → Native, other packs without assemblies → XmlOnly; an
+/// Connector/Mod/Compat/ModCompat.xml; for the others the verdict is automatic: translation-only packs → Native, other packs without assemblies → XmlOnly; an
 /// active mod's assemblies are scanned (Harmony patches, own windows, calls that desynchronize inside
 /// the simulation — randomness outside Verse.Rand, wall-clock time, threads).
 /// </summary>

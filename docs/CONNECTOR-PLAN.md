@@ -13,8 +13,8 @@
 
 | Что | Где |
 |---|---|
-| проверка версии и места в списке модов | `src/RimCoop.Connector` (`RimCoop.Connector.dll`, ссылается только на игру) |
-| поддержка модов | `src/RimCoop.Connector.Support`, точка входа `ConnectorModule.Start()` |
+| проверка версии и места в списке модов | `Connector/src/RimCoop.Connector` (`RimCoop.Connector.dll`, ссылается только на игру) |
+| поддержка модов | `Connector/src/RimCoop.Connector.Support`, точка входа `ConnectorModule.Start()` |
 | точки подключения в основе | `src/RimCoop.Mod/ModHooks.cs`, `OwnCode.cs`, `CoopMod.AddPatches` |
 | файлы мода | `Connector/`: `About`, `Languages`, `Compat/ModCompat.xml` |
 

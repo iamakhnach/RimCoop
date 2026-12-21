@@ -169,11 +169,13 @@
 |---|---|
 | `src/RimCoop.Core` | сеть, протокол, lockstep, проверка совместимости; без зависимостей от игры |
 | `src/RimCoop.Mod` | сам мод: патчи Harmony, интерфейс, синхронизация действий |
-| `src/RimCoop.Connector` | RimCoop Connector: проверка версии и места в списке модов |
-| `src/RimCoop.Connector.Support` | поддержка сторонних модов |
-| `src/Multiplayer.Bridge` | сборка, по которой моды находят Multiplayer API |
-| `Connector` | файлы коннектора: `About`, `Languages`, `Compat` |
-| `Mod` | файлы мода: `About`, `Defs`, `Languages`; DLL в `Assemblies` появляются при сборке |
+| `Connector/src/RimCoop.Connector` | RimCoop Connector: проверка версии и места в списке модов |
+| `Connector/src/RimCoop.Connector.Support` | поддержка сторонних модов |
+| `Connector/src/Multiplayer.Bridge` | сборка, по которой моды находят Multiplayer API |
+| `Connector/Mod` | файлы коннектора: `About`, `Languages`, `Compat` |
+| `ModWindow/src/ModWindowRedux` | Mod Window Redux: отдельный мод с окном модов ([описание](docs/MOD-WINDOW.md)) |
+| `ModWindow/Mod` | файлы Mod Window Redux: `About`, `Languages` |
+| `Mod` | файлы RimCoop: `About`, `Defs`, `Languages`; DLL в `Assemblies` появляются при сборке |
 | `tests` | проверки `RimCoop.Checks` и тесты `RimCoop.LockstepTests` |
 | `tests/Integration` | прогоны в настоящей игре |
 | `docs` | устройство lockstep, аудит, планы |

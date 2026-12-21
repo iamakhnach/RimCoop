@@ -1,6 +1,6 @@
 # Совместимость модов с RimCoop
 
-Список составлен по встроенному в мод файлу совместимости [`Connector/Compat/ModCompat.xml`](../Connector/Compat/ModCompat.xml).
+Список составлен по встроенному в мод файлу совместимости [`Connector/Mod/Compat/ModCompat.xml`](../Connector/Mod/Compat/ModCompat.xml).
 Поддержка сторонних модов и эти отметки — в отдельном моде **RimCoop Connector**: без него всё ниже не действует.
 Это те же отметки, что видны в окне модов игры в конце строки каждого мода.
 

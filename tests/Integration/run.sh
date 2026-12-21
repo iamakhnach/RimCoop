@@ -576,9 +576,9 @@ qa_connector_install() { # gamedir
 	local target="$1/Mods/RimCoopConnector"
 	rm -rf "$target"
 	qa_connector_wanted || return 0
-	local qa="$ROOT/src/RimCoop.Connector.Support/bin/QA/net9.0" checker="$ROOT/src/RimCoop.Connector/bin/QA/net9.0"
+	local qa="$ROOT/Connector/src/RimCoop.Connector.Support/bin/QA/net9.0" checker="$ROOT/Connector/src/RimCoop.Connector/bin/QA/net9.0"
 	mkdir -p "$target/Assemblies" || return 1
-	cp -R "$ROOT/Connector/About" "$ROOT/Connector/Languages" "$ROOT/Connector/Compat" "$target/" || return 1
+	cp -R "$ROOT/Connector/Mod/About" "$ROOT/Connector/Mod/Languages" "$ROOT/Connector/Mod/Compat" "$target/" || return 1
 	cp "$checker/RimCoop.Connector.dll" "$qa/RimCoop.Connector.Support.dll" "$qa/Multiplayer.dll" "$ROOT/lib/0MultiplayerAPI.dll" "$target/Assemblies/"
 }
 
@@ -725,7 +725,7 @@ main() {
 	fi
 	[[ -d "$RIMWORLD_APP" ]] || { echo "RESULT: FAIL (RimWorld not found at $RIMWORLD_APP)"; exit 1; }
 	if [[ "${1:-}" != "--no-build" ]]; then
-		dotnet build "$ROOT/src/RimCoop.Connector/RimCoop.Connector.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/MacOS" -v q --nologo > "$QA_RESULTS/build.log" 2>&1 \
+		dotnet build "$ROOT/Connector/src/RimCoop.Connector/RimCoop.Connector.csproj" -c QA -p:Qa=true "-p:RimWorldManaged=$RIMWORLD_APP/Contents/MacOS" -v q --nologo > "$QA_RESULTS/build.log" 2>&1 \
 			|| { echo "RESULT: FAIL (QA build failed, see $QA_RESULTS/build.log)"; exit 1; }
 	fi
 	local qa="$ROOT/src/RimCoop.Mod/bin/QA/net9.0"

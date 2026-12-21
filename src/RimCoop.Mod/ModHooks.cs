@@ -10,7 +10,7 @@ namespace RimCoop {
 /// <summary>
 /// What the support of third-party mods plugs into. RimCoop itself (the game and the DLCs) reaches that
 /// support only through these, and each does nothing when nobody has set it. RimCoop Connector sets them
-/// (src/RimCoop.Connector.Support/ConnectorModule.cs).
+/// (Connector/src/RimCoop.Connector.Support/ConnectorModule.cs).
 /// </summary>
 internal static class ModHooks {
  /// <summary>RimCoop Connector has started.</summary>

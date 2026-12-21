@@ -8,7 +8,7 @@ var mods = File.ReadAllLines(args[0]).Select(l => l.Split('\t')).ToList();
 var active = new HashSet<string>(mods.Select(m => m[1]), StringComparer.OrdinalIgnoreCase);
 var files = new List<string>();
 files.AddRange(mods.SelectMany(m => m[4].Split(';')).Where(File.Exists));
-var own = new[] { "Mod/Assemblies/RimCoop.Core.dll", "Mod/Assemblies/RimCoop.dll", "Connector/Assemblies/0MultiplayerAPI.dll", "Connector/Assemblies/Multiplayer.dll", "Connector/Assemblies/RimCoop.Connector.Support.dll", "Connector/Assemblies/RimCoop.Connector.dll" }.Select(f => Path.Combine(repo, f)).Where(File.Exists).ToList();
+var own = new[] { "Mod/Assemblies/RimCoop.Core.dll", "Mod/Assemblies/RimCoop.dll", "Connector/Mod/Assemblies/0MultiplayerAPI.dll", "Connector/Mod/Assemblies/Multiplayer.dll", "Connector/Mod/Assemblies/RimCoop.Connector.Support.dll", "Connector/Mod/Assemblies/RimCoop.Connector.dll" }.Select(f => Path.Combine(repo, f)).Where(File.Exists).ToList();
 // This Mac build of the game has no Unity module files: write forwarders from the names the mods reference to where the types live.
 {
   var defined = new Dictionary<string, Cecil.AssemblyNameReference>();

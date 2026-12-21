@@ -18,7 +18,7 @@ namespace RimCoop.MpApi {
 /// declarations itself, so such mods work in co-op without code of their own in RimCoop.
 ///
 /// How it is found: the API looks for an assembly named "Multiplayer" among the loaded mods and reads
-/// Multiplayer.Common.MultiplayerAPIBridge.Instance. RimCoop ships that tiny assembly (src/Multiplayer.Bridge,
+/// Multiplayer.Common.MultiplayerAPIBridge.Instance. RimCoop ships that tiny assembly (Connector/src/Multiplayer.Bridge,
 /// a single static field) and fills the field at startup with a generated implementation of the API's
 /// interfaces (<see cref="ProxyFactory"/>): of every copy of 0MultiplayerAPI.dll the game loaded, so mods
 /// built against different API versions all see it.

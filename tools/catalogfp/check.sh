@@ -17,5 +17,5 @@ old=$IFS; IFS='
 '
 set -- $(cat "$list") $harmony
 IFS=$old
-dotnet run -c Release --project "$here" -- $write "$here/../../src/RimCoop.Connector.Support/MpApi/sync-catalog.txt" "$game" "$@"
+dotnet run -c Release --project "$here" -- $write "$here/../../Connector/src/RimCoop.Connector.Support/MpApi/sync-catalog.txt" "$game" "$@"
 rm -f "$list"

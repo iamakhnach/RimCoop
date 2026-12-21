@@ -8,7 +8,7 @@
 
 ## Устройство
 
-- Проект `src/ModWindowRedux`, мод в папке `ModWindow/` (About, Languages, Assemblies). Тексты с ключами `ModWindow.*`.
+- Проект `ModWindow/src/ModWindowRedux`, мод в папке `ModWindow/Mod` (About, Languages, Assemblies). Тексты с ключами `ModWindow.*`.
 - Это **копия** кода RimCoop: правки окна нужно вносить в оба места. Отметки совместимости и каталог Connector в копии не работают (`ModHooks` пуст).
 - Мод и RimCoop патчат одни и те же методы игры, поэтому вместе не работают: в About указано `incompatibleWith`, а при включённом RimCoop мод ничего не патчит и пишет предупреждение в журнал.
 - Свои настройки (дизайн, превью, компактный список, избранное, заметки) лежат в настройках мода, не в настройках RimCoop.
