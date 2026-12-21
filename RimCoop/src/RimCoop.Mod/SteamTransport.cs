@@ -86,7 +86,7 @@ internal static class SteamTransport {
     if (streams.TryRemove(remote, out var old)) { old.Fail("Replaced"); CloseSocket(old); }
     streams[remote] = stream;
     byConn[change.m_hConn.m_HSteamNetConnection] = stream;
-    if (!StartHandshake(stream, listener)) Close(remote);
+    if (!StartHandshake(stream, listener)) Close(stream);
    }
   } catch (Exception e) { Log.Warning("[RimCoop] Steam sockets: " + e.Message); }
  }
@@ -301,7 +301,7 @@ internal static class SteamTransport {
  }
 
  /// <summary>The player gave up while still joining: the stream closes, so the host sees them gone.</summary>
- internal static void CancelJoin() { if (connectingTo != 0) Close(connectingTo); }
+ internal static void CancelJoin() { ulong host = connectingTo; if (host == 0) return; if (streams.TryGetValue(host, out var s)) Close(s); else connectingTo = 0; }
 
  static void OnSessionFail(P2PSessionConnectFail_t failure) {
   if (streams.TryGetValue(failure.m_steamIDRemote.m_SteamID, out var s)) s.Fail("Steam could not reach the other player (error " + failure.m_eP2PSessionError + ")");
@@ -339,12 +339,12 @@ internal static class SteamTransport {
    if (reply.Kind == Kind.Error && reply.Sequence == 1) { var refusal = Wire.ReadRefusal(reply.Payload); if (refusal.Code == Wire.RefuseMods) Wire.ReadSettingsFrames(stream, refusal); throw refusal; }
    if (reply.Kind != Kind.Welcome || reply.Sequence != 1) throw new JoinRefusedException(Wire.RefuseHandshake, "", Array.Empty<byte>());
    stream.MarkWelcome();
-   return new Peer(stream, () => Close(host));
+   return new Peer(stream, () => Close(stream));
   } catch (TimeoutException) {
    if (stream.Sockets) { legacyFor[host] = true; Log.Message("[RimCoop] The host did not answer through Steam sockets; the next try uses P2P packets."); }
-   Close(host); throw new IOException("The host did not answer through Steam");
+   Close(stream); throw new IOException("The host did not answer through Steam");
   }
-  catch { Close(host); throw; }
+  catch { Close(stream); throw; }
  }
 
  /// <summary>"steam:&lt;id&gt;" as typed or picked from the friends list.</summary>
@@ -452,7 +452,7 @@ internal static class SteamTransport {
    if (listener == null) return;          // not hosting: data from strangers is dropped
    stream = new SteamStream(remote, incoming: true);
    if (!streams.TryAdd(remote, stream)) stream = streams[remote];
-   else if (!StartHandshake(stream, listener)) { Close(remote); return; }
+   else if (!StartHandshake(stream, listener)) { Close(stream); return; }
   }
   var copy = new byte[count];
   Buffer.BlockCopy(buffer, 0, copy, 0, count);
@@ -466,21 +466,29 @@ internal static class SteamTransport {
    bool admitted = listener.Admit(stream, "Steam", stream.Remote);
    if (!admitted) {
     Thread.Sleep(listener.ModSettingsFrames.Count > 0 ? 6000 : 1500);   // let the reason (and the host's settings) reach the other player
-    Close(stream.Remote);
+    Close(stream);
     return;
    }
    ulong remote = stream.Remote;
-   var guest = new Peer(stream, () => Close(remote)) { GuestKey = listener.TakeKey(stream), Source = "steam:" + remote };
+   var guest = new Peer(stream, () => Close(stream)) { GuestKey = listener.TakeKey(stream), Source = "steam:" + remote };
    listener.Adopt(guest);   // a refused guest is told why; disposing it closes the Steam stream
-  } catch { Close(stream.Remote); }
+  } catch { Close(stream); }
  }
 
- internal static void Close(ulong remote) {
-  if (streams.TryRemove(remote, out var s)) { s.Fail("Closed"); CloseSocket(s); }
+ /// <summary>
+ /// Closes one connection. A player who comes back quickly already has a new stream under the same Steam id
+ /// while the old one is still being closed: only the stream itself is taken off the list, never its successor.
+ /// </summary>
+ static void Close(SteamStream s) {
+  ulong remote = s.Remote;
+  bool current = ((ICollection<KeyValuePair<ulong, SteamStream>>)streams).Remove(new KeyValuePair<ulong, SteamStream>(remote, s));
+  s.Fail("Closed");
+  CloseSocket(s);
+  if (!current && streams.ContainsKey(remote)) return;   // replaced: the Steam id belongs to the new connection now
   if (remote == connectingTo) connectingTo = 0;
   if (!Available) return;
   try {
-   if (s != null && s.Sockets) return;
+   if (s.Sockets) return;
    SteamNetworking.SendP2PPacket(new CSteamID(remote), new byte[] { 0 }, 1, EP2PSend.k_EP2PSendReliable, ControlChannel);
    // Task.Delay is held by the runtime until it fires; a Timer nobody keeps could be collected before.
    System.Threading.Tasks.Task.Delay(1000).ContinueWith(_ => { try { if (streams.ContainsKey(remote) || connectingTo == remote) return; SteamNetworking.CloseP2PSessionWithUser(new CSteamID(remote)); } catch { } });
