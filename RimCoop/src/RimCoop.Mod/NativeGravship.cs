@@ -177,8 +177,6 @@ internal static class GravshipSync {
   try { AccessTools.Method(typeof(WorldComponent_GravshipController), "AbortLanding").Invoke(controller, null); }
   finally {
    Session.ExitOutsideTick(); Replaying = false; Aborting = false;
-   // DIAG-ABORT (temporary)
-   CoopLog.Write("MOD", "DIAG abort tick=" + Find.TickManager.TicksGame + " " + string.Join(" ", typeof(WorldComponent_GravshipController).GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(f => f.FieldType == typeof(PlanetTile)).Select(f => f.Name + "=" + f.GetValue(controller))));
   }
   return null;
  }
@@ -508,7 +506,6 @@ static class GravshipCutsceneEventPatch {
    // Events queued from inside this one are seeded the same way, in the same order on every peer.
    GravshipSync.Aborting = true;
    Session.EnterOutsideTick(seed);
-   CoopLog.Write("MOD", "DIAG wrapper seed=" + seed + " tick=" + Find.TickManager.TicksGame + " peek=" + Rand.Int + " maps=" + Find.Maps.Count);
    try { run(); }
    finally { Session.ExitOutsideTick(); GravshipSync.Aborting = previous; }
   };
