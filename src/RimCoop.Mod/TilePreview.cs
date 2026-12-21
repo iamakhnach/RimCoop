@@ -71,8 +71,9 @@ internal static class TilePreview {
  static MapGeneratorDef Generator => MapGeneratorDefOf.Base_Player;
 
  /// <summary>The size the colony's map will have. Before the game starts that is the size picked on the starting
- /// site page (GameInitData; the game copies it into the world only when the game begins), afterwards the world's.</summary>
- internal static IntVec3 MapSize => Find.GameInitData is GameInitData init && init.mapSize > 0
+ /// site page (GameInitData; the game copies it into the world only when the game begins), afterwards the world's. While a game runs the setup data is not asked:
+ /// the "new wanderers" dialog makes one of its own, with the default size 250.</summary>
+ internal static IntVec3 MapSize => Current.ProgramState != ProgramState.Playing && Find.GameInitData is GameInitData init && init.mapSize > 0
   ? new IntVec3(init.mapSize, 1, init.mapSize) : Find.World.info.initialMapSize;
 
  internal static Result Generate(PlanetTile tile, int reroll) {
@@ -83,6 +84,7 @@ internal static class TilePreview {
   var savedIds = idCounters.Select(f => f.GetValue(ids)).ToArray();
   var savedBeingGenerated = MapGenerator.mapBeingGenerated;
   var savedState = Current.ProgramState;
+  var size = MapSize;   // before the program state changes below
   Generating = true;
   Running = result;
   Cleared.Clear();
@@ -92,7 +94,6 @@ internal static class TilePreview {
   Rand.PushState();
   try {
    clearWorkingData();
-   var size = MapSize;
    var parent = new MapParent { def = WorldObjectDefOf.Settlement };
    objectTile(parent) = tile;
    var map = new Map { uniqueID = -0x52434F, generatorDef = Generator };
