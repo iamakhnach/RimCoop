@@ -164,17 +164,27 @@ internal static class ModManager {
 
  /// <summary>
  /// Several mods are chosen only while Ctrl or Command (one by one) or Shift (a run) is down at the click itself.
- /// The game asks the keyboard's state, where a Mac keeps Command "held" after switching away or taking a
- /// screenshot, and every click then added to the group.
+ /// The game asks the keyboard's state, where a Mac keeps a key "held" after switching desktops or away from the
+ /// game, and every click then added to the group. The calls are replaced where they are made: the game's two
+ /// properties are small enough for Mono to inline, and a patch on them is never reached.
  /// </summary>
- [HarmonyPatch(typeof(Page_ModsConfig), "get_ControlIsHeld")]
- static class ControlAtClick {
-  static void Postfix(ref bool __result) { if (Event.current is { } e) __result = e.control || e.command; }
- }
-
- [HarmonyPatch(typeof(Page_ModsConfig), "get_ShiftIsHeld")]
- static class ShiftAtClick {
-  static void Postfix(ref bool __result) { if (Event.current is { } e) __result = e.shift; }
+ [HarmonyPatch]
+ static class KeysAtClick {
+  static IEnumerable<MethodBase> TargetMethods() => new[] { "DoModRow", "DoWindowContents" }.Select(n => (MethodBase)AccessTools.Method(typeof(Page_ModsConfig), n));
+  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> code) {
+   var control = AccessTools.PropertyGetter(typeof(Page_ModsConfig), "ControlIsHeld");
+   var shift = AccessTools.PropertyGetter(typeof(Page_ModsConfig), "ShiftIsHeld");
+   foreach (var instruction in code) {
+    var ours = instruction.operand is MethodInfo called ? called == control ? nameof(Control) : called == shift ? nameof(Shift) : null : null;
+    if (ours != null) {
+     instruction.opcode = OpCodes.Call;
+     instruction.operand = AccessTools.Method(typeof(KeysAtClick), ours);
+    }
+    yield return instruction;
+   }
+  }
+  static bool Control(Page_ModsConfig page) => Event.current is { } e && (e.control || e.command);
+  static bool Shift(Page_ModsConfig page) => Event.current is { } e && e.shift;
  }
 
  [HarmonyPatch(typeof(Page_ModsConfig), "PreOpen")]
