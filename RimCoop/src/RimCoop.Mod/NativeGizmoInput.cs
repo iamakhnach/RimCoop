@@ -161,12 +161,19 @@ internal static class GizmoInput {
  // ---- buttons that read the whole selection ----
  internal const string SelectionTag = "sel\u001d";
  static readonly AccessTools.FieldRef<Selector, List<object>> selectedRef = AccessTools.FieldRefAccess<Selector, List<object>>("selected");
- internal static string EncodeSelection() {
+ // Commands carry at most 8 KB of text, and the button's own name travels beside the selection.
+ const int MaxSelectionText = 6500;
+
+ internal static string EncodeSelection() => EncodeSelection(out _);
+
+ /// <summary><paramref name="whole"/>: false when the selection is too large to send and the rest was left out.</summary>
+ internal static string EncodeSelection(out bool whole) {
+  whole = true;
   var sb = new System.Text.StringBuilder();
   foreach (var o in Find.Selector.SelectedObjectsListForReading) {
    var a = EditAddress.Of(o);
    if (a == null) continue;
-   if (sb.Length + a.Length + 1 > 3000) break;   // commands carry at most a few kilobytes of text
+   if (sb.Length + a.Length + 1 > MaxSelectionText) { whole = false; break; }
    if (sb.Length > 0) sb.Append('\u001d');
    sb.Append(a);
   }
@@ -374,7 +381,10 @@ static class GizmoPressPatch {
     return false;
    case GizmoInput.Kind.Unsupported:
     // The button reads the selection: the selection travels with the press and the replay sees it.
-    GizmoInput.Submit(ctx, GizmoInput.Op.Press, label: GizmoInput.SelectionTag + GizmoInput.EncodeSelection());
+    // With a part of it the button would act on fewer objects than the player sees selected.
+    string selection = GizmoInput.EncodeSelection(out bool whole);
+    if (!whole) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return false; }
+    GizmoInput.Submit(ctx, GizmoInput.Op.Press, label: GizmoInput.SelectionTag + selection);
     return false;
    default:
     GizmoInput.Local = ctx; depth++; __state = true;
