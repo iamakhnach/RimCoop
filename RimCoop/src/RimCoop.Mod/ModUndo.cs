@@ -33,7 +33,8 @@ internal static class ModUndo {
  internal static void Bar(Page_ModsConfig page, Rect r) {
   // The game moves dragged mods over several frames: they are one step, noted when the move has ended.
   bool moving = Pending?.GetValue(page) is System.Collections.ICollection pending && pending.Count > 0;
-  if (!moving) history.Record(Now());
+  // A change and the return of RimCoop to its place after it are one step.
+  if (!moving) { ModPlaces.Settle(page); history.Record(Now()); }
 
   var e = Event.current;
   // In the search field the same keys edit its text.
@@ -57,6 +58,7 @@ internal static class ModUndo {
  static void Apply(Page_ModsConfig page, string[]? list) {
   if (list == null) return;
   ModsConfig.SetActiveToList(list.ToList());
+  ModPlaces.Settle(page);
   history.Restored(Now());
   Dirty?.SetValue(page, true);
  }

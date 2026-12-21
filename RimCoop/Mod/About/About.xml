@@ -20,6 +20,14 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
+  <forceLoadAfter>
+    <li>Ludeon.RimWorld</li>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>Ludeon.RimWorld.Odyssey</li>
+  </forceLoadAfter>
   <description>Play one colony together with friends, in RimWorld's own interface.
 Русское описание — ниже.
 

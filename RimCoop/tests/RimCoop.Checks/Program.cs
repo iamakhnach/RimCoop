@@ -98,6 +98,47 @@ Check("mod list history: undo, redo and unsaved changes",()=>{
  h.Record(new[]{"a"});Assert(!h.CanRedo&&h.Undo()!.SequenceEqual(new[]{"d","a","b"}));
  h.Reset();Assert(!h.CanUndo&&!h.CanRedo&&ModListChanges.Between(h.Opened,new string[0]).Count==0);
 });
+Check("mod place: RimCoop and Connector stay right after the game",()=>{
+ const string H="brrainz.harmony",R="stickeers.rimcoop",C="stickeers.rimcoop.connector";
+ // Core and the DLCs are official; "pre" loads before the game, "lib" before RimCoop, and "base" is what "lib" needs.
+ ModPlaceEntry M(string id)=>new ModPlaceEntry(id,id=="core"||id.StartsWith("dlc"),
+  id=="pre"?new[]{"core"}:id=="lib"?new[]{"Stickeers.RimCoop"}:null,id=="lib"?new[]{"base"}:id.StartsWith(R)?new[]{H}:null);
+ List<ModPlaceEntry> L(string ids)=>ids.Replace("H",H).Replace("RC",C).Replace("RR",R).Split(' ').Select(M).ToList();
+ void Gives(string from,string to){
+  var placed=ModPlace.Arrange(L(from));
+  if(!placed.Select(m=>m.Id).SequenceEqual(L(to).Select(m=>m.Id)))throw new Exception(from+" -> "+string.Join(" ",placed.Select(m=>m.Id)));
+  Assert(ModPlace.InPlace(placed)&&ModPlace.Arrange(placed).SequenceEqual(placed));
+ }
+ Gives("H core dlc1 dlc2 RR RC a b","H core dlc1 dlc2 RR RC a b");
+ Gives("H core dlc1 a RR b RC","H core dlc1 RR RC a b");
+ Gives("H core RC a RR","H core RR RC a");
+ Gives("RR RC H core dlc1 a","H core dlc1 RR RC a");
+ Gives("H core RR RC a dlc1 b","H core dlc1 RR RC a b");
+ Gives("core RR a H","H core RR a");
+ // Without Connector, without RimCoop, without either, without the game.
+ Gives("H core a RR b","H core RR a b");
+ Gives("H core a RC b","H core RC a b");
+ Gives("core a H dlc1","core a H dlc1");
+ Gives("a RR","a RR");
+ // A second copy of the mod has the game's ending.
+ Gives("H core a RR_steam RC_steam","H core RR_steam RC_steam a");
+ // Mods above the game stay; so do the ones RimCoop must follow, but not the ones only standing there.
+ Gives("pre H x core a RR RC","pre H x core RR RC a");
+ Gives("H core base a lib RR RC b","H core base lib RR RC a b");
+ Gives("H core RR RC a lib","H core RR RC a lib");
+
+ ModPlaceRefusal Try(string ids,int from,int to)=>ModPlace.Refusal(L(ids),from,to);
+ const string good="H core dlc1 RR RC a b";
+ Assert(Try(good,3,7)==ModPlaceRefusal.RimCoop&&Try(good,3,5)==ModPlaceRefusal.RimCoop&&Try(good,3,0)==ModPlaceRefusal.RimCoop);
+ Assert(Try(good,4,7)==ModPlaceRefusal.Connector&&Try(good,4,3)==ModPlaceRefusal.Connector);
+ Assert(Try(good,5,3)==ModPlaceRefusal.Other&&Try(good,5,4)==ModPlaceRefusal.Other&&Try(good,6,2)==ModPlaceRefusal.Other);
+ Assert(Try(good,0,7)==ModPlaceRefusal.Harmony&&Try(good,1,0)==ModPlaceRefusal.OfficialBeforeHarmony&&Try(good,2,7)==ModPlaceRefusal.OfficialAfterRimCoop);
+ // Allowed: other mods among themselves, above the game, and a drop on the same spot.
+ Assert(Try(good,6,5)==ModPlaceRefusal.None&&Try(good,5,7)==ModPlaceRefusal.None&&Try(good,5,1)==ModPlaceRefusal.None&&Try(good,3,4)==ModPlaceRefusal.None);
+ Assert(Try("H core RR a lib",4,2)==ModPlaceRefusal.None);
+ // A list that is out of order refuses nothing; no RimCoop, no rules.
+ Assert(Try("H core a RR b",3,5)==ModPlaceRefusal.None&&Try("H core a b",3,0)==ModPlaceRefusal.None&&Try(good,9,0)==ModPlaceRefusal.None);
+});
 Check("snapshot roundtrip with Unicode and identities",()=>{
  var v=new ColonyView{Tick=125,Speed=2,Width=250,Height=250,Map="колония",CanControl=true};v.Pawns.Add(new PawnView{Id=42,X=3,Z=4,Name="Иван 🐈",Health=0.5f,Job="Haul"});
  var copy=Wire.Snapshot(Wire.Snapshot(v));Assert(copy.Tick==125&&copy.Pawns[0].Name==v.Pawns[0].Name&&copy.CanControl);

@@ -1160,6 +1160,9 @@
   <RimCoop.ModList.More>More…</RimCoop.ModList.More>
   <RimCoop.ModList.MoreOn>More: {0}</RimCoop.ModList.MoreOn>
   <RimCoop.ModList.OnlyFor>for {0} only</RimCoop.ModList.OnlyFor>
+  <RimCoop.ModList.PlaceAfter>Cannot move {0}: its place is right after {1}.</RimCoop.ModList.PlaceAfter>
+  <RimCoop.ModList.PlaceAfterGame>Cannot move {0}: its place is right after the game and its expansions.</RimCoop.ModList.PlaceAfterGame>
+  <RimCoop.ModList.PlaceTaken>Cannot put {0} here: the place right after the game and its expansions is taken ({1}).</RimCoop.ModList.PlaceTaken>
   <RimCoop.ModList.Undo>Undo</RimCoop.ModList.Undo>
   <RimCoop.ModList.UndoTip>Undo the last change of the list: Ctrl or Cmd + Z. Unsubscribing cannot be undone.</RimCoop.ModList.UndoTip>
   <RimCoop.ModList.Redo>Redo</RimCoop.ModList.Redo>

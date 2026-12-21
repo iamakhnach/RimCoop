@@ -1160,6 +1160,9 @@
   <RimCoop.ModList.More>Ещё…</RimCoop.ModList.More>
   <RimCoop.ModList.MoreOn>Ещё: {0}</RimCoop.ModList.MoreOn>
   <RimCoop.ModList.OnlyFor>только {0}</RimCoop.ModList.OnlyFor>
+  <RimCoop.ModList.PlaceAfter>Нельзя переместить {0}: его место сразу после {1}.</RimCoop.ModList.PlaceAfter>
+  <RimCoop.ModList.PlaceAfterGame>Нельзя переместить {0}: его место сразу после игры и дополнений.</RimCoop.ModList.PlaceAfterGame>
+  <RimCoop.ModList.PlaceTaken>Нельзя поставить {0} сюда: место сразу после игры и дополнений занято ({1}).</RimCoop.ModList.PlaceTaken>
   <RimCoop.ModList.Undo>Отменить</RimCoop.ModList.Undo>
   <RimCoop.ModList.UndoTip>Отменить последнее изменение списка: Ctrl или Cmd + Z. Отписку от мода отменить нельзя.</RimCoop.ModList.UndoTip>
   <RimCoop.ModList.Redo>Вернуть</RimCoop.ModList.Redo>
