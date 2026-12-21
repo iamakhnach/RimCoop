@@ -54,6 +54,7 @@ internal static class ModSupport {
   try {
    MapReroll.Register();
    OffMapAreaSync.Register();
+   CaravanAbandon.Register();
    DevTools.Register();
    ModHooks.Register?.Invoke();
   } catch (Exception e) { Log.Error("[RimCoop] Mod support could not be initialized: " + e); }
