@@ -183,13 +183,16 @@ static class NativeDesignatorInputPatch {
     ? CellRuns.Decode(c.Option).Select(cell => new BatchTarget { X = cell.x, Z = cell.z }).ToList()
     : TargetList.Decode(c.Option);
   } catch (System.IO.InvalidDataException) { return "Invalid target list"; }
-  if (designator is Designator_Place place) placingRot(place) = new Rot4(c.Target & 3);
+  // The build menu's own tool may be in this player's hand: its rotation is put back afterwards.
+  var place = designator as Designator_Place;
+  var previousRot = place == null ? default : placingRot(place);
   var selector = Find.Selector;
   var previousSelection = selector.SelectedObjects.ToArray();
   var previousArea = Designator_AreaAllowed.selectedArea;
   var colorField = mark < 0 ? null : ColorField(designator);
   var previousColor = colorField?.GetValue(designator);
   try {
+   if (place != null) placingRot(place) = new Rot4(c.Target & 3);
    colorField?.SetValue(designator, DefDatabase<ColorDef>.GetNamedSilentFail(c.Def.Substring(mark + 1)));
    if (designator is Designator_ZoneAdd) {
     selector.ClearSelection();
@@ -229,6 +232,7 @@ static class NativeDesignatorInputPatch {
     default: return "Unknown designation mode";
    }
   } finally {
+   if (place != null) placingRot(place) = previousRot;
    colorField?.SetValue(designator, previousColor);
    if (designator is Designator_AreaAllowed) Designator_AreaAllowed.selectedArea = previousArea;
    if (designator is Designator_ZoneAdd) {
