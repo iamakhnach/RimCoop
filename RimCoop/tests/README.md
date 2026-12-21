@@ -164,6 +164,14 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 | Медицина и задания | `f-surgery`, `f-bill-on-pawn`, `f-bill-reorder`, `f-bill-paste` |
 | Карта и инвентарь | `f-gizmo-selection`, `f-gear-drop`, `f-gear-eat`, `f-fire-at-ground`, `f-storage-group`, `f-mod-filter`, `f-place-designator` |
 | Мир, транспорт и караваны | `f-world-target-menu`, `f-caravan-policy`, `f-world-menu`, `f-arrival-action`, `f-shuttle-launch`, `f-caravan-camp` |
+| Исправления аудита 0.78.0 | `f-mech-draft` (Biotech), `f-ghoul-draft` (Anomaly), `f-pawn-marks` (Royalty: казнь виновного и предел нейронагрева), `f-banish`, `f-caravan-abandon`, `f-caravan-gear` |
+
+Проверки аудита 0.78.0 запускаются командой
+`QA_TRACE=off QA_ONLY=f-mech-draft,f-ghoul-draft,f-pawn-marks,f-banish,f-caravan-abandon,f-caravan-gear bash tests/Integration/run.sh --features`.
+Гость вызывает те же методы игры, что кнопки и окна; пешек и караван создаёт подготовка сценария на обеих сторонах.
+PASS: у гостя результат появился после общей команды, строка `QA FSTATE` у хоста такая же, рассинхронов нет.
+FAIL: действие отклонено, выполнилось у одной стороны или состояния разошлись. Меню внутри окон, вкладку рыбалки,
+столбец авторемонта и настройки лечения в караване эти проверки не покрывают: им нужны настоящие события интерфейса.
 
 Дополнительно `QaFeatures` определяет сценарии ниже. Для обязательной оценки отдельного действия
 укажите его явно в `QA_ONLY`. Список обязательных проверок по умолчанию в раннере уже списка сценариев в коде.

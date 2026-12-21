@@ -717,6 +717,85 @@ internal static class QaFeatures {
    VerifyFor = 45f,
   });
 
+  // What the 0.78.0 code audit found unsynchronized.
+  f.Add(new Feature {
+   Name = "f-mech-draft", Need = "Biotech", Setup = "mech",
+   Steps = new Func<string>[] { () => {
+    var mech = P("mech") ?? throw new Exception("no mech: " + Err("mech"));
+    AsPlayer(() => mech.drafter.Drafted = true);   // the draft button
+    return "draft " + Id(mech) + " (locally " + mech.Drafted + ")";
+   } },
+   Verify = () => { var m = P("mech"); return (m != null && m.Drafted, "drafted=" + m?.Drafted); },
+   State = () => P("mech")?.Drafted.ToString() ?? "-",
+  });
+  f.Add(new Feature {
+   Name = "f-ghoul-draft", Need = "Anomaly", Setup = "ghoul",
+   Steps = new Func<string>[] { () => {
+    var ghoul = P("ghoul") ?? throw new Exception("no ghoul: " + Err("ghoul"));
+    AsPlayer(() => ghoul.drafter.Drafted = true);
+    return "draft " + Id(ghoul) + " (locally " + ghoul.Drafted + ")";
+   } },
+   Verify = () => { var g = P("ghoul"); return (g != null && g.Drafted, "drafted=" + g?.Drafted); },
+   State = () => P("ghoul")?.Drafted.ToString() ?? "-",
+  });
+  f.Add(new Feature {
+   Name = "f-banish", Setup = "banish",
+   Steps = new Func<string>[] { () => {
+    var p = P("banished") ?? throw new Exception("no pawn: " + Err("banish"));
+    AsPlayer(() => PawnBanishUtility.Banish(p));   // what the confirmation runs
+    return "banish " + Id(p) + " (locally faction " + p.Faction?.loadID + ")";
+   } },
+   Verify = () => { var p = P("banished"); return (p != null && p.Faction != Faction.OfPlayer, "faction=" + p?.Faction?.loadID); },
+   State = () => { var p = P("banished"); return p == null ? "-" : (p.Faction?.loadID ?? -1).ToString(CultureInfo.InvariantCulture); },
+  });
+  f.Add(new Feature {
+   Name = "f-pawn-marks", Need = "Royalty", Setup = "banish",
+   Steps = new Func<string>[] { () => {
+    var p = P("banished") ?? throw new Exception("no pawn: " + Err("banish"));
+    var scope = EditWatch.Begin(p.guilt, p.psychicEntropy);   // the character card and the psyfocus gizmo record these
+    p.guilt.awaitingExecution = true;
+    p.psychicEntropy.limitEntropyAmount = false;
+    EditWatch.End(scope);
+    return "marks (locally " + p.guilt.awaitingExecution + "/" + p.psychicEntropy.limitEntropyAmount + ")";
+   } },
+   // The execution mark is taken back by the game itself on a pawn that is not guilty: the setup makes it guilty.
+   Verify = () => { var p = P("banished"); return (p != null && p.guilt.awaitingExecution && !p.psychicEntropy.limitEntropyAmount, "execution=" + p?.guilt.awaitingExecution + " limit=" + p?.psychicEntropy.limitEntropyAmount); },
+   State = () => { var p = P("banished"); return p == null ? "-" : p.guilt.awaitingExecution + "/" + p.psychicEntropy.limitEntropyAmount; },
+  });
+  f.Add(new Feature {
+   Name = "f-caravan-abandon", Setup = "caravan-goods",
+   Steps = new Func<string>[] { () => {
+    var caravan = Caravan() ?? throw new Exception("no caravan: " + Err("caravan-goods"));
+    var steel = T("caravanSteel") ?? throw new Exception("no steel");
+    CaravanAbandonOrBanishUtility.TryAbandonOrBanishViaInterface(steel, caravan);
+    var dialog = Find.WindowStack.Windows.OfType<Dialog_MessageBox>().LastOrDefault() ?? throw new Exception("no confirmation");
+    AsPlayer(() => dialog.buttonAAction());
+    dialog.Close(false);
+    return "abandon steel (locally gone " + steel.Destroyed + ")";
+   } },
+   Verify = () => (Caravan() != null && T("caravanSteel") == null, "steel=" + Id(T("caravanSteel"))),
+   State = () => Caravan() is Caravan c ? string.Join(",", CaravanInventoryUtility.AllInventoryItems(c).Select(t => t.thingIDNumber + "x" + t.stackCount).OrderBy(t => t, StringComparer.Ordinal)) : "-",
+  });
+  f.Add(new Feature {
+   Name = "f-caravan-gear", Setup = "caravan-goods",
+   Steps = new Func<string>[] { () => {
+    var caravan = Caravan() ?? throw new Exception("no caravan: " + Err("caravan-goods"));
+    var pawn = P("caravanPawn")!;
+    var gun = T("caravanGun") ?? throw new Exception("no gun");
+    var selected = Find.WorldSelector.SelectedObjects;
+    var saved = selected.ToList();
+    selected.Clear(); selected.Add(caravan);
+    try {
+     var tab = new WITab_Caravan_Gear();
+     AccessTools.Field(typeof(WITab_Caravan_Gear), "draggedItem").SetValue(tab, gun);
+     AsPlayer(() => Call(tab, "TryEquipDraggedItem", pawn));   // the dragged weapon is dropped on the pawn
+    } finally { selected.Clear(); selected.AddRange(saved); }
+    return "equip (locally " + Id(pawn.equipment.Primary) + ")";
+   } },
+   Verify = () => { var p = P("caravanPawn"); return (p?.equipment.Primary != null && p.equipment.Primary.thingIDNumber == ids["caravanGun"], "primary=" + Id(p?.equipment.Primary)); },
+   State = () => Id(P("caravanPawn")?.equipment.Primary),
+  });
+
   if (ModSupport.Active("kazepsi.irbm")) f.Add(new Feature {
    Name = "f-irbm-assembly", Setup = "irbm-assembly",
    Steps = new Func<string>[] { () => {
@@ -1172,6 +1251,54 @@ internal static class QaFeatures {
     ids["caravanPawn"] = p.thingIDNumber;
     CaravanMaker.MakeCaravan(new List<Pawn> { p }, Faction.OfPlayer, map.Tile, true);
     return null;
+   }
+   case "caravan-goods": {
+    var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    for (int attempt = 0; p.WorkTagIsDisabled(WorkTags.Violent) || !p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation); attempt++) {
+     if (attempt == 10) return "no generated colonist can fight";
+     p.Discard();
+     p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    }
+    p.equipment.DestroyAllEquipment();
+    ids["caravanPawn"] = p.thingIDNumber;
+    CaravanMaker.MakeCaravan(new List<Pawn> { p }, Faction.OfPlayer, map.Tile, true);
+    var steel = ThingMaker.MakeThing(ThingDefOf.Steel); steel.stackCount = 10;
+    var gun = ThingMaker.MakeThing(Def("Gun_Autopistol"));
+    p.inventory.innerContainer.TryAdd(steel);
+    p.inventory.innerContainer.TryAdd(gun);
+    ids["caravanSteel"] = steel.thingIDNumber;
+    ids["caravanGun"] = gun.thingIDNumber;
+    return null;
+   }
+   case "banish": {
+    var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    GenSpawn.Spawn(p, FreeCell(near, 1, 1, 15f, 2f), map);
+    p.guilt.Notify_Guilty();
+    ids["banished"] = p.thingIDNumber;
+    return null;
+   }
+   case "ghoul": {
+    var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    GenSpawn.Spawn(p, FreeCell(near, 1, 1, 15f, 2f), map);
+    // The turn also gives the others a thought about it while it walks PawnsFinder's shared list. With some random pawns
+    // the game rebuilds that list meanwhile and throws. The thought is no part of this check: it is left out here.
+    var thought = MutantDefOf.Ghoul.relativeTurnedThought;
+    MutantDefOf.Ghoul.relativeTurnedThought = null;
+    try { MutantUtility.SetPawnAsMutantInstantly(p, MutantDefOf.Ghoul); }
+    finally { MutantDefOf.Ghoul.relativeTurnedThought = thought; }
+    ids["ghoul"] = p.thingIDNumber;
+    return null;
+   }
+   case "mech": {
+    var boss = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    GenSpawn.Spawn(boss, FreeCell(near, 1, 1, 15f, 2f), map);
+    boss.health.AddHediff(HediffDefOf.MechlinkImplant, boss.health.hediffSet.GetBrain());
+    var mech = NewPawn(DefDatabase<PawnKindDef>.GetNamed("Mech_Lifter"), Faction.OfPlayer);
+    GenSpawn.Spawn(mech, FreeCell(near, 1, 1, 15f, 2f), map);
+    boss.relations.AddDirectRelation(PawnRelationDefOf.Overseer, mech);
+    ids["mech"] = mech.thingIDNumber;
+    var can = MechanitorUtility.CanDraftMech(mech);
+    return can.Accepted ? null : "the mech cannot be drafted: " + can.Reason;
    }
    case "irbm-assembly":
     ids["irbmSilo"] = SpawnNear(Def("IRBM_MissileSilo_Medium"), null, near, Faction.OfPlayer).thingIDNumber;
