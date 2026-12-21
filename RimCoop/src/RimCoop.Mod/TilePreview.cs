@@ -26,6 +26,13 @@ namespace RimCoop {
 /// polluted is exact, where the spots lie is not (they depend on the number the map gets when it is made, on the
 /// colonists' starting place and on ruins), so the window calls them approximate.
 ///
+/// Hidden places (the window shows them only in its cheat mode; without it a cave is painted as solid rock):
+/// caves come from the generator's cave grid; ores from the game's own lump scattering, run with the same
+/// random numbers, the ore written down instead of placed; the ancient danger from the game's shrine step up to
+/// the first shrine: building it takes random numbers, so where a second one goes is unknown, and even the
+/// first may move, because ruins and quest structures are not on the preview; insect hives only as the caves
+/// deep enough for them and the number the game will try, their places depend on everything built before.
+///
 /// Isolation, because this runs in a co-op game: the map is never added to the game; Verse.Rand is pushed
 /// and popped around everything; every counter of the UniqueIDsManager is restored afterwards; the
 /// generator's static working data and rock noises are cleared afterwards; the program state is
@@ -41,7 +48,9 @@ internal static class TilePreview {
  // to it (GeyserPatches).
  internal static Result? Running;
  internal static readonly HashSet<IntVec3> Cleared = new HashSet<IntVec3>();
- internal static bool RockAt(IntVec3 c) => !Cleared.Contains(c) && (MapGenerator.Elevation?[c] ?? 0f) > 0.7f && (MapGenerator.Caves?[c] ?? 0f) <= 0f;
+ /// <summary>Ore the generator has placed so far. A lump may stick out of the mountain onto open ground.</summary>
+ internal static readonly Dictionary<IntVec3, ThingDef> Ores = new Dictionary<IntVec3, ThingDef>();
+ internal static bool RockAt(IntVec3 c) => !Cleared.Contains(c) && ((MapGenerator.Elevation?[c] ?? 0f) > 0.7f && (MapGenerator.Caves?[c] ?? 0f) <= 0f || Ores.ContainsKey(c));
  internal static bool RoofAt(IntVec3 c) => (MapGenerator.Elevation?[c] ?? 0f) > 0.728f;
  static readonly FieldInfo usedSpots = AccessTools.Field(typeof(GenStep_Scatterer), "usedSpots");
 
@@ -51,6 +60,7 @@ internal static class TilePreview {
  static readonly HashSet<Type> terrainSteps = new HashSet<Type> {
   typeof(GenStep_ElevationFertility), typeof(GenStep_MutatorPostElevationFertility), typeof(GenStep_Terrain), typeof(GenStep_MutatorPostTerrain), typeof(GenStep_ScatterGeysers),
  };
+ static readonly HashSet<Type> hiddenSteps = new HashSet<Type> { typeof(GenStep_RocksFromGrid), typeof(GenStep_ScatterShrines), typeof(GenStep_CaveHives) };
  static readonly Dictionary<TerrainDef, Color> colors = new Dictionary<TerrainDef, Color>();
  static readonly Color Mountain = new Color(0.36f, 0.34f, 0.31f), MountainHigh = new Color(0.24f, 0.23f, 0.21f);
 
@@ -72,6 +82,13 @@ internal static class TilePreview {
   public Texture2D? Pollution; public bool HasPollution; public int Polluted;
   /// <summary>Per cell: the stone standing there, null on open ground.</summary>
   public ThingDef?[] Stone = Array.Empty<ThingDef?>();
+  /// <summary>Hidden places, painted over any view in the cheat mode.</summary>
+  public Texture2D? Hidden;
+  /// <summary>Per cell: a cave under the mountain; the ore; a cave deep enough for insect hives.</summary>
+  public bool[] Cave = Array.Empty<bool>(); public ThingDef?[] Ore = Array.Empty<ThingDef?>(); public bool[] HiveArea = Array.Empty<bool>();
+  public int CaveCells; public readonly Dictionary<ThingDef, int> OreCells = new Dictionary<ThingDef, int>();
+  /// <summary>Where the first ancient danger is expected, how many more the game will try to place, and how many hives.</summary>
+  public CellRect? Danger; public int MoreDangers, Hives;
   /// <summary>Per cell: whether the ground is polluted.</summary>
   public bool[] Dirty = Array.Empty<bool>();
   /// <summary>Per cell (index z * width + x): the terrain and whether rock stands there (for checks).</summary>
@@ -118,6 +135,51 @@ internal static class TilePreview {
   } finally { map.uniqueID = savedId; playerStart.SetValue(null, savedStart); }
  }
 
+ // ---- hidden places ----
+
+ internal static readonly Color CaveColor = new Color(0.90f, 0.84f, 0.68f), HiveColor = new Color(0.55f, 0.12f, 0.45f), DangerColor = new Color(1f, 0.25f, 0.2f);
+ static List<ThingDef>? oreDefs;
+
+ internal static bool IsOre(ThingDef? def) => def?.building != null && (def.building.isResourceRock || def.building.mineableScatterCommonality > 0f);
+
+ /// <summary>The colour of an ore: a bright hue of its own for every ore among the loaded defs, mods' too.</summary>
+ internal static Color OreColor(ThingDef ore) {
+  oreDefs ??= DefDatabase<ThingDef>.AllDefs.Where(IsOre).OrderBy(d => d.defName, StringComparer.Ordinal).ToList();
+  return Color.HSVToRGB((0.13f + Math.Max(0, oreDefs.IndexOf(ore)) * 0.618f) % 1f, 0.90f, 1f);
+ }
+
+ /// <summary>The random number making a thing takes (Thing.PostMake: hit points of defs that start damaged).</summary>
+ internal static void DrawAsMade(ThingDef def) { if (def.useHitPoints) _ = def.startingHpRange.RandomInRange; }
+
+ static readonly AccessTools.FieldRef<GenStep_RocksFromGrid, float?> blotchesOverride = AccessTools.FieldRefAccess<GenStep_RocksFromGrid, float?>("overrideBlotchesPer10kCells");
+ static readonly AccessTools.FieldRef<GenStep_RocksFromGrid, float> maxOreValue = AccessTools.FieldRefAccess<GenStep_RocksFromGrid, float>("maxMineableValue");
+
+ /// <summary>The ore part of GenStep_RocksFromGrid.Generate, set up as there; the rock itself is not placed.</summary>
+ static void ScatterOres(GenStep_RocksFromGrid step, Map map) {
+  if (map.TileInfo.WaterCovered) return;
+  if (Find.World.NaturalRockTypesIn(map.Tile).Any(d => d.useHitPoints && d.startingHpRange.min < d.startingHpRange.max))
+   foreach (var c in map.AllCells) if (RockAt(c)) DrawAsMade(GenStep_RocksFromGrid.RockDefAt(c));
+  float blotches = blotchesOverride(step) ?? GenStep_RocksFromGrid.GetResourceBlotchesPer10KCellsForMap(map);
+  new GenStep_ScatterLumpsMineable { maxValue = maxOreValue(step), useNomadicMineables = true, countPer10kCellsRange = new FloatRange(blotches, blotches) }.Generate(map, default);
+ }
+
+ /// <summary>The start of GenStep_CaveHives.Generate: how many hives it will try to place (its first random
+ /// number) and the caves at least ten cells inside the mountain, where they may stand.</summary>
+ static void FindHives(Map map, Result result) {
+  if (!Find.Storyteller.difficulty.allowCaveHives || Faction.OfInsects == null) return;
+  var elevation = MapGenerator.Elevation; var caves = MapGenerator.Caves;
+  var mountain = new List<IntVec3>();
+  int caveCells = 0;
+  foreach (var c in map.AllCells) { if (elevation[c] > 0.7f) mountain.Add(c); if (caves[c] > 0f) caveCells++; }
+  int hives = GenMath.RoundRandom(caveCells / 1000f);
+  if (hives <= 0) return;
+  GenMorphology.Erode(mountain, 10, map);
+  result.HiveArea = new bool[map.Size.x * map.Size.z];
+  bool any = false;
+  foreach (var c in mountain) if (caves[c] > 0f && map.terrainGrid.TerrainAt(c)?.passability != Traversability.Impassable) result.HiveArea[c.z * map.Size.x + c.x] = any = true;
+  if (any) result.Hives = hives;
+ }
+
  /// <param name="pollution">Also spread the pollution (slow on a badly polluted tile, so only for its view).</param>
  internal static Result Generate(PlanetTile tile, int reroll, bool pollution = false) {
   var result = new Result();
@@ -131,6 +193,12 @@ internal static class TilePreview {
   Generating = true;
   Running = result;
   Cleared.Clear();
+  Ores.Clear();
+  // Before the game starts the tile on the starting site page is the starting map: it keeps all its ore and
+  // always gets an ancient danger. The game writes the tile down only when it begins.
+  var gameInfo = Find.GameInfo;
+  var savedStart = gameInfo.startingTile;
+  if (savedState != ProgramState.Playing) gameInfo.startingTile = tile;
   // As GenerateMap does: while a map is initializing, terrain changes skip their in-game effects
   // (water bodies, map drawing, room updates) that a map under construction does not have yet.
   Current.ProgramState = ProgramState.MapInitializing;
@@ -160,16 +228,25 @@ internal static class TilePreview {
     var def = steps[i];
     if (def.genStep == null) continue;
     bool pollutes = def.genStep is GenStep_Pollution;
-    if (pollutes ? !pollution || !ModsConfig.BiotechActive || map.TileInfo.pollution <= 0f : !terrainSteps.Contains(def.genStep.GetType())) continue;
+    if (pollutes ? !pollution || !ModsConfig.BiotechActive || map.TileInfo.pollution <= 0f
+     : !terrainSteps.Contains(def.genStep.GetType()) && !hiddenSteps.Contains(def.genStep.GetType())) continue;
     int part = def.genStep.SeedPart, earlier = 0;
     for (int j = 0; j < i; j++) if (steps[j].genStep?.SeedPart == part) earlier++;
     Rand.PushState(Gen.HashCombineInt(seed, part + earlier));
-    try { if (pollutes) Pollute(def.genStep, map); else def.genStep.Generate(map, default); }
+    var scatterer = def.genStep as GenStep_Scatterer;
+    bool warned = scatterer?.warnOnFail ?? false;
+    if (def.genStep is GenStep_ScatterShrines) scatterer!.warnOnFail = false;   // a map without room for one is no news here
+    try {
+     if (pollutes) Pollute(def.genStep, map);
+     else if (def.genStep is GenStep_RocksFromGrid rocks) ScatterOres(rocks, map);
+     else if (def.genStep is GenStep_CaveHives) FindHives(map, result);
+     else def.genStep.Generate(map, default);
+    }
     catch (Exception e) { Log.Warning("[RimCoop] Map preview: step " + def.defName + " failed: " + e); }
     finally {
      Rand.PopState();
      // The step object belongs to the game: a step that failed half way must not keep its spots.
-     if (def.genStep is GenStep_Scatterer) (usedSpots.GetValue(def.genStep) as System.Collections.IList)?.Clear();
+     if (scatterer != null) { (usedSpots.GetValue(scatterer) as System.Collections.IList)?.Clear(); scatterer.warnOnFail = warned; }
     }
    }
    result.HasPollution = pollution;
@@ -183,10 +260,12 @@ internal static class TilePreview {
    MapGenerator.mapBeingGenerated = savedBeingGenerated;
    for (int i = 0; i < idCounters.Length; i++) idCounters[i].SetValue(ids, savedIds[i]);
    Rand.PopState();
+   gameInfo.startingTile = savedStart;
    Current.ProgramState = savedState;
    Generating = false;
    Running = null;
    Cleared.Clear();
+   Ores.Clear();
   }
   result.Millis = (float)watch.Elapsed.TotalMilliseconds;
   return result;
@@ -214,6 +293,9 @@ internal static class TilePreview {
   var stones = new Color32[pixels.Length];
   var dirt = new Color32[result.HasPollution ? pixels.Length : 0];
   result.Terrain = new TerrainDef?[pixels.Length]; result.Rock = new bool[pixels.Length];
+  var hidden = new Color32[pixels.Length];   // clear where nothing is hidden
+  result.Cave = new bool[pixels.Length]; result.Ore = new ThingDef?[pixels.Length];
+  if (result.HiveArea.Length == 0) result.HiveArea = new bool[pixels.Length];
   result.Stone = new ThingDef?[pixels.Length]; result.Dirty = new bool[pixels.Length];
   var elevation = MapGenerator.Elevation;
   var caves = MapGenerator.Caves;
@@ -224,7 +306,19 @@ internal static class TilePreview {
    float e = elevation?[c] ?? 0f;
    int index = c.z * size.x + c.x;
    result.Terrain[index] = map.terrainGrid.TerrainAt(c);
-   if (!waterTile && !Cleared.Contains(c) && e > 0.7f && (caves?[c] ?? 0f) <= 0f) { color = Color.Lerp(Mountain, MountainHigh, Mathf.InverseLerp(0.7f, 1.2f, e)); result.Mountain++; result.Rock[index] = true; kind = 4; }
+   if (!waterTile && !Cleared.Contains(c) && e > 0.7f) {
+    // A cave under the mountain is painted and counted as rock: only the cheat mode shows it.
+    color = Color.Lerp(Mountain, MountainHigh, Mathf.InverseLerp(0.7f, 1.2f, e));
+    result.Mountain++;
+    kind = 4;
+    if ((caves?[c] ?? 0f) <= 0f) result.Rock[index] = true;
+    else {
+     result.Cave[index] = true;
+     result.CaveCells++;
+     var floor = result.Terrain[index];
+     hidden[index] = result.HiveArea[index] && (c.x + c.z) % 3 == 0 ? HiveColor : floor != null && floor.IsWater ? ColorOf(floor) : CaveColor;
+    }
+   }
    else {
     var terrain = result.Terrain[index];
     color = terrain == null ? Color.black : ColorOf(terrain);
@@ -234,6 +328,12 @@ internal static class TilePreview {
     else if (fertility >= 0.95f) { result.Normal++; kind = 1; }
     else if (fertility > 0f) { result.Poor++; kind = 2; }
     else kind = 3;
+   }
+   if (!Cleared.Contains(c) && Ores.TryGetValue(c, out var ore)) {
+    result.Ore[index] = ore;
+    result.OreCells.TryGetValue(ore, out int found);
+    result.OreCells[ore] = found + 1;
+    hidden[index] = OreColor(ore);
    }
    pixels[index] = color;
    if (kind == 4) {
@@ -255,6 +355,7 @@ internal static class TilePreview {
   }
   result.Fertility = Picture(size, soil);
   result.Stones = Picture(size, stones);
+  result.Hidden = Picture(size, hidden);
   if (result.HasPollution) result.Pollution = Picture(size, dirt);
   return Picture(size, pixels);
  }
@@ -347,6 +448,63 @@ static class GeyserPatches {
  }
 }
 
+/// <summary>Ore on a preview map: the lump step looks for rock where the generator would have put it, and what it
+/// would place is written down. Nothing is spawned; the random numbers are the same.</summary>
+[HarmonyPatch]
+static class PreviewOrePatches {
+ delegate bool Near(GenStep_Scatterer step, IntVec3 c, float distance);
+ static readonly Near nearUsedSpot = AccessTools.MethodDelegate<Near>(AccessTools.Method(typeof(GenStep_Scatterer), "NearUsedSpot"));
+ static readonly Func<GenStep_Scatterer, Map, float> spacing = AccessTools.MethodDelegate<Func<GenStep_Scatterer, Map, float>>(AccessTools.Method(typeof(GenStep_Scatterer), "CalculateFinalMinSpacing"));
+
+ [HarmonyPatch(typeof(GenStep_ScatterLumpsMineable), "CanScatterAt"), HarmonyPrefix]
+ static bool CanScatter(GenStep_ScatterLumpsMineable __instance, IntVec3 c, Map map, ref bool __result) {
+  if (!TilePreview.Generating) return true;
+  __result = !nearUsedSpot(__instance, c, spacing(__instance, map)) && TilePreview.RockAt(c);
+  return false;
+ }
+
+ [HarmonyPatch(typeof(GenSpawn), nameof(GenSpawn.Spawn), typeof(ThingDef), typeof(IntVec3), typeof(Map), typeof(Rot4), typeof(WipeMode)), HarmonyPrefix]
+ static bool Spawn(ThingDef def, IntVec3 loc, Map map, ref Thing? __result) {
+  if (!TilePreview.Generating || map != MapGenerator.mapBeingGenerated || !TilePreview.IsOre(def)) return true;
+  TilePreview.DrawAsMade(def);
+  TilePreview.Ores[loc] = def;
+  __result = null;
+  return false;
+ }
+}
+
+/// <summary>The ancient danger on a preview map: the shrine step picks the place itself, the first one is written
+/// down and nothing is built. Building it would take random numbers, so the later ones are only counted.</summary>
+[HarmonyPatch(typeof(GenStep_ScatterShrines))]
+static class PreviewShrinePatches {
+ delegate bool CanScatterRuin(GenStep_ScatterRuinsSimple step, IntVec3 loc, Map map);
+ delegate bool CanPlace(GenStep_ScatterRuinsSimple step, CellRect rect, Map map);
+ static readonly CanScatterRuin ruinCanScatter = AccessTools.MethodDelegate<CanScatterRuin>(AccessTools.DeclaredMethod(typeof(GenStep_ScatterRuinsSimple), "CanScatterAt"), virtualCall: false);
+ static readonly CanPlace canPlace = AccessTools.MethodDelegate<CanPlace>(AccessTools.DeclaredMethod(typeof(GenStep_ScatterRuinsSimple), "CanPlaceAncientBuildingInRange"));
+ static readonly Func<GenStep_ScatterShrines, IntVec3, CellRect> rectAt = AccessTools.MethodDelegate<Func<GenStep_ScatterShrines, IntVec3, CellRect>>(AccessTools.DeclaredMethod(typeof(GenStep_ScatterShrines), "EffectiveRectAt"));
+
+ [HarmonyPatch("CanScatterAt"), HarmonyPrefix]
+ static bool CanScatter(GenStep_ScatterShrines __instance, IntVec3 c, Map map, ref bool __result) {
+  if (!TilePreview.Generating) return true;
+  __result = false;
+  if (!ruinCanScatter(__instance, c, map)) return false;
+  foreach (var d in GenAdj.AdjacentCellsAndInside) if ((c + d).InBounds(map) && TilePreview.RockAt(c + d)) { __result = true; break; }
+  return false;
+ }
+
+ [HarmonyPatch("ScatterAt"), HarmonyPrefix]
+ static bool Scatter(GenStep_ScatterShrines __instance, IntVec3 __0, Map map) {
+  if (!TilePreview.Generating || !(TilePreview.Running is TilePreview.Result result)) return true;
+  var rect = rectAt(__instance, __0);
+  // As the step itself: nothing is built at the map's edge or on unsuitable ground.
+  if (!rect.FullyContainedWithin(CellRect.WholeMap(map)) || !canPlace(__instance, rect, map)) return false;
+  if (result.Danger != null) { result.MoreDangers++; return false; }
+  result.Danger = rect;
+  MapGenerator.GetOrGenerateVar<List<CellRect>>("UsedRects").Add(rect);   // geysers keep away from it
+  return false;
+ }
+}
+
 /// <summary>The pollution step on a preview map: the mountains are not there as things, and polluting a cell must
 /// only mark it (the game also redraws the map and tells the water bodies).</summary>
 [HarmonyPatch(typeof(PollutionGrid))]
@@ -379,6 +537,7 @@ internal sealed class TilePreviewWindow : Window {
  float sideHeight;
  List<(string Header, List<(string Name, string Value)> Lines)>? about;
  float aboutAt;           // when the tile's description was last read
+ static bool showHidden;           // the cheat mode: off when the game starts, this player's own view, nothing shared
  static bool showGeysers;          // kept while the game runs: the player's own view, nothing shared
 
  const float Header = 62f, TabHeight = 30f, ToggleHeight = 28f, LegendHeight = 22f, NavHeight = 40f, PickHeight = 42f, SideWidth = 300f, Between = 14f;
@@ -451,6 +610,10 @@ internal sealed class TilePreviewWindow : Window {
   y += TabHeight + 6f;
   float toggleWidth = (side - 6f) / 2f;
   if (CoopUi.SecondaryButton(new Rect(inRect.x, y, toggleWidth, ToggleHeight), CoopUi.T(showGeysers ? "MapPreview.HideGeysers" : "MapPreview.ShowGeysers"))) showGeysers = !showGeysers;
+  var cheat = new Rect(inRect.x + toggleWidth + 6f, y, toggleWidth, ToggleHeight);
+  if (CoopUi.SecondaryButton(cheat, CoopUi.T(showHidden ? "MapPreview.CheatOn" : "MapPreview.CheatOff"))) showHidden = !showHidden;
+  if (showHidden) Widgets.DrawBoxSolid(new Rect(cheat.x, cheat.yMax - 3f, cheat.width, 3f), CoopUi.Warn);
+  TooltipHandler.TipRegion(cheat, CoopUi.T("MapPreview.CheatTip"));
   y += ToggleHeight + 6f;
   var frame = new Rect(inRect.x, y, side, side);
   var picture = frame.ContractedBy(6f);
@@ -463,6 +626,14 @@ internal sealed class TilePreviewWindow : Window {
   }
   else if (result!.Texture != null) {
    GUI.DrawTexture(picture, Painted(result), ScaleMode.ScaleToFit);
+   if (showHidden && result.Hidden != null) {
+    GUI.DrawTexture(picture, result.Hidden, ScaleMode.ScaleToFit);
+    if (result.Danger is CellRect danger) {
+     GUI.color = TilePreview.DangerColor;
+     Widgets.DrawBox(DangerRect(picture, result, danger), 2);
+     GUI.color = Color.white;
+    }
+   }
    if (showGeysers) Geysers(picture, result);
    UnderCursor(picture, result, painted);
   }
@@ -489,6 +660,7 @@ internal sealed class TilePreviewWindow : Window {
   float width = SideWidth - (scrolls ? 18f : 0f);
   var view = new Rect(0f, 0f, width, sideHeight);
   Widgets.BeginScrollView(list, ref sideScroll, view);
+  float top = showHidden && counted ? HiddenCard(width, result!) + 8f : 0f;
   y = Card(0f, width, CoopUi.T("MapPreview.CardMap"), new List<(string, string)> {
    (CoopUi.T("MapPreview.SoilRich"), Share(result?.Rich ?? 0)),
    (CoopUi.T("MapPreview.SoilNormal"), Share(result?.Normal ?? 0)),
@@ -497,7 +669,7 @@ internal sealed class TilePreviewWindow : Window {
    (CoopUi.T("MapPreview.Water"), Share(result?.Water ?? 0)),
    (CoopUi.T("MapPreview.Geysers"), counted ? result!.Geysers.Count.ToString() : "—"),
    (CoopUi.T("MapPreview.Size"), counted ? result!.Texture!.width + "×" + result.Texture.height : "—"),
-  }, 0f);
+  }, top);
   if (info != null) {
    // Some values follow the game's date (grazing, winter travel); once a second is enough.
    if (about == null || Time.realtimeSinceStartup - aboutAt > 1f) { about = About(tile, info); aboutAt = Time.realtimeSinceStartup; }
@@ -590,6 +762,51 @@ internal sealed class TilePreviewWindow : Window {
   return text.StartsWith("(") && text.EndsWith(")") ? text.Substring(1, text.Length - 2) : text;
  }
 
+ static Rect DangerRect(Rect picture, TilePreview.Result map, CellRect cells) {
+  var drawn = Drawn(picture, map, out float scale);
+  return new Rect(drawn.x + cells.minX * scale, drawn.yMax - (cells.maxZ + 1) * scale, cells.Width * scale, cells.Height * scale);
+ }
+
+ /// <summary>The cheat mode's card: the legend of the hidden places with how much there is of each. Returns its bottom.</summary>
+ static float HiddenCard(float cardWidth, TilePreview.Result map) {
+  var lines = new List<(Color Color, string Name, string Value)> {
+   (TilePreview.CaveColor, CoopUi.T("MapPreview.Caves"), map.CaveCells == 0 ? CoopUi.T("MapPreview.None") : CoopUi.T("MapPreview.CellCount", map.CaveCells)),
+  };
+  foreach (var e in map.OreCells.OrderByDescending(e => e.Value).ThenBy(e => e.Key.defName, StringComparer.Ordinal))
+   lines.Add((TilePreview.OreColor(e.Key), e.Key.LabelCap, CoopUi.T("MapPreview.CellCount", e.Value)));
+  lines.Add((TilePreview.DangerColor, CoopUi.T("MapPreview.Danger"), map.Danger == null ? CoopUi.T("MapPreview.NotExpected")
+   : map.MoreDangers > 0 ? CoopUi.T("MapPreview.DangerMore", map.MoreDangers) : "≈ 1"));
+  lines.Add((TilePreview.HiveColor, CoopUi.T("MapPreview.Hives"), map.Hives == 0 ? CoopUi.T("MapPreview.NotExpected") : CoopUi.T("MapPreview.UpTo", map.Hives)));
+  float width = cardWidth - 2f * CoopUi.CardPad;
+  string note = CoopUi.T("MapPreview.HiddenNote");
+  Text.Font = GameFont.Tiny;
+  float noteHeight = Text.CalcHeight(note, width);
+  Text.Font = GameFont.Small;
+  var card = new Rect(0f, 0f, cardWidth, CoopUi.CardHead + 4f + lines.Count * 22f + noteHeight + 10f);
+  CoopUi.Panel(card);
+  CoopUi.CardTitle(card, CoopUi.T("MapPreview.CardHidden"));
+  float y = CoopUi.CardHead + 4f;
+  foreach (var (color, name, value) in lines) {
+   var r = new Rect(CoopUi.CardPad, y, width, 22f);
+   float valueWidth = Text.CalcSize(value).x + 4f;
+   Widgets.DrawBoxSolid(new Rect(r.x, r.y + 6f, 10f, 10f), color);
+   GUI.color = CoopUi.Subtle;
+   Widgets.Label(new Rect(r.x + 16f, r.y, width - 16f - valueWidth, 22f), name.Truncate(width - 16f - valueWidth));
+   GUI.color = Color.white;
+   Text.Anchor = TextAnchor.UpperRight;
+   Widgets.Label(r, value);
+   Text.Anchor = TextAnchor.UpperLeft;
+   TooltipHandler.TipRegion(r, name + ": " + value);
+   y += 22f;
+  }
+  Text.Font = GameFont.Tiny;
+  GUI.color = CoopUi.Subtle;
+  Widgets.Label(new Rect(CoopUi.CardPad, y + 2f, width, noteHeight), note);
+  GUI.color = Color.white;
+  Text.Font = GameFont.Small;
+  return card.yMax;
+ }
+
  /// <summary>The picture of the chosen view; the plain terrain until the pollution has been spread.</summary>
  Texture2D Painted(TilePreview.Result map) => (painted switch {
   View.Soil => map.Fertility, View.Stone => map.Stones, View.Pollution => map.Pollution, _ => map.Texture,
@@ -658,11 +875,14 @@ internal sealed class TilePreviewWindow : Window {
   int cz = Mathf.Clamp((int)((drawn.yMax - mouse.y) / scale), 0, height - 1);
   int i = cz * width + cx;
   var terrain = map.Terrain[i];
-  string text = map.Rock[i] ? map.Stone[i]?.LabelCap.ToString() ?? CoopUi.T("MapPreview.Rock")
+  string text = showHidden && map.Ore[i] is ThingDef ore ? ore.LabelCap.ToString()
+   : showHidden && map.Cave[i] ? CoopUi.T(map.HiveArea[i] ? "MapPreview.CaveHives" : "MapPreview.Cave")
+   : map.Rock[i] || map.Cave[i] ? map.Stone[i]?.LabelCap.ToString() ?? CoopUi.T("MapPreview.Rock")
    : view == View.Pollution && map.HasPollution ? CoopUi.T(map.Dirty[i] ? "MapPreview.Polluted" : terrain?.canBePolluted == true ? "MapPreview.Clean" : "MapPreview.NeverPolluted")
    : terrain == null ? "—"
    : CoopUi.T("MapPreview.Cell", terrain.LabelCap, terrain.fertility.ToStringPercent());
   if (showGeysers && map.Geysers.Any(g => GeyserRect(drawn, scale, g).Contains(mouse))) text = ThingDefOf.SteamGeyser.LabelCap;
+  if (showHidden && map.Danger is CellRect danger && danger.Contains(new IntVec3(cx, 0, cz))) text = CoopUi.T("MapPreview.DangerHere");
   var box = new Rect(drawn.x + 6f, drawn.yMax - 32f, Mathf.Min(drawn.width - 12f, Text.CalcSize(text).x + 20f), 26f);
   Widgets.DrawBoxSolid(box, new Color(0f, 0f, 0f, 0.75f));
   Centered(box, text.Truncate(box.width - 8f), Color.white);
@@ -686,6 +906,7 @@ internal sealed class TilePreviewWindow : Window {
   if (result?.Fertility != null) UnityEngine.Object.Destroy(result.Fertility);
   if (result?.Stones != null) UnityEngine.Object.Destroy(result.Stones);
   if (result?.Pollution != null) UnityEngine.Object.Destroy(result.Pollution);
+  if (result?.Hidden != null) UnityEngine.Object.Destroy(result.Hidden);
   result = null;
  }
 }

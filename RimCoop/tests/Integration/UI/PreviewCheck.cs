@@ -12,7 +12,7 @@ namespace RimCoop {
 /// For an empty land tile next to the colony: previews of variants 0 and 3 must leave the game unchanged
 /// (Rand state, every UniqueIDsManager counter, maps, world objects) and differ from each other; then
 /// variant 3 is picked, a player settlement is founded there and its map generated the game's way, and the
-/// preview's rock, terrain and kinds of stone are compared with the map cell by cell.
+/// preview's rock, terrain, kinds of stone and ores are compared with the map cell by cell.
 /// Log lines: "[RimCoop QA PREVIEW] ..." and "[RimCoop QA PREVIEW DONE] PASS|FAIL".
 /// </summary>
 static class PreviewCheck {
@@ -178,7 +178,7 @@ static class PreviewCheck {
   RerolledMapSeeds.Get()!.Set(tile, variant);
   SettleUtility.AddNewHome(tile, Faction.OfPlayer);
   var map = GetOrGenerateMapUtility.GetOrGenerateMap(tile, Find.World.info.initialMapSize, null);
-  int stoneSame = 0, stoneCells = 0;
+  int stoneSame = 0, stoneCells = 0, oreSame = 0, oreReal = 0, oreShown = 0;
   int rockSame = 0, terrainSame = 0, terrainCells = 0, cells = 0, onlyPreviewRock = 0, onlyRealRock = 0;
   var confusions = new System.Collections.Generic.Dictionary<string, int>();
   foreach (var c in map.AllCells) {
@@ -188,6 +188,10 @@ static class PreviewCheck {
    bool rock = edifice?.def.building?.isNaturalRock == true && edifice.def.defName != "SolidIce";
    cells++;
    if (rock == shown.Rock[i]) rockSame++; else if (rock) onlyRealRock++; else onlyPreviewRock++;
+   // Ores of the cheat mode: every ore vein on the map must be named by the preview (structures may have removed some).
+   bool ore = edifice != null && TilePreview.IsOre(edifice.def);
+   if (ore) { oreReal++; if (edifice!.def == shown.Ore[i]) oreSame++; }
+   if (shown.Ore[i] != null) oreShown++;
    // The kind of stone: every plain rock wall (ores hide theirs) must be the stone the preview names.
    if (rock && shown.Rock[i] && !edifice!.def.building.isResourceRock) { stoneCells++; if (edifice.def == shown.Stone[i]) stoneSame++; }
    if (!rock && !shown.Rock[i]) {
@@ -200,7 +204,14 @@ static class PreviewCheck {
   Log.Message("[RimCoop QA PREVIEW]   rock only on the map " + onlyRealRock + ", only in the preview " + onlyPreviewRock + "; terrain map->preview: " + string.Join(", ", confusions.OrderByDescending(x => x.Value).Take(6).Select(x => x.Key + " " + x.Value)));
   float rockPct = 100f * rockSame / Math.Max(1, cells), terrainPct = 100f * terrainSame / Math.Max(1, terrainCells);
   float stonePct = stoneCells == 0 ? 100f : 100f * stoneSame / stoneCells;
-  ok &= rockPct >= 97f && terrainPct >= 90f && stonePct >= 99f;
+  float orePct = oreReal == 0 ? 100f : 100f * oreSame / oreReal;
+  ok &= rockPct >= 97f && terrainPct >= 90f && stonePct >= 99f && orePct >= 95f;
+  // The ancient danger and the hives are only expectations: written down, not judged.
+  var caskets = map.listerThings.ThingsOfDef(ThingDefOf.AncientCryptosleepCasket);
+  var hives = map.listerThings.ThingsOfDef(ThingDefOf.Hive);
+  Log.Message("[RimCoop QA PREVIEW]   hidden: ore cells map/preview " + oreReal + "/" + oreShown + ", same " + orePct.ToString("F1") + "%; ancient danger expected " + (shown.Danger?.ToString() ?? "none") + " +" + shown.MoreDangers
+   + ", caskets on the map " + caskets.Count + ", inside the expected place " + caskets.Count(t => shown.Danger?.Contains(t.Position) == true)
+   + "; hives expected up to " + shown.Hives + ", on the map " + hives.Count + ", in the marked caves " + hives.Count(t => shown.HiveArea[t.Position.z * map.Size.x + t.Position.x]));
   if (pictures++ < 2) SavePictures(tile, shown, map);
   Log.Message("[RimCoop QA PREVIEW] " + what + ": state unchanged " + unchanged + (unchanged ? "" : " (" + before + " -> " + after + ")") + ", ms " + p0.Millis.ToString("F0") + "/" + p3.Millis.ToString("F0")
    + ", variants differ in " + differ + " cells, rock matches " + rockPct.ToString("F1") + "%, terrain " + terrainPct.ToString("F1") + "%, stone " + stonePct.ToString("F1") + "% -> " + (ok ? "ok" : "BAD"));

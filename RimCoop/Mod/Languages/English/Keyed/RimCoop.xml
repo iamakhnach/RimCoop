@@ -420,6 +420,22 @@
   <RimCoop.MapPreview.Clean>Clean</RimCoop.MapPreview.Clean>
   <RimCoop.MapPreview.NeverPolluted>Never polluted</RimCoop.MapPreview.NeverPolluted>
   <RimCoop.MapPreview.PollutionApprox>Spots approximate</RimCoop.MapPreview.PollutionApprox>
+  <RimCoop.MapPreview.CheatOff>Cheat mode: off</RimCoop.MapPreview.CheatOff>
+  <RimCoop.MapPreview.CheatOn>Cheat mode: on</RimCoop.MapPreview.CheatOn>
+  <RimCoop.MapPreview.CheatTip>Shows what is hidden: ores, caves, the ancient danger and the caves where hives may appear. Only you see it; the map and the game do not change.</RimCoop.MapPreview.CheatTip>
+  <RimCoop.MapPreview.CardHidden>Hidden (cheat mode)</RimCoop.MapPreview.CardHidden>
+  <RimCoop.MapPreview.Caves>Caves</RimCoop.MapPreview.Caves>
+  <RimCoop.MapPreview.None>none</RimCoop.MapPreview.None>
+  <RimCoop.MapPreview.CellCount>{0} cells</RimCoop.MapPreview.CellCount>
+  <RimCoop.MapPreview.Danger>Ancient danger</RimCoop.MapPreview.Danger>
+  <RimCoop.MapPreview.DangerMore>≈ 1 and up to {0} more</RimCoop.MapPreview.DangerMore>
+  <RimCoop.MapPreview.NotExpected>not expected</RimCoop.MapPreview.NotExpected>
+  <RimCoop.MapPreview.Hives>Insect hives</RimCoop.MapPreview.Hives>
+  <RimCoop.MapPreview.UpTo>up to {0}</RimCoop.MapPreview.UpTo>
+  <RimCoop.MapPreview.HiddenNote>The ≈ sign: the place is approximate, ruins may move it. Where a second ancient danger goes is not known in advance. For hives, the caves where they may appear are marked. Structures may cover some of the ore.</RimCoop.MapPreview.HiddenNote>
+  <RimCoop.MapPreview.Cave>Cave</RimCoop.MapPreview.Cave>
+  <RimCoop.MapPreview.CaveHives>Cave, hives are possible here</RimCoop.MapPreview.CaveHives>
+  <RimCoop.MapPreview.DangerHere>Ancient danger (approximate place)</RimCoop.MapPreview.DangerHere>
   <RimCoop.MapPreview.SoilRich>Rich soil</RimCoop.MapPreview.SoilRich>
   <RimCoop.MapPreview.SoilNormal>Normal soil</RimCoop.MapPreview.SoilNormal>
   <RimCoop.MapPreview.SoilPoor>Poor soil</RimCoop.MapPreview.SoilPoor>

@@ -420,6 +420,22 @@
   <RimCoop.MapPreview.Clean>Чисто</RimCoop.MapPreview.Clean>
   <RimCoop.MapPreview.NeverPolluted>Не загрязняется</RimCoop.MapPreview.NeverPolluted>
   <RimCoop.MapPreview.PollutionApprox>Места примерные</RimCoop.MapPreview.PollutionApprox>
+  <RimCoop.MapPreview.CheatOff>Чит-режим: выкл.</RimCoop.MapPreview.CheatOff>
+  <RimCoop.MapPreview.CheatOn>Чит-режим: вкл.</RimCoop.MapPreview.CheatOn>
+  <RimCoop.MapPreview.CheatTip>Показывает скрытое: руды, пещеры, древнюю опасность и пещеры, где могут появиться ульи. Видно только вам, карта и игра не меняются.</RimCoop.MapPreview.CheatTip>
+  <RimCoop.MapPreview.CardHidden>Скрытое (чит-режим)</RimCoop.MapPreview.CardHidden>
+  <RimCoop.MapPreview.Caves>Пещеры</RimCoop.MapPreview.Caves>
+  <RimCoop.MapPreview.None>нет</RimCoop.MapPreview.None>
+  <RimCoop.MapPreview.CellCount>{0} кл.</RimCoop.MapPreview.CellCount>
+  <RimCoop.MapPreview.Danger>Древняя опасность</RimCoop.MapPreview.Danger>
+  <RimCoop.MapPreview.DangerMore>≈ 1 и ещё до {0}</RimCoop.MapPreview.DangerMore>
+  <RimCoop.MapPreview.NotExpected>не ожидается</RimCoop.MapPreview.NotExpected>
+  <RimCoop.MapPreview.Hives>Ульи насекомых</RimCoop.MapPreview.Hives>
+  <RimCoop.MapPreview.UpTo>до {0}</RimCoop.MapPreview.UpTo>
+  <RimCoop.MapPreview.HiddenNote>Знак ≈: место примерное, его могут сдвинуть руины. Где встанет вторая древняя опасность, заранее неизвестно. Для ульев отмечены пещеры, где они могут появиться. Постройки могут закрыть часть руды.</RimCoop.MapPreview.HiddenNote>
+  <RimCoop.MapPreview.Cave>Пещера</RimCoop.MapPreview.Cave>
+  <RimCoop.MapPreview.CaveHives>Пещера, здесь возможны ульи</RimCoop.MapPreview.CaveHives>
+  <RimCoop.MapPreview.DangerHere>Древняя опасность (место примерное)</RimCoop.MapPreview.DangerHere>
   <RimCoop.MapPreview.SoilRich>Богатая почва</RimCoop.MapPreview.SoilRich>
   <RimCoop.MapPreview.SoilNormal>Обычная почва</RimCoop.MapPreview.SoilNormal>
   <RimCoop.MapPreview.SoilPoor>Бедная почва</RimCoop.MapPreview.SoilPoor>
