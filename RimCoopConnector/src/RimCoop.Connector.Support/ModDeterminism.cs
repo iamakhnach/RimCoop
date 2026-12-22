@@ -67,6 +67,8 @@ internal static class ModDeterminism {
   Add(AccessTools.PropertyGetter(typeof(Environment), nameof(Environment.TickCount)), nameof(DeterminismShim.TickCount));
   // "Is this player looking here?" gates effects that draw from Verse.Rand in the mods' own code (gas vents, smoke, sparks).
   Add(AccessTools.PropertyGetter(typeof(WindowStack), nameof(WindowStack.AnyWindowAbsorbingAllInput)), nameof(DeterminismShim.AnyWindowAbsorbingAllInput));
+  // Where this player's camera is: another place on every computer (Alpha Memes picks where a prefab lands by it).
+  Add(AccessTools.PropertyGetter(typeof(CameraDriver), nameof(CameraDriver.MapPosition)), nameof(DeterminismShim.CameraMapPosition));
   Add(AccessTools.Method(typeof(GenView), nameof(GenView.ShouldSpawnMotesAt), new[] { typeof(Vector3), typeof(Map), typeof(bool) }), nameof(DeterminismShim.ShouldSpawnMotesAtPos));
   Add(AccessTools.Method(typeof(GenView), nameof(GenView.ShouldSpawnMotesAt), new[] { typeof(IntVec3), typeof(Map), typeof(bool) }), nameof(DeterminismShim.ShouldSpawnMotesAtCell));
   return map;
@@ -136,6 +138,9 @@ public static class DeterminismShim {
  static bool Shared => Session.InSimulation && UnityData.IsInMainThread && Current.Game != null && Session.LockstepControllingClock;
 
  internal static void Reset() => draws.Clear();
+
+ /// <summary>The camera's cell for the player watching; inside the simulation, the middle of the current map for everyone.</summary>
+ public static IntVec3 CameraMapPosition(CameraDriver camera, int site) => Shared && Find.CurrentMap != null ? Find.CurrentMap.Center : camera.MapPosition;
 
  internal static int StableHash(string s) { unchecked { uint h = 2166136261; foreach (char c in s) { h ^= c; h *= 16777619; } return (int)h; } }
 

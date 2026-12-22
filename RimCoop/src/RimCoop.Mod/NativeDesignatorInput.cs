@@ -5,6 +5,7 @@ using System.Reflection;
 using HarmonyLib;
 using RimCoop.Core;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace RimCoop {
@@ -150,8 +151,18 @@ static class NativeDesignatorInputPatch {
  // A paint or plan tool keeps the colour picked by this player in its own field: it travels with the command,
  // after the tool's key, or every computer would use the colour picked there.
  const char ColorMark = '\u001e';
- static FieldInfo? ColorField(Designator d) => AccessTools.Field(d.GetType(), "colorDef") is { } f && f.FieldType == typeof(ColorDef) ? f : null;
- static string WithColor(Designator d, string key) => ColorField(d) is { } f ? key + ColorMark + ((ColorDef?)f.GetValue(d))?.defName : key;
+ // A mod's paint tool with a free colour (Vanilla Gravship Expanded's vacuum roof) keeps a Color in "color".
+ static FieldInfo? ColorField(Designator d) =>
+  AccessTools.Field(d.GetType(), "colorDef") is { } f && f.FieldType == typeof(ColorDef) ? f
+  : d is DesignatorWithEyedropper && AccessTools.Field(d.GetType(), "color") is { } free && free.FieldType == typeof(Color) ? free : null;
+ static string WithColor(Designator d, string key) => ColorField(d) is not { } f ? key
+  : key + ColorMark + (f.FieldType == typeof(Color) ? ColorText((Color)f.GetValue(d)) : ((ColorDef?)f.GetValue(d))?.defName);
+ static string ColorText(Color c) => string.Join(",", new[] { c.r, c.g, c.b, c.a }.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
+ static object? ColorValue(FieldInfo field, string text) {
+  if (field.FieldType != typeof(Color)) return DefDatabase<ColorDef>.GetNamedSilentFail(text);
+  var parts = text.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+  return new Color(parts[0], parts[1], parts[2], parts[3]);
+ }
 
  /// <summary>UI state the designator reads: the selected zone (zone add/expand) or the selected allowed area.</summary>
  static int Context(Designator d) {
@@ -193,7 +204,7 @@ static class NativeDesignatorInputPatch {
   var previousColor = colorField?.GetValue(designator);
   try {
    if (place != null) placingRot(place) = new Rot4(c.Target & 3);
-   colorField?.SetValue(designator, DefDatabase<ColorDef>.GetNamedSilentFail(c.Def.Substring(mark + 1)));
+   colorField?.SetValue(designator, ColorValue(colorField, c.Def.Substring(mark + 1)));
    if (designator is Designator_ZoneAdd) {
     selector.ClearSelection();
     var zone = c.Target == 0 ? null : map.zoneManager.AllZones.FirstOrDefault(z => z.ID + 1 == c.Target);

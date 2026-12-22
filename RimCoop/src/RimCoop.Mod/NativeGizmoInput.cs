@@ -59,6 +59,10 @@ internal static class GizmoInput {
  /// <summary>A button whose action sends its own command (RimCoop Connector): pressed on this computer only.</summary>
  internal static void ForceLocal(Command c) => kinds[KeyOf(c)] = Kind.LocalUi;
 
+ /// <summary>Button types of mods that are never replayed: like the game's ability button, they open a cursor for this
+ /// player only, and what they end in is sent by the mod's own support (RimCoop Connector).</summary>
+ internal static readonly List<Type> LocalOnly = new List<Type>();
+
  internal static Kind Classify(Command c) {
   string key = KeyOf(c);
   if (kinds.TryGetValue(key, out var known)) return known;
@@ -147,10 +151,16 @@ internal static class GizmoInput {
  internal static readonly Dictionary<FloatMenu, Context> menus = new Dictionary<FloatMenu, Context>(new MenuEq());
 
  // ---- replay inside the simulation ----
- internal sealed class Replay { public int Option = -1; public string OptionLabel = ""; public LocalTargetInfo? Target; public RimWorld.Planet.GlobalTargetInfo? WorldTarget; public bool Used; public FloatMenu? Menu; }
+ internal sealed class Replay {
+  public int Option = -1; public string OptionLabel = ""; public LocalTargetInfo? Target; public RimWorld.Planet.GlobalTargetInfo? WorldTarget; public bool Used; public FloatMenu? Menu;
+  // A button that asks for a cell after the world target (artillery, a warpod): the cell already picked, or what to ask for.
+  public LocalTargetInfo? Cell; public bool CellUsed; public TargetingParameters? CellAsked;
+ }
  internal static Replay? Replaying;
+ /// <summary>Set while a menu option chosen after a world target runs: it may ask for the cell too.</summary>
+ internal static Replay? ChoosingAfterWorld;
 
- internal enum Op { Press = 0, Option = 1, Target = 2, WorldTarget = 3, WorldTargetOption = 4 }
+ internal enum Op { Press = 0, Option = 1, Target = 2, WorldTarget = 3, WorldTargetOption = 4, WorldThenCell = 5 }
 
  // ---- a world target whose choice opens a menu (pods or a shuttle sent to a settlement) ----
  // The replay captures that menu; the player who picked the target gets a copy of it, and the option
@@ -158,8 +168,25 @@ internal static class GizmoInput {
  sealed class Relay { public Context Ctx = null!; public string World = ""; public List<(string label, bool disabled)> Options = null!; }
  static readonly List<Relay> relays = new List<Relay>();
 
+ // ---- a cell asked after a world target ----
+ // The world target is picked on the map of the world first; only then does the button know which map to aim at. The
+ // replay notes that a cell is wanted, the player who picked the target gets the cursor, and the cell is sent as a
+ // second command that repeats the first choice and aims there.
+ sealed class Aim { public Context Ctx = null!; public string Label = ""; public TargetingParameters Parameters = null!; public RimWorld.Planet.GlobalTargetInfo World; }
+ static readonly List<Aim> aims = new List<Aim>();
+
+ static void FlushAims() {
+  if (aims.Count == 0) return;
+  var aim = aims[aims.Count - 1];
+  aims.Clear();
+  var map = aim.World.HasWorldObject && aim.World.WorldObject is RimWorld.Planet.MapParent parent ? parent.Map : aim.World.Map ?? Find.Maps.FirstOrDefault(m => m.Tile == aim.World.Tile);
+  if (map != null) CameraJumper.TryJump(map.Center, map);
+  Find.Targeter.BeginTargeting(aim.Parameters, t => Submit(aim.Ctx, Op.WorldThenCell, label: aim.Label, target: t));
+ }
+
  /// <summary>Called once per frame outside the simulation.</summary>
  internal static void FlushMenus() {
+  FlushAims();
   if (relays.Count == 0) return;
   foreach (var r in relays.ToList()) {
    var options = new List<FloatMenuOption>();
@@ -210,7 +237,7 @@ internal static class GizmoInput {
   string option = ctx.Key + "\u001f" + ctx.Occurrence + "\u001f" + ctx.Button + "\u001f" + label;
   // A menu choice or a picked target of a button that acts on every selected object (band nodes tuned together, several
   // trained animals sent to attack): the replay needs the same selection.
-  if ((op == Op.Option || op == Op.Target) && Find.Selector.NumSelected > 1) {
+  if ((op == Op.Option || op == Op.Target || op == Op.WorldThenCell) && Find.Selector.NumSelected > 1) {
    string selection = EncodeSelection(out bool whole);
    if (!whole || option.Length + selection.Length > 7800) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return; }
    option += "\u001f" + selection;
@@ -281,14 +308,25 @@ internal static class GizmoInput {
     replay.WorldTarget = chosenWorld; replay.Option = c.Value; replay.OptionLabel = wp.Length > 1 ? wp[1] : "";
     break;
    }
+   case Op.WorldThenCell: {
+    var wp = parts[3].Split('\u001d');
+    if (wp.Length != 4 || !WorldTargets.TryDecode(wp[0], out var aimed)) return "The target no longer exists";
+    replay.WorldTarget = aimed; replay.Option = int.Parse(wp[2]); replay.OptionLabel = wp[3];
+    if (c.Target > 0) { var thing = EditAddress.FindThing(c.Target); if (thing == null) return "The target no longer exists"; replay.Cell = new LocalTargetInfo(thing); }
+    else replay.Cell = new LocalTargetInfo(new IntVec3(c.X, 0, c.Z));
+    break;
+   }
   }
+  var op = (Op)c.Pawn;
+  // What the player chose first: a world target alone, or an option of the menu that the world target opened.
+  var first = op == Op.WorldThenCell ? (Op)int.Parse(parts[3].Split('\u001d')[1]) : op;
   Replaying = replay;
   try {
    var ev = new Event { type = EventType.MouseDown, button = button };
    command.ProcessInput(ev);
   } finally { Replaying = null; }
-  if ((Op)c.Pawn == Op.Option || (Op)c.Pawn == Op.WorldTargetOption) {
-   if ((Op)c.Pawn == Op.WorldTargetOption && !replay.Used) return "The button did not ask for a target on this peer";
+  if (first == Op.Option || first == Op.WorldTargetOption) {
+   if (first == Op.WorldTargetOption && !replay.Used) return "The button did not ask for a target on this peer";
    if (replay.Menu == null) return "The button's menu did not open on this peer";
    var options = NativeGizmoMenus.Options(replay.Menu);
    if (replay.OptionLabel.StartsWith(NativeGizmoMenus.KeyTag, StringComparison.Ordinal)) {
@@ -305,16 +343,31 @@ internal static class GizmoInput {
    if (replay.Option < 0 || replay.Option >= options.Count) return "The button's menu differs on this peer";
    var option = options[replay.Option];
    if (option.Disabled || option.action == null) return "This choice is no longer available";
-   option.Chosen(true, replay.Menu);
+   if (first == Op.WorldTargetOption) ChoosingAfterWorld = replay;
+   try { option.Chosen(true, replay.Menu); }
+   finally { ChoosingAfterWorld = null; }
+   AskCell(replay, c, key, occurrence, button, first, replay.Option, parts[3]);
   } else if (((Op)c.Pawn == Op.Target || (Op)c.Pawn == Op.WorldTarget) && !replay.Used) return "The button did not ask for a target on this peer";
-  else if ((Op)c.Pawn == Op.WorldTarget && replay.Menu != null) {
+  else if (first == Op.WorldTarget && replay.Menu != null) {
    if (Session.CurrentCommandScope != null && Session.IsLocalScope(Session.CurrentCommandScope))
     relays.Add(new Relay {
      Ctx = new Context { Owner = c.Def, Key = key, Occurrence = occurrence, Button = button }, World = parts[3],
      Options = NativeGizmoMenus.Options(replay.Menu).Select(o => (o.Label ?? "", o.Disabled || o.action == null)).ToList(),
     });
-  }
+  } else if (op == Op.WorldTarget) AskCell(replay, c, key, occurrence, button, first, -1, parts[3]);
+  if (op == Op.WorldThenCell && !replay.CellUsed) return "The button did not ask for a target on this peer";
   return null;
+ }
+
+ /// <summary>The player who sent a world target gets the cursor for the cell the button asked next.</summary>
+ static void AskCell(Replay replay, Intent c, string key, int occurrence, int button, Op first, int option, string chosen) {
+  if (replay.CellAsked == null || replay.Cell != null || replay.WorldTarget is not RimWorld.Planet.GlobalTargetInfo world) return;
+  if (Session.CurrentCommandScope == null || !Session.IsLocalScope(Session.CurrentCommandScope)) return;
+  var parts = chosen.Split('\u001d');
+  aims.Add(new Aim {
+   Ctx = new Context { Owner = c.Def, Key = key, Occurrence = occurrence, Button = button }, Parameters = replay.CellAsked, World = world,
+   Label = parts[0] + "\u001d" + (int)first + "\u001d" + option + "\u001d" + (parts.Length > 1 ? parts[1] : ""),
+  });
  }
 }
 
@@ -389,6 +442,7 @@ static class GizmoPressPatch {
   // Ability and attack buttons open a targeting cursor for this player only; the cast or attack they
   // end in is sent by AbilityInput / NativeMoveInputPatch.
   if (__instance is Command_Ability || __instance is Command_VerbTarget) return true;
+  if (GizmoInput.LocalOnly.Count > 0 && GizmoInput.LocalOnly.Exists(t => t.IsInstanceOfType(__instance))) return true;
   var ctx = GizmoInput.ContextFor(__instance, ev);
   if (ctx == null) return true;                     // not a button of a selected object (e.g. reverse designators)
   // One click on the grouped "link storage" button presses it once per selected building, and each press would
@@ -520,10 +574,16 @@ static class GizmoTargeterPatch {
  static IEnumerable<MethodBase> TargetMethods() =>
   AccessTools.GetDeclaredMethods(typeof(Targeter)).Where(m => m.Name == nameof(Targeter.BeginTargeting) && m.GetParameters().Any(p => p.ParameterType == typeof(Action<LocalTargetInfo>) && p.Name == "action"));
 
- static bool Prefix(ref Action<LocalTargetInfo> action) {
+ static bool Prefix(ref Action<LocalTargetInfo> action, object[] __args) {
   // A shared cheat that aims with the game's cursor ("Drop pod raid at location") gets the sender's cell instead.
   if (DevTools.CheatWindows != null) { DevTools.CheatAim = action; return false; }
-  var replay = GizmoInput.Replaying;
+  var replay = GizmoInput.Replaying ?? GizmoInput.ChoosingAfterWorld;
+  if (replay != null && replay.WorldTarget != null) {
+   if (replay.Cell is LocalTargetInfo cell) {
+    if (!replay.CellUsed && action != null) { replay.CellUsed = true; action(cell); }
+   } else replay.CellAsked = __args.OfType<TargetingParameters>().FirstOrDefault();
+   return false;
+  }
   if (replay != null) {
    // The action may open the cursor again: a seed or a sapling aimed at a cell it cannot grow on. Giving the same
    // cell once more would repeat that without end and crash every peer.
