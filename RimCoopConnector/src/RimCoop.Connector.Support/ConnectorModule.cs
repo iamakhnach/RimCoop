@@ -72,6 +72,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(CombatExtendedSupport.PackageId)) CombatExtendedSupport.Register();
   if (ModSupport.Active(ModFixes.VehicleFramework)) VehicleTargeting.Register();
   if (ModSupport.Active(FortifiedSupport.PackageId)) FortifiedSupport.Register();
+  if (ModSupport.Active(AncotSupport.PackageId)) AncotLandingSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
   ModWaveWindows.Register();
