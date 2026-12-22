@@ -1304,6 +1304,12 @@ internal static class QaFeatures {
     var invoker = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
     GenSpawn.Spawn(invoker, FreeCell(near, 1, 1, 15f, 2f), Map);
     ids["psyInvoker"] = invoker.thingIDNumber;
+    // The rituals cost bioferrite (blood rain 70), and the game refuses to begin one without it.
+    for (int i = 0; i < 2; i++) {
+     var bioferrite = SpawnNear(ThingDefOf.Bioferrite, null, near, null);
+     bioferrite.stackCount = bioferrite.def.stackLimit;
+     bioferrite.SetForbidden(false, false);
+    }
     return null;
    }
    case "gauranlen": {
