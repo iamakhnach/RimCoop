@@ -586,6 +586,7 @@ internal static class EditState {
     if (c.maxTotal < 0 && c.maxMales < 0 && c.maxMalesYoung < 0 && c.maxFemales < 0 && c.maxFemalesYoung < 0 && !c.allowSlaughterPregnant && !c.allowSlaughterBonded) continue;
     yield return (m + "slaughter." + c.animal.defName, c.maxTotal + "," + c.maxMales + "," + c.maxMalesYoung + "," + c.maxFemales + "," + c.maxFemalesYoung + "," + c.allowSlaughterPregnant + "," + c.allowSlaughterBonded);
    }
+   foreach (var held in LocalEditWatcher.Held(map).OrderBy(p => p.thingIDNumber)) yield return (m + "held." + held.thingIDNumber, ((int)held.playerSettings.medCare).ToString());
    foreach (var p in map.mapPawns.AllPawns.Where(p => p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer).OrderBy(p => p.thingIDNumber)) {
     var sb = new StringBuilder();
     if (p.playerSettings is Pawn_PlayerSettings s) {

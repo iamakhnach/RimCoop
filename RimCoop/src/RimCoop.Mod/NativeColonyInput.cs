@@ -317,7 +317,13 @@ internal static class LocalEditWatcher {
 
  internal static void Clear() { FieldWatcher.Clear(); pawns.Clear(); zones.Clear(); manualPriorities = null; playSettings.Clear(); recordedGame = null; lastInput = nextIdleScan = 0f; }
 
- static IEnumerable<Pawn> Watched(Map map) => map.mapPawns.AllPawnsSpawned.Where(p => p.playerSettings != null && (p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer));
+ static IEnumerable<Pawn> Watched(Map map) => map.mapPawns.AllPawnsSpawned.Where(p => p.playerSettings != null && (p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer))
+  .Concat(Held(map));
+
+ /// <summary>Entities on holding platforms: not spawned themselves, and their tab sets their medical care.</summary>
+ internal static IEnumerable<Pawn> Held(Map map) => ModsConfig.AnomalyActive
+  ? map.listerThings.ThingsInGroup(ThingRequestGroup.EntityHolder).OfType<Building_HoldingPlatform>().Select(h => h.HeldPawn).Where(p => p != null && p.playerSettings != null)
+  : Enumerable.Empty<Pawn>();
 
  /// <summary>Records the shared state; called right after a batch is applied.</summary>
  internal static void Record() {
@@ -354,7 +360,7 @@ internal static class LocalEditWatcher {
    var p = entry.Key; var s = entry.Value;
    // A map can be removed while the Game instance stays the same. Thing.Map/Spawned read the
    // global map list by index, so confirm the recorded map is still present before using them.
-   if (!maps.Contains(s.Map) || p.Destroyed || !p.Spawned || p.Map != s.Map || p.playerSettings == null) continue;
+   if (!maps.Contains(s.Map) || p.Destroyed || p.MapHeld != s.Map || p.playerSettings == null) continue;
    var ps = p.playerSettings; string map = ColonyInput.MapOf(s.Map);
    if ((int)ps.medCare != s.Medical) { int wanted = (int)ps.medCare; ps.medCare = (MedicalCareCategory)s.Medical; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted, value: (int)PawnPolicyAction.Medical, mapId: map); }
    if ((int)ps.hostilityResponse != s.Hostility) { int wanted = (int)ps.hostilityResponse; ps.hostilityResponse = (HostilityResponseMode)s.Hostility; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted, value: (int)PawnPolicyAction.Hostility, mapId: map); }

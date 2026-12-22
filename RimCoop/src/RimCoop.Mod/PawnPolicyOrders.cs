@@ -21,6 +21,8 @@ public static class PawnPolicyOrders {
   }var all=All().ToList();tokens.Retain(all);foreach(var p in all)s.Choices.Add(new PolicyChoiceView{Key=Key(p),Label=p.label??"Unnamed policy",Kind=(byte)(p is FoodPolicy?0:p is ApparelPolicy?1:2)});return s;
  }
  public static string? Apply(Intent c,Map map){
+  var held=LocalEditWatcher.Held(map).FirstOrDefault(x=>x.thingIDNumber==c.Pawn);
+  if(held!=null){if((PawnPolicyAction)c.Value!=PawnPolicyAction.Medical||c.X<0||c.X>4)return "Medical care setting unavailable";held.playerSettings.medCare=(MedicalCareCategory)c.X;return null;}
   var p=map.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.thingIDNumber==c.Pawn);if(p==null||!Eligible(p))return "Pawn no longer controlled or hosted by colony";
   var op=(PawnPolicyAction)c.Value;bool own=p.IsColonistPlayerControlled;
   if(op==PawnPolicyAction.Medical){if(!Medical(p)||c.X<0||c.X>4)return "Medical care setting unavailable";p.playerSettings.medCare=(MedicalCareCategory)c.X;return null;}
