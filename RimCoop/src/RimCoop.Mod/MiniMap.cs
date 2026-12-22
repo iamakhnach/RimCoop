@@ -32,6 +32,9 @@ internal static class MiniMap {
  static RimCoopSettings Settings => RimCoopSettings.Current;
  internal static bool Wanted => Settings.showMiniMap && CoopChat.Active && Find.CurrentMap != null && !WorldRendererUtility.WorldSelected;
 
+ /// <summary>Whether the minimap's own list of players is on the screen now.</summary>
+ internal static bool ListsPlayers => Wanted && Settings.mmPlayers && !Settings.miniMapCollapsed && !Settings.miniMapBare && Session.Players.Count > 0;
+
  // ---- the picture of the ground ----
 
  static Texture2D? picture;
@@ -835,7 +838,7 @@ static bool Button(Rect r, string label, string tip) {
    var ev = Event.current;
    if (ev.type == EventType.MouseDown && Mouse.IsOver(row)) {
     if (ev.button == 1) follow = followed ? -1 : c.Color;
-    else if (ev.button == 0) { follow = -1; if (!c.World && map != null) CameraJumper.TryJump(new GlobalTargetInfo(new IntVec3((int)c.CamX, 0, (int)c.CamZ), map)); }
+    else if (ev.button == 0) { follow = -1; CoopCursorsUi.Jump(c); }
     ev.Use();
    }
   }

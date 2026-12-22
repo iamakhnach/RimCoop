@@ -199,7 +199,8 @@ internal static class CoopCursorsUi {
    Vector2 screen = new Vector3(shown.x, 0f, shown.y).MapToUIPosition();
    Dot(screen, color, c.Name, PlacementPreview.NamePosition(c));
   }
-  if (RimCoopSettings.Current.showPlayerStrip) Strip(cursors, TopY);
+  // The minimap's list has the same names: the strip is only for when that list is not on the screen.
+  if (RimCoopSettings.Current.showPlayerStrip && !MiniMap.ListsPlayers) Strip(cursors, TopY);
  }
 
  /// <summary>On the world map: other players' cursors (the tile they point at) and their selected world objects.</summary>
@@ -294,7 +295,7 @@ internal static class CoopCursorsUi {
   Text.Font = GameFont.Small;
  }
 
- static void Jump(CursorInfo c) {
+ internal static void Jump(CursorInfo c) {
   if (c.World) {
    if (c.Tile >= 0) CameraJumper.TryJump(new GlobalTargetInfo(new PlanetTile(c.Tile, c.Layer)));
    else CameraJumper.TryShowWorld();

@@ -592,7 +592,7 @@
   <RimCoop.Settings.ShowCursors>Show other players' cursors</RimCoop.Settings.ShowCursors>
   <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, a frame around what they have selected and the outline of what they are placing. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
   <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>
-  <RimCoop.Settings.ShowStripTip>Names in the top right corner; click one to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.ShowStripTip>Names in the top right corner while the list of players under the minimap is not on the screen: the minimap is off, collapsed, or the planet is open. Click a name to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
   <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
   <RimCoop.Log.Title>RimCoop console</RimCoop.Log.Title>
