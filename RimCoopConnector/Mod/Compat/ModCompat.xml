@@ -758,8 +758,8 @@
   </mod>
   <mod packageId="ferny.TriumphantResearch" steamId="3647618250" status="CodeOnly">
     <name>Triumphant Research</name>
-    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">«Отложить окна» и отмена действуют у всех игроков. Окно мода не ставит общую игру на паузу. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Snoozing the research windows and cancelling it apply to all players. The mod's window does not pause the shared game. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="A3I.Mods.VRPQ" steamId="3194207768" status="Limited">
     <name>Vanilla Research Panel - Queue</name>

@@ -62,6 +62,7 @@
 | Choose Where To Land | 3537970831 | Выбор места не открывается, капсулы и шаттлы садятся рядом с колонией |
 | Prisoner Management Panel | 3523828989 | Окна мода у гостей только для просмотра |
 | Character Editor | 1874644848 | На создании колонии правит только хост; в игре любой игрок правит черновик пешки, по «Готово» пауза и перенос отличий у всех без загрузки. В игре черновики ещё не проверялись |
+| Triumphant Research | 3647618250 | Откладывание окон общее; в игре не запускалось |
 
 ## Моды из каталога синхронизации Connector и без отдельной поддержки
 
@@ -142,7 +143,7 @@ Multiplayer Compatibility не нужна: списки того, что син�
 
 ### По коду замечаний нет («✓?»)
 
-[ARY] Automatic Stump Chopping [1.5 to 1.7], [RH2] CPERS: Arrest Here! (1.6), Achtung!, Auto-Cut Blight - 1.6 (1.6), Auto-repair On, Automatic Night Owl, Compact Work Tab (Continued), DragSelect, Easy Upgrades (Continued), Holsters, Mad Skills (1.6), Outfit Stands Plus, Snap Out! (1.6), Sun Lamp Auto-Basins (1.6), Work History (1.6), Biotech for Gravship, Food Poisoning Stack Fix (Continued), Gas Traps And Shells (1.6), Need Bar Overflow, Real Goblin Patches (1.6), Realistic Rooms Rewritten (1.6), Rim-Gnoblins (1.6), RimWeed (1.6), Superhero Genes - Base, Vanilla Outposts Expanded - Factory Add-On (1.6), Wolfein Race, [NL] Facial Animation - WIP, [Og] Immersive Filter, Architect Icons, Battery Indicator (1.6), Damage Indicators [1.7], Dev In Your Language (1.6), FSharp.Core (1.6), Graphics Settings, Health Display, Letter stack cleaner, Mod Error Checker (1.6), Muzzle Flash, Research Icons, Show Me Your Hands, Trait Rarity Colors, Triumphant Research, Yayo's Animation (Continued) (1.6), Save Our Ship - Translation & Addons (1.6).
+[ARY] Automatic Stump Chopping [1.5 to 1.7], [RH2] CPERS: Arrest Here! (1.6), Achtung!, Auto-Cut Blight - 1.6 (1.6), Auto-repair On, Automatic Night Owl, Compact Work Tab (Continued), DragSelect, Easy Upgrades (Continued), Holsters, Mad Skills (1.6), Outfit Stands Plus, Snap Out! (1.6), Sun Lamp Auto-Basins (1.6), Work History (1.6), Biotech for Gravship, Food Poisoning Stack Fix (Continued), Gas Traps And Shells (1.6), Need Bar Overflow, Real Goblin Patches (1.6), Realistic Rooms Rewritten (1.6), Rim-Gnoblins (1.6), RimWeed (1.6), Superhero Genes - Base, Vanilla Outposts Expanded - Factory Add-On (1.6), Wolfein Race, [NL] Facial Animation - WIP, [Og] Immersive Filter, Architect Icons, Battery Indicator (1.6), Damage Indicators [1.7], Dev In Your Language (1.6), FSharp.Core (1.6), Graphics Settings, Health Display, Letter stack cleaner, Mod Error Checker (1.6), Muzzle Flash, Research Icons, Show Me Your Hands, Trait Rarity Colors, Yayo's Animation (Continued) (1.6), Save Our Ship - Translation & Addons (1.6).
 
 Старый Damage Indicators (942369931) без `packageId` отметки не получил: берите Damage Indicators [1.7].
 
