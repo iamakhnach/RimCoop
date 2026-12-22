@@ -143,32 +143,41 @@ internal static class TransferSync {
   var transferables = fcTransferables(dialog);
   var pawns = TransferableUtility.GetPawnsFromTransferables(transferables);
   if (!(bool)fcCheck.Invoke(dialog, new object[] { pawns })) return false;
+  return Send(DialogSync.Op.FormCaravan, fcMap(dialog), reform ? 1 : 0, CaravanOption(dialog));
+ }
+
+ /// <summary>Everything chosen in the caravan window, as text. BuildCaravan makes the same window again from it.</summary>
+ internal static string CaravanOption(Dialog_FormCaravan dialog) {
   var meeting = fcMeeting(dialog);
-  string option = (fcReform(dialog) ? "1" : "0") + "|" + (fcAboutToBeRemoved(dialog) ? "1" : "0") + "|"
+  return (fcReform(dialog) ? "1" : "0") + "|" + (fcAboutToBeRemoved(dialog) ? "1" : "0") + "|"
    + (meeting.IsValid ? meeting.x.ToString(CultureInfo.InvariantCulture) + "," + meeting.z.ToString(CultureInfo.InvariantCulture) : "-") + "|"
-   + Tile(fcDestination(dialog)) + "|" + Tile(fcStart(dialog)) + "|" + Counts(transferables);
-  return Send(DialogSync.Op.FormCaravan, fcMap(dialog), reform ? 1 : 0, option);
+   + Tile(fcDestination(dialog)) + "|" + Tile(fcStart(dialog)) + "|" + Counts(fcTransferables(dialog));
  }
 
  internal static string? ApplyCaravan(Intent c) {
   var map = Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == c.Map);
   if (map == null) return "Map no longer exists";
-  var parts = (c.Option ?? "").Split('|');
+  var error = BuildCaravan(map, c.Option ?? "", out var dialog);
+  if (error != null) return error;
+  Replaying = true;
+  try { return (bool)(c.X == 1 ? fcReformCaravan : fcSend).Invoke(dialog, null) ? null : "The caravan could not be formed"; }
+  finally { Replaying = false; }
+ }
+
+ internal static string? BuildCaravan(Map map, string option, out Dialog_FormCaravan dialog) {
+  dialog = null!;
+  var parts = option.Split('|');
   if (parts.Length != 6) return "Invalid value";
   IntVec3? meeting = null;
   if (parts[2] != "-") {
    var xz = parts[2].Split(',');
    if (xz.Length == 2 && int.TryParse(xz[0], out int mx) && int.TryParse(xz[1], out int mz)) meeting = new IntVec3(mx, 0, mz);
   }
-  var dialog = new Dialog_FormCaravan(map, parts[0] == "1", null, parts[1] == "1", meeting);
+  dialog = new Dialog_FormCaravan(map, parts[0] == "1", null, parts[1] == "1", meeting);
   fcDestination(dialog) = Tile(parts[3]);
   fcStart(dialog) = Tile(parts[4]);
   fcRecache.Invoke(dialog, null);
-  var error = SetCounts(fcTransferables(dialog), parts[5]);
-  if (error != null) return error;
-  Replaying = true;
-  try { return (bool)(c.X == 1 ? fcReformCaravan : fcSend).Invoke(dialog, null) ? null : "The caravan could not be formed"; }
-  finally { Replaying = false; }
+  return SetCounts(fcTransferables(dialog), parts[5]);
  }
 }
 
