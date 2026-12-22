@@ -149,10 +149,10 @@
     <note lang="Russian">Поддерживается (RimCoop 0.24): System.Random в расчёте приоритета стройки с 0.20 берёт числа из общего потока, а статические кэши мода (приоритеты клеток, счётчик за тик) RimCoop очищает при каждой загрузке игры, чтобы у хоста и гостей они начинались одинаково. В кооп-прогоне QA (хост и гость, 12 модов) загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
     <note lang="English">Supported (RimCoop 0.24): System.Random in the construction priority draws from the shared stream since 0.20, and RimCoop clears the mod's static caches (cell priorities, per-tick counter) on every game load so they start the same for the host and guests. Loads in the co-op QA run (host and guest, 12 mods), the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
-  <mod packageId="MemeGoddess.RunAndGun" steamId="3562365100" status="NeedsWork">
+  <mod packageId="MemeGoddess.RunAndGun" steamId="3562365100" status="Limited">
     <name>RunAndGun - Continued</name>
-    <note lang="Russian">Будут ли враги стрелять при бегстве, решает UnityEngine.Random — рассинхрон в боях с отступлением. Переключатель «стрелять на ходу» синхронизируется.</note>
-    <note lang="English">Whether fleeing enemies shoot is decided by UnityEngine.Random: desync in fights where enemies flee. The "run and gun" toggle is synchronized.</note>
+    <note lang="Russian">Поддерживается (RimCoop 0.89): случайный выбор, стрелять ли врагам при бегстве, берётся из общего потока, переключатель «стрелять на ходу» синхронизируется, пауза очереди на бегу сохраняется. Проверено вдвоём на одном Mac на RimCoop 0.89.0 под 1.7. Не проверены: два компьютера по сети, Windows, нажатие кнопки мышью, бегство своих колонистов, разные настройки мода (должны совпадать), Combat Extended и Dual Wield.</note>
+    <note lang="English">Supported (RimCoop 0.89): the random choice whether fleeing enemies shoot comes from the shared stream, the "run and gun" toggle is synchronized, the pause of a burst fired on the move is saved. Checked with two players on one Mac on RimCoop 0.89.0, RimWorld 1.7. Not checked: two computers over a network, Windows, pressing the button with the mouse, your own colonists fleeing, different mod settings (they must match), Combat Extended and Dual Wield.</note>
   </mod>
   <mod packageId="Fuu.BloodAnimations" steamId="3228047321" status="CodeOnly">
     <name>Blood Animations</name>
