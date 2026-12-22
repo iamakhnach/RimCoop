@@ -747,6 +747,7 @@
   <RimCoop.Msg.TheArrivalOptionIsNoLonger_7fbb>Вариант прибытия больше недоступен</RimCoop.Msg.TheArrivalOptionIsNoLonger_7fbb>
   <RimCoop.Msg.TheTransportCouldNotLaunch_bdf2>Транспорт не удалось запустить</RimCoop.Msg.TheTransportCouldNotLaunch_bdf2>
   <RimCoop.Msg.TheCaravanMovedOrIsNo_dc18>Караван ушёл или больше недоступен</RimCoop.Msg.TheCaravanMovedOrIsNo_dc18>
+  <RimCoop.Msg.ASettlementCannotBeFoundedOn_34bd>На этой клетке нельзя основать поселение</RimCoop.Msg.ASettlementCannotBeFoundedOn_34bd>
   <RimCoop.Msg.TheCaravanCannotCampHere_275d>Караван не может разбить здесь лагерь</RimCoop.Msg.TheCaravanCannotCampHere_275d>
   <RimCoop.Msg.ThisTransportArrivalOptionCannotBe_1374>Этот вариант прибытия транспорта нельзя синхронизировать</RimCoop.Msg.ThisTransportArrivalOptionCannotBe_1374>
   <RimCoop.Msg.TheThingToInstallIsNo_99f1>Вещи для установки больше нет на этой карте</RimCoop.Msg.TheThingToInstallIsNo_99f1>

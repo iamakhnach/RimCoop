@@ -771,6 +771,7 @@ M=[
 ("The arrival option is no longer available","Вариант прибытия больше недоступен"),
 ("The transport could not launch","Транспорт не удалось запустить"),
 ("The caravan moved or is no longer available","Караван ушёл или больше недоступен"),
+("A settlement cannot be founded on this tile","На этой клетке нельзя основать поселение"),
 ("The caravan cannot camp here","Караван не может разбить здесь лагерь"),
 ("This transport arrival option cannot be synchronized","Этот вариант прибытия транспорта нельзя синхронизировать"),
 ("The thing to install is no longer on this map","Вещи для установки больше нет на этой карте"),

@@ -35,7 +35,8 @@ internal static class SharedCalls {
 
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void SettleCaravan(Caravan caravan, PlanetTile tile) {
-  if (!caravan.IsPlayerControlled || caravan.Tile != tile || !TileFinder.IsValidTileForNewSettlement(tile)) throw new Refused("The caravan moved or is no longer available");
+  if (!caravan.IsPlayerControlled || caravan.Tile != tile) throw new Refused("The caravan moved or is no longer available");
+  if (!TileFinder.IsValidTileForNewSettlement(tile)) throw new Refused("A settlement cannot be founded on this tile");
   SettleInEmptyTileUtility.Settle(caravan);
  }
 
