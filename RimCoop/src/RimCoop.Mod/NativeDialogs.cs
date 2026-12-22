@@ -242,7 +242,13 @@ internal static class DialogSync {
  internal static void SubmitChat(string text) => Submit(Op.Chat, 0, text, def: Decisions.PlayerName);
  internal static void SubmitPing(Map map, IntVec3 cell) => Session.SubmitLockstep(ActionKind.Dialog, 0, cell.x, cell.z, value: (int)Op.Ping, def: Decisions.PlayerName, mapId: map.uniqueID.ToString(), option: "");
  internal static void SubmitLetterRemove(Letter letter) => Submit(Op.LetterRemove, letter.ID, "");
- internal static void SubmitQuestAccept(Quest quest, Pawn? by) => Submit(Op.QuestAccept, quest.id, "", by?.thingIDNumber ?? 0);
+ /// <summary>The reward the player chose a moment ago, by quest: it travels with the acceptance.</summary>
+ internal static readonly Dictionary<int, string> RewardChoices = new Dictionary<int, string>();
+ internal static void SubmitQuestAccept(Quest quest, Pawn? by) {
+  RewardChoices.TryGetValue(quest.id, out var reward);
+  RewardChoices.Remove(quest.id);
+  Submit(Op.QuestAccept, quest.id, reward ?? "", by?.thingIDNumber ?? 0);
+ }
  internal static void SubmitQuestDismiss(Quest quest, bool dismissed) => Submit(Op.QuestDismiss, quest.id, dismissed ? "1" : "0");
  /// <param name="decision">The name answers a decision of the colony (the first answer counts).</param>
  internal static void SubmitName(string dialogType, string target, bool second, string name, bool decision) => Submit(Op.Name, second ? 1 : 0, name, def: dialogType, stuff: target, x: decision ? 1 : 0);
@@ -331,6 +337,12 @@ internal static class DialogSync {
     if (quest == null) return "This quest no longer exists";
     if (quest.State != QuestState.NotYetAccepted) return "This quest was already answered";
     var by = c.Pawn > 0 ? EditAddress.FindThing(c.Pawn) as Pawn : null;
+    if (!string.IsNullOrEmpty(c.Option)) {
+     var numbers = c.Option.Split(',');
+     var parts = quest.PartsListForReading.OfType<QuestPart_Choice>().ToList();
+     if (numbers.Length != 2 || !int.TryParse(numbers[0], out int part) || !int.TryParse(numbers[1], out int choice) || part < 0 || part >= parts.Count || choice < 0 || choice >= parts[part].choices.Count) return "This choice is no longer available";
+     parts[part].Choose(parts[part].choices[choice]);
+    }
     quest.Accept(by);
     return null;
    }
@@ -579,6 +591,19 @@ static class LetterHidePatch {
   var list = letters(__instance);
   var added = list.Where(l => !__state.Contains(l)).ToList();
   list.Clear(); list.AddRange(__state); list.AddRange(added);
+ }
+}
+
+/// <summary>The quests tab picks the reward (QuestPart_Choice.Choose removes the other ones) and then accepts. The
+/// acceptance is a command, so the choice must travel with it: chosen here alone, every other peer took the first reward.</summary>
+[HarmonyPatch(typeof(QuestPart_Choice), nameof(QuestPart_Choice.Choose))]
+static class QuestRewardChoicePatch {
+ static bool Prefix(QuestPart_Choice __instance, QuestPart_Choice.Choice choice) {
+  var quest = __instance.quest;
+  if (!DialogSync.Active || quest == null || quest.State != QuestState.NotYetAccepted) return true;
+  int part = quest.PartsListForReading.OfType<QuestPart_Choice>().ToList().IndexOf(__instance);
+  DialogSync.RewardChoices[quest.id] = part + "," + __instance.choices.IndexOf(choice);
+  return false;
  }
 }
 
