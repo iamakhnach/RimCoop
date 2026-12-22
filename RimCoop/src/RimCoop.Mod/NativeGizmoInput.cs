@@ -67,8 +67,9 @@ internal static class GizmoInput {
   if (action != null) bodies.Add(action.Method);
   var own = c.GetType().GetMethod("ProcessInput", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
   if (own != null && own.DeclaringType != typeof(Command) && own.DeclaringType != typeof(Command_Action) && own.DeclaringType != typeof(Command_Toggle)) bodies.Add(own);
-  bool ui = false, selection = false;
-  foreach (var body in bodies) Scan(body, 0, ref ui, ref selection, new HashSet<MethodBase>());
+  var found = new Found();
+  foreach (var body in bodies) Scan(body, 0, found);
+  bool ui = found.OnlyUi, selection = found.Selection;
   // The game's own "DEV: Extinguish" / "DEV: Destroy" on any thing end in Thing.Destroy, which deselects the thing:
   // that looks like a UI button to the scan, so the press ran on the presser's copy only (fires vanished only on the
   // host, tick-8400 desync of 4 December). They change the world, so they are always replayed.
@@ -76,6 +77,8 @@ internal static class GizmoInput {
   // The storage buttons read the selection while they are built (into a list their action uses), not in the action:
   // without it the replay sees one selected building and refuses to link ("select two or more").
   if (action != null && action.Method.DeclaringType?.DeclaringType == typeof(StorageGroupUtility)) selection = true;
+  // These finish on this computer (their confirmation too), and the resulting call is the shared order: SharedCalls.
+  if (SharedCalls.OwnsButton(c)) { ui = true; selection = false; }
   var kind = ui ? Kind.LocalUi : selection ? Kind.Unsupported : Kind.Replay;
   kinds[key] = kind;
 #if RIMCOOP_QA
@@ -90,9 +93,9 @@ internal static class GizmoInput {
  internal static bool OpensUi(Delegate action) {
   var m = action.Method;
   if (uiDelegates.TryGetValue(m, out bool known)) return known;
-  bool ui = false, selection = false;
-  Scan(m, 0, ref ui, ref selection, new HashSet<MethodBase>());
-  return uiDelegates[m] = ui;
+  var found = new Found();
+  Scan(m, 0, found);
+  return uiDelegates[m] = found.OnlyUi;
  }
 
  static readonly HashSet<string> UiTypes = new HashSet<string>(StringComparer.Ordinal) {
@@ -104,24 +107,36 @@ internal static class GizmoInput {
   "get_SelectedObjects", "get_SelectedObjectsListForReading", "get_SelectedPawns", "get_SingleSelectedThing", "get_SingleSelectedObject", "get_FirstSelectedObject", "get_NumSelected", "get_SelectedZone",
  };
 
- static void Scan(MethodBase method, int depth, ref bool ui, ref bool selection, HashSet<MethodBase> seen) {
-  if (!seen.Add(method)) return;
+ /// <summary>What a button's code was found to use.</summary>
+ sealed class Found {
+  public bool Ui, Selection, Window, Box;
+  public readonly HashSet<MethodBase> Seen = new HashSet<MethodBase>();
+  /// <summary>UI for this player only: a window that is not a confirmation, a cursor, the camera.</summary>
+  public bool OnlyUi => Ui || Window && !Box;
+ }
+
+ static void Scan(MethodBase method, int depth, Found found) {
+  if (!found.Seen.Add(method)) return;
   foreach (var called in IlCalls.Of(method)) {
    var type = called.DeclaringType;
    string typeName = type?.FullName ?? "";
-   if (UiTypes.Contains(typeName) || typeof(Window).IsAssignableFrom(type) && called.IsConstructor) { ui = true; return; }
-   if (type == typeof(CompLaunchable) && called.Name == "StartChoosingDestination") { ui = true; return; }
+   // A confirmation or an amount window is not UI alone: what it confirms is shared, and without a reason to ask the
+   // button does it at once. The button is replayed and SimBoxes shows the window to the player who pressed it.
+   if (SimBoxes.IsBoxType(type)) { found.Box = true; continue; }
+   if (typeName == "Verse.WindowStack" && called.Name == "Add") { found.Window = true; continue; }
+   if (UiTypes.Contains(typeName) || typeof(Window).IsAssignableFrom(type) && called.IsConstructor) { found.Ui = true; return; }
+   if (type == typeof(CompLaunchable) && called.Name == "StartChoosingDestination") { found.Ui = true; return; }
    if (typeName == "RimWorld.Selector") {
-    if (SelectionReads.Contains(called.Name)) selection = true;
+    if (SelectionReads.Contains(called.Name)) found.Selection = true;
     // Destroying, despawning or killing something deselects it deep inside the game's code: that is not a button that
     // works on the selection (the "DEV: Extinguish" desync). Only a Deselect the button itself calls is a UI action.
     else if (depth > 0 && called.Name.StartsWith("Deselect", StringComparison.Ordinal)) { }
-    else { ui = true; return; }
+    else { found.Ui = true; return; }
    }
    // Follow the button's own helpers and lambdas one or two levels deep.
    if (depth < 2 && type != null && !called.IsAbstract && (type == method.DeclaringType || type.IsNested && type.DeclaringType == method.DeclaringType || type.Name.Contains("<") || type.Assembly == method.DeclaringType?.Assembly && type.Namespace == method.DeclaringType?.Namespace && depth == 0))
-    Scan(called, depth + 1, ref ui, ref selection, seen);
-   if (ui) return;
+    Scan(called, depth + 1, found);
+   if (found.Ui) return;
   }
  }
 
@@ -354,7 +369,7 @@ static class GizmoPressPatch {
  }
 
  [ThreadStatic] static int depth;
- static int linkFrame = -1;
+ static int linkFrame = -1, bedFrame = -1;
 
  // The event by position: overrides in mods may name the parameter otherwise (Vehicle Framework's
  // Command_Turret), and Harmony binds named parameters by name.
@@ -380,7 +395,12 @@ static class GizmoPressPatch {
     GizmoInput.Submit(ctx, GizmoInput.Op.Press);
     return false;
    case GizmoInput.Kind.Unsupported:
-    // The button reads the selection: the selection travels with the press and the replay sees it.
+    // The owner type of beds: the same, every selected bed's button changes all of them (vanilla allows one a frame).
+   if (ctx.Key.IndexOf("RimWorld.Building_Bed", StringComparison.Ordinal) >= 0) {
+    if (bedFrame == Time.frameCount) return false;
+    bedFrame = Time.frameCount;
+   }
+   // The button reads the selection: the selection travels with the press and the replay sees it.
     // With a part of it the button would act on fewer objects than the player sees selected.
     string selection = GizmoInput.EncodeSelection(out bool whole);
     if (!whole) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return false; }
@@ -405,7 +425,9 @@ static class GizmoWindowPatch {
   var replay = GizmoInput.Replaying;
   if (replay != null) {
    if (window is FloatMenu menu) replay.Menu = menu;
-   return false;                                    // a replay never opens windows for this player
+   // "Are you sure?" and amount windows: their answer is a command too (SimBoxes).
+   if (SimBoxes.Handles(window)) return true;
+   return false;                                    // a replay never opens other windows for this player
   }
   if (GizmoInput.Local != null && window is FloatMenu local && !(window is FloatMenuMap)) {
    // Menus closed since then are of no more use, and their options hold pawns and maps.

@@ -64,6 +64,12 @@ internal static class CallSync {
   ("RimWorld.Pawn_RoyaltyTracker", "ResetPermitsAndPoints", new[] { typeof(Faction), typeof(RoyalTitleDef) }),
   // Banishing from the character card and from a caravan: the two-argument Banish only calls this one.
   ("RimWorld.PawnBanishUtility", "Banish", new[] { typeof(Pawn), typeof(RimWorld.Planet.PlanetTile), typeof(bool) }),
+  // Merging caravans: which ones is read from this player's world selection, and the shuttle question is asked here.
+  ("RimWorld.Planet.CaravanMergeUtility", "MergeCaravans", null),
+  // Orders with a body of their own (SharedCalls.cs).
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SetTargetFuel), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SettleCaravan), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SettleMap), null),
  };
 
  static Dictionary<MethodBase, MethodInfo>? baseOf;
@@ -97,7 +103,9 @@ internal static class CallSync {
  internal static readonly List<Func<MethodBase, object, object[], bool>> LocalHandlers = new List<Func<MethodBase, object, object[], bool>>();
 
  internal static bool Capture(MethodBase original, object instance, object[] args) {
-  if (Replaying > 0 || Session.InSimulation || !EditWatch.Active || !NativeInputEvent.IsPlayerInput()) return false;
+  if (Replaying > 0 || Session.InSimulation || !EditWatch.Active) return false;
+  // An order of RimCoop's own is always the player's, whatever event it is given in.
+  if (original.DeclaringType != typeof(SharedCalls) && !NativeInputEvent.IsPlayerInput()) return false;
   Build();
   if (!baseOf!.TryGetValue(original, out var root)) return false;
   foreach (var local in LocalHandlers) if (local(root, instance, args)) return false;
@@ -142,6 +150,7 @@ internal static class CallSync {
    else method.Invoke(instance, args);
    return null;
   }
+  catch (TargetInvocationException e) when (e.InnerException is SharedCalls.Refused refused) { return refused.Message; }
   catch (TargetInvocationException e) { Log.Warning("[RimCoop] " + c.Def + " failed: " + e.InnerException); return "Command execution failed"; }
   finally { Replaying--; }
  }

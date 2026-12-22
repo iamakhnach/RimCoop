@@ -140,6 +140,7 @@ internal static class Decisions {
   if (parts[0] == "open") {
    // Stale: the decision was answered before this player's window was announced.
    if (key.StartsWith("sim:", StringComparison.Ordinal) && !IsPending(key) && !DialogSync.SimDialogOpenable(key)) return null;
+   if (key.StartsWith("box:", StringComparison.Ordinal) && !IsPending(key)) return null;
    // Two players pressed "open" together: the second one's window closes again.
    if (Exclusive(key) && presence.TryGetValue(key, out var held) && held.Scope != c.Scope) {
     if (Session.IsLocalScope(c.Scope))

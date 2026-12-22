@@ -717,6 +717,30 @@ internal static class QaFeatures {
    VerifyFor = 45f,
   });
 
+  // What the audit of the four expansions found (docs/DLC-AUDIT-2026-12-22.md).
+  f.Add(new Feature {
+   Name = "f-confirm-box", Setup = "confirm-box",
+   Steps = new Func<string>[] { () => {
+    var box = Find.WindowStack.Windows.OfType<Dialog_MessageBox>().FirstOrDefault(w => w.text.ToString() == "QA confirm") ?? throw new Exception("the player who asked does not see the window");
+    AsPlayer(() => box.buttonAAction());
+    box.Close(false);
+    return "answered yes, done locally=" + shared.Contains("confirmed");
+   } },
+   Verify = () => (shared.Contains("confirmed"), "confirmed=" + shared.Contains("confirmed")),
+   State = () => shared.Contains("confirmed") + "/window:" + Find.WindowStack.Windows.OfType<Dialog_MessageBox>().Any(w => w.text.ToString() == "QA confirm"),
+  });
+  f.Add(new Feature {
+   Name = "f-caravan-settle", Setup = "caravan-camp",
+   Steps = new Func<string>[] { () => {
+    var caravan = Caravan() ?? throw new Exception("no caravan");
+    AsPlayer(() => SettleInEmptyTileUtility.Settle(caravan));   // the settle button after its confirmation
+    return "requested a settlement at " + caravan.Tile;
+   } },
+   Verify = () => (SettleState() != "-", SettleState()),
+   State = SettleState,
+   VerifyFor = 60f,
+  });
+
   // What the 0.78.0 code audit found unsynchronized.
   f.Add(new Feature {
    Name = "f-mech-draft", Need = "Biotech", Setup = "mech",
@@ -1054,6 +1078,12 @@ internal static class QaFeatures {
   return camp.uniqueID + "@" + camp.Tile + " pawns=" + camp.mapPawns.FreeColonistsSpawned.Count;
  }
 
+ static string SettleState() {
+  var home = Find.Maps.FirstOrDefault(map => map.Tile.tileId == ids["campTile"] && map.Parent is Settlement { Faction: { IsPlayer: true } });
+  if (home == null || home.mapPawns.FreeColonistsSpawned.Count == 0 || Caravan() != null) return "-";
+  return home.uniqueID + "@" + home.Tile + " pawns=" + home.mapPawns.FreeColonistsSpawned.Count;
+ }
+
  static Caravan? Caravan() { var p = P("caravanPawn"); return p == null ? null : Find.WorldObjects.Caravans.FirstOrDefault(c => c.PawnsListForReading.Contains(p)); }
 
  static IntVec3 FreeCell(IntVec3 near, int w, int h, float radius, float minDistance) {
@@ -1241,6 +1271,9 @@ internal static class QaFeatures {
      item.SetForbidden(false, false);
      ids[key] = item.thingIDNumber;
     }
+    return null;
+   case "confirm-box":
+    Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("QA confirm", () => shared.Add("confirmed")));
     return null;
    case "shelves":
     foreach (var key in new[] { "shelfA", "shelfB" }) ids[key] = SpawnNear(Def("Shelf"), ThingDefOf.WoodLog, near, Faction.OfPlayer).thingIDNumber;
