@@ -125,10 +125,16 @@ internal static class CallSync {
   if (Replaying > 0 || Session.InSimulation || !EditWatch.Active) return false;
   // An order of RimCoop's own is always the player's, whatever event it is given in.
   bool painting = false;
-  if (original.DeclaringType != typeof(SharedCalls) && !NativeInputEvent.IsPlayerInput() && !(painting = NativeInputEvent.IsPainting())) return false;
+  // The feeding tab writes every checkbox back whenever it draws, changed or not. A changed value can only be
+  // the player's: the checkbox notices the released button by polling it, so a single click may arrive while
+  // IMGUI draws a Layout or Repaint event, which is not an input event.
+  bool feeding = false;
+  if (instance is Pawn_FoodRestrictionTracker foods && original.Name == "SetBabyFoodAllowed") {
+   if (foods.BabyFoodAllowed((ThingDef)args[0]) == (bool)args[1]) return true;
+   feeding = true;
+  }
+  if (original.DeclaringType != typeof(SharedCalls) && !NativeInputEvent.IsPlayerInput() && !(painting = NativeInputEvent.IsPainting()) && !feeding) return false;
   Build();
-  // The feeding tab writes every checkbox back whenever it draws, changed or not.
-  if (instance is Pawn_FoodRestrictionTracker foods && original.Name == "SetBabyFoodAllowed" && foods.BabyFoodAllowed((ThingDef)args[0]) == (bool)args[1]) return true;
   if (!baseOf!.TryGetValue(original, out var root)) return false;
   foreach (var local in LocalHandlers) if (local(root, instance, args)) return false;
   // Declared synchronized by a mod (Multiplayer Compatibility registers RPG Style Inventory's InterfaceDrop): sent once, by the API host.
