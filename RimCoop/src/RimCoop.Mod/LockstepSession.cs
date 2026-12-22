@@ -203,6 +203,7 @@ public static partial class Session {
 	static bool HostForcePaused() {
 		if (LongEventHandler.ForcePause) return true;
 		if (Find.TilePicker != null && Find.TilePicker.Active) return true;
+		if (ModHooks.HoldsClock?.Invoke() == true) return true;
 		if (WorldComponent_GravshipController.CutsceneInProgress) return true;
 		var gravship = Find.GravshipController;
 		return gravship != null && gravship.LandingAreaConfirmationInProgress;
@@ -834,7 +835,7 @@ public static partial class Session {
 				bool control = commands.Count > 0 && (commands.Any(c => c.Action == ActionKind.Speed || GravshipCutscene.StartsTransition(c))
 					|| lockQueue.Any(c => c.readyAt.GetValueOrDefault(host.Tick) <= host.Tick));
 				if (!ExecuteHostStep(host, commands, control ? 0 : 1)) break;
-				if (control || lockHost != host || worldBusy || Decisions.HoldsClock || GravshipCutscene.HoldsClock || HostOnlyWindows.SoloHeld) break;
+				if (control || lockHost != host || worldBusy || Decisions.HoldsClock || GravshipCutscene.HoldsClock || HostOnlyWindows.SoloHeld || ModHooks.HoldsClock?.Invoke() == true) break;
 				lockAccumulator--;
 			}
 			LocalEditWatcher.Record();

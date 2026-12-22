@@ -19,8 +19,7 @@ namespace RimCoop {
 ///    cell that depend on the player's frame rate and camera. In co-op that decision is taken in the
 ///    simulation instead, when the fleck is thrown: the landing cell is computed from the fleck's flight
 ///    and the chance is rolled on a random stream seeded from the tick, so every player gets the same stains;
-///  - Choose Where To Land: arriving pods opened a targeting cursor on every computer from inside the
-///    simulation; in co-op they land near the colony, as the mod does when the cursor is cancelled;
+///  - Choose Where To Land is in ChooseWhereToLandSupport.cs;
 ///  - Prisoner Management Panel: the automatic gene extraction ran on the map the player looks at, with
 ///    a timer that is not saved; in co-op it runs on every map on a fixed schedule;
 ///  - clock-dependent decisions of some mods are in ClockFixes.cs;
@@ -197,27 +196,6 @@ static class BloodAnimationsSimFilth {
  }
 
  static readonly MethodInfo? bloodDefOf = AccessTools.Method("BloodAnimations.BloodDefUtility:GetBloodDef");
-}
-
-// ---- Choose Where To Land -----------------------------------------------------------------
-
-[ForMod(ModFixes.ChooseWhereToLand)]
-[HarmonyPatch]
-static class ChooseWhereToLandArrival {
- static MethodBase TargetMethod() => AccessTools.Method(AccessTools.TypeByName("ChooseWhereToLand.PawnsArrivalModeWorker_ChooseWhereToLand"), "TravellingTransportersArrived");
- static bool notified;
-
- static bool Prefix(List<ActiveTransporterInfo> transporters, Map map) {
-  if (!Session.LockstepControllingClock || transporters == null || map == null) return true;
-  // What the mod does when its cursor is cancelled: land near the colony (or at the map's edge).
-  if (!DropCellFinder.TryFindRaidDropCenterClose(out var near, map)) near = DropCellFinder.FindRaidDropCenterDistant(map);
-  if (DropPodUtility.IsShuttle(transporters)) {
-   var shuttle = transporters.FirstOrDefault();
-   if (shuttle != null) TransportersArrivalActionUtility.DropShuttle(shuttle, map, near);
-  } else TransportersArrivalActionUtility.DropTravellingDropPods(transporters, near, map);
-  if (!notified) { notified = true; Session.Notify("In co-op, pods sent with Choose Where To Land land near the colony"); }
-  return false;
- }
 }
 
 // ---- Prisoner Management Panel ------------------------------------------------------------

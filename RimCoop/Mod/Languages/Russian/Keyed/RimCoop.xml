@@ -141,6 +141,8 @@
   <RimCoop.GravHostLaunches>Подтвердить взлёт и выбрать цель полёта гравикорабля может только хост.</RimCoop.GravHostLaunches>
   <RimCoop.GravHostPlaces>Место посадки корабля выбирает хост.</RimCoop.GravHostPlaces>
   <RimCoop.GravHostChoosing>{0} выбирает место посадки корабля — вы видите, куда он его ставит</RimCoop.GravHostChoosing>
+  <RimCoop.LandingHostChooses>{0} выбирает место посадки</RimCoop.LandingHostChooses>
+  <RimCoop.LandingReturn>Вернитесь на карту прибытия и выберите место посадки</RimCoop.LandingReturn>
   <RimCoop.GravWaitingCutscene>Ждём, пока заставка корабля закончится у остальных игроков</RimCoop.GravWaitingCutscene>
   <RimCoop.GravSaveAfterCutscene>Сохранить можно после заставки корабля</RimCoop.GravSaveAfterCutscene>
   <RimCoop.DecisionWatch>Смотреть</RimCoop.DecisionWatch>

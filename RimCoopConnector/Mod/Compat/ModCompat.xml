@@ -171,8 +171,8 @@
   </mod>
   <mod packageId="kearril.ChooseWhereToLand" steamId="3537970831" status="CodeOnly">
     <name>Choose Where To Land</name>
-    <note lang="Russian">Поддерживается с ограничением (RimCoop 0.24): в кооперативе выбор места не открывается, капсулы и шаттлы садятся рядом с колонией — как в моде при отмене выбора.</note>
-    <note lang="English">Supported with a limit (RimCoop 0.24): in co-op the spot picker does not open; pods and shuttles land near the colony, as the mod does when the picker is cancelled.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.88): место посадки выбирает хост, остальные видят призрак под его курсором, общее время стоит. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.88): the host chooses the landing spot, the others see the ghost under the host's cursor, the shared clock stands. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="radio14.PrisonerManagementPanel" steamId="3523828989" status="CodeOnly">
     <name>Prisoner Management Panel</name>

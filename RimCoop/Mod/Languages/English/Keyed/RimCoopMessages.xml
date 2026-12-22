@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Messages players see ("Co-op: ..."). The code keeps the English text; each player's game shows it in its own language. -->
 <LanguageData>
-  <RimCoop.Msg.InCoOpPodsSentWith_e438>In co-op, pods sent with Choose Where To Land land near the colony</RimCoop.Msg.InCoOpPodsSentWith_e438>
   <RimCoop.Msg.AThingToSendIsNo_9cbe>A thing to send is no longer available</RimCoop.Msg.AThingToSendIsNo_9cbe>
   <RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>The transporters could not be loaded</RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>
   <RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>The caravan could not be formed</RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>
@@ -12,6 +11,8 @@
   <RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>This ability is no longer available</RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>
   <RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>This ability cannot be used now</RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>
   <RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>This ability cannot be used on this target</RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>
+  <RimCoop.Msg.OnlyTheHostChoosesTheLanding_173f>Only the host chooses the landing spot</RimCoop.Msg.OnlyTheHostChoosesTheLanding_173f>
+  <RimCoop.Msg.TheyCannotLandThere_468c>They cannot land there</RimCoop.Msg.TheyCannotLandThere_468c>
   <RimCoop.Msg.ThatNewsOrPersonIsNo_12ea>That news or person is no longer available</RimCoop.Msg.ThatNewsOrPersonIsNo_12ea>
   <RimCoop.Msg.TheNewsRefusedThisAction_0e9e>The News refused this action</RimCoop.Msg.TheNewsRefusedThisAction_0e9e>
   <RimCoop.Msg.TheTradeHubConsoleIsNo_2867>The trade hub console is no longer there</RimCoop.Msg.TheTradeHubConsoleIsNo_2867>

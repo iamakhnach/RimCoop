@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Messages players see ("Co-op: ..."). The code keeps the English text; each player's game shows it in its own language. -->
 <LanguageData>
-  <RimCoop.Msg.InCoOpPodsSentWith_e438>В кооперативе капсулы, отправленные с Choose Where To Land, приземляются рядом с колонией</RimCoop.Msg.InCoOpPodsSentWith_e438>
   <RimCoop.Msg.AThingToSendIsNo_9cbe>Одной из вещей для отправки уже нет</RimCoop.Msg.AThingToSendIsNo_9cbe>
   <RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>Транспорт не удалось загрузить</RimCoop.Msg.TheTransportersCouldNotBeLoaded_2218>
   <RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>Караван не удалось собрать</RimCoop.Msg.TheCaravanCouldNotBeFormed_edf2>
@@ -12,6 +11,8 @@
   <RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>Этой способности больше нет</RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>
   <RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>Эту способность сейчас нельзя использовать</RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>
   <RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>Эту способность нельзя применить к этой цели</RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>
+  <RimCoop.Msg.OnlyTheHostChoosesTheLanding_173f>Место посадки выбирает только хост</RimCoop.Msg.OnlyTheHostChoosesTheLanding_173f>
+  <RimCoop.Msg.TheyCannotLandThere_468c>Здесь приземлиться нельзя</RimCoop.Msg.TheyCannotLandThere_468c>
   <RimCoop.Msg.ThatNewsOrPersonIsNo_12ea>Этой новости или человека уже нет</RimCoop.Msg.ThatNewsOrPersonIsNo_12ea>
   <RimCoop.Msg.TheNewsRefusedThisAction_0e9e>The News отклонил это действие</RimCoop.Msg.TheNewsRefusedThisAction_0e9e>
   <RimCoop.Msg.TheTradeHubConsoleIsNo_2867>Консоли торгового узла больше нет</RimCoop.Msg.TheTradeHubConsoleIsNo_2867>

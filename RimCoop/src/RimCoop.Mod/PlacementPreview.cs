@@ -67,9 +67,12 @@ internal static class PlacementPreview {
  /// <summary>Every frame the map is drawn.</summary>
  internal static void Draw() {
   var map = Find.CurrentMap;
-  if (map == null || WorldRendererUtility.WorldSelected || !RimCoopSettings.Current.showCursors) return;
+  if (map == null || WorldRendererUtility.WorldSelected) return;
+  // While the game waits for the host to place a mod's arrivals, the host's ghost shows even with cursors hidden.
+  bool all = RimCoopSettings.Current.showCursors, hostOnly = !all && ModHooks.HoldsClock?.Invoke() == true;
+  if (!all && !hostOnly) return;
   foreach (var c in Session.OtherCursors) {
-   if (c.World || c.Map != map.uniqueID) continue;
+   if (c.World || c.Map != map.uniqueID || hostOnly && c.Color != 0) continue;
    var def = DefOf(c);
    if (def == null && !c.UsingTool) continue;
    try { Draw(map, c, def); }

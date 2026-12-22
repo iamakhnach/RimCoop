@@ -24,6 +24,10 @@ internal static class ModHooks {
  internal static Action? StartupCheck;
  /// <summary>Before a batch of the shared simulation runs.</summary>
  internal static Action? SimulationBatch;
+ /// <summary>A mod waits for the host to decide something that must happen before the next tick.</summary>
+ internal static Func<bool>? HoldsClock;
+ /// <summary>What a mod's targeting cursor places, written into this player's cursor so the others see its ghost.</summary>
+ internal static Action<RimCoop.Core.CursorInfo>? OwnAim;
  /// <summary>Names a mod's trader that is not an object of the game ("mod:…"), and finds it again on every computer.</summary>
  internal static Func<RimWorld.ITrader, string?>? TraderAddress;
  internal static Func<string, RimWorld.ITrader?>? ResolveTrader;

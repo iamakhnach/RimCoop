@@ -1,6 +1,5 @@
 NS="not synchronized in co-op yet; use this on a single-player save"
 M=[
-("In co-op, pods sent with Choose Where To Land land near the colony","В кооперативе капсулы, отправленные с Choose Where To Land, приземляются рядом с колонией"),
 ("A thing to send is no longer available","Одной из вещей для отправки уже нет"),
 ("The transporters could not be loaded","Транспорт не удалось загрузить"),
 ("The caravan could not be formed","Караван не удалось собрать"),
@@ -12,6 +11,8 @@ M=[
 ("This ability cannot be used now","Эту способность сейчас нельзя использовать"),
 ("This ability cannot be used on this target","Эту способность нельзя применить к этой цели"),
 # exact messages
+("Only the host chooses the landing spot","Место посадки выбирает только хост"),
+("They cannot land there","Здесь приземлиться нельзя"),
 ("That news or person is no longer available","Этой новости или человека уже нет"),
 ("The News refused this action","The News отклонил это действие"),
 ("The trade hub console is no longer there","Консоли торгового узла больше нет"),
