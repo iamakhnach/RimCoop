@@ -738,8 +738,8 @@
   </mod>
   <mod packageId="Taranchuk.PerformanceOptimizer" steamId="2664723367" status="CodeOnly">
     <name>Performance Optimizer</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): на время кооп-игры его кэши и замедленные обновления снимаются сами, остальные оптимизации работают; настройки не меняются, после коопа всё возвращается. Сборки под 1.7 нет: в 1.7 загружается старая. Проверено разбором кода, в игре не запускалось.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.87): while a co-op game runs its caches and throttled updates are removed automatically, the other optimizations stay; the settings are not changed and everything returns after co-op. No 1.7 build: 1.7 loads an older one. Checked by code only, not run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.88): все оптимизации работают и в коопе; кэши, которые читает симуляция, заполняет только общая игра. Настройки мода должны совпадать у игроков. Сборки под 1.7 нет: в 1.7 загружается старая. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.88): every optimization stays on in co-op; the caches the simulation reads are filled by the shared game only. All players need the same mod settings. No 1.7 build: 1.7 loads an older one. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="sk.researchicons" steamId="3688553480" status="CodeOnly">
     <name>Research Icons</name>
