@@ -38,4 +38,19 @@ static class BookcaseDropPatch {
   return false;
  }
 }
+
+/// <summary>Removing an item on the tab of a forming caravan (drop from a pawn, or take off the list to gather).</summary>
+[HarmonyPatch]
+static class FormingCaravanDropPatch {
+ static IEnumerable<MethodBase> TargetMethods() =>
+  typeof(ITab_Pawn_FormingCaravan).GetNestedTypes(BindingFlags.NonPublic).SelectMany(AccessTools.GetDeclaredMethods).Where(m => m.Name.Contains("DoDropThing"));
+ static readonly MethodInfo selected = AccessTools.PropertyGetter(typeof(ITab), "SelPawn");
+ static bool Prefix(object __instance, int __0) {
+  if (!SharedCalls.Capturing) return true;
+  var type = __instance.GetType();
+  if (AccessTools.Field(type, "<>4__this")?.GetValue(__instance) is ITab tab && selected.Invoke(tab, null) is Pawn pawn && AccessTools.Field(type, "thingDef")?.GetValue(__instance) is ThingDef def)
+   SharedCalls.DropFromFormingCaravan(pawn, AccessTools.Field(type, "singleThingForClosure")?.GetValue(__instance) as Thing, def, __0);
+  return false;
+ }
+}
 }

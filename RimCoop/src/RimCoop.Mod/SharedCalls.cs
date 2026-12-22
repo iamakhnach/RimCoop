@@ -92,6 +92,19 @@ internal static class SharedCalls {
   if (held.TryDrop(book, cell, shelf.Map, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
  }
 
+ /// <summary>The "remove" button of a row on a forming caravan's items tab.</summary>
+ /// <param name="thing">The row's only thing, or null for a row of several.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DropFromFormingCaravan(Pawn pawn, Thing? thing, ThingDef def, int count) {
+  if (!(pawn.GetLord()?.LordJob is LordJob_FormAndSendCaravan caravan) || count < 1) throw new Refused("This choice is no longer available");
+  if (thing?.ParentHolder is Pawn_CarryTracker carry) { carry.TryDropCarriedThing(carry.pawn.PositionHeld, Math.Min(count, thing.stackCount), ThingPlaceMode.Near, out _); return; }
+  if (thing?.ParentHolder is Pawn_InventoryTracker inventory) { inventory.innerContainer.TryDrop(thing, inventory.pawn.PositionHeld, inventory.pawn.MapHeld, ThingPlaceMode.Near, Math.Min(count, thing.stackCount), out _); return; }
+  var entry = caravan.transferables.FirstOrDefault(t => t.CountToTransfer > 0 && t.AnyThing.def == def);
+  if (entry == null) throw new Refused("This choice is no longer available");
+  var tab = new ITab_Pawn_FormingCaravan();
+  GizmoInput.WithSelection(EditAddress.Of(pawn)!, () => AccessTools.Method(typeof(ITab_Pawn_FormingCaravan), "DropThingToLoad").Invoke(tab, new object[] { entry, Math.Min(count, entry.CountToTransfer) }));
+ }
+
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ChooseStatueSubject(CompStatue statue) => StatueSubjectPatch.Choose(statue);
 

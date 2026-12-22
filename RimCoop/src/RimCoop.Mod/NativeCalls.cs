@@ -73,6 +73,7 @@ internal static class CallSync {
   ("RimWorld.Planet.CaravanMergeUtility", "MergeCaravans", null),
   // Orders with a body of their own (SharedCalls.cs).
   ("RimCoop.SharedCalls", nameof(SharedCalls.SetTargetFuel), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromFormingCaravan), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromBookcase), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.PasteTimetable), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleCaravan), null),
