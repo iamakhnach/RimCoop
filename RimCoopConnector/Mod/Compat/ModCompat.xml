@@ -446,8 +446,8 @@
   <!-- ===== Checked 2026-12-12 (RimCoop 0.66, by code) ===== -->
   <mod packageId="telardo.RomanceOnTheRim" steamId="2654432921" status="CodeOnly">
     <name>Romance On The Rim</name>
-    <note lang="Russian">Кнопка начала свадьбы в окне мода синхронизирована (RimCoop 0.66). Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
-    <note lang="English">The wedding start button of the mod's window is synchronized (RimCoop 0.66). Checked by code only (the 1.6 build), not run in the game.</note>
+    <note lang="Russian">Кнопка начала свадьбы и ответ на дипломатический брак синхронизированы. Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
+    <note lang="English">The wedding start button and the answer to a diplomatic marriage are synchronized. Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
 
   <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="CodeOnly">

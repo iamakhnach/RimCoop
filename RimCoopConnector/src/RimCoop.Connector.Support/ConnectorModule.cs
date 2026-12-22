@@ -73,6 +73,7 @@ public static class ConnectorModule {
   ModMoreActions.Register();
   if (ModSupport.Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
   if (ModSupport.Active(DubsMintMenusSupport.PackageId)) DubsMintMenusSupport.Register();
+  if (ModSupport.Active(RomanceOnTheRimSupport.PackageId)) RomanceOnTheRimSupport.Register();
  }
 
  static IEnumerable<KeyValuePair<string, string>> SharedSettings() {
