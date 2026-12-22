@@ -96,7 +96,8 @@ internal static class ModTheme {
   GUI.color = old;
  }
 
- /// <summary>The classic design's button: the game's own, or the co-op window's amber one when switched on.</summary>
+ /// <summary>The classic design's button: the game's own; switched on, it looks like the co-op window's chosen tab.
+ /// The bright amber one is kept for main actions.</summary>
  internal static bool ClassicButton(Rect r, string label, bool on, bool enabled = true, Color? ink = null) {
   var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap; var font = Verse.Text.Font;
   Verse.Text.Font = GameFont.Small;
@@ -105,9 +106,9 @@ internal static class ModTheme {
   bool pressed;
   if (on) {
    bool over = enabled && Mouse.IsOver(r);
-   Widgets.DrawBoxSolid(r, over ? new Color(0.68f, 0.51f, 0.24f) : new Color(0.55f, 0.40f, 0.18f));
-   GUI.color = new Color(0.93f, 0.80f, 0.52f, over ? 1f : 0.7f);
-   Widgets.DrawBox(r);
+   var accent = CoopUi.Accent;
+   Widgets.DrawBoxSolid(r, new Color(accent.r, accent.g, accent.b, over ? 0.24f : 0.16f));
+   Widgets.DrawBoxSolid(new Rect(r.x, r.yMax - 3f, r.width, 3f), accent);
    GUI.color = Color.white;
    Verse.Text.Anchor = TextAnchor.MiddleCenter;
    Widgets.Label(r, label.Truncate(r.width - 8f));
@@ -141,8 +142,16 @@ internal static class ModTheme {
  [HarmonyPatch(typeof(Widgets), "ButtonTextWorker")]
  static class Buttons {
   static void Prefix(Rect rect, string label, ref bool drawBackground, ref Color textColor, ref TextAnchor? overrideTextAnchor) {
-   if (!Skinned || Classic || !drawBackground) return;
+   if (!Skinned || !drawBackground) return;
    bool main = label == "SaveModChanges".Translate().ToString(), over = Mouse.IsOver(rect);
+   if (Classic) {
+    // The classic design keeps the game's buttons, and gives the main one the co-op window's amber.
+    if (!main) return;
+    Widgets.DrawBoxSolid(rect, over ? new Color(0.68f, 0.51f, 0.24f) : new Color(0.55f, 0.40f, 0.18f));
+    var tint = GUI.color; GUI.color = new Color(0.93f, 0.80f, 0.52f, over ? 1f : 0.7f); Widgets.DrawBox(rect); GUI.color = tint;
+    textColor = Color.white; overrideTextAnchor = TextAnchor.MiddleCenter; drawBackground = false;
+    return;
+   }
    Fill(rect, main ? over ? Color.Lerp(Amber, Color.white, 0.12f) : Amber : over ? Hover : Button);
    textColor = main ? OnAmber : Text;
    overrideTextAnchor = TextAnchor.MiddleCenter;

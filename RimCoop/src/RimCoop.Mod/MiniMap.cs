@@ -788,7 +788,7 @@ internal static partial class MiniMap {
    if (!pingMode) { if (Button(ping, CoopUi.T("MiniMap.Ping"), CoopUi.T("MiniMap.PingTip"))) pingMode = true; }
    else {
     TooltipHandler.TipRegion(ping, CoopUi.T("MiniMap.PingTip"));
-    if (Tactical ? FlatButton(ping, CoopUi.T("MiniMap.Ping"), Look.On) : CoopUi.PrimaryButton(ping, CoopUi.T("MiniMap.Ping"))) pingMode = false;
+    if (Tactical ? FlatButton(ping, CoopUi.T("MiniMap.Ping"), Look.On) : ModTheme.ClassicButton(ping, CoopUi.T("MiniMap.Ping"), true)) pingMode = false;
    }
   }
   // Gold while the animals are shown.
@@ -798,7 +798,7 @@ internal static partial class MiniMap {
    if (!on) pressed = Button(animals, CoopUi.T("MiniMap.Animals"), CoopUi.T("MiniMap.AnimalsTip"));
    else {
     TooltipHandler.TipRegion(animals, CoopUi.T("MiniMap.AnimalsTip"));
-    pressed = Tactical ? FlatButton(animals, CoopUi.T("MiniMap.Animals"), Look.On) : CoopUi.PrimaryButton(animals, CoopUi.T("MiniMap.Animals"));
+    pressed = Tactical ? FlatButton(animals, CoopUi.T("MiniMap.Animals"), Look.On) : ModTheme.ClassicButton(animals, CoopUi.T("MiniMap.Animals"), true);
    }
    if (pressed) { Settings.miniMapAnimals = !on; nextMarks = 0f; Save(); }
   }

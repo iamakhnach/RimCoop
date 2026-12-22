@@ -173,7 +173,7 @@ internal static class LogConsole {
   if (!atEnd) {
    Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
    float ex = foot.x + 180f;
-   if (Chip(ref ex, foot.y + (footHeight - H) / 2f, T("Log.ToEnd"), true, Accent)) toEnd = true;
+   if (Chip(ref ex, foot.y + (footHeight - H) / 2f, T("Log.ToEnd"), !GameTheme, Accent, action: true)) toEnd = true;
   }
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
   float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
@@ -293,7 +293,7 @@ internal static class LogConsole {
   GUI.color = Color.Lerp(ErrorColor, Color.white, 0.45f); Text.Anchor = TextAnchor.MiddleLeft;
   Widgets.Label(new Rect(r.x + 12f, r.y, textWidth, r.height), (T("Log.LastError") + " " + first).Truncate(textWidth));
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-  if (Chip(ref bx, r.y + 1f, T("Log.Show"), true, ErrorColor)) {
+  if (Chip(ref bx, r.y + 1f, T("Log.Show"), !GameTheme, ErrorColor, action: true)) {
    showErrors() = true; search = ""; onlyRimCoop = false;
    selected() = error; detailScroll() = Vector2.zero; jumpTo = error;
   }
