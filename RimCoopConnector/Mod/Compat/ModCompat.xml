@@ -452,8 +452,8 @@
 
   <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="CodeOnly">
     <name>Worksites Expanded</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны синхронизирована. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером. Таблица редкости добычи больше не зависит от скорости компьютера. Запомненные значения мода сбрасываются при загрузке.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned. The loot rarity table no longer depends on the computer speed. The values the mod remembers are reset on load.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны и торговля с аванпостом синхронизированы. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером. Таблица редкости добычи больше не зависит от скорости компьютера. Запомненные значения мода сбрасываются при загрузке.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses and trading with an outpost are synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned. The loot rarity table no longer depends on the computer speed. The values the mod remembers are reset on load.</note>
   </mod>
 
   <mod packageId="seohyeon.yart" steamId="3745434121" status="CodeOnly">

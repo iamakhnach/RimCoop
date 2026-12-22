@@ -14,6 +14,7 @@ namespace RimCoop {
 /// </summary>
 internal static class StaticStateReset {
  static readonly (string package, string type, string[] fields)[] list = {
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.WorksiteDigInPosts", new[] { "holdCacheMapId", "holdCacheTick", "holdCellCache" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.WorkerRebellionUtility", new[] { "_mapIdCheckedForRebellion" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Defense.WorksiteDefenseBuildAI", new[] { "issueCooldownUntil", "lastIssueTick", "issueStreak", "lastStarvedMessageTick" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Defense.SackLootCache", new[] { "cachedMap", "cachedTick", "cachedByValue" }),

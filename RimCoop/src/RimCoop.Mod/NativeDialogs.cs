@@ -463,10 +463,11 @@ internal static class TradeSync {
   TradeShip ship => ship.Map != null ? "ship:" + ship.Map.uniqueID + ":" + ship.GetUniqueLoadID() : null,
   Settlement s => "wobj:" + s.ID,
   // Traders added by mods (a building, a world object or one of its comps) are named like edited objects.
-  _ => EditAddress.Of(trader),
+  _ => ModHooks.TraderAddress?.Invoke(trader) ?? EditAddress.Of(trader),
  };
 
  internal static ITrader? ResolveTrader(string address) {
+  if (address.StartsWith("mod:", StringComparison.Ordinal)) return ModHooks.ResolveTrader?.Invoke(address);
   if (address.StartsWith("ship:", StringComparison.Ordinal)) {
    var rest = address.Substring(5); int c = rest.IndexOf(':');
    var map = Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == rest.Substring(0, c));
