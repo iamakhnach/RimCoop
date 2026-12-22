@@ -126,6 +126,26 @@ static class GravshipNameRandPatch {
  static void Finalizer(bool __state) { if (__state) Rand.PopState(); }
 }
 
+/// <summary>The gravship's platform is worked out by whoever asks first: on one computer the interface does it right after
+/// a change, on another the simulation may not ask for a long time, when the engine's support has already changed. The
+/// engine now works it out on its own tick.</summary>
+[HarmonyPatch(typeof(Building_GravEngine), "Tick")]
+static class GravEnginePlatformPatch {
+ static void Postfix(Building_GravEngine __instance) {
+  if (Session.LockstepControllingClock && __instance.substructureDirty && __instance.Spawned) _ = __instance.ValidSubstructure;
+ }
+}
+
+/// <summary>The launch ritual remembers for one tick who can reach the ship. Its window fills that memory on the screen of
+/// the player who has it open, so it is forgotten after a read outside the shared simulation.</summary>
+[HarmonyPatch(typeof(RitualBehaviorWorker_GravshipLaunch), "CanReachGravship")]
+static class GravshipReachCachePatch {
+ static readonly AccessTools.FieldRef<RitualBehaviorWorker_GravshipLaunch, int> cacheTick = AccessTools.FieldRefAccess<RitualBehaviorWorker_GravshipLaunch, int>("cacheTick");
+ static void Postfix(RitualBehaviorWorker_GravshipLaunch __instance) {
+  if (Session.LockstepControllingClock && !Session.InSimulation) cacheTick(__instance) = -1;
+ }
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
