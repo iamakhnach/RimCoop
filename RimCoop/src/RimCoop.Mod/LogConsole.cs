@@ -38,7 +38,11 @@ static class LogConsolePatch {
   window.windowRect = new Rect((UI.screenWidth - width) / 2f, (UI.screenHeight - height) / 2f, width, height).Rounded();
  }
 
- static bool Prefix(EditWindow_Log __instance, Rect inRect) {
+ // Auto-open is pressed in this window or in the game's own: what it was before the frame tells.
+ static void Postfix(bool __state) { if (LogAutoOpen.On != __state) LogAutoOpen.Save(); }
+
+ static bool Prefix(EditWindow_Log __instance, Rect inRect, out bool __state) {
+  __state = LogAutoOpen.On;
   if (failed || !RimCoopSettings.Current.prettyConsole) return true;
   var anchor = Text.Anchor; var font = Text.Font; var color = GUI.color;
   try { __instance.optionalTitle = null; Frame(__instance); LogConsole.Draw(inRect); return false; }
@@ -50,6 +54,26 @@ static class LogConsolePatch {
    Log.Warning("[RimCoop] The console could not be drawn, the game's own is used: " + e);
    return true;
   } finally { Text.Anchor = anchor; Text.Font = font; GUI.color = color; }
+ }
+}
+
+/// <summary>The game forgets at every launch that the player switched off opening the console on an error; the mod keeps it.</summary>
+internal static class LogAutoOpen {
+ static readonly FieldInfo? can = AccessTools.Field(typeof(EditWindow_Log), "canAutoOpen");
+ static readonly FieldInfo? wants = AccessTools.Field(typeof(EditWindow_Log), "wantsToOpen");
+
+ internal static bool On => can?.GetValue(null) is not false;
+
+ /// <summary>At the mod's start, before the game's definitions load: an error already logged does not open the console either.</summary>
+ internal static void Apply() {
+  if (RimCoopSettings.Current.consoleAutoOpen) return;
+  can?.SetValue(null, false);
+  wants?.SetValue(null, false);
+ }
+
+ internal static void Save() {
+  RimCoopSettings.Current.consoleAutoOpen = On;
+  RimCoopSettings.Current.Write();
  }
 }
 
@@ -111,74 +135,140 @@ internal static class LogConsole {
   int infos = 0, warns = 0, errors = 0;
   foreach (var m in all) if (m.type == LogMessageType.Error) errors++; else if (m.type == LogMessageType.Warning) warns++; else infos++;
 
-  Header(new Rect(rect.x, rect.y, rect.width - 34f, 46f));
-  rect.yMin += 54f;
+  Header(new Rect(rect.x, rect.y, rect.width - 34f, 34f));
+  rect.yMin += 44f;
 
-  // The toolbar card: what is shown on the first line, what can be done on the second.
-  var bar = new Rect(rect.x, rect.y, rect.width, 2f * H + 28f);
-  Card(bar, ModTheme.Panel);
-  float x = bar.x + 8f, y = bar.y + 10f, right = bar.xMax - 8f;
-  if (Chip(ref x, y, T("Log.Info") + "  " + infos, showMessages(), InfoColor)) showMessages() = !showMessages();
-  if (Chip(ref x, y, T("Log.Warnings") + "  " + warns, showWarnings(), WarnColor)) showWarnings() = !showWarnings();
-  if (Chip(ref x, y, T("Log.Errors") + "  " + errors, showErrors(), ErrorColor)) showErrors() = !showErrors();
-  if (Chip(ref x, y, T("Log.OnlyRimCoop"), onlyRimCoop, Accent)) onlyRimCoop = !onlyRimCoop;
-  var box = new Rect(x + 6f, y, Mathf.Max(80f, right - x - 6f - (search.Length > 0 ? H + 2f : 0f)), H);
+  // One line: what is shown, the search, and the two things done most; the rest is under "More".
+  float x = rect.x, y = rect.y;
+  if (Filter(ref x, y, T("Log.Info"), infos, showMessages(), InfoColor)) showMessages() = !showMessages();
+  if (Filter(ref x, y, T("Log.Warnings"), warns, showWarnings(), WarnColor)) showWarnings() = !showWarnings();
+  if (Filter(ref x, y, T("Log.Errors"), errors, showErrors(), ErrorColor)) showErrors() = !showErrors();
+  float right = rect.xMax;
+  if (RightButton(ref right, y, T("Log.More"))) More(all);
+  if (RightButton(ref right, y, T("Log.CopyAll"))) CopyAll(all);
+  if (RightButton(ref right, y, T("Log.Clear"))) { Log.Clear(); clearAll?.Invoke(null, null); heights.Clear(); }
+  var box = new Rect(x + 6f, y, Mathf.Max(80f, right - x - 12f - (search.Length > 0 ? H : 0f)), H);
   Text.Font = GameFont.Small;
   search = SearchField(box, search);
   if (search.Length == 0) {
    GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
    Widgets.Label(new Rect(box.x + 8f, box.y, box.width - 8f, box.height), T("Log.Search"));
    Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-  } else { float cx = box.xMax + 4f; if (Chip(ref cx, y, "×", false, Accent, H - 2f, action: true)) { search = ""; GUI.FocusControl(null); } }
-
-  // Second line: what can be done.
-  y += H + 10f; x = bar.x + 8f;
-  if (Chip(ref x, y, T("Log.Clear"), false, Accent, action: true)) { Log.Clear(); clearAll?.Invoke(null, null); heights.Clear(); }
-  if (Chip(ref x, y, T("Log.CopyAll"), false, Accent, action: true)) CopyAll(all);
-  x += 8f;
-  Widgets.DrawBoxSolid(new Rect(x, y + 5f, 1f, H - 10f), new Color(1f, 1f, 1f, 0.14f));
-  x += 9f;
-  if (Chip(ref x, y, Mark(autoOpen()) + T("Log.AutoOpen"), autoOpen(), Accent)) autoOpen() = !autoOpen();
-  if (Chip(ref x, y, Mark(DebugSettings.pauseOnError) + T("Log.PauseOnError"), DebugSettings.pauseOnError, Accent)) DebugSettings.pauseOnError = !DebugSettings.pauseOnError;
-  // The details sizes stand at the right edge.
-  Text.Font = Fine;
-  float lw = Text.CalcSize(T("Log.Trace")).x + 8f;
-  x = Mathf.Max(x + 8f, right - lw - 3f * (H + 6f));
-  GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
-  Widgets.Label(new Rect(x, y, lw, H), T("Log.Trace"));
-  x += lw; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
-  // A size opens the details pane (of the newest line shown, if none is picked); the lit one pressed again closes it.
-  bool open = false, close = false;
-  foreach (var (name, size) in new[] { ("S", 100f), ("M", 300f), ("L", 700f) }) {
-   bool lit = selected() != null && Mathf.Abs(detailHeight() - size) < 1f;
-   if (!Chip(ref x, y, name, lit, Accent, H + 2f)) continue;
-   if (lit) close = true; else { detailHeight() = size; open = true; }
-  }
-  y = bar.yMax + 8f;
+  } else if (Link(new Rect(box.xMax + 2f, y, H - 4f, H), "×", Subtle)) { search = ""; GUI.FocusControl(null); }
+  y += H + 8f;
 
   var error = errors > 0 ? all.LastOrDefault(m => m.type == LogMessageType.Error) : null;
-  if (error != null) { ErrorBanner(new Rect(rect.x, y, rect.width, H + 2f), error); y += H + 10f; }
-
   var shown = all.Where(Visible).ToList();
   var sel = selected();
-  if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
-  if (open && sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
-  float footHeight = H;
-  var body = new Rect(rect.x, y, rect.width, rect.yMax - y - footHeight - 2f);
-  Text.Font = Fine; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
-  var foot = new Rect(rect.x + 4f, rect.yMax - footHeight, rect.width - 30f, footHeight);
-  Widgets.Label(foot, T("Log.Shown", shown.Count.ToString(), all.Count.ToString()));
-  Text.Anchor = TextAnchor.MiddleRight;
-  Widgets.Label(foot, T("Log.Hint"));
-  if (!atEnd) {
-   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-   float ex = foot.x + 180f;
-   if (Chip(ref ex, foot.y + (footHeight - H) / 2f, T("Log.ToEnd"), !GameTheme, Accent, action: true)) toEnd = true;
+  if (sel != null && !shown.Contains(sel)) selected() = sel = null;
+  if (openDetails) {
+   openDetails = false;
+   if (sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
   }
-  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
+
+  const float footHeight = 28f;
+  var body = new Rect(rect.x, y, rect.width, rect.yMax - y - footHeight - 4f);
+  Footer(new Rect(rect.x + 2f, rect.yMax - footHeight, rect.width - 26f, footHeight), shown.Count, all.Count, error);
+  Text.Font = GameFont.Small;
   float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
   Listing(new Rect(body.x, body.y, body.width, body.height - details - (sel == null ? 0f : 8f)), shown);
   if (sel != null) Details(new Rect(body.x, body.yMax - details, body.width, details), sel, body);
+ }
+
+ static bool openDetails;
+
+ /// <summary>Under the list: how much is shown and the way to the newest error and to the end; auto-open at the right.</summary>
+ static void Footer(Rect r, int shown, int total, LogMessage? error) {
+  float x = r.x;
+  Text.Font = Fine;
+  string count = T("Log.Shown", shown.ToString(), total.ToString()) + (onlyRimCoop ? " · " + T("Log.OnlyRimCoop") : "");
+  float cw = Text.CalcSize(count).x + 4f;
+  GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  Widgets.Label(new Rect(x, r.y, cw, r.height), count);
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  x += cw + 16f;
+  if (error != null) {
+   string label = T("Log.ToError");
+   float w = Text.CalcSize(label).x + 8f;
+   var link = new Rect(x, r.y, w, r.height);
+   if (Mouse.IsOver(link)) TooltipHandler.TipRegion(link, (error.text ?? "").Split('\n')[0].Truncate(900f));
+   if (Link(link, label, Color.Lerp(ErrorColor, Color.white, 0.2f))) {
+    showErrors() = true; search = ""; onlyRimCoop = false;
+    selected() = error; detailScroll() = Vector2.zero; jumpTo = error;
+   }
+   x += w + 16f;
+  }
+  if (!atEnd) {
+   Text.Font = Fine;
+   string label = T("Log.ToEnd");
+   if (Link(new Rect(x, r.y, Text.CalcSize(label).x + 8f, r.height), label, Accent)) toEnd = true;
+  }
+  Text.Font = Fine;
+  string auto = T("Log.AutoOpen");
+  float aw = Text.CalcSize(auto).x + 28f;
+  if (Check(new Rect(r.xMax - aw, r.y, aw, r.height), auto, autoOpen())) autoOpen() = !autoOpen();
+  Text.Font = GameFont.Small;
+ }
+
+ /// <summary>A small box with a tick and its name: a setting, not a button.</summary>
+ static bool Check(Rect r, string label, bool on) {
+  bool over = Mouse.IsOver(r);
+  var box = new Rect(r.x, r.center.y - 8f, 16f, 16f);
+  if (on) Widgets.DrawBoxSolid(box.ContractedBy(4f), Accent);
+  GUI.color = on ? Accent : new Color(1f, 1f, 1f, over ? 0.6f : 0.35f);
+  Widgets.DrawBox(box);
+  GUI.color = over ? Ink : Subtle; Text.Font = Fine; Text.Anchor = TextAnchor.MiddleLeft;
+  Widgets.Label(new Rect(box.xMax + 8f, r.y, r.width - 24f, r.height), label);
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  return Widgets.ButtonInvisible(r);
+ }
+
+ /// <summary>Words that are pressed: no frame.</summary>
+ static bool Link(Rect r, string label, Color color) {
+  GUI.color = Mouse.IsOver(r) ? Color.Lerp(color, Color.white, 0.4f) : color;
+  Text.Font = Fine; Text.Anchor = TextAnchor.MiddleCenter;
+  Widgets.Label(r, label);
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  return Widgets.ButtonInvisible(r);
+ }
+
+ /// <summary>A kind of message shown or not: a dot of its colour and the count; a quiet ground while it is shown.</summary>
+ static bool Filter(ref float x, float y, string name, int count, bool on, Color color) {
+  Text.Font = GameFont.Small;
+  string label = name + "  " + count;
+  var r = new Rect(x, y, Text.CalcSize(label).x + 34f, H);
+  x += r.width + 4f;
+  bool over = Mouse.IsOver(r);
+  if (on || over) Box(r, new Color(1f, 1f, 1f, on ? over ? 0.11f : 0.07f : 0.04f));
+  Box(new Rect(r.x + 10f, r.center.y - 4f, 8f, 8f), on ? color : new Color(color.r, color.g, color.b, 0.25f));
+  GUI.color = on ? Ink : Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  Widgets.Label(new Rect(r.x + 26f, r.y, r.width - 26f, r.height), label);
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
+  return Widgets.ButtonInvisible(r);
+ }
+
+ static bool RightButton(ref float right, float y, string label) {
+  float w = ButtonTextWidth(label) + (GameTheme ? 22f : 28f);
+  right -= w;
+  float x = right;
+  right -= 4f;
+  return Chip(ref x, y, label, false, Accent, w, action: true);
+ }
+
+ /// <summary>What is pressed now and then.</summary>
+ static void More(List<LogMessage> all) {
+  var options = new List<FloatMenuOption> {
+   new FloatMenuOption(Mark(onlyRimCoop) + T("Log.OnlyRimCoop"), () => onlyRimCoop = !onlyRimCoop),
+   new FloatMenuOption(Mark(DebugSettings.pauseOnError) + T("Log.PauseOnError"), () => DebugSettings.pauseOnError = !DebugSettings.pauseOnError),
+  };
+  // A size opens the details pane, of the newest line shown if none is picked.
+  foreach (var (name, size) in new[] { ("S", 100f), ("M", 300f), ("L", 700f) }) {
+   float chosen = size;
+   options.Add(new FloatMenuOption(Mark(selected() != null && Mathf.Abs(detailHeight() - size) < 1f) + T("Log.Trace") + " " + name,
+    () => { detailHeight() = chosen; openDetails = true; }));
+  }
+  if (selected() != null) options.Add(new FloatMenuOption(T("Log.CloseDetails"), () => selected() = null));
+  Find.WindowStack.Add(new FloatMenu(options));
  }
 
  static bool Visible(LogMessage m) {
@@ -187,7 +277,7 @@ internal static class LogConsole {
   return search.Length == 0 || (m.text ?? "").IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
  }
 
- /// <summary>A toggle or button: lit in its colour when on. Moves <paramref name="x"/> past it.</summary>
+ /// <summary>A button: lit in its colour when on. Moves <paramref name="x"/> past it.</summary>
  static bool Chip(ref float x, float y, string label, bool on, Color color, float width = 0f, bool action = false) {
   Text.Font = GameFont.Small;
   if (width <= 0f) width = ButtonTextWidth(label) + (GameTheme ? 22f : 30f);
@@ -239,17 +329,14 @@ internal static class LogConsole {
   return text.Substring(end + 1).TrimStart();
  }
 
- static void Pill(Rect r, string source) {
+ /// <summary>Who wrote the line: its name in its colour, the game's own dim.</summary>
+ static void Source(Rect r, string source) {
   bool ours = source.StartsWith("RimCoop", StringComparison.Ordinal);
-  var color = ours ? Accent : source == "RimWorld" ? new Color(0.62f, 0.62f, 0.66f) : InfoColor;
   Text.Font = Fine;
-  // The small font needs a taller tag, or its letters stand on the top edge.
-  var pill = new Rect(r.x, r.y - 1f, Mathf.Min(r.width, Text.CalcSize(source).x + 14f), r.height + 4f);
-  Box(pill, new Color(color.r, color.g, color.b, 0.16f));
-  GUI.color = color; Text.Anchor = TextAnchor.MiddleCenter;
-  Widgets.Label(pill, source.Truncate(pill.width - 4f));
-  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-  if (Mouse.IsOver(pill)) TooltipHandler.TipRegion(pill, source);
+  GUI.color = ours ? Accent : source == "RimWorld" ? Subtle : InfoColor;
+  Widgets.Label(r, source.Truncate(r.width));
+  GUI.color = Color.white;
+  if (Mouse.IsOver(r)) TooltipHandler.TipRegion(r, source);
  }
 
  /// <summary>What is searched for, lit inside the line.</summary>
@@ -269,48 +356,22 @@ internal static class LogConsole {
   if (!GameTheme) {
    var band = new Rect(r.x, r.y - 4f, r.width + 34f, r.height + 8f);
    ModTheme.Rounded(band, ModTheme.Head, 8f);
-   if (ModFrame.Bracket(new Rect(band.xMax - 44f, band.y + 10f, 34f, 34f))) Find.WindowStack.TryRemove(typeof(EditWindow_Log));
+   if (ModFrame.Bracket(new Rect(band.xMax - 40f, band.y + 6f, 30f, 30f))) Find.WindowStack.TryRemove(typeof(EditWindow_Log));
   }
-  LoadingMascot.Draw(new Rect(r.x, r.y, 56f, r.height), LoadingMascot.Scene.Signal);
-  Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperLeft;
-  Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
+  LoadingMascot.Draw(new Rect(r.x + 4f, r.y, 40f, r.height), LoadingMascot.Scene.Signal);
+  Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.MiddleLeft;
+  string title = T("Log.Title");
+  float tw = Text.CalcSize(title).x;
+  Widgets.Label(new Rect(r.x + 52f, r.y, tw + 4f, r.height), title);
   Text.Font = Fine; GUI.color = Subtle;
-  Widgets.Label(new Rect(r.x + 66f, r.y + 26f, r.width - 66f, 22f), "RimWorld " + RimWorld.VersionControl.CurrentVersionStringWithRev + " · " + T("Log.Mods", LoadedModManager.RunningModsListForReading.Count.ToString()));
-  GUI.color = Color.white; Text.Font = GameFont.Small;
-  if (GameTheme) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax + 2f, r.width + 34f, 1f), new Color(1f, 1f, 1f, 0.2f));
- }
-
- /// <summary>The newest error, in sight wherever the list is scrolled; "Show" goes to it.</summary>
- static void ErrorBanner(Rect r, LogMessage error) {
-  Widgets.DrawBoxSolid(r, new Color(ErrorColor.r, ErrorColor.g, ErrorColor.b, 0.16f));
-  Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), ErrorColor);
-  Text.Font = GameFont.Small;
-  float bx = r.xMax - ButtonTextWidth(T("Log.Show")) - (GameTheme ? 28f : 36f);
-  Text.Font = Fine;
-  float textWidth = bx - r.x - 18f;
-  var first = (error.text ?? "").Split('\n')[0];
-  if (first.Length > 300) first = first.Substring(0, 300);
-  GUI.color = Color.Lerp(ErrorColor, Color.white, 0.45f); Text.Anchor = TextAnchor.MiddleLeft;
-  Widgets.Label(new Rect(r.x + 12f, r.y, textWidth, r.height), (T("Log.LastError") + " " + first).Truncate(textWidth));
-  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-  if (Chip(ref bx, r.y + 1f, T("Log.Show"), !GameTheme, ErrorColor, action: true)) {
-   showErrors() = true; search = ""; onlyRimCoop = false;
-   selected() = error; detailScroll() = Vector2.zero; jumpTo = error;
-  }
+  Widgets.Label(new Rect(r.x + 68f + tw, r.y + 1f, Mathf.Max(0f, r.width - 68f - tw), r.height), "RimWorld " + RimWorld.VersionControl.CurrentVersionStringWithRev + " · " + T("Log.Mods", LoadedModManager.RunningModsListForReading.Count.ToString()));
+  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
+  if (GameTheme) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax + 4f, r.width + 34f, 1f), new Color(1f, 1f, 1f, 0.2f));
  }
 
  static void Listing(Rect r, List<LogMessage> shown) {
   Card(r, ModTheme.Panel);
-  var columns = new Rect(r.x, r.y, r.width, 22f);
-  if (GameTheme) Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
-  else ModTheme.Rounded(columns, ModTheme.Head, 8f);
-  Text.Font = Fine; GUI.color = GameTheme ? Accent : Subtle; Text.Anchor = TextAnchor.MiddleLeft;
-  Widgets.Label(new Rect(columns.x + 12f, columns.y, TimeW, columns.height), T("Log.Time"));
-  Widgets.Label(new Rect(columns.x + SourceLeft, columns.y, SourceW, columns.height), T("Log.Source"));
-  Widgets.Label(new Rect(columns.x + TextLeft, columns.y, columns.width - TextLeft, columns.height), T("Log.Message"));
-  Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
   var frame = r;
-  r.yMin += 22f;
   float width = r.width - 16f, textWidth = width - TextLeft - BadgeW - 6f;
   if (Mathf.Abs(width - heightsWidth) > 0.5f || heights.Count > 4000) { heights.Clear(); heightsWidth = width; }
   Text.Font = Fine;
@@ -347,20 +408,20 @@ internal static class LogConsole {
    if (row.y < from || row.y > to) continue;
    var kind = ColorOf(m.type);
    bool isSelected = selected() == m;
-   if (!GameTheme) ModTheme.Rounded(new Rect(row.x + 2f, row.y + 1f, row.width - 4f, row.height - 2f), ModTheme.Card, 6f);
    if (isSelected && GameTheme) Widgets.DrawHighlightSelected(row);
    else if (isSelected) Widgets.DrawBoxSolid(row, new Color(Accent.r, Accent.g, Accent.b, 0.20f));
    else if (m.type == LogMessageType.Error) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.10f));
    else if (m.type == LogMessageType.Warning) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.06f));
-   if (GameTheme) Widgets.DrawBoxSolid(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(1f, 1f, 1f, 0.055f));
+   Widgets.DrawBoxSolid(new Rect(row.x + 10f, row.yMax - 1f, row.width - 20f, 1f), new Color(1f, 1f, 1f, 0.045f));
    if (Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.05f));
-   Widgets.DrawBoxSolid(new Rect(row.x + 3f, row.y + 6f, 3f, row.height - 12f), kind);
+   // A stripe only where something is wrong.
+   if (m.type != LogMessageType.Message) Widgets.DrawBoxSolid(new Rect(row.x + 3f, row.y + 6f, 3f, row.height - 12f), kind);
    Text.Font = Fine;
    GUI.color = Subtle;
    Widgets.Label(new Rect(12f, row.y + 6f, TimeW, 20f), TimeOf(m));
    GUI.color = m.type == LogMessageType.Message ? Ink : Color.Lerp(kind, Color.white, 0.25f);
    Widgets.Label(new Rect(TextLeft, row.y + 6f, textWidth, row.height - 8f), Marked(Body(m, out string source)));
-   Pill(new Rect(SourceLeft, row.y + 5f, SourceW, 20f), source);
+   Source(new Rect(SourceLeft, row.y + 6f, SourceW, 20f), source);
    if (m.repeats > 1) {
     var badge = new Rect(width - BadgeW, row.y + 6f, BadgeW - 6f, 18f);
     Box(badge, new Color(kind.r, kind.g, kind.b, 0.28f));

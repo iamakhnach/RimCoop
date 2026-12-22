@@ -596,14 +596,9 @@
   <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
   <RimCoop.Log.Title>RimCoop console</RimCoop.Log.Title>
-  <RimCoop.Log.Time>Time</RimCoop.Log.Time>
   <RimCoop.Log.Shown>Showing {0} of {1}</RimCoop.Log.Shown>
-  <RimCoop.Log.Hint>Click a line for details, right click to close</RimCoop.Log.Hint>
-  <RimCoop.Log.Source>Source</RimCoop.Log.Source>
   <RimCoop.Log.Mods>mods: {0}</RimCoop.Log.Mods>
   <RimCoop.Log.ToEnd>↓ To the end</RimCoop.Log.ToEnd>
-  <RimCoop.Log.Show>Show</RimCoop.Log.Show>
-  <RimCoop.Log.LastError>Last error:</RimCoop.Log.LastError>
   <RimCoop.Log.Info>Info</RimCoop.Log.Info>
   <RimCoop.Log.Warnings>Warnings</RimCoop.Log.Warnings>
   <RimCoop.Log.Errors>Errors</RimCoop.Log.Errors>
@@ -615,6 +610,9 @@
   <RimCoop.Log.AutoOpen>Open on error</RimCoop.Log.AutoOpen>
   <RimCoop.Log.PauseOnError>Pause on error</RimCoop.Log.PauseOnError>
   <RimCoop.Log.Trace>Details:</RimCoop.Log.Trace>
+  <RimCoop.Log.More>More</RimCoop.Log.More>
+  <RimCoop.Log.ToError>Go to the last error</RimCoop.Log.ToError>
+  <RimCoop.Log.CloseDetails>Close details</RimCoop.Log.CloseDetails>
   <RimCoop.Log.NoMatches>No matching messages</RimCoop.Log.NoMatches>
   <RimCoop.Log.Message>Message</RimCoop.Log.Message>
   <RimCoop.Log.Warning>Warning</RimCoop.Log.Warning>

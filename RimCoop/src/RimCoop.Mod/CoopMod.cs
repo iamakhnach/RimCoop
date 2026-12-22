@@ -14,7 +14,7 @@ using Frame=RimCoop.Core.Frame;
 
 namespace RimCoop {
 public sealed class CoopMod : Mod {
- public CoopMod(ModContentPack content):base(content){CoopLog.Init();CoopLog.ModList();HashSeedDeterminism.Apply();RimCoopSettings.Current=GetSettings<RimCoopSettings>();ApplyPatches();Log.Message("[RimCoop] Initialized; patches follow when the game has loaded; protocol "+Wire.Version);}
+ public CoopMod(ModContentPack content):base(content){CoopLog.Init();CoopLog.ModList();HashSeedDeterminism.Apply();RimCoopSettings.Current=GetSettings<RimCoopSettings>();LogAutoOpen.Apply();ApplyPatches();Log.Message("[RimCoop] Initialized; patches follow when the game has loaded; protocol "+Wire.Version);}
  // PatchAll aborts on the first incompatible target, which silently disables the whole mod
  // when RimWorld changes one method signature. Apply each class independently instead.
  /// <summary>A patch class whose targets could not all be patched at once: each target on its own.</summary>
