@@ -619,9 +619,9 @@
   <RimCoop.Log.Message>Сообщение</RimCoop.Log.Message>
   <RimCoop.Log.Warning>Предупреждение</RimCoop.Log.Warning>
   <RimCoop.Log.Error>Ошибка</RimCoop.Log.Error>
-  <RimCoop.Settings.ConsoleTheme>Тема консоли</RimCoop.Settings.ConsoleTheme>
-  <RimCoop.Log.Theme.Game>Как в игре</RimCoop.Log.Theme.Game>
-  <RimCoop.Log.Theme.Mod>Тематическая</RimCoop.Log.Theme.Mod>
+  <RimCoop.Settings.ConsoleTheme>Стиль консоли</RimCoop.Settings.ConsoleTheme>
+  <RimCoop.Log.Theme.Game>Классический</RimCoop.Log.Theme.Game>
+  <RimCoop.Log.Theme.Mod>Фирменный</RimCoop.Log.Theme.Mod>
   <RimCoop.Settings.PrettyConsole>Консоль игры в стиле RimCoop</RimCoop.Settings.PrettyConsole>
   <RimCoop.Settings.PrettyConsoleTip>Окно журнала отладки с фильтрами, поиском и цветными метками. Выключите, чтобы вернуть окно игры. Только на вашем экране.</RimCoop.Settings.PrettyConsoleTip>
   <RimCoop.Settings.MenuBackground>Свои экраны RimCoop: фон меню и экраны загрузки</RimCoop.Settings.MenuBackground>

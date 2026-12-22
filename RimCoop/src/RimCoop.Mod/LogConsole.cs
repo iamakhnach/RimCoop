@@ -177,10 +177,10 @@ internal static class LogConsole {
    GUI.color = Color.white;
    if (on) Widgets.DrawBoxSolid(new Rect(r.x + 3f, r.yMax - 4f, r.width - 6f, 2f), color);
   } else {
-   var ground = over ? ModTheme.Hover : ModTheme.Button;
-   ModTheme.Rounded(r, on ? Color.Lerp(ground, color, 0.28f) : ground, 5f);
-   if (on) Widgets.DrawBoxSolid(new Rect(r.x + 5f, r.yMax - 3f, r.width - 10f, 2f), color);
-   GUI.color = on || action ? ModTheme.Text : ModTheme.Muted;
+   // The mod window's flat button: amber when chosen, with the kind's colour as a status stripe.
+   ModTheme.Rounded(r, on ? over ? Color.Lerp(ModTheme.Amber, Color.white, 0.12f) : ModTheme.Amber : over ? ModTheme.Hover : ModTheme.Button, 6f);
+   if (color != Accent) Widgets.DrawBoxSolid(new Rect(r.x + 4f, r.y + 6f, 3f, r.height - 12f), color);
+   GUI.color = on ? ModTheme.OnAmber : action ? ModTheme.Text : ModTheme.Muted;
    Text.Anchor = TextAnchor.MiddleCenter;
    Widgets.Label(r, label);
    Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
@@ -247,6 +247,7 @@ internal static class LogConsole {
  }
 
  static void Header(Rect r) {
+  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y - 4f, r.width, r.height + 8f), ModTheme.Head, 8f);
   LoadingMascot.Draw(new Rect(r.x, r.y, 56f, r.height), LoadingMascot.Scene.Signal);
   Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperLeft;
   Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
@@ -261,7 +262,7 @@ internal static class LogConsole {
   Text.Font = GameFont.Tiny; GUI.color = Subtle;
   Widgets.Label(new Rect(r.x + 66f, r.y + 27f, r.width - 66f, 20f), "RimWorld " + RimWorld.VersionControl.CurrentVersionStringWithRev + " · " + T("Log.Mods", LoadedModManager.RunningModsListForReading.Count.ToString()));
   GUI.color = Color.white; Text.Font = GameFont.Small;
-  Widgets.DrawBoxSolid(new Rect(r.x, r.yMax + 2f, r.width + 34f, GameTheme ? 1f : 2f), GameTheme ? new Color(1f, 1f, 1f, 0.2f) : Accent);
+  if (GameTheme) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax + 2f, r.width + 34f, 1f), new Color(1f, 1f, 1f, 0.2f));
  }
 
  /// <summary>The newest error, in sight wherever the list is scrolled; "Show" goes to it.</summary>
@@ -283,9 +284,10 @@ internal static class LogConsole {
  }
 
  static void Listing(Rect r, List<LogMessage> shown) {
-  Card(r, ModTheme.Head);
+  Card(r, ModTheme.Panel);
   var columns = new Rect(r.x, r.y, r.width, 22f);
-  Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
+  if (GameTheme) Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
+  else ModTheme.Rounded(columns, ModTheme.Head, 8f);
   Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   Widgets.Label(new Rect(columns.x + 12f, columns.y, TimeW, columns.height), T("Log.Time"));
   Widgets.Label(new Rect(columns.x + SourceLeft, columns.y, SourceW, columns.height), T("Log.Source"));
@@ -329,11 +331,12 @@ internal static class LogConsole {
    if (row.y < from || row.y > to) continue;
    var kind = ColorOf(m.type);
    bool isSelected = selected() == m;
+   if (!GameTheme) ModTheme.Rounded(new Rect(row.x + 2f, row.y + 1f, row.width - 4f, row.height - 2f), ModTheme.Card, 6f);
    if (isSelected && GameTheme) Widgets.DrawHighlightSelected(row);
    else if (isSelected) Widgets.DrawBoxSolid(row, new Color(Accent.r, Accent.g, Accent.b, 0.20f));
    else if (m.type == LogMessageType.Error) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.10f));
    else if (m.type == LogMessageType.Warning) Widgets.DrawBoxSolid(row, new Color(kind.r, kind.g, kind.b, 0.06f));
-   Widgets.DrawBoxSolid(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(1f, 1f, 1f, 0.055f));
+   if (GameTheme) Widgets.DrawBoxSolid(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(1f, 1f, 1f, 0.055f));
    if (Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.05f));
    Widgets.DrawBoxSolid(new Rect(row.x + 3f, row.y + 6f, 3f, row.height - 12f), kind);
    Text.Font = GameFont.Tiny;
@@ -371,7 +374,8 @@ internal static class LogConsole {
   if (e.rawType == EventType.MouseUp) dragging = false;
   if (dragging) detailHeight() = Mathf.Clamp(Mathf.Round(body.yMax - e.mousePosition.y), 60f, Mathf.Max(60f, body.height - 80f));
 
-  Card(r, ModTheme.Head);
+  Card(r, ModTheme.Panel);
+  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y, r.width, 32f), ModTheme.Head, 8f);
   var kind = ColorOf(m.type);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), kind);
   float x = r.x + 10f;
