@@ -20,7 +20,9 @@ namespace RimCoop {
 ///  - VEF contracts: accepting an offered quest; PipeSystem: the process list and the overclock window;
 ///  - Psycasts: making a psyring; Insector: deleting a geneline; Gravship: vacuum checkpoints and warning lights;
 ///  - Generator: downgrading; Insectoids: the kind a hive breeds; MVCF: weapon auto-fire and auto-reload switches;
-///  - Alpha Memes: what a funeral ritual makes its grave goods from.
+///  - Alpha Memes: what a funeral ritual makes its grave goods from;
+///  - Gravship Expanded: the destination chosen before the launch ritual, known only to the player who chose it;
+///  - VEF: the cached body sizes of pawns, refreshed at the same tick on every computer.
 /// </summary>
 internal static partial class VanillaExpandedWindows {
  static void RegisterPicks() {
@@ -41,6 +43,8 @@ internal static partial class VanillaExpandedWindows {
   Try("insectoid hive", () => { if (Named("VFEInsectoids.CompHive") is Type hive) MpApi.MpBridge.SyncMethod(Method(hive, "ChangePawnKind")); });
   Try("weapon switches", WeaponSwitches);
   Try("funeral grave goods", Funerals);
+  Try("Gravship launch", GravshipLaunch);
+  Try("body size cache", BodySizes);
  }
 
  static object? Read(object? target, string name) => target == null ? null : AccessTools.Field(target.GetType(), name) is FieldInfo f ? f.GetValue(target) : AccessTools.Property(target.GetType(), name)?.GetValue(target);
@@ -676,10 +680,96 @@ internal static partial class VanillaExpandedWindows {
  }
 
  static void SetGraveGoods(int ideo, int precept, ThingDef stuff, int count) {
-  var ritual = Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => i.id == ideo)?.PreceptsListForReading.OfType<Precept_Ritual>().FirstOrDefault(p => p.Id == precept);
+  var ritual = Ritual(ideo, precept);
   if (ritual?.behavior == null) return;
   Write(ritual.behavior, "stuffToUse", stuff);
   Write(ritual.behavior, "stuffCount", count);
+ }
+
+ // ---- Gravship Expanded: the destination is chosen before the launch ritual ---------------
+
+ static Type? launchWindow, launchSettle;
+
+ static void GravshipLaunch() {
+  launchWindow = Named("VanillaGravshipExpanded.Dialog_BeginRitual_ShowRitualBeginWindow_Patch"); if (launchWindow == null) return;
+  launchSettle = Named("VanillaGravshipExpanded.SettlementProximityGoodwillUtility_CheckConfirmSettle_Patch")!;
+  Sync(nameof(SetLaunchPlan));
+  harmony.Patch(Method(launchSettle, "OnGravshipTileSelected"), postfix: Own(nameof(TileChosen)));
+  harmony.Patch(Method(launchWindow, "Prefix"), postfix: Own(nameof(LaunchWindowShown)));
+  // RimCoop and the mod both replace what confirming a tile does: here the mod's ritual has to stay.
+  harmony.Patch(Method(typeof(SettlementProximityGoodwillUtility), nameof(SettlementProximityGoodwillUtility.CheckConfirmSettle)),
+   prefix: new HarmonyMethod(typeof(VanillaExpandedWindows), nameof(RitualAfterTile)) { priority = Priority.Last });
+  // The mod launches from the ritual's outcome, past the command that usually starts the shared cutscene.
+  Prefix(typeof(WorldComponent_GravshipController), "InitiateTakeoff", nameof(TakeoffPrefix));
+ }
+
+ static object? LaunchState() => Field(launchWindow!, "state").GetValue(null);
+
+ static void RitualAfterTile(PlanetTile __0, ref Action __1, Building_GravEngine? gravEngine) {
+  if (gravEngine == null || !Session.LockstepInputActive || Session.InSimulation || !(LaunchState() is object state)) return;
+  var tile = __0;
+  __1 = () => Method(launchSettle!, "OnGravshipTileSelected").Invoke(null, new object[] { gravEngine, tile, state });
+ }
+
+ static void TileChosen(PlanetTile __1, object __2) {
+  if (Capturing && Read(__2, "instance") is Precept_Ritual ritual) SendPlan(ritual, __1, false);
+ }
+
+ static void LaunchWindowShown(Precept_Ritual __0) {
+  if (!Capturing) return;
+  if ((bool)Field(launchWindow!, "IsGravliftLaunch").GetValue(null)!) { SendPlan(__0, (PlanetTile)Field(launchSettle!, "targetTile").GetValue(null)!, true); return; }
+  // Only the host chooses the tile: a guest must not keep a launch without one.
+  if (GravshipSync.GuestInLockstep && LaunchState() is object state && !((PlanetTile)Read(state, "targetTile")!).Valid)
+   Method(launchWindow!, "ClearLaunchState").Invoke(null, null);
+ }
+
+ static void SendPlan(Precept_Ritual ritual, PlanetTile tile, bool gravlift) => SetLaunchPlan(ritual.ideo.id, ritual.Id, tile.tileId, tile.Layer.LayerID, gravlift);
+
+ static void SetLaunchPlan(int ideo, int precept, int tileId, int layer, bool gravlift) {
+  var ritual = Ritual(ideo, precept);
+  if (ritual == null) return;
+  var tile = new PlanetTile(tileId, layer);
+  Field(launchSettle!, "targetTile").SetValue(null, tile);
+  Field(launchWindow!, "IsGravliftLaunch").SetValue(null, gravlift);
+  if (gravlift) return;
+  var state = LaunchState();
+  if (state == null || Read(state, "instance") != ritual) {
+   var type = Field(launchWindow!, "state").FieldType;
+   state = FormatterServices.GetUninitializedObject(type);
+   Write(state, "instance", ritual);
+   Field(launchWindow!, "state").SetValue(null, state);
+  }
+  Write(state, "targetTile", tile);
+ }
+
+ static void TakeoffPrefix() { if (Session.InSimulation && !GravshipCutscene.Running) GravshipCutscene.Start("takeoff"); }
+
+ static Precept_Ritual? Ritual(int ideo, int precept) =>
+  Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => i.id == ideo)?.PreceptsListForReading.OfType<Precept_Ritual>().FirstOrDefault(p => p.Id == precept);
+
+ // ---- VEF: body sizes ---------------------------------------------------------------------
+
+ static Type? sizeRefresh;
+
+ static void BodySizes() {
+  sizeRefresh = Named("VEF.AestheticScaling.CachedPawnDataSlowUpdate"); if (sizeRefresh == null) return;
+  Prefix(sizeRefresh, "GameComponentTick", nameof(SizeRefreshPrefix));
+ }
+
+ // The mod refreshes one cached pawn every 25 ticks, in the order each computer happened to first draw or meet
+ // them. The same pawns in the same order everywhere: a changed size takes effect at the same tick.
+ static bool SizeRefreshPrefix() {
+  if (!Session.LockstepActive) return true;
+  int now = Find.TickManager.TicksGame;
+  // Other caches of the mod age by these counters, which otherwise start at a different moment on each computer.
+  Field(sizeRefresh!, "Tick").SetValue(null, (uint)now);
+  Field(sizeRefresh!, "Tick10").SetValue(null, (uint)now / 10);
+  if (now % 25 != 0) return false;
+  var pawns = Find.Maps.SelectMany(m => m.mapPawns.AllPawnsSpawned).OrderBy(p => p.thingIDNumber).ToList();
+  if (pawns.Count == 0) return false;
+  var refresh = Method(Named("VEF.AestheticScaling.PawnDataCache")!, "GetPawnDataCache");
+  refresh.Invoke(null, new object[] { pawns[now / 25 % pawns.Count], true, true });
+  return false;
  }
 }
 }
