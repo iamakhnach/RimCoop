@@ -73,6 +73,9 @@ internal static class CallSync {
   ("RimWorld.Planet.CaravanMergeUtility", "MergeCaravans", null),
   // Orders with a body of their own (SharedCalls.cs).
   ("RimCoop.SharedCalls", nameof(SharedCalls.SetTargetFuel), null),
+  // Assign tab, "carry" column: how much medicine (and which) a pawn keeps in the inventory.
+  ("RimWorld.Pawn_InventoryStockTracker", "SetCountForGroup", null),
+  ("RimWorld.Pawn_InventoryStockTracker", "SetThingForGroup", null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromFormingCaravan), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromBookcase), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.PasteTimetable), null),
