@@ -240,7 +240,8 @@ internal static class LogConsole {
  }
 
  static void Header(Rect r) {
-  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y - 4f, r.width, r.height + 8f), ModTheme.Head, 8f);
+  // The band stops short of the close bracket: this window's margin is narrower than the one the bracket is placed by.
+  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y - 4f, r.width - 18f, r.height + 8f), ModTheme.Head, 8f);
   LoadingMascot.Draw(new Rect(r.x, r.y, 56f, r.height), LoadingMascot.Scene.Signal);
   Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperLeft;
   Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
