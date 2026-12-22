@@ -386,13 +386,13 @@ internal static partial class MiniMap {
   // One column of players is the tallest the list can be: the limit does not depend on the width it limits.
   float below = above + (showCard ? Gap + PlayersHeight(0f, roster.Count) : 0f);
   // Everything but the picture: what is left of the screen's height limits how large it can be dragged.
-  float around = head + below + Pad;
+  float around = head + below + BottomPad;
   float largest = Mathf.Max(SmallestSide, Mathf.Min(UI.screenWidth - 2f * Pad, (UI.screenHeight - around) * map.Size.x / map.Size.z));
   float side = Mathf.Clamp(settings.miniMapSide > 0f ? settings.miniMapSide : Sizes[Mathf.Clamp(settings.miniMapSize, 0, Sizes.Length - 1)], SmallestSide, largest);
   float height = side * map.Size.z / map.Size.x;
   float card = showCard ? PlayersHeight(side, roster.Count) : 0f;
   below = above + (showCard ? Gap + card : 0f);
-  float full = settings.miniMapCollapsed ? head + 4f : head + height + below + Pad;
+  float full = settings.miniMapCollapsed ? head + 4f : head + height + below + BottomPad;
   float width = side + 2f * Pad;
   var panel = new Rect(Mathf.Clamp(UI.screenWidth - width - settings.miniMapRight, 0f, Math.Max(0f, UI.screenWidth - width)),
    Mathf.Clamp(settings.miniMapTop, 0f, Math.Max(0f, UI.screenHeight - full)), width, full);
@@ -468,7 +468,7 @@ internal static partial class MiniMap {
  /// <summary>The corner at the lower left: pulling it away from the panel makes the minimap larger.
  /// The panel's right edge and top stay where they are.</summary>
  static void Grip(Rect panel, float side, float largest, float aspect) {
-  var grip = new Rect(panel.x + 2f, panel.yMax - 18f, 16f, 16f);
+  var grip = new Rect(panel.x + (Tactical ? 4f : 2f), panel.yMax - (Tactical ? 20f : 18f), 16f, 16f);
   bool hot = resizing || Mouse.IsOver(grip);
   var color = new Color(1f, 1f, 1f, hot ? 0.95f : 0.5f);
   for (int row = 0; row < 3; row++)
@@ -565,7 +565,7 @@ internal static partial class MiniMap {
   GUI.DrawTexture(north, Circle(false));
   Text.Font = GameFont.Tiny;
   Text.Anchor = TextAnchor.MiddleCenter;
-  GUI.color = Tactical ? Teal : CoopUi.Accent;
+  GUI.color = Tactical ? Highlight : CoopUi.Accent;
   Widgets.Label(north, CoopUi.T("MiniMap.North"));
   GUI.color = Color.white;
   Text.Anchor = TextAnchor.UpperLeft;

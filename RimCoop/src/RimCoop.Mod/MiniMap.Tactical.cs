@@ -8,7 +8,7 @@ using Verse;
 
 namespace RimCoop {
 /// <summary>
-/// The minimap's second theme, "Tactical": a rounded slate panel with a teal accent, flat buttons, the figures in one
+/// The minimap's second theme, "Tactical": a rounded near-black panel in the mod window's colours, flat buttons, the figures in one
 /// low line, and the players as chips in two columns. It shows and does the same as the classic one in less height.
 /// </summary>
 internal static partial class MiniMap {
@@ -16,11 +16,14 @@ internal static partial class MiniMap {
  internal static readonly string[] Themes = { "Classic", "Tactical" };
  static bool Tactical => Settings.miniMapTheme == TacticalTheme;
 
- static readonly Color Slate = new Color(0.07f, 0.09f, 0.115f), SlateEdge = new Color(0.22f, 0.29f, 0.34f), SlateCard = new Color(0.125f, 0.16f, 0.195f),
-  SlateHover = new Color(0.18f, 0.235f, 0.28f), Teal = new Color(0.33f, 0.80f, 0.78f), OnTeal = new Color(0.03f, 0.12f, 0.13f),
-  Ink = new Color(0.88f, 0.93f, 0.95f), Mist = new Color(0.53f, 0.62f, 0.67f), Alarm = new Color(0.95f, 0.36f, 0.33f);
+ // The colours of the mod window.
+ static readonly Color Slate = ModTheme.Back, SlateEdge = ModTheme.Hover, SlateCard = ModTheme.Card, SlateHover = ModTheme.Hover,
+  Highlight = ModTheme.Amber, OnHighlight = ModTheme.OnAmber, Ink = ModTheme.Text, Mist = ModTheme.Muted, Alarm = ModTheme.Red;
 
  const float SlateHeader = 34f, SlateLine = 26f, SlateChip = 26f, SlateGap = 6f;
+
+ // Room under the list for the resize corner, so it does not sit on a player's chip.
+ static float BottomPad => Tactical ? 22f : Pad;
 
  static float Gap => Tactical ? SlateGap : Space;
  static float StatsHeight => Tactical ? SlateLine : Tiles;
@@ -46,7 +49,7 @@ internal static partial class MiniMap {
 
  static bool FlatButton(Rect r, string label, Look look, bool bare = false) {
   bool over = Mouse.IsOver(r);
-  if (look == Look.On) ModTheme.Rounded(r, over ? Color.Lerp(Teal, Color.white, 0.15f) : Teal, 5f);
+  if (look == Look.On) ModTheme.Rounded(r, over ? Color.Lerp(Highlight, Color.white, 0.15f) : Highlight, 5f);
   else if (look == Look.Alarm) ModTheme.Rounded(r, new Color(Alarm.r, Alarm.g, Alarm.b, over ? 0.45f : 0.28f), 5f);
   else if (over || !bare) ModTheme.Rounded(r, over ? SlateHover : SlateCard, 5f);
   Text.Font = GameFont.Small;
@@ -54,7 +57,7 @@ internal static partial class MiniMap {
   Text.Anchor = TextAnchor.MiddleCenter;
   bool wrap = Text.WordWrap;
   Text.WordWrap = false;
-  GUI.color = look == Look.On ? OnTeal : bare && !over ? Mist : Ink;
+  GUI.color = look == Look.On ? OnHighlight : bare && !over ? Mist : Ink;
   Widgets.Label(r, label);
   GUI.color = Color.white;
   Text.WordWrap = wrap;
@@ -67,7 +70,7 @@ internal static partial class MiniMap {
 
  /// <summary>Corner brackets around the picture, red and pulsing while enemies are in sight.</summary>
  static void Brackets(Rect r) {
-  Color color = Teal;
+  Color color = Highlight;
   if (enemyCount > 0) { color = Alarm; color.a = 0.45f + 0.55f * Mathf.PingPong(Time.realtimeSinceStartup * 1.6f, 1f); }
   GUI.color = SlateEdge;
   Widgets.DrawBox(r.ExpandedBy(1f));
@@ -117,7 +120,7 @@ internal static partial class MiniMap {
 
  /// <summary>A player's chip: their colour, the name, and a dot for what they are doing (in words in the tip).</summary>
  static void SlatePlayer(Rect r, RosterEntry player, Color color, string state, Color tint, bool followed, bool away, string? tip) {
-  if (followed) ModTheme.Rounded(r.ExpandedBy(1f), Teal, 6f);
+  if (followed) ModTheme.Rounded(r.ExpandedBy(1f), Highlight, 6f);
   ModTheme.Rounded(r, tip != null && Mouse.IsOver(r) ? SlateHover : SlateCard, 5f);
   GUI.color = color;
   GUI.DrawTexture(new Rect(r.x + 8f, r.center.y - 5f, 10f, 10f), Circle(false));
