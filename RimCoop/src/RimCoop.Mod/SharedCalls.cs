@@ -115,6 +115,13 @@ internal static class SharedCalls {
  }
 
  [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void UseOnTarget(CompTargetable item, Pawn user, Thing target) {
+  if (user == null || !user.Spawned || !item.parent.Spawned || !target.Spawned || user.Map != target.Map) throw new Refused("This choice is no longer available");
+  TargetedUsePatch.User(item) = user;
+  item.OrderForceTarget(target);
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void OrderMonolith(Building_VoidMonolith monolith, Pawn pawn) => monolith.OrderForceTarget(pawn);
 
  [MethodImpl(MethodImplOptions.NoInlining)]

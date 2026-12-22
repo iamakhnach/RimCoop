@@ -85,6 +85,7 @@ internal static class CallSync {
   ("RimCoop.SharedCalls", nameof(SharedCalls.HoldEntity), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.Push), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.OrderMonolith), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.UseOnTarget), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.ChangeHeater), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.DyeOutfit), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SetLook), null),
