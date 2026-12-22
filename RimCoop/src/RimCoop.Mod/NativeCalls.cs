@@ -57,6 +57,8 @@ internal static class CallSync {
   // Feeding tab (Biotech): who feeds a baby and which baby foods are allowed.
   ("Verse.AI.Pawn_MindState", "SetAutofeeder", null),
   ("RimWorld.Pawn_FoodRestrictionTracker", "SetBabyFoodAllowed", null),
+  // A couple's approach to pregnancy (social tab).
+  ("RimWorld.Pawn_RelationsTracker", "SetPregnancyApproach", null),
   // Contents tabs: dropping one thing (genepack holders, transporters, map portals).
   ("RimWorld.ITab_ContentsBase", "OnDropThing", null),
   // Renouncing a royal title on the character card.
@@ -70,6 +72,7 @@ internal static class CallSync {
   ("RimCoop.SharedCalls", nameof(SharedCalls.SetTargetFuel), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleCaravan), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleMap), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.CancelHemogenOperation), null),
  };
 
  static Dictionary<MethodBase, MethodInfo>? baseOf;
@@ -105,8 +108,11 @@ internal static class CallSync {
  internal static bool Capture(MethodBase original, object instance, object[] args) {
   if (Replaying > 0 || Session.InSimulation || !EditWatch.Active) return false;
   // An order of RimCoop's own is always the player's, whatever event it is given in.
-  if (original.DeclaringType != typeof(SharedCalls) && !NativeInputEvent.IsPlayerInput()) return false;
+  bool painting = false;
+  if (original.DeclaringType != typeof(SharedCalls) && !NativeInputEvent.IsPlayerInput() && !(painting = NativeInputEvent.IsPainting())) return false;
   Build();
+  // The feeding tab writes every checkbox back whenever it draws, changed or not.
+  if (instance is Pawn_FoodRestrictionTracker foods && original.Name == "SetBabyFoodAllowed" && foods.BabyFoodAllowed((ThingDef)args[0]) == (bool)args[1]) return true;
   if (!baseOf!.TryGetValue(original, out var root)) return false;
   foreach (var local in LocalHandlers) if (local(root, instance, args)) return false;
   // Declared synchronized by a mod (Multiplayer Compatibility registers RPG Style Inventory's InterfaceDrop): sent once, by the API host.
@@ -120,6 +126,7 @@ internal static class CallSync {
   if (!ok) { Session.Notify("This action is not synchronized in co-op yet"); return true; }
   string option = string.Join("\u001e", parts);
   if (option.Length > 7800) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return true; }
+  if (painting && NativeInputEvent.PaintedRecently("call:" + KeyOf(root) + option)) return true;
   string map = (Find.CurrentMap ?? Find.AnyPlayerHomeMap)?.uniqueID.ToString() ?? "";
   Session.SubmitLockstep(ActionKind.Dialog, 0, value: (int)DialogSync.Op.Call, def: KeyOf(root), mapId: map, option: option);
   return true;
@@ -169,6 +176,8 @@ internal static class CallCodec {
    case float f: return f.ToString("R", CultureInfo.InvariantCulture);
    case Enum e: return Convert.ToInt64(e).ToString(CultureInfo.InvariantCulture);
    case Def d: return "d" + d.GetType().FullName + "|" + d.defName;
+   // "No trait" of a growth moment is a trait without a def.
+   case Trait t when t.def == null: return "T";
    case Trait t: return "T" + t.def.defName + "|" + t.Degree.ToString(CultureInfo.InvariantCulture);
    case UnityEngine.Color col: return "c" + string.Join(";", new[] { col.r, col.g, col.b, col.a }.Select(x => x.ToString("R", CultureInfo.InvariantCulture)));
    case ColorInt ci: return "C" + ci.r + ";" + ci.g + ";" + ci.b + ";" + ci.a;
@@ -209,6 +218,7 @@ internal static class CallCodec {
    var defType = GenTypes.GetTypeInAnyAssembly(text.Substring(1, bar - 1)) ?? throw new InvalidOperationException("Unknown def type");
    return GenDefDatabase.GetDefSilentFail(defType, text.Substring(bar + 1), false) ?? throw new InvalidOperationException("Unknown def");
   }
+  if (text == "T") return ChoiceLetter_GrowthMoment.NoTrait;
   if (text.StartsWith("T", StringComparison.Ordinal)) {
    int bar = text.IndexOf('|');
    var def = DefDatabase<TraitDef>.GetNamed(text.Substring(1, bar - 1));

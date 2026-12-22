@@ -741,6 +741,43 @@ internal static class QaFeatures {
    VerifyFor = 60f,
   });
 
+  f.Add(new Feature {
+   Name = "f-xenogerm", Need = "Biotech", Setup = "xenogerm",
+   Steps = new Func<string>[] { () => {
+    var germ = T("xenogerm") as Xenogerm ?? throw new Exception("no xenogerm: " + Err("xenogerm"));
+    AsPlayer(() => germ.SetTargetPawn(P("xenoPatient")));   // the pawn picked in the implant window
+    return "asked for " + Id(germ);
+   }, () => {
+    var box = Find.WindowStack.Windows.OfType<Dialog_MessageBox>().LastOrDefault(w => w.buttonAAction != null) ?? throw new Exception("no confirmation window");
+    AsPlayer(() => box.buttonAAction());
+    box.Close(false);
+    return "confirmed";
+   } },
+   Verify = () => (XenogermBill() == "bill+germ", XenogermBill()),
+   State = XenogermBill,
+  });
+  f.Add(new Feature {
+   Name = "f-growth-no-trait", Need = "Biotech", Setup = "child",
+   Steps = new Func<string>[] { () => {
+    var letter = Find.LetterStack.LettersListForReading.OfType<ChoiceLetter_GrowthMoment>().LastOrDefault() ?? throw new Exception("no growth letter: " + Err("child"));
+    ids["noTraitLetter"] = letter.ID;
+    AsPlayer(() => letter.MakeChoices(new List<SkillDef>(), ChoiceLetter_GrowthMoment.NoTrait));
+    return "chose no trait";
+   } },
+   Verify = () => { var letter = EditAddress.Resolve("letter:" + ids["noTraitLetter"]) as ChoiceLetter_GrowthMoment; return (letter != null && letter.choiceMade, "choiceMade=" + letter?.choiceMade); },
+   State = () => string.Join(",", Find.LetterStack.LettersListForReading.Concat(Find.Archive.ArchivablesListForReading.OfType<Letter>()).OfType<ChoiceLetter_GrowthMoment>().OrderBy(l => l.ID).Select(l => l.ID + ":" + l.choiceMade)),
+  });
+  f.Add(new Feature {
+   Name = "f-pregnancy-approach", Need = "Biotech",
+   Steps = new Func<string>[] { () => {
+    var pair = Couple();
+    AsPlayer(() => pair[0].relations.SetPregnancyApproach(pair[1], PregnancyApproach.TryForBaby));   // the social tab's menu
+    return Id(pair[0]) + " and " + Id(pair[1]);
+   } },
+   Verify = () => (ApproachState() == "TryForBaby", ApproachState()),
+   State = ApproachState,
+  });
+
   // What the 0.78.0 code audit found unsynchronized.
   f.Add(new Feature {
    Name = "f-mech-draft", Need = "Biotech", Setup = "mech",
@@ -1078,6 +1115,14 @@ internal static class QaFeatures {
   return camp.uniqueID + "@" + camp.Tile + " pawns=" + camp.mapPawns.FreeColonistsSpawned.Count;
  }
 
+ static string XenogermBill() {
+  var bill = P("xenoPatient")?.BillStack.Bills.OfType<Bill_Medical>().FirstOrDefault(b => b.recipe == RecipeDefOf.ImplantXenogerm);
+  return bill == null ? "-" : bill.xenogerm != null && bill.xenogerm == T("xenogerm") ? "bill+germ" : "bill without germ";
+ }
+
+ static Pawn[] Couple() => Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).Take(2).ToArray();
+ static string ApproachState() { var pair = Couple(); return pair[0].relations.GetPregnancyApproachForPartner(pair[1]).ToString(); }
+
  static string SettleState() {
   var home = Find.Maps.FirstOrDefault(map => map.Tile.tileId == ids["campTile"] && map.Parent is Settlement { Faction: { IsPlayer: true } });
   if (home == null || home.mapPawns.FreeColonistsSpawned.Count == 0 || Caravan() != null) return "-";
@@ -1272,6 +1317,16 @@ internal static class QaFeatures {
      ids[key] = item.thingIDNumber;
     }
     return null;
+   case "xenogerm": {
+    var germ = (Xenogerm)ThingMaker.MakeThing(ThingDefOf.Xenogerm);
+    germ.Initialize(new List<Genepack>(), "QA xeno", XenotypeIconDefOf.Basic);
+    GenSpawn.Spawn(germ, FreeCell(near, 1, 1, 15f, 2f), map);
+    ids["xenogerm"] = germ.thingIDNumber;
+    var patient = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    GenSpawn.Spawn(patient, FreeCell(near, 1, 1, 15f, 2f), map);
+    ids["xenoPatient"] = patient.thingIDNumber;
+    return null;
+   }
    case "confirm-box":
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("QA confirm", () => shared.Add("confirmed")));
     return null;

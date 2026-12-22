@@ -1570,6 +1570,14 @@ public static partial class Session {
 		}
 	}
 
+	static int WorldPollutionHash() {
+		int hash = 0;
+		foreach (var layer in Find.WorldGrid.PlanetLayers.OrderBy(l => l.Key))
+			foreach (var tile in layer.Value.Tiles)
+				if (tile.pollution != 0f) hash = Gen.HashCombineInt(hash, Gen.HashCombineInt(tile.tile.tileId, BitConverter.ToInt32(BitConverter.GetBytes(tile.pollution), 0)));
+		return hash;
+	}
+
 	// Covers every map (players may look at different maps; the current map is per player) plus
 	// colony-wide state that commands change without moving pawns.
 	static string LockstepDigest(int tick, bool postTick = true) {
@@ -1636,6 +1644,10 @@ public static partial class Session {
 		parts.Add("research=" + (research?.defName ?? "-") + ":" + (research == null ? 0 : (int)Find.ResearchManager.GetProgress(research)));
 		parts.Add("caravans=" + string.Join(",", Find.WorldObjects.Caravans.OrderBy(c => c.ID).Select(c => c.ID + "@" + c.Tile)));
 		parts.Add("godMode=" + DebugSettings.godMode);
+		// Relations, quests and world pollution: a difference there showed only much later, as a raid on one side.
+		parts.Add("goodwill=" + string.Join(",", Find.FactionManager.AllFactionsListForReading.Where(f => !f.IsPlayer).Select(f => f.loadID + ":" + (f.RelationWith(Faction.OfPlayer, true) is FactionRelation r ? r.baseGoodwill + "/" + (int)r.kind : "-"))));
+		parts.Add("quests=" + string.Join(",", Find.QuestManager.QuestsListForReading.Where(q => q.State == QuestState.NotYetAccepted || q.State == QuestState.Ongoing).Select(q => q.id + ":" + (int)q.State)));
+		if (ModsConfig.BiotechActive && tick % (LockDigestInterval * 20) == 0) parts.Add("worldpollution=" + WorldPollutionHash());
 		parts.Add("policies=" + PawnPolicyOrders.All().Count());
 		// Storage, bill and policy settings that native windows edit (D-06): a missed local edit shows up here.
 		var settingsDetail = new List<string>();

@@ -31,6 +31,7 @@ internal static class SimBoxes {
   public readonly Dictionary<string, Action?> Actions = new Dictionary<string, Action?>();
   public Action<int>? Amount;
   public int From, To;
+  public Action? Before;
  }
 
  // A window the player closes without an answer stays here until this many newer ones have opened.
@@ -47,6 +48,11 @@ internal static class SimBoxes {
   if (ReferenceEquals(game, Current.Game)) return;
   game = Current.Game; seq = 0; boxes.Clear();
  }
+
+ /// <summary>How many such windows opened so far (changes when one opens).</summary>
+ internal static int Opened { get { Check(); return seq; } }
+ /// <summary>Runs before the answer to the window opened last: its action works on a list the game shares between windows.</summary>
+ internal static void BeforeAnswer(Action prepare) { Check(); if (boxes.Count > 0) boxes[boxes.Count - 1].Before = prepare; }
 
  internal static bool IsBoxType(Type? type) => type != null && (typeof(Dialog_MessageBox).IsAssignableFrom(type) || typeof(Dialog_Slider).IsAssignableFrom(type) || typeof(Dialog_Confirm).IsAssignableFrom(type));
 
@@ -127,6 +133,7 @@ internal static class SimBoxes {
   if (action == null) return null;
   // The game stopped while such a window was open; here it went on, and what the answer is about may be gone.
   if (Gone(action.Target, 0)) return "The target no longer exists";
+  box.Before?.Invoke();
   if (action is Action<int> set) set(amount); else ((Action)action)();
   return null;
  }

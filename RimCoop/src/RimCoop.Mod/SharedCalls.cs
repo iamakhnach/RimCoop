@@ -43,6 +43,12 @@ internal static class SharedCalls {
   if (map.Parent == null || !map.Parent.CanBeSettled.Accepted) throw new Refused("This choice is no longer available");
   SettleInExistingMapUtility.Settle(map);
  }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void CancelHemogenOperation(Pawn pawn) {
+  var bill = pawn.BillStack?.Bills.FirstOrDefault(b => b.recipe == RecipeDefOf.ExtractHemogenPack);
+  if (bill != null) pawn.BillStack!.Delete(bill);
+ }
 }
 
 [HarmonyPatch(typeof(SettleInEmptyTileUtility), nameof(SettleInEmptyTileUtility.Settle))]

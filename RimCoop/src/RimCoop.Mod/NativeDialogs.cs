@@ -244,7 +244,8 @@ internal static class DialogSync {
  internal static void SubmitQuestDismiss(Quest quest, bool dismissed) => Submit(Op.QuestDismiss, quest.id, dismissed ? "1" : "0");
  /// <param name="decision">The name answers a decision of the colony (the first answer counts).</param>
  internal static void SubmitName(string dialogType, string target, bool second, string name, bool decision) => Submit(Op.Name, second ? 1 : 0, name, def: dialogType, stuff: target, x: decision ? 1 : 0);
- internal static void SubmitPawnName(Pawn pawn, Name name) => Submit(Op.PawnName, pawn.thingIDNumber, EncodeName(name));
+ /// <param name="title">The profession typed in the same window ("" the backstory's own), null when it did not change.</param>
+ internal static void SubmitPawnName(Pawn pawn, Name name, string? title = null) => Submit(Op.PawnName, pawn.thingIDNumber, EncodeName(name) + (title == null ? "" : "\u001e" + title));
 
  static string EncodeName(Name name) => name switch {
   NameTriple t => "3\u001f" + t.First + "\u001f" + t.Nick + "\u001f" + t.Last,
@@ -345,9 +346,13 @@ internal static class DialogSync {
    }
    case Op.PawnName: {
     if (!(EditAddress.FindThing(c.Target) is Pawn pawn)) return "This pawn no longer exists";
-    var name = DecodeName(c.Option);
+    var typed = c.Option.Split(new[] { '\u001e' }, 2);
+    var name = DecodeName(typed[0]);
     if (name == null) return "Invalid name";
     pawn.Name = name;
+    if (typed.Length > 1 && pawn.story != null) pawn.story.Title = typed[1];
+    // The letter that offers to name a baby goes away for everyone.
+    pawn.babyNamingDeadline = -1;
     Decisions.Resolve("pawnname:" + c.Target);
     Tell(c, "ToldNamedPawn", name.ToStringShort);
     return null;
@@ -630,14 +635,27 @@ static class NamingPatch {
 static class PawnNamePatch {
  static readonly AccessTools.FieldRef<Dialog_NamePawn, Pawn> pawn = AccessTools.FieldRefAccess<Dialog_NamePawn, Pawn>("pawn");
  internal static Pawn? PawnOf(Dialog_NamePawn dialog) => pawn(dialog);
- static void Prefix(Dialog_NamePawn __instance, out Name? __state) => __state = DialogSync.Active ? pawn(__instance)?.Name : null;
- static void Finalizer(Dialog_NamePawn __instance, Name? __state) {
+ internal sealed class Before { public Name Name = null!; public string? Title; public int Deadline; }
+ static void Prefix(Dialog_NamePawn __instance, out Before? __state) {
+  __state = null;
+  var p = DialogSync.Active ? pawn(__instance) : null;
+  if (p?.Name != null) __state = new Before { Name = p.Name, Title = p.story?.title, Deadline = p.babyNamingDeadline };
+ }
+ static void Finalizer(Dialog_NamePawn __instance, Before? __state) {
   if (__state == null) return;
   var p = pawn(__instance);
-  if (p?.Name == null || ReferenceEquals(p.Name, __state) || p.Name.ToStringFull == __state.ToStringFull && p.Name.GetType() == __state.GetType()) return;
+  if (p?.Name == null) return;
+  bool renamed = !ReferenceEquals(p.Name, __state.Name) && !(p.Name.ToStringFull == __state.Name.ToStringFull && p.Name.GetType() == __state.Name.GetType());
+  bool titled = p.story != null && p.story.title != __state.Title;
+  // Keeping the name a baby has is an answer too: the letter goes away.
+  bool answered = p.babyNamingDeadline != __state.Deadline;
+  if (!renamed && !titled && !answered) return;
   var wanted = p.Name;
-  p.Name = __state;
-  DialogSync.SubmitPawnName(p, wanted);
+  string? title = titled ? p.story!.title ?? "" : null;
+  p.Name = __state.Name;
+  if (p.story != null) p.story.title = __state.Title;
+  p.babyNamingDeadline = __state.Deadline;
+  DialogSync.SubmitPawnName(p, wanted, title);
  }
 }
 

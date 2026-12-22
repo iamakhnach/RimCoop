@@ -18,9 +18,10 @@ static class NativeDraftInputPatch {
  static bool Prefix(Pawn_DraftController __instance,bool value){
   if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot)return true;
   // Only forward direct player input. Other game and mod code remains local.
-  if(!NativeInputEvent.IsPlayerMouse())return true;
+  bool painting=false;
+  if(!NativeInputEvent.IsPlayerMouse()&&!(painting=NativeInputEvent.IsPainting()))return true;
   var pawn=pawnField?.GetValue(__instance) as Pawn;
-  if(pawn==null)return false;
+  if(pawn==null||painting&&NativeInputEvent.PaintedRecently("draft:"+pawn.thingIDNumber+":"+value))return false;
   Session.SendNativeDraft(pawn.thingIDNumber,value,NativeInputEvent.MapOf(pawn));
   return false;
  }
@@ -214,6 +215,10 @@ static class NativeInputEvent {
   var current=Event.current;if(current==null)return false;
   return current.type==EventType.MouseDrag||((current.type==EventType.Repaint||current.type==EventType.Layout)&&(Input.GetMouseButton(0)||Input.GetMouseButton(1)));
  }
+ static readonly AccessTools.FieldRef<bool> checkboxPainting=AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(Widgets),"checkboxPainting"));
+ static readonly AccessTools.FieldRef<bool> dropdownPainting=AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(Widgets),"dropdownPainting"));
+ /// <summary>A checkbox or a menu value is being dragged over a list. The change comes in a drawing event, not a mouse one.</summary>
+ internal static bool IsPainting()=>(checkboxPainting()||dropdownPainting())&&IsPlayerPaint();
  // While painting, the local value changes only when the shared order comes back, so vanilla asks for the same
  // change every frame until then: send it once per second at most.
  static readonly Dictionary<string,float> painted=new Dictionary<string,float>();
