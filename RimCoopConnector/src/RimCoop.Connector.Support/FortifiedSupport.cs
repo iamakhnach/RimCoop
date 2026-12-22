@@ -27,6 +27,9 @@ internal static class FortifiedSupport {
     else Log.Warning("[RimCoop] Fortified Features Framework has changed: " + mech + "." + property + " is not synchronized.");
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(SetAmmo)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(Drop)));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(SelectAmmo)));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(RemoveWeapon)));
+  if (AmmoChoices().Count() < 2 || RemoveWeaponMethod == null) Log.Warning("[RimCoop] Fortified Features Framework has changed: the controls of carried turrets are not synchronized.");
  }
 
  // ---- turret ammunition ----
@@ -54,6 +57,76 @@ internal static class FortifiedSupport {
     if (count <= 0) settings.Remove(def); else settings[def] = count;
    }
   }
+ }
+
+ // ---- the gizmo of a carried turret ----
+
+ internal static MethodInfo? RemoveWeaponMethod => T("SubTurret") is Type t ? AccessTools.DeclaredMethod(t, "RemoveWeapon", new[] { typeof(bool) }) : null;
+
+ /// <summary>The options of its "which ammunition" menus: the lambdas that write the choice.</summary>
+ internal static IEnumerable<MethodBase> AmmoChoices() {
+  var comp = T("CompTurretProjectile");
+  var field = comp == null ? null : AccessTools.Field(comp, "selectedAmmoDef");
+  if (field == null) return Enumerable.Empty<MethodBase>();
+  return AccessTools.GetTypesFromAssembly(comp!.Assembly).Where(t => t.Name.Contains("<"))
+   .SelectMany(AccessTools.GetDeclaredMethods)
+   .Where(m => m.Name.Contains(">b__") && m.GetParameters().Length == 0 && m.ReturnType == typeof(void) && m.GetMethodBody() != null
+    && PatchProcessor.ReadMethodBody(m).Any(p => p.Key == System.Reflection.Emit.OpCodes.Stfld && Equals(p.Value, field))).ToList();
+ }
+
+ /// <summary>Walks a lambda's captured variables, through the captures of the methods around it.</summary>
+ static IEnumerable<object> Captured(object closure, int depth = 0) {
+  foreach (var field in closure.GetType().GetFields(AccessTools.all)) {
+   if (field.IsStatic || field.GetValue(closure) is not object value) continue;
+   yield return value;
+   if (depth < 3 && value.GetType().Name.Contains("<")) foreach (var inner in Captured(value, depth + 1)) yield return inner;
+  }
+ }
+
+ internal static bool CaptureAmmoChoice(object closure) {
+  if (!MpApi.MpBridge.Capturing) return true;
+  var values = Captured(closure).ToList();
+  var def = values.OfType<ThingDef>().FirstOrDefault();
+  if (values.FirstOrDefault(v => v.GetType() == T("SubTurret")) is object turret) {
+   if (Get(turret, "parent") is not Thing owner) return true;
+   SelectAmmo(owner, (string)Get(turret, "ID")!, def);
+   return false;
+  }
+  var comp = values.OfType<ThingComp>().FirstOrDefault(c => c.GetType() == T("CompTurretProjectile"))
+   ?? values.Select(v => AccessTools.Field(v.GetType(), "compAmmo")?.GetValue(v) as ThingComp).FirstOrDefault(c => c != null);
+  if (comp == null) return true;
+  SelectAmmo(comp.parent, "", def);
+  return false;
+ }
+
+ static IEnumerable<object> SubTurrets(Thing owner) {
+  if (owner is not ThingWithComps thing) yield break;
+  foreach (var comp in thing.AllComps)
+   if (AccessTools.Field(comp.GetType(), "turrets")?.GetValue(comp) is IEnumerable turrets)
+    foreach (var turret in turrets) yield return turret;
+ }
+
+ /// <summary>An empty id means the thing is the turret's gun itself.</summary>
+ static void SelectAmmo(Thing owner, string id, ThingDef? def) {
+  if (owner == null) return;
+  object? turret = id.Length == 0 ? null : SubTurrets(owner).FirstOrDefault(t => (string?)Get(t, "ID") == id);
+  var comp = id.Length == 0
+   ? (owner as ThingWithComps)?.AllComps.FirstOrDefault(c => c.GetType() == T("CompTurretProjectile"))
+   : turret == null ? null : Get(turret, "Ammo") as ThingComp;
+  if (comp == null) return;
+  AccessTools.Field(comp.GetType(), "selectedAmmoDef").SetValue(comp, def);
+  if (turret != null) AccessTools.Field(turret.GetType(), "cannotShootNoAmmo")?.SetValue(turret, false);
+ }
+
+ internal static bool CaptureRemoveWeapon(object turret, bool drop) {
+  if (!MpApi.MpBridge.Capturing || Get(turret, "parent") is not Thing owner) return true;
+  RemoveWeapon(owner, (string)Get(turret, "ID")!, drop);
+  return false;
+ }
+
+ static void RemoveWeapon(Thing owner, string id, bool drop) {
+  var turret = SubTurrets(owner).FirstOrDefault(t => (string?)Get(t, "ID") == id);
+  if (turret != null) RemoveWeaponMethod!.Invoke(turret, new object[] { drop });
  }
 
  // ---- gear tab ----
@@ -94,5 +167,21 @@ static class FortifiedDropPatch {
  static bool Prepare() => Target != null;
  static MethodBase TargetMethod() => Target!;
  static bool Prefix(object __instance, Thing __0) => FortifiedSupport.CaptureDrop(__instance, __0);
+}
+
+[ForMod(FortifiedSupport.PackageId)]
+[HarmonyPatch]
+static class FortifiedAmmoChoicePatch {
+ static bool Prepare() => FortifiedSupport.AmmoChoices().Any();
+ static IEnumerable<MethodBase> TargetMethods() => FortifiedSupport.AmmoChoices();
+ static bool Prefix(object __instance) => FortifiedSupport.CaptureAmmoChoice(__instance);
+}
+
+[ForMod(FortifiedSupport.PackageId)]
+[HarmonyPatch]
+static class FortifiedRemoveWeaponPatch {
+ static bool Prepare() => FortifiedSupport.RemoveWeaponMethod != null;
+ static MethodBase TargetMethod() => FortifiedSupport.RemoveWeaponMethod!;
+ static bool Prefix(object __instance, bool __0) => FortifiedSupport.CaptureRemoveWeapon(__instance, __0);
 }
 }
