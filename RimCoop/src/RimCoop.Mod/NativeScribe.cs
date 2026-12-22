@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Xml;
 using HarmonyLib;
@@ -169,8 +170,13 @@ internal static class IdeoReformSync {
    if (from == null) {
     preceptId(to) = Find.UniqueIDsManager.GetNextPreceptID();
     // An ideology building carries a second number of its own, also taken (and given back) by the window.
-    if (to is Precept_Building building && building.presenceDemand != null) AccessTools.Field(typeof(IdeoBuildingPresenceDemand), "ID").SetValue(building.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
+    if (to is Precept_Building building && building.presenceDemand != null) demandId.SetValue(building.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
     continue;
+   }
+   // "Regenerate" on a building gives it a new demand, with a number the window took and gave back.
+   if (to is Precept_Building rebuilt && rebuilt.presenceDemand != null) {
+    var had = ((Precept_Building)from).presenceDemand;
+    if (had == null || (int)demandId.GetValue(had) != (int)demandId.GetValue(rebuilt.presenceDemand)) demandId.SetValue(rebuilt.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
    }
    switch (to) {
     case Precept_RoleSingle role: single(role) = single((Precept_RoleSingle)from); break;
@@ -191,6 +197,7 @@ internal static class IdeoReformSync {
   copy.relicsCollected = ideo.relicsCollected;
   if (ideo.development != null && copy.development != null) ideo.development.CopyTo(copy.development);
  }
+ static readonly FieldInfo demandId = AccessTools.Field(typeof(IdeoBuildingPresenceDemand), "ID");
  static readonly AccessTools.FieldRef<Precept, int> preceptId = AccessTools.FieldRefAccess<Precept, int>("ID");
  static readonly AccessTools.FieldRef<Precept_Role, bool> active = AccessTools.FieldRefAccess<Precept_Role, bool>("active");
 
