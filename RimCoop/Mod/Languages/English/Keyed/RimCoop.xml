@@ -619,6 +619,9 @@
   <RimCoop.Log.Message>Message</RimCoop.Log.Message>
   <RimCoop.Log.Warning>Warning</RimCoop.Log.Warning>
   <RimCoop.Log.Error>Error</RimCoop.Log.Error>
+  <RimCoop.Settings.ConsoleTheme>Console theme</RimCoop.Settings.ConsoleTheme>
+  <RimCoop.Log.Theme.Game>Game</RimCoop.Log.Theme.Game>
+  <RimCoop.Log.Theme.Mod>Themed</RimCoop.Log.Theme.Mod>
   <RimCoop.Settings.PrettyConsole>RimCoop style game console</RimCoop.Settings.PrettyConsole>
   <RimCoop.Settings.PrettyConsoleTip>The debug log window with filters, search and colour marks. Turn it off to get the game's window back. Only on your screen.</RimCoop.Settings.PrettyConsoleTip>
   <RimCoop.Settings.MenuBackground>RimCoop screens: menu background and loading screens</RimCoop.Settings.MenuBackground>

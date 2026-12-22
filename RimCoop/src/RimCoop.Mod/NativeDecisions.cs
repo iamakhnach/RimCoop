@@ -251,6 +251,8 @@ public sealed class RimCoopSettings : ModSettings {
  public int menuPicture;
  /// <summary>This player only: the game's debug log window drawn by RimCoop.</summary>
  public bool prettyConsole = true;
+ /// <summary>This player only: the console's theme, 0 the game's buttons and colours, 1 those of the mod window.</summary>
+ public int consoleTheme = 1;
  /// <summary>This player only: whether the guide opens on every start (that it was read is the file RimCoop_GuideRead.txt).</summary>
  public bool welcomeEveryStart;
  public override void ExposeData() {
@@ -270,6 +272,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref menuBackground, "menuBackground", true);
   Scribe_Values.Look(ref menuPicture, "menuPicture", 0);
   Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);
+  Scribe_Values.Look(ref consoleTheme, "consoleTheme", 1);
   Scribe_Values.Look(ref welcomeEveryStart, "welcomeEveryStart", false);
   Scribe_Values.Look(ref pauseForDecisions, "pauseForDecisions", false);
   Scribe_Values.Look(ref guestEditors, "guestEditors", true);

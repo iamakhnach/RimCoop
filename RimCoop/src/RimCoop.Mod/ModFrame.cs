@@ -3,13 +3,15 @@ using Verse;
 
 namespace RimCoop {
 /// <summary>
-/// The frame of the mod window: a near-black panel (rounded or square, as chosen) with a thin edge, and a red
+/// The frame of the mod window and of the console's own theme: a near-black panel (rounded or square, as chosen) with a thin edge, and a red
 /// corner bracket that closes it. With the game's own window chosen, the game draws both.
 /// </summary>
 internal sealed class ModFrame : IWindowDrawing {
  static readonly Color Edge = new Color(0.22f, 0.25f, 0.28f);
  readonly IWindowDrawing game;
- internal ModFrame(IWindowDrawing game) => this.game = game;
+ readonly System.Func<bool> plain;
+ /// <param name="plain">While true the game draws the frame; by default while the game's own mod window is chosen.</param>
+ internal ModFrame(IWindowDrawing game, System.Func<bool>? plain = null) { this.game = game; this.plain = plain ?? (() => ModClassic.On); }
 
  public GUIStyle EmptyStyle => game.EmptyStyle;
  public bool DoCloseButton(Rect rect, string text) => game.DoCloseButton(rect, text);
@@ -18,14 +20,14 @@ internal sealed class ModFrame : IWindowDrawing {
  public void EndGroup() => game.EndGroup();
 
  public void DoWindowBackground(Rect rect) {
-  if (ModClassic.On) { game.DoWindowBackground(rect); return; }
+  if (plain()) { game.DoWindowBackground(rect); return; }
   if (Event.current.type != EventType.Repaint) return;
   ModTheme.Fill(rect, Edge, 14f);
   ModTheme.Fill(rect.ContractedBy(1f), ModTheme.Back, 13f);
  }
 
  public bool DoClostButtonSmall(Rect rect) {
-  if (ModClassic.On) return game.DoClostButtonSmall(rect);
+  if (plain()) return game.DoClostButtonSmall(rect);
   // A corner bracket instead of a cross: the whole square it spans closes the window.
   var button = new Rect(rect.xMax - Window.StandardMargin - 34f, rect.y + Window.StandardMargin, 34f, 34f);
   var ink = Mouse.IsOver(button) ? Color.Lerp(ModTheme.Red, Color.white, 0.3f) : ModTheme.Red;

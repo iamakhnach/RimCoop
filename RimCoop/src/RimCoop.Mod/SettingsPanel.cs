@@ -84,6 +84,11 @@ internal static class SettingsPanel {
    if (BatteryCharge.Present) Check(r, ref y, "Settings.ShowBatteryCharge", "Settings.ShowBatteryChargeTip", ref settings.showBatteryCharge);
    Check(r, ref y, "Settings.MenuBackground", "Settings.MenuBackgroundTip", ref settings.menuBackground);
    Check(r, ref y, "Settings.PrettyConsole", "Settings.PrettyConsoleTip", ref settings.prettyConsole);
+   if (settings.prettyConsole) Choice(r, ref y, "Settings.ConsoleTheme", T("Log.Theme." + LogConsole.Themes[Mathf.Clamp(settings.consoleTheme, 0, 1)]), () => {
+    var options = new List<FloatMenuOption>();
+    for (int theme = 0; theme < LogConsole.Themes.Length; theme++) { int chosen = theme; options.Add(new FloatMenuOption(T("Log.Theme." + LogConsole.Themes[chosen]), () => settings.consoleTheme = chosen)); }
+    return options;
+   });
    Choice(r, ref y, "Settings.ModStyle", ModClassic.StyleLabel(ModClassic.Style), () => {
     var options = new List<FloatMenuOption>();
     for (int style = 0; style < 3; style++) { int chosen = style; options.Add(new FloatMenuOption(ModClassic.StyleLabel(style), () => ModClassic.SetStyle(chosen))); }
