@@ -85,6 +85,37 @@ static class CombatExtendedRaidPatch {
   }
  }
 }
+/// <summary>
+/// Black smoke is ticked with Parallel.ForEach: each cloud shuffles its neighbours with the shared random
+/// generator and reads their density while other threads change it, so no two computers agree. In the
+/// shared game the clouds are ticked one after another, in the order they appeared.
+/// </summary>
+[ForMod(CombatExtendedSupport.PackageId)]
+[HarmonyPatch]
+static class CombatExtendedSmokePatch {
+ static Type? Tracker => AccessTools.TypeByName("CombatExtended.BlackSmokeTracker");
+ static MethodBase? Target => Tracker is Type t ? AccessTools.DeclaredMethod(t, "MapComponentTick") : null;
+ static FieldInfo? smoke;
+ static MethodInfo? tick, spread;
+
+ static bool Prepare() {
+  if (Target == null || AccessTools.TypeByName("CombatExtended.Smoke") is not Type cloud) return false;
+  smoke = AccessTools.Field(Tracker, "_smoke");
+  tick = AccessTools.DeclaredMethod(cloud, "ParallelTick");
+  spread = AccessTools.DeclaredMethod(cloud, "DoSpreadToAdjacentCells");
+  return smoke != null && tick != null && spread != null;
+ }
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object __instance) {
+  if (!Session.LockstepControllingClock) return true;
+  var clouds = (System.Collections.IList)smoke!.GetValue(__instance)!;
+  for (int i = 0; i < clouds.Count; i++) tick!.Invoke(clouds[i], null);
+  // The list grows while clouds spread, as in the mod's own loop.
+  for (int i = 0; i < clouds.Count; i++) spread!.Invoke(clouds[i], null);
+  return false;
+ }
+}
 }
 
 namespace RimCoop.MpApi {
