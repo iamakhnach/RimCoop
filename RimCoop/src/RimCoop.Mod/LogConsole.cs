@@ -26,7 +26,7 @@ static class LogConsolePatch {
  // The window draws its background and close button through this; the game's own unless the mod's theme is on.
  static void Frame(Window window) {
   if (Drawing?.GetValue(window) is IWindowDrawing game && game is not ModFrame) {
-   Drawing.SetValue(window, new ModFrame(game, () => failed || !RimCoopSettings.Current.prettyConsole || LogConsole.GameTheme));
+   Drawing.SetValue(window, new ModFrame(game, () => failed || !RimCoopSettings.Current.prettyConsole || LogConsole.GameTheme, closeInContents: true));
    Enlarge(window);
   }
  }
@@ -268,8 +268,12 @@ internal static class LogConsole {
  }
 
  static void Header(Rect r) {
-  // The band stops short of the close bracket: this window's margin is narrower than the one the bracket is placed by.
-  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y - 4f, r.width - 18f, r.height + 8f), ModTheme.Head, 8f);
+  // The band runs to the window's edge, under the close bracket, so the bracket is drawn here, after the band.
+  if (!GameTheme) {
+   var band = new Rect(r.x, r.y - 4f, r.width + 34f, r.height + 8f);
+   ModTheme.Rounded(band, ModTheme.Head, 8f);
+   if (ModFrame.Bracket(new Rect(band.xMax - 44f, band.y + 10f, 34f, 34f))) Find.WindowStack.TryRemove(typeof(EditWindow_Log));
+  }
   LoadingMascot.Draw(new Rect(r.x, r.y, 56f, r.height), LoadingMascot.Scene.Signal);
   Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperLeft;
   Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
