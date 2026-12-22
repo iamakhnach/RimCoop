@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -113,6 +114,38 @@ static class SlaveRebellionCacheUiIsolation {
    dictionary.Clear();
    foreach (var (pawn, entry, tick, days) in kept.Entries) { entryTick.SetValue(entry, tick); entryDays.SetValue(entry, days); dictionary.Add(pawn, entry); }
    nextWipe.SetValue(null, kept.Wipe);
+  }
+  return __exception;
+ }
+}
+
+/// <summary>
+/// A biosculpter pod keeps "can this pawn reach the ingredients" for two seconds, one pawn and cycle at a time. The interface
+/// asks about its own pawn and overwrote the simulation's answer on one computer only. The two now keep separate answers.
+/// </summary>
+[HarmonyPatch]
+static class BiosculpterReachUiIsolation {
+ static MethodBase TargetMethod() => AccessTools.Method("RimWorld.CompBiosculpterPod:CanReachRequiredIngredients");
+ static readonly FieldInfo[] fields = new[] { "cacheReachIngredientsPawn", "cacheReachIngredientsCycle", "cacheReachIngredientsTime", "cacheReachIngredientsResult" }
+  .Select(name => AccessTools.Field(typeof(CompBiosculpterPod), name)).ToArray();
+ static readonly ConditionalWeakTable<CompBiosculpterPod, object?[]> shown = new ConditionalWeakTable<CompBiosculpterPod, object?[]>();
+
+ static object?[] Read(CompBiosculpterPod pod) => fields.Select(f => (object?)f.GetValue(pod)).ToArray();
+ static void Write(CompBiosculpterPod pod, object?[] values) { for (int i = 0; i < fields.Length; i++) fields[i].SetValue(pod, values[i]); }
+
+ static void Prefix(CompBiosculpterPod __instance, out object?[]? __state) {
+  __state = null;
+  if (!OutsideSimulation.Now) return;
+  __state = Read(__instance);
+  // The interface's first question starts from an empty answer.
+  Write(__instance, shown.TryGetValue(__instance, out var mine) ? mine : new object?[] { null, null, float.MinValue, false });
+ }
+
+ static Exception? Finalizer(CompBiosculpterPod __instance, object?[]? __state, Exception? __exception) {
+  if (__state != null) {
+   shown.Remove(__instance);
+   shown.Add(__instance, Read(__instance));
+   Write(__instance, __state);
   }
   return __exception;
  }
