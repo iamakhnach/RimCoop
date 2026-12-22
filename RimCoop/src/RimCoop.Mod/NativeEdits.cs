@@ -558,7 +558,47 @@ internal static class EditState {
    string hash = Hash(root);
    parts.Add(prefix + hash); detail?.Add(label + "=" + hash.Substring(0, 12));
   }
+  foreach (var (label, value) in PlainSettings()) { parts.Add(label + "=" + value); detail?.Add(label + "=" + SyncDigest.Combine(value).Substring(0, 12)); }
   return SyncDigest.Combine(parts.ToArray());
+ }
+
+ static readonly AccessTools.FieldRef<Pawn_PlayerSettings, Dictionary<Map, Area>> allowedAreas = AccessTools.FieldRefAccess<Pawn_PlayerSettings, Dictionary<Map, Area>>("allowedAreas");
+ static readonly AccessTools.FieldRef<Pawn_WorkSettings, DefMap<WorkTypeDef, int>> workPriorities = AccessTools.FieldRefAccess<Pawn_WorkSettings, DefMap<WorkTypeDef, int>>("priorities");
+ static readonly AccessTools.FieldRef<CompAnimalPenMarker, ThingFilter> penFilter = AccessTools.FieldRefAccess<CompAnimalPenMarker, ThingFilter>("animalFilter");
+ static readonly AccessTools.FieldRef<AutoSlaughterManager, List<AutoSlaughterConfig>> slaughterConfigs = AccessTools.FieldRefAccess<AutoSlaughterManager, List<AutoSlaughterConfig>>("configs");
+ static readonly System.Reflection.FieldInfo[] fishingFields = new[] { "allowed", "repeatMode", "repeatCount", "targetCount", "targetPopulationPct", "pauseWhenSatisfied", "unpauseAtCount" }
+  .Select(n => AccessTools.Field(typeof(Zone).Assembly.GetType("RimWorld.Zone_Fishing"), n)).Where(f => f != null).ToArray();
+
+ /// <summary>Settings outside storages, bills and policies, as short texts read straight from the fields (nothing is
+ /// created or cached by reading them): growing and fishing zones, pens, auto-slaughter, each pawn's area, master,
+ /// care, work priorities and schedule. Lists the game fills when a window opens are left out until they say something.</summary>
+ static IEnumerable<(string label, string value)> PlainSettings() {
+  foreach (var map in Find.Maps.OrderBy(x => x.uniqueID)) {
+   string m = "settings.map" + map.uniqueID + ".";
+   foreach (var zone in map.zoneManager.AllZones.OrderBy(z => z.ID)) {
+    if (zone is Zone_Growing grow) yield return (m + "growing." + zone.ID, grow.GetPlantDefToGrow()?.defName + "," + grow.allowSow + "," + grow.allowCut);
+    else if (zone.GetType().Name == "Zone_Fishing") yield return (m + "fishing." + zone.ID, string.Join(",", fishingFields.Select(f => Convert.ToString(f.GetValue(zone), System.Globalization.CultureInfo.InvariantCulture))));
+   }
+   foreach (var b in map.listerBuildings.allBuildingsColonist.OrderBy(x => x.thingIDNumber))
+    if (b.TryGetComp<CompAnimalPenMarker>() is CompAnimalPenMarker pen)
+     yield return (m + "pen." + b.thingIDNumber, pen.label + "," + string.Join("+", penFilter(pen).AllowedThingDefs.Select(d => d.defName).OrderBy(n => n, StringComparer.Ordinal)));
+   foreach (var c in slaughterConfigs(map.autoSlaughterManager).Where(c => c.animal != null).OrderBy(c => c.animal.defName, StringComparer.Ordinal)) {
+    if (c.maxTotal < 0 && c.maxMales < 0 && c.maxMalesYoung < 0 && c.maxFemales < 0 && c.maxFemalesYoung < 0 && !c.allowSlaughterPregnant && !c.allowSlaughterBonded) continue;
+    yield return (m + "slaughter." + c.animal.defName, c.maxTotal + "," + c.maxMales + "," + c.maxMalesYoung + "," + c.maxFemales + "," + c.maxFemalesYoung + "," + c.allowSlaughterPregnant + "," + c.allowSlaughterBonded);
+   }
+   foreach (var p in map.mapPawns.AllPawns.Where(p => p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer).OrderBy(p => p.thingIDNumber)) {
+    var sb = new StringBuilder();
+    if (p.playerSettings is Pawn_PlayerSettings s) {
+     sb.Append((int)s.medCare).Append(',').Append((int)s.hostilityResponse).Append(',').Append(s.selfTend).Append(',').Append(s.followDrafted).Append(',').Append(s.followFieldwork).Append(',').Append(s.Master?.thingIDNumber ?? -1);
+     var areas = allowedAreas(s);
+     if (areas != null) foreach (var a in areas.Where(a => a.Key != null && a.Value != null).OrderBy(a => a.Key.uniqueID)) sb.Append(",a").Append(a.Key.uniqueID).Append(':').Append(a.Value.ID);
+    }
+    var work = p.workSettings == null ? null : workPriorities(p.workSettings);
+    if (work != null) sb.Append(",w").Append(string.Join("", DefDatabase<WorkTypeDef>.AllDefsListForReading.Select(w => work[w].ToString())));
+    if (p.timetable?.times is List<TimeAssignmentDef> hours) sb.Append(",t").Append(string.Join("+", hours.Select(h => h?.defName ?? "-")));
+    yield return (m + "pawn." + p.thingIDNumber, sb.ToString());
+   }
+  }
  }
 
  /// <summary>The objects behind the settings digest: the breakdown's label, the object and what goes before its hash.</summary>
