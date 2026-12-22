@@ -588,8 +588,8 @@
   </mod>
   <mod packageId="kp.bravenewfrontier" steamId="2987595541" status="Limited">
     <name>A Brave New Frontier</name>
-    <note lang="Russian">Окно украшений пешки пишет поля напрямую; если RimCoop не сможет передать правку, гости перезагрузятся, а окно станет у них только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">The pawn decal window writes fields directly; if RimCoop cannot send an edit, guests reload and see the window read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.91): выбор в окне украшений пешки отправляется всем по кнопке принятия, предпросмотр виден только выбирающему. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.91): the choice made in the pawn decal window is sent to everyone on accept, the preview is seen by the chooser only. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="Sarg.AlphaPrefabs" steamId="3070780021" status="CodeOnly">
     <name>Alpha Prefabs</name>

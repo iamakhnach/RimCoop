@@ -72,6 +72,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(PerformanceOptimizerSupport.PackageId) && PerformanceOptimizerSupport.Available) { PerformanceOptimizerSupport.Register(); Log.Message("[RimCoop] Co-op support for Performance Optimizer enabled."); }
   if (ModSupport.Active(GtgTraderSupport.PackageId)) { GtgTraderSupport.Register(); Log.Message("[RimCoop] Co-op support for GTG Trader Core enabled."); }
   if (ModSupport.Active(FacialAnimationFix.PackageId)) FacialAnimationFix.Register();
+  if (ModSupport.Active(BraveNewFrontierSupport.PackageId)) BraveNewFrontierSupport.Register();
   if (ModSupport.Active(MintMinimapSupport.PackageId)) { MintMinimapSupport.Register(); Log.Message("[RimCoop] Co-op support for Dubs Mint Minimap enabled."); }
   if (ModSupport.Active(ModFixes.ChooseWhereToLand)) ChooseWhereToLandSupport.Register();
   AndromedaSupport.Register();
