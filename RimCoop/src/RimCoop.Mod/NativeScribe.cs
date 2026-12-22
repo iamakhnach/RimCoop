@@ -198,7 +198,7 @@ internal static class IdeoReformSync {
   if (ideo.development != null && copy.development != null) ideo.development.CopyTo(copy.development);
  }
  static readonly FieldInfo demandId = AccessTools.Field(typeof(IdeoBuildingPresenceDemand), "ID");
- static readonly AccessTools.FieldRef<Precept, int> preceptId = AccessTools.FieldRefAccess<Precept, int>("ID");
+ internal static readonly AccessTools.FieldRef<Precept, int> preceptId = AccessTools.FieldRefAccess<Precept, int>("ID");
  static readonly AccessTools.FieldRef<Precept_Role, bool> active = AccessTools.FieldRefAccess<Precept_Role, bool>("active");
 
  internal static string? ApplyBlob(string target, string xml) {
@@ -283,5 +283,18 @@ static class UiIdCountersPatch {
 [HarmonyPatch(typeof(IdeoDevelopmentUtility), nameof(IdeoDevelopmentUtility.ApplyChangesToIdeo))]
 static class IdeoReformPatch {
  static bool Prefix(Ideo ideo, Ideo newIdeo) => !IdeoReformSync.Capture(ideo, newIdeo);
+}
+
+/// <summary>
+/// "Regenerate" on a precept in the reform window gives it a new number (the game calls Init again). CatchUp knows a precept by
+/// its number, so a role would lose its holder and a ritual its cooldown; in co-op the precept keeps the number it had.
+/// </summary>
+[HarmonyPatch(typeof(Precept), nameof(Precept.Regenerate))]
+static class RegeneratedPreceptNumber {
+ static void Prefix(Precept __instance, out int? __state) => __state = OutsideSimulation.Now ? IdeoReformSync.preceptId(__instance) : (int?)null;
+ static Exception? Finalizer(Precept __instance, int? __state, Exception? __exception) {
+  if (__state is int number) IdeoReformSync.preceptId(__instance) = number;
+  return __exception;
+ }
 }
 }
