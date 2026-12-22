@@ -1221,6 +1221,26 @@ static class RewardPrefsEditPatch {
 /// only by the simulation are left out.
 /// </summary>
 internal static class FieldWatcher {
+ /// <summary>The slave tab writes "execute" first and asks "Are you sure?" afterwards (for a slave of a faction that is
+ /// not hostile), so the order went out before the answer. The choice is put back at once, by the window's own Cancel,
+ /// and written again only when the player confirms: the watcher sends it then.</summary>
+ [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+ static class SlaveExecutionConfirmPatch {
+  static void Prefix(Window window) {
+   if (!EditWatch.Active || !(window is Dialog_MessageBox box) || box.buttonBAction == null) return;
+   var method = box.buttonBAction.Method;
+   if (method.DeclaringType?.DeclaringType != typeof(ITab_Pawn_Visitor) || !method.Name.Contains("DoSlaveTab")) return;
+   var owner = box.buttonBAction.Target;
+   var tab = owner == null ? null : AccessTools.Field(owner.GetType(), "<>4__this")?.GetValue(owner) as ITab_Pawn_Visitor;
+   var guest = tab == null ? null : (AccessTools.PropertyGetter(typeof(ITab), "SelPawn").Invoke(tab, null) as Pawn)?.guest;
+   if (guest == null) return;
+   var chosen = guest.slaveInteractionMode;
+   box.buttonBAction();
+   var confirm = box.buttonAAction;
+   box.buttonAAction = () => { guest.slaveInteractionMode = chosen; LocalEditWatcher.NoteInput(); confirm?.Invoke(); };
+  }
+ }
+
  sealed class Root { public object Obj = null!; public string Address = ""; public HashSet<string> Ignore = null!; public Dictionary<string, string> Before = null!; }
  static List<Root> roots = new List<Root>();
  static List<Root> spare = new List<Root>();
