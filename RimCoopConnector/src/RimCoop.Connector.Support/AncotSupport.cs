@@ -37,6 +37,9 @@ internal static class AncotSupport {
  internal static void Register() {
   foreach (var window in new[] { "Dialog_DeliveryInfo", "Dialog_ItemExchangeInfo", "Dialog_RoyalFavorInfo", "Dialog_AssignWorldObjectOwner_Caravan", "Dialog_NameWeapon" })
    if (T(window) != null) HostOnlyWindows.AddSolo("AncotLibrary." + window);
+  // The mech tab's auto-fight column writes its property while it draws.
+  if (T("CompMechAutoFight") is Type fight && AccessTools.DeclaredPropertySetter(fight, "AutoFight") is MethodInfo setter) MpApi.MpBridge.SyncMethod(setter);
+  else Log.Warning("[RimCoop] Ancot Library has changed: auto-fight is not synchronized.");
   ModSupport.Register("ancot.turret", ApplyTurret);
   ModSupport.Register("ancot.drone", ApplyDrone);
   if (TurretTargets().Count() != 2 || WorkModeClick == null || AutoRepairColumn == null) Log.Warning("[RimCoop] Ancot Library has changed: some of its clicks are not synchronized.");
