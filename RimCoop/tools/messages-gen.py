@@ -961,6 +961,7 @@ M=[
 ("Choose","Выбрать"),
 ("Accept quest","Принять задание"),
 ("Applied","Выполнено"),
+("This ideoligion has already been reformed; open the window again","Эту идеолигию уже реформировали; откройте окно заново"),
 ]
 import hashlib,re,os
 def key(t):

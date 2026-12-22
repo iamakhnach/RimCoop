@@ -100,9 +100,10 @@ internal static class ScribeSync {
   return result;
  }
 
- /// <summary>What a loaded object may refer to: things (also held ones), world pawns, factions, maps and world objects.</summary>
+ /// <summary>What a loaded object may refer to: things (also held ones), world pawns, factions, maps, world objects,
+ /// ideoligions, precepts and quests, except those that are part of the loaded object itself.</summary>
  static void Supply(LoadedObjectDirectory dir) {
-  var seen = new HashSet<string>(StringComparer.Ordinal);
+  var seen = new HashSet<string>(Scribe.loader.crossRefs.crossReferencingExposables.OfType<ILoadReferenceable>().Select(r => { try { return r.GetUniqueLoadID() ?? ""; } catch { return ""; } }), StringComparer.Ordinal);
   void Add(ILoadReferenceable? r) { if (r == null) return; string id; try { id = r.GetUniqueLoadID(); } catch { return; } if (seen.Add(id)) dir.RegisterLoaded(r); }
   var held = new List<Thing>();
   foreach (var map in Find.Maps) {
@@ -115,6 +116,8 @@ internal static class ScribeSync {
   foreach (var p in Find.WorldPawns.AllPawnsAliveOrDead) Add(p);
   foreach (var f in Find.FactionManager.AllFactionsListForReading) Add(f);
   foreach (var w in Find.WorldObjects.AllWorldObjects) Add(w);
+  foreach (var ideo in Find.IdeoManager.IdeosListForReading) { Add(ideo); foreach (var precept in ideo.PreceptsListForReading) Add(precept); }
+  foreach (var quest in Find.QuestManager.QuestsListForReading) Add(quest);
  }
 }
 
@@ -132,13 +135,67 @@ internal static class IdeoReformSync {
   if (Replaying > 0 || Session.InSimulation || !EditWatch.Active) return false;
   var xml = ScribeSync.Save(newIdeo);
   if (xml == null) { Session.Notify("Reforming the ideoligion is not synchronized in co-op yet"); return true; }
-  BlobSync.Send(Kind, ideo.id.ToString(System.Globalization.CultureInfo.InvariantCulture), xml);
+  BlobSync.Send(Kind, ideo.id.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Stamp(ideo), WithoutHolders(xml));
   return true;
  }
 
+ /// <summary>Which reform this is: a second one, confirmed while the first was on its way, is refused.</summary>
+ static string Stamp(Ideo ideo) => ideo.development == null ? "-" : ideo.development.reformCount.ToString(System.Globalization.CultureInfo.InvariantCulture) + (ideo.development.CanReformNow ? "+" : "");
+
+ /// <summary>Who holds a role is not decided in the reform window, and the loaded copy could not keep them anyway: a role checks
+ /// that its holder follows its own ideoligion, and a copy is followed by nobody.</summary>
+ static string WithoutHolders(string xml) {
+  var doc = new XmlDocument();
+  doc.LoadXml(xml);
+  foreach (var node in doc.SelectNodes("//precepts/li/chosenPawn/*|//precepts/li/chosenPawns/li|//precepts/li/chosenPawnsCache/li")!.Cast<XmlNode>().ToList()) node.ParentNode!.RemoveChild(node);
+  return doc.OuterXml;
+ }
+
+ static readonly AccessTools.FieldRef<Precept_RoleSingle, IdeoRoleInstance> single = AccessTools.FieldRefAccess<Precept_RoleSingle, IdeoRoleInstance>("chosenPawn");
+ static readonly AccessTools.FieldRef<Precept_RoleMulti, List<IdeoRoleInstance>> former = AccessTools.FieldRefAccess<Precept_RoleMulti, List<IdeoRoleInstance>>("chosenPawnsCache");
+ static readonly AccessTools.FieldRef<Precept_Relic, bool> relicGenerated = AccessTools.FieldRefAccess<Precept_Relic, bool>("relicGenerated");
+ static readonly AccessTools.FieldRef<Precept_Relic, Thing> relic = AccessTools.FieldRefAccess<Precept_Relic, Thing>("generatedRelic");
+ static readonly AccessTools.FieldRef<Precept_Ritual, int> lastFinished = AccessTools.FieldRefAccess<Precept_Ritual, int>("lastFinishedTick");
+
+ /// <summary>
+ /// Brings the window's copy up to now. The copy was made when the window opened: precepts it shares with the ideoligion
+ /// take over what the game itself changes (role holders, performed rituals, found relics), and precepts added in the window
+ /// get their numbers here, where every peer counts the same (the interface gives back the ones it takes).
+ /// </summary>
+ static void CatchUp(Ideo ideo, Ideo copy) {
+  var live = ideo.PreceptsListForReading;
+  foreach (var to in copy.PreceptsListForReading) {
+   var from = live.FirstOrDefault(p => p.Id == to.Id && p.def == to.def && p.GetType() == to.GetType());
+   if (from == null) { preceptId(to) = Find.UniqueIDsManager.GetNextPreceptID(); continue; }
+   switch (to) {
+    case Precept_RoleSingle role: single(role) = single((Precept_RoleSingle)from); break;
+    case Precept_RoleMulti role:
+     role.chosenPawns = ((Precept_RoleMulti)from).chosenPawns.ToList();
+     former(role) = former((Precept_RoleMulti)from).ToList();
+     break;
+    case Precept_Relic r: relicGenerated(r) = relicGenerated((Precept_Relic)from); relic(r) = relic((Precept_Relic)from); break;
+    case Precept_Ritual ritual:
+     var now = (Precept_Ritual)from;
+     ritual.activeObligations = now.activeObligations;
+     lastFinished(ritual) = lastFinished(now);
+     ritual.abilityOnCooldownUntilTick = now.abilityOnCooldownUntilTick;
+     break;
+   }
+   if (to is Precept_Role a && from is Precept_Role b) active(a) = active(b);
+  }
+  copy.relicsCollected = ideo.relicsCollected;
+  if (ideo.development != null && copy.development != null) ideo.development.CopyTo(copy.development);
+ }
+ static readonly AccessTools.FieldRef<Precept, int> preceptId = AccessTools.FieldRefAccess<Precept, int>("ID");
+ static readonly AccessTools.FieldRef<Precept_Role, bool> active = AccessTools.FieldRefAccess<Precept_Role, bool>("active");
+
  internal static string? ApplyBlob(string target, string xml) {
+  int colon = target.IndexOf(':');
+  string stamp = target.Substring(colon + 1);
+  target = target.Substring(0, colon);
   var ideo = Find.IdeoManager.IdeosListForReading.FirstOrDefault(i => i.id.ToString(System.Globalization.CultureInfo.InvariantCulture) == target);
   if (ideo == null) return "The target no longer exists";
+  if (stamp != Stamp(ideo)) return "This ideoligion has already been reformed; open the window again";
   Ideo? copy;
   try { copy = ScribeSync.Load<Ideo>(xml); } catch (Exception e) { Log.Warning("[RimCoop] reform load failed: " + e); return "Command execution failed"; }
   if (copy == null) { Log.Warning("[RimCoop] reform: the ideoligion copy did not load"); return "Command execution failed"; }
@@ -149,6 +206,8 @@ internal static class IdeoReformSync {
    // so everything a save does not hold (back references, trackers) is set up as the game expects.
    int loadedNull = copy.PreceptsListForReading.RemoveAll(x => x == null || x.def == null);
    if (loadedNull > 0) Log.Warning("[RimCoop] reform: " + loadedNull + " precept(s) of the copy did not load");
+   stage = "catching up"; CatchUp(ideo, copy);
+   stage = "copy";
    var fresh = IdeoGenerator.MakeIdeo(ideo.foundation.def);
    copy.CopyTo(fresh);
    // IdeoDevelopmentUtility.ApplyChangesToIdeo, step by step so a failure names its step.

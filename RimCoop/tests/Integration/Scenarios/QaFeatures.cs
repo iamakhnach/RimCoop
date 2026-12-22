@@ -243,11 +243,12 @@ internal static class QaFeatures {
     var dialog = new Dialog_ReformIdeo(ideo);
     var copy = (Ideo)AccessTools.Field(typeof(Dialog_ReformIdeo), "newIdeo").GetValue(dialog);
     copy.name = "QA Reformed";            // the reform window edits its copy
+    holders = Holders(ideo);
     AsPlayer(() => IdeoDevelopmentUtility.ApplyChangesToIdeo(ideo, copy));   // its confirm button
     return "reform sent (local name " + ideo.name + ")";
    } },
-   Verify = () => { var ideo = Faction.OfPlayer.ideos.PrimaryIdeo; return (ideo.name == "QA Reformed", "name=" + ideo.name + " precepts=" + ideo.PreceptsListForReading.Count); },
-   State = () => { var ideo = Faction.OfPlayer.ideos.PrimaryIdeo; return ideo.name + "/" + string.Join(",", ideo.memes.Select(m => m.defName)) + "/" + string.Join(",", ideo.PreceptsListForReading.Select(p => p.def.defName)); },
+   Verify = () => { var ideo = Faction.OfPlayer.ideos.PrimaryIdeo; return (ideo.name == "QA Reformed" && (holders == null || holders == Holders(ideo)), "name=" + ideo.name + " holders=" + Holders(ideo) + " precepts=" + ideo.PreceptsListForReading.Count); },
+   State = () => { var ideo = Faction.OfPlayer.ideos.PrimaryIdeo; return ideo.name + "/" + string.Join(",", ideo.memes.Select(m => m.defName)) + "/" + string.Join(",", ideo.PreceptsListForReading.Select(p => p.def.defName + ":" + p.Id + (p is Precept_Role role ? "=" + string.Join("+", role.ChosenPawns().Where(x => x != null).Select(x => x.thingIDNumber)) : ""))); },
    VerifyFor = 20f,
   });
   f.Add(new Feature {
@@ -1169,6 +1170,9 @@ internal static class QaFeatures {
 
  static Caravan? CaravanOf(Pawn? p) => p == null ? null : Find.WorldObjects.Caravans.FirstOrDefault(c => c.PawnsListForReading.Contains(p));
  static string MergeState() { Caravan? a = CaravanOf(P("mergeA")), b = CaravanOf(P("mergeB")); return a == null || b == null ? "-" : (a == b ? "together " : "apart ") + a.ID + "/" + b.ID; }
+ // Who holds the roles: a reform must not take them away. Known only to the player who reforms.
+ static string? holders;
+ static string Holders(Ideo ideo) => string.Join(",", ideo.PreceptsListForReading.OfType<Precept_Role>().SelectMany(r => r.ChosenPawns()).Where(p => p != null).Select(p => p.thingIDNumber));
  static string HoldState() {
   var entity = P("holdEntity");
   if (entity == null) return "-";
