@@ -106,6 +106,9 @@ static class TtlCacheUiIsolation {
    ("RimWorld.Zone_Fishing", "AllFishableCellsFrozen", true),
    ("RimWorld.Zone_Fishing", "PausedDueToResourceCount", true),
    ("RimWorld.IncidentWorker", "CanFireNow", false),
+   // Odyssey outfit stand: the beauty of what it holds is counted once after a change of contents, with the room as it
+   // is at that moment (indoors or not). The beauty overlay of one player counted it earlier than the others.
+   ("RimWorld.Building_OutfitStand", "BeautyOffset", true),
    // D-26: colony wealth, recounted when read and more than 5000 ticks old (and always by the history
    // tab). Mood expectations and the history tab read it on one player's screen, so that peer recounted
    // at another tick; quest value, requested items and rewards come from it (QA run 20261028-134502).
