@@ -1189,6 +1189,25 @@ static class GenepackRowEditPatch {
  }
 }
 
+/// <summary>"Allow all genepacks" above the rows of the same tab: it writes the container and empties its load list.</summary>
+[HarmonyPatch(typeof(ITab_ContentsGenepackHolder), "DoItemsLists")]
+static class GenepackAllowAllEditPatch {
+ static readonly MethodInfo? container = AccessTools.PropertyGetter(typeof(ITab_ContentsGenepackHolder), "ContainerThing");
+ static void Prefix(ITab_ContentsGenepackHolder __instance, out EditWatch.Scope? __state) {
+  __state = null;
+  if (!EditWatch.Active || !(container?.Invoke(__instance, null) is CompGenepackContainer comp)) return;
+  bool old = EditState.Collections;
+  EditState.Collections = true;
+  try { __state = EditWatch.Begin(comp); } finally { EditState.Collections = old; }
+ }
+ static void Finalizer(EditWatch.Scope? __state) {
+  if (__state == null) return;
+  bool old = EditState.Collections;
+  EditState.Collections = true;
+  try { EditWatch.End(__state); } finally { EditState.Collections = old; }
+ }
+}
+
 [HarmonyPatch(typeof(Dialog_AutoSlaughter), nameof(Dialog_AutoSlaughter.DoWindowContents))]
 static class AutoSlaughterEditPatch {
  static readonly AccessTools.FieldRef<Dialog_AutoSlaughter, Map> map = AccessTools.FieldRefAccess<Dialog_AutoSlaughter, Map>("map");
