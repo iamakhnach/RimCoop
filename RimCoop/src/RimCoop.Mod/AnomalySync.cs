@@ -104,6 +104,16 @@ static class TargetedUsePatch {
  }
 }
 
+/// <summary>Sending a pawn to analyze a thing with the button's cursor also lifts the thing's "forbidden", and that happened only where the pawn was picked.</summary>
+[HarmonyPatch(typeof(CompAnalyzable), nameof(CompAnalyzable.OrderForceTarget))]
+static class AnalysisOrderPatch {
+ static bool Prefix(CompAnalyzable __instance, LocalTargetInfo target) {
+  if (!SharedCalls.Capturing || target.Pawn == null) return true;
+  SharedCalls.OrderAnalysis(__instance, target.Pawn);
+  return false;
+ }
+}
+
 /// <summary>The atmospheric heater's temperature buttons act through the group of selected heaters, which the replay of buttons does not run.</summary>
 [HarmonyPatch]
 static class AtmosphericHeaterButtonPatch {

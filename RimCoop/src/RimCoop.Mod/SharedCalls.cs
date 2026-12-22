@@ -122,6 +122,12 @@ internal static class SharedCalls {
  }
 
  [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void OrderAnalysis(CompAnalyzable what, Pawn pawn) {
+  if (!pawn.Spawned || !what.parent.Spawned || pawn.Map != what.parent.Map) throw new Refused("This choice is no longer available");
+  what.OrderForceTarget(pawn);
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void OrderMonolith(Building_VoidMonolith monolith, Pawn pawn) => monolith.OrderForceTarget(pawn);
 
  [MethodImpl(MethodImplOptions.NoInlining)]
