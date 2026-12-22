@@ -55,7 +55,8 @@ internal static class VanillaExpandedWindows {
 
  /// <summary>A method that is the whole action: sent as it is.</summary>
  static void Direct(string typeName, string method) {
-  if (Named(typeName) is Type type) MpApi.MpBridge.SyncMethod(Method(type, method));
+  // Declared first: ThingComp has a method of the same name (Initialize).
+  if (Named(typeName) is Type type) MpApi.MpBridge.SyncMethod(AccessTools.DeclaredMethod(type, method) ?? Method(type, method));
  }
 
  static void CloseAll(Type type, Func<Window, bool> which) {
