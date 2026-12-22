@@ -105,7 +105,7 @@ if [ "$CONNECTOR" = 1 ]; then
   done
 fi
 
-# Mod Window Redux: when asked for, or when a copy is already installed. It does not run together with RimCoop.
+# Mod Window Redux: when asked for, or when a copy is already installed. With RimCoop active it does nothing.
 for d in "$MODS"/*/; do
   is_mod "$d/About/About.xml" stickeers.modwindowredux && WINDOW=1
 done
@@ -126,5 +126,5 @@ if [ "$WINDOW" = 1 ]; then
     [ -f "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt" ] && cp "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
     echo "Installed -> $t"
   done
-  echo "NOTE: Mod Window Redux does nothing while RimCoop is active (the window is the same): turn one of them off."
+  echo "NOTE: Mod Window Redux does nothing while RimCoop is active (the window is the same)."
 fi

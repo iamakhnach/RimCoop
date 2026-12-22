@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>コピーしたMOD：{0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>MOD画面のデザイン</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>角ばったデザイン：直角のダークテーマ画面（標準）。角丸デザイン：同じ画面を角丸で表示。標準デザイン：ゲーム本来の画面。MOD画面右下のボタン、またはこの設定から戻せます。変更は自分の画面にのみ適用されます。</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>このMODは動作しません。同じMOD画面を使用するRimCoopが有効です。どちらか一方を無効にしてください。</ModWindow.Off>
+  <ModWindow.Off>このMODは動作しません。同じMOD画面を使用するRimCoopが有効です。</ModWindow.Off>
   <ModWindow.Settings.Previews>一覧にMODの画像を表示</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>一覧のカードにMODのプレビュー画像を表示します。</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>コンパクトな一覧</ModWindow.Settings.Compact>

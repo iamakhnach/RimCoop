@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Mods copiados: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Diseño de la ventana de mods</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Cuadrado: ventana oscura de Mod Window Redux con esquinas rectas (predeterminado). Redondeado: la misma ventana con esquinas redondeadas. Original: la ventana del juego, con un botón abajo a la derecha para volver, o desde aquí. Solo afecta a tu pantalla.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Este mod no hace nada: RimCoop está activo con la misma ventana de mods. Desactiva uno de los dos.</ModWindow.Off>
+  <ModWindow.Off>Este mod no hace nada: RimCoop está activo con la misma ventana de mods.</ModWindow.Off>
   <ModWindow.Settings.Previews>Imágenes de los mods en la lista</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Mostrar las vistas previas de los mods en las tarjetas de la lista.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Lista compacta</ModWindow.Settings.Compact>

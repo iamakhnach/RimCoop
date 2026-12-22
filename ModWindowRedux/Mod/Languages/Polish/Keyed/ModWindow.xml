@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Skopiowane mody: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Wygląd okna modów</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kanciasty: ciemne okno Mod Window Redux z prostymi rogami (domyślnie). Zaokrąglony: to samo okno z zaokrąglonymi rogami. Domyślny: oryginalne okno gry. Możesz zmienić wygląd przyciskiem w prawym dolnym rogu okna modów lub tutaj. Ustawienie dotyczy tylko twojego ekranu.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Ten mod nic nie robi: RimCoop jest aktywny i używa tego samego okna modów. Wyłącz jeden z nich.</ModWindow.Off>
+  <ModWindow.Off>Ten mod nic nie robi: RimCoop jest aktywny i używa tego samego okna modów.</ModWindow.Off>
   <ModWindow.Settings.Previews>Obrazy modów na liście</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Pokazuj obrazy podglądu na kartach modów.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompaktowa lista</ModWindow.Settings.Compact>

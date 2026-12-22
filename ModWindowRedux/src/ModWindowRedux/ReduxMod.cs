@@ -7,15 +7,18 @@ using Verse;
 
 namespace ModWindowRedux {
 /// <summary>Mod Window Redux: a new window for the game's Mods page. The window of RimCoop is the same one, so the two
-/// do not run together: with RimCoop active this mod stays out of the way.</summary>
+/// may both be switched on: with RimCoop active this mod does nothing.</summary>
 public sealed class ReduxMod : Mod {
  internal const string Id = "stickeers.modwindowredux";
  internal static bool Running;
 
+ // With the Workshop copy of RimCoop beside a local one the game adds "_steam" to the id of one of them.
+ internal static bool RimCoopActive => ModLister.GetActiveModWithIdentifier("stickeers.rimcoop", ignorePostfix: true) != null;
+
  public ReduxMod(ModContentPack content) : base(content) {
   Config.Current = GetSettings<Config>();
-  if (ModsConfig.IsActive("stickeers.rimcoop")) {
-   Log.Warning("[Mod Window Redux] RimCoop is active: its mod window is the same one, so this mod does nothing. Turn one of them off.");
+  if (RimCoopActive) {
+   Log.Message("[Mod Window Redux] RimCoop is active and has the same mod window: this mod does nothing.");
    return;
   }
   try { new Harmony(Id).PatchAll(typeof(ReduxMod).Assembly); Running = true; }

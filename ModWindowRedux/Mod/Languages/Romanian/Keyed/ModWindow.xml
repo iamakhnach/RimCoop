@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Moduri copiate: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Aspectul ferestrei de moduri</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Colțuri drepte: fereastra întunecată Mod Window Redux cu colțuri drepte (implicit). Colțuri rotunjite: aceeași fereastră, cu colțuri rotunjite. Original: fereastra jocului, cu un buton în dreapta jos pentru revenire, sau poți reveni de aici. Afectează doar afișarea ta.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Acest mod nu face nimic: RimCoop este activ și folosește aceeași fereastră de moduri. Dezactivează unul dintre cele două moduri.</ModWindow.Off>
+  <ModWindow.Off>Acest mod nu face nimic: RimCoop este activ și folosește aceeași fereastră de moduri.</ModWindow.Off>
   <ModWindow.Settings.Previews>Imagini ale modurilor în listă</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Afișează imaginile de previzualizare ale modurilor în cardurile listei.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Listă compactă</ModWindow.Settings.Compact>

@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Mods copiats: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Disseny de la finestra de mods</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Quadrat: finestra fosca de Mod Window Redux amb cantonades rectes (predeterminat). Arrodonit: la mateixa finestra amb cantonades arrodonides. Original: la finestra del joc, amb un botó a la part inferior dreta per tornar-hi, o des d'aquí. Només afecta la teva pantalla.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Aquest mod no fa res: RimCoop està actiu amb la mateixa finestra de mods. Desactiva un dels dos.</ModWindow.Off>
+  <ModWindow.Off>Aquest mod no fa res: RimCoop està actiu amb la mateixa finestra de mods.</ModWindow.Off>
   <ModWindow.Settings.Previews>Imatges dels mods a la llista</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Mostra les previsualitzacions dels mods a les targetes de la llista.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Llista compacta</ModWindow.Settings.Compact>

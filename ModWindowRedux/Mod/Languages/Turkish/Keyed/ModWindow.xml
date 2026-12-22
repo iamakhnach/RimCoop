@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopyalanan modlar: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Mod penceresi tasarımı</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Köşeli: Mod Window Redux'un düz köşeli koyu penceresi (varsayılan). Yuvarlatılmış: aynı pencerenin yuvarlak köşeli hâli. Orijinal: oyunun kendi penceresi; geri dönmek için mod penceresinin sağ altındaki düğmeyi veya buradaki seçeneği kullanabilirsiniz. Yalnızca sizin ekranınızı etkiler.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Bu modun etkisi yok: RimCoop aynı mod penceresiyle etkin. İkisinden birini devre dışı bırakın.</ModWindow.Off>
+  <ModWindow.Off>Bu modun etkisi yok: RimCoop aynı mod penceresiyle etkin.</ModWindow.Off>
   <ModWindow.Settings.Previews>Listede mod görselleri</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Modların önizleme görsellerini listedeki kartlarda göster.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompakt liste</ModWindow.Settings.Compact>

@@ -596,14 +596,9 @@
   <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
   <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
   <RimCoop.Log.Title>Консоль RimCoop</RimCoop.Log.Title>
-  <RimCoop.Log.Time>Время</RimCoop.Log.Time>
   <RimCoop.Log.Shown>Показано {0} из {1}</RimCoop.Log.Shown>
-  <RimCoop.Log.Hint>Клик по строке — подробности, правый клик — закрыть</RimCoop.Log.Hint>
-  <RimCoop.Log.Source>Источник</RimCoop.Log.Source>
   <RimCoop.Log.Mods>модов: {0}</RimCoop.Log.Mods>
   <RimCoop.Log.ToEnd>↓ В конец</RimCoop.Log.ToEnd>
-  <RimCoop.Log.Show>Показать</RimCoop.Log.Show>
-  <RimCoop.Log.LastError>Последняя ошибка:</RimCoop.Log.LastError>
   <RimCoop.Log.Info>Инфо</RimCoop.Log.Info>
   <RimCoop.Log.Warnings>Предупреждения</RimCoop.Log.Warnings>
   <RimCoop.Log.Errors>Ошибки</RimCoop.Log.Errors>
@@ -615,6 +610,9 @@
   <RimCoop.Log.AutoOpen>Открывать при ошибке</RimCoop.Log.AutoOpen>
   <RimCoop.Log.PauseOnError>Пауза при ошибке</RimCoop.Log.PauseOnError>
   <RimCoop.Log.Trace>Подробности:</RimCoop.Log.Trace>
+  <RimCoop.Log.More>Ещё</RimCoop.Log.More>
+  <RimCoop.Log.ToError>К последней ошибке</RimCoop.Log.ToError>
+  <RimCoop.Log.CloseDetails>Закрыть подробности</RimCoop.Log.CloseDetails>
   <RimCoop.Log.NoMatches>Нет подходящих сообщений</RimCoop.Log.NoMatches>
   <RimCoop.Log.Message>Сообщение</RimCoop.Log.Message>
   <RimCoop.Log.Warning>Предупреждение</RimCoop.Log.Warning>

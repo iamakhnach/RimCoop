@@ -3,7 +3,7 @@
   <name>Mod Window Redux</name>
   <author>STICKEERS</author>
   <packageId>stickeers.modwindowredux</packageId>
-  <modVersion>1.0.0</modVersion>
+  <modVersion>1.0.1</modVersion>
   <supportedVersions>
     <li>1.7</li>
   </supportedVersions>
@@ -20,9 +20,6 @@
   <loadAfter>
     <li>brrainz.harmony</li>
   </loadAfter>
-  <incompatibleWith>
-    <li>stickeers.rimcoop</li>
-  </incompatibleWith>
   <description>A new Mods page for the game: search over names, authors, ids and descriptions, mods as cards with a status stripe, filters, sorting, previews, favourites, tags and notes, undo and redo of the list, a list of changes before saving, a restore of the last start, fetching missing required mods, translations from the Workshop. Three designs: square (the default), rounded and the game's own; the way back from the game's own is a button on its window. Its window is the same as in RimCoop, so it does nothing while RimCoop is active.
 
 Новое окно модов для игры: поиск по названиям, авторам, идентификаторам и описаниям, моды карточками с полоской состояния, фильтры, сортировка, превью, избранное, теги и заметки, отмена и повтор правок списка, список изменений перед сохранением, возврат к последнему запуску, скачивание недостающих требуемых модов, переводы из Мастерской. Три дизайна: квадратный (по умолчанию), округлый и ванильный; вернуться из ванильного можно кнопкой на его окне. Окно то же, что в RimCoop, поэтому при включённом RimCoop мод ничего не делает.</description>

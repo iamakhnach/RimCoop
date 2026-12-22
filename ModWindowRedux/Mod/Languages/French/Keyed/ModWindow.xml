@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Mods copiés : {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Design de la fenêtre des mods</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Carré : fenêtre sombre de Mod Window Redux aux angles droits (par défaut). Arrondi : la même avec des angles arrondis. Classique : fenêtre du jeu, avec un bouton en bas à droite pour revenir, ou via ce réglage. N'affecte que votre affichage.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Ce mod ne fait rien : RimCoop est actif avec la même fenêtre de mods. Désactivez l'un des deux.</ModWindow.Off>
+  <ModWindow.Off>Ce mod ne fait rien : RimCoop est actif avec la même fenêtre de mods.</ModWindow.Off>
   <ModWindow.Settings.Previews>Images des mods dans la liste</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Afficher les aperçus des mods sur les cartes de la liste.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Liste compacte</ModWindow.Settings.Compact>

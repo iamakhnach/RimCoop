@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopierede mods: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modvinduets design</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kantet: Mod Window Redux' mørke vindue med lige hjørner (standard). Afrundet: samme vindue med afrundede hjørner. Originalt: spillets eget vindue med en knap nederst til højre i modvinduet til at skifte tilbage, eller her. Gælder kun din skærm.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Denne mod gør ingenting: RimCoop er aktiv med det samme modvindue. Deaktiver en af de to.</ModWindow.Off>
+  <ModWindow.Off>Denne mod gør ingenting: RimCoop er aktiv med det samme modvindue.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modbilleder på listen</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Vis moddenes forhåndsvisninger på kortene i listen.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompakt liste</ModWindow.Settings.Compact>

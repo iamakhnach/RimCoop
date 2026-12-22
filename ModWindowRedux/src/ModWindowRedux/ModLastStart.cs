@@ -20,6 +20,7 @@ internal static class ModLastStart {
  [StaticConstructorOnStartup]
  static class Started {
   static Started() {
+   if (!ReduxMod.Running) return;
    // The game has loaded: this list starts.
    try { File.WriteAllLines(Path_, ModStarts.Add(Lines(), DateTime.Now.ToString("dd.MM.yyyy HH:mm"), Current())); }
    catch (Exception e) { Log.Warning("[Mod Window Redux] Could not note the mods of this start: " + e.Message); }
