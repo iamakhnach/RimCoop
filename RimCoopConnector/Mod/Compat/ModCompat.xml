@@ -328,8 +328,8 @@
   </mod>
   <mod packageId="dubwise.dubsmintminimap" steamId="1662119905" status="Limited">
     <name>Dubs Mint Minimap</name>
-    <note lang="Russian">Отдельной поддержки в RimCoop Connector нет (Multiplayer Compatibility не нужна). Кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
-    <note lang="English">No dedicated support in RimCoop Connector (Multiplayer Compatibility is not needed). Buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
+    <note lang="Russian">Метка на карте (кнопка и горячая клавиша) видна всем (RimCoop 0.87). Остальные кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
+    <note lang="English">A map ping (button or hotkey) is seen by everyone (RimCoop 0.87). Other buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="aoba.fortress.industrial" steamId="2561619583" status="Limited">
     <name>Fortifications - Industrial</name>
