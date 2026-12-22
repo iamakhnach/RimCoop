@@ -72,13 +72,13 @@ internal static class LogConsole {
  internal static readonly string[] Themes = { "Game", "Mod" };
  internal static bool GameTheme => RimCoopSettings.Current.consoleTheme == 0;
  // RimWorld's tiny font breaks up at an interface scale below 1: the RimCoop style writes in the small one.
- static GameFont Fine => GameTheme ? GameFont.Tiny : GameFont.Small;
+ const GameFont Fine = GameFont.Small;
  // Buttons of the RimCoop style are taller and lettered larger than the game's.
- static float H => GameTheme ? 28f : 36f;
+ static float H => GameTheme ? 32f : 36f;
  const int ButtonFont = 17;
  static float ButtonTextWidth(string label) {
   var font = Text.Font;
-  Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
+  Text.Font = GameFont.Small;
   var style = Text.CurFontStyle; int size = style.fontSize;
   if (!GameTheme) style.fontSize = ButtonFont;
   float width = Text.CalcSize(label).x;
@@ -92,8 +92,8 @@ internal static class LogConsole {
  /// <summary>A filled mark: square as in the game, rounded in the mod's theme.</summary>
  static void Box(Rect r, Color color) { if (GameTheme) Widgets.DrawBoxSolid(r, color); else ModTheme.Rounded(r, color, 5f); }
 
- /// <summary>The ground of a part of the window: the game's menu section, or a panel of the mod window.</summary>
- static void Card(Rect r, Color color) { if (GameTheme) Widgets.DrawMenuSection(r); else ModTheme.Rounded(r, color, 8f); }
+ /// <summary>The ground of a part of the window: a card of the co-op window, or a panel of the mod window.</summary>
+ static void Card(Rect r, Color color) { if (GameTheme) CoopUi.Panel(r); else ModTheme.Rounded(r, color, 8f); }
 
  static LogMessage? jumpTo;
  static bool atEnd = true, toEnd;
@@ -163,7 +163,7 @@ internal static class LogConsole {
   var sel = selected();
   if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
   if (open && sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
-  float footHeight = GameTheme ? 22f : H;
+  float footHeight = H;
   var body = new Rect(rect.x, y, rect.width, rect.yMax - y - footHeight - 2f);
   Text.Font = Fine; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   var foot = new Rect(rect.x + 4f, rect.yMax - footHeight, rect.width - 30f, footHeight);
@@ -189,17 +189,14 @@ internal static class LogConsole {
 
  /// <summary>A toggle or button: lit in its colour when on. Moves <paramref name="x"/> past it.</summary>
  static bool Chip(ref float x, float y, string label, bool on, Color color, float width = 0f, bool action = false) {
-  Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
+  Text.Font = GameFont.Small;
   if (width <= 0f) width = ButtonTextWidth(label) + (GameTheme ? 22f : 30f);
   var r = new Rect(x, y, width, H);
   x += width + 4f;
   bool over = Mouse.IsOver(r), pressed;
   if (GameTheme) {
-   // The game's own button; a switch that is off is greyed, one that is on has a line in its colour.
-   GUI.color = on || action ? Color.white : new Color(0.62f, 0.62f, 0.62f);
-   pressed = Widgets.ButtonText(r, label);
-   GUI.color = Color.white;
-   if (on) Widgets.DrawBoxSolid(new Rect(r.x + 3f, r.yMax - 4f, r.width - 6f, 2f), color);
+   // The co-op window's buttons: amber while switched on.
+   pressed = ModTheme.ClassicButton(r, label, on);
   } else {
    // The very button of the minimap.
    var style = Text.CurFontStyle; int size = style.fontSize;
@@ -247,7 +244,7 @@ internal static class LogConsole {
   var color = ours ? Accent : source == "RimWorld" ? new Color(0.62f, 0.62f, 0.66f) : InfoColor;
   Text.Font = Fine;
   // The small font needs a taller tag, or its letters stand on the top edge.
-  var pill = new Rect(r.x, GameTheme ? r.y : r.y - 1f, Mathf.Min(r.width, Text.CalcSize(source).x + 14f), GameTheme ? r.height : r.height + 4f);
+  var pill = new Rect(r.x, r.y - 1f, Mathf.Min(r.width, Text.CalcSize(source).x + 14f), r.height + 4f);
   Box(pill, new Color(color.r, color.g, color.b, 0.16f));
   GUI.color = color; Text.Anchor = TextAnchor.MiddleCenter;
   Widgets.Label(pill, source.Truncate(pill.width - 4f));
@@ -287,7 +284,7 @@ internal static class LogConsole {
  static void ErrorBanner(Rect r, LogMessage error) {
   Widgets.DrawBoxSolid(r, new Color(ErrorColor.r, ErrorColor.g, ErrorColor.b, 0.16f));
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), ErrorColor);
-  Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
+  Text.Font = GameFont.Small;
   float bx = r.xMax - ButtonTextWidth(T("Log.Show")) - (GameTheme ? 28f : 36f);
   Text.Font = Fine;
   float textWidth = bx - r.x - 18f;
@@ -307,7 +304,7 @@ internal static class LogConsole {
   var columns = new Rect(r.x, r.y, r.width, 22f);
   if (GameTheme) Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
   else ModTheme.Rounded(columns, ModTheme.Head, 8f);
-  Text.Font = Fine; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  Text.Font = Fine; GUI.color = GameTheme ? Accent : Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   Widgets.Label(new Rect(columns.x + 12f, columns.y, TimeW, columns.height), T("Log.Time"));
   Widgets.Label(new Rect(columns.x + SourceLeft, columns.y, SourceW, columns.height), T("Log.Source"));
   Widgets.Label(new Rect(columns.x + TextLeft, columns.y, columns.width - TextLeft, columns.height), T("Log.Message"));
