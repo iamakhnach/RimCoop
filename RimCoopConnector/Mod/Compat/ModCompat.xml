@@ -673,8 +673,8 @@
   </mod>
   <mod packageId="Nals.FacialAnimation" steamId="1635901197" status="CodeOnly">
     <name>[NL] Facial Animation - WIP</name>
-    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): лицо и цвет глаз новой пешки одинаковы у всех игроков. Настройки мода должны совпадать. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): a new pawn's face and eye colour are the same for every player. All players need the same mod settings. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="Og.Immersive.Filter" steamId="3735827910" status="CodeOnly">
     <name>[Og] Immersive Filter</name>
