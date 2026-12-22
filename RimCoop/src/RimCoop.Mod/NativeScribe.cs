@@ -166,7 +166,12 @@ internal static class IdeoReformSync {
   var live = ideo.PreceptsListForReading;
   foreach (var to in copy.PreceptsListForReading) {
    var from = live.FirstOrDefault(p => p.Id == to.Id && p.def == to.def && p.GetType() == to.GetType());
-   if (from == null) { preceptId(to) = Find.UniqueIDsManager.GetNextPreceptID(); continue; }
+   if (from == null) {
+    preceptId(to) = Find.UniqueIDsManager.GetNextPreceptID();
+    // An ideology building carries a second number of its own, also taken (and given back) by the window.
+    if (to is Precept_Building building && building.presenceDemand != null) AccessTools.Field(typeof(IdeoBuildingPresenceDemand), "ID").SetValue(building.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
+    continue;
+   }
    switch (to) {
     case Precept_RoleSingle role: single(role) = single((Precept_RoleSingle)from); break;
     case Precept_RoleMulti role:
