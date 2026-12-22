@@ -183,6 +183,7 @@ static class AnomalySavePatch {
 static class UndercaveCollapsePatch {
  static readonly SimpleCurve everyTicks = new SimpleCurve { new CurvePoint(14f, 2500f), new CurvePoint(1f, 45f) };
  static readonly MethodInfo collapse = AccessTools.Method(typeof(UndercaveMapComponent), "TriggerCollapseFX");
+ static readonly MethodInfo ambient = AccessTools.Method(typeof(UndercaveMapComponent), "TriggerAmbientFX");
  static readonly AccessTools.FieldRef<UndercaveMapComponent, Sustainer?> rumble = AccessTools.FieldRefAccess<UndercaveMapComponent, Sustainer?>("collapsingSustainer");
 
  static bool Prefix(UndercaveMapComponent __instance) {
@@ -201,6 +202,12 @@ static class UndercaveCollapsePatch {
    }
   }
   __instance.ReadFxQueue();
+  // Drips and dust of the cave are only for who looks at it: what they roll is given back to the shared game.
+  if (watched && gate != null) {
+   Rand.PushState();
+   try { ambient.Invoke(__instance, null); __instance.ReadFxQueue(); }
+   finally { Rand.PopState(); }
+  }
   return false;
  }
 
