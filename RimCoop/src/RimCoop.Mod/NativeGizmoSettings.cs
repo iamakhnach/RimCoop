@@ -91,6 +91,38 @@ static class GizmoSettingsEditPatch {
 }
 
 /// <summary>
+/// A slider gizmo (hemogen and other gene resources, an entity's activity) copies its target once and then
+/// writes the copy back every frame. After another player moved the mark, a player who had already selected
+/// the same object would overwrite it with the stale copy on the next selection: the copy follows the object
+/// instead, except while this player drags the bar.
+/// </summary>
+[HarmonyPatch(typeof(Gizmo_Slider), nameof(Gizmo.GizmoOnGUI))]
+static class SliderGizmoRefreshPatch {
+ static readonly MethodInfo target = AccessTools.PropertyGetter(typeof(Gizmo_Slider), "Target");
+ static readonly MethodInfo range = AccessTools.PropertyGetter(typeof(Gizmo_Slider), "DragRange");
+ static readonly MethodInfo dragging = AccessTools.PropertyGetter(typeof(Gizmo_Slider), "DraggingBar");
+
+ [HarmonyPriority(Priority.First)]
+ static void Prefix(Gizmo_Slider __instance, ref float ___targetValuePct, bool ___initialized) {
+  if (!EditWatch.Active || !___initialized || (bool)dragging.Invoke(__instance, null)) return;
+  var limits = (FloatRange)range.Invoke(__instance, null);
+  ___targetValuePct = UnityEngine.Mathf.Clamp((float)target.Invoke(__instance, null), limits.min, limits.max);
+ }
+}
+
+/// <summary>The same for the mech carrier's own slider, or other players would see the old mark.</summary>
+[HarmonyPatch(typeof(MechCarrierGizmo), nameof(Gizmo.GizmoOnGUI))]
+static class MechCarrierGizmoRefreshPatch {
+ static readonly FieldInfo dragging = AccessTools.Field(typeof(MechCarrierGizmo), "draggingBar");
+
+ [HarmonyPriority(Priority.First)]
+ static void Prefix(CompMechCarrier ___carrier, ref float ___targetValue, ref float ___lastTargetValue) {
+  if (!EditWatch.Active || (bool)dragging.GetValue(null)) return;
+  ___targetValue = ___lastTargetValue = (float)___carrier.maxToFill / ___carrier.Props.maxIngredientCount;
+ }
+}
+
+/// <summary>
 /// The psyfocus gizmo keeps its own copy of the target, read once when it is made: after a shared edit
 /// the copy is brought up to date, or the other players would see the old mark. Not while this player
 /// drags the bar: the mark must stay under the mouse.
