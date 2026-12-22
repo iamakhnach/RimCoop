@@ -14,6 +14,11 @@ using Verse.Sound;
 namespace RimCoop {
 /// <summary>Odyssey gravship travel in co-op. The host confirms takeoff, picks the
 /// destination and places the landing marker. Each peer applies the same shared commands.</summary>
+static class FuelCostCache {
+ static readonly AccessTools.FieldRef<PlanetTile> origin = AccessTools.StaticFieldRefAccess<PlanetTile>(AccessTools.Field(typeof(GravshipUtility), "cachedOrigin"));
+ internal static void Forget() => origin() = PlanetTile.Invalid;
+}
+
 internal static class GravshipSync {
  internal static bool Replaying;
  /// <summary>True while an abort replays, and while the long events it queued run: they generate the replacement landing map.</summary>
@@ -61,6 +66,9 @@ internal static class GravshipSync {
  internal static string? ApplyLaunch(Intent c) {
   if (!Session.IsHostScope(c.Scope)) return CoopUi.T("GravHostLaunches");
   if (ShipFlying) return CoopUi.T("GravOtherShipFlying");
+  // The game remembers the fuel cost by the two tiles alone, and the interface of one player fills that memory with
+  // another fuel use (before an upgrade, of another ship): every peer counts it anew.
+  FuelCostCache.Forget();
   if (EditAddress.FindThing(c.Pawn) is not Building_GravEngine engine || !engine.Spawned
       || engine.Map.uniqueID.ToString() != c.Map || !WorldTargets.TryDecode(c.Option ?? "", out var target) || !target.Tile.Valid)
    return "The target no longer exists";
