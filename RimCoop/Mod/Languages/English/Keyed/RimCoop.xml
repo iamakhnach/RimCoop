@@ -1004,9 +1004,9 @@
   <RimCoop.MiniMap.HideUiTip>Hide the buttons and panels: only the map stays</RimCoop.MiniMap.HideUiTip>
   <RimCoop.MiniMap.ShowUiTip>Show the buttons and panels</RimCoop.MiniMap.ShowUiTip>
   <RimCoop.MM.Open>Minimap settings…</RimCoop.MM.Open>
-  <RimCoop.MM.Theme>Minimap theme</RimCoop.MM.Theme>
+  <RimCoop.MM.Theme>Minimap and chat style</RimCoop.MM.Theme>
   <RimCoop.MM.Theme.Classic>Classic</RimCoop.MM.Theme.Classic>
-  <RimCoop.MM.Theme.Tactical>Tactical</RimCoop.MM.Theme.Tactical>
+  <RimCoop.MM.Theme.Tactical>RimCoop</RimCoop.MM.Theme.Tactical>
   <RimCoop.MM.OpenTip>Minimap settings (also right click on the title)</RimCoop.MM.OpenTip>
   <RimCoop.MM.Note>All of this is only on your screen and changes nothing in the game. If every button is hidden, the settings open with a right click on the minimap title or from the mod settings.</RimCoop.MM.Note>
   <RimCoop.MM.Panel>Window</RimCoop.MM.Panel>
@@ -1137,9 +1137,10 @@
   <RimCoop.ModList.Tag.Tag>tag</RimCoop.ModList.Tag.Tag>
   <RimCoop.ModList.Modern>Back to the RimCoop design</RimCoop.ModList.Modern>
   <RimCoop.ModList.ModernTip>Back to RimCoop's dark window (the design can also be chosen in the mod's settings).</RimCoop.ModList.ModernTip>
-  <RimCoop.ModList.Style.0>Square design</RimCoop.ModList.Style.0>
-  <RimCoop.ModList.Style.1>Rounded design</RimCoop.ModList.Style.1>
-  <RimCoop.ModList.Style.2>Vanilla design (the game's window)</RimCoop.ModList.Style.2>
+  <RimCoop.ModList.Style.0>RimCoop, square</RimCoop.ModList.Style.0>
+  <RimCoop.ModList.Style.1>RimCoop, rounded</RimCoop.ModList.Style.1>
+  <RimCoop.ModList.Style.2>Classic</RimCoop.ModList.Style.2>
+  <RimCoop.ModList.Style.3>The game's own window</RimCoop.ModList.Style.3>
   <RimCoop.Settings.ModStyle>Mod window design</RimCoop.Settings.ModStyle>
   <RimCoop.Settings.ModStyleTip>Square: RimCoop's dark window with straight corners (the default). Rounded: the same with rounded corners. Vanilla: the game's own window, with a button in the bottom right of the mod window to come back, or here. Only on your screen.</RimCoop.Settings.ModStyleTip>
   <RimCoop.ModList.Classic>The game's own window</RimCoop.ModList.Classic>

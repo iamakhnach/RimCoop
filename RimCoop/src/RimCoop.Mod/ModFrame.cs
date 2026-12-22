@@ -13,7 +13,7 @@ internal sealed class ModFrame : IWindowDrawing {
  readonly bool closeInContents;
  /// <param name="plain">While true the game draws the frame; by default while the game's own mod window is chosen.</param>
  /// <param name="closeInContents">The window draws the bracket itself, over a header of its own.</param>
- internal ModFrame(IWindowDrawing game, System.Func<bool>? plain = null, bool closeInContents = false) { this.game = game; this.plain = plain ?? (() => ModClassic.On); this.closeInContents = closeInContents; }
+ internal ModFrame(IWindowDrawing game, System.Func<bool>? plain = null, bool closeInContents = false) { this.game = game; this.plain = plain ?? (() => ModClassic.On || RimCoopSettings.Current.modOurClassic); this.closeInContents = closeInContents; }
 
  public GUIStyle EmptyStyle => game.EmptyStyle;
  public bool DoCloseButton(Rect rect, string text) => game.DoCloseButton(rect, text);

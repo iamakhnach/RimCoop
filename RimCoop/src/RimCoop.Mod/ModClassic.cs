@@ -16,15 +16,16 @@ namespace RimCoop {
 internal static class ModClassic {
  internal static bool On => RimCoopSettings.Current.modClassic;
 
- /// <summary>The design of the mod window: 0 square (the default), 1 rounded, 2 the game's own.</summary>
- internal static int Style => On ? 2 : ModTheme.Round ? 1 : 0;
+ /// <summary>The design of the mod window: 0 RimCoop's square (the default), 1 RimCoop's rounded, 2 the classic one,
+ /// 3 the game's own window without RimCoop's.</summary>
+ internal static int Style => On ? 3 : RimCoopSettings.Current.modOurClassic ? 2 : ModTheme.Round ? 1 : 0;
 
  /// <summary>Chooses the design; an open mod window changes at once.</summary>
  internal static void SetStyle(int style) {
   var settings = RimCoopSettings.Current;
-  settings.modRound = style == 1;
-  if (Find.WindowStack?.WindowOfType<Page_ModsConfig>() is Page_ModsConfig page && (style == 2) != On) { Set(page, style == 2); return; }
-  settings.modClassic = style == 2;
+  if (style != 3) { settings.modRound = style == 1; settings.modOurClassic = style == 2; }
+  if (Find.WindowStack?.WindowOfType<Page_ModsConfig>() is Page_ModsConfig page && (style == 3) != On) { Set(page, style == 3); return; }
+  settings.modClassic = style == 3;
   try { settings.Write(); } catch (Exception e) { Log.Warning("[RimCoop] Could not save the mod window settings: " + e.Message); }
  }
 

@@ -91,7 +91,7 @@ internal static class SettingsPanel {
    });
    Choice(r, ref y, "Settings.ModStyle", ModClassic.StyleLabel(ModClassic.Style), () => {
     var options = new List<FloatMenuOption>();
-    for (int style = 0; style < 3; style++) { int chosen = style; options.Add(new FloatMenuOption(ModClassic.StyleLabel(style), () => ModClassic.SetStyle(chosen))); }
+    for (int style = 0; style < 4; style++) { int chosen = style; options.Add(new FloatMenuOption(ModClassic.StyleLabel(style), () => ModClassic.SetStyle(chosen))); }
     return options;
    });
    y += CoopUi.Hint(new Rect(r.x, y, r.width, 80f), T("Settings.ModStyleTip")) + 6f;

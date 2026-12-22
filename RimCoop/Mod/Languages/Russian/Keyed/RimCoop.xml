@@ -1004,9 +1004,9 @@
   <RimCoop.MiniMap.HideUiTip>Скрыть кнопки и панели: останется только карта</RimCoop.MiniMap.HideUiTip>
   <RimCoop.MiniMap.ShowUiTip>Показать кнопки и панели</RimCoop.MiniMap.ShowUiTip>
   <RimCoop.MM.Open>Настроить мини-карту…</RimCoop.MM.Open>
-  <RimCoop.MM.Theme>Тема мини-карты</RimCoop.MM.Theme>
-  <RimCoop.MM.Theme.Classic>Классика</RimCoop.MM.Theme.Classic>
-  <RimCoop.MM.Theme.Tactical>Тактическая</RimCoop.MM.Theme.Tactical>
+  <RimCoop.MM.Theme>Стиль мини-карты и чата</RimCoop.MM.Theme>
+  <RimCoop.MM.Theme.Classic>Классический</RimCoop.MM.Theme.Classic>
+  <RimCoop.MM.Theme.Tactical>Фирменный</RimCoop.MM.Theme.Tactical>
   <RimCoop.MM.OpenTip>Настройки мини-карты (то же по правому клику на заголовке)</RimCoop.MM.OpenTip>
   <RimCoop.MM.Note>Всё это только на вашем экране и ни на что не влияет в игре. Если спрятать все кнопки, окно настроек открывается правым кликом по заголовку мини-карты или из настроек мода.</RimCoop.MM.Note>
   <RimCoop.MM.Panel>Окно</RimCoop.MM.Panel>
@@ -1137,9 +1137,10 @@
   <RimCoop.ModList.Tag.Tag>тег</RimCoop.ModList.Tag.Tag>
   <RimCoop.ModList.Modern>Вернуть дизайн RimCoop</RimCoop.ModList.Modern>
   <RimCoop.ModList.ModernTip>Вернуть тёмное окно RimCoop (дизайн можно выбрать и в настройках мода).</RimCoop.ModList.ModernTip>
-  <RimCoop.ModList.Style.0>Квадратный дизайн</RimCoop.ModList.Style.0>
-  <RimCoop.ModList.Style.1>Округлый дизайн</RimCoop.ModList.Style.1>
-  <RimCoop.ModList.Style.2>Ванильный дизайн (окно игры)</RimCoop.ModList.Style.2>
+  <RimCoop.ModList.Style.0>Фирменный, прямые углы</RimCoop.ModList.Style.0>
+  <RimCoop.ModList.Style.1>Фирменный, скруглённый</RimCoop.ModList.Style.1>
+  <RimCoop.ModList.Style.2>Классический</RimCoop.ModList.Style.2>
+  <RimCoop.ModList.Style.3>Окно игры без оформления</RimCoop.ModList.Style.3>
   <RimCoop.Settings.ModStyle>Дизайн окна модов</RimCoop.Settings.ModStyle>
   <RimCoop.Settings.ModStyleTip>Квадратный: тёмное окно RimCoop с прямыми углами (по умолчанию). Округлый: то же со скруглёнными углами. Ванильный: стандартное окно игры, из него вернуться можно кнопкой в правом нижнем углу окна модов или здесь. Только на вашем экране.</RimCoop.Settings.ModStyleTip>
   <RimCoop.ModList.Classic>Стандартное окно игры</RimCoop.ModList.Classic>

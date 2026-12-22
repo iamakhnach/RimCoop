@@ -9,10 +9,28 @@ namespace RimCoop {
 /// with a status stripe, and RimCoop's amber for the one main action.
 /// </summary>
 internal static class ModTheme {
- internal static readonly Color Back = Hex(0x14, 0x17, 0x1a), Panel = Hex(0x1b, 0x1f, 0x23), Head = Hex(0x10, 0x13, 0x15),
-  Card = Hex(0x22, 0x27, 0x2c), Button = Hex(0x26, 0x2c, 0x31), Hover = Hex(0x31, 0x39, 0x40),
-  Amber = Hex(0xe6, 0xb4, 0x5c), OnAmber = Hex(0x1c, 0x14, 0x06), Text = Hex(0xee, 0xea, 0xe2), Muted = Hex(0x8d, 0x8b, 0x84),
-  Red = Hex(0xd9, 0x68, 0x5c);
+ static readonly Color back = Hex(0x14, 0x17, 0x1a), panel = Hex(0x1b, 0x1f, 0x23), head = Hex(0x10, 0x13, 0x15),
+  card = Hex(0x22, 0x27, 0x2c), button = Hex(0x26, 0x2c, 0x31), hover = Hex(0x31, 0x39, 0x40),
+  amber = Hex(0xe6, 0xb4, 0x5c), onAmber = Hex(0x1c, 0x14, 0x06), text = Hex(0xee, 0xea, 0xe2), muted = Hex(0x8d, 0x8b, 0x84),
+  red = Hex(0xd9, 0x68, 0x5c);
+ // The colours of the co-op window, for the mod window in its classic design.
+ static readonly Color plainBack = Hex(0x15, 0x19, 0x1d), plainPanel = Hex(0x1d, 0x20, 0x23), plainCard = Hex(0x22, 0x25, 0x28),
+  plainHover = Hex(0x38, 0x3b, 0x3e), edge = new Color(1f, 1f, 1f, 0.11f);
+
+ /// <summary>True while the mod window draws in the classic design. Elsewhere the colours stay RimCoop's own.</summary>
+ static bool Classic => Skinned && RimCoopSettings.Current.modOurClassic;
+
+ internal static Color Back => Classic ? plainBack : back;
+ internal static Color Panel => Classic ? plainPanel : panel;
+ internal static Color Head => Classic ? plainPanel : head;
+ internal static Color Card => Classic ? plainCard : card;
+ internal static Color Button => Classic ? plainCard : button;
+ internal static Color Hover => Classic ? plainHover : hover;
+ internal static Color Amber => Classic ? CoopUi.Accent : amber;
+ internal static Color OnAmber => Classic ? Color.white : onAmber;
+ internal static Color Text => Classic ? Color.white : text;
+ internal static Color Muted => Classic ? CoopUi.Subtle : muted;
+ internal static Color Red => Classic ? CoopUi.Bad : red;
  static Color Hex(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f);
 
  /// <summary>True while the mod window draws: the game's own buttons on it take the flat look.</summary>
@@ -43,7 +61,11 @@ internal static class ModTheme {
 
  /// <summary>A filled box: with the corners rounded to the radius when the rounded design is chosen, else square.</summary>
  internal static void Fill(Rect r, Color color, float radius = 6f) {
-  if (Round) Rounded(r, color, radius); else Widgets.DrawBoxSolid(r, color);
+  if (Classic) {
+   // The classic design frames its cards with a thin line.
+   Widgets.DrawBoxSolid(r, color);
+   var tint = GUI.color; GUI.color = edge; Widgets.DrawBox(r); GUI.color = tint;
+  } else if (Round) Rounded(r, color, radius); else Widgets.DrawBoxSolid(r, color);
  }
 
  /// <summary>A filled box with rounded corners, whatever design the mod window has.</summary>
@@ -74,8 +96,34 @@ internal static class ModTheme {
   GUI.color = old;
  }
 
+ /// <summary>The classic design's button: the game's own, or the co-op window's amber one when switched on.</summary>
+ internal static bool ClassicButton(Rect r, string label, bool on, bool enabled = true, Color? ink = null) {
+  var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap; var font = Verse.Text.Font;
+  Verse.Text.Font = GameFont.Small;
+  if (Verse.Text.CalcSize(label).x > r.width - 10f) Verse.Text.Font = GameFont.Tiny;
+  Verse.Text.WordWrap = false;
+  bool pressed;
+  if (on) {
+   bool over = enabled && Mouse.IsOver(r);
+   Widgets.DrawBoxSolid(r, over ? new Color(0.68f, 0.51f, 0.24f) : new Color(0.55f, 0.40f, 0.18f));
+   GUI.color = new Color(0.93f, 0.80f, 0.52f, over ? 1f : 0.7f);
+   Widgets.DrawBox(r);
+   GUI.color = Color.white;
+   Verse.Text.Anchor = TextAnchor.MiddleCenter;
+   Widgets.Label(r, label.Truncate(r.width - 8f));
+   pressed = enabled && Widgets.ButtonInvisible(r);
+  } else {
+   GUI.color = enabled ? ink ?? Color.white : CoopUi.Subtle;
+   pressed = Widgets.ButtonText(r, label.Truncate(r.width - 8f), active: enabled) && enabled;
+  }
+  Verse.Text.Anchor = anchor; GUI.color = color; Verse.Text.WordWrap = wrap; Verse.Text.Font = font;
+  if (pressed) CoopUi.Click();
+  return pressed;
+ }
+
  /// <summary>A flat button; "on" paints it amber (the main action or a chosen filter).</summary>
  internal static bool Flat(Rect r, string label, bool on = false, bool enabled = true, Color? ink = null, float radius = 6f) {
+  if (Classic) return ClassicButton(r, label, on, enabled, ink);
   bool over = enabled && Mouse.IsOver(r);
   Fill(r, on ? over ? Color.Lerp(Amber, Color.white, 0.12f) : Amber : over ? Hover : Button, radius);
   var anchor = Verse.Text.Anchor; var color = GUI.color; bool wrap = Verse.Text.WordWrap; var font = Verse.Text.Font;
@@ -93,7 +141,7 @@ internal static class ModTheme {
  [HarmonyPatch(typeof(Widgets), "ButtonTextWorker")]
  static class Buttons {
   static void Prefix(Rect rect, string label, ref bool drawBackground, ref Color textColor, ref TextAnchor? overrideTextAnchor) {
-   if (!Skinned || !drawBackground) return;
+   if (!Skinned || Classic || !drawBackground) return;
    bool main = label == "SaveModChanges".Translate().ToString(), over = Mouse.IsOver(rect);
    Fill(rect, main ? over ? Color.Lerp(Amber, Color.white, 0.12f) : Amber : over ? Hover : Button);
    textColor = main ? OnAmber : Text;
