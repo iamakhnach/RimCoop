@@ -800,6 +800,27 @@ internal static class QaFeatures {
    Verify = () => (T("outfitItem")?.Spawned == true, OutfitState()),
    State = OutfitState,
   });
+  f.Add(new Feature {
+   Name = "f-entity-platform", Need = "Anomaly", Setup = "entity-platform",
+   Steps = new Func<string>[] { () => {
+    var platform = T("holdPlatform") ?? throw new Exception("no platform: " + Err("entity-platform"));
+    AsPlayer(() => SharedCalls.HoldEntity(P("holdCarrier"), P("holdEntity"), false, null, platform));   // the platform picked after the right-click order
+    return "carry " + Id(P("holdEntity")) + " to " + Id(platform);
+   } },
+   Verify = () => (HoldState().StartsWith("target", StringComparison.Ordinal) || HoldState() == "held", HoldState()),
+   State = HoldState,
+  });
+  f.Add(new Feature {
+   Name = "f-atmospheric-heater", Need = "Anomaly", Setup = "atmospheric-heater",
+   Steps = new Func<string>[] { () => {
+    var heater = T("heater") ?? throw new Exception("no heater: " + Err("atmospheric-heater"));
+    var buttons = heater.GetGizmos().Where(g => g.GetType().Name == "Command_GroupedTempChange").ToList();
+    AsPlayer(() => buttons.Last().ProcessGroupInput(new Event { type = EventType.MouseDown }, new List<Gizmo> { buttons.Last() }));   // the +10 button
+    return "warmer, local target " + HeaterState();
+   } },
+   Verify = () => (HeaterState() == "30", HeaterState()),
+   State = HeaterState,
+  });
 
   // What the 0.78.0 code audit found unsynchronized.
   f.Add(new Feature {
@@ -1148,6 +1169,14 @@ internal static class QaFeatures {
 
  static Caravan? CaravanOf(Pawn? p) => p == null ? null : Find.WorldObjects.Caravans.FirstOrDefault(c => c.PawnsListForReading.Contains(p));
  static string MergeState() { Caravan? a = CaravanOf(P("mergeA")), b = CaravanOf(P("mergeB")); return a == null || b == null ? "-" : (a == b ? "together " : "apart ") + a.ID + "/" + b.ID; }
+ static string HoldState() {
+  var entity = P("holdEntity");
+  if (entity == null) return "-";
+  if (entity.ParentHolder is Building_HoldingPlatform) return "held";
+  var target = entity.TryGetComp<CompHoldingPlatformTarget>()?.targetHolder;
+  return target == null ? "none" : "target " + target.thingIDNumber + "/" + P("holdCarrier")?.CurJobDef?.defName;
+ }
+ static string HeaterState() => T("heater")?.TryGetComp<Comp_AtmosphericHeater>()?.TargetTemperature.ToString("0", CultureInfo.InvariantCulture) ?? "-";
  static string OutfitState() { var t = T("outfitItem"); return t == null ? "-" : t.Spawned + "@" + t.PositionHeld + " forbidden=" + (t.Spawned && t.IsForbidden(Faction.OfPlayer)); }
 
  static string SettleState() {
@@ -1366,6 +1395,19 @@ internal static class QaFeatures {
     var shirt = ThingMaker.MakeThing(Def("Apparel_BasicShirt"), ThingDefOf.Cloth);
     ids["outfitStand"] = stand.thingIDNumber; ids["outfitItem"] = shirt.thingIDNumber;
     return ((ISearchableContents)stand).SearchableContents.TryAdd(shirt) ? null : "the stand did not take the shirt";
+   }
+   case "atmospheric-heater":
+    ids["heater"] = SpawnNear(ThingDefOf.AtmosphericHeater, null, near, Faction.OfPlayer).thingIDNumber;
+    return null;
+   case "entity-platform": {
+    ids["holdPlatform"] = SpawnNear(Def("HoldingPlatform"), null, near, Faction.OfPlayer).thingIDNumber;
+    var carrier = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    GenSpawn.Spawn(carrier, FreeCell(near, 1, 1, 15f, 2f), map);
+    var entity = NewPawn(PawnKindDefOf.Sightstealer, Faction.OfEntities);
+    GenSpawn.Spawn(entity, FreeCell(near, 1, 1, 15f, 2f), map);
+    entity.health.AddHediff(HediffDefOf.Anesthetic);
+    ids["holdCarrier"] = carrier.thingIDNumber; ids["holdEntity"] = entity.thingIDNumber;
+    return entity.Downed ? null : "the entity is not down";
    }
    case "confirm-box":
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("QA confirm", () => shared.Add("confirmed")));

@@ -71,10 +71,10 @@ static class EffectRandIsolation {
     if (done.Add(c)) yield return c;
   foreach (var m in Declared(typeof(EffecterDef)).Where(m => m.Name.StartsWith("Spawn", StringComparison.Ordinal)))
    if (done.Add(m)) yield return m;
-  // Anomaly undercave: its map component tick only plays collapse and ambient effects (dust, shakes,
-  // sustainers), rolled with Rand and gated on the camera.
+  // Anomaly undercave: ambient effects (dust), rolled with Rand and gated on the camera. The collapse itself drops
+  // rocks and belongs to the shared simulation (UndercaveCollapsePatch).
   var undercave = AccessTools.TypeByName("RimWorld.UndercaveMapComponent");
-  foreach (var name in new[] { "MapComponentTick", "TriggerAmbientFX", "TriggerCollapseFX", "ReadFxQueue" }) {
+  foreach (var name in new[] { "TriggerAmbientFX", "ReadFxQueue" }) {
    var m = undercave == null ? null : AccessTools.Method(undercave, name);
    if (m != null && done.Add(m)) yield return m;
   }

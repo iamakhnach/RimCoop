@@ -77,6 +77,11 @@ internal static class CallSync {
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromOutfitStand), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.ChooseStatueSubject), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.TakeOffLoadList), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SendNociosphere), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.HoldEntity), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.Push), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.OrderMonolith), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.ChangeHeater), null),
  };
 
  static Dictionary<MethodBase, MethodInfo>? baseOf;

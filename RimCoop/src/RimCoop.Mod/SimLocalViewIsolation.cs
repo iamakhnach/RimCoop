@@ -25,10 +25,14 @@ static class SimMap {
   return maps.Count > 0 ? maps[0] : null;
  }
 
+ /// <summary>The map on this player's screen while the simulation runs: only for what is shown or heard, never for a decision.</summary>
+ internal static Map? Viewed { get; private set; }
+
  /// <summary>Runs the shared simulation step with a peer-independent current map, then shows the player their own map again.</summary>
  internal static void Run(Action step) {
   var game = Current.Game;
   var pin = game == null ? null : Canonical();
+  Viewed = game == null ? null : Find.CurrentMap;
   if (pin == null || ReferenceEquals(Find.CurrentMap, pin)) { step(); return; }
   var previous = Find.CurrentMap;
   try { MapContext.Run(pin, () => { step(); return 0; }); }

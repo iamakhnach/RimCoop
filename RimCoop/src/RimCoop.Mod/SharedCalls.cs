@@ -6,6 +6,7 @@ using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Verse.AI;
 
 namespace RimCoop {
 /// <summary>
@@ -21,7 +22,7 @@ internal static class SharedCalls {
 
  /// <summary>Buttons whose whole dialog runs on this computer; what they decide on is sent from here.</summary>
  internal static bool OwnsButton(Command c) {
-  if (c is Command_SetTargetFuelLevel || c is Command_Settle) return true;
+  if (c is Command_SetTargetFuelLevel || c is Command_Settle || AtmosphericHeaterButtonPatch.Is(c)) return true;
   var owner = (c as Command_Action)?.action?.Method.DeclaringType;
   while (owner?.DeclaringType != null) owner = owner.DeclaringType;
   return owner == typeof(CaravanMergeUtility);
@@ -71,6 +72,44 @@ internal static class SharedCalls {
 
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void TakeOffLoadList(Thing owner, int index, ThingDef def, int count) => LeftToLoadPatch.Apply(owner, index, def, count);
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void SendNociosphere(CompNociosphere sphere, Pawn caster, int x, int z) {
+  var cell = new IntVec3(x, 0, z);
+  if (!caster.Spawned || !cell.InBounds(caster.Map) || cell.Fogged(caster.Map) || !sphere.ValidateTarget(caster, showMessages: false)) throw new Refused("This choice is no longer available");
+  NociosphereSendPatch.Destination(sphere) = cell;
+  caster.jobs.TryTakeOrderedJob(JobMaker.MakeJob(JobDefOf.InteractThing, sphere.parent), JobTag.Misc);
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void HoldEntity(Pawn carrier, Thing entity, bool transfer, Thing? source, Thing platform) {
+  if (!carrier.Spawned || !platform.Spawned || platform.TryGetComp<CompEntityHolder>()?.HeldPawn != null) throw new Refused("This choice is no longer available");
+  bool taken = transfer && !carrier.CanReserve(platform);
+  foreach (var other in platform.Map.listerThings.ThingsInGroup(ThingRequestGroup.EntityHolder).OfType<Building_HoldingPlatform>())
+   if (other.HeldPawn != null && other.HeldPawn != entity && other.HeldPawn.TryGetComp<CompHoldingPlatformTarget>()?.targetHolder == platform) taken = true;
+  if (taken) throw new Refused("MessageHolderReserved".Translate(platform.Label));
+  var held = entity.TryGetComp<CompHoldingPlatformTarget>();
+  if (held != null) held.targetHolder = platform;
+  var job = transfer ? JobMaker.MakeJob(JobDefOf.TransferBetweenEntityHolders, source, platform, entity) : JobMaker.MakeJob(JobDefOf.CarryToEntityHolder, platform, entity);
+  job.count = 1;
+  carrier.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+  if (!platform.SafelyContains(entity)) Messages.Message("MessageTargetBelowMinimumContainmentStrength".Translate(platform.Label, entity.Label), MessageTypeDefOf.ThreatSmall);
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void Push(CompPushable what, Pawn pawn, int x, int z) {
+  var cell = new IntVec3(x, 0, z);
+  if (!what.canBePushed || !what.parent.Spawned || !pawn.Spawned || pawn.Map != what.parent.Map || !cell.InBounds(pawn.Map)) throw new Refused("This choice is no longer available");
+  var job = JobMaker.MakeJob(JobDefOf.HaulToCell, what.parent, cell);
+  job.count = 1;
+  pawn.jobs.StartJob(job, JobCondition.InterruptForced);
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void OrderMonolith(Building_VoidMonolith monolith, Pawn pawn) => monolith.OrderForceTarget(pawn);
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void ChangeHeater(Comp_AtmosphericHeater heater, float offset) => AtmosphericHeaterButtonPatch.Change(heater, offset);
 }
 
 [HarmonyPatch(typeof(SettleInEmptyTileUtility), nameof(SettleInEmptyTileUtility.Settle))]
