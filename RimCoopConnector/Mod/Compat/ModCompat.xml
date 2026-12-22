@@ -184,10 +184,10 @@
     <note lang="Russian">Выбор отдыха использует System.Random; с RimCoop 0.20 эти вызовы внутри общего хода берут числа из общего потока, решения у всех одинаковые. Других источников расхождения в коде нет. В кооп-прогоне QA (хост и гость, 12 модов) загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
     <note lang="English">Choosing recreation uses System.Random; since RimCoop 0.20 these calls draw from the shared stream inside the shared simulation, so everyone gets the same decisions. No other source of desync in its code. Loads in the co-op QA run (host and guest, 12 mods), the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
-  <mod packageId="Memegoddess.SmartMedicine" steamId="3526251680" status="NeedsWork">
+  <mod packageId="Memegoddess.SmartMedicine" steamId="3526251680" status="CodeOnly">
     <name>Smart Medicine - Continued</name>
-    <note lang="Russian">Лечение работает. Не синхронизированы: запас лекарств (вкладка снаряжения, окно запаса), лекарство на отдельную рану (ПКМ во вкладке здоровья) и «операции без ограничений».</note>
-    <note lang="English">Tending works. Not synchronized: medicine stock (gear tab, stock window), medicine per injury (right-click in the health tab) and "unlimited surgery".</note>
+    <note lang="Russian">Запас лекарств, лекарство на отдельную рану, постельный режим и «операции без ограничений» синхронизированы. Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
+    <note lang="English">Medicine stock, medicine per injury, bed rest and unlimited surgery are synchronized. Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
   <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Unsupported">
     <name>Map Preview</name>
