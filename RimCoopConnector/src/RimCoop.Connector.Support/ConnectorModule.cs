@@ -22,6 +22,7 @@ public static class ConnectorModule {
   ModHooks.Rewrite = ModDeterminism.Install;
   ModHooks.Update = () => {
    MpApi.MpBridge.Update(); ModWindowWatch.Update(); CharacterEditorDraft.Update();
+   SyncOptimizer();
 #if RIMCOOP_QA
    QaCharacterEditor.Update();
 #endif
@@ -31,7 +32,7 @@ public static class ConnectorModule {
    MpApi.MpBridge.LoadCatalog();
    MpApi.MpBridge.CheckEnabled();
   };
-  ModHooks.SimulationBatch = ModDeterminism.BeginBatch;
+  ModHooks.SimulationBatch = () => { SyncOptimizer(); ModDeterminism.BeginBatch(); };
   ModHooks.ColonyReloading = MpApi.MpBridge.DropParts;
   ModHooks.SyncedByMod = MpApi.MpBridge.SyncedByMod;
 
@@ -54,6 +55,13 @@ public static class ConnectorModule {
   ModHooks.StartingPawnsReplaced = CharacterEditorSupport.FollowPawns;
  }
 
+ static bool optimizer;
+ static void SyncOptimizer() {
+  if (!optimizer) return;
+  try { PerformanceOptimizerSupport.Sync(); }
+  catch (Exception e) { optimizer = false; Log.Error("[RimCoop] Performance Optimizer's caches could not be turned off; turn them off in its settings: " + e); }
+ }
+
  static void Register() {
   if (ModSupport.Active(AllowToolSupport.PackageId)) { AllowToolSupport.Register(); Log.Message("[RimCoop] Co-op support for Allow Tool enabled."); }
   if (ModSupport.Active(AdaptiveStorageSupport.PackageId)) { AdaptiveStorageSupport.Register(); Log.Message("[RimCoop] Co-op support for Adaptive Storage Framework enabled."); }
@@ -66,6 +74,12 @@ public static class ConnectorModule {
   if (ModSupport.Active(AncotSupport.PackageId)) { AncotSupport.Register(); Log.Message("[RimCoop] Co-op support for Ancot Library enabled."); }
   if (ModSupport.Active(SimpleSidearmsSupport.PackageId) && SimpleSidearmsSupport.Available) { SimpleSidearmsSupport.Register(); Log.Message("[RimCoop] Co-op support for Simple Sidearms enabled."); }
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
+  if (ModSupport.Active(AlphaPrefabsSupport.PackageId)) { AlphaPrefabsSupport.Register(); Log.Message("[RimCoop] Co-op support for Alpha Prefabs enabled."); }
+  if (ModSupport.Active(UniversalTradeHubSupport.PackageId)) { UniversalTradeHubSupport.Register(); Log.Message("[RimCoop] Co-op support for Universal Trade Hub enabled."); }
+  if (ModSupport.Active(TheNewsSupport.PackageId)) { TheNewsSupport.Register(); Log.Message("[RimCoop] Co-op support for The News enabled."); }
+  if (ModSupport.Active(PerformanceOptimizerSupport.PackageId) && PerformanceOptimizerSupport.Available) { optimizer = true; Log.Message("[RimCoop] Co-op support for Performance Optimizer enabled."); }
+  if (ModSupport.Active(GtgTraderSupport.PackageId)) { GtgTraderSupport.Register(); Log.Message("[RimCoop] Co-op support for GTG Trader Core enabled."); }
+  if (ModSupport.Active(MintMinimapSupport.PackageId)) { MintMinimapSupport.Register(); Log.Message("[RimCoop] Co-op support for Dubs Mint Minimap enabled."); }
   AndromedaSupport.Register();
   if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
   if (ModSupport.Active(SaveOurShipSupport.PackageId)) SaveOurShipSupport.Register();

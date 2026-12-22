@@ -463,10 +463,11 @@ internal static class TradeSync {
   TradeShip ship => ship.Map != null ? "ship:" + ship.Map.uniqueID + ":" + ship.GetUniqueLoadID() : null,
   Settlement s => "wobj:" + s.ID,
   // Traders added by mods (a building, a world object or one of its comps) are named like edited objects.
-  _ => EditAddress.Of(trader),
+  _ => ModHooks.TraderAddress?.Invoke(trader) ?? EditAddress.Of(trader),
  };
 
  internal static ITrader? ResolveTrader(string address) {
+  if (address.StartsWith("mod:", StringComparison.Ordinal)) return ModHooks.ResolveTrader?.Invoke(address);
   if (address.StartsWith("ship:", StringComparison.Ordinal)) {
    var rest = address.Substring(5); int c = rest.IndexOf(':');
    var map = Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == rest.Substring(0, c));
@@ -503,6 +504,7 @@ internal static class TradeSync {
   // The local player may be looking at their own trade window: keep their session.
   var keepTrader = TradeSession.trader; var keepNegotiator = TradeSession.playerNegotiator; var keepDeal = TradeSession.deal; bool keepGift = TradeSession.giftMode;
   try {
+   ModHooks.TradeCartForget?.Invoke();
    TradeSession.SetupWith(trader, negotiator, c.Stuff == "gift");
    var deal = TradeSession.deal;
    var byKey = deal.AllTradeables.Where(t => !t.IsCurrency).GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.First());
@@ -514,6 +516,7 @@ internal static class TradeSync {
     if (!t.CanAdjustTo(count).Accepted) return "The trade is no longer possible for " + t.LabelCap;
     t.AdjustTo(count);
    }
+   ModHooks.TradeCartCount?.Invoke();
    deal.UpdateCurrencyCount();
    TradeSync.Executing = true;
    try { if (!deal.TryExecute(out bool traded) || !traded) return "The trader refused the deal"; }
@@ -521,6 +524,8 @@ internal static class TradeSync {
    return null;
   } finally {
    TradeSession.trader = keepTrader; TradeSession.playerNegotiator = keepNegotiator; TradeSession.deal = keepDeal; TradeSession.giftMode = keepGift;
+   // Back to the cart of this player's own window, if one is open.
+   ModHooks.TradeCartForget?.Invoke(); ModHooks.TradeCartCount?.Invoke();
   }
  }
 

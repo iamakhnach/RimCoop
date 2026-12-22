@@ -328,8 +328,8 @@
   </mod>
   <mod packageId="dubwise.dubsmintminimap" steamId="1662119905" status="Limited">
     <name>Dubs Mint Minimap</name>
-    <note lang="Russian">Отдельной поддержки в RimCoop Connector нет (Multiplayer Compatibility не нужна). Кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
-    <note lang="English">No dedicated support in RimCoop Connector (Multiplayer Compatibility is not needed). Buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
+    <note lang="Russian">Метка на карте (кнопка и горячая клавиша) видна всем (RimCoop 0.87). Остальные кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
+    <note lang="English">A map ping (button or hotkey) is seen by everyone (RimCoop 0.87). Other buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
   </mod>
   <mod packageId="aoba.fortress.industrial" steamId="2561619583" status="Limited">
     <name>Fortifications - Industrial</name>
@@ -452,8 +452,8 @@
 
   <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="CodeOnly">
     <name>Worksites Expanded</name>
-    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны синхронизирована. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером. Таблица редкости добычи больше не зависит от скорости компьютера. Запомненные значения мода сбрасываются при загрузке.</note>
-    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses is synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned. The loot rarity table no longer depends on the computer speed. The values the mod remembers are reset on load.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.66): переговоры, орбитальные услуги и перестрелку ведёт только хост, игра в это время стоит, после закрытия гости получают его результат; постройка обороны и торговля с аванпостом синхронизированы. Проверено разбором кода, в игре не запускалось; остальная часть мода разобрана только сканером. Таблица редкости добычи больше не зависит от скорости компьютера. Запомненные значения мода сбрасываются при загрузке.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.66): parley, orbital services and the gunfight are the host's alone, the game waits meanwhile and the guests get the result when the window closes; building defenses and trading with an outpost are synchronized. Checked by code only, not run in the game; the rest of the mod was only scanned. The loot rarity table no longer depends on the computer speed. The values the mod remembers are reset on load.</note>
   </mod>
 
   <mod packageId="seohyeon.yart" steamId="3745434121" status="CodeOnly">
@@ -591,10 +591,10 @@
     <note lang="Russian">Окно украшений пешки пишет поля напрямую; если RimCoop не сможет передать правку, гости перезагрузятся, а окно станет у них только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">The pawn decal window writes fields directly; if RimCoop cannot send an edit, guests reload and see the window read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="Sarg.AlphaPrefabs" steamId="3070780021" status="Limited">
+  <mod packageId="Sarg.AlphaPrefabs" steamId="3070780021" status="CodeOnly">
     <name>Alpha Prefabs</name>
-    <note lang="Russian">Окно выбора заготовки создаёт вещи напрямую: пользоваться лучше хосту. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">The prefab window creates things directly: best used by the host. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): заказ заготовки из окна синхронизирован, цена и ограничения берутся из настроек заказавшего. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): ordering a prefab from the window is synchronized, the price and the locks come from the settings of the player who orders. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="als.biotechgravship" steamId="3722358861" status="CodeOnly">
     <name>Biotech for Gravship</name>
@@ -673,8 +673,8 @@
   </mod>
   <mod packageId="Nals.FacialAnimation" steamId="1635901197" status="CodeOnly">
     <name>[NL] Facial Animation - WIP</name>
-    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): лицо и цвет глаз новой пешки одинаковы у всех игроков. Настройки мода должны совпадать. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): a new pawn's face and eye colour are the same for every player. All players need the same mod settings. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="Og.Immersive.Filter" steamId="3735827910" status="CodeOnly">
     <name>[Og] Immersive Filter</name>
@@ -736,10 +736,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="Taranchuk.PerformanceOptimizer" steamId="2664723367" status="NeedsWork">
+  <mod packageId="Taranchuk.PerformanceOptimizer" steamId="2664723367" status="CodeOnly">
     <name>Performance Optimizer</name>
-    <note lang="Russian">Кэширует игровые значения (настроение, пороги срыва и другие) на время в тиках, а обновляет их и чтение из интерфейса — у разных игроков в разные тики. Выключите. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Caches game values (mood, break thresholds and others) for some ticks, and the interface refreshes them too, at different ticks for each player. Turn it off. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): на время кооп-игры его кэши и замедленные обновления снимаются сами, остальные оптимизации работают; настройки не меняются, после коопа всё возвращается. Сборки под 1.7 нет: в 1.7 загружается старая. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): while a co-op game runs its caches and throttled updates are removed automatically, the other optimizations stay; the settings are not changed and everything returns after co-op. No 1.7 build: 1.7 loads an older one. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="sk.researchicons" steamId="3688553480" status="CodeOnly">
     <name>Research Icons</name>
@@ -771,10 +771,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="alt4s.UniversalTradeHub" steamId="3511009023" status="Limited">
+  <mod packageId="alt4s.UniversalTradeHub" steamId="3511009023" status="CodeOnly">
     <name>Universal Trade Hub (continued)</name>
-    <note lang="Russian">Окна заказов и подписки меняют игру напрямую: заказывать лучше хосту. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">The order and subscription windows change the game directly: the host should place orders. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): подписка, отмена подписки, заказ и отмена заказа синхронизированы. Настройки мода должны быть одинаковы у всех игроков. Сборки под 1.7 нет: в 1.7 загружается старая. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): subscribing, cancelling the subscription, ordering and cancelling an order are synchronized. All players need the same mod settings. No 1.7 build: 1.7 loads an older one. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="CETeam.CombatExtended" steamId="2890901044" status="NeedsWork">
     <name>Combat Extended</name>
@@ -785,5 +785,17 @@
     <name>Save Our Ship - Translation &amp; Addons</name>
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+  </mod>
+
+  <mod packageId="xwe1ss.thenews" steamId="3734955637" status="CodeOnly">
+    <name>The News</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): действия из окон новостей и дипломатии и настройки подписок синхронизированы; кэш радиоприёма и счётчик новостей сбрасываются при загрузке. Проверено разбором кода, в игре не запускалось; окна рынков не проверялись отдельно.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): actions from the news and diplomacy windows and the subscription settings are synchronized; the radio reception cache and the news counter are reset on load. Checked by code only, not run in the game; the market windows were not checked separately.</note>
+  </mod>
+
+  <mod packageId="Teiwaz.GTGTraderCore" steamId="3682209120" status="CodeOnly">
+    <name>GTG Trader Core</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): цена наёмников в принятой сделке считается по самой сделке и одинакова у всех. Остальное в моде не разбиралось под кооператив отдельно. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): the mercenary price of an accepted deal is counted from the deal itself and is the same for everyone. The rest of the mod was not checked for co-op separately. Checked by code only, not run in the game.</note>
   </mod>
 </ModCompat>

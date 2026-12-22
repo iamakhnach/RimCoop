@@ -1,10 +1,12 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using RimCoop.Core;
 using RimWorld;
+using RimWorld.Planet;
 using Verse;
 
 namespace RimCoop {
@@ -12,6 +14,8 @@ namespace RimCoop {
 /// Worksites Expanded (MiningOutpost).
 ///  - Parley, orbital services and the gunfight open from a caravan's arrival on every computer, and every click in
 ///    them rolls dice and changes the game: they are the host's alone (HostOnlyWindows.AddSolo).
+///  - Trade with an outpost: the trader is made on every computer when the caravan arrives and is no object of the
+///    game, so the accepted deal could not name it. It is remembered by the outpost's site ("mod:we.outpost:…").
 ///  - "Build defenses" at a friendly worksite places blueprints with its own tool, a subclass of the build tool that
 ///    RimCoop's building command does not reach (and would replay as the colony's own blueprint): each cell is sent
 ///    as we.build and placed by the mod's tool on every computer.
@@ -30,7 +34,29 @@ internal static class WorksitesSupport {
  internal static bool Available => toolOption != null && toolFaction != null && rotation != null && option != null && optionKind != null && Place != null;
  internal static MethodInfo? Place => tool == null ? null : AccessTools.DeclaredMethod(tool, "DesignateSingleCell", new[] { typeof(IntVec3) });
 
+ static readonly Type? outpostTrader = AccessTools.TypeByName("MiningOutpost.Parley.OutpostVirtualTrader");
+ static readonly FieldInfo? traderSite = outpostTrader == null ? null : AccessTools.Field(outpostTrader, "site");
+ const string TraderPrefix = "mod:we.outpost:";
+ static readonly Dictionary<int, ITrader> traders = new Dictionary<int, ITrader>();
+ static Game? tradersGame;
+ internal static ConstructorInfo? TraderConstructor => traderSite == null ? null : outpostTrader!.GetConstructors().FirstOrDefault();
+
+ static int SiteOf(ITrader trader) => trader.GetType() == outpostTrader && traderSite!.GetValue(trader) is WorldObject site ? site.ID : -1;
+
+ internal static void Remember(object trader) {
+  if (trader is not ITrader made || SiteOf(made) < 0) return;
+  if (!ReferenceEquals(tradersGame, Current.Game)) { traders.Clear(); tradersGame = Current.Game; }
+  traders[SiteOf(made)] = made;
+ }
+
+ static string? Address(ITrader trader) => SiteOf(trader) is var id && id >= 0 ? TraderPrefix + id.ToString(CultureInfo.InvariantCulture) : null;
+
+ static ITrader? Resolve(string address) => ReferenceEquals(tradersGame, Current.Game) && address.StartsWith(TraderPrefix, StringComparison.Ordinal)
+  && int.TryParse(address.Substring(TraderPrefix.Length), out var id) && traders.TryGetValue(id, out var trader) ? trader : null;
+
  internal static void Register() {
+  if (traderSite != null) { ModHooks.TraderAddress = Address; ModHooks.ResolveTrader = Resolve; }
+  else Log.Warning("[RimCoop] Worksites Expanded has changed: the outpost trader is not there.");
   foreach (var window in new[] { "MiningOutpost.Parley.Dialog_Parley", "MiningOutpost.Orbital.Dialog_OrbitalServices", "MiningOutpost.Orbital.Services.Dialog_Firefight" })
    if (AccessTools.TypeByName(window) != null) HostOnlyWindows.AddSolo(window);
    else Log.Warning("[RimCoop] Worksites Expanded has changed: " + window + " is not there.");
@@ -85,5 +111,13 @@ static class WorksiteDefenseToolPatch {
  static bool Prepare() => WorksitesSupport.Available;
  static MethodBase TargetMethod() => WorksitesSupport.Place!;
  static bool Prefix(Designator_Place __instance, IntVec3 __0) => WorksitesSupport.Send(__instance, __0);
+}
+
+[ForMod(WorksitesSupport.PackageId)]
+[HarmonyPatch]
+static class WorksiteOutpostTraderPatch {
+ static bool Prepare() => WorksitesSupport.TraderConstructor != null;
+ static MethodBase TargetMethod() => WorksitesSupport.TraderConstructor!;
+ static void Postfix(object __instance) => WorksitesSupport.Remember(__instance);
 }
 }

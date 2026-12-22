@@ -14,6 +14,7 @@ namespace RimCoop {
 /// </summary>
 internal static class StaticStateReset {
  static readonly (string package, string type, string[] fields)[] list = {
+  ("godsfathermixtape.worksitesexpanded", "MiningOutpost.WorksiteDigInPosts", new[] { "holdCacheMapId", "holdCacheTick", "holdCellCache" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.WorkerRebellionUtility", new[] { "_mapIdCheckedForRebellion" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Defense.WorksiteDefenseBuildAI", new[] { "issueCooldownUntil", "lastIssueTick", "issueStreak", "lastStarvedMessageTick" }),
   ("godsfathermixtape.worksitesexpanded", "MiningOutpost.Defense.SackLootCache", new[] { "cachedMap", "cachedTick", "cachedByValue" }),
@@ -30,6 +31,8 @@ internal static class StaticStateReset {
   ("hatti.qualitybuilder", "QualityBuilder._WorkGiver_ConstructFinishFrames", new[] { "lastKickTick" }),
   ("Ariandel.AriandelLibrary", "RimCoop.AriandelSupport", new[] { "asked" }),
   ("juanlopez2008.LightsOut", "LightsOut.Patches.ModCompatibility.Ideology.PatchTick", new[] { "_tick" }),
+  // News ids carry a counter that only grows while the game runs.
+  ("xwe1ss.thenews", "TheNews.NewsItem", new[] { "_eventIdCounter" }),
   ("Teiwaz.GTGTraderCore", "GTGTraderCore.GTGTC_WorldPawnGC_Accelerator", new[] { "PendingImmediateGC" }),
   // "Make and wear": the request is not saved, so only a computer that was running when it was made has it.
   ("Andromeda.NiceInventoryTab", "NiceInventoryTab.BillFinished_Patch", new[] { "wearRequests" }),
