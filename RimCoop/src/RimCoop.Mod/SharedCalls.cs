@@ -54,10 +54,15 @@ internal static class SharedCalls {
   AccessTools.Method(typeof(LordToil_BestowingCeremony_Wait), "StartRitual").Invoke(toil, new object[] { pawns });
  }
 
+ /// <summary>A check box of the prisoner tab, with what ticking "hemogen farm" does to the list of operations.</summary>
  [MethodImpl(MethodImplOptions.NoInlining)]
- internal static void CancelHemogenOperation(Pawn pawn) {
+ internal static void SetPrisonerCheck(Pawn pawn, PrisonerInteractionModeDef mode, bool enabled) {
+  if (pawn.guest == null || mode == null || !mode.isNonExclusiveInteraction) throw new Refused("The target no longer exists");
+  pawn.guest.ToggleNonExclusiveInteraction(mode, enabled);
+  if (!ModsConfig.BiotechActive || mode != PrisonerInteractionModeDefOf.HemogenFarm) return;
   var bill = pawn.BillStack?.Bills.FirstOrDefault(b => b.recipe == RecipeDefOf.ExtractHemogenPack);
-  if (bill != null) pawn.BillStack!.Delete(bill);
+  if (enabled) { if (bill == null && SanguophageUtility.CanSafelyBeQueuedForHemogenExtraction(pawn)) HealthCardUtility.CreateSurgeryBill(pawn, RecipeDefOf.ExtractHemogenPack, null); }
+  else if (bill != null) pawn.BillStack!.Delete(bill);
  }
 
  /// <param name="arrival">The arrival action as JobSync.EncodeFields writes it, in Base64 (its separators are ours too).</param>

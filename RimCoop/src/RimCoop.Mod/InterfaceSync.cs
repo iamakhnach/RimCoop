@@ -83,4 +83,29 @@ static class ForcedApparelResetPatch {
   return true;
  }
 }
+
+/// <summary>
+/// The check boxes of the prisoner tab (convert, bloodfeed, hemogen farm, mods' own) fill a set that the watcher of the
+/// guest tracker's fields does not read. The box can be drag-painted and notices a click by polling, so the change may
+/// come while IMGUI draws, which is not an input event: any changed value outside the simulation is the player's.
+/// </summary>
+[HarmonyPatch(typeof(Pawn_GuestTracker), nameof(Pawn_GuestTracker.ToggleNonExclusiveInteraction))]
+static class PrisonerCheckPatch {
+ static readonly AccessTools.FieldRef<Pawn_GuestTracker, Pawn> owner = AccessTools.FieldRefAccess<Pawn_GuestTracker, Pawn>("pawn");
+ static bool Prefix(Pawn_GuestTracker __instance, PrisonerInteractionModeDef def, bool enabled) {
+  if (!SharedCalls.Capturing || Current.ProgramState != ProgramState.Playing) return true;
+  var pawn = owner(__instance);
+  if (pawn == null || def == null || !def.isNonExclusiveInteraction || __instance.IsInteractionEnabled(def) == enabled) return false;
+  // Painted boxes ask again every frame until the order comes back.
+  if (NativeInputEvent.IsPlayerInput() || !NativeInputEvent.PaintedRecently("prisoner:" + pawn.thingIDNumber + ":" + def.defName + ":" + enabled))
+   SharedCalls.SetPrisonerCheck(pawn, def, enabled);
+  return false;
+ }
+}
+
+/// <summary>What ticking a box does besides (the hemogen operation) is part of the same command.</summary>
+[HarmonyPatch(typeof(ITab_Pawn_Visitor), nameof(ITab_Pawn_Visitor.NonExclusiveInteractionToggled))]
+static class PrisonerCheckAfterPatch {
+ static bool Prefix() => !SharedCalls.Capturing;
+}
 }
