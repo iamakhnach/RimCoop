@@ -71,4 +71,16 @@ static class CountdownCancelPatch {
  }
  static bool Prefix() => !MenuKeepsCountdownPatch.Opening;
 }
+
+/// <summary>The "forced" reset in the apparel column of the assign tab calls the handler directly.</summary>
+[HarmonyPatch(typeof(OutfitForcedHandler), nameof(OutfitForcedHandler.Reset))]
+static class ForcedApparelResetPatch {
+ static bool Prefix(OutfitForcedHandler __instance) {
+  if (!SharedCalls.Capturing || !NativeInputEvent.IsPlayerInput()) return true;
+  foreach (var map in Find.Maps)
+   foreach (var pawn in map.mapPawns.AllPawns)
+    if (pawn.outfits?.forcedHandler == __instance) { SharedCalls.ResetForcedApparel(pawn); return false; }
+  return true;
+ }
+}
 }

@@ -106,6 +106,9 @@ internal static class SharedCalls {
  }
 
  [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void ResetForcedApparel(Pawn pawn) => pawn.outfits?.forcedHandler.Reset();
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ChooseStatueSubject(CompStatue statue) => StatueSubjectPatch.Choose(statue);
 
  [MethodImpl(MethodImplOptions.NoInlining)]
