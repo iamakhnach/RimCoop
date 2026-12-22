@@ -134,8 +134,8 @@
   </mod>
   <mod packageId="sbz.NeatStorageFridge" steamId="3486264784" status="Native">
     <name>[sbz] Fridge</name>
-    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Патчи проходимости дают у всех одинаковый результат, «выбросить» синхронизировано, как у ASF (RimCoop 0.24).</note>
-    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Its reachability patches give the same result for everyone; "drop" is synchronized as in ASF (RimCoop 0.24).</note>
+    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Проходимость одинакова у всех, «выбросить» синхронизировано, порядок товаров для орбитальной торговли в коопе сортируется (по коду, в игре не запускалось).</note>
+    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Reachability is the same for everyone, "drop" is synchronized, goods for orbital trade are sorted in co-op (by code, not run in the game).</note>
   </mod>
 
   <!-- ===== Desync until RimCoop supports them ===== -->
@@ -184,10 +184,10 @@
     <note lang="Russian">Выбор отдыха использует System.Random; с RimCoop 0.20 эти вызовы внутри общего хода берут числа из общего потока, решения у всех одинаковые. Других источников расхождения в коде нет. В кооп-прогоне QA (хост и гость, 12 модов) загружается, общий сценарий без рассинхрона; кнопки мода вживую не нажимались.</note>
     <note lang="English">Choosing recreation uses System.Random; since RimCoop 0.20 these calls draw from the shared stream inside the shared simulation, so everyone gets the same decisions. No other source of desync in its code. Loads in the co-op QA run (host and guest, 12 mods), the shared scenario stays in sync; the mod's own buttons were not pressed live.</note>
   </mod>
-  <mod packageId="Memegoddess.SmartMedicine" steamId="3526251680" status="NeedsWork">
+  <mod packageId="Memegoddess.SmartMedicine" steamId="3526251680" status="CodeOnly">
     <name>Smart Medicine - Continued</name>
-    <note lang="Russian">Лечение работает. Не синхронизированы: запас лекарств (вкладка снаряжения, окно запаса), лекарство на отдельную рану (ПКМ во вкладке здоровья) и «операции без ограничений».</note>
-    <note lang="English">Tending works. Not synchronized: medicine stock (gear tab, stock window), medicine per injury (right-click in the health tab) and "unlimited surgery".</note>
+    <note lang="Russian">Запас лекарств, лекарство на отдельную рану, постельный режим и «операции без ограничений» синхронизированы. Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
+    <note lang="English">Medicine stock, medicine per injury, bed rest and unlimited surgery are synchronized. Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
   <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Unsupported">
     <name>Map Preview</name>
@@ -338,8 +338,8 @@
   </mod>
   <mod packageId="dubwise.dubsmintmenus" steamId="1446523594" status="Limited">
     <name>Dubs Mint Menus</name>
-    <note lang="Russian">Отдельной поддержки в RimCoop Connector нет (Multiplayer Compatibility не нужна). Кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
-    <note lang="English">No dedicated support in RimCoop Connector (Multiplayer Compatibility is not needed). Buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
+    <note lang="Russian">Выбор и очередь исследований в окне мода и кнопка «Off» окна энергосети синхронизированы (RimCoop Connector). Остальные окна идут через общие перехваты. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Research choice and queue in the mod's window and the "Off" button of the power window are synchronized (RimCoop Connector). Other windows go through the general interception. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="juanlopez2008.lightsout" steamId="2584269293" status="CodeOnly">
     <name>LightsOut</name>
@@ -446,8 +446,8 @@
   <!-- ===== Checked 2026-12-12 (RimCoop 0.66, by code) ===== -->
   <mod packageId="telardo.RomanceOnTheRim" steamId="2654432921" status="CodeOnly">
     <name>Romance On The Rim</name>
-    <note lang="Russian">Кнопка начала свадьбы в окне мода синхронизирована (RimCoop 0.66). Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
-    <note lang="English">The wedding start button of the mod's window is synchronized (RimCoop 0.66). Checked by code only (the 1.6 build), not run in the game.</note>
+    <note lang="Russian">Кнопка начала свадьбы и ответ на дипломатический брак синхронизированы. Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
+    <note lang="English">The wedding start button and the answer to a diplomatic marriage are synchronized. Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
 
   <mod packageId="godsfathermixtape.worksitesexpanded" steamId="3687071198" status="CodeOnly">
@@ -526,10 +526,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="Defi.Blueprints.fork" steamId="3525001145" status="NeedsWork">
+  <mod packageId="Defi.Blueprints.fork" steamId="3525001145" status="CodeOnly">
     <name>Blueprints Forked - 1.6</name>
-    <note lang="Russian">Чертежи лежат в файлах на компьютере каждого игрока и не передаются: у другого игрока чертежа нет или он другой. Обычная стройка не затронута. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Blueprints are files on each player's computer and are not transferred: the other player lacks the blueprint or has another one. Normal building is not affected. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Чертежи у каждого свои, при размещении передаётся содержимое. Несохранённые в файл чертежи гостя пропадают после загрузки колонии хоста. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Each player keeps their own blueprints; placing one sends its contents. A guest's blueprints not saved to a file are lost when the host's colony is loaded. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="Mlie.CompactWorkTab" steamId="3250322299" status="CodeOnly">
     <name>Compact Work Tab (Continued)</name>
@@ -758,8 +758,8 @@
   </mod>
   <mod packageId="ferny.TriumphantResearch" steamId="3647618250" status="CodeOnly">
     <name>Triumphant Research</name>
-    <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">«Отложить окна» и отмена действуют у всех игроков. Окно мода не ставит общую игру на паузу. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Snoozing the research windows and cancelling it apply to all players. The mod's window does not pause the shared game. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="A3I.Mods.VRPQ" steamId="3194207768" status="Limited">
     <name>Vanilla Research Panel - Queue</name>

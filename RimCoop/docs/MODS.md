@@ -45,7 +45,7 @@
 | Adaptive Storage Framework | 3033901359 | «Выбросить» во вкладке содержимого синхронизировано с 0.24 (сам ASF тоже объявляет его через Multiplayer API); кооп-прогон |
 | [sbz] Neat Storage | 3416243474 | Как Adaptive Storage Framework; кооп-прогон |
 | [sbz] Gravship Storage | 3537905298 | Как Adaptive Storage Framework |
-| [sbz] Fridge | 3486264784 | Как Adaptive Storage Framework |
+| [sbz] Fridge | 3486264784 | Как Adaptive Storage Framework; порядок товаров для торговли выровнен |
 
 ## Работают с ограничениями
 
@@ -62,6 +62,9 @@
 | Choose Where To Land | 3537970831 | Выбор места не открывается, капсулы и шаттлы садятся рядом с колонией |
 | Prisoner Management Panel | 3523828989 | Окна мода у гостей только для просмотра |
 | Character Editor | 1874644848 | На создании колонии правит только хост; в игре любой игрок правит черновик пешки, по «Готово» пауза и перенос отличий у всех без загрузки. В игре черновики ещё не проверялись |
+| Triumphant Research | 3647618250 | Откладывание окон общее; в игре не запускалось |
+| Smart Medicine - Continued | 3526251680 | Запас, лекарство на рану и операции без ограничений синхронизированы; в игре не запускалось |
+| Blueprints Forked - 1.6 (1.6) | 3525001145 | Чертежи личные, размещение синхронизировано; в игре не запускалось |
 
 ## Моды из каталога синхронизации Connector и без отдельной поддержки
 
@@ -85,11 +88,11 @@ Multiplayer Compatibility не нужна: списки того, что син�
 | Simple sidearms | 927155256 | Поддерживается с 0.66: панель оружия, память, режим; в игре не запускалось |
 | LightsOut | 2584269293 | Кнопка синхронизируется; очередь выключения не сохраняется; в игре не запускалось |
 | QualityBuilder Unofficial 1.6 | 3512466087 | Кнопка и designator идут общей синхронизацией; в игре не запускалось |
-| Romance On The Rim | 2654432921 | Кнопка начала свадьбы синхронизирована с 0.66; в игре не запускалось |
+| Romance On The Rim | 2654432921 | Начало свадьбы и ответ на дипломатический брак синхронизированы; в игре не запускалось |
 | Alpha Genes | 2891845502 | Отдельной поддержки нет, возможен рассинхрон |
 | Alpha Memes | 2661356814 | Отдельной поддержки нет, возможен рассинхрон |
 | Humanoid Alien Races | 839005762 | Отдельной поддержки нет, возможен рассинхрон |
-| Dubs Mint Menus | 1446523594 | Отдельной поддержки нет; окна мода ловит общий наблюдатель RimCoop |
+| Dubs Mint Menus | 1446523594 | Синхронизированы исследования и «Off» энергосети; в игре не запускалось |
 | Dubs Mint Minimap | 1662119905 | Отдельной поддержки нет, возможен рассинхрон |
 | Vanilla Psycasts Expanded — Puppeteer | 3033779606 | Отдельной поддержки нет, возможен рассинхрон |
 | Vanilla Landmarks Expanded | 3656316229 | Отдельной поддержки нет, возможен рассинхрон |
@@ -120,7 +123,6 @@ Multiplayer Compatibility не нужна: списки того, что син�
 
 | Мод | Steam ID | Что именно |
 |---|---|---|
-| Blueprints Forked - 1.6 (1.6) | 3525001145 | Чертежи лежат в файлах на компьютере каждого игрока и не передаются: у другого игрока чертежа нет или он другой. Обычная стройка не затронута. |
 | Performance Optimizer (1.6) | 2664723367 | Кэширует игровые значения (настроение, пороги срыва и другие) на время в тиках, а обновляет их и чтение из интерфейса — у разных игроков в разные тики. Выключите. |
 | Combat Extended (1.6) | 2890901044 | Лазерный луч появляется только у того, чья камера видит стрелка (номера вещей расходятся); ответный артобстрел по карте мира берёт открытую игроком карту для налёта. Синхронизация из папки Multiplayer не загружается: она включается только вместе с модом Multiplayer. |
 
@@ -142,7 +144,7 @@ Multiplayer Compatibility не нужна: списки того, что син�
 
 ### По коду замечаний нет («✓?»)
 
-[ARY] Automatic Stump Chopping [1.5 to 1.7], [RH2] CPERS: Arrest Here! (1.6), Achtung!, Auto-Cut Blight - 1.6 (1.6), Auto-repair On, Automatic Night Owl, Compact Work Tab (Continued), DragSelect, Easy Upgrades (Continued), Holsters, Mad Skills (1.6), Outfit Stands Plus, Snap Out! (1.6), Sun Lamp Auto-Basins (1.6), Work History (1.6), Biotech for Gravship, Food Poisoning Stack Fix (Continued), Gas Traps And Shells (1.6), Need Bar Overflow, Real Goblin Patches (1.6), Realistic Rooms Rewritten (1.6), Rim-Gnoblins (1.6), RimWeed (1.6), Superhero Genes - Base, Vanilla Outposts Expanded - Factory Add-On (1.6), Wolfein Race, [NL] Facial Animation - WIP, [Og] Immersive Filter, Architect Icons, Battery Indicator (1.6), Damage Indicators [1.7], Dev In Your Language (1.6), FSharp.Core (1.6), Graphics Settings, Health Display, Letter stack cleaner, Mod Error Checker (1.6), Muzzle Flash, Research Icons, Show Me Your Hands, Trait Rarity Colors, Triumphant Research, Yayo's Animation (Continued) (1.6), Save Our Ship - Translation & Addons (1.6).
+[ARY] Automatic Stump Chopping [1.5 to 1.7], [RH2] CPERS: Arrest Here! (1.6), Achtung!, Auto-Cut Blight - 1.6 (1.6), Auto-repair On, Automatic Night Owl, Compact Work Tab (Continued), DragSelect, Easy Upgrades (Continued), Holsters, Mad Skills (1.6), Outfit Stands Plus, Snap Out! (1.6), Sun Lamp Auto-Basins (1.6), Work History (1.6), Biotech for Gravship, Food Poisoning Stack Fix (Continued), Gas Traps And Shells (1.6), Need Bar Overflow, Real Goblin Patches (1.6), Realistic Rooms Rewritten (1.6), Rim-Gnoblins (1.6), RimWeed (1.6), Superhero Genes - Base, Vanilla Outposts Expanded - Factory Add-On (1.6), Wolfein Race, [NL] Facial Animation - WIP, [Og] Immersive Filter, Architect Icons, Battery Indicator (1.6), Damage Indicators [1.7], Dev In Your Language (1.6), FSharp.Core (1.6), Graphics Settings, Health Display, Letter stack cleaner, Mod Error Checker (1.6), Muzzle Flash, Research Icons, Show Me Your Hands, Trait Rarity Colors, Yayo's Animation (Continued) (1.6), Save Our Ship - Translation & Addons (1.6).
 
 Старый Damage Indicators (942369931) без `packageId` отметки не получил: берите Damage Indicators [1.7].
 
@@ -183,7 +185,6 @@ Framework. В совместной игре с RimCoop не проверялис
 | Мод | Steam ID | Почему |
 |---|---|---|
 | RunAndGun - Continued | 3562365100 | Стрельба при отступлении решается случайно у каждого по-своему |
-| Smart Medicine - Continued | 3526251680 | Лечение работает, но запас лекарств и часть настроек не синхронизированы |
 
 ## Нельзя ставить вместе с RimCoop
 
