@@ -16,7 +16,7 @@ namespace RimCoop {
 /// game and only on this player's screen; a ping goes through the same command as Alt + click.
 /// </summary>
 [StaticConstructorOnStartup]
-internal static class MiniMap {
+internal static partial class MiniMap {
  static readonly float[] Sizes = { 180f, 240f, 320f };
  const float Pad = 10f, Header = 38f, Tiles = 50f, Bar = 30f, Chip = 28f, Space = 8f;
 
@@ -381,14 +381,17 @@ internal static class MiniMap {
   var players = Session.OtherCursors.ToList();
   var roster = Session.Players;
   bool showCard = settings.mmPlayers && roster.Count > 0, showTools = ToolsShown(settings), showStats = settings.mmStats;
-  float card = showCard ? CoopUi.CardHead + 4f + roster.Count * Chip + 6f : 0f;
   float head = HeaderHeight(settings);
-  float below = (showStats ? Space + Tiles : 0f) + (showTools ? Space + Bar : 0f) + (showCard ? Space + card : 0f);
+  float above = (showStats ? Gap + StatsHeight : 0f) + (showTools ? Gap + ToolsHeight : 0f);
+  // One column of players is the tallest the list can be: the limit does not depend on the width it limits.
+  float below = above + (showCard ? Gap + PlayersHeight(0f, roster.Count) : 0f);
   // Everything but the picture: what is left of the screen's height limits how large it can be dragged.
   float around = head + below + Pad;
   float largest = Mathf.Max(SmallestSide, Mathf.Min(UI.screenWidth - 2f * Pad, (UI.screenHeight - around) * map.Size.x / map.Size.z));
   float side = Mathf.Clamp(settings.miniMapSide > 0f ? settings.miniMapSide : Sizes[Mathf.Clamp(settings.miniMapSize, 0, Sizes.Length - 1)], SmallestSide, largest);
   float height = side * map.Size.z / map.Size.x;
+  float card = showCard ? PlayersHeight(side, roster.Count) : 0f;
+  below = above + (showCard ? Gap + card : 0f);
   float full = settings.miniMapCollapsed ? head + 4f : head + height + below + Pad;
   float width = side + 2f * Pad;
   var panel = new Rect(Mathf.Clamp(UI.screenWidth - width - settings.miniMapRight, 0f, Math.Max(0f, UI.screenWidth - width)),
@@ -402,15 +405,15 @@ internal static class MiniMap {
   }
   Background(panel);
   HeaderRow(new Rect(panel.x + Pad, panel.y + 4f, side, head - 6f), panel, width);
-  if (!settings.miniMapCollapsed && head > 20f) Widgets.DrawBoxSolid(new Rect(panel.x + Pad, panel.y + head - 5f, side, 1f), new Color(1f, 1f, 1f, 0.11f));
+  if (!settings.miniMapCollapsed && head > 20f && !Tactical) Widgets.DrawBoxSolid(new Rect(panel.x + Pad, panel.y + head - 5f, side, 1f), new Color(1f, 1f, 1f, 0.11f));
   if (!settings.miniMapCollapsed) {
    var r = new Rect(panel.x + Pad, panel.y + head, side, height);
    Picture(map, r, players);
    Frame(r);
    float y = r.yMax;
-   if (showStats) { Stats(map, new Rect(r.x, y + Space, side, Tiles)); y += Space + Tiles; }
-   if (showTools) { Tools(map, new Rect(r.x, y + Space, side, Bar)); y += Space + Bar; }
-   if (showCard) Chips(CoopUi.Section(new Rect(r.x, y + Space, side, card), CoopUi.T("Players", roster.Count)), roster, players);
+   if (showStats) { Stats(map, new Rect(r.x, y + Gap, side, StatsHeight)); y += Gap + StatsHeight; }
+   if (showTools) { Tools(map, new Rect(r.x, y + Gap, side, ToolsHeight)); y += Gap + ToolsHeight; }
+   if (showCard) Chips(Tactical ? new Rect(r.x, y + Gap, side, card) : CoopUi.Section(new Rect(r.x, y + Space, side, card), CoopUi.T("Players", roster.Count)), roster, players);
   }
   panelRect = panel;
   if (settings.miniMapCollapsed) pictureRect = insetRect = default;
@@ -444,12 +447,13 @@ internal static class MiniMap {
   if (ev.type == EventType.MouseDown && Mouse.IsOver(r.ExpandedBy(3f))) ev.Use();
  }
 
- static float HeaderHeight(RimCoopSettings s) => s.mmTitle || s.mmBtnSettings || s.mmBtnSize || s.mmBtnBare || s.mmBtnCollapse ? Header : 18f;
+ static float HeaderHeight(RimCoopSettings s) => s.mmTitle || s.mmBtnSettings || s.mmBtnSize || s.mmBtnBare || s.mmBtnCollapse ? Tactical ? SlateHeader : Header : 18f;
 
  static bool ToolsShown(RimCoopSettings s) => s.mmTools && (s.mmToolZoom || s.mmToolEnemy || s.mmToolPing || s.mmToolAnimals);
 
  /// <summary>The panel's own background, as clear as the player chose.</summary>
  static void Background(Rect r) {
+  if (Tactical) { SlateBackground(r); return; }
   float a = Mathf.Clamp(Settings.mmPanelAlpha, 0.2f, 1f);
   var fill = Widgets.WindowBGFillColor;
   Widgets.DrawBoxSolid(r, new Color(fill.r, fill.g, fill.b, fill.a * a));
@@ -482,8 +486,9 @@ internal static class MiniMap {
 
  static void Save() { try { Settings.Write(); } catch (Exception e) { Log.WarningOnce("[RimCoop] Could not save the minimap settings: " + e.Message, 0x4D4D4150); } }
 
-static bool Button(Rect r, string label, string tip) {
+ static bool Button(Rect r, string label, string tip, bool bare = false) {
   TooltipHandler.TipRegion(r, tip);
+  if (Tactical) return FlatButton(r, label, Look.Plain, bare);
   Text.Font = GameFont.Small;
   if (Text.CalcSize(label).x > r.width - 8f) Text.Font = GameFont.Tiny;
   bool pressed = Widgets.ButtonText(r, label);
@@ -495,15 +500,17 @@ static bool Button(Rect r, string label, string tip) {
   var settings = Settings;
   float right = r.xMax;
   Rect Slot() { var slot = new Rect(right - 28f, r.center.y - 13f, 28f, 26f); right -= 32f; return slot; }
-  if (settings.mmBtnCollapse && Button(Slot(), settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"))) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = -1; dragging = false; Save(); }
-  if (settings.mmBtnSize && Button(Slot(), new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"))) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; settings.miniMapSide = 0f; Save(); }
-  if (settings.mmBtnBare && !settings.miniMapCollapsed && Button(Slot(), "UI", CoopUi.T("MiniMap.HideUiTip"))) { settings.miniMapBare = true; follow = -1; dragging = moving = resizing = pingMode = false; Save(); }
-  if (settings.mmBtnSettings && Button(Slot(), "...", CoopUi.T("MM.OpenTip"))) Find.WindowStack.Add(new MiniMapSettingsWindow());
+  if (settings.mmBtnCollapse && Button(Slot(), settings.miniMapCollapsed ? "►" : "▼", CoopUi.T("MiniMap.CollapseTip"), bare: true)) { settings.miniMapCollapsed = !settings.miniMapCollapsed; follow = -1; dragging = false; Save(); }
+  if (settings.mmBtnSize && Button(Slot(), new[] { "S", "M", "L" }[Mathf.Clamp(settings.miniMapSize, 0, 2)], CoopUi.T("MiniMap.SizeTip"), bare: true)) { settings.miniMapSize = (settings.miniMapSize + 1) % Sizes.Length; settings.miniMapSide = 0f; Save(); }
+  if (settings.mmBtnBare && !settings.miniMapCollapsed && Button(Slot(), "UI", CoopUi.T("MiniMap.HideUiTip"), bare: true)) { settings.miniMapBare = true; follow = -1; dragging = moving = resizing = pingMode = false; Save(); }
+  if (settings.mmBtnSettings && Button(Slot(), "...", CoopUi.T("MM.OpenTip"), bare: true)) Find.WindowStack.Add(new MiniMapSettingsWindow());
   var title = new Rect(r.x, r.y, Mathf.Max(8f, right - r.x), r.height);
   if (settings.mmTitle) {
-   Text.Font = GameFont.Medium;
+   Text.Font = Tactical ? GameFont.Small : GameFont.Medium;
    Text.Anchor = TextAnchor.MiddleLeft;
+   if (Tactical) GUI.color = Ink;
    Widgets.Label(title, CoopUi.T("MiniMap.Title"));
+   GUI.color = Color.white;
    Text.Anchor = TextAnchor.UpperLeft;
    Text.Font = GameFont.Small;
   }
@@ -543,6 +550,7 @@ static bool Button(Rect r, string label, string tip) {
  static void Frame(Rect r) {
   int style = Settings.mmFrameStyle;
   if (style == 1) { GUI.color = new Color(1f, 1f, 1f, 0.35f); Widgets.DrawBox(r.ExpandedBy(1f)); GUI.color = Color.white; }
+  else if (style == 0 && Tactical) Brackets(r);
   else if (style == 0) {
    GUI.color = new Color(0f, 0f, 0f, 0.7f);
    Widgets.DrawBox(r.ExpandedBy(3f), 2);
@@ -557,7 +565,7 @@ static bool Button(Rect r, string label, string tip) {
   GUI.DrawTexture(north, Circle(false));
   Text.Font = GameFont.Tiny;
   Text.Anchor = TextAnchor.MiddleCenter;
-  GUI.color = CoopUi.Accent;
+  GUI.color = Tactical ? Teal : CoopUi.Accent;
   Widgets.Label(north, CoopUi.T("MiniMap.North"));
   GUI.color = Color.white;
   Text.Anchor = TextAnchor.UpperLeft;
@@ -584,6 +592,7 @@ static bool Button(Rect r, string label, string tip) {
   float w = (r.width - 12f) / 3f;
   bool Tile(int i, string label, string value, Color color, Color stripe, string tip) {
    var tile = new Rect(r.x + i * (w + 6f), r.y, w, r.height);
+   if (Tactical) return Figure(tile, label, value, color, i == 0 ? Circle(false) : i == 1 ? Diamond() : null, tip);
    CoopUi.Panel(tile);
    if (Mouse.IsOver(tile)) Widgets.DrawBoxSolid(tile, new Color(1f, 1f, 1f, 0.06f));
    Widgets.DrawBoxSolid(new Rect(tile.x, tile.y, tile.width, 3f), stripe);
@@ -608,7 +617,7 @@ static bool Button(Rect r, string label, string tip) {
    Zoom(level == MiniMapView.Zooms.Length - 1 ? -level : 1);
   }
   // The stripe of the zoom tile fills up with the level.
-  Widgets.DrawBoxSolid(new Rect(r.x + 2f * (w + 6f), r.y, w * (level + 1) / MiniMapView.Zooms.Length, 3f), CoopUi.Accent);
+  if (!Tactical) Widgets.DrawBoxSolid(new Rect(r.x + 2f * (w + 6f), r.y, w * (level + 1) / MiniMapView.Zooms.Length, 3f), CoopUi.Accent);
  }
 
  static void Zoom(int step) {
@@ -767,7 +776,7 @@ static bool Button(Rect r, string label, string tip) {
    if (enemyCount == 0) { if (Button(enemy, CoopUi.T("MiniMap.Enemy"), CoopUi.T("MiniMap.EnemyTip"))) NextEnemy(map); }
    else {
     TooltipHandler.TipRegion(enemy, CoopUi.T("MiniMap.EnemyTip"));
-    if (CoopUi.DangerButton(enemy, CoopUi.T("MiniMap.Enemy"))) NextEnemy(map);
+    if (Tactical ? FlatButton(enemy, CoopUi.T("MiniMap.Enemy"), Look.Alarm) : CoopUi.DangerButton(enemy, CoopUi.T("MiniMap.Enemy"))) NextEnemy(map);
    }
   }
   if (o.mmToolPing) {
@@ -775,7 +784,7 @@ static bool Button(Rect r, string label, string tip) {
    if (!pingMode) { if (Button(ping, CoopUi.T("MiniMap.Ping"), CoopUi.T("MiniMap.PingTip"))) pingMode = true; }
    else {
     TooltipHandler.TipRegion(ping, CoopUi.T("MiniMap.PingTip"));
-    if (CoopUi.PrimaryButton(ping, CoopUi.T("MiniMap.Ping"))) pingMode = false;
+    if (Tactical ? FlatButton(ping, CoopUi.T("MiniMap.Ping"), Look.On) : CoopUi.PrimaryButton(ping, CoopUi.T("MiniMap.Ping"))) pingMode = false;
    }
   }
   // Gold while the animals are shown.
@@ -785,7 +794,7 @@ static bool Button(Rect r, string label, string tip) {
    if (!on) pressed = Button(animals, CoopUi.T("MiniMap.Animals"), CoopUi.T("MiniMap.AnimalsTip"));
    else {
     TooltipHandler.TipRegion(animals, CoopUi.T("MiniMap.AnimalsTip"));
-    pressed = CoopUi.PrimaryButton(animals, CoopUi.T("MiniMap.Animals"));
+    pressed = Tactical ? FlatButton(animals, CoopUi.T("MiniMap.Animals"), Look.On) : CoopUi.PrimaryButton(animals, CoopUi.T("MiniMap.Animals"));
    }
    if (pressed) { Settings.miniMapAnimals = !on; nextMarks = 0f; Save(); }
   }
@@ -808,33 +817,22 @@ static bool Button(Rect r, string label, string tip) {
  /// <summary>A line per player, drawn like the session window's: click looks where they look, right click follows them until clicked again.</summary>
  static void Chips(Rect r, IReadOnlyList<RosterEntry> roster, List<CursorInfo> players) {
   // A player's place in the session is also the colour of their cursor.
-  for (int i = 0; i < roster.Count; i++, r.y += Chip) {
+  for (int i = 0; i < roster.Count; i++) {
    var player = roster[i];
    var c = player.You ? null : players.FirstOrDefault(o => o.Color == i);
-   var row = new Rect(r.x, r.y, r.width, Chip - 3f);
+   var row = PlayerRow(r, i, roster.Count);
    bool followed = c != null && follow == c.Color;
    var color = Session.CursorColor((byte)i);
-   Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.24f));
-   if (followed || c != null && Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, followed ? 0.1f : 0.06f));
-   Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), color);
-   Widgets.DrawBoxSolid(new Rect(row.x + 8f, row.center.y - 5f, 10f, 10f), color);
    var map = c == null ? null : Find.Maps.FirstOrDefault(m => m.uniqueID == c.Map);
    var (state, tint) = c == null ? player.State == RosterState.Playing ? (CoopUi.T("StatePlaying"), CoopUi.Good) : (CoopUi.T(player.State == RosterState.Loading ? "StateLoading" : "StateConnecting"), CoopUi.Warn)
     : c.World ? (CoopUi.T("MiniMap.OnWorld"), CoopUi.Subtle) : map != Find.CurrentMap ? (CoopUi.T("MiniMap.OtherMap"), CoopUi.Subtle)
     : followed ? (CoopUi.T("MiniMap.Following"), CoopUi.Accent) : (CoopUi.T("StatePlaying"), CoopUi.Good);
-   Text.Font = GameFont.Tiny;
-   float right = Text.CalcSize(state).x + 6f;
-   Text.Anchor = TextAnchor.MiddleRight;
-   GUI.color = tint;
-   Widgets.Label(new Rect(row.x, row.y, row.width - 6f, row.height), state);
-   GUI.color = Color.white;
-   Text.Font = GameFont.Small;
-   Text.Anchor = TextAnchor.MiddleLeft;
-   string name = player.Name + (player.You ? " " + CoopUi.T("You") : "");
-   Widgets.Label(new Rect(row.x + 24f, row.y, row.width - right - 28f, row.height), name.Truncate(row.width - right - 28f));
-   Text.Anchor = TextAnchor.UpperLeft;
+   if (Tactical) SlatePlayer(row, player, color, state, tint, followed, c != null && (c.World || map != Find.CurrentMap), c == null ? null : CoopUi.T("MiniMap.PlayerTip", player.Name));
+   else {
+    PlayerLine(row, player, color, state, tint, followed, c != null && Mouse.IsOver(row));
+    if (c != null) TooltipHandler.TipRegion(row, CoopUi.T("MiniMap.PlayerTip", player.Name));
+   }
    if (c == null) continue;
-   TooltipHandler.TipRegion(row, CoopUi.T("MiniMap.PlayerTip", player.Name));
    var ev = Event.current;
    if (ev.type == EventType.MouseDown && Mouse.IsOver(row)) {
     if (ev.button == 1) follow = followed ? -1 : c.Color;
@@ -842,6 +840,25 @@ static bool Button(Rect r, string label, string tip) {
     ev.Use();
    }
   }
+ }
+
+ /// <summary>A player's line of the classic theme: a stripe and a square in their colour, the name and what they are doing.</summary>
+ static void PlayerLine(Rect row, RosterEntry player, Color color, string state, Color tint, bool followed, bool over) {
+  Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.24f));
+  if (followed || over) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, followed ? 0.1f : 0.06f));
+  Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), color);
+  Widgets.DrawBoxSolid(new Rect(row.x + 8f, row.center.y - 5f, 10f, 10f), color);
+  Text.Font = GameFont.Tiny;
+  float right = Text.CalcSize(state).x + 6f;
+  Text.Anchor = TextAnchor.MiddleRight;
+  GUI.color = tint;
+  Widgets.Label(new Rect(row.x, row.y, row.width - 6f, row.height), state);
+  GUI.color = Color.white;
+  Text.Font = GameFont.Small;
+  Text.Anchor = TextAnchor.MiddleLeft;
+  string name = player.Name + (player.You ? " " + CoopUi.T("You") : "");
+  Widgets.Label(new Rect(row.x + 24f, row.y, row.width - right - 28f, row.height), name.Truncate(row.width - right - 28f));
+  Text.Anchor = TextAnchor.UpperLeft;
  }
 
  // Following ends when the player leaves this map, or this player moves the camera with the keys.

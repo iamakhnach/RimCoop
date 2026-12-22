@@ -1001,6 +1001,9 @@
   <RimCoop.MiniMap.HideUiTip>Hide the buttons and panels: only the map stays</RimCoop.MiniMap.HideUiTip>
   <RimCoop.MiniMap.ShowUiTip>Show the buttons and panels</RimCoop.MiniMap.ShowUiTip>
   <RimCoop.MM.Open>Minimap settings…</RimCoop.MM.Open>
+  <RimCoop.MM.Theme>Minimap theme</RimCoop.MM.Theme>
+  <RimCoop.MM.Theme.Classic>Classic</RimCoop.MM.Theme.Classic>
+  <RimCoop.MM.Theme.Tactical>Tactical</RimCoop.MM.Theme.Tactical>
   <RimCoop.MM.OpenTip>Minimap settings (also right click on the title)</RimCoop.MM.OpenTip>
   <RimCoop.MM.Note>All of this is only on your screen and changes nothing in the game. If every button is hidden, the settings open with a right click on the minimap title or from the mod settings.</RimCoop.MM.Note>
   <RimCoop.MM.Panel>Window</RimCoop.MM.Panel>

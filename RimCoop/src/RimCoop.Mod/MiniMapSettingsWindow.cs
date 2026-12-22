@@ -67,6 +67,16 @@ public sealed class MiniMapSettingsWindow : Window {
   return value;
  }
 
+ /// <summary>The minimap's two designs side by side, the chosen one underlined; changes at once. Returns its height.</summary>
+ internal static float ThemeSwitch(Rect r) {
+  var s = RimCoopSettings.Current;
+  Widgets.Label(new Rect(r.x, r.y + 4f, r.width * 0.4f, 24f), T("Theme"));
+  var labels = Array.ConvertAll(MiniMap.Themes, name => T("Theme." + name));
+  int clicked = CoopUi.Tabs(new Rect(r.x + r.width * 0.4f, r.y, r.width * 0.6f, 30f), labels, Mathf.Clamp(s.miniMapTheme, 0, labels.Length - 1));
+  if (clicked >= 0) { s.miniMapTheme = clicked; MiniMap.SaveSettings(); }
+  return 34f;
+ }
+
  static void Reset() {
   var s = RimCoopSettings.Current;
   foreach (var list in new[] { Panel, Picture, Marks })
@@ -94,6 +104,7 @@ public sealed class MiniMapSettingsWindow : Window {
   Widgets.CheckboxLabeled(new Rect(0f, y, width, 26f), CoopUi.T("Settings.ShowMiniMap"), ref show);
   s.showMiniMap = show;
   y += 30f;
+  y += ThemeSwitch(new Rect(0f, y, width, 30f)) + 4f;
   Head(ref y, width, "Panel"); Checks(ref y, width, Panel);
   Head(ref y, width, "Picture"); Checks(ref y, width, Picture);
   Head(ref y, width, "Marks"); Checks(ref y, width, Marks);

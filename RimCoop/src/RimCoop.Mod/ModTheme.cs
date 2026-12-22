@@ -43,7 +43,12 @@ internal static class ModTheme {
 
  /// <summary>A filled box: with the corners rounded to the radius when the rounded design is chosen, else square.</summary>
  internal static void Fill(Rect r, Color color, float radius = 6f) {
-  radius = Round ? Mathf.Floor(Mathf.Min(radius, Mathf.Min(r.width, r.height) / 2f)) : 0f;
+  if (Round) Rounded(r, color, radius); else Widgets.DrawBoxSolid(r, color);
+ }
+
+ /// <summary>A filled box with rounded corners, whatever design the mod window has.</summary>
+ internal static void Rounded(Rect r, Color color, float radius = 6f) {
+  radius = Mathf.Floor(Mathf.Min(radius, Mathf.Min(r.width, r.height) / 2f));
   if (radius < 1f) { Widgets.DrawBoxSolid(r, color); return; }
   Widgets.DrawBoxSolid(new Rect(r.x + radius, r.y, r.width - 2f * radius, r.height), color);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y + radius, radius, r.height - 2f * radius), color);

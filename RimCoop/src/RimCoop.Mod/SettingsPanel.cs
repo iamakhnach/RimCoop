@@ -77,6 +77,7 @@ internal static class SettingsPanel {
    Check(r, ref y, "Settings.ShowCursors", "Settings.ShowCursorsTip", ref settings.showCursors);
    Check(r, ref y, "Settings.ShowStrip", "Settings.ShowStripTip", ref settings.showPlayerStrip);
    Check(r, ref y, "Settings.ShowMiniMap", "Settings.ShowMiniMapTip", ref settings.showMiniMap);
+   y += MiniMapSettingsWindow.ThemeSwitch(new Rect(r.x, y, r.width, 30f)) + 4f;
    if (Widgets.ButtonText(new Rect(r.x, y, r.width, 30f), T("MM.Open"))) Find.WindowStack.Add(new MiniMapSettingsWindow());
    y += 40f;
    BatteryCharge.Refresh();

@@ -1001,6 +1001,9 @@
   <RimCoop.MiniMap.HideUiTip>Скрыть кнопки и панели: останется только карта</RimCoop.MiniMap.HideUiTip>
   <RimCoop.MiniMap.ShowUiTip>Показать кнопки и панели</RimCoop.MiniMap.ShowUiTip>
   <RimCoop.MM.Open>Настроить мини-карту…</RimCoop.MM.Open>
+  <RimCoop.MM.Theme>Тема мини-карты</RimCoop.MM.Theme>
+  <RimCoop.MM.Theme.Classic>Классика</RimCoop.MM.Theme.Classic>
+  <RimCoop.MM.Theme.Tactical>Тактическая</RimCoop.MM.Theme.Tactical>
   <RimCoop.MM.OpenTip>Настройки мини-карты (то же по правому клику на заголовке)</RimCoop.MM.OpenTip>
   <RimCoop.MM.Note>Всё это только на вашем экране и ни на что не влияет в игре. Если спрятать все кнопки, окно настроек открывается правым кликом по заголовку мини-карты или из настроек мода.</RimCoop.MM.Note>
   <RimCoop.MM.Panel>Окно</RimCoop.MM.Panel>

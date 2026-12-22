@@ -238,6 +238,8 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>This player only: which parts of the minimap show (every one on by default), only the picture, the map style, the markers and the panel.</summary>
  public bool mmTitle = true, mmBtnSettings = true, mmBtnSize = true, mmBtnBare = true, mmBtnCollapse = true, mmStats = true, mmTools = true, mmToolZoom = true, mmToolEnemy = true, mmToolPing = true, mmToolAnimals = true, mmPlayers = true, mmNorth = true, mmReadout = true, mmCameraFrame = true, mmHoverFrame = true, mmInset = true, mmShade = true, mmColonists = true, mmEnemies = true, mmOthers = true, mmFires = true, mmCursors = true, mmPings = true, miniMapBare;
  public int miniMapStyle, mmFrameStyle, mmMarkerStyle;
+ /// <summary>This player only: the minimap's design, 0 classic, 1 tactical.</summary>
+ public int miniMapTheme;
  public float mmMarkerScale = 1f, mmPanelAlpha = 1f;
  /// <summary>This computer: keep a desync log and write it to files when the games differ.</summary>
  public bool desyncLogs = true;
@@ -330,6 +332,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref mmCursors, "mmCursors", true);
   Scribe_Values.Look(ref mmPings, "mmPings", true);
   Scribe_Values.Look(ref miniMapBare, "miniMapBare", false);
+  Scribe_Values.Look(ref miniMapTheme, "miniMapTheme", 0);
   Scribe_Values.Look(ref miniMapStyle, "miniMapStyle", 0);
   Scribe_Values.Look(ref mmFrameStyle, "mmFrameStyle", 0);
   Scribe_Values.Look(ref mmMarkerStyle, "mmMarkerStyle", 0);
