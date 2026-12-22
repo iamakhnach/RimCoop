@@ -149,7 +149,7 @@ static class BloodAnimationsSimFilth {
  static readonly Type? thrownSystem = AccessTools.TypeByName("BloodAnimations.FleckSystemThrownBlood");
  static readonly AccessTools.FieldRef<FleckManager, Map>? mapField = MapField();
  static AccessTools.FieldRef<FleckManager, Map>? MapField() {
-  var f = AccessTools.Field(typeof(FleckManager), "map");
+  var f = AccessTools.Field(typeof(FleckManager), "parent");
   return f != null && f.FieldType == typeof(Map) ? AccessTools.FieldRefAccess<FleckManager, Map>(f) : null;
  }
 
