@@ -525,6 +525,9 @@ static class GizmoTargeterPatch {
   if (DevTools.CheatWindows != null) { DevTools.CheatAim = action; return false; }
   var replay = GizmoInput.Replaying;
   if (replay != null) {
+   // The action may open the cursor again: a seed or a sapling aimed at a cell it cannot grow on. Giving the same
+   // cell once more would repeat that without end and crash every peer.
+   if (replay.Used) return false;
    if (replay.Target is LocalTargetInfo target && action != null) { replay.Used = true; action(target); }
    return false;
   }
@@ -548,6 +551,7 @@ static class GizmoWorldTargeterPatch {
   if (TransportDestinationPatch.Depth > 0 && !Session.InSimulation) return true;
   var replay = GizmoInput.Replaying;
   if (replay != null) {
+   if (replay.Used) return false;
    if (replay.WorldTarget is RimWorld.Planet.GlobalTargetInfo target && action != null) { replay.Used = true; action(target); }
    return false;
   }
