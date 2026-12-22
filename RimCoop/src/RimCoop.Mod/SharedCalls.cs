@@ -85,6 +85,14 @@ internal static class SharedCalls {
  }
 
  [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DropFromBookcase(Building_Bookcase shelf, Thing book) {
+  var held = shelf.GetDirectlyHeldThings();
+  if (!shelf.Spawned || !held.Contains(book)) throw new Refused("The target no longer exists");
+  if (!shelf.OccupiedRect().AdjacentCells.Where(c => c.InBounds(shelf.Map) && c.Walkable(shelf.Map)).TryRandomElement(out var cell)) cell = shelf.Position;
+  if (held.TryDrop(book, cell, shelf.Map, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ChooseStatueSubject(CompStatue statue) => StatueSubjectPatch.Choose(statue);
 
  [MethodImpl(MethodImplOptions.NoInlining)]
