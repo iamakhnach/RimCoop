@@ -12,6 +12,10 @@
   <RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>This ability is no longer available</RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>
   <RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>This ability cannot be used now</RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>
   <RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>This ability cannot be used on this target</RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>
+  <RimCoop.Msg.TheTradeHubConsoleIsNo_2867>The trade hub console is no longer there</RimCoop.Msg.TheTradeHubConsoleIsNo_2867>
+  <RimCoop.Msg.TheSubscriptionIsAlreadyActive_3bb3>The subscription is already active</RimCoop.Msg.TheSubscriptionIsAlreadyActive_3bb3>
+  <RimCoop.Msg.NotEnoughSilverForThis_f5b1>Not enough silver for this</RimCoop.Msg.NotEnoughSilverForThis_f5b1>
+  <RimCoop.Msg.ThisOrderIsAlreadyGone_f32a>This order is already gone</RimCoop.Msg.ThisOrderIsAlreadyGone_f32a>
   <RimCoop.Msg.ThePrefabCanNoLongerBe_4025>The prefab can no longer be ordered</RimCoop.Msg.ThePrefabCanNoLongerBe_4025>
   <RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>A selected pawn is no longer on this map</RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>
   <RimCoop.Msg.ATradedItemIsNoLonger_d34f>A traded item is no longer available</RimCoop.Msg.ATradedItemIsNoLonger_d34f>

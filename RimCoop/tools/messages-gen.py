@@ -12,6 +12,10 @@ M=[
 ("This ability cannot be used now","Эту способность сейчас нельзя использовать"),
 ("This ability cannot be used on this target","Эту способность нельзя применить к этой цели"),
 # exact messages
+("The trade hub console is no longer there","Консоли торгового узла больше нет"),
+("The subscription is already active","Подписка уже действует"),
+("Not enough silver for this","Не хватает серебра"),
+("This order is already gone","Этого заказа уже нет"),
 ("The prefab can no longer be ordered","Эту заготовку уже нельзя заказать"),
 ("A selected pawn is no longer on this map","Выбранной пешки больше нет на этой карте"),
 ("A traded item is no longer available","Одной из вещей сделки уже нет"),

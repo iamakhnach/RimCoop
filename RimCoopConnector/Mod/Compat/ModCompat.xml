@@ -771,10 +771,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="alt4s.UniversalTradeHub" steamId="3511009023" status="Limited">
+  <mod packageId="alt4s.UniversalTradeHub" steamId="3511009023" status="CodeOnly">
     <name>Universal Trade Hub (continued)</name>
-    <note lang="Russian">Окна заказов и подписки меняют игру напрямую: заказывать лучше хосту. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">The order and subscription windows change the game directly: the host should place orders. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): подписка, отмена подписки, заказ и отмена заказа синхронизированы. Настройки мода должны быть одинаковы у всех игроков. Сборки под 1.7 нет: в 1.7 загружается старая. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): subscribing, cancelling the subscription, ordering and cancelling an order are synchronized. All players need the same mod settings. No 1.7 build: 1.7 loads an older one. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="CETeam.CombatExtended" steamId="2890901044" status="NeedsWork">
     <name>Combat Extended</name>
