@@ -26,11 +26,24 @@ var own = new[] { "Mod/Assemblies/RimCoop.Core.dll", "Mod/Assemblies/RimCoop.dll
   }
 }
 AssemblyLoadContext.Default.Resolving += (ctx, name) => {
+  // Mods are built against different Harmony versions; the game gives all of them the one that is loaded.
+  if (name.Name == "0Harmony") return typeof(Harmony).Assembly;
   if (name.Name.StartsWith("System") || name.Name is "mscorlib" or "netstandard") { try { return Assembly.Load(new AssemblyName(name.Name)); } catch { return null; } }
   foreach (var dir in new[] { game, fwd }.Concat(own.Select(Path.GetDirectoryName)).Concat(files.Select(Path.GetDirectoryName))) { var p = Path.Combine(dir, name.Name + ".dll"); if (File.Exists(p)) return ctx.LoadFromAssemblyPath(Path.GetFullPath(p)); }
   return null; };
 int loadFail = 0;
-foreach (var f in new[] { game + "/Assembly-CSharp.dll" }.Concat(files).Concat(own)) { try { Assembly.LoadFrom(f); } catch (Exception e) { loadFail++; Console.WriteLine("LOAD " + Path.GetFileName(f) + ": " + e.GetType().Name); } }
+// A mod DLL marked for one processor runs in the game's Mono all the same: load a copy without the mark.
+var anyCpu = Path.Combine(work, "anycpu"); Directory.CreateDirectory(anyCpu);
+string Portable(string path) {
+  try { var resolver = new Cecil.DefaultAssemblyResolver(); resolver.AddSearchDirectory(game); resolver.AddSearchDirectory(fwd);
+    using var m = Cecil.ModuleDefinition.ReadModule(path, new Cecil.ReaderParameters { AssemblyResolver = resolver });
+    var x86 = m.Architecture == Cecil.TargetArchitecture.I386 && (m.Attributes & (Cecil.ModuleAttributes.Required32Bit | Cecil.ModuleAttributes.Preferred32Bit)) != 0;
+    if (m.Architecture != Cecil.TargetArchitecture.AMD64 && !x86) return path;
+    m.Architecture = Cecil.TargetArchitecture.I386; m.Attributes &= ~(Cecil.ModuleAttributes.Required32Bit | Cecil.ModuleAttributes.Preferred32Bit);
+    var copy = Path.Combine(anyCpu, Path.GetFileName(path)); m.Write(copy); return copy;
+  } catch (Exception e) { Console.WriteLine("LOAD " + Path.GetFileName(path) + ": no portable copy, " + e.Message.Split('\n')[0]); return path; }
+}
+foreach (var f in new[] { game + "/Assembly-CSharp.dll" }.Concat(files).Concat(own)) { try { Assembly.LoadFrom(Portable(f)); } catch (Exception e) { loadFail++; Console.WriteLine("LOAD " + Path.GetFileName(f) + ": " + e.GetType().Name + " " + e.Message.Split('\n')[0]); } }
 var ours = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name.StartsWith("RimCoop")).ToList();
 int applied = 0, other = 0, transpilers = 0, unasked = 0;
 { var f = AccessTools.Field(AccessTools.TypeByName("Verse.GenFilePaths"), "saveDataPath"); f?.SetValue(null, save); }
@@ -119,7 +132,7 @@ foreach (var asm in ours) { Type[] types; try { types = asm.GetTypes(); } catch 
  harmony.Patch(AccessTools.Method(support.GetType("RimCoop.MpApi.MpBridge", true), "SyncMethod"), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.SyncPrefix)));
  var log = AccessTools.TypeByName("Verse.Log");
  foreach (var name in new[] { "Message", "Warning", "Error" }) harmony.Patch(AccessTools.Method(log, name, new[] { typeof(string) }), prefix: new HarmonyMethod(typeof(Manual), nameof(Manual.LogPrefix)));
- foreach (var name in new[] { "ModWindows", "ModTradingWindows", "ModWaveWindows", "ModMoreActions", "CustomizeWeaponSupport", "IrbmSupport", "SaveOurShipSupport", "CombatExtendedSupport", "VehicleTargeting", "FortifiedSupport", "AncotLandingSupport", "BorgSupport" }) {
+ foreach (var name in new[] { "ModWindows", "ModTradingWindows", "ModWaveWindows", "ModMoreActions", "CustomizeWeaponSupport", "IrbmSupport", "SaveOurShipSupport", "CombatExtendedSupport", "VehicleTargeting", "FortifiedSupport", "AncotLandingSupport", "BorgSupport", "AdaptiveStorageSupport", "AllowToolSupport", "AlphaPrefabsSupport", "AncotSupport", "AndromedaSupport", "AriandelSupport", "BlueprintsSupport", "DubsMintMenusSupport", "GearMarkSupport", "GtgTraderSupport", "HostageTakerSupport", "MintMinimapSupport", "NiceInventoryTabSupport", "QuickUnloadSupport", "ReplaceStuffSupport", "RomanceOnTheRimSupport", "SimpleSidearmsSupport", "SmartMedicineSupport", "TheNewsSupport", "TriumphantResearchSupport", "UniversalTradeHubSupport", "VanillaExpandedSupport", "VanillaExpandedWindows", "WorksitesSupport" }) {
   try { AccessTools.Method(support.GetType("RimCoop." + name, true), "Register").Invoke(null, null); }
   catch (Exception e) { var x = e; while (x.InnerException != null) x = x.InnerException; Console.WriteLine("ERROR " + name + ": " + x.GetType().Name + " " + x.Message.Split('\n')[0]); }
  }

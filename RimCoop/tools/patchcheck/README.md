@@ -10,9 +10,11 @@ dotnet run -c Release --project tools/patchcheck -- <mods.tsv> <папка с As
 `mods.tsv` — тот же список, что у [modscan](../modscan/README.md): id, packageId, название, поддержка,
 сборки через `;`.
 
-Патчи, которые ставятся вручную (`Register` в `ModWindows`, `ModTradingWindows`, `ModWaveWindows`, `ModMoreActions`,
-`CustomizeWeaponSupport`), ставятся
+Патчи, которые ставятся вручную (`Register` классов поддержки, список в `Program.cs`), ставятся
 по-настоящему: строки `log:` с `not synchronized` — ошибка; в конце `by hand:` — сколько методов и команд.
+
+Запускать на .NET 9: с .NET 10 Harmony 2.4.1 не ставит патчи. DLL модов, помеченные под один процессор,
+инструмент загружает из копии без пометки, а любую версию 0Harmony заменяет своей, как это делает игра.
 
 Что значат строки:
 

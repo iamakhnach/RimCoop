@@ -31,14 +31,18 @@ def folders(d):
         if am and not any(x.strip().lower() in active for x in am.split(',')): continue
         if nm and any(x.strip().lower() in active for x in nm.split(',')): continue
         t=(li.text or '').strip().strip('/'); out.append(t)
-    return out
+    # the game gives the folder listed last the highest priority
+    return out[::-1]
 SKIP=re.compile(r'^(0harmony|0multiplayerapi|harmonylib|system\.|0prepatcherapi|newtonsoft)',re.I)
 for i in have:
     d=folder(i); seen={}
     for f in folders(d):
         a=os.path.join(d,f,'Assemblies') if f else os.path.join(d,'Assemblies')
         if os.path.isdir(a):
-            for x in sorted(os.listdir(a)):
-                if x.lower().endswith('.dll') and not SKIP.match(x): seen.setdefault(x,os.path.join(a,x))
+            # as in the game, subfolders of Assemblies load too
+            for top,dirs,names in os.walk(a):
+                dirs.sort()
+                for x in sorted(names):
+                    if x.lower().endswith('.dll') and not SKIP.match(x): seen.setdefault(x,os.path.join(top,x))
     pid,name,sv=metas[i]
     print('\t'.join([i,pid,name,'1.7' if '1.7' in sv else 'max '+(sv[-1] if sv else '?'),';'.join(seen.values())]))
