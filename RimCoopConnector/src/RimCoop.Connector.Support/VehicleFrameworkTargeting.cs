@@ -19,6 +19,8 @@ namespace RimCoop {
 ///    out of it is sent as a command.
 ///  - Turning a vehicle on the spot and ordering it to drive with a facing go through one method, sent as a command.
 ///  - A turret no longer turns after the mouse while it is aimed: its angle is part of the game.
+///  - A landing that must be chosen (a vehicle arrived from the air) is kept in the save until it is: a resync or a rejoin
+///    opens the cursor again, otherwise the vehicle would never land. Other cursors close on a load, as the game's own do.
 /// </summary>
 internal static class VehicleTargeting {
  static Type? T(string name) => AccessTools.TypeByName("Vehicles." + name);
@@ -39,10 +41,15 @@ internal static class VehicleTargeting {
   Own(T("CompVehicleLauncher"), "StartChoosingDestination", 0), Own(T("World.VehicleCaravan"), "LaunchAerialVehicle", 0), Own(T("World.AerialVehicleInFlight"), "StartTargeting", 0),
  }.Where(m => m != null)!;
 
+ internal static MethodInfo? ForcedLanding => Own(T("AerialVehicleArrivalModeWorker_TargetedDrop"), "VehicleArrived", 3);
+
+ internal static bool Registered;
+
  internal static void Register() {
+  Registered = true;
   foreach (var name in new[] { nameof(TurretPicked), nameof(HaulPicked), nameof(LandingPicked), nameof(StrafePicked), nameof(GotoOrdered), nameof(LandInMapOrdered), nameof(LaunchOrdered) })
    MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(VehicleTargeting), name));
-  if (Turret == null || Haul == null || Landing == null || Strafe == null || Goto == null || LandInMap == null || Takeoff == null || Course == null || CaravanLaunch == null || Choosers().Count() != 3)
+  if (Turret == null || Haul == null || Landing == null || Strafe == null || Goto == null || LandInMap == null || Takeoff == null || Course == null || CaravanLaunch == null || Choosers().Count() != 3 || ForcedLanding == null)
    Log.Warning("[RimCoop] Vehicle Framework has changed: some of its orders are not synchronized.");
  }
 
@@ -110,6 +117,7 @@ internal static class VehicleTargeting {
  static void LandingPicked(int vehicle, IntVec3 cell, int rot) {
   var action = Take(Key("land", vehicle)) as Action<LocalTargetInfo, Rot4>;
   if (action == null) return;
+  VehiclePendingLandings.Current?.Done(vehicle);
   CloseCursor("LandingTargeter", vehicle);
   action(cell, new Rot4(rot));
  }
@@ -135,6 +143,29 @@ internal static class VehicleTargeting {
   var instance = type == null ? null : AccessTools.Property(type, "Instance")?.GetValue(null);
   if (instance == null || !(Get(instance, "vehicle") is Thing open) || open.thingIDNumber != vehicle || !(bool)AccessTools.Property(type, "IsTargeting").GetValue(instance)!) return;
   AccessTools.Method(type, "StopTargeting", Type.EmptyTypes).Invoke(instance, null);
+ }
+
+ // ---- after a load ----
+
+ /// <summary>Cursors of the game that was there before the load point into it: they go away, then the forced ones are opened anew.</summary>
+ internal static void Loaded(List<Pawn> vehicles, List<Map> maps) {
+  waiting.Clear();
+  if (!Session.LockstepControllingClock || ForcedLanding == null) return;
+  foreach (var name in new[] { "LandingTargeter", "StrafeTargeter" }) {
+   var type = T(name);
+   var instance = type == null ? null : AccessTools.Property(type, "Instance")?.GetValue(null);
+   if (instance == null) continue;
+   if (AccessTools.Field(type, "targeterQueue")?.GetValue(instance) is object queue) AccessTools.Method(queue.GetType(), "Clear")?.Invoke(queue, null);
+   AccessTools.Field(type, "actionWhenFinished")?.SetValue(instance, null);
+   AccessTools.Method(type, "StopTargeting", Type.EmptyTypes)?.Invoke(instance, null);
+  }
+  var worker = Activator.CreateInstance(ForcedLanding.DeclaringType!)!;
+  for (int i = 0; i < vehicles.Count; i++) {
+   var vehicle = vehicles[i];
+   var launcher = AccessTools.Property(vehicle.GetType(), "CompVehicleLauncher")?.GetValue(vehicle) ?? AccessTools.Field(vehicle.GetType(), "CompVehicleLauncher")?.GetValue(vehicle);
+   var protocol = launcher == null ? null : AccessTools.Field(launcher.GetType(), "launchProtocol")?.GetValue(launcher);
+   if (protocol != null) ForcedLanding.Invoke(worker, new[] { vehicle, protocol, maps[i] });
+  }
  }
 
  // ---- driving ----
@@ -319,6 +350,57 @@ static class VehicleCoursePatch {
    return new GlobalTargetInfo(tile);
   }).ToList();
   return VehicleTargeting.CaptureLaunch("course", __instance, targets, __1);
+ }
+}
+
+/// <summary>Vehicles that wait for their landing place, saved with the game.</summary>
+public sealed class VehiclePendingLandings : GameComponent {
+ List<Pawn> vehicles = new List<Pawn>();
+ List<Map> maps = new List<Map>();
+
+ public VehiclePendingLandings(Game game) { }
+
+ internal static new VehiclePendingLandings? Current => Verse.Current.Game?.GetComponent<VehiclePendingLandings>();
+
+ internal void Add(Pawn vehicle, Map map) {
+  Done(vehicle.thingIDNumber);
+  vehicles.Add(vehicle);
+  maps.Add(map);
+ }
+
+ internal void Done(int vehicle) {
+  for (int i = vehicles.Count - 1; i >= 0; i--)
+   if (vehicles[i] == null || vehicles[i].thingIDNumber == vehicle) { vehicles.RemoveAt(i); maps.RemoveAt(i); }
+ }
+
+ public override void ExposeData() {
+  // Written only while something waits, so a game saved otherwise carries nothing of this.
+  if (Scribe.mode == LoadSaveMode.Saving && vehicles.Count == 0) return;
+  Scribe_Collections.Look(ref vehicles, "rimcoopLandingVehicles", LookMode.Reference);
+  Scribe_Collections.Look(ref maps, "rimcoopLandingMaps", LookMode.Reference);
+  if (Scribe.mode == LoadSaveMode.PostLoadInit) {
+   vehicles ??= new List<Pawn>();
+   maps ??= new List<Map>();
+  }
+ }
+
+ public override void LoadedGame() {
+  for (int i = vehicles.Count - 1; i >= 0; i--)
+   if (i >= maps.Count || vehicles[i] == null || vehicles[i].Destroyed || vehicles[i].Spawned || maps[i] == null || !Find.Maps.Contains(maps[i])) {
+    vehicles.RemoveAt(i);
+    if (i < maps.Count) maps.RemoveAt(i);
+   }
+  if (VehicleTargeting.Registered) VehicleTargeting.Loaded(vehicles.ToList(), maps.ToList());
+ }
+}
+
+[ForMod(ModFixes.VehicleFramework)]
+[HarmonyPatch]
+static class VehicleForcedLandingPatch {
+ static bool Prepare() => VehicleTargeting.ForcedLanding != null;
+ static MethodBase TargetMethod() => VehicleTargeting.ForcedLanding!;
+ static void Prefix(Pawn __0, Map __2) {
+  if (Session.LockstepControllingClock && __0 != null && __2 != null) VehiclePendingLandings.Current?.Add(__0, __2);
  }
 }
 }
