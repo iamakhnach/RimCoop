@@ -1214,10 +1214,11 @@ internal static class QaFeatures {
  }
 
  // ---- setup commands (inside the shared simulation, on every peer) ----
- internal static string? Command(string what) {
+ /// <param name="issuer">The player who sent the setup command; the setups run on nobody's behalf unless they need one.</param>
+ internal static string? Command(string what, string? issuer) {
   try {
    var before = new Dictionary<string, int>(ids);
-   string? error = Setup(what);
+   string? error = Setup(what, issuer);
    foreach (var e in ids) if (!before.TryGetValue(e.Key, out int v) || v != e.Value) shared.Add(e.Key);
    if (error != null) setupErrors[what] = error; else setupErrors.Remove(what);
    Log.Message("[RimCoop QA DECISION] feature setup " + what + ": " + (error ?? "ok"));
@@ -1256,7 +1257,7 @@ internal static class QaFeatures {
 
  static ThingDef Def(string name) => DefDatabase<ThingDef>.GetNamedSilentFail(name) ?? throw new Exception("no ThingDef " + name);
 
- static string? Setup(string what) {
+ static string? Setup(string what, string? issuer) {
   var map = Map;
   var near = FirstColonist.Position;
   switch (what) {
@@ -1414,6 +1415,8 @@ internal static class QaFeatures {
     return entity.Downed ? null : "the entity is not down";
    }
    case "confirm-box":
+    // A window that a player's own order opens belongs to that player (QaDialogs.Apply puts the scope back afterwards).
+    Session.CurrentCommandScope = issuer;
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("QA confirm", () => shared.Add("confirmed")));
     return null;
    case "shelves":
