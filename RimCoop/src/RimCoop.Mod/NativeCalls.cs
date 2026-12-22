@@ -73,6 +73,7 @@ internal static class CallSync {
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleCaravan), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleMap), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.CancelHemogenOperation), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.StartBestowing), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.LaunchCaravanShuttle), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromOutfitStand), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.ChooseStatueSubject), null),

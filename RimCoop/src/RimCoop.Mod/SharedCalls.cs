@@ -7,6 +7,7 @@ using RimWorld;
 using RimWorld.Planet;
 using Verse;
 using Verse.AI;
+using Verse.AI.Group;
 
 namespace RimCoop {
 /// <summary>
@@ -44,6 +45,13 @@ internal static class SharedCalls {
  internal static void SettleMap(Map map) {
   if (map.Parent == null || !map.Parent.CanBeSettled.Accepted) throw new Refused("This choice is no longer available");
   SettleInExistingMapUtility.Settle(map);
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void StartBestowing(Pawn bestower, List<Pawn> pawns) {
+  var toil = bestower.Spawned ? bestower.GetLord()?.CurLordToil as LordToil_BestowingCeremony_Wait : null;
+  if (toil == null || pawns.Count == 0 || pawns.Any(p => p == null || !p.Spawned || p.Dead || p.Map != bestower.Map)) throw new Refused("This choice is no longer available");
+  AccessTools.Method(typeof(LordToil_BestowingCeremony_Wait), "StartRitual").Invoke(toil, new object[] { pawns });
  }
 
  [MethodImpl(MethodImplOptions.NoInlining)]
@@ -137,6 +145,18 @@ internal static class SharedCalls {
   var chosen = pod.GetCycle(cycle);
   if (chosen == null || !pod.parent.Spawned || !hauler.Spawned || !biosculptee.Spawned || pod.CannotUseNowReason() != null) throw new Refused("This choice is no longer available");
   pod.PrepareCycleJob(hauler, biosculptee, chosen, carry ? pod.MakeCarryToBiosculpterJob(biosculptee) : pod.EnterBiosculpterJob());
+ }
+}
+
+/// <summary>The bestowing of a title has a role window but no ritual behind it: its "Begin" goes straight to the lord's
+/// StartRitual, past the patch on rituals, so the ceremony started only for the player who pressed it.</summary>
+[HarmonyPatch(typeof(LordToil_BestowingCeremony_Wait), "StartRitual")]
+static class BestowingStartPatch {
+ static readonly AccessTools.FieldRef<LordToil_BestowingCeremony_Wait, Pawn> bestower = AccessTools.FieldRefAccess<LordToil_BestowingCeremony_Wait, Pawn>("bestower");
+ static bool Prefix(LordToil_BestowingCeremony_Wait __instance, List<Pawn> pawns) {
+  if (!SharedCalls.Capturing) return true;
+  SharedCalls.StartBestowing(bestower(__instance), pawns);
+  return false;
  }
 }
 
