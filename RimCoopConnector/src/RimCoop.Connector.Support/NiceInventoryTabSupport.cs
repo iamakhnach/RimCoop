@@ -1,3 +1,4 @@
+using RimWorld;
 using System;
 using System.Linq;
 using System.Reflection;
@@ -28,7 +29,17 @@ internal static class NiceInventoryTabSupport {
   }
   try { OptimizeDialog(); n += 2; }
   catch (Exception e) { Log.Warning("[RimCoop] Nice Inventory Tab: the equipment picker's Wear button is not synchronized and will desynchronize the game: " + e); }
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(NiceInventoryTabSupport), nameof(SetForced)));
   Log.Message("[RimCoop] Co-op support for Nice Inventory Tab enabled (" + n + " actions).");
+ }
+
+ // ---- "forced" apparel ----
+ // The tab lifts the "forced" mark of a worn piece by writing it from its own window; what a colonist changes into on
+ // their own depends on the mark.
+
+ internal static void SetForced(Pawn pawn, int apparelId, bool forced) {
+  var apparel = pawn.apparel?.WornApparel.FirstOrDefault(a => a.thingIDNumber == apparelId);
+  if (apparel != null) pawn.outfits?.forcedHandler.SetForced(apparel, forced);
  }
 
  // ---- the equipment picker window ----------------------------------------------------------
@@ -65,6 +76,16 @@ internal static class NiceInventoryTabSupport {
   var window = System.Runtime.Serialization.FormatterServices.GetUninitializedObject(dialog!);
   dialogPawn!.SetValue(window, pawn);
   (takeOff ? drop! : wear!).Invoke(window, new object[] { app });
+ }
+}
+
+[ForMod(NiceInventoryTabSupport.PackageId)]
+[HarmonyPatch(typeof(OutfitForcedHandler), nameof(OutfitForcedHandler.SetForced))]
+static class NiceInventoryForcedPatch {
+ static bool Prefix(OutfitForcedHandler __instance, Apparel __0, bool __1) {
+  if (!MpApi.MpBridge.Capturing || !(__0.ParentHolder is Pawn_ApparelTracker worn) || worn.pawn.outfits?.forcedHandler != __instance) return true;
+  if (__instance.IsForced(__0) != __1) NiceInventoryTabSupport.SetForced(worn.pawn, __0.thingIDNumber, __1);
+  return false;
  }
 }
 }
