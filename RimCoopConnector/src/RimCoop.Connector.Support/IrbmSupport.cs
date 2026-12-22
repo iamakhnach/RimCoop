@@ -32,6 +32,7 @@ internal static class IrbmSupport {
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(IrbmSupport), nameof(Launch)));
   // The window only writes the order of the missiles into the silo before the cursor: that goes with the launch.
   if (T("Dialog_LaunchConfig") is Type window) ModWindowWatch.LeaveAlone(window);
+  IrbmOrders.Register();
  }
 
  static object? Get(object source, string field) => AccessTools.Field(source.GetType(), field).GetValue(source);

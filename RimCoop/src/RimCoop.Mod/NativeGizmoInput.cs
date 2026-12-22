@@ -59,6 +59,10 @@ internal static class GizmoInput {
  /// <summary>A button whose action sends its own command (RimCoop Connector): pressed on this computer only.</summary>
  internal static void ForceLocal(Command c) => kinds[KeyOf(c)] = Kind.LocalUi;
 
+ /// <summary>Buttons of mods, by the method they run, that are pressed like the types above: several cursors or windows
+ /// in a row, with the result sent by the mod's own support.</summary>
+ internal static readonly HashSet<MethodBase> LocalActions = new HashSet<MethodBase>();
+
  /// <summary>A button of a mod whose action looks like it only opens UI but changes the game (RimCoop Connector):
  /// pressed by every computer inside the shared simulation.</summary>
  internal static void ForceReplay(MethodInfo action) => kinds[typeof(Command_Action).FullName + "|" + action.DeclaringType?.FullName + "." + action.Name] = Kind.Replay;
@@ -447,6 +451,7 @@ static class GizmoPressPatch {
   // end in is sent by AbilityInput / NativeMoveInputPatch.
   if (__instance is Command_Ability || __instance is Command_VerbTarget) return true;
   if (GizmoInput.LocalOnly.Count > 0 && GizmoInput.LocalOnly.Exists(t => t.IsInstanceOfType(__instance))) return true;
+  if (__instance is Command_Action { action: not null } own && GizmoInput.LocalActions.Contains(own.action.Method)) return true;
   var ctx = GizmoInput.ContextFor(__instance, ev);
   if (ctx == null) return true;                     // not a button of a selected object (e.g. reverse designators)
   // One click on the grouped "link storage" button presses it once per selected building, and each press would
