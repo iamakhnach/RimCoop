@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>已复制模组：{0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>模组窗口样式</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>方角：Mod Window Redux 的深色直角窗口（默认）。圆角：相同界面，但使用圆角。原版：游戏自带窗口，可通过模组窗口右下角的按钮或此处切换回来。仅影响你的屏幕。</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>此模组不会生效：RimCoop 已启用相同的模组窗口。请禁用其中一个。</ModWindow.Off>
+  <ModWindow.Off>此模组不会生效：RimCoop 已启用相同的模组窗口。</ModWindow.Off>
   <ModWindow.Settings.Previews>在列表中显示模组图片</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>在列表卡片中显示模组预览图。</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>紧凑列表</ModWindow.Settings.Compact>

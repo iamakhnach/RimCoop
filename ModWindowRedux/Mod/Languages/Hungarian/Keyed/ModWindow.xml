@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Másolt modok: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modablak megjelenése</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Szögletes: a Mod Window Redux sötét ablaka egyenes sarkokkal (alapértelmezett). Lekerekített: ugyanez lekerekített sarkokkal. Eredeti: a játék saját ablaka, amelyből a jobb alsó gombbal vagy itt térhetsz vissza. Csak a te képernyődön érvényes.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Ez a mod nem csinál semmit: a RimCoop ugyanilyen modablakkal aktív. Kapcsold ki az egyiket.</ModWindow.Off>
+  <ModWindow.Off>Ez a mod nem csinál semmit: a RimCoop ugyanilyen modablakkal aktív.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modképek a listában</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>A modok előnézeti képeinek megjelenítése a listakártyákon.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Tömör lista</ModWindow.Settings.Compact>

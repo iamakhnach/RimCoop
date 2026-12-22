@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Skopírované mody: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Vzhľad okna modov</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Hranatý: tmavé okno Mod Window Redux s rovnými rohmi (predvolené). Zaoblený: rovnaké okno so zaoblenými rohmi. Pôvodný: vlastné okno hry s tlačidlom návratu v pravom dolnom rohu okna modov alebo tu. Mení sa iba zobrazenie na vašej obrazovke.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Tento mod nemá žiadny účinok: RimCoop je aktívny s rovnakým oknom modov. Vypnite jeden z týchto dvoch modov.</ModWindow.Off>
+  <ModWindow.Off>Tento mod nemá žiadny účinok: RimCoop je aktívny s rovnakým oknom modov.</ModWindow.Off>
   <ModWindow.Settings.Previews>Obrázky modov v zozname</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Zobrazovať náhľady modov na kartách v zozname.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompaktný zoznam</ModWindow.Settings.Compact>

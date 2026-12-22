@@ -137,7 +137,7 @@
   <ModWindow.ModList.Missing>Required mods are not installed: {0}</ModWindow.ModList.Missing>
   <ModWindow.Settings.Style>Mod window design</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Square: Mod Window Redux's dark window with straight corners (the default). Rounded: the same with rounded corners. Vanilla: the game's own window, with a button in the bottom right of the mod window to come back, or here. Only on your screen.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>This mod does nothing: RimCoop is active with the same mod window. Turn one of the two off.</ModWindow.Off>
+  <ModWindow.Off>This mod does nothing: RimCoop is active with the same mod window.</ModWindow.Off>
   <ModWindow.Settings.Previews>Mod pictures in the list</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Show the mods' previews in the cards of the list.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Compact list</ModWindow.Settings.Compact>

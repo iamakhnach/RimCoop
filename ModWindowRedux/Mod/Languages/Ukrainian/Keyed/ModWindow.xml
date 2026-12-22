@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Скопійовано модів: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Оформлення вікна модів</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Прямокутне: темне вікно Mod Window Redux із прямими кутами (типово). Заокруглене: те саме із заокругленими кутами. Стандартне: власне вікно гри з кнопкою повернення внизу праворуч або тут. Змінюється лише на вашому екрані.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Цей мод нічого не робить: RimCoop активний і використовує таке саме вікно модів. Вимкніть один із двох модів.</ModWindow.Off>
+  <ModWindow.Off>Цей мод нічого не робить: RimCoop активний і використовує таке саме вікно модів.</ModWindow.Off>
   <ModWindow.Settings.Previews>Зображення модів у списку</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Показувати зображення модів у картках списку.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Компактний список</ModWindow.Settings.Compact>

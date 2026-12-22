@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Số mod đã sao chép: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Giao diện cửa sổ mod</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Góc vuông: cửa sổ tối của Mod Window Redux với góc vuông (mặc định). Bo góc: giao diện tương tự với góc bo tròn. Mặc định: cửa sổ gốc của trò chơi, có nút ở góc dưới bên phải để quay lại, hoặc chọn tại đây. Chỉ ảnh hưởng đến màn hình của bạn.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Mod này không hoạt động: RimCoop đang bật và sử dụng cùng cửa sổ mod. Hãy tắt một trong hai mod.</ModWindow.Off>
+  <ModWindow.Off>Mod này không hoạt động: RimCoop đang bật và sử dụng cùng cửa sổ mod.</ModWindow.Off>
   <ModWindow.Settings.Previews>Ảnh mod trong danh sách</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Hiển thị ảnh xem trước của mod trên các thẻ trong danh sách.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Danh sách thu gọn</ModWindow.Settings.Compact>

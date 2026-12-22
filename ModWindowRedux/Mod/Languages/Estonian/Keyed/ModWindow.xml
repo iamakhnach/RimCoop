@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopeeritud mode: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modide akna kujundus</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kandiline: Mod Window Reduxi tumeda sirgete nurkadega aken (vaikimisi). Ümar: sama ümarate nurkadega. Algne: mängu enda aken, mille paremas alanurgas on tagasipöördumise nupp; siit saab samuti tagasi minna. Mõjutab ainult sinu ekraani.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>See mod ei tee midagi: RimCoop on aktiivne ja kasutab sama modide akent. Keela üks neist kahest.</ModWindow.Off>
+  <ModWindow.Off>See mod ei tee midagi: RimCoop on aktiivne ja kasutab sama modide akent.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modide pildid loendis</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Näita modide eelvaatepilte loendi kaartidel.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompaktne loend</ModWindow.Settings.Compact>

@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopioituja modeja: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modi-ikkunan ulkoasu</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kulmikas: Mod Window Reduxin tumma ikkuna suorilla kulmilla (oletus). Pyöristetty: sama pyöristetyillä kulmilla. Alkuperäinen: pelin oma ikkuna, jonka oikeassa alakulmassa on paluupainike. Voit palata myös tästä. Vaikuttaa vain omaan näkymääsi.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Tämä modi ei tee mitään: RimCoop on käytössä ja sisältää saman modi-ikkunan. Poista toinen niistä käytöstä.</ModWindow.Off>
+  <ModWindow.Off>Tämä modi ei tee mitään: RimCoop on käytössä ja sisältää saman modi-ikkunan.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modien kuvat luettelossa</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Näytä modien esikatselukuvat luettelon korteissa.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Tiivis luettelo</ModWindow.Settings.Compact>

@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopierte Mods: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Design des Mod-Fensters</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Eckig: dunkles Fenster von Mod Window Redux mit geraden Ecken (Standard). Abgerundet: dasselbe mit abgerundeten Ecken. Vanilla: Originalfenster des Spiels, mit einer Schaltfläche unten rechts im Mod-Fenster zum Zurückwechseln; alternativ hier. Gilt nur für deine Anzeige.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Diese Mod hat keine Wirkung: RimCoop ist mit demselben Mod-Fenster aktiv. Deaktiviere eine der beiden Mods.</ModWindow.Off>
+  <ModWindow.Off>Diese Mod hat keine Wirkung: RimCoop ist mit demselben Mod-Fenster aktiv.</ModWindow.Off>
   <ModWindow.Settings.Previews>Mod-Bilder in der Liste</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Vorschaubilder der Mods in den Listenkarten anzeigen.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompakte Liste</ModWindow.Settings.Compact>

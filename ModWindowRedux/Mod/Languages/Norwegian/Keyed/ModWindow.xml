@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopierte modifikasjoner: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Utforming av modifikasjonsvinduet</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kantet: Mod Window Redux sitt mørke vindu med rette hjørner (standard). Avrundet: samme vindu med avrundede hjørner. Standard: spillets eget vindu. Du kan bytte tilbake med knappen nederst til høyre i modifikasjonsvinduet eller her. Gjelder bare din skjerm.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Denne modifikasjonen gjør ingenting: RimCoop er aktiv med samme modifikasjonsvindu. Deaktiver en av dem.</ModWindow.Off>
+  <ModWindow.Off>Denne modifikasjonen gjør ingenting: RimCoop er aktiv med samme modifikasjonsvindu.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modifikasjonsbilder i listen</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Vis forhåndsvisningsbilder på kortene i modifikasjonslisten.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompakt liste</ModWindow.Settings.Compact>

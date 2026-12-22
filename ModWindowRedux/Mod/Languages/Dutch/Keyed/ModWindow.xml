@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Gekopieerde mods: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Ontwerp van het modvenster</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Hoekig: het donkere venster van Mod Window Redux met rechte hoeken (standaard). Afgerond: hetzelfde met afgeronde hoeken. Standaard: het oorspronkelijke spelvenster, met rechtsonder een knop om terug te keren, of via deze instelling. Alleen zichtbaar op jouw scherm.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Deze mod doet niets: RimCoop is actief met hetzelfde modvenster. Schakel een van beide uit.</ModWindow.Off>
+  <ModWindow.Off>Deze mod doet niets: RimCoop is actief met hetzelfde modvenster.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modafbeeldingen in de lijst</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Toon de voorbeeldafbeeldingen van mods op de kaarten in de lijst.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Compacte lijst</ModWindow.Settings.Compact>
