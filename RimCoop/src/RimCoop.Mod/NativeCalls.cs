@@ -442,6 +442,9 @@ internal static class PsychicRitualSync {
    roleAssignments.SetValue(assignments, roles);
    pawnAssignments.SetValue(assignments, byPawn);
    spectators.SetValue(assignments, p[4].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(Find1).ToList());
+   // The window prepares the definition before it asks what is in the way (whether animals or shamblers may take part
+   // are fields of the definition): a peer whose player never opened it had them unset.
+   def.InitializeCast(map);
    // The window may have been open since before another player started a ritual: the game checks the cooldown
    // only when the window is opened.
    var can = Find.PsychicRitualManager.CanInvoke(def, map);
