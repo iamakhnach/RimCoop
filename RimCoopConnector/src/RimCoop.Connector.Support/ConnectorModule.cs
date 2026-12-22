@@ -69,6 +69,7 @@ public static class ConnectorModule {
   AndromedaSupport.Register();
   if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
   if (ModSupport.Active(SaveOurShipSupport.PackageId)) SaveOurShipSupport.Register();
+  if (ModSupport.Active(CombatExtendedSupport.PackageId)) CombatExtendedSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
   ModWaveWindows.Register();
