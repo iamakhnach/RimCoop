@@ -152,7 +152,7 @@ internal static class FortifiedSupport {
 /// <summary>
 /// The camouflage and the perimeter scanner choose between a letter and a short message by the real time
 /// since the last one: each computer then numbered its letters and messages differently. In the shared
-/// game the pause is counted in game ticks, and every load starts it over.
+/// game the pause is counted in game ticks; StaticStateReset starts it over on every load.
 /// </summary>
 [ForMod(FortifiedSupport.PackageId)]
 [HarmonyPatch]
@@ -169,16 +169,6 @@ static class FortifiedAlarmClockPatch {
  }
 
  internal static float Clock() => Session.LockstepControllingClock && Session.InSimulation ? Find.TickManager.TicksGame / 60f : RealTime.LastRealTime;
-}
-
-/// <summary>The time of the last letter is a static field: it survived a load and differed between computers.</summary>
-[ForMod(FortifiedSupport.PackageId)]
-[HarmonyPatch(typeof(Game), nameof(Game.FinalizeInit))]
-static class FortifiedAlarmResetPatch {
- static void Postfix() {
-  foreach (var name in new[] { "Fortified.CompCamouflage", "Fortified.CompPerimeterScanner" })
-   if (AccessTools.TypeByName(name) is Type t) AccessTools.Field(t, "lastNotified")?.SetValue(null, -99999f);
- }
 }
 
 [ForMod(FortifiedSupport.PackageId)]

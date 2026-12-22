@@ -48,6 +48,13 @@ internal static class StaticStateReset {
   ("vanillaexpanded.gravship", "VanillaGravshipExpanded.SettlementProximityGoodwillUtility_CheckConfirmSettle_Patch", new[] { "targetTile" }),
   ("kazepsi.irbm", "IRBM.StrategicImpactCountdown", new[] { "timeLeft", "targetMaps" }),
   ("kentington.saveourship2", "SaveOurShip2.CompShipScanner", new[] { "researchSpeedCache" }),
+  // Fortified: when the last alarm letter came.
+  ("AOBA.Framework", "Fortified.CompCamouflage", new[] { "lastNotified" }),
+  ("AOBA.Framework", "Fortified.CompPerimeterScanner", new[] { "lastNotified" }),
+  // Combat Extended purges forgotten pick-up orders once a day by this tick.
+  ("CETeam.CombatExtended", "CombatExtended.Utility_HoldTracker", new[] { "_tickLastPurge" }),
+  // InterRim: the radars found this tick are objects of the game that was open.
+  ("kazepsi.irbm", "IRBM.RadarUtility", new[] { "lastCacheTick", "cachedRadars" }),
  };
 
  static List<(FieldInfo field, object? initial)>? fields;
