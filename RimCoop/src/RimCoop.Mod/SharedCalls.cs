@@ -49,6 +49,28 @@ internal static class SharedCalls {
   var bill = pawn.BillStack?.Bills.FirstOrDefault(b => b.recipe == RecipeDefOf.ExtractHemogenPack);
   if (bill != null) pawn.BillStack!.Delete(bill);
  }
+
+ /// <param name="arrival">The arrival action as JobSync.EncodeFields writes it, in Base64 (its separators are ours too).</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void LaunchCaravanShuttle(Caravan caravan, PlanetTile tile, string arrival) {
+  if (!caravan.IsPlayerControlled || caravan.Shuttle == null || !tile.Valid || !CaravanShuttleUtility.CanLaunchCaravanShuttle(caravan).Accepted) throw new Refused("The transport is no longer available");
+  string text = System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(arrival));
+  CaravanShuttleUtility.LaunchShuttle(caravan, tile, text.Length == 0 ? null : JobSync.DecodeFields<TransportersArrivalAction>(text));
+  if (!caravan.Destroyed) throw new Refused("The transport could not launch");
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DropFromOutfitStand(Building_OutfitStand stand, Thing thing) {
+  if (!stand.Spawned || !stand.HeldItems.Contains(thing)) throw new Refused("The target no longer exists");
+  if (!stand.OccupiedRect().AdjacentCells.Where(c => c.InBounds(stand.Map) && c.Walkable(stand.Map)).TryRandomElement(out var cell)) cell = stand.Position;
+  if (stand.TryDrop(thing, cell, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void ChooseStatueSubject(CompStatue statue) => StatueSubjectPatch.Choose(statue);
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void TakeOffLoadList(Thing owner, int index, ThingDef def, int count) => LeftToLoadPatch.Apply(owner, index, def, count);
 }
 
 [HarmonyPatch(typeof(SettleInEmptyTileUtility), nameof(SettleInEmptyTileUtility.Settle))]

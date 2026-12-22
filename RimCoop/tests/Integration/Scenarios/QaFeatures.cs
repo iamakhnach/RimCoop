@@ -778,6 +778,29 @@ internal static class QaFeatures {
    State = ApproachState,
   });
 
+  f.Add(new Feature {
+   Name = "f-caravan-merge", Setup = "caravan-pair",
+   Steps = new Func<string>[] { () => {
+    var pair = new[] { "mergeA", "mergeB" }.Select(k => CaravanOf(P(k)) ?? throw new Exception("no caravan: " + Err("caravan-pair"))).ToList();
+    Find.WorldSelector.ClearSelection();
+    foreach (var c in pair) Find.WorldSelector.Select(c, false);
+    AsPlayer(CaravanMergeUtility.TryMergeSelectedCaravans);   // the merge button
+    return "merge " + pair[0].ID + " and " + pair[1].ID;
+   } },
+   Verify = () => (MergeState().StartsWith("together", StringComparison.Ordinal), MergeState()),
+   State = MergeState,
+  });
+  f.Add(new Feature {
+   Name = "f-outfit-stand-drop", Need = "Odyssey", Setup = "outfit-stand",
+   Steps = new Func<string>[] { () => {
+    var stand = T("outfitStand") as Building_OutfitStand ?? throw new Exception("no outfit stand: " + Err("outfit-stand"));
+    AsPlayer(() => stand.TryDrop(T("outfitItem"), stand.Position, ThingPlaceMode.Near, 1, out _));   // the tab's eject button
+    return "eject " + Id(T("outfitItem"));
+   } },
+   Verify = () => (T("outfitItem")?.Spawned == true, OutfitState()),
+   State = OutfitState,
+  });
+
   // What the 0.78.0 code audit found unsynchronized.
   f.Add(new Feature {
    Name = "f-mech-draft", Need = "Biotech", Setup = "mech",
@@ -1123,6 +1146,10 @@ internal static class QaFeatures {
  static Pawn[] Couple() => Map.mapPawns.FreeColonistsSpawned.OrderBy(p => p.thingIDNumber).Take(2).ToArray();
  static string ApproachState() { var pair = Couple(); return pair[0].relations.GetPregnancyApproachForPartner(pair[1]).ToString(); }
 
+ static Caravan? CaravanOf(Pawn? p) => p == null ? null : Find.WorldObjects.Caravans.FirstOrDefault(c => c.PawnsListForReading.Contains(p));
+ static string MergeState() { Caravan? a = CaravanOf(P("mergeA")), b = CaravanOf(P("mergeB")); return a == null || b == null ? "-" : (a == b ? "together " : "apart ") + a.ID + "/" + b.ID; }
+ static string OutfitState() { var t = T("outfitItem"); return t == null ? "-" : t.Spawned + "@" + t.PositionHeld + " forbidden=" + (t.Spawned && t.IsForbidden(Faction.OfPlayer)); }
+
  static string SettleState() {
   var home = Find.Maps.FirstOrDefault(map => map.Tile.tileId == ids["campTile"] && map.Parent is Settlement { Faction: { IsPlayer: true } });
   if (home == null || home.mapPawns.FreeColonistsSpawned.Count == 0 || Caravan() != null) return "-";
@@ -1326,6 +1353,19 @@ internal static class QaFeatures {
     GenSpawn.Spawn(patient, FreeCell(near, 1, 1, 15f, 2f), map);
     ids["xenoPatient"] = patient.thingIDNumber;
     return null;
+   }
+   case "caravan-pair":
+    foreach (var key in new[] { "mergeA", "mergeB" }) {
+     var p = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+     ids[key] = p.thingIDNumber;
+     CaravanMaker.MakeCaravan(new List<Pawn> { p }, Faction.OfPlayer, map.Tile, true);
+    }
+    return null;
+   case "outfit-stand": {
+    var stand = (Building_OutfitStand)SpawnNear(DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.thingClass == typeof(Building_OutfitStand)).OrderBy(d => d.defName, StringComparer.Ordinal).First(), ThingDefOf.WoodLog, near, Faction.OfPlayer);
+    var shirt = ThingMaker.MakeThing(Def("Apparel_BasicShirt"), ThingDefOf.Cloth);
+    ids["outfitStand"] = stand.thingIDNumber; ids["outfitItem"] = shirt.thingIDNumber;
+    return ((ISearchableContents)stand).SearchableContents.TryAdd(shirt) ? null : "the stand did not take the shirt";
    }
    case "confirm-box":
     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation("QA confirm", () => shared.Add("confirmed")));

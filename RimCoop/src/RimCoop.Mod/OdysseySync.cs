@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using HarmonyLib;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace RimCoop {
+/// <summary>Launching a caravan's shuttle: the destination and the arrival menu run on this computer, the launch is shared.</summary>
+[HarmonyPatch(typeof(CaravanShuttleUtility), nameof(CaravanShuttleUtility.LaunchShuttle))]
+static class CaravanShuttleLaunchPatch {
+ static bool Prefix(Caravan caravan, PlanetTile destinationTile, TransportersArrivalAction? arrivalAction) {
+  if (!SharedCalls.Capturing) return true;
+  Find.WorldTargeter.StopTargeting();
+  string? action = arrivalAction == null ? "" : JobSync.EncodeFields(arrivalAction);
+  if (action == null) Session.Notify("This transport arrival option cannot be synchronized");
+  else SharedCalls.LaunchCaravanShuttle(caravan, destinationTile, Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(action)));
+  return false;
+ }
+}
+
+/// <summary>The caravan's mass is remembered by its items without their amounts, so the answer depended on who had looked
+/// at the caravan before. Inside the shared simulation it is always counted.</summary>
+[HarmonyPatch(typeof(CaravanShuttleUtility), "GetCaravanShuttleMass")]
+static class CaravanShuttleMassPatch {
+ static readonly AccessTools.FieldRef<int> cached = AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(CaravanShuttleUtility), "cachedCaravanItemsHash"));
+ static void Prefix() { if (Session.InSimulation) cached() = -1; }
+}
+
+/// <summary>The outfit stand's tab drops an item on a cell it picks at random right there.</summary>
+[HarmonyPatch(typeof(Building_OutfitStand), nameof(Building_OutfitStand.TryDrop))]
+static class OutfitStandDropPatch {
+ static bool Prefix(Building_OutfitStand __instance, Thing thing, ref Thing? dropped, ref bool __result) {
+  if (!SharedCalls.Capturing) return true;
+  dropped = null;
+  __result = false;
+  SharedCalls.DropFromOutfitStand(__instance, thing);
+  return false;
+ }
+}
+
+/// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
+[HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
+static class SeasonalFloodingPatch {
+ static bool Prefix(IncidentParms parms, ref bool __result) {
+  var map = (Map)parms.target;
+  __result = false;
+  if (map.TileInfo is SurfaceTile tile && !tile.Rivers.NullOrEmpty() && map.mapTemperature.OutdoorTemp >= -7f) {
+   var season = GenDate.Season(Find.TickManager.TicksGame, Find.WorldGrid.LongLatOf(map.Tile));
+   __result = season == Season.Spring || season == Season.PermanentSummer;
+  }
+  return false;
+ }
+}
+
+/// <summary>A statue without a subject picks one when it is first drawn, on whichever screen shows it first.</summary>
+[HarmonyPatch(typeof(CompStatue), nameof(CompStatue.DrawAt))]
+static class StatueSubjectPatch {
+ static readonly AccessTools.FieldRef<CompStatue, Name> subject = AccessTools.FieldRefAccess<CompStatue, Name>("name");
+ static readonly System.Reflection.MethodInfo choose = AccessTools.Method(typeof(CompStatue), "InitializeAsFactionLeaderStatue");
+ static bool Prefix(CompStatue __instance) {
+  if (!Session.LockstepControllingClock || __instance.Active || subject(__instance) != null) return true;
+  if (SharedCalls.Capturing && !NativeInputEvent.PaintedRecently("statue:" + __instance.parent.thingIDNumber)) SharedCalls.ChooseStatueSubject(__instance);
+  return false;
+ }
+ internal static void Choose(CompStatue statue) { if (!statue.Active && subject(statue) == null) choose.Invoke(statue, null); }
+}
+
+/// <summary>The "left to load" list on the tabs of a portal and of a transporter: taking an entry off it.</summary>
+[HarmonyPatch]
+static class LeftToLoadPatch {
+ static readonly Type[] tabs = { typeof(ITab_ContentsMapPortal), typeof(ITab_ContentsTransporter) };
+ static IEnumerable<System.Reflection.MethodBase> TargetMethods() => tabs.Select(t => AccessTools.Method(t, "OnDropToLoadThing"));
+ static readonly System.Reflection.MethodInfo selected = AccessTools.PropertyGetter(typeof(ITab), "SelThing");
+
+ static List<TransferableOneWay>? ListOf(Thing owner) => owner is MapPortal portal ? portal.leftToLoad : owner.TryGetComp<CompTransporter>()?.leftToLoad;
+
+ static bool Prefix(ITab __instance, TransferableOneWay t, int count) {
+  if (!SharedCalls.Capturing) return true;
+  if (selected.Invoke(__instance, null) is Thing owner && ListOf(owner)?.IndexOf(t) is int index && index >= 0) SharedCalls.TakeOffLoadList(owner, index, t.ThingDef, count);
+  return false;
+ }
+
+ internal static void Apply(Thing owner, int index, ThingDef def, int count) {
+  var list = ListOf(owner);
+  if (list == null || index < 0 || index >= list.Count || list[index].ThingDef != def || count < 1 || count > list[index].CountToTransfer) throw new SharedCalls.Refused("This choice is no longer available");
+  var tab = Activator.CreateInstance(owner is MapPortal ? typeof(ITab_ContentsMapPortal) : typeof(ITab_ContentsTransporter), true);
+  GizmoInput.WithSelection(EditAddress.Of(owner)!, () => AccessTools.Method(tab.GetType(), "OnDropToLoadThing").Invoke(tab, new object[] { list[index], count }));
+ }
+}
+
+/// <summary>The portal's tab takes every hauler to a transporter for its own and stops with an error (a mistake of the game).</summary>
+[HarmonyPatch(typeof(ITab_ContentsMapPortal), "EndJobForEveryoneHauling")]
+static class PortalHaulersPatch {
+ static bool Prefix(ITab_ContentsMapPortal __instance, TransferableOneWay t) {
+  var portal = __instance.Portal;
+  if (portal?.Map == null) return false;
+  foreach (var pawn in portal.Map.mapPawns.AllPawnsSpawned.ToList())
+   if (pawn.jobs?.curDriver is JobDriver_HaulToPortal driver && driver.MapPortal == portal && driver.ThingToCarry != null && driver.ThingToCarry.def == t.ThingDef)
+    pawn.jobs.EndCurrentJob(JobCondition.InterruptForced);
+  return false;
+ }
+}
+}
