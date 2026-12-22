@@ -134,10 +134,25 @@ internal static class IdeoReformSync {
 
  internal static bool Capture(Ideo ideo, Ideo newIdeo) {
   if (Replaying > 0 || Session.InSimulation || !EditWatch.Active) return false;
+  TemporaryNumbers(ideo, newIdeo);
   var xml = ScribeSync.Save(newIdeo);
   if (xml == null) { Session.Notify("Reforming the ideoligion is not synchronized in co-op yet"); return true; }
   BlobSync.Send(Kind, ideo.id.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Stamp(ideo), WithoutHolders(xml));
   return true;
+ }
+
+ /// <summary>
+ /// What was added in the window has numbers the interface took and gave back, so two additions can carry the same one and the
+ /// copy then does not load cleanly. Until CatchUp gives the real numbers, each gets its own (-1 means "none" to the game).
+ /// </summary>
+ static void TemporaryNumbers(Ideo ideo, Ideo copy) {
+  var precepts = new HashSet<int>(ideo.PreceptsListForReading.Select(p => p.Id));
+  var demands = new HashSet<int>(ideo.PreceptsListForReading.OfType<Precept_Building>().Where(b => b.presenceDemand != null).Select(b => (int)demandId.GetValue(b.presenceDemand)));
+  int next = -2;
+  foreach (var p in copy.PreceptsListForReading) {
+   if (!precepts.Contains(p.Id)) preceptId(p) = next--;
+   if (p is Precept_Building b && b.presenceDemand != null && !demands.Contains((int)demandId.GetValue(b.presenceDemand))) demandId.SetValue(b.presenceDemand, next--);
+  }
  }
 
  /// <summary>Which reform this is: a second one, confirmed while the first was on its way, is refused.</summary>
