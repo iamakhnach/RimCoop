@@ -116,4 +116,50 @@ static class MeleeAnimationOneThread {
   if (__state is int before) threads!.SetValue(settings!.GetValue(null), before);
  }
 }
+
+/// <summary>The auto-execute and auto-lasso columns of the pawn tables write the pawn's data while they draw.</summary>
+internal static class MeleeAnimationOptions {
+ internal static MethodInfo? Cell => AccessTools.TypeByName("AM.ColumnWorkers.PawnColumnWorker_Base") is Type t ? AccessTools.DeclaredMethod(t, "DoCell") : null;
+
+ internal static void Register() {
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(MeleeAnimationOptions), nameof(Send)));
+  if (Cell == null) Log.Warning("[RimCoop] Melee Animation has changed: its columns are not synchronized.");
+ }
+
+ internal static object? Data(Pawn pawn) {
+  var type = AccessTools.TypeByName("AM.PawnData.GameComp") ?? AccessTools.TypeByName("AM.GameComp");
+  var component = type == null ? null : Current.Game.components.FirstOrDefault(c => c.GetType() == type);
+  return component == null ? null : AccessTools.Method(type, "GetOrCreateData", new[] { typeof(Pawn) })?.Invoke(component, new object[] { pawn });
+ }
+
+ internal static (int execute, int grapple) Read(object data) =>
+  ((int)AccessTools.Field(data.GetType(), "AutoExecute").GetValue(data)!, (int)AccessTools.Field(data.GetType(), "AutoGrapple").GetValue(data)!);
+
+ internal static void Write(object data, int execute, int grapple) {
+  foreach (var (name, value) in new[] { ("AutoExecute", execute), ("AutoGrapple", grapple) }) {
+   var field = AccessTools.Field(data.GetType(), name);
+   field.SetValue(data, Enum.ToObject(field.FieldType, value));
+  }
+ }
+
+ internal static void Send(Pawn pawn, int execute, int grapple) {
+  if (pawn != null && Data(pawn) is object data) Write(data, execute, grapple);
+ }
+}
+
+[ForMod(MeleeAnimationSupport.PackageId)]
+[HarmonyPatch]
+static class MeleeAnimationColumnPatch {
+ static bool Prepare() => MeleeAnimationOptions.Cell != null;
+ static MethodBase TargetMethod() => MeleeAnimationOptions.Cell!;
+ static void Prefix(Pawn __1, out (object data, (int, int) values)? __state) =>
+  __state = MpApi.MpBridge.Capturing && __1.RaceProps.Humanlike && MeleeAnimationOptions.Data(__1) is object data ? (data, MeleeAnimationOptions.Read(data)) : null;
+ static void Postfix(Pawn __1, (object data, (int, int) values)? __state) {
+  if (!(__state is var (data, before))) return;
+  var now = MeleeAnimationOptions.Read(data);
+  if (now == before) return;
+  MeleeAnimationOptions.Write(data, before.Item1, before.Item2);
+  MeleeAnimationOptions.Send(__1, now.execute, now.grapple);
+ }
+}
 }
