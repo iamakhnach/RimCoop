@@ -150,4 +150,21 @@ static class BiosculpterReachUiIsolation {
   return __exception;
  }
 }
+
+/// <summary>
+/// How many room requirements a building of the ideoligion meets is kept for the current tick, and alerts asked for it too:
+/// a command of the same tick then read, on one computer only, the answer from before it.
+/// </summary>
+[HarmonyPatch]
+static class BuildingDemandCacheUiIsolation {
+ static MethodBase TargetMethod() => AccessTools.Method(typeof(IdeoBuildingPresenceDemand), "NumRequirementsMet");
+ static readonly Func<IdeoBuildingPresenceDemand, Thing, int> calculate =
+  AccessTools.MethodDelegate<Func<IdeoBuildingPresenceDemand, Thing, int>>(AccessTools.Method(typeof(IdeoBuildingPresenceDemand), "NumRequirementsMetCalc"));
+
+ static bool Prefix(IdeoBuildingPresenceDemand __instance, Thing building, ref int __result) {
+  if (!OutsideSimulation.Now) return true;
+  __result = calculate(__instance, building);
+  return false;
+ }
+}
 }
