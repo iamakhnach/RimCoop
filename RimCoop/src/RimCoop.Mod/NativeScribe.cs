@@ -228,6 +228,9 @@ internal static class IdeoReformSync {
    stage = "styles"; updateStyles.Invoke(null, new object[] { ideo });
    stage = "reformed"; ideo.development?.Notify_Reformed();
    stage = "removed precepts"; foreach (var p in remove) p.Notify_RemovedByReforming();
+   // The game remembers what each ideoligion thinks of each food and never forgets it: a peer that asked before the
+   // reform kept the old answer.
+   (AccessTools.Field(typeof(FoodUtility), "ideoIngestThoughtsCache").GetValue(null) as System.Collections.IDictionary)?.Clear();
    return null;
   } catch (Exception e) {
    var devIdeo = ideo.development == null ? null : AccessTools.Field(typeof(IdeoDevelopmentTracker), "ideo").GetValue(ideo.development);
