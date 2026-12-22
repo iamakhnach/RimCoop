@@ -19,10 +19,12 @@ namespace RimCoop {
 ///  - "Build defenses" at a friendly worksite places blueprints with its own tool, a subclass of the build tool that
 ///    RimCoop's building command does not reach (and would replay as the colony's own blueprint): each cell is sent
 ///    as we.build and placed by the mod's tool on every computer.
+///  - Relaunching transport pods from orbit: the destination is picked on the world map after the host's window has
+///    closed, so the launch itself is sent as we.pods and made on every computer.
 /// </summary>
 internal static class WorksitesSupport {
  internal const string PackageId = "godsfathermixtape.worksitesexpanded";
- const string BuildKind = "we.build";
+ const string BuildKind = "we.build", PodsKind = "we.pods";
 
  static readonly Type? tool = AccessTools.TypeByName("MiningOutpost.Defense.Designator_BuildWorksiteDefense");
  static readonly Type? option = AccessTools.TypeByName("MiningOutpost.Defense.DefenseBuildOption");
@@ -61,6 +63,55 @@ internal static class WorksitesSupport {
    if (AccessTools.TypeByName(window) != null) HostOnlyWindows.AddSolo(window);
    else Log.Warning("[RimCoop] Worksites Expanded has changed: " + window + " is not there.");
   if (Available) ModSupport.Register(BuildKind, ApplyBuild);
+  if (PodsAvailable) ModSupport.Register(PodsKind, ApplyPods);
+  else Log.Warning("[RimCoop] Worksites Expanded has changed: relaunching pods from orbit is not synchronized.");
+ }
+
+ // ---- pod relaunch ----
+
+ static readonly Type? descent = AccessTools.TypeByName("MiningOutpost.Orbital.Services.PodDescent") ?? AccessTools.TypeByName("MiningOutpost.Orbital.PodDescent");
+ static readonly Type? siteTracker = AccessTools.TypeByName("MiningOutpost.Orbital.OrbitalSiteTracker");
+ static readonly MethodInfo? quoteFor = descent == null ? null : AccessTools.DeclaredMethod(descent, "QuoteFor", new[] { typeof(Caravan), typeof(PlanetTile), typeof(int) });
+ internal static readonly MethodInfo? LaunchTo = descent == null ? null : AccessTools.DeclaredMethod(descent, "LaunchPodsTo");
+ internal static readonly MethodInfo? LaunchToCell = descent == null ? null : AccessTools.DeclaredMethod(descent, "LaunchPodsToCell");
+ internal static bool PodsAvailable => quoteFor != null && LaunchTo != null && LaunchToCell != null;
+
+ /// <summary>The picked destination: sent instead of launched. True lets the mod's own method run, which is also
+ /// how a refusal (no route, not enough silver) reaches the player: it changes nothing then.</summary>
+ internal static bool SendPods(Caravan? caravan, PlanetTile dest, Map? map, IntVec3 cell, int crew) {
+  if (!MpApi.MpBridge.Capturing || caravan == null) return true;
+  var quote = quoteFor!.Invoke(null, new object[] { caravan, dest, crew });
+  if (AccessTools.Field(quote.GetType(), "valid")?.GetValue(quote) is not true || AccessTools.Field(quote.GetType(), "affordable")?.GetValue(quote) is not true) return true;
+  ModSupport.Submit(PodsKind, map, string.Join(",", new[] { caravan.ID, dest.tileId, dest.Layer.LayerID, map == null ? -1 : cell.x, map == null ? -1 : cell.z, crew }
+   .Select(v => v.ToString(CultureInfo.InvariantCulture))));
+  return false;
+ }
+
+ static string? ApplyPods(Intent c) {
+  var p = c.Option.Split(',');
+  var n = new int[6];
+  if (p.Length != 6) return "Invalid command";
+  for (int i = 0; i < 6; i++) if (!int.TryParse(p[i], NumberStyles.Integer, CultureInfo.InvariantCulture, out n[i])) return "Invalid command";
+  var caravan = Find.WorldObjects.Caravans.FirstOrDefault(x => x.ID == n[0]);
+  if (caravan == null || !Find.WorldGrid.PlanetLayers.ContainsKey(n[2])) return "That caravan is no longer there";
+  var map = n[3] < 0 ? null : Find.Maps.FirstOrDefault(m => m.uniqueID.ToString() == c.Map);
+  if (n[3] >= 0 && map == null) return "That caravan is no longer there";
+  // The launch destroys the caravan: the site it stands at is looked up first.
+  var data = SiteData(caravan.Tile);
+  var args = map == null ? new object?[] { caravan, new PlanetTile(n[1], n[2]), n[5], null } : new object?[] { caravan, map, new IntVec3(n[3], 0, n[4]), n[5], null };
+  try {
+   if ((map == null ? LaunchTo! : LaunchToCell!).Invoke(null, args) is not true) return "The pods could not be launched";
+  } catch (TargetInvocationException e) { return "The pod launch failed: " + (e.InnerException?.Message ?? e.Message); }
+  if (data != null) AccessTools.Field(data.GetType(), "podArrivalPawnCount")?.SetValue(data, 0);
+  return null;
+ }
+
+ static object? SiteData(PlanetTile tile) {
+  var tracker = siteTracker == null ? null : Current.Game.components.FirstOrDefault(c => c.GetType() == siteTracker);
+  if (tracker == null || AccessTools.Field(siteTracker, "siteDataList")?.GetValue(tracker) is not System.Collections.IEnumerable list) return null;
+  foreach (var data in list)
+   if (data != null && AccessTools.Field(data.GetType(), "worldTile")?.GetValue(data) is int world && world == tile.tileId) return data;
+  return null;
  }
 
  static object? Get(object source, string field) => AccessTools.Field(option!, field)?.GetValue(source);
@@ -119,5 +170,31 @@ static class WorksiteOutpostTraderPatch {
  static bool Prepare() => WorksitesSupport.TraderConstructor != null;
  static MethodBase TargetMethod() => WorksitesSupport.TraderConstructor!;
  static void Postfix(object __instance) => WorksitesSupport.Remember(__instance);
+}
+
+[ForMod(WorksitesSupport.PackageId)]
+[HarmonyPatch]
+static class WorksitePodLaunchPatch {
+ static bool Prepare() => WorksitesSupport.PodsAvailable;
+ static MethodBase TargetMethod() => WorksitesSupport.LaunchTo!;
+ static bool Prefix(Caravan __0, PlanetTile __1, int __2, ref string? __3, ref bool __result) {
+  if (WorksitesSupport.SendPods(__0, __1, null, IntVec3.Invalid, __2)) return true;
+  __3 = null;
+  __result = true;
+  return false;
+ }
+}
+
+[ForMod(WorksitesSupport.PackageId)]
+[HarmonyPatch]
+static class WorksitePodCellLaunchPatch {
+ static bool Prepare() => WorksitesSupport.PodsAvailable;
+ static MethodBase TargetMethod() => WorksitesSupport.LaunchToCell!;
+ static bool Prefix(Caravan __0, Map __1, IntVec3 __2, int __3, ref string? __4, ref bool __result) {
+  if (__1 == null || WorksitesSupport.SendPods(__0, __1.Tile, __1, __2, __3)) return true;
+  __4 = null;
+  __result = true;
+  return false;
+ }
 }
 }
