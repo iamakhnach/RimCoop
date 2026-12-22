@@ -76,6 +76,14 @@ internal static class SharedCalls {
   if (stand.TryDrop(thing, cell, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
  }
 
+ /// <param name="hours">24 time assignment defNames, separated by commas.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void PasteTimetable(Pawn pawn, string hours) {
+  var names = hours.Split(',');
+  if (pawn.timetable == null || names.Length != 24) throw new Refused("This choice is no longer available");
+  for (int i = 0; i < 24; i++) pawn.timetable.SetAssignment(i, DefDatabase<TimeAssignmentDef>.GetNamed(names[i]));
+ }
+
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ChooseStatueSubject(CompStatue statue) => StatueSubjectPatch.Choose(statue);
 
