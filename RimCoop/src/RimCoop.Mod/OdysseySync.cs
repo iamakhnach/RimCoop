@@ -42,6 +42,34 @@ static class OutfitStandDropPatch {
  }
 }
 
+/// <summary>The thruster's inspect text recounts what blocks it and whether it is outdoors, and relinks it to the grav
+/// engine; so does asking whether it can be active. Only the peer with the thruster selected did that, and the launch
+/// then counted different thrusters. Outside the shared simulation the interface shows what the simulation last counted
+/// (on its own rare tick).</summary>
+static class ThrusterUiRead {
+ internal static int Depth;
+ internal static bool Guard => Session.LockstepControllingClock && !Session.InSimulation && Current.ProgramState == ProgramState.Playing;
+}
+
+[HarmonyPatch]
+static class ThrusterUiReadPatch {
+ static IEnumerable<System.Reflection.MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(CompGravshipThruster), nameof(CompGravshipThruster.CompInspectStringExtra));
+  yield return AccessTools.PropertyGetter(typeof(CompGravshipThruster), nameof(CompGravshipThruster.CanBeActive));
+ }
+ static void Prefix(out bool __state) { __state = ThrusterUiRead.Guard; if (__state) ThrusterUiRead.Depth++; }
+ static Exception? Finalizer(bool __state, Exception? __exception) { if (__state) ThrusterUiRead.Depth--; return __exception; }
+}
+
+[HarmonyPatch]
+static class ThrusterRecountPatch {
+ static IEnumerable<System.Reflection.MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(CompGravshipThruster), "RecalculateBlocked");
+  yield return AccessTools.Method(typeof(CompGravshipThruster), "RecalculateOutdoors");
+ }
+ static bool Prefix() => ThrusterUiRead.Depth == 0;
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
