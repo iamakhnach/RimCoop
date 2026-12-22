@@ -45,7 +45,7 @@
 | Adaptive Storage Framework | 3033901359 | «Выбросить» во вкладке содержимого синхронизировано с 0.24 (сам ASF тоже объявляет его через Multiplayer API); кооп-прогон |
 | [sbz] Neat Storage | 3416243474 | Как Adaptive Storage Framework; кооп-прогон |
 | [sbz] Gravship Storage | 3537905298 | Как Adaptive Storage Framework |
-| [sbz] Fridge | 3486264784 | Как Adaptive Storage Framework |
+| [sbz] Fridge | 3486264784 | Как Adaptive Storage Framework; порядок товаров для торговли выровнен |
 
 ## Работают с ограничениями
 

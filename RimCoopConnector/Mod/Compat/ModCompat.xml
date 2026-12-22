@@ -134,8 +134,8 @@
   </mod>
   <mod packageId="sbz.NeatStorageFridge" steamId="3486264784" status="Native">
     <name>[sbz] Fridge</name>
-    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Патчи проходимости дают у всех одинаковый результат, «выбросить» синхронизировано, как у ASF (RimCoop 0.24).</note>
-    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Its reachability patches give the same result for everyone; "drop" is synchronized as in ASF (RimCoop 0.24).</note>
+    <note lang="Russian">Хранилища на Adaptive Storage Framework и настенный холодильник. Проходимость одинакова у всех, «выбросить» синхронизировано, порядок товаров для орбитальной торговли в коопе сортируется (по коду, в игре не запускалось).</note>
+    <note lang="English">Adaptive Storage Framework storage plus a wall fridge. Reachability is the same for everyone, "drop" is synchronized, goods for orbital trade are sorted in co-op (by code, not run in the game).</note>
   </mod>
 
   <!-- ===== Desync until RimCoop supports them ===== -->
