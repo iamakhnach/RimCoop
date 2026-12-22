@@ -504,6 +504,7 @@ internal static class TradeSync {
   // The local player may be looking at their own trade window: keep their session.
   var keepTrader = TradeSession.trader; var keepNegotiator = TradeSession.playerNegotiator; var keepDeal = TradeSession.deal; bool keepGift = TradeSession.giftMode;
   try {
+   ModHooks.TradeCartForget?.Invoke();
    TradeSession.SetupWith(trader, negotiator, c.Stuff == "gift");
    var deal = TradeSession.deal;
    var byKey = deal.AllTradeables.Where(t => !t.IsCurrency).GroupBy(KeyOf).ToDictionary(g => g.Key, g => g.First());
@@ -515,6 +516,7 @@ internal static class TradeSync {
     if (!t.CanAdjustTo(count).Accepted) return "The trade is no longer possible for " + t.LabelCap;
     t.AdjustTo(count);
    }
+   ModHooks.TradeCartCount?.Invoke();
    deal.UpdateCurrencyCount();
    TradeSync.Executing = true;
    try { if (!deal.TryExecute(out bool traded) || !traded) return "The trader refused the deal"; }
@@ -522,6 +524,8 @@ internal static class TradeSync {
    return null;
   } finally {
    TradeSession.trader = keepTrader; TradeSession.playerNegotiator = keepNegotiator; TradeSession.deal = keepDeal; TradeSession.giftMode = keepGift;
+   // Back to the cart of this player's own window, if one is open.
+   ModHooks.TradeCartForget?.Invoke(); ModHooks.TradeCartCount?.Invoke();
   }
  }
 

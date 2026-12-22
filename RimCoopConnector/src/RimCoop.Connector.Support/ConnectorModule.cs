@@ -78,6 +78,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(UniversalTradeHubSupport.PackageId)) { UniversalTradeHubSupport.Register(); Log.Message("[RimCoop] Co-op support for Universal Trade Hub enabled."); }
   if (ModSupport.Active(TheNewsSupport.PackageId)) { TheNewsSupport.Register(); Log.Message("[RimCoop] Co-op support for The News enabled."); }
   if (ModSupport.Active(PerformanceOptimizerSupport.PackageId) && PerformanceOptimizerSupport.Available) { optimizer = true; Log.Message("[RimCoop] Co-op support for Performance Optimizer enabled."); }
+  if (ModSupport.Active(GtgTraderSupport.PackageId)) { GtgTraderSupport.Register(); Log.Message("[RimCoop] Co-op support for GTG Trader Core enabled."); }
   AndromedaSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();

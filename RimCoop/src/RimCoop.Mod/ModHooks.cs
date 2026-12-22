@@ -27,6 +27,9 @@ internal static class ModHooks {
  /// <summary>Names a mod's trader that is not an object of the game ("mod:…"), and finds it again on every computer.</summary>
  internal static Func<RimWorld.ITrader, string?>? TraderAddress;
  internal static Func<string, RimWorld.ITrader?>? ResolveTrader;
+ /// <summary>Around a replayed deal, for mods that keep what is in the trade cart outside the deal: forget it before
+ /// a deal is set up, and count it again once the deal's numbers are set.</summary>
+ internal static Action? TradeCartForget, TradeCartCount;
 
  /// <summary>A mod synchronizes this method itself.</summary>
  internal static Func<MethodBase, bool>? SyncedByMod;

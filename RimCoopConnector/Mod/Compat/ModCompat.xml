@@ -792,4 +792,10 @@
     <note lang="Russian">Поддерживается Connector (RimCoop 0.87): действия из окон новостей и дипломатии и настройки подписок синхронизированы; кэш радиоприёма и счётчик новостей сбрасываются при загрузке. Проверено разбором кода, в игре не запускалось; окна рынков не проверялись отдельно.</note>
     <note lang="English">Supported by the Connector (RimCoop 0.87): actions from the news and diplomacy windows and the subscription settings are synchronized; the radio reception cache and the news counter are reset on load. Checked by code only, not run in the game; the market windows were not checked separately.</note>
   </mod>
+
+  <mod packageId="Teiwaz.GTGTraderCore" steamId="3682209120" status="CodeOnly">
+    <name>GTG Trader Core</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): цена наёмников в принятой сделке считается по самой сделке и одинакова у всех. Остальное в моде не разбиралось под кооператив отдельно. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): the mercenary price of an accepted deal is counted from the deal itself and is the same for everyone. The rest of the mod was not checked for co-op separately. Checked by code only, not run in the game.</note>
+  </mod>
 </ModCompat>
