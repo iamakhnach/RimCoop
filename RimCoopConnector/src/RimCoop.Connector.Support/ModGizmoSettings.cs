@@ -16,12 +16,14 @@ namespace RimCoop {
 ///  - Vehicle Framework: the fuel level a vehicle fills up to (Gizmo_RefuelableFuelTravel);
 ///  - every gizmo of a mod that extends one of the game's setting gizmos (a gene resource bar, the activity bar, the
 ///    mech carrier's, the fuel level's, the pruning one's) and draws on its own.
-/// Not here: the gizmos Multiplayer Compatibility already covers (Vanilla Psycasts Expanded's psyfocus, Vanilla Gravship Expanded's oxygen).
+///  - Vanilla Psycasts Expanded: the psyfocus target and the neural heat limit; Vanilla Gravship Expanded: the oxygen tank.
 /// </summary>
 static class ModGizmoSettings {
  static readonly (string type, string field)[] Named = {
   ("VEF.Buildings.Gizmo_SetSecondaryFuelLevel", "refuelable"),
   ("Vehicles.Rendering.Gizmo_RefuelableFuelTravel", "refuelable"),
+  // Psyfocus target and neural heat limit of a psycaster; the recharge level of an oxygen tank.
+  ("VanillaPsycastsExpanded.UI.PsychicStatusGizmo", "tracker"), ("VanillaGravshipExpanded.Gizmo_OxygenProvider", "oxygenProvider"),
   ("AncotLibrary.Gizmo_ApparelReloadable_Custom", "compReloadable"), ("AncotLibrary.DroneGizmo", "powerCell"),
   ("AncotLibrary.ThingCarrierGizmo", "carrier"), ("AncotLibrary.MechCarrierGizmo_Custom", "carrier"),
   ("AncotLibrary.Gizmo_SetFuelLevelAerocraftNotGrounded", "refuelable"),
