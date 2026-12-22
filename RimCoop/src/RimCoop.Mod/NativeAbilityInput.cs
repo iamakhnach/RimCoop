@@ -7,6 +7,7 @@ using RimCoop.Core;
 using RimWorld;
 using RimWorld.Planet;
 using Verse;
+using Verse.AI;
 
 namespace RimCoop {
 /// <summary>
@@ -88,6 +89,13 @@ internal static class AbilityInput {
   Session.SubmitLockstep(ActionKind.Ability, pawn.thingIDNumber, value: world ? 1 : 0, def: ability.def.defName, mapId: MapOf(pawn), option: ability.def.defName + "|" + target + "|" + destination);
   return true;
  }
+ /// <summary>Value of a cast already confirmed: every peer orders the job itself and asks nothing.</summary>
+ const int Confirmed = 2;
+ internal static bool CaptureConfirmed(Ability ability, LocalTargetInfo target, LocalTargetInfo destination) {
+  Session.SubmitLockstep(ActionKind.Ability, ability.pawn.thingIDNumber, value: Confirmed, def: ability.def.defName, mapId: MapOf(ability.pawn), option: ability.def.defName + "|" + Encode(target) + "|" + Encode(destination));
+  return true;
+ }
+
  internal static bool Capture(Ability ability, LocalTargetInfo target, LocalTargetInfo destination) => Capture(ability, Encode(target), Encode(destination), false);
  internal static bool Capture(Ability ability, GlobalTargetInfo target) => Capture(ability, Encode(target), "-", true);
 
@@ -112,6 +120,7 @@ internal static class AbilityInput {
    var map = pawn.MapHeld;
    if (map == null) return "Map no longer exists";
    if (!TryLocal(parts[1], map, out var target) || !TryLocal(parts[2], map, out var destination)) return "The target no longer exists";
+   if (c.Value == Confirmed) { pawn.jobs.TryTakeOrderedJob(ability.GetJob(target, destination), JobTag.Misc); return null; }
    if (target.IsValid && (!ability.CanApplyOn(target) || !ability.verb.ValidateTarget(target, false))) return "This ability cannot be used on this target";
    ability.QueueCastingJob(target, destination);
    return null;

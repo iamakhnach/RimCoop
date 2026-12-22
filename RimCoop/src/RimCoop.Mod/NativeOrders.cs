@@ -117,6 +117,9 @@ internal static class JobSync {
   // The job took an ID from the shared counter: give it back, every peer makes its own copy.
   ref int next = ref nextJobId(Find.UniqueIDsManager);
   if (job.loadID == next - 1) next--;
+  // The job of an ability confirmed in the player's own window (a speech or a conversion begun from the ritual
+  // window): it names the ability and its verb, so it travels as the ability.
+  if (job.ability != null && job.ability.pawn == pawn) return AbilityInput.CaptureConfirmed(job.ability, job.targetA, job.targetB);
   current = pawn;
   var parts = new List<string> { pawn.thingIDNumber.ToString(CultureInfo.InvariantCulture), job.def.defName, tag.HasValue ? ((int)tag.Value).ToString(CultureInfo.InvariantCulture) : "~", requestQueueing ? "1" : "0" };
   foreach (var f in Fields) {
