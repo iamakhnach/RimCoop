@@ -53,4 +53,22 @@ static class FormingCaravanDropPatch {
   return false;
  }
 }
+
+/// <summary>Opening the game's menu cancels a ship or Archonexus countdown. In co-op it cancelled it for that player
+/// alone, and the ending then happened in the other games only: opening the menu no longer cancels it.</summary>
+[HarmonyPatch(typeof(MainTabWindow_Menu), nameof(MainTabWindow_Menu.PreOpen))]
+static class MenuKeepsCountdownPatch {
+ internal static bool Opening;
+ static void Prefix() => Opening = Session.LockstepControllingClock;
+ static Exception? Finalizer(Exception? __exception) { Opening = false; return __exception; }
+}
+
+[HarmonyPatch]
+static class CountdownCancelPatch {
+ static IEnumerable<MethodBase> TargetMethods() {
+  foreach (var name in new[] { "RimWorld.ShipCountdown:CancelCountdown", "RimWorld.ArchonexusCountdown:CancelCountdown" })
+   if (AccessTools.Method(name) is MethodInfo method) yield return method;
+ }
+ static bool Prefix() => !MenuKeepsCountdownPatch.Opening;
+}
 }
