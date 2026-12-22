@@ -56,7 +56,9 @@ static class LookShots {
    case 9: Shot("5-map-preview"); break;
    case 10: CloseAll(); CoopChat.Send("Иду к колонии"); CoopChat.OpenPanel(); break;
    case 11: Shot("6-chat"); break;
-   case 12: CoopChat.ClosePanel(); Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
+   case 12: CoopChat.ClosePanel(); CoopChat.Send("Встречаемся у склада"); break;
+   case 13: Shot("7-chat-popup"); break;
+   case 14: Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
   }
  }
 
