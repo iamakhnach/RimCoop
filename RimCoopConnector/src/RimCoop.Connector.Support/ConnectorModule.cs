@@ -68,6 +68,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
   AndromedaSupport.Register();
   if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
+  if (ModSupport.Active(SaveOurShipSupport.PackageId)) SaveOurShipSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
   ModWaveWindows.Register();

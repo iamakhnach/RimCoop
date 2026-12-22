@@ -32,6 +32,7 @@ internal static class StaticStateReset {
   ("Andromeda.NiceInventoryTab", "NiceInventoryTab.BillFinished_Patch", new[] { "wearRequests" }),
   // A strike's countdown is not saved.
   ("kazepsi.irbm", "IRBM.StrategicImpactCountdown", new[] { "timeLeft", "targetMaps" }),
+  ("kentington.saveourship2", "SaveOurShip2.CompShipScanner", new[] { "researchSpeedCache" }),
  };
 
  static List<(FieldInfo field, object? initial)>? fields;
