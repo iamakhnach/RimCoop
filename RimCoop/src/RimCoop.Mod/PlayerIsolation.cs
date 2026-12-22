@@ -185,4 +185,23 @@ static class ArchitectStyles {
   foreach (var category in DefDatabase<DesignationCategoryDef>.AllDefs) category.DirtyCache();
  }
 }
+
+/// <summary>
+/// The style of a thing under the colony's ideoligion is remembered at the first question and saved with the game. The
+/// interface asks first (icons, the bill window), without the precept that a later question of the simulation may carry, so
+/// its answer is not kept.
+/// </summary>
+[HarmonyPatch(typeof(IdeoStyleTracker), nameof(IdeoStyleTracker.StyleForThingDef))]
+static class StyleMemoryUiIsolation {
+ static readonly FieldInfo field = AccessTools.Field(typeof(IdeoStyleTracker), "styleForThingDef");
+ static IDictionary remembered(IdeoStyleTracker tracker) => (IDictionary)field.GetValue(tracker);
+
+ static void Prefix(IdeoStyleTracker __instance, ThingDef thing, out bool __state) =>
+  __state = OutsideSimulation.Now && thing != null && !remembered(__instance).Contains(thing);
+
+ static Exception? Finalizer(IdeoStyleTracker __instance, ThingDef thing, bool __state, Exception? __exception) {
+  if (__state) remembered(__instance).Remove(thing);
+  return __exception;
+ }
+}
 }
