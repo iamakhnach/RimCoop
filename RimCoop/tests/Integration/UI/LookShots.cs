@@ -11,7 +11,7 @@ using Verse;
 namespace RimCoop {
 /// <summary>
 /// -rimcoopqalooks=&lt;folder&gt; (run.sh --looks, on the guest): in a running co-op game saves pictures of the
-/// minimap in both themes, the console in both themes and the map preview window. Ends with "[RimCoop QA LOOKS DONE]".
+/// minimap in both themes, the console in both themes the map preview window and the open chat. Ends with "[RimCoop QA LOOKS DONE]".
 /// </summary>
 [HarmonyPatch(typeof(Root), "Update")]
 static class LookShots {
@@ -54,7 +54,9 @@ static class LookShots {
     at = now + 10f; break;
    }
    case 9: Shot("5-map-preview"); break;
-   case 10: CloseAll(); Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
+   case 10: CloseAll(); CoopChat.Send("Иду к колонии"); CoopChat.OpenPanel(); break;
+   case 11: Shot("6-chat"); break;
+   case 12: CoopChat.ClosePanel(); Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
   }
  }
 

@@ -68,6 +68,13 @@ internal static partial class MiniMap {
   return true;
  }
 
+ /// <summary>The chat's button, in the look of the minimap it stands under; lit while something is unread.</summary>
+ internal static bool ChatButton(Rect r, string label, bool unread) {
+  if (!Tactical) return CoopUi.PrimaryButton(r, label);
+  ModTheme.Rounded(r, ModTheme.Back, 5f);
+  return FlatButton(r, label, unread ? Look.On : Look.Plain);
+ }
+
  /// <summary>Corner brackets around the picture, red and pulsing while enemies are in sight.</summary>
  static void Brackets(Rect r) {
   Color color = Highlight;

@@ -169,13 +169,16 @@ internal static class CoopChat {
   if (PanelOpen) return;
   if (recent.Count == 0) return;
   Text.Font = GameFont.Small;
-  const float width = 520f;
+  const float width = PanelW;
   var heights = recent.Select(l => Text.CalcHeight(Format(l), width - 22f) + 8f).ToList();
-  float y = UI.screenHeight - PanelBottom - 34f - heights.Sum() - 3f * recent.Count;
+  var home = Home(width, heights.Sum() + 3f * recent.Count);
+  float y = home.y;
   for (int i = 0; i < recent.Count; i++) {
    var l = recent[i];
    float alpha = Mathf.Clamp01((LineSeconds - (now - l.At)) / 3f);
-   var rect = new Rect(12f, y, Mathf.Min(width, Text.CalcSize(l.Author + "  " + l.Text).x + 28f), heights[i]);
+   float wide = Mathf.Min(width, Text.CalcSize(l.Author + "  " + l.Text).x + 28f);
+   // Toward the minimap: the lines hug it, whichever side of it they stand on.
+   var rect = new Rect(home.x < MiniMap.ChatAnchor.x ? home.xMax - wide : home.x, y, wide, heights[i]);
    GUI.color = new Color(0.06f, 0.07f, 0.08f, 0.78f * alpha);
    GUI.DrawTexture(rect, BaseContent.WhiteTex);
    var color = ChatUi.ColorOf(l.Author, l.Mine);
@@ -190,8 +193,8 @@ internal static class CoopChat {
 
  // ---- the panel under the map ----
 
- const float PanelW = 400f, PanelH = 300f, PanelBottom = 40f;
- /// <summary>Hidden by default; the button over the bottom bar (or Enter) shows it.</summary>
+ const float PanelW = 400f, PanelH = 300f, BottomEdge = 40f;
+ /// <summary>Hidden by default; the button under the minimap (or Enter) shows it.</summary>
  internal static bool PanelOpen { get; private set; }
  static bool focusNext, follow = true;
  static string input = "", seen = "";
@@ -203,20 +206,35 @@ internal static class CoopChat {
  internal static void OpenPanel() { PanelOpen = true; focusNext = true; }
  internal static void ClosePanel() { PanelOpen = false; focusNext = false; recall = -1; if (GUI.GetNameOfFocusedControl() == InputName) UI.UnfocusCurrentControl(); }
 
+ /// <summary>Beside the minimap, level with its top: to its left, or to its right when there is no room.</summary>
+ static Rect Home(float width, float height) {
+  var map = MiniMap.ChatAnchor;
+  float x = map.x - 8f - width;
+  if (x < 8f) x = Mathf.Min(map.xMax + 8f, UI.screenWidth - width - 8f);
+  return new Rect(x, Mathf.Clamp(map.y, 8f, Mathf.Max(8f, UI.screenHeight - BottomEdge - height)), width, height);
+ }
+
+ /// <summary>The button's place: under the minimap, or beside its foot when the map stands at the bottom of the screen.</summary>
+ static Rect ButtonPlace() {
+  var map = MiniMap.ChatAnchor;
+  float width = Mathf.Max(120f, map.width);
+  if (map.yMax + 32f <= UI.screenHeight - BottomEdge) return new Rect(map.xMax - width, map.yMax + 4f, width, 28f);
+  float x = map.x - 128f >= 8f ? map.x - 128f : map.xMax + 8f;
+  return new Rect(x, UI.screenHeight - BottomEdge - 28f, 120f, 28f);
+ }
+
  static void DrawPanel() {
   var font = Text.Font; var anchor = Text.Anchor;
   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft;
-  float bottom = UI.screenHeight - PanelBottom;
   var ev = Event.current;
   if (!PanelOpen) {
    int unread = Received - readMark;
-   var btn = new Rect(12f, bottom - 28f, 120f, 28f);
-   if (CoopUi.PrimaryButton(btn, CoopUi.T("Chat") + (unread > 0 ? " (" + unread + ")" : ""))) OpenPanel();
+   if (MiniMap.ChatButton(ButtonPlace(), CoopUi.T("Chat") + (unread > 0 ? " (" + unread + ")" : ""), unread > 0)) OpenPanel();
    Text.Font = font; Text.Anchor = anchor;
    return;
   }
   readMark = Received;
-  var r = new Rect(12f, bottom - PanelH, PanelW, PanelH);
+  var r = Home(PanelW, PanelH);
   Widgets.DrawBoxSolid(r, new Color(0.07f, 0.08f, 0.09f, 0.94f));
   GUI.color = new Color(1f, 1f, 1f, 0.25f); Widgets.DrawBox(r); GUI.color = Color.white;
   var inner = r.ContractedBy(8f);

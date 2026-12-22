@@ -35,6 +35,10 @@ internal static partial class MiniMap {
  /// <summary>Whether the minimap's own list of players is on the screen now.</summary>
  internal static bool ListsPlayers => Wanted && Settings.mmPlayers && !Settings.miniMapCollapsed && !Settings.miniMapBare && Session.Players.Count > 0;
 
+ /// <summary>What the chat stands beside: the minimap on the screen, or else the spot it is set to.</summary>
+ internal static Rect ChatAnchor => Wanted && panelRect.width > 0f ? panelRect
+  : new Rect(Mathf.Max(0f, UI.screenWidth - 260f - Settings.miniMapRight), Settings.miniMapTop, 260f, 0f);
+
  // ---- the picture of the ground ----
 
  static Texture2D? picture;
