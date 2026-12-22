@@ -137,12 +137,15 @@ static class GravEnginePlatformPatch {
 }
 
 /// <summary>The launch ritual remembers for one tick who can reach the ship. Its window fills that memory on the screen of
-/// the player who has it open, so it is forgotten after a read outside the shared simulation.</summary>
+/// the player who has it open, so the shared simulation forgets what the interface put there.</summary>
 [HarmonyPatch(typeof(RitualBehaviorWorker_GravshipLaunch), "CanReachGravship")]
 static class GravshipReachCachePatch {
  static readonly AccessTools.FieldRef<RitualBehaviorWorker_GravshipLaunch, int> cacheTick = AccessTools.FieldRefAccess<RitualBehaviorWorker_GravshipLaunch, int>("cacheTick");
- static void Postfix(RitualBehaviorWorker_GravshipLaunch __instance) {
-  if (Session.LockstepControllingClock && !Session.InSimulation) cacheTick(__instance) = -1;
+ static readonly HashSet<RitualBehaviorWorker_GravshipLaunch> filledByUi = new HashSet<RitualBehaviorWorker_GravshipLaunch>();
+ static void Prefix(RitualBehaviorWorker_GravshipLaunch __instance) {
+  if (!Session.LockstepControllingClock) return;
+  if (!Session.InSimulation) filledByUi.Add(__instance);
+  else if (filledByUi.Remove(__instance)) cacheTick(__instance) = -1;
  }
 }
 
