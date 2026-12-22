@@ -214,6 +214,14 @@ static class MonumentSketchRotationPatch {
  }
 }
 
+/// <summary>The quest's replacement of a destroyed monument copies the sketch as it stands, without its rotation.</summary>
+[HarmonyPatch(typeof(QuestPart_DropMonumentMarkerCopy), nameof(QuestPart_DropMonumentMarkerCopy.Notify_QuestSignalReceived))]
+static class MonumentCopyRotationPatch {
+ static void Prefix(Signal signal) {
+  if (Session.InSimulation && signal.args.TryGetArg("SUBJECT", out MonumentMarker marker)) marker.sketch.Rotate(marker.Rotation);
+ }
+}
+
 /// <summary>Installing a monument: the check of the place assumes the sketch already stands as the ghost does.</summary>
 [HarmonyPatch(typeof(PlaceWorker_MonumentMarker), nameof(PlaceWorker_MonumentMarker.AllowsPlacing))]
 static class MonumentPlacingRotationPatch {
