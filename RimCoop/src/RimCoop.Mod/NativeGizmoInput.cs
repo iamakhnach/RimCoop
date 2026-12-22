@@ -208,6 +208,13 @@ internal static class GizmoInput {
  internal static void Submit(Context ctx, Op op, int value = 0, string label = "", LocalTargetInfo? target = null) {
   var map = (EditAddress.Resolve(ctx.Owner) as Thing)?.MapHeld ?? (EditAddress.Resolve(ctx.Owner) as Zone)?.Map ?? Find.CurrentMap ?? Find.AnyPlayerHomeMap;
   string option = ctx.Key + "\u001f" + ctx.Occurrence + "\u001f" + ctx.Button + "\u001f" + label;
+  // A menu choice or a picked target of a button that acts on every selected object (band nodes tuned together, several
+  // trained animals sent to attack): the replay needs the same selection.
+  if ((op == Op.Option || op == Op.Target) && Find.Selector.NumSelected > 1) {
+   string selection = EncodeSelection(out bool whole);
+   if (!whole || option.Length + selection.Length > 7800) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return; }
+   option += "\u001f" + selection;
+  }
   int tx = 0, tz = 0, thing = 0;
   if (target is LocalTargetInfo t) { if (t.HasThing) thing = t.Thing.thingIDNumber; else { tx = t.Cell.x; tz = t.Cell.z; } }
   Session.SubmitLockstep(ActionKind.Gizmo, (int)op, tx, tz, value: value, def: ctx.Owner, target: thing, mapId: map?.uniqueID.ToString() ?? "", option: option);
@@ -227,7 +234,7 @@ internal static class GizmoInput {
   if (parts.Length < 4) return "Invalid button";
   // Buttons are built and pressed with the same selection on every peer: some read it while being
   // built (the growing zone's plant button), and each player has their own selection.
-  string selection = (Op)c.Pawn == Op.Press && parts[3].StartsWith(SelectionTag, StringComparison.Ordinal) ? parts[3].Substring(SelectionTag.Length) : c.Def;
+  string selection = (Op)c.Pawn == Op.Press && parts[3].StartsWith(SelectionTag, StringComparison.Ordinal) ? parts[3].Substring(SelectionTag.Length) : parts.Length > 4 ? parts[4] : c.Def;
   string? result = null;
   // A world object builds some buttons (the caravan's "set up camp", split, settle) only while it is the one selected
   // object of the player's world map, and each player has their own world selection: select it for the replay.
