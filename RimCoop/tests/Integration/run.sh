@@ -638,6 +638,7 @@ score_gravship() {
 main() {
 	local soak="" mode=""
 	if [[ "${1:-}" == "--ui" ]]; then mode="ui"; shift; fi
+	if [[ "${1:-}" == "--looks" ]]; then mode="looks"; shift; fi
 	if [[ "${1:-}" == "--setup" ]]; then mode="setup"; shift; fi
 	if [[ "${1:-}" == "--chareditor-edit" ]]; then mode="chareditoredit"; shift; export QA_MODS="${QA_MODS:-brrainz.harmony void.charactereditor}"; fi
 	if [[ "${1:-}" == "--takeover" ]]; then mode="takeover"; shift; fi
@@ -786,6 +787,25 @@ WRAP
 		ls "$run"/*.png 2>/dev/null | sed 's|.*/|  |'
 		echo "Logs: $run"
 		exit 0
+	fi
+
+	# --looks: a co-op game of two; the guest, whose window is on top, saves pictures of the minimap, the console
+	# and the map preview (tests/Integration/UI/LookShots.cs) into the run folder.
+	if [[ "$mode" == "looks" ]]; then
+		check_game_slot 0 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/host" -logFile "$run/host.log" -quicktest -rimcoopautohost > /dev/null 2>&1 &
+		local lh=$!; PIDS+=("$lh"); disown "$lh"
+		wait_for "$run/host.log" 'autohost listening' 300 "$lh" || { echo "RESULT: FAIL (host did not start hosting, see $run/host.log)"; exit 1; }
+		check_game_slot 1 || exit 1
+		"$bin" "${window[@]}" -savedatafolder="$profiles/guest" -logFile "$run/guest.log" -rimcoopautoclient=127.0.0.1:$PORT:$CODE "-rimcoopqalooks=$run/looks" > /dev/null 2>&1 &
+		local lg=$!; PIDS+=("$lg"); disown "$lg"
+		wait_for "$run/guest.log" '\[RimCoop QA LOOKS DONE\]' 600 "$lg"; local lw=$?
+		cleanup
+		ls "$run"/looks/*.png 2>/dev/null | sed 's|.*/|  |'
+		echo "Logs: $run"
+		(( lw == 0 )) || { echo "RESULT: FAIL (the pictures were not taken)"; exit 1; }
+		(( $(ls "$run"/looks/*.png 2>/dev/null | wc -l) == 5 )) || { echo "RESULT: FAIL (pictures missing: the guest's window was hidden or minimised)"; exit 1; }
+		echo "RESULT: PASS (looks)"; exit 0
 	fi
 
 	if [[ "$mode" == "gravship" ]]; then

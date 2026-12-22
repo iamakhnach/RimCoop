@@ -1,0 +1,67 @@
+#if RIMCOOP_QA
+using System.Collections.Generic;
+using System.IO;
+using HarmonyLib;
+using LudeonTK;
+using RimWorld;
+using RimWorld.Planet;
+using UnityEngine;
+using Verse;
+
+namespace RimCoop {
+/// <summary>
+/// -rimcoopqalooks=&lt;folder&gt; (run.sh --looks, on the guest): in a running co-op game saves pictures of the
+/// minimap in both themes, the console in both themes and the map preview window. Ends with "[RimCoop QA LOOKS DONE]".
+/// </summary>
+[HarmonyPatch(typeof(Root), "Update")]
+static class LookShots {
+ static int step;
+ static float at;
+
+ static void Postfix() {
+  if (step > 20 || !GenCommandLine.TryGetCommandLineArg("rimcoopqalooks", out string folder)) return;
+  if (!CoopChat.Active || Find.CurrentMap == null) return;
+  float now = Time.realtimeSinceStartup;
+  if (at == 0f) { at = now + 25f; return; }
+  if (now < at) return;
+  at = now + 4f;
+  var settings = RimCoopSettings.Current;
+  void Shot(string name) {
+   Directory.CreateDirectory(folder);
+   ScreenCapture.CaptureScreenshot(Path.Combine(folder, name + ".png"));
+   Log.Message("[RimCoop QA LOOKS] " + name);
+  }
+  switch (step++) {
+   case 0: CloseAll(); settings.showMiniMap = true; settings.miniMapTheme = 0; break;
+   case 1: Shot("1-minimap-classic"); break;
+   case 2: settings.miniMapTheme = 1; break;
+   case 3: Shot("2-minimap-tactical"); break;
+   case 4:
+    Log.Message("[RimCoop] QA: an ordinary line of the console");
+    Log.Warning("[RimCoop] QA: a sample warning");
+    Log.Error("[RimCoop] QA: a sample error, nothing is wrong");
+    settings.prettyConsole = true; settings.consoleTheme = 0;
+    CloseAll(); Find.WindowStack.Add(new EditWindow_Log()); break;
+   case 5: Shot("3-console-game"); break;
+   case 6: settings.consoleTheme = 1; break;
+   case 7: Shot("4-console-themed"); break;
+   case 8: {
+    CloseAll();
+    var near = new List<PlanetTile>();
+    Find.WorldGrid.GetTileNeighbors(Find.CurrentMap.Tile, near);
+    var tile = near.Find(t => !Find.WorldGrid[t].PrimaryBiome.impassable && !MapReroll.HasMap(t));
+    Find.WindowStack.Add(new TilePreviewWindow(tile));
+    at = now + 10f; break;
+   }
+   case 9: Shot("5-map-preview"); break;
+   case 10: CloseAll(); Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
+  }
+ }
+
+ static void CloseAll() {
+  foreach (var w in new List<Window>(Find.WindowStack.Windows))
+   if (w.layer == WindowLayer.Dialog || w is EditWindow) w.Close(false);
+ }
+}
+}
+#endif
