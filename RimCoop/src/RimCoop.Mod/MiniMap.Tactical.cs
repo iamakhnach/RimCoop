@@ -14,7 +14,7 @@ namespace RimCoop {
 internal static partial class MiniMap {
  internal const int Classic = 0, TacticalTheme = 1;
  internal static readonly string[] Themes = { "Classic", "Tactical" };
- static bool Tactical => Settings.miniMapTheme == TacticalTheme;
+ internal static bool Tactical => Settings.miniMapTheme == TacticalTheme;
 
  // The colours of the mod window.
  static readonly Color Slate = ModTheme.Back, SlateEdge = ModTheme.Hover, SlateCard = ModTheme.Card, SlateHover = ModTheme.Hover,

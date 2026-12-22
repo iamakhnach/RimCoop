@@ -179,8 +179,8 @@ internal static class CoopChat {
    float wide = Mathf.Min(width, Text.CalcSize(l.Author + "  " + l.Text).x + 28f);
    // Toward the minimap: the lines hug it, whichever side of it they stand on.
    var rect = new Rect(home.x < MiniMap.ChatAnchor.x ? home.xMax - wide : home.x, y, wide, heights[i]);
-   GUI.color = new Color(0.06f, 0.07f, 0.08f, 0.78f * alpha);
-   GUI.DrawTexture(rect, BaseContent.WhiteTex);
+   if (MiniMap.Tactical) { var back = ModTheme.Back; GUI.color = Color.white; ModTheme.Rounded(rect, new Color(back.r, back.g, back.b, 0.9f * alpha), 6f); }
+   else { GUI.color = new Color(0.06f, 0.07f, 0.08f, 0.78f * alpha); GUI.DrawTexture(rect, BaseContent.WhiteTex); }
    var color = ChatUi.ColorOf(l.Author, l.Mine);
    GUI.color = new Color(color.r, color.g, color.b, alpha);
    GUI.DrawTexture(new Rect(rect.x, rect.y, 3f, rect.height), BaseContent.WhiteTex);
@@ -235,18 +235,27 @@ internal static class CoopChat {
   }
   readMark = Received;
   var r = Home(PanelW, PanelH);
-  Widgets.DrawBoxSolid(r, new Color(0.07f, 0.08f, 0.09f, 0.94f));
-  GUI.color = new Color(1f, 1f, 1f, 0.25f); Widgets.DrawBox(r); GUI.color = Color.white;
+  bool firm = MiniMap.Tactical;
+  if (firm) {
+   ModTheme.Rounded(r.ExpandedBy(1f), ModTheme.Hover, 11f);
+   ModTheme.Rounded(r, ModTheme.Back, 10f);
+  } else {
+   Widgets.DrawBoxSolid(r, Widgets.WindowBGFillColor);
+   GUI.color = new Color(1f, 1f, 1f, 0.25f); Widgets.DrawBox(r); GUI.color = Color.white;
+  }
   var inner = r.ContractedBy(8f);
-  GUI.color = CoopUi.Accent;
-  Widgets.Label(new Rect(inner.x, inner.y, inner.width - 90f, 24f), CoopUi.T("Chat"));
+  GUI.color = firm ? ModTheme.Text : CoopUi.Accent;
+  Widgets.Label(new Rect(inner.x + (firm ? 4f : 0f), inner.y + 2f, inner.width - 100f, 24f), CoopUi.T("Chat"));
   GUI.color = Color.white;
-  if (Widgets.ButtonText(new Rect(inner.xMax - 84f, inner.y, 84f, 24f), CoopUi.T("ChatHide"))) { ClosePanel(); Text.Font = font; Text.Anchor = anchor; return; }
+  var hide = new Rect(inner.xMax - 90f, inner.y, 90f, 26f);
+  if (firm ? MiniMap.ThemeButton(hide, CoopUi.T("ChatHide"), false) : ModTheme.ClassicButton(hide, CoopUi.T("ChatHide"), false)) { ClosePanel(); Text.Font = font; Text.Anchor = anchor; return; }
   var inputRow = new Rect(inner.x, inner.yMax - 30f, inner.width, 30f);
   var list = new Rect(inner.x, inner.y + 30f, inner.width, inputRow.y - inner.y - 36f);
   shown.Clear();
   foreach (var l in lines) shown.Add(new ChatUi.Message { Author = l.Author, Text = l.Text, Clock = l.Clock, Mine = l.Mine });
-  ChatUi.History(list, shown, ref scroll, ref follow, ref seen, Received.ToString());
+  ChatUi.Firm = firm;
+  try { ChatUi.History(list, shown, ref scroll, ref follow, ref seen, Received.ToString()); }
+  finally { ChatUi.Firm = false; }
 
   bool focused = GUI.GetNameOfFocusedControl() == InputName;
   bool key = ev.type == EventType.KeyDown;
@@ -260,10 +269,19 @@ internal static class CoopChat {
   }
   if (send) ev.Use();
   GUI.SetNextControlName(InputName);
-  string typed = Widgets.TextField(new Rect(inputRow.x, inputRow.y, inputRow.width - 98f, inputRow.height), input, MaxLength);
+  var field = new Rect(inputRow.x, inputRow.y, inputRow.width - 98f, inputRow.height);
+  string typed;
+  if (firm) {
+   ModTheme.Rounded(field, ModTheme.Head, 5f);
+   var style = new GUIStyle(Text.CurTextFieldStyle);
+   foreach (var state in new[] { style.normal, style.hover, style.focused, style.active }) { state.background = null; state.textColor = ModTheme.Text; }
+   typed = GUI.TextField(field, input, MaxLength, style);
+  } else typed = Widgets.TextField(field, input, MaxLength);
   if (typed != input) { input = typed; recall = -1; }
   if (focusNext) { GUI.FocusControl(InputName); focusNext = false; }
-  if (CoopUi.PrimaryButton(new Rect(inputRow.xMax - 92f, inputRow.y, 92f, inputRow.height), "RimCoop.ChatSend".Translate(), input.Trim().Length > 0) || send) {
+  var sendAt = new Rect(inputRow.xMax - 92f, inputRow.y, 92f, inputRow.height);
+  bool ready = input.Trim().Length > 0;
+  if ((firm ? MiniMap.ThemeButton(sendAt, "RimCoop.ChatSend".Translate(), ready) : CoopUi.PrimaryButton(sendAt, "RimCoop.ChatSend".Translate(), ready)) || send) {
    if (input.Trim().Length > 0) { Send(input); input = ""; recall = -1; follow = true; focusNext = true; }
   }
   // The panel is not a window: keep its clicks away from the map under it.

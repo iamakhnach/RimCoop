@@ -24,6 +24,11 @@ internal static class ChatUi {
   return Palette[sum % Palette.Length];
  }
 
+ /// <summary>Set while a chat in the RimCoop style draws: rounded cards on a dark ground.</summary>
+ internal static bool Firm;
+
+ static void Ground(Rect r, Color color) { if (Firm) ModTheme.Rounded(r, color, 6f); else Widgets.DrawBoxSolid(r, color); }
+
  const float Stripe = 3f, PadX = 10f, PadY = 5f, Head = 20f, ClockW = 42f, Indent = 22f;
 
  static bool Starts(IList<Message> m, int i) => i == 0 || m[i - 1].Author != m[i].Author || m[i - 1].Mine != m[i].Mine;
@@ -35,7 +40,7 @@ internal static class ChatUi {
  internal static void History(Rect r, IList<Message> messages, ref Vector2 scroll, ref bool follow, ref string seen, string stamp) {
   var font = Text.Font; var anchor = Text.Anchor; var wrap = Text.WordWrap;
   Text.Font = GameFont.Small; Text.Anchor = TextAnchor.UpperLeft; Text.WordWrap = true;
-  Widgets.DrawBoxSolid(r, new Color(0f, 0f, 0f, 0.28f));
+  Ground(r, Firm ? ModTheme.Head : new Color(0f, 0f, 0f, 0.28f));
   var area = r.ContractedBy(5f);
   float width = area.width - 16f;
   var heights = new float[messages.Count];
@@ -62,7 +67,7 @@ internal static class ChatUi {
    if (row.yMax < scroll.y || row.y > scroll.y + area.height) continue;
    var m = messages[i];
    var color = ColorOf(m.Author, m.Mine);
-   Widgets.DrawBoxSolid(row, m.Mine ? new Color(color.r, color.g, color.b, 0.13f) : new Color(1f, 1f, 1f, 0.055f));
+   Ground(row, Firm ? ModTheme.Card : m.Mine ? new Color(color.r, color.g, color.b, 0.13f) : new Color(1f, 1f, 1f, 0.055f));
    Widgets.DrawBoxSolid(new Rect(row.x, row.y, Stripe, row.height), color);
    float x = row.x + Stripe + PadX, inner = row.width - Stripe - 2f * PadX, top = row.y + PadY;
    if (m.Clock.Length > 0) {
