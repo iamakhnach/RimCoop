@@ -799,6 +799,8 @@ internal static class EditWatch {
     // "Paused, enough fish" follows from the settings and the stock: every peer works it out at this tick.
     if (root is Zone_Fishing fishing) fishing.RecheckPausedDueToResourceCount();
     if (root is Pawn_PsychicEntropyTracker entropy) PsyfocusGizmo.Refresh(entropy);
+    // The architect's style choice: the remembered styles of things are dropped for everyone, not only for who chose.
+    if (root is IdeoManager) ArchitectStyles.Forget();
     return null;
    }
    case Op.Rename: {

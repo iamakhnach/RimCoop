@@ -167,4 +167,22 @@ static class BuildingDemandCacheUiIsolation {
   return false;
  }
 }
+
+/// <summary>
+/// The architect's style choice without ideoligions (classic mode). Its window also dropped the remembered styles of things,
+/// on the chooser's computer only and before the choice was shared. That now happens when the shared edit is applied.
+/// </summary>
+[HarmonyPatch]
+static class ArchitectStyles {
+ static MethodBase TargetMethod() => AccessTools.Method(typeof(Dialog_StyleSelection), "ClearCaches");
+ static bool Prefix() => !OutsideSimulation.Now;
+
+ internal static void Forget() {
+  var ideo = Faction.OfPlayer?.ideos?.PrimaryIdeo;
+  if (ideo == null) return;
+  ideo.style.ResetStylesForThingDef();
+  ideo.RecachePossibleBuildables();
+  foreach (var category in DefDatabase<DesignationCategoryDef>.AllDefs) category.DirtyCache();
+ }
+}
 }
