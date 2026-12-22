@@ -28,7 +28,7 @@ internal static class TheNewsSupport {
   "TryRequestVerify", "TryRequestBriefing", "TryRequestCeasefire", "TryRequestSanctionsRelief", "TryRequestTradeCorridorStatus",
   "TrySupportRegime", "TryJamBroadcast", "TryExposePropaganda", "TryRequestCredibilityChallenge", "TryIssueColonyAdvisory",
   "TryDecodeNumbersFeed", "AddDefaultSubscriptionsIfMissing", "CreateNewSubscription", "DeleteSubscription",
-  "ResetSubscriptionsToDefaults", "MarkViewed", "SetStoryDismissed", "SetThreadPinned", "RestoreAllDismissed",
+  "ResetSubscriptionsToDefaults", "MarkViewed", "SetStoryDismissed", "SetThreadPinned", "RestoreAllDismissed", "CycleColonyInformationPosture",
  };
 
  static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
@@ -216,5 +216,73 @@ static class TheNewsSubscriptionPatch {
  static MethodBase TargetMethod() => TheNewsSupport.Contents!;
  static void Prefix(object __instance) => TheNewsSupport.Watch(__instance);
  static void Postfix(object __instance) => TheNewsSupport.Watch(__instance);
+}
+
+/// <summary>
+/// The News fills some of its data on first use, and its windows are often the first: a faction's leader persona
+/// (drawn with another random stream inside the simulation), its capital and tech tier. In co-op the simulation
+/// prepares them for every faction, so a window finds them ready and writes nothing on one computer only.
+/// </summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsPrewarmPatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static readonly MethodInfo?[] getters = new[] { "GetLeaderPersona", "GetFactionCapitalTile", "GetFactionTechTier", "GetFactionReputation", "GetFactionPowerScore" }
+  .Select(n => component == null ? null : AccessTools.DeclaredMethod(component, n, new[] { typeof(Faction) })).ToArray();
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "WorldComponentTick");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static void Postfix(object __instance) {
+  if (!Session.LockstepControllingClock || Find.TickManager.TicksGame % 15 != 0) return;
+  try {
+   foreach (var faction in Find.FactionManager.AllFactionsListForReading) {
+    if (faction == null || faction.IsPlayer || faction.def.hidden || faction.defeated) continue;
+    foreach (var getter in getters) getter?.Invoke(__instance, new object[] { faction });
+   }
+  } catch (Exception e) { Log.ErrorOnce("[RimCoop] Could not prepare The News faction data: " + (e.InnerException?.Message ?? e.Message), 0x52434D15); }
+ }
+}
+
+/// <summary>The colony standing is recomputed every 2500 ticks and the news generator reads it: a window must not
+/// restart that period on one computer. It reads the simulation's value; before there is one it computes its own
+/// and leaves the period unstarted.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsStandingPatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static readonly FieldInfo? tick = component == null ? null : AccessTools.Field(component, "_standingCacheTick");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "EnsureStandingCache");
+ static bool Prepare() => Target != null && tick != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object __instance, out bool __state) {
+  __state = false;
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  if ((int)tick!.GetValue(__instance) >= 0) return false;
+  __state = true;
+  return true;
+ }
+ static void Postfix(object __instance, bool __state) { if (__state) tick!.SetValue(__instance, -1); }
+}
+
+/// <summary>The radio reception cache is read by the news generator and by colonists' thoughts; the same rule.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsReceptionInterfacePatch {
+ static readonly Type? utility = AccessTools.TypeByName("TheNews.TN_ReceptionUtility");
+ static readonly FieldInfo? next = utility == null ? null : AccessTools.Field(utility, "_nextCheckTickGame");
+ static MethodInfo? Target => utility == null ? null : AccessTools.DeclaredMethod(utility, "RefreshCacheIfNeeded");
+ static bool Prepare() => Target != null && next != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(out bool __state) {
+  __state = false;
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  if ((int)next!.GetValue(null) >= 0) return false;
+  __state = true;
+  return true;
+ }
+ static void Postfix(bool __state) { if (__state) next!.SetValue(null, -1); }
 }
 }
