@@ -84,7 +84,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
   if (ModSupport.Active(SaveOurShipSupport.PackageId)) { SaveOurShipSupport.Register(); SaveOurShipMove.Register(); }
   if (ModSupport.Active(CombatExtendedSupport.PackageId)) { CombatExtendedSupport.Register(); CombatExtendedArtillery.Register(); }
-  if (ModSupport.Active(ModFixes.VehicleFramework)) { VehicleTargeting.Register(); VehicleWindows.Register(); }
+  if (ModSupport.Active(ModFixes.VehicleFramework)) { VehicleTargeting.Register(); VehicleWindows.Register(); VehicleControls.Register(); }
   if (ModSupport.Active(FortifiedSupport.PackageId)) FortifiedSupport.Register();
   if (ModSupport.Active(AncotSupport.PackageId)) AncotLandingSupport.Register();
   if (ModSupport.Active(BorgSupport.PackageId)) BorgSupport.Register();
