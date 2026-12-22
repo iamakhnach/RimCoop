@@ -99,6 +99,7 @@ internal static class AbilityInput {
   var def = DefDatabase<AbilityDef>.GetNamedSilentFail(parts[0]);
   var ability = def == null ? null : pawn.abilities?.AllAbilitiesForReading.FirstOrDefault(a => a.def == def);
   if (ability == null) return "This ability is no longer available";
+  if (RitualSync.CalledOff(pawn, ability)) return null;
   var can = ability.CanCast;
   if (!can.Accepted) return can.Reason.NullOrEmpty() ? "This ability cannot be used now" : can.Reason;
   Replaying = true;

@@ -82,6 +82,9 @@ internal static class CallSync {
   ("RimCoop.SharedCalls", nameof(SharedCalls.Push), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.OrderMonolith), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.ChangeHeater), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.DyeOutfit), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SetLook), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.StartBiosculpting), null),
  };
 
  static Dictionary<MethodBase, MethodInfo>? baseOf;
@@ -313,6 +316,16 @@ internal static class RitualSync {
   return true;
  }
 
+ // Rituals begun with an ability (a speech, a trial, a conversion) send the use of the ability right after the ritual. When the
+ // ritual could not start, the ability is not used either, or its cooldown would begin for nothing.
+ static readonly Dictionary<int, int> calledOff = new Dictionary<int, int>();
+ internal static bool CalledOff(Pawn pawn, Ability ability) {
+  if (!calledOff.TryGetValue(pawn.thingIDNumber, out int tick) || !(ability.comps?.Any(x => x is CompAbilityEffect_StartRitual) ?? false)) return false;
+  calledOff.Remove(pawn.thingIDNumber);
+  int passed = Find.TickManager.TicksGame - tick;
+  return passed >= 0 && passed < 120;
+ }
+
  internal static string? Apply(Intent c) {
   var p = (c.Option ?? "").Split('\u001e');
   if (p.Length != 13) return "Invalid value";
@@ -349,7 +362,9 @@ internal static class RitualSync {
    int before = map.lordManager.lords.Count;
    ritual.behavior!.TryExecuteOn(target, organizer, ritual, obligation, assignments, p[4] == "1");
    // The game refuses quietly when the ritual cannot start here (wrong target, nobody can take part).
-   return map.lordManager.lords.Count > before ? null : "This ritual could not start";
+   if (map.lordManager.lords.Count > before) return null;
+   if (organizer != null) calledOff[organizer.thingIDNumber] = Find.TickManager.TicksGame;
+   return "This ritual could not start";
   }
   finally { Replaying = false; }
  }

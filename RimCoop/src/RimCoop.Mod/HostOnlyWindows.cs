@@ -50,6 +50,7 @@ internal static class HostOnlyWindows {
 
  internal static bool AnyOpen {
   get {
+   if (MoveColonyResyncPatch.Choosing) return true;
    if (open.Count == 0) return false;
    open.RemoveAll(w => !Find.WindowStack.IsOpen(w));
    return open.Count > 0;
@@ -72,6 +73,7 @@ internal static class HostOnlyWindows {
   }
   if (Session.LockstepControllingClock && Current.ProgramState == ProgramState.Playing && window.GetType().FullName == MoveColonyWindow) {
    if (!Session.Hosting) { Session.Notify(CoopUi.T("HostOnly.MoveColony")); return false; }
+   MoveColonyResyncPatch.Begin();
    Log.Message("[RimCoop] Host opened " + window.GetType().Name + ": everyone continues from the host's game once the new map is made.");
    return true;
   }

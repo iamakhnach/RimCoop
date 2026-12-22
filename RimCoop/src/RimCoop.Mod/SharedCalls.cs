@@ -110,6 +110,33 @@ internal static class SharedCalls {
 
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ChangeHeater(Comp_AtmosphericHeater heater, float offset) => AtmosphericHeaterButtonPatch.Change(heater, offset);
+
+ /// <param name="now">The developer's window dyes at once; the station leaves the wish for the pawn to carry out.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DyeOutfit(Pawn pawn, List<Apparel> apparel, List<UnityEngine.Color> colors, bool now) {
+  for (int i = 0; i < apparel.Count; i++) {
+   if (!now) { apparel[i].DesiredColor = colors[i]; continue; }
+   apparel[i].DrawColor = colors[i];
+   apparel[i].Notify_ColorChanged();
+   apparel[i].DesiredColor = null;
+  }
+  pawn.mindState.Notify_OutfitChanged();
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void SetLook(Pawn pawn, HairDef? hair, BeardDef? beard, TattooDef? face, TattooDef? body, BodyTypeDef? bodyType, HeadTypeDef? head, bool ownSkin, UnityEngine.Color skin) {
+  pawn.story.hairDef = hair; pawn.style.beardDef = beard; pawn.style.FaceTattoo = face; pawn.style.BodyTattoo = body;
+  pawn.story.bodyType = bodyType; pawn.story.headType = head;
+  pawn.story.skinColorOverride = ownSkin ? skin : (UnityEngine.Color?)null;
+  pawn.style.Notify_StyleItemChanged();
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void StartBiosculpting(CompBiosculpterPod pod, Pawn hauler, Pawn biosculptee, string cycle, bool carry) {
+  var chosen = pod.GetCycle(cycle);
+  if (chosen == null || !pod.parent.Spawned || !hauler.Spawned || !biosculptee.Spawned || pod.CannotUseNowReason() != null) throw new Refused("This choice is no longer available");
+  pod.PrepareCycleJob(hauler, biosculptee, chosen, carry ? pod.MakeCarryToBiosculpterJob(biosculptee) : pod.EnterBiosculpterJob());
+ }
 }
 
 [HarmonyPatch(typeof(SettleInEmptyTileUtility), nameof(SettleInEmptyTileUtility.Settle))]

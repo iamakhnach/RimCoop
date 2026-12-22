@@ -80,6 +80,8 @@ internal static class DialogSync {
   if (window is Dialog_Trade trade) { SharedTrade.Opened(commanded ? Session.CurrentCommandScope : null, trade); return true; }
   if (SimBoxes.Handles(window)) return SimBoxes.OnSimWindow(window);
   if (commanded) return forIssuer;
+  // A pawn came to the styling station: the window is for the player who sent it there.
+  if (window is Dialog_StylingStation styling) return Session.IsLocalCommander(StylingPreviewPatch.PawnOf(styling));
   if (window is Dialog_GiveName give) { Decisions.AddPending(give, "name:" + give.GetType().FullName, NameLabel(give)); return false; }
   if (window is Dialog_NamePawn namePawn) {
    var pawn = PawnNamePatch.PawnOf(namePawn);
