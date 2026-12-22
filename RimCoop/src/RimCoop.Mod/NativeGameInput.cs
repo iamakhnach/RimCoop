@@ -66,14 +66,21 @@ static class NativeMoveInputPatch {
  static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_JobTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
  // RimWorld 1.6: TryTakeOrderedJob(Job job, JobTag? tag, bool requestQueueing). Resolve by name and first parameter.
  static MethodBase TargetMethod()=>AccessTools.GetDeclaredMethods(typeof(Pawn_JobTracker)).FirstOrDefault(m=>m.Name=="TryTakeOrderedJob"&&m.GetParameters().Length>0&&m.GetParameters()[0].ParameterType==typeof(Job));
- static bool Prefix(Pawn_JobTracker __instance,Job __0,JobTag? __1,bool __2){
+ static bool Prefix(Pawn_JobTracker __instance,Job __0,JobTag? __1,bool __2,ref bool __result){
   // TryTakeOrderedJob marks the job player-forced itself, so any job ordered from this player's input counts.
   if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||Session.InSimulation||JobSync.Replaying>0||__0==null||!NativeInputEvent.IsPlayerMouse())return true;
   var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn==null)return true;
   if(!HostOrders.Controllable(pawn)){Session.Notify("This pawn cannot receive synchronized player orders");return false;}
   // A guest must never execute a player order locally and then execute it a
   // second time on the host. Forward the supported order and suppress local AI.
-  if(pawn.Drafted&&__0.def==JobDefOf.Goto&&__0.targetA.Cell.IsValid){Session.SendNativeMove(pawn.thingIDNumber,__0.targetA.Cell.x,__0.targetA.Cell.z,NativeInputEvent.MapOf(pawn));return false;}
+  // A move to an exit cell carries "leave the map" on the job itself: the whole job is sent then.
+  if(pawn.Drafted&&__0.def==JobDefOf.Goto&&__0.targetA.Cell.IsValid){
+   // Accepted, as far as this screen knows: the game shows its "go here" mark only then.
+   __result=true;
+   if(__0.exitMapOnArrival)JobSync.Capture(pawn,__0,__1,__2);
+   else Session.SendNativeMove(pawn.thingIDNumber,__0.targetA.Cell.x,__0.targetA.Cell.z,NativeInputEvent.MapOf(pawn));
+   return false;
+  }
   if(pawn.Drafted&&(__0.def==JobDefOf.AttackMelee||__0.def==JobDefOf.AttackStatic)){var target=__0.targetA.Thing;if(target!=null&&target.thingIDNumber>0){int mode=__0.def==JobDefOf.AttackStatic?2:target is Pawn victim&&victim.Downed&&__0.killIncappedTarget?3:1;Session.SendNativeAttack(pawn.thingIDNumber,target.thingIDNumber,mode,NativeInputEvent.MapOf(pawn));return false;}}
   JobSync.Capture(pawn,__0,__1,__2);
   return false;
