@@ -510,6 +510,16 @@ namespace RimCoop {
 /// same worker and runs it at the same tick.
 /// </summary>
 internal static class PermitSync {
+ // The values of this player's cursor, as they stood when it opened.
+ static readonly Dictionary<RoyalTitlePermitWorker_Targeted, List<(FieldInfo field, object value)>> aimed = new Dictionary<RoyalTitlePermitWorker_Targeted, List<(FieldInfo, object)>>();
+
+ /// <summary>The worker is one object per permit, and another player choosing the same permit writes their pawn into
+ /// it on every computer: the cursor open here keeps the values it was opened with.</summary>
+ internal static void CursorOpened(RoyalTitlePermitWorker_Targeted worker) {
+  if (!SharedAim.ForAnotherPlayer) aimed[worker] = State(worker.GetType()).Select(f => (f, f.GetValue(worker))).ToList();
+  else if (ReferenceEquals(Find.Targeter.targetingSource, worker) && aimed.TryGetValue(worker, out var mine))
+   foreach (var (field, value) in mine) field.SetValue(worker, value);
+ }
  internal static int Replaying;
 
  static IEnumerable<FieldInfo> State(Type type) {
