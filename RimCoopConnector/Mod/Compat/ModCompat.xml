@@ -338,8 +338,8 @@
   </mod>
   <mod packageId="dubwise.dubsmintmenus" steamId="1446523594" status="Limited">
     <name>Dubs Mint Menus</name>
-    <note lang="Russian">Отдельной поддержки в RimCoop Connector нет (Multiplayer Compatibility не нужна). Кнопки и окна идут через общие перехваты RimCoop, возможен рассинхрон. В кооп-игре не проверялось.</note>
-    <note lang="English">No dedicated support in RimCoop Connector (Multiplayer Compatibility is not needed). Buttons and windows go through RimCoop's general interception; a desync is possible. Not tested in a co-op game.</note>
+    <note lang="Russian">Выбор и очередь исследований в окне мода и кнопка «Off» окна энергосети синхронизированы (RimCoop Connector). Остальные окна идут через общие перехваты. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Research choice and queue in the mod's window and the "Off" button of the power window are synchronized (RimCoop Connector). Other windows go through the general interception. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="juanlopez2008.lightsout" steamId="2584269293" status="CodeOnly">
     <name>LightsOut</name>

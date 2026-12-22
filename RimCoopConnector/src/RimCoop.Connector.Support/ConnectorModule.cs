@@ -72,6 +72,7 @@ public static class ConnectorModule {
   ModWaveWindows.Register();
   ModMoreActions.Register();
   if (ModSupport.Active(QuickUnloadSupport.PackageId) && QuickUnloadSupport.Available) { QuickUnloadSupport.Register(); Log.Message("[RimCoop] Co-op support for Inventory Management enabled."); }
+  if (ModSupport.Active(DubsMintMenusSupport.PackageId)) DubsMintMenusSupport.Register();
  }
 
  static IEnumerable<KeyValuePair<string, string>> SharedSettings() {
