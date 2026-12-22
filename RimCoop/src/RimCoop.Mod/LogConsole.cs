@@ -25,8 +25,17 @@ static class LogConsolePatch {
 
  // The window draws its background and close button through this; the game's own unless the mod's theme is on.
  static void Frame(Window window) {
-  if (Drawing?.GetValue(window) is IWindowDrawing game && game is not ModFrame)
+  if (Drawing?.GetValue(window) is IWindowDrawing game && game is not ModFrame) {
    Drawing.SetValue(window, new ModFrame(game, () => failed || !RimCoopSettings.Current.prettyConsole || LogConsole.GameTheme));
+   Enlarge(window);
+  }
+ }
+
+ // The game opens the log small for these columns and buttons; once per window, so the player's own resize stays.
+ static void Enlarge(Window window) {
+  var r = window.windowRect;
+  float width = Mathf.Max(r.width, Mathf.Min(1280f, UI.screenWidth * 0.72f)), height = Mathf.Max(r.height, UI.screenHeight * 0.75f);
+  window.windowRect = new Rect((UI.screenWidth - width) / 2f, (UI.screenHeight - height) / 2f, width, height).Rounded();
  }
 
  static bool Prefix(EditWindow_Log __instance, Rect inRect) {
@@ -64,6 +73,18 @@ internal static class LogConsole {
  internal static bool GameTheme => RimCoopSettings.Current.consoleTheme == 0;
  // RimWorld's tiny font breaks up at an interface scale below 1: the RimCoop style writes in the small one.
  static GameFont Fine => GameTheme ? GameFont.Tiny : GameFont.Small;
+ // Buttons of the RimCoop style are taller and lettered larger than the game's.
+ static float H => GameTheme ? 28f : 36f;
+ const int ButtonFont = 17;
+ static float ButtonTextWidth(string label) {
+  var font = Text.Font;
+  Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
+  var style = Text.CurFontStyle; int size = style.fontSize;
+  if (!GameTheme) style.fontSize = ButtonFont;
+  float width = Text.CalcSize(label).x;
+  style.fontSize = size; Text.Font = font;
+  return width;
+ }
  static Color Ink => GameTheme ? Color.white : ModTheme.Text;
  static Color Accent => GameTheme ? CoopUi.Accent : ModTheme.Amber;
  static Color Subtle => GameTheme ? CoopUi.Subtle : ModTheme.Muted;
@@ -94,64 +115,65 @@ internal static class LogConsole {
   rect.yMin += 54f;
 
   // The toolbar card: what is shown on the first line, what can be done on the second.
-  var bar = new Rect(rect.x, rect.y, rect.width, 84f);
+  var bar = new Rect(rect.x, rect.y, rect.width, 2f * H + 28f);
   Card(bar, ModTheme.Panel);
   float x = bar.x + 8f, y = bar.y + 10f, right = bar.xMax - 8f;
   if (Chip(ref x, y, T("Log.Info") + "  " + infos, showMessages(), InfoColor)) showMessages() = !showMessages();
   if (Chip(ref x, y, T("Log.Warnings") + "  " + warns, showWarnings(), WarnColor)) showWarnings() = !showWarnings();
   if (Chip(ref x, y, T("Log.Errors") + "  " + errors, showErrors(), ErrorColor)) showErrors() = !showErrors();
   if (Chip(ref x, y, T("Log.OnlyRimCoop"), onlyRimCoop, Accent)) onlyRimCoop = !onlyRimCoop;
-  var box = new Rect(x + 6f, y, Mathf.Max(80f, right - x - 6f - (search.Length > 0 ? 30f : 0f)), 28f);
+  var box = new Rect(x + 6f, y, Mathf.Max(80f, right - x - 6f - (search.Length > 0 ? H + 2f : 0f)), H);
   Text.Font = GameFont.Small;
   search = SearchField(box, search);
   if (search.Length == 0) {
    GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
    Widgets.Label(new Rect(box.x + 8f, box.y, box.width - 8f, box.height), T("Log.Search"));
    Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-  } else { float cx = box.xMax + 4f; if (Chip(ref cx, y, "×", false, Accent, 26f, action: true)) { search = ""; GUI.FocusControl(null); } }
+  } else { float cx = box.xMax + 4f; if (Chip(ref cx, y, "×", false, Accent, H - 2f, action: true)) { search = ""; GUI.FocusControl(null); } }
 
   // Second line: what can be done.
-  y += 38f; x = bar.x + 8f;
+  y += H + 10f; x = bar.x + 8f;
   if (Chip(ref x, y, T("Log.Clear"), false, Accent, action: true)) { Log.Clear(); clearAll?.Invoke(null, null); heights.Clear(); }
   if (Chip(ref x, y, T("Log.CopyAll"), false, Accent, action: true)) CopyAll(all);
   x += 8f;
-  Widgets.DrawBoxSolid(new Rect(x, y + 5f, 1f, 18f), new Color(1f, 1f, 1f, 0.14f));
+  Widgets.DrawBoxSolid(new Rect(x, y + 5f, 1f, H - 10f), new Color(1f, 1f, 1f, 0.14f));
   x += 9f;
   if (Chip(ref x, y, Mark(autoOpen()) + T("Log.AutoOpen"), autoOpen(), Accent)) autoOpen() = !autoOpen();
   if (Chip(ref x, y, Mark(DebugSettings.pauseOnError) + T("Log.PauseOnError"), DebugSettings.pauseOnError, Accent)) DebugSettings.pauseOnError = !DebugSettings.pauseOnError;
   // The details sizes stand at the right edge.
   Text.Font = Fine;
   float lw = Text.CalcSize(T("Log.Trace")).x + 8f;
-  x = Mathf.Max(x + 8f, right - lw - 3f * 34f);
+  x = Mathf.Max(x + 8f, right - lw - 3f * (H + 6f));
   GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
-  Widgets.Label(new Rect(x, y, lw, 28f), T("Log.Trace"));
+  Widgets.Label(new Rect(x, y, lw, H), T("Log.Trace"));
   x += lw; GUI.color = Color.white; Text.Anchor = TextAnchor.UpperLeft;
   // A size opens the details pane (of the newest line shown, if none is picked); the lit one pressed again closes it.
   bool open = false, close = false;
   foreach (var (name, size) in new[] { ("S", 100f), ("M", 300f), ("L", 700f) }) {
    bool lit = selected() != null && Mathf.Abs(detailHeight() - size) < 1f;
-   if (!Chip(ref x, y, name, lit, Accent, 30f)) continue;
+   if (!Chip(ref x, y, name, lit, Accent, H + 2f)) continue;
    if (lit) close = true; else { detailHeight() = size; open = true; }
   }
   y = bar.yMax + 8f;
 
   var error = errors > 0 ? all.LastOrDefault(m => m.type == LogMessageType.Error) : null;
-  if (error != null) { ErrorBanner(new Rect(rect.x, y, rect.width, 30f), error); y += 38f; }
+  if (error != null) { ErrorBanner(new Rect(rect.x, y, rect.width, H + 2f), error); y += H + 10f; }
 
   var shown = all.Where(Visible).ToList();
   var sel = selected();
   if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
   if (open && sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
-  var body = new Rect(rect.x, y, rect.width, rect.yMax - y - 24f);
+  float footHeight = GameTheme ? 22f : H;
+  var body = new Rect(rect.x, y, rect.width, rect.yMax - y - footHeight - 2f);
   Text.Font = Fine; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
-  var foot = new Rect(rect.x + 4f, rect.yMax - 22f, rect.width - 30f, 22f);
+  var foot = new Rect(rect.x + 4f, rect.yMax - footHeight, rect.width - 30f, footHeight);
   Widgets.Label(foot, T("Log.Shown", shown.Count.ToString(), all.Count.ToString()));
   Text.Anchor = TextAnchor.MiddleRight;
   Widgets.Label(foot, T("Log.Hint"));
   if (!atEnd) {
    Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-   float ex = foot.x + 160f;
-   if (Chip(ref ex, foot.y - 3f, T("Log.ToEnd"), true, Accent)) toEnd = true;
+   float ex = foot.x + 180f;
+   if (Chip(ref ex, foot.y + (footHeight - H) / 2f, T("Log.ToEnd"), true, Accent)) toEnd = true;
   }
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white; Text.Font = GameFont.Small;
   float details = sel == null ? 0f : Mathf.Clamp(detailHeight(), 60f, Mathf.Max(60f, body.height - 80f));
@@ -168,8 +190,8 @@ internal static class LogConsole {
  /// <summary>A toggle or button: lit in its colour when on. Moves <paramref name="x"/> past it.</summary>
  static bool Chip(ref float x, float y, string label, bool on, Color color, float width = 0f, bool action = false) {
   Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
-  if (width <= 0f) width = Text.CalcSize(label).x + 22f;
-  var r = new Rect(x, y, width, 28f);
+  if (width <= 0f) width = ButtonTextWidth(label) + (GameTheme ? 22f : 30f);
+  var r = new Rect(x, y, width, H);
   x += width + 4f;
   bool over = Mouse.IsOver(r), pressed;
   if (GameTheme) {
@@ -180,7 +202,10 @@ internal static class LogConsole {
    if (on) Widgets.DrawBoxSolid(new Rect(r.x + 3f, r.yMax - 4f, r.width - 6f, 2f), color);
   } else {
    // The very button of the minimap.
+   var style = Text.CurFontStyle; int size = style.fontSize;
+   style.fontSize = ButtonFont;
    pressed = MiniMap.ThemeButton(r, label, on);
+   style.fontSize = size;
   }
   Text.Font = GameFont.Small;
   return pressed;
@@ -259,7 +284,7 @@ internal static class LogConsole {
   Widgets.DrawBoxSolid(r, new Color(ErrorColor.r, ErrorColor.g, ErrorColor.b, 0.16f));
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), ErrorColor);
   Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
-  float bx = r.xMax - Text.CalcSize(T("Log.Show")).x - 28f;
+  float bx = r.xMax - ButtonTextWidth(T("Log.Show")) - (GameTheme ? 28f : 36f);
   Text.Font = Fine;
   float textWidth = bx - r.x - 18f;
   var first = (error.text ?? "").Split('\n')[0];
@@ -365,19 +390,19 @@ internal static class LogConsole {
   if (dragging) detailHeight() = Mathf.Clamp(Mathf.Round(body.yMax - e.mousePosition.y), 60f, Mathf.Max(60f, body.height - 80f));
 
   Card(r, ModTheme.Panel);
-  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y, r.width, 32f), ModTheme.Head, 8f);
+  if (!GameTheme) ModTheme.Rounded(new Rect(r.x, r.y, r.width, H + 4f), ModTheme.Head, 8f);
   var kind = ColorOf(m.type);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), kind);
   float x = r.x + 10f;
   Text.Font = Fine; GUI.color = kind; Text.Anchor = TextAnchor.MiddleLeft;
   string head = T(m.type == LogMessageType.Error ? "Log.Error" : m.type == LogMessageType.Warning ? "Log.Warning" : "Log.Message") + " · " + TimeOf(m) + (m.repeats > 1 ? " · ×" + m.repeats : "");
   float hw = Text.CalcSize(head).x + 10f;
-  Widgets.Label(new Rect(x, r.y + 2f, hw, 28f), head);
+  Widgets.Label(new Rect(x, r.y + 2f, hw, H), head);
   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-  float bx = r.xMax - Text.CalcSize(T("Log.CopyOne")).x - 26f;
+  float bx = r.xMax - ButtonTextWidth(T("Log.CopyOne")) - (GameTheme ? 26f : 34f);
   if (Chip(ref bx, r.y + 3f, T("Log.CopyOne"), false, Accent, action: true)) GUIUtility.systemCopyBuffer = m.text + "\n" + m.StackTrace;
 
-  var area = new Rect(r.x + 8f, r.y + 34f, r.width - 12f, r.height - 38f);
+  var area = new Rect(r.x + 8f, r.y + H + 6f, r.width - 12f, r.height - H - 10f);
   if (area.height <= 0f) return;
   string full = m.text + "\n\n" + m.StackTrace;
   if (full.Length > 15000) full = full.Substring(0, 15000);
