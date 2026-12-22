@@ -68,6 +68,9 @@ internal static partial class MiniMap {
   return true;
  }
 
+ /// <summary>The same button for RimCoop's other windows in the RimCoop style.</summary>
+ internal static bool ThemeButton(Rect r, string label, bool on) => FlatButton(r, label, on ? Look.On : Look.Plain);
+
  /// <summary>The chat's button, in the look of the minimap it stands under; lit while something is unread.</summary>
  internal static bool ChatButton(Rect r, string label, bool unread) {
   if (!Tactical) return CoopUi.PrimaryButton(r, label);

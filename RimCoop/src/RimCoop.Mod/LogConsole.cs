@@ -165,7 +165,7 @@ internal static class LogConsole {
 
  /// <summary>A toggle or button: lit in its colour when on. Moves <paramref name="x"/> past it.</summary>
  static bool Chip(ref float x, float y, string label, bool on, Color color, float width = 0f, bool action = false) {
-  Text.Font = GameFont.Tiny;
+  Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
   if (width <= 0f) width = Text.CalcSize(label).x + 22f;
   var r = new Rect(x, y, width, 28f);
   x += width + 4f;
@@ -177,15 +177,8 @@ internal static class LogConsole {
    GUI.color = Color.white;
    if (on) Widgets.DrawBoxSolid(new Rect(r.x + 3f, r.yMax - 4f, r.width - 6f, 2f), color);
   } else {
-   // The mod window's flat button: amber when chosen, with the kind's colour as a status stripe.
-   ModTheme.Rounded(r, on ? over ? Color.Lerp(ModTheme.Amber, Color.white, 0.12f) : ModTheme.Amber : over ? ModTheme.Hover : ModTheme.Button, 6f);
-   if (color != Accent) Widgets.DrawBoxSolid(new Rect(r.x + 4f, r.y + 6f, 3f, r.height - 12f), color);
-   GUI.color = on ? ModTheme.OnAmber : action ? ModTheme.Text : ModTheme.Muted;
-   Text.Anchor = TextAnchor.MiddleCenter;
-   Widgets.Label(r, label);
-   Text.Anchor = TextAnchor.UpperLeft; GUI.color = Color.white;
-   pressed = Widgets.ButtonInvisible(r);
-   if (pressed) Click();
+   // The very button of the minimap.
+   pressed = MiniMap.ThemeButton(r, label, on);
   }
   Text.Font = GameFont.Small;
   return pressed;
@@ -261,8 +254,9 @@ internal static class LogConsole {
  static void ErrorBanner(Rect r, LogMessage error) {
   Widgets.DrawBoxSolid(r, new Color(ErrorColor.r, ErrorColor.g, ErrorColor.b, 0.16f));
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), ErrorColor);
-  Text.Font = GameFont.Tiny;
+  Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
   float bx = r.xMax - Text.CalcSize(T("Log.Show")).x - 28f;
+  Text.Font = GameFont.Tiny;
   float textWidth = bx - r.x - 18f;
   var first = (error.text ?? "").Split('\n')[0];
   if (first.Length > 300) first = first.Substring(0, 300);
