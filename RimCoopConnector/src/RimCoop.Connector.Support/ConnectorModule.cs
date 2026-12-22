@@ -76,6 +76,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(RomanceOnTheRimSupport.PackageId)) RomanceOnTheRimSupport.Register();
   if (ModSupport.Active(TriumphantResearchSupport.PackageId)) TriumphantResearchSupport.Register();
   if (ModSupport.Active(SmartMedicineSupport.PackageId)) SmartMedicineSupport.Register();
+  if (ModSupport.Active(BlueprintsSupport.PackageId)) BlueprintsSupport.Register();
  }
 
  static IEnumerable<KeyValuePair<string, string>> SharedSettings() {

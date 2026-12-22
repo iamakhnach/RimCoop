@@ -526,10 +526,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="Defi.Blueprints.fork" steamId="3525001145" status="NeedsWork">
+  <mod packageId="Defi.Blueprints.fork" steamId="3525001145" status="CodeOnly">
     <name>Blueprints Forked - 1.6</name>
-    <note lang="Russian">Чертежи лежат в файлах на компьютере каждого игрока и не передаются: у другого игрока чертежа нет или он другой. Обычная стройка не затронута. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Blueprints are files on each player's computer and are not transferred: the other player lacks the blueprint or has another one. Normal building is not affected. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Чертежи у каждого свои, при размещении передаётся содержимое. Несохранённые в файл чертежи гостя пропадают после загрузки колонии хоста. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Each player keeps their own blueprints; placing one sends its contents. A guest's blueprints not saved to a file are lost when the host's colony is loaded. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="Mlie.CompactWorkTab" steamId="3250322299" status="CodeOnly">
     <name>Compact Work Tab (Continued)</name>
