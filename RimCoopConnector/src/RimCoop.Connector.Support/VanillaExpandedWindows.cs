@@ -21,11 +21,12 @@ namespace RimCoop {
 ///  - Alpha Genes: the three gene windows a job opens (the first choice counts and closes them for everyone);
 ///  - Ancients: the archite injector and loading the pneumatic tube;
 ///  - Genetics: starting a growth cell; Insector: creating and editing a geneline;
-///  - Psycasts: spending points, unlocking paths and learning psycasts in the tab;
+///  - Psycasts: spending points, unlocking paths and learning psycasts in the tab, ability sets;
+///  - Ancients gene choice, item customization (VEF), Medieval 2 heraldry and barter, Empire vassals;
 ///  - PipeSystem: adding and pasting recipes of a processor; random building graphics;
 ///  - Drone Factory: the standby box of the drones table.
 /// </summary>
-internal static class VanillaExpandedWindows {
+internal static partial class VanillaExpandedWindows {
  static readonly Harmony harmony = new Harmony("stickeers.rimcoop.vanillaexpanded.windows");
  static bool Capturing => MpApi.MpBridge.Capturing;
 
@@ -39,6 +40,12 @@ internal static class VanillaExpandedWindows {
   Try("PipeSystem processor", Pipes);
   Try("random building graphics", () => Direct("VEF.Buildings.CompRandomBuildingGraphic", "ChangeGraphic"));
   Try("Drone Factory", Drones);
+  Try("Psycasts psysets", Psysets);
+  Try("Ancients gene choice", GeneChoice);
+  Try("item customization", Customization);
+  Try("Medieval heraldry", Heraldry);
+  Try("Medieval barter", Barter);
+  Try("Empire vassals", Vassals);
  }
 
  static void Try(string name, Action register) {
@@ -288,14 +295,6 @@ internal static class VanillaExpandedWindows {
   foreach (var gene in genes) list.Add(gene);
   edit.Invoke(geneline, new object[] { list, name });
   if (id == 0) Method(genelines!, "AddGeneline").Invoke(manager, new[] { geneline });
- }
-
- // ---- Psycasts ----------------------------------------------------------------------------
-
- static void Psycasts() {
-  if (!(Named("VanillaPsycastsExpanded.Hediff_PsycastAbilities") is Type hediff)) return;
-  foreach (var name in new[] { "SpentPoints", "ImproveStats", "UnlockPath" }) MpApi.MpBridge.SyncMethod(Method(hediff, name));
-  Direct("VEF.Abilities.CompAbilities", "GiveAbility");
  }
 
  // ---- PipeSystem --------------------------------------------------------------------------

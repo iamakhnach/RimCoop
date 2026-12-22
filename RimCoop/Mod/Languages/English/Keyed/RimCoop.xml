@@ -258,6 +258,7 @@
   <RimCoop.TradeSharedOwner>Every player sees this trade and can change the amounts. You accept the deal.</RimCoop.TradeSharedOwner>
   <RimCoop.TradeSharedViewer>{0} accepts this deal. You can change the amounts, but only that player can press Accept.</RimCoop.TradeSharedViewer>
   <RimCoop.TradeOnlyOwner>Only {0} can accept this deal.</RimCoop.TradeOnlyOwner>
+  <RimCoop.BarterChanged>The barter is no longer possible: the goods have changed.</RimCoop.BarterChanged>
   <RimCoop.DevModeOff>The game's developer mode is off in co-op: its actions would change the game for one player only. God mode and the main commands are in RimCoop's Developer tools (Co-op panel).</RimCoop.DevModeOff>
   <RimCoop.SteamHostHint>Steam friends can join you without any address or port: they see your game in their co-op window, or use "Join game" in Steam.</RimCoop.SteamHostHint>
   <RimCoop.JoinIntroSteam>Or connect by address: ask the host for their address, port and room code (for a Steam host the address is steam: followed by their id). Stay in the main menu: the host's colony loads for you when the game starts.</RimCoop.JoinIntroSteam>
