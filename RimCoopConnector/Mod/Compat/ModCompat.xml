@@ -736,10 +736,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="Taranchuk.PerformanceOptimizer" steamId="2664723367" status="NeedsWork">
+  <mod packageId="Taranchuk.PerformanceOptimizer" steamId="2664723367" status="CodeOnly">
     <name>Performance Optimizer</name>
-    <note lang="Russian">Кэширует игровые значения (настроение, пороги срыва и другие) на время в тиках, а обновляет их и чтение из интерфейса — у разных игроков в разные тики. Выключите. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">Caches game values (mood, break thresholds and others) for some ticks, and the interface refreshes them too, at different ticks for each player. Turn it off. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): на время кооп-игры его кэши и замедленные обновления снимаются сами, остальные оптимизации работают; настройки не меняются, после коопа всё возвращается. Сборки под 1.7 нет: в 1.7 загружается старая. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): while a co-op game runs its caches and throttled updates are removed automatically, the other optimizations stay; the settings are not changed and everything returns after co-op. No 1.7 build: 1.7 loads an older one. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="sk.researchicons" steamId="3688553480" status="CodeOnly">
     <name>Research Icons</name>
