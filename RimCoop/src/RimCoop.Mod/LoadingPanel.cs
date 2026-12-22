@@ -43,6 +43,12 @@ internal static class LoadingPanel {
  /// </summary>
  internal static bool StartupDone;
 
+ // The game's list of official content and mods, without its grey frame: drawn inside this panel.
+ static readonly MethodInfo? modContents = AccessTools.Method(typeof(ModSummaryWindow), "DrawContents", new[] { typeof(Rect) });
+ static readonly Action<Rect>? drawModContents = modContents == null ? null : (Action<Rect>)Delegate.CreateDelegate(typeof(Action<Rect>), modContents);
+ // The game's own margin around the list: the panel widens the rect by it, so the headings line up with the rest.
+ const float ListMargin = 17f;
+
  internal static bool HasEvent => currentEvent?.GetValue(null) != null;
 
  /// <summary>Whether the event asks for no screen at all.</summary>
@@ -55,6 +61,30 @@ internal static class LoadingPanel {
  static float tipSince = -100f;
  static string lastKey = "";
  static float keySince;
+
+ /// <summary>The list in the panel's colours: the game's boxes behind the entries are swapped while it is drawn and put back
+ /// (the main menu uses the same ones). What is drawn and what answers the mouse (hover texts, store and Workshop pages,
+ /// scrolling) is the game's own.</summary>
+ static void DrawMods(Rect rect) {
+  var swaps = new (string Field, Color Ours)[] {
+   ("ModInfoListBackground", new Color(1f, 1f, 1f, 0.035f)),
+   ("ModInfoListItemBackground", new Color(0.135f, 0.135f, 0.165f)),
+   ("ModInfoListItemBackgroundDisabled", new Color(0.095f, 0.095f, 0.11f)),
+  };
+  var saved = new List<(FieldInfo, object)>();
+  try {
+   foreach (var (name, ours) in swaps) {
+    var field = AccessTools.Field(typeof(ModSummaryWindow), name);
+    if (field == null) continue;
+    var was = field.GetValue(null);
+    field.SetValue(null, ours);
+    saved.Add((field, was));
+   }
+   drawModContents!(rect);
+  } finally {
+   foreach (var (field, was) in saved) field.SetValue(null, was);
+  }
+ }
 
  /// <summary>Draws the panel for the game's current long event. Call it only while an event is on and not hidden.</summary>
  internal static void Draw() {
@@ -90,15 +120,14 @@ internal static class LoadingPanel {
 
   string tip = loaded ? CurrentTip() : "";
   if (title0(text).Length == 0) text = loaded ? T("Loading.Generic") : "…";
-  // The list of mods is the game's own (icons, unavailable content, hover texts): under the card, as wide as the card.
+  // The list of mods is the game's own (icons, unavailable content, hover texts): a part of the card, under the tip.
   bool mods = !overGame && Current.Game != null && showExtra?.GetValue(ev) is true;
   Vector2 modSize = mods ? ModSummaryWindow.GetEffectiveSize() : Vector2.zero;
-  float width = Mathf.Min(mods ? Mathf.Max(modSize.x, 760f) : 860f, screen.width - 60f), inner = width - 2f * Pad;
+  float width = Mathf.Min(860f, screen.width - 60f), inner = width - 2f * Pad;
   Text.Font = GameFont.Small;
   float tipH = tip.Length > 0 ? Text.CalcHeight(tip, inner - 34f) + 44f : 0f;
-  float height = HeaderH + 22f + 38f + (tipH > 0f ? 14f + tipH : 0f) + 22f;
-  float total = height + (mods ? 12f + modSize.y : 0f);
-  var panel = new Rect((screen.width - width) / 2f, Mathf.Max(10f, (screen.height - total) / 2f), width, height).Rounded();
+  float height = HeaderH + 22f + 38f + (tipH > 0f ? 14f + tipH : 0f) + (mods ? 6f + modSize.y : 22f);
+  var panel = new Rect((screen.width - width) / 2f, Mathf.Max(10f, (screen.height - height) / 2f), width, height).Rounded();
   Widgets.DrawBoxSolid(panel, new Color(0.07f, 0.07f, 0.085f, 0.96f));
   var head = new Rect(panel.x, panel.y, panel.width, HeaderH);
   Widgets.DrawBoxSolid(head, new Color(Accent.r, Accent.g, Accent.b, 0.10f));
@@ -144,7 +173,15 @@ internal static class LoadingPanel {
    Widgets.Label(new Rect(box.x + 18f, box.y + 28f, box.width - 34f, box.height - 32f), tip);
    y = box.yMax;
   }
-  if (mods) ModSummaryWindow.DrawWindow(new Vector2((screen.width - modSize.x) / 2f, panel.yMax + 12f), false);
+  if (mods) {
+   float top = tipH > 0f ? y + 6f : y;
+   Widgets.DrawBoxSolid(new Rect(panel.x + Pad, top, inner, 1f), new Color(Accent.r, Accent.g, Accent.b, 0.35f));
+   var list = new Rect(panel.x + Pad - ListMargin, top, inner + 2f * ListMargin, modSize.y);
+   Text.Font = GameFont.Small; GUI.color = Color.white;
+   if (drawModContents != null) DrawMods(list);
+   // A game whose list cannot be drawn on its own: its window, inside the panel.
+   else ModSummaryWindow.DrawWindow(new Vector2((screen.width - modSize.x) / 2f, top), false);
+  }
   Text.Anchor = anchor; Text.Font = font; GUI.color = color;
   TooltipHandler.DoTooltipGUI();
  }

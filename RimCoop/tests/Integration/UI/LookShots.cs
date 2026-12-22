@@ -11,7 +11,8 @@ using Verse;
 namespace RimCoop {
 /// <summary>
 /// -rimcoopqalooks=&lt;folder&gt; (run.sh --looks, on the guest): in a running co-op game saves pictures of the
-/// minimap in both themes, the console in both themes the map preview window and the open chat. Ends with "[RimCoop QA LOOKS DONE]".
+/// minimap in both themes, the console in both themes the map preview window, the open chat and
+/// the loading screen with the list of mods. Ends with "[RimCoop QA LOOKS DONE]".
 /// </summary>
 [HarmonyPatch(typeof(Root), "Update")]
 static class LookShots {
@@ -19,7 +20,7 @@ static class LookShots {
  static float at;
 
  static void Postfix() {
-  if (step > 20 || !GenCommandLine.TryGetCommandLineArg("rimcoopqalooks", out string folder)) return;
+  if (step > 22 || !GenCommandLine.TryGetCommandLineArg("rimcoopqalooks", out string folder)) return;
   if (!CoopChat.Active || Find.CurrentMap == null) return;
   float now = Time.realtimeSinceStartup;
   if (at == 0f) { at = now + 25f; return; }
@@ -64,7 +65,13 @@ static class LookShots {
    case 17: Shot("9-mods-classic"); break;
    case 18: CloseAll(); Find.WindowStack.TryRemove(typeof(Page_ModsConfig), false); settings.modOurClassic = false; settings.miniMapTheme = 0; CoopChat.OpenPanel(); break;
    case 19: Shot("10-chat-classic"); break;
-   case 20: CoopChat.ClosePanel(); Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
+   case 20:
+    // A long event that only waits: the game draws its loading screen over it, list of mods included.
+    CoopChat.ClosePanel();
+    LongEventHandler.QueueLongEvent(() => System.Threading.Thread.Sleep(9000), "GeneratingMap", true, null);
+    at = now + 5f; break;
+   case 21: Shot("11-loading"); at = now + 7f; break;
+   case 22: Log.Message("[RimCoop QA LOOKS DONE]"); step = 100; break;
   }
  }
 

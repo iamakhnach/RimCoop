@@ -804,7 +804,7 @@ WRAP
 		ls "$run"/looks/*.png 2>/dev/null | sed 's|.*/|  |'
 		echo "Logs: $run"
 		(( lw == 0 )) || { echo "RESULT: FAIL (the pictures were not taken)"; exit 1; }
-		(( $(ls "$run"/looks/*.png 2>/dev/null | wc -l) == 10 )) || { echo "RESULT: FAIL (pictures missing: the guest's window was hidden or minimised)"; exit 1; }
+		(( $(ls "$run"/looks/*.png 2>/dev/null | wc -l) == 11 )) || { echo "RESULT: FAIL (pictures missing: the guest's window was hidden or minimised)"; exit 1; }
 		echo "RESULT: PASS (looks)"; exit 0
 	fi
 
