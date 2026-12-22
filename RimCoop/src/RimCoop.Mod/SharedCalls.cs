@@ -160,6 +160,15 @@ static class BestowingStartPatch {
  }
 }
 
+/// <summary>AddPermit does not look at the points itself (the card's button does), and two players may press it for the
+/// same pawn before either press has run.</summary>
+[HarmonyPatch(typeof(Pawn_RoyaltyTracker), nameof(Pawn_RoyaltyTracker.AddPermit))]
+static class AddPermitCheckPatch {
+ static void Prefix(Pawn_RoyaltyTracker __instance, RoyalTitlePermitDef permit, Faction faction) {
+  if (CallSync.Replaying > 0 && !permit.AvailableForPawn(__instance.pawn, faction)) throw new SharedCalls.Refused("This choice is no longer available");
+ }
+}
+
 [HarmonyPatch(typeof(SettleInEmptyTileUtility), nameof(SettleInEmptyTileUtility.Settle))]
 static class SettleCaravanPatch {
  static bool Prefix(Caravan caravan) {
