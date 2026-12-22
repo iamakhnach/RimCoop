@@ -67,6 +67,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(SimpleSidearmsSupport.PackageId) && SimpleSidearmsSupport.Available) { SimpleSidearmsSupport.Register(); Log.Message("[RimCoop] Co-op support for Simple Sidearms enabled."); }
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
   AndromedaSupport.Register();
+  if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
   ModWaveWindows.Register();

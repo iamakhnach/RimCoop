@@ -30,6 +30,8 @@ internal static class StaticStateReset {
   ("Teiwaz.GTGTraderCore", "GTGTraderCore.GTGTC_WorldPawnGC_Accelerator", new[] { "PendingImmediateGC" }),
   // "Make and wear": the request is not saved, so only a computer that was running when it was made has it.
   ("Andromeda.NiceInventoryTab", "NiceInventoryTab.BillFinished_Patch", new[] { "wearRequests" }),
+  // A strike's countdown is not saved.
+  ("kazepsi.irbm", "IRBM.StrategicImpactCountdown", new[] { "timeLeft", "targetMaps" }),
  };
 
  static List<(FieldInfo field, object? initial)>? fields;
