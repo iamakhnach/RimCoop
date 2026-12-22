@@ -71,6 +71,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(SaveOurShipSupport.PackageId)) SaveOurShipSupport.Register();
   if (ModSupport.Active(CombatExtendedSupport.PackageId)) CombatExtendedSupport.Register();
   if (ModSupport.Active(ModFixes.VehicleFramework)) VehicleTargeting.Register();
+  if (ModSupport.Active(FortifiedSupport.PackageId)) FortifiedSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
   ModWaveWindows.Register();
