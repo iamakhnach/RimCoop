@@ -731,7 +731,7 @@ internal static class QaFeatures {
    State = () => shared.Contains("confirmed") + "/window:" + Find.WindowStack.Windows.OfType<Dialog_MessageBox>().Any(w => w.text.ToString() == "QA confirm"),
   });
   f.Add(new Feature {
-   Name = "f-caravan-settle", Setup = "caravan-camp",
+   Name = "f-caravan-settle", Setup = "caravan-settle",
    Steps = new Func<string>[] { () => {
     var caravan = Caravan() ?? throw new Exception("no caravan");
     AsPlayer(() => SettleInEmptyTileUtility.Settle(caravan));   // the settle button after its confirmation
@@ -1248,6 +1248,24 @@ internal static class QaFeatures {
   return GenSpawn.Spawn(thing, cell, Map, Rot4.North);
  }
 
+ /// <summary>The nearest tile where the game lets a caravan settle: not next to the colony or another settlement.</summary>
+ static PlanetTile SettleTile(PlanetTile home) {
+  var seen = new HashSet<PlanetTile> { home };
+  var ring = new List<PlanetTile> { home };
+  var near = new List<PlanetTile>();
+  for (int distance = 1; distance <= 12; distance++) {
+   var next = new List<PlanetTile>();
+   foreach (var from in ring) {
+    Find.WorldGrid.GetTileNeighbors(from, near);
+    foreach (var tile in near) if (seen.Add(tile)) next.Add(tile);
+   }
+   foreach (var tile in next.OrderBy(t => t.tileId))
+    if (!Find.World.Impassable(tile) && !Find.WorldObjects.AnyWorldObjectAt(tile) && TileFinder.IsValidTileForNewSettlement(tile)) return tile;
+   ring = next;
+  }
+  return PlanetTile.Invalid;
+ }
+
  static bool CanPilot(Pawn pawn) => !StatDefOf.PilotingAbility.Worker.IsDisabledFor(pawn) && pawn.GetStatValue(StatDefOf.PilotingAbility) > 0.1f;
 
  static Pawn NewPawn(PawnKindDef kind, Faction faction, float? age = null, DevelopmentalStage stage = DevelopmentalStage.Adult) {
@@ -1480,6 +1498,15 @@ internal static class QaFeatures {
    case "irbm-assembly":
     ids["irbmSilo"] = SpawnNear(Def("IRBM_MissileSilo_Medium"), null, near, Faction.OfPlayer).thingIDNumber;
     return null;
+   case "caravan-settle": {
+    var tile = SettleTile(map.Tile);
+    if (!tile.Valid) return "no tile for a new settlement near the colony";
+    var settler = NewPawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+    ids["campTile"] = tile.tileId;
+    ids["caravanPawn"] = settler.thingIDNumber;
+    CaravanMaker.MakeCaravan(new List<Pawn> { settler }, Faction.OfPlayer, tile, true);
+    return null;
+   }
    case "shuttle-launch":
    case "caravan-camp": {
     var neighbors = new List<PlanetTile>();
