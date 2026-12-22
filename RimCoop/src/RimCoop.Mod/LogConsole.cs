@@ -62,6 +62,8 @@ internal static class LogConsole {
 
  internal static readonly string[] Themes = { "Game", "Mod" };
  internal static bool GameTheme => RimCoopSettings.Current.consoleTheme == 0;
+ // RimWorld's tiny font breaks up at an interface scale below 1: the RimCoop style writes in the small one.
+ static GameFont Fine => GameTheme ? GameFont.Tiny : GameFont.Small;
  static Color Ink => GameTheme ? Color.white : ModTheme.Text;
  static Color Accent => GameTheme ? CoopUi.Accent : ModTheme.Amber;
  static Color Subtle => GameTheme ? CoopUi.Subtle : ModTheme.Muted;
@@ -118,7 +120,7 @@ internal static class LogConsole {
   if (Chip(ref x, y, Mark(autoOpen()) + T("Log.AutoOpen"), autoOpen(), Accent)) autoOpen() = !autoOpen();
   if (Chip(ref x, y, Mark(DebugSettings.pauseOnError) + T("Log.PauseOnError"), DebugSettings.pauseOnError, Accent)) DebugSettings.pauseOnError = !DebugSettings.pauseOnError;
   // The details sizes stand at the right edge.
-  Text.Font = GameFont.Tiny;
+  Text.Font = Fine;
   float lw = Text.CalcSize(T("Log.Trace")).x + 8f;
   x = Mathf.Max(x + 8f, right - lw - 3f * 34f);
   GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
@@ -141,7 +143,7 @@ internal static class LogConsole {
   if (close || sel != null && !shown.Contains(sel)) selected() = sel = null;
   if (open && sel == null && shown.Count > 0) { selected() = sel = shown[shown.Count - 1]; detailScroll() = Vector2.zero; }
   var body = new Rect(rect.x, y, rect.width, rect.yMax - y - 24f);
-  Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  Text.Font = Fine; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   var foot = new Rect(rect.x + 4f, rect.yMax - 22f, rect.width - 30f, 22f);
   Widgets.Label(foot, T("Log.Shown", shown.Count.ToString(), all.Count.ToString()));
   Text.Anchor = TextAnchor.MiddleRight;
@@ -192,7 +194,7 @@ internal static class LogConsole {
   return GUI.TextField(r, text, style);
  }
 
- const float TimeW = 62f, SourceLeft = 82f, SourceW = 118f, TextLeft = 210f, BadgeW = 46f, MaxRow = 50f;
+ const float TimeW = 62f, SourceLeft = 82f, SourceW = 118f, TextLeft = 210f, BadgeW = 46f, MaxRow = 56f;
 
  /// <summary>The message's time, which the game keeps to itself: read from its full line, "[hh:mm:ss] text".</summary>
  static string TimeOf(LogMessage m) {
@@ -218,8 +220,9 @@ internal static class LogConsole {
  static void Pill(Rect r, string source) {
   bool ours = source.StartsWith("RimCoop", StringComparison.Ordinal);
   var color = ours ? Accent : source == "RimWorld" ? new Color(0.62f, 0.62f, 0.66f) : InfoColor;
-  Text.Font = GameFont.Tiny;
-  var pill = new Rect(r.x, r.y, Mathf.Min(r.width, Text.CalcSize(source).x + 14f), r.height);
+  Text.Font = Fine;
+  // The small font needs a taller tag, or its letters stand on the top edge.
+  var pill = new Rect(r.x, GameTheme ? r.y : r.y - 1f, Mathf.Min(r.width, Text.CalcSize(source).x + 14f), GameTheme ? r.height : r.height + 4f);
   Box(pill, new Color(color.r, color.g, color.b, 0.16f));
   GUI.color = color; Text.Anchor = TextAnchor.MiddleCenter;
   Widgets.Label(pill, source.Truncate(pill.width - 4f));
@@ -245,8 +248,8 @@ internal static class LogConsole {
   LoadingMascot.Draw(new Rect(r.x, r.y, 56f, r.height), LoadingMascot.Scene.Signal);
   Text.Font = GameFont.Medium; Text.Anchor = TextAnchor.UpperLeft;
   Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
-  Text.Font = GameFont.Tiny; GUI.color = Subtle;
-  Widgets.Label(new Rect(r.x + 66f, r.y + 27f, r.width - 66f, 20f), "RimWorld " + RimWorld.VersionControl.CurrentVersionStringWithRev + " · " + T("Log.Mods", LoadedModManager.RunningModsListForReading.Count.ToString()));
+  Text.Font = Fine; GUI.color = Subtle;
+  Widgets.Label(new Rect(r.x + 66f, r.y + 26f, r.width - 66f, 22f), "RimWorld " + RimWorld.VersionControl.CurrentVersionStringWithRev + " · " + T("Log.Mods", LoadedModManager.RunningModsListForReading.Count.ToString()));
   GUI.color = Color.white; Text.Font = GameFont.Small;
   if (GameTheme) Widgets.DrawBoxSolid(new Rect(r.x, r.yMax + 2f, r.width + 34f, 1f), new Color(1f, 1f, 1f, 0.2f));
  }
@@ -257,7 +260,7 @@ internal static class LogConsole {
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), ErrorColor);
   Text.Font = GameTheme ? GameFont.Tiny : GameFont.Small;
   float bx = r.xMax - Text.CalcSize(T("Log.Show")).x - 28f;
-  Text.Font = GameFont.Tiny;
+  Text.Font = Fine;
   float textWidth = bx - r.x - 18f;
   var first = (error.text ?? "").Split('\n')[0];
   if (first.Length > 300) first = first.Substring(0, 300);
@@ -275,7 +278,7 @@ internal static class LogConsole {
   var columns = new Rect(r.x, r.y, r.width, 22f);
   if (GameTheme) Widgets.DrawBoxSolid(columns, new Color(1f, 1f, 1f, 0.045f));
   else ModTheme.Rounded(columns, ModTheme.Head, 8f);
-  Text.Font = GameFont.Tiny; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
+  Text.Font = Fine; GUI.color = Subtle; Text.Anchor = TextAnchor.MiddleLeft;
   Widgets.Label(new Rect(columns.x + 12f, columns.y, TimeW, columns.height), T("Log.Time"));
   Widgets.Label(new Rect(columns.x + SourceLeft, columns.y, SourceW, columns.height), T("Log.Source"));
   Widgets.Label(new Rect(columns.x + TextLeft, columns.y, columns.width - TextLeft, columns.height), T("Log.Message"));
@@ -284,7 +287,7 @@ internal static class LogConsole {
   r.yMin += 22f;
   float width = r.width - 16f, textWidth = width - TextLeft - BadgeW - 6f;
   if (Mathf.Abs(width - heightsWidth) > 0.5f || heights.Count > 4000) { heights.Clear(); heightsWidth = width; }
-  Text.Font = GameFont.Tiny;
+  Text.Font = Fine;
   float total = 0f;
   foreach (var m in shown) {
    if (!heights.TryGetValue(m, out float h)) heights[m] = h = Mathf.Clamp(Text.CalcHeight(Body(m, out _), textWidth) + 12f, 30f, MaxRow);
@@ -326,7 +329,7 @@ internal static class LogConsole {
    if (GameTheme) Widgets.DrawBoxSolid(new Rect(row.x, row.yMax - 1f, row.width, 1f), new Color(1f, 1f, 1f, 0.055f));
    if (Mouse.IsOver(row)) Widgets.DrawBoxSolid(row, new Color(1f, 1f, 1f, 0.05f));
    Widgets.DrawBoxSolid(new Rect(row.x + 3f, row.y + 6f, 3f, row.height - 12f), kind);
-   Text.Font = GameFont.Tiny;
+   Text.Font = Fine;
    GUI.color = Subtle;
    Widgets.Label(new Rect(12f, row.y + 6f, TimeW, 20f), TimeOf(m));
    GUI.color = m.type == LogMessageType.Message ? Ink : Color.Lerp(kind, Color.white, 0.25f);
@@ -366,7 +369,7 @@ internal static class LogConsole {
   var kind = ColorOf(m.type);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y, 3f, r.height), kind);
   float x = r.x + 10f;
-  Text.Font = GameFont.Tiny; GUI.color = kind; Text.Anchor = TextAnchor.MiddleLeft;
+  Text.Font = Fine; GUI.color = kind; Text.Anchor = TextAnchor.MiddleLeft;
   string head = T(m.type == LogMessageType.Error ? "Log.Error" : m.type == LogMessageType.Warning ? "Log.Warning" : "Log.Message") + " · " + TimeOf(m) + (m.repeats > 1 ? " · ×" + m.repeats : "");
   float hw = Text.CalcSize(head).x + 10f;
   Widgets.Label(new Rect(x, r.y + 2f, hw, 28f), head);
