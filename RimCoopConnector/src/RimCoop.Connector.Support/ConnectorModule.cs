@@ -67,6 +67,13 @@ public static class ConnectorModule {
   if (ModSupport.Active(SimpleSidearmsSupport.PackageId) && SimpleSidearmsSupport.Available) { SimpleSidearmsSupport.Register(); Log.Message("[RimCoop] Co-op support for Simple Sidearms enabled."); }
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
   AndromedaSupport.Register();
+  if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
+  if (ModSupport.Active(SaveOurShipSupport.PackageId)) SaveOurShipSupport.Register();
+  if (ModSupport.Active(CombatExtendedSupport.PackageId)) CombatExtendedSupport.Register();
+  if (ModSupport.Active(ModFixes.VehicleFramework)) VehicleTargeting.Register();
+  if (ModSupport.Active(FortifiedSupport.PackageId)) FortifiedSupport.Register();
+  if (ModSupport.Active(AncotSupport.PackageId)) AncotLandingSupport.Register();
+  if (ModSupport.Active(BorgSupport.PackageId)) BorgSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();
   ModWaveWindows.Register();
