@@ -114,6 +114,18 @@ static class MergeCaravansCheckPatch {
  }
 }
 
+/// <summary>The game opens the gravship naming window from whatever first reads the platform: the tick on one computer, the
+/// inspect pane or the map drawing on another, and whether it was shown is not saved. The window makes up a name from the
+/// shared random numbers when it is built, so only some computers moved them. The name now comes from its own seed.</summary>
+[HarmonyPatch(typeof(Dialog_NamePlayerGravship), MethodType.Constructor, typeof(Building_GravEngine))]
+static class GravshipNameRandPatch {
+ static void Prefix(Building_GravEngine engine, out bool __state) {
+  __state = Session.LockstepControllingClock && Find.TickManager != null;
+  if (__state) Rand.PushState(Gen.HashCombineInt(engine.thingIDNumber, Find.TickManager.TicksGame));
+ }
+ static void Finalizer(bool __state) { if (__state) Rand.PopState(); }
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
