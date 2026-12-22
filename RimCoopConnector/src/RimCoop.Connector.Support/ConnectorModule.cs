@@ -66,6 +66,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(AncotSupport.PackageId)) { AncotSupport.Register(); Log.Message("[RimCoop] Co-op support for Ancot Library enabled."); }
   if (ModSupport.Active(SimpleSidearmsSupport.PackageId) && SimpleSidearmsSupport.Available) { SimpleSidearmsSupport.Register(); Log.Message("[RimCoop] Co-op support for Simple Sidearms enabled."); }
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
+  if (ModSupport.Active(AlphaPrefabsSupport.PackageId)) { AlphaPrefabsSupport.Register(); Log.Message("[RimCoop] Co-op support for Alpha Prefabs enabled."); }
   AndromedaSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();

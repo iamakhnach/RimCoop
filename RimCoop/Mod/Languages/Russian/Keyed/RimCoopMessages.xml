@@ -12,6 +12,7 @@
   <RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>Этой способности больше нет</RimCoop.Msg.ThisAbilityIsNoLongerAvailable_5c1f>
   <RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>Эту способность сейчас нельзя использовать</RimCoop.Msg.ThisAbilityCannotBeUsedNow_a62a>
   <RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>Эту способность нельзя применить к этой цели</RimCoop.Msg.ThisAbilityCannotBeUsedOn_b334>
+  <RimCoop.Msg.ThePrefabCanNoLongerBe_4025>Эту заготовку уже нельзя заказать</RimCoop.Msg.ThePrefabCanNoLongerBe_4025>
   <RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>Выбранной пешки больше нет на этой карте</RimCoop.Msg.ASelectedPawnIsNoLonger_83d0>
   <RimCoop.Msg.ATradedItemIsNoLonger_d34f>Одной из вещей сделки уже нет</RimCoop.Msg.ATradedItemIsNoLonger_d34f>
   <RimCoop.Msg.AddingOperationsAndBillsHereIs_2d71>Добавление операций и счетов здесь в кооперативе пока не синхронизируется</RimCoop.Msg.AddingOperationsAndBillsHereIs_2d71>

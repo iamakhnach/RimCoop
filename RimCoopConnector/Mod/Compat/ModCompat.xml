@@ -591,10 +591,10 @@
     <note lang="Russian">Окно украшений пешки пишет поля напрямую; если RimCoop не сможет передать правку, гости перезагрузятся, а окно станет у них только для просмотра. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">The pawn decal window writes fields directly; if RimCoop cannot send an edit, guests reload and see the window read-only. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
-  <mod packageId="Sarg.AlphaPrefabs" steamId="3070780021" status="Limited">
+  <mod packageId="Sarg.AlphaPrefabs" steamId="3070780021" status="CodeOnly">
     <name>Alpha Prefabs</name>
-    <note lang="Russian">Окно выбора заготовки создаёт вещи напрямую: пользоваться лучше хосту. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
-    <note lang="English">The prefab window creates things directly: best used by the host. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): заказ заготовки из окна синхронизирован, цена и ограничения берутся из настроек заказавшего. Проверено разбором кода, в игре не запускалось.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): ordering a prefab from the window is synchronized, the price and the locks come from the settings of the player who orders. Checked by code only, not run in the game.</note>
   </mod>
   <mod packageId="als.biotechgravship" steamId="3722358861" status="CodeOnly">
     <name>Biotech for Gravship</name>
