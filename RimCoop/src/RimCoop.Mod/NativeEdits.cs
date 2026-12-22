@@ -17,6 +17,10 @@ namespace RimCoop {
 /// object identity): things, zones, areas, storage groups, policies, bills, comps and storage settings.
 /// </summary>
 internal static class EditAddress {
+ /// <summary>Objects only a mod's support knows how to name and find again (Connector).</summary>
+ internal static Func<object, string?>? CustomOf;
+ internal static Func<string, object?>? CustomResolve;
+
  internal static string? Of(object? o) {
   switch (o) {
    case null: return null;
@@ -49,7 +53,7 @@ internal static class EditAddress {
    case GameComponent gc: return Current.Game != null && Current.Game.components.Contains(gc) ? "gamecomp:" + gc.GetType().FullName : null;
    case RimWorld.Planet.WorldComponent wc: return Find.World != null && Find.World.components.Contains(wc) ? "worldcomp:" + wc.GetType().FullName : null;
    case MapComponent mc: return mc.map != null && mc.map.components.Contains(mc) ? "mapcomp:" + mc.map.uniqueID + ":" + mc.GetType().FullName : null;
-   default: return PawnPartAddress(o);
+   default: return PawnPartAddress(o) ?? (CustomOf?.Invoke(o) is string custom ? "custom:" + custom : null);
   }
  }
 
@@ -81,6 +85,7 @@ internal static class EditAddress {
   if (colon < 0) return null;
   string kind = address.Substring(0, colon), rest = address.Substring(colon + 1);
   switch (kind) {
+   case "custom": return CustomResolve?.Invoke(rest);
    case "thing": return int.TryParse(rest, out int id) ? FindThing(id) : null;
    case "bill": {
     int c = rest.IndexOf(':'); if (c < 0 || !int.TryParse(rest.Substring(0, c), out int giver)) return null;
