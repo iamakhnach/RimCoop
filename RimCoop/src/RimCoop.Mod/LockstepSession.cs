@@ -745,7 +745,7 @@ public static partial class Session {
 	}
 
 	static string CaptureCheckpointDigest(int tick) {
-		lockSimDepth++;
+		lockSimDepth++; RoomStatsUiIsolation.Recount();
 		try {
 			DevTools.BeginSimulation();
 			return LockstepDigest(tick, postTick: false);
@@ -862,7 +862,7 @@ public static partial class Session {
 	/// clock is held, the step runs inside the simulation context with a seed equal on every computer.
 	/// </summary>
 	internal static void EnterOutsideTick(int seed) {
-		lockSimDepth++; SimEpoch++;
+		lockSimDepth++; SimEpoch++; RoomStatsUiIsolation.Recount();
 		Rand.PushState(seed);
 		ModHooks.SimulationBatch?.Invoke();
 	}
@@ -993,7 +993,7 @@ public static partial class Session {
 
 	static void ApplyLockBatch(StepBatch batch) {
 		ThingTrace.BeginBatch(batch.BatchId, lockHost != null ? checkpointRevision : checkpointReceiver.LastRevision);
-		lockSimDepth++; SimEpoch++;
+		lockSimDepth++; SimEpoch++; RoomStatsUiIsolation.Recount();
 		try { executingSequence = batch.NextSequence - 1; ModHooks.SimulationBatch?.Invoke(); DevTools.BeginSimulation(); ApplyLockBatchInner(batch); }
 		finally { lockSimDepth--; DevTools.RestoreLocal(); }
 	}
@@ -1256,7 +1256,7 @@ public static partial class Session {
 				Notify(reason);
 				return;
 			case LockRoute.HostOnly:
-				lockSimDepth++; SimEpoch++;
+				lockSimDepth++; SimEpoch++; RoomStatsUiIsolation.Recount();
 				try {
 					string? result;
 					result = HostOnlyScope.Run(() => {

@@ -164,7 +164,7 @@ public static partial class Session {
   if (order == null || state != lockClient || state.NextBatch < order.Batch) return;
   if (state.NextBatch != order.Batch || state.Tick != order.Tick) { RefuseRepair("Repair for tick " + order.Tick + " arrived at tick " + state.Tick); return; }
   pendingRepair = null;
-  lockSimDepth++; SimEpoch++;
+  lockSimDepth++; SimEpoch++; RoomStatsUiIsolation.Recount();
   Rand.PushState(order.Tick);
   try {
    ApplyRepair(order);

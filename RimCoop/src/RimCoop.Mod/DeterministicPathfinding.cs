@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -169,8 +170,62 @@ namespace RimCoop {
 /// </summary>
 [HarmonyPatch(typeof(RimWorld.StatWorker), nameof(RimWorld.StatWorker.GetValue), new[] { typeof(Thing), typeof(bool), typeof(int) })]
 static class StatCacheUiIsolation {
- static void Prefix(ref int cacheStaleAfterTicks) {
-  if (cacheStaleAfterTicks >= 0 && Session.LockstepControllingClock && !Session.InSimulation) cacheStaleAfterTicks = -1;
+ static readonly AccessTools.FieldRef<RimWorld.StatWorker, System.Collections.IDictionary?> cache = MakeCacheRef();
+ static AccessTools.FieldRef<RimWorld.StatWorker, System.Collections.IDictionary?> MakeCacheRef() {
+  var field = AccessTools.Field(typeof(RimWorld.StatWorker), "temporaryStatCache");
+  return AccessTools.FieldRefAccess<RimWorld.StatWorker, System.Collections.IDictionary?>(field);
+ }
+
+ internal struct Saved { public Thing? thing; public object? entry; }
+
+ // Not reading the cache is not enough: the game stores every value it computes, with the current tick.
+ static void Prefix(RimWorld.StatWorker __instance, Thing thing, ref int cacheStaleAfterTicks, out Saved __state) {
+  __state = default;
+  if (thing == null || !Session.LockstepControllingClock || Session.InSimulation) return;
+  cacheStaleAfterTicks = -1;
+  var values = cache(__instance);
+  if (values != null) __state = new Saved { thing = thing, entry = values.Contains(thing) ? values[thing] : null };
+ }
+
+ static System.Exception? Finalizer(RimWorld.StatWorker __instance, Saved __state, System.Exception? __exception) {
+  var values = __state.thing == null ? null : cache(__instance);
+  if (values != null) {
+   if (__state.entry == null) values.Remove(__state.thing!);
+   else values[__state.thing!] = __state.entry;
+  }
+  return __exception;
+ }
+}
+
+/// <summary>The same answer kept by a caravan for 60 ticks: whether it is too heavy to move. Its world panel and
+/// gizmos ask every frame.</summary>
+[HarmonyPatch(typeof(RimWorld.Planet.Caravan), nameof(RimWorld.Planet.Caravan.ImmobilizedByMass), MethodType.Getter)]
+static class CaravanImmobilizedUiIsolation {
+ static bool Prefix(RimWorld.Planet.Caravan __instance, ref bool __result) {
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  __result = __instance.MassUsage > __instance.MassCapacity;
+  return false;
+ }
+}
+
+/// <summary>A room counts its stats and role the first time it is asked after a change, and keeps the answer. Asked by
+/// the interface first, the answer held what the room was like at that moment (filth gone, a thing damaged since), and
+/// only on that screen. The interface still gets its answer; the simulation counts such a room again for itself.</summary>
+[HarmonyPatch(typeof(Room), "UpdateRoomStatsAndRole")]
+static class RoomStatsUiIsolation {
+ static readonly AccessTools.FieldRef<Room, bool> dirty = AccessTools.FieldRefAccess<Room, bool>("statsAndRoleDirty");
+ static readonly HashSet<Room> seenByUi = new HashSet<Room>();
+
+ static void Postfix(Room __instance) {
+  if (Session.LockstepControllingClock && !Session.InSimulation) seenByUi.Add(__instance);
+  else seenByUi.Remove(__instance);
+ }
+
+ /// <summary>Called on every entry into the shared simulation.</summary>
+ internal static void Recount() {
+  if (seenByUi.Count == 0) return;
+  foreach (var room in seenByUi) dirty(room) = true;
+  seenByUi.Clear();
  }
 }
 }
