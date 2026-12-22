@@ -70,6 +70,50 @@ static class ThrusterRecountPatch {
  static bool Prefix() => ThrusterUiRead.Depth == 0;
 }
 
+/// <summary>"Refuel from cargo" asks for an amount and then adds exactly that much, whatever is still in the cargo by then:
+/// two answers to two such windows gave the second load of fuel for free. Each answer is cut to what the cargo and the
+/// tank still hold.</summary>
+[HarmonyPatch]
+static class ShuttleRefuelPatch {
+ static IEnumerable<System.Reflection.MethodBase> TargetMethods() =>
+  Confirmations(typeof(Building_PassengerShuttle), "<GetGizmos>").Concat(Confirmations(typeof(Caravan), "<GetRefuelGizmo>"));
+
+ static IEnumerable<System.Reflection.MethodBase> Confirmations(Type owner, string prefix) =>
+  owner.GetNestedTypes(System.Reflection.BindingFlags.NonPublic).Where(t => t.Name.Contains("DisplayClass"))
+   .SelectMany(t => AccessTools.GetDeclaredMethods(t))
+   .Where(m => m.Name.StartsWith(prefix, StringComparison.Ordinal) && m.ReturnType == typeof(void) && m.GetParameters() is { Length: 1 } p && p[0].ParameterType == typeof(int));
+
+ static readonly System.Reflection.MethodInfo fuelInShuttle = AccessTools.Method(typeof(Building_PassengerShuttle), "FuelInShuttle");
+
+ static bool Prefix(object __instance, ref int __0) {
+  var owner = AccessTools.Field(__instance.GetType(), "<>4__this")?.GetValue(__instance);
+  var caravan = owner as Caravan;
+  var shuttle = caravan?.Shuttle ?? owner as Building_PassengerShuttle;
+  if (shuttle == null) return owner == null;
+  float cargo = caravan != null ? CaravanShuttleUtility.FuelInCaravan(caravan) : (float)fuelInShuttle.Invoke(shuttle, null);
+  __0 = Math.Min(__0, Mathf.FloorToInt(Math.Min(cargo, shuttle.MaxFuelLevel - shuttle.FuelLevel)));
+  return __0 > 0;
+ }
+}
+
+/// <summary>Merging was chosen (and, with two shuttles, confirmed) some time before every peer carries it out: the
+/// caravans may have moved apart since.</summary>
+[HarmonyPatch(typeof(CaravanMergeUtility), "MergeCaravans")]
+static class MergeCaravansCheckPatch {
+ // The game measures by the drawn position, which every screen smooths by its own frames: here the position comes from
+ // the caravan's path, the same on every peer.
+ static bool Close(Caravan a, Caravan b) {
+  if (a.Tile == b.Tile) return true;
+  float near = Find.WorldGrid.AverageTileSize * 0.5f;
+  return (CaravanTweenerUtility.PatherTweenedPosRoot(a) - CaravanTweenerUtility.PatherTweenedPosRoot(b)).sqrMagnitude < near * near;
+ }
+ static void Prefix(List<Caravan> caravans) {
+  if (CallSync.Replaying == 0) return;
+  if (caravans.Count < 2 || caravans.Any(c => c.Destroyed || !c.IsPlayerControlled || c != caravans[0] && !Close(caravans[0], c)))
+   throw new SharedCalls.Refused("This choice is no longer available");
+ }
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
