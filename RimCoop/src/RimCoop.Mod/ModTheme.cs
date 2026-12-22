@@ -50,6 +50,18 @@ internal static class ModTheme {
  internal static void Rounded(Rect r, Color color, float radius = 6f) {
   radius = Mathf.Floor(Mathf.Min(radius, Mathf.Min(r.width, r.height) / 2f));
   if (radius < 1f) { Widgets.DrawBoxSolid(r, color); return; }
+  if (color.a >= 0.99f) {
+   // Whole discs under two crossing bands: pieces that only touch leave hairline seams on the screen.
+   if (Event.current.type == EventType.Repaint) {
+    var tint = GUI.color; GUI.color = color;
+    foreach (float x in new[] { r.x, r.xMax - 2f * radius })
+     foreach (float y in new[] { r.y, r.yMax - 2f * radius }) GUI.DrawTexture(new Rect(x, y, 2f * radius, 2f * radius), Disc);
+    GUI.color = tint;
+   }
+   Widgets.DrawBoxSolid(new Rect(r.x + radius, r.y, r.width - 2f * radius, r.height), color);
+   Widgets.DrawBoxSolid(new Rect(r.x, r.y + radius, r.width, r.height - 2f * radius), color);
+   return;
+  }
   Widgets.DrawBoxSolid(new Rect(r.x + radius, r.y, r.width - 2f * radius, r.height), color);
   Widgets.DrawBoxSolid(new Rect(r.x, r.y + radius, radius, r.height - 2f * radius), color);
   Widgets.DrawBoxSolid(new Rect(r.xMax - radius, r.y + radius, radius, r.height - 2f * radius), color);

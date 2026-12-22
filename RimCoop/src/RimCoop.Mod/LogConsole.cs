@@ -252,7 +252,7 @@ internal static class LogConsole {
   Widgets.Label(new Rect(r.x + 66f, r.y - 1f, r.width - 66f, 30f), T("Log.Title"));
   // The theme switch stands at the right of the title.
   Text.Font = GameFont.Tiny;
-  float tx = r.xMax - 10f - Themes.Sum(name => Text.CalcSize(T("Log.Theme." + name)).x + 26f);
+  float tx = r.xMax - (GameTheme ? 10f : 24f) - Themes.Sum(name => Text.CalcSize(T("Log.Theme." + name)).x + 26f);
   for (int i = 0; i < Themes.Length; i++)
    if (Chip(ref tx, r.y + 4f, T("Log.Theme." + Themes[i]), RimCoopSettings.Current.consoleTheme == i, Accent) && RimCoopSettings.Current.consoleTheme != i) {
     RimCoopSettings.Current.consoleTheme = i;
