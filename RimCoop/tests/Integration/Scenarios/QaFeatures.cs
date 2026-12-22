@@ -64,6 +64,17 @@ internal static class QaFeatures {
   finally { UiIdCounters.Restore(ids); }
  }
 
+ /// <summary>Presses the seed's plant button and "clicks" the cell with the game's targeting cursor.</summary>
+ static string AimSeed(Thing seed, IntVec3 cell) {
+  Select(seed);
+  var button = GizmoInput.Track(seed).OfType<Command_Action>().FirstOrDefault(c => c.action?.Method.DeclaringType == typeof(CompPlantable)) ?? throw new Exception("no plant button");
+  AsPlayer(() => button.ProcessInput(new Event()));
+  var action = (Action<LocalTargetInfo>?)AccessTools.Field(typeof(Targeter), "action").GetValue(Find.Targeter) ?? throw new Exception("the button opened no cursor (kind " + GizmoInput.Classify(button) + ")");
+  AsPlayer(() => action(cell));
+  Find.Targeter.StopTargeting();
+  return "sent";
+ }
+
  static void Select(params object?[] objects) {
   Find.Selector.ClearSelection();
   foreach (var o in objects) if (o != null) Find.Selector.Select(o, false, false);
@@ -506,6 +517,29 @@ internal static class QaFeatures {
    } },
    Verify = () => { string want = string.Join(",", new[] { ids["selBed"], ids["selPawn"] }.OrderBy(x => x)); return (SelectedSeen == want, "seen=" + SelectedSeen + " want=" + want); },
    State = () => SelectedSeen,
+  });
+  f.Add(new Feature {
+   Name = "f-plant-water", Need = "Ideology", Setup = "seed",
+   Steps = new Func<string>[] {
+    () => {
+     var seed = T("seed") ?? throw new Exception("no seed: " + Err("seed"));
+     var water = new IntVec3(ids["waterX"], 0, ids["waterZ"]);
+     return "seed " + Id(seed) + " at water " + water + ": " + AimSeed(seed, water);
+    },
+    () => {
+     var seed = T("seed")!;
+     var comp = ((ThingWithComps)seed).GetComp<CompPlantable>();
+     var land = GenRadial.RadialCellsAround(seed.Position, 30f, false).First(c => c.InBounds(Map) && comp.ValidateTarget(c) && !(bool)AccessTools.Method(typeof(CompPlantable), "ConnectionStrengthReducedByNearbyBuilding").Invoke(comp, new object?[] { c, null }));
+     ids["landX"] = land.x; ids["landZ"] = land.z;
+     return "land " + land + ": " + AimSeed(seed, land);
+    },
+   },
+   Verify = () => {
+    var cells = ((ThingWithComps?)T("seed"))?.GetComp<CompPlantable>()?.PlantCells;
+    var land = new IntVec3(ids.TryGetValue("landX", out var x) ? x : -1, 0, ids.TryGetValue("landZ", out var z) ? z : -1);
+    return (cells != null && cells.Count == 1 && cells[0] == land, "cells=" + (cells == null ? "-" : string.Join(";", cells)) + " want=" + land);
+   },
+   State = () => string.Join(";", ((ThingWithComps?)T("seed"))?.GetComp<CompPlantable>()?.PlantCells ?? new List<IntVec3>()),
   });
   f.Add(new Feature {
    Name = "f-gear-drop", Setup = "gear",
@@ -1383,6 +1417,15 @@ internal static class QaFeatures {
     var food = ThingMaker.MakeThing(ThingDefOf.MealSurvivalPack);
     p.inventory.innerContainer.TryAdd(food);
     ids["gearFood"] = food.thingIDNumber;
+    return null;
+   }
+   case "seed": {
+    var def = DefDatabase<ThingDef>.AllDefsListForReading.Where(d => d.GetCompProperties<CompProperties_Plantable>() != null).OrderBy(d => d.defName, StringComparer.Ordinal).FirstOrDefault() ?? throw new Exception("no plantable seed");
+    var seed = SpawnNear(def, null, near, null);
+    ids["seed"] = seed.thingIDNumber;
+    var water = FreeCell(near, 1, 1, 25f, 6f);
+    map.terrainGrid.SetTerrain(water, TerrainDefOf.WaterShallow);
+    ids["waterX"] = water.x; ids["waterZ"] = water.z;
     return null;
    }
    case "gunner": {

@@ -164,7 +164,7 @@ QA_PACKS=core QA_FOCUSED=1 QA_SCENARIOS=s-install-race \
 | Идеология и ритуалы | `f-ideo-role`, `f-ritual-start`, `f-dryad-caste`, `f-ideo-reform`, `f-psychic-ritual` |
 | Развитие, гены, королевские возможности | `f-growth-moment`, `f-gene-assembler`, `f-royal-permit` |
 | Медицина и задания | `f-surgery`, `f-bill-on-pawn`, `f-bill-reorder`, `f-bill-paste` |
-| Карта и инвентарь | `f-gizmo-selection`, `f-gear-drop`, `f-gear-eat`, `f-fire-at-ground`, `f-storage-group`, `f-mod-filter`, `f-place-designator` |
+| Карта и инвентарь | `f-gizmo-selection`, `f-gear-drop`, `f-gear-eat`, `f-fire-at-ground`, `f-storage-group`, `f-mod-filter`, `f-place-designator`, `f-plant-water` |
 | Мир, транспорт и караваны | `f-world-target-menu`, `f-caravan-policy`, `f-world-menu`, `f-arrival-action`, `f-shuttle-launch`, `f-caravan-camp` |
 | Исправления аудита 0.78.0 | `f-mech-draft` (Biotech), `f-ghoul-draft` (Anomaly), `f-pawn-marks` (Royalty: казнь виновного и предел нейронагрева), `f-banish`, `f-caravan-abandon`, `f-caravan-gear` |
 
@@ -280,6 +280,8 @@ QA_MODS="brrainz.harmony …" QA_ONLY=f-gizmo-selection,f-forbid-button,f-forbid
 - `f-caravan-settle` — гость основывает поселение караваном на ближайшей клетке, где игра это разрешает (вплотную к колонии нельзя); PASS: у обоих одна карта поселения с тем же номером, каравана на планете нет.
 
 - `f-psychic-ritual` — подготовка кладёт на карту 150 биоферрита, гость начинает первый доступный ритуал; PASS: ритуал с теми же участниками создан у обоих.
+
+- `f-plant-water` (Ideology) — подготовка кладёт семя и клетку воды; гость нажимает кнопку посадки и щёлкает прицелом по воде, затем по годной клетке. Команда: `QA_TRACE=off QA_ONLY=f-gizmo-selection,f-plant-water bash tests/Integration/run.sh --features`. PASS: обе игры живы, у семени ровно одна намеченная клетка (годная), состояния совпадают. FAIL: переполнение стека или падение при повторном открытии прицела на воде.
 
 - `f-xenogerm` — гость выбирает пешку для ксеногерма и подтверждает; PASS: у обоих операция с этим ксеногермом (`bill+germ`).
 - `f-growth-no-trait` — гость отвечает «без черты» на письмо о взрослении; PASS: выбор сделан у обоих.
