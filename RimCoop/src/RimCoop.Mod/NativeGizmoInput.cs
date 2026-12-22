@@ -59,6 +59,10 @@ internal static class GizmoInput {
  /// <summary>A button whose action sends its own command (RimCoop Connector): pressed on this computer only.</summary>
  internal static void ForceLocal(Command c) => kinds[KeyOf(c)] = Kind.LocalUi;
 
+ /// <summary>A button of a mod whose action looks like it only opens UI but changes the game (RimCoop Connector):
+ /// pressed by every computer inside the shared simulation.</summary>
+ internal static void ForceReplay(MethodInfo action) => kinds[typeof(Command_Action).FullName + "|" + action.DeclaringType?.FullName + "." + action.Name] = Kind.Replay;
+
  /// <summary>Button types of mods that are never replayed: like the game's ability button, they open a cursor for this
  /// player only, and what they end in is sent by the mod's own support (RimCoop Connector).</summary>
  internal static readonly List<Type> LocalOnly = new List<Type>();

@@ -75,7 +75,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(ModFixes.ChooseWhereToLand)) ChooseWhereToLandSupport.Register();
   AndromedaSupport.Register();
   if (ModSupport.Active(IrbmSupport.PackageId)) IrbmSupport.Register();
-  if (ModSupport.Active(SaveOurShipSupport.PackageId)) SaveOurShipSupport.Register();
+  if (ModSupport.Active(SaveOurShipSupport.PackageId)) { SaveOurShipSupport.Register(); SaveOurShipMove.Register(); }
   if (ModSupport.Active(CombatExtendedSupport.PackageId)) CombatExtendedSupport.Register();
   if (ModSupport.Active(ModFixes.VehicleFramework)) VehicleTargeting.Register();
   if (ModSupport.Active(FortifiedSupport.PackageId)) FortifiedSupport.Register();
