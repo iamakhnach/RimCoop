@@ -786,4 +786,10 @@
     <note lang="Russian">Ничего, что ломает синхронизацию, по коду не найдено. Сборки под 1.7 нет: в 1.7 загружается старая, это отдельно не проверялось. Разбор кода 16.12.2026 (RimCoop 0.71), в игре не запускалось.</note>
     <note lang="English">Nothing that breaks synchronization was found in the code. No 1.7 build: 1.7 loads an older one, which was not checked separately. Code reading on 16.12.2026 (RimCoop 0.71), never run in the game.</note>
   </mod>
+
+  <mod packageId="xwe1ss.thenews" steamId="3734955637" status="CodeOnly">
+    <name>The News</name>
+    <note lang="Russian">Поддерживается Connector (RimCoop 0.87): действия из окон новостей и дипломатии и настройки подписок синхронизированы; кэш радиоприёма и счётчик новостей сбрасываются при загрузке. Проверено разбором кода, в игре не запускалось; окна рынков не проверялись отдельно.</note>
+    <note lang="English">Supported by the Connector (RimCoop 0.87): actions from the news and diplomacy windows and the subscription settings are synchronized; the radio reception cache and the news counter are reset on load. Checked by code only, not run in the game; the market windows were not checked separately.</note>
+  </mod>
 </ModCompat>

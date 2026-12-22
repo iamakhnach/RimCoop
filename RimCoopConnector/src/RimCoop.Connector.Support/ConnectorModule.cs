@@ -68,6 +68,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(NiceInventoryTabSupport.PackageId)) NiceInventoryTabSupport.Register();
   if (ModSupport.Active(AlphaPrefabsSupport.PackageId)) { AlphaPrefabsSupport.Register(); Log.Message("[RimCoop] Co-op support for Alpha Prefabs enabled."); }
   if (ModSupport.Active(UniversalTradeHubSupport.PackageId)) { UniversalTradeHubSupport.Register(); Log.Message("[RimCoop] Co-op support for Universal Trade Hub enabled."); }
+  if (ModSupport.Active(TheNewsSupport.PackageId)) { TheNewsSupport.Register(); Log.Message("[RimCoop] Co-op support for The News enabled."); }
   AndromedaSupport.Register();
   ModWindows.Register();
   ModTradingWindows.Register();

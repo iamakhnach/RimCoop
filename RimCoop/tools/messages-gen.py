@@ -12,6 +12,8 @@ M=[
 ("This ability cannot be used now","Эту способность сейчас нельзя использовать"),
 ("This ability cannot be used on this target","Эту способность нельзя применить к этой цели"),
 # exact messages
+("That news or person is no longer available","Этой новости или человека уже нет"),
+("The News refused this action","The News отклонил это действие"),
 ("The trade hub console is no longer there","Консоли торгового узла больше нет"),
 ("The subscription is already active","Подписка уже действует"),
 ("Not enough silver for this","Не хватает серебра"),
