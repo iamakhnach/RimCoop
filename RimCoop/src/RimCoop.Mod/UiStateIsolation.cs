@@ -56,6 +56,48 @@ static class JobDriverUiIsolation {
 }
 
 /// <summary>
+/// Which meditation focus types a pawn can use is remembered the first time anyone asks, and forgotten only
+/// on some changes (a title, a trait added or removed, a hediff), not when a gene suppresses a trait. The
+/// meditation alerts and the inspect pane ask too, so a peer that had looked held an older answer than one
+/// that had not, or than a player who joined later, and the simulation gained psyfocus differently. The
+/// simulation now works the answer out each time; the interface keeps the game's cache.
+/// </summary>
+[HarmonyPatch(typeof(MeditationFocusTypeAvailabilityCache), nameof(MeditationFocusTypeAvailabilityCache.PawnCanUse))]
+static class MeditationFocusCacheIsolation {
+ static readonly Func<Pawn, MeditationFocusDef, bool> compute = AccessTools.MethodDelegate<Func<Pawn, MeditationFocusDef, bool>>(AccessTools.Method(typeof(MeditationFocusTypeAvailabilityCache), "PawnCanUseInt"));
+
+ static bool Prefix(Pawn p, MeditationFocusDef type, ref bool __result) {
+  if (!Session.LockstepControllingClock || !Session.InSimulation) return true;
+  __result = compute(p, type);
+  return false;
+ }
+}
+
+/// <summary>
+/// The psylink and psychic sensitivity of a pawn are kept for the tick they were first asked in. The
+/// psyfocus gizmo asks between ticks, and a command that runs before the next tick then read the older
+/// value on that screen alone. Outside a tick the interface works the value out without keeping it.
+/// </summary>
+[HarmonyPatch(typeof(Pawn_PsychicEntropyTracker))]
+static class PsychicEntropyCacheIsolation {
+ static readonly AccessTools.FieldRef<Pawn_PsychicEntropyTracker, Pawn> owner = AccessTools.FieldRefAccess<Pawn_PsychicEntropyTracker, Pawn>("pawn");
+
+ [HarmonyPatch(nameof(Pawn_PsychicEntropyTracker.PsychicSensitivity), MethodType.Getter), HarmonyPrefix]
+ static bool Sensitivity(Pawn_PsychicEntropyTracker __instance, ref float __result) {
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  __result = owner(__instance).GetStatValue(StatDefOf.PsychicSensitivity);
+  return false;
+ }
+
+ [HarmonyPatch(nameof(Pawn_PsychicEntropyTracker.Psylink), MethodType.Getter), HarmonyPrefix]
+ static bool Psylink(Pawn_PsychicEntropyTracker __instance, ref Hediff_Psylink __result) {
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  __result = owner(__instance).GetMainPsylinkSource();
+  return false;
+ }
+}
+
+/// <summary>
 /// ResearchManager.GetProgress adds a zero entry for a project it has not seen yet. The research tab and
 /// the research button's progress bar ask every frame, so the progress dictionaries got new keys, in a
 /// different order, on the peer whose player looked. Outside a tick the entries it added are removed
