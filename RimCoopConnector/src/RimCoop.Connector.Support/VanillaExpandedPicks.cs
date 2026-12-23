@@ -705,6 +705,8 @@ internal static partial class VanillaExpandedWindows {
   // RimCoop and the mod both replace what confirming a tile does: here the mod's ritual has to stay.
   harmony.Patch(Method(typeof(SettlementProximityGoodwillUtility), nameof(SettlementProximityGoodwillUtility.CheckConfirmSettle)),
    prefix: new HarmonyMethod(typeof(VanillaExpandedWindows), nameof(RitualAfterTile)) { priority = Priority.Last });
+  // With a tile already chosen, the mod's confirmation launches at once: on the host alone, so it becomes a command.
+  if (Named("VanillaGravshipExpanded.GravshipUtility_PreLaunchConfirmation_Patch") is Type confirm) Prefix(confirm, "ExecuteGravshipLaunch", nameof(LaunchConfirmed));
   // The mod launches from the ritual's outcome, past the command that usually starts the shared cutscene.
   Prefix(typeof(WorldComponent_GravshipController), "InitiateTakeoff", nameof(TakeoffPrefix));
  }
@@ -746,6 +748,13 @@ internal static partial class VanillaExpandedWindows {
    Field(launchWindow!, "state").SetValue(null, state);
   }
   Write(state, "targetTile", tile);
+ }
+
+ static bool LaunchConfirmed(Building_GravEngine __0, PlanetTile __1) {
+  if (!Session.LockstepActive) return true;
+  // RimCoop's own launch command: the fuel, the trees and the takeoff, on every computer behind the shared cutscene.
+  GravshipSync.CaptureLaunch(__0, __1);
+  return false;
  }
 
  static void TakeoffPrefix() { if (Session.InSimulation && !GravshipCutscene.Running) GravshipCutscene.Start("takeoff"); }
