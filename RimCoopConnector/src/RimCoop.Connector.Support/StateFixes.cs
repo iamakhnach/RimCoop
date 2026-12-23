@@ -80,6 +80,8 @@ internal static class StaticStateReset {
   ("VanillaExpanded.VPlantsEFlowers", "VanillaPlantsExpandedFlowers.Zone_BloomingFlowerZone", new[] { "nextFlowerGardenZoneColorIndex" }),
   // Copied from the animal database building only now and then.
   ("sarg.alphamemes", "AlphaMemes.StaticCollections", new[] { "analyzedAnimals", "databaseCompletion" }),
+  // Zombies far from home wander by the loudness of the night, recounted only now and then.
+  ("brrainz.zombieland", "ZombieLand.ZombieStateHandler", new[] { "creepyAmbientSoundVolumes" }),
  };
 
  static List<(FieldInfo field, object? initial)>? fields;
