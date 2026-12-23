@@ -234,4 +234,24 @@ static class RoleChangeSharedData {
    if (comp is RitualOutcomeComp_RoleChangeParticipants) comp.Notify_AssignmentsChanged(__instance.assignments, effect.DataForComp(comp));
  }
 }
+
+/// <summary>
+/// The developer's "Edit mode" and debug buttons of the ideoligion tab write straight into the shared ideoligion, so only the
+/// player who pressed them got the change. In a shared game they are off, except in the reform window, which edits a copy
+/// that is sent to everyone.
+/// </summary>
+internal static class IdeoDevTools {
+ internal static bool Off => Session.LockstepControllingClock && !Session.InSimulation && Current.ProgramState == ProgramState.Playing && !Find.WindowStack.IsOpen<Dialog_ReformIdeo>();
+}
+
+// The check box is cleared where the details are drawn: a patch of the short DevEditMode getter could be inlined away.
+[HarmonyPatch(typeof(IdeoUIUtility), nameof(IdeoUIUtility.DoIdeoDetails))]
+static class IdeoDevEditModePatch {
+ static void Prefix() { if (IdeoDevTools.Off) IdeoUIUtility.devEditMode = false; }
+}
+
+[HarmonyPatch(typeof(IdeoUIUtility), "DoDebugButtons")]
+static class IdeoDebugButtonsPatch {
+ static bool Prefix() => !IdeoDevTools.Off;
+}
 }
