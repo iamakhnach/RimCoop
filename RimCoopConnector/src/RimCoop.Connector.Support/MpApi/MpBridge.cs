@@ -27,8 +27,8 @@ namespace RimCoop.MpApi {
 /// mouse cell, queue key, world selection; cancel rules; transform/expose; pre/post invoke; host-only;
 /// min time), sync fields (Watch/WatchBegin/WatchEnd, buffered sliders, pre/post apply), sync delegates
 /// (closures: their fields travel with the call), sync workers and ISynchronizable, the queries
-/// (IsHosting, IsInMultiplayer, IsExecutingSyncCommand, players, things by id). Dialog node trees, pause
-/// locks, default letter choices and sessions are accepted and ignored (logged once per mod).
+/// (IsHosting, IsInMultiplayer, IsExecutingSyncCommand, players, things by id), dialog node trees, sessions
+/// (MpSessions.cs), pause locks, default letter choices, thing filters and session transferables (MpExtras.cs).
 /// </summary>
 internal static partial class MpBridge {
  internal static bool Installed;
@@ -66,9 +66,13 @@ internal static partial class MpBridge {
   MpCodec.TypeByName = name => GenTypes.GetTypeInAnyAssembly(name) ?? AccessTools.TypeByName(name);
   MpCodec.WorkerFactory = (type, writing, w, r) => ProxyFactory.Create(type, c => MpCodec.WorkerCall(c, w, r), writing);
   MpGameCodecs.Register();
+  // Before the codec of saveable objects: an ExposableSession is one, but travels by its id.
+  MpCodec.Codecs.Insert(0, new MpSessions.Codec());
   ModSupport.Register(MethodKind, ApplyMethod);
   ModSupport.Register(FieldKind, ApplyField);
   ModSupport.Register(DelegateKind, ApplyDelegate);
+  ModSupport.Register(FilterKind, ApplyFilter);
+  ModSupport.Register(TransferKind, ApplyTransfer);
   ModHooks.GuestMayCall = GuestMayCall;
  }
 
@@ -76,7 +80,7 @@ internal static partial class MpBridge {
   if (c.Action != ActionKind.Dialog || c.Value != (int)DialogSync.Op.Mod) return true;
   string key = c.Stuff.Split('\u001f')[0];
   bool debugAllowed = DevTools.GuestAccess == DevTools.Everyone;
-  if (c.Def == FieldKind) return !fields.TryGetValue(key, out var field) || !field.HostOnly;
+  if (c.Def == FieldKind) return !fields.TryGetValue(key, out var field) || !field.HostOnly && (!field.DebugOnly || debugAllowed);
   CallRegistration? call = null;
   if (c.Def == MethodKind && methodsByKey.TryGetValue(key, out var method)) call = method;
   if (c.Def == DelegateKind && delegatesByKey.TryGetValue(key, out var lambda)) call = lambda;
@@ -181,11 +185,20 @@ internal static partial class MpBridge {
    case "TryGetThingById": { var t = EditAddress.FindThing((int)c.Args[0]!); c.Args[1] = t; return t != null; }
    case "GetPlayers": return Players(api);
    case "GetPlayerById": { var list = (IList)Players(api); int id = (int)c.Args[0]!; return id >= 0 && id < list.Count ? list[id] : null; }
-   case "GetGlobalSessionManager": case "GetLocalSessionManager": WarnOnce("sessions are not supported; a mod's session features stay local."); return SessionManager(api);
-   case "SetCurrentSessionWithTransferables": return null;
-   case "SetThingFilterContext": WarnOnce("custom thing filter contexts are not supported yet."); return null;
-   case "RegisterDialogNodeTree": WarnOnce("synchronized dialog trees are not supported yet (" + c.Args[0] + ")."); return null;
-   case "RegisterPauseLock": case "RegisterDefaultLetterChoice": return null;
+   case "GetGlobalSessionManager": return MpSessions.SessionManager(api, null);
+   case "GetLocalSessionManager": return MpSessions.SessionManager(api, (Map?)c.Args[0] ?? throw new ArgumentNullException("map"));
+   case "SetCurrentSessionWithTransferables": SetTransferSession(c.Args[0]); return null;
+   case "SetThingFilterContext": SetThingFilterContext(c.Args[0]); return null;
+   case "RegisterDialogNodeTree": {
+    // The method is replicated like a sync method; the dialog it then opens inside the shared game has
+    // its choices synchronized like the game's own dialogs (NativeDialogs.cs).
+    if (c.Args[0] == null) throw new ArgumentNullException("method");
+    var m = c.Args[0] is MethodInfo mi ? mi : MethodByName((Type)c.Args[0]!, (string)c.Args[1]!, A(c, 2) as Array);
+    RegisterMethod(m, A(c, 2) as Array);
+    return null;
+   }
+   case "RegisterPauseLock": RegisterPauseLock((Delegate)c.Args[0]!); return null;
+   case "RegisterDefaultLetterChoice": RegisterDefaultLetterChoice((MethodInfo?)c.Args[0], (Type?)A(c, 1)); return null;
    default: WarnOnce("unknown API call " + c.Name + " (newer API version?)."); return Default(c);
   }
  }
@@ -236,16 +249,6 @@ internal static partial class MpBridge {
    }));
   }
   return list;
- }
-
- static object SessionManager(Assembly api) {
-  var type = api.GetType("Multiplayer.API.ISessionManager")!;
-  return ProxyFactory.Create(type, call => {
-   var rt = ProxyFactory.Resolve(call.Method.ReturnType, call.Method, call.GenericArguments);
-   if (rt.IsGenericType && rt.GetGenericTypeDefinition() == typeof(IReadOnlyList<>)) return Array.CreateInstance(rt.GetGenericArguments()[0], 0);
-   if (call.Name.StartsWith("GetOrAdd", StringComparison.Ordinal)) return call.Args[0];
-   return Default(call);
-  });
  }
 
  // ---- registrations ----
@@ -318,16 +321,20 @@ internal static partial class MpBridge {
  static string KeyOf(MethodBase m) => m.DeclaringType!.FullName + "::" + m.Name + "(" + string.Join(",", m.GetParameters().Select(p => p.ParameterType.FullName)) + ")";
 
  static MethodRegistration RegisterMethod(MethodInfo method, Array? argTypes) {
-  if (methods.TryGetValue(method, out var existing)) return existing;
-  if (method.GetParameters().Any(p => p.ParameterType.IsByRef)) WarnOnce("sync method with ref/out parameters is not supported: " + KeyOf(method));
-  var reg = new MethodRegistration { Method = method, Key = KeyOf(method) };
-  if (argTypes != null) {
-   reg.ArgTypes = argTypes.Cast<object>().Select(SyncTypeOf).ToArray();
-   int i = 0; foreach (var st in argTypes) { if (SyncTypeExpose(st!)) reg.Exposed.Add(i); i++; }
+  if (methods.TryGetValue(method, out var existing)) {
+   if (argTypes != null && existing.ArgTypes.Length == 0) SetArgTypes(existing, argTypes);
+   return existing;
   }
+  var reg = new MethodRegistration { Method = method, Key = KeyOf(method) };
+  if (argTypes != null) SetArgTypes(reg, argTypes);
   methods[method] = reg; methodsByKey[reg.Key] = reg;
   harmony.Patch(method, prefix: new HarmonyMethod(typeof(MpBridge), method.IsStatic ? nameof(StaticMethodPrefix) : nameof(MethodPrefix)) { priority = Priority.First });
   return reg;
+ }
+
+ static void SetArgTypes(MethodRegistration reg, Array argTypes) {
+  reg.ArgTypes = argTypes.Cast<object>().Select(SyncTypeOf).ToArray();
+  int i = 0; foreach (var st in argTypes) { if (SyncTypeExpose(st!)) reg.Exposed.Add(i); i++; }
  }
 
  static bool MethodPrefix(MethodBase __originalMethod, object? __instance, object?[] __args) {
@@ -372,6 +379,9 @@ internal static partial class MpBridge {
   return MpCodec.Read(r, type, reg.Exposed.Contains(i));
  }
 
+ /// <summary>The type a parameter travels as: ref and in by their value; an out parameter is not sent.</summary>
+ static Type ValueOf(ParameterInfo p, Type? declared = null) => declared ?? (p.ParameterType.IsByRef ? p.ParameterType.GetElementType()! : p.ParameterType);
+
  static object? InvokeWriter(Transform t, object? live, object? target, object?[] args) =>
   t.Writer.Method.GetParameters().Length == 3 ? Invoke(t.Writer, live, target, args) : Invoke(t.Writer, live);
 
@@ -389,7 +399,7 @@ internal static partial class MpBridge {
      else MpCodec.Write(w, target, reg.Method.DeclaringType!);
     }
     var ps = reg.Method.GetParameters();
-    for (int i = 0; i < ps.Length; i++) WriteArg(w, reg, i, args[i], reg.ArgTypes.ElementAtOrDefault(i) ?? ps[i].ParameterType, target, args);
+    for (int i = 0; i < ps.Length; i++) if (!ps[i].IsOut) WriteArg(w, reg, i, args[i], ValueOf(ps[i], reg.ArgTypes.ElementAtOrDefault(i)), target, args);
    });
   } catch (Exception e) { return Refuse(reg.Key, e); }
   Submit(MethodKind, reg.Key, payload, ctx);
@@ -407,7 +417,7 @@ internal static partial class MpBridge {
     if (!reg.Method.IsStatic) t = reg.TargetTransform is Transform tt ? Invoke(tt.Reader, MpCodec.Read(r, tt.Networked)) : MpCodec.Read(r, reg.Method.DeclaringType!);
     var ps = reg.Method.GetParameters();
     var a = new object?[ps.Length];
-    for (int i = 0; i < ps.Length; i++) a[i] = ReadArg(r, reg, i, reg.ArgTypes.ElementAtOrDefault(i) ?? ps[i].ParameterType);
+    for (int i = 0; i < ps.Length; i++) if (!ps[i].IsOut) a[i] = ReadArg(r, reg, i, ValueOf(ps[i], reg.ArgTypes.ElementAtOrDefault(i)));
     return (x, t, a);
    });
   } catch (Exception e) { return "A mod's synchronized call could not be read: " + e.Message; }
@@ -469,10 +479,8 @@ internal static partial class MpBridge {
    ModSupport.Submit(kind, Find.CurrentMap, text.Substring(i * Chunk, Math.Min(Chunk, text.Length - i * Chunk)), stuff: key + "\u001f" + id + "\u001f" + i + "\u001f" + count, modifiers: ModSupport.Modifiers());
  }
 
+ // Parts received so far are dropped by everyone at a reload (DropPending): a player who joins with it never saw them.
  static readonly Dictionary<string, System.Text.StringBuilder> parts = new Dictionary<string, System.Text.StringBuilder>(StringComparer.Ordinal);
-
- /// <summary>Parts received so far are dropped by everyone at a reload: a player who joins with it never saw them.</summary>
- internal static void DropParts() => parts.Clear();
 
  static bool TryPayload(Intent c, out string key, out byte[] bytes) {
   key = ""; bytes = Array.Empty<byte>();
@@ -499,6 +507,7 @@ internal static partial class MpBridge {
  sealed class DelegateRegistration : CallRegistration {
   public string[]? Fields;
   public readonly HashSet<string> CancelIfNull = new HashSet<string>(), CancelUnlessNull = new HashSet<string>(), RemoveNulls = new HashSet<string>();
+  public readonly HashSet<string> ExposedFields = new HashSet<string>();
   public bool CancelIfAnyFieldNull; public readonly HashSet<string> NullAllowed = new HashSet<string>();
   public readonly Dictionary<string, Transform> FieldTransforms = new Dictionary<string, Transform>();
   internal override bool Send(object? target, object?[] args) => SendDelegate(this, target, args);
@@ -507,7 +516,7 @@ internal static partial class MpBridge {
     case "CancelIfAnyFieldNull": CancelIfAnyFieldNull = true; foreach (var f in (string[])c.Args[0]!) NullAllowed.Add(f); return null;
     case "CancelIfFieldsNull": foreach (var f in (string[])c.Args[0]!) CancelIfNull.Add(f); return null;
     case "RemoveNullsFromLists": foreach (var f in (string[])c.Args[0]!) RemoveNulls.Add(f); return null;
-    case "ExposeFields": WarnOnce("ExposeFields is treated like ordinary fields (" + Key + ")."); return null;
+    case "ExposeFields": foreach (var f in (string[])c.Args[0]!) ExposedFields.Add(f); return null;
     case "TransformField": FieldTransforms[(string)c.Args[0]!] = Transform.From(c.Args[1]!, c); return null;
    }
    return base.Configure(c);
@@ -570,10 +579,10 @@ internal static partial class MpBridge {
     if (TargetKind(reg.Method) == Target.Object) MpCodec.Write(w, closure, reg.Method.DeclaringType!);
     foreach (var f in fields) {
      if (reg.FieldTransforms.TryGetValue(f.Name, out var t)) MpCodec.Write(w, InvokeWriter(t, f.GetValue(closure), closure, args), t.Networked);
-     else MpCodec.Write(w, f.GetValue(closure), f.FieldType);
+     else MpCodec.Write(w, f.GetValue(closure), f.FieldType, reg.ExposedFields.Contains(f.Name));
     }
     var ps = reg.Method.GetParameters();
-    for (int i = 0; i < ps.Length; i++) WriteArg(w, reg, i, args[i], ps[i].ParameterType, closure, args);
+    for (int i = 0; i < ps.Length; i++) if (!ps[i].IsOut) WriteArg(w, reg, i, args[i], ValueOf(ps[i]), closure, args);
    });
   } catch (Exception e) { return Refuse(reg.Key, e); }
   Submit(DelegateKind, reg.Key, payload, ctx);
@@ -595,12 +604,12 @@ internal static partial class MpBridge {
      _ => null,
     };
     foreach (var f in DelegateFields(reg)) {
-     object? v = reg.FieldTransforms.TryGetValue(f.Name, out var tr) ? Invoke(tr.Reader, MpCodec.Read(r, tr.Networked)) : MpCodec.Read(r, f.FieldType);
+     object? v = reg.FieldTransforms.TryGetValue(f.Name, out var tr) ? Invoke(tr.Reader, MpCodec.Read(r, tr.Networked)) : MpCodec.Read(r, f.FieldType, reg.ExposedFields.Contains(f.Name));
      f.SetValue(t, v);
     }
     var ps = reg.Method.GetParameters();
     var a = new object?[ps.Length];
-    for (int i = 0; i < ps.Length; i++) a[i] = ReadArg(r, reg, i, ps[i].ParameterType);
+    for (int i = 0; i < ps.Length; i++) if (!ps[i].IsOut) a[i] = ReadArg(r, reg, i, ValueOf(ps[i]));
     return (x, t, a);
    });
   } catch (Exception e) { return "A mod's synchronized action could not be read: " + e.Message; }
@@ -616,7 +625,7 @@ internal static partial class MpBridge {
  sealed class FieldRegistration : IRegistration {
   public Type Root = null!; public string Path = ""; public string Key = "";
   public MemberInfo[] Chain = Array.Empty<MemberInfo>();
-  public bool Static, CancelIfValueNull, Buffer, HostOnly;
+  public bool Static, CancelIfValueNull, Buffer, HostOnly, DebugOnly;
   public Delegate? PreApply, PostApply;
   public Type ValueType => Chain[Chain.Length - 1] is FieldInfo f ? f.FieldType : ((PropertyInfo)Chain[Chain.Length - 1]).PropertyType;
   public object? Configure(ProxyCall c) {
@@ -626,7 +635,8 @@ internal static partial class MpBridge {
     case "PostApply": PostApply = (Delegate?)c.Args[0]; break;
     case "PreApply": PreApply = (Delegate?)c.Args[0]; break;
     case "SetBufferChanges": Buffer = true; break;
-    case "SetDebugOnly": case "SetVersion": break;
+    case "SetDebugOnly": DebugOnly = true; break;
+    case "SetVersion": break;
     case "SetHostOnly": HostOnly = true; break;
     case "Watch": WatchField(this, c.Args[0], c.Args[1]); break;
     case "DoSync": SendField(this, c.Args[0], c.Args[1], c.Args.Length > 2 ? c.Args[2] : null); return true;
@@ -745,6 +755,7 @@ internal static partial class MpBridge {
 
  /// <summary>Every frame: buffered changes (sliders, text) are sent once they stop changing for a moment.</summary>
  internal static void Update() {
+  UpdateFilters();
   if (buffered.Count == 0) return;
   float now = Time.realtimeSinceStartup;
   for (int i = buffered.Count - 1; i >= 0; i--) {
@@ -807,6 +818,14 @@ internal static partial class MpBridge {
        if (at.GetField("exposeParameters")?.GetValue(attr) is int[] exposed) foreach (var i in exposed) reg.Exposed.Add(i);
        m++;
       } catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API: could not register " + type.FullName + "." + method.Name + ": " + e.Message); }
+     } else if (at.FullName == "Multiplayer.API.SyncDialogNodeTreeAttribute") {
+      try { RegisterMethod(method, null); m++; }
+      catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API: could not register the dialog " + type.FullName + "." + method.Name + ": " + e.Message); }
+     } else if (at.FullName == "Multiplayer.API.PauseLockAttribute") {
+      try {
+       var delegateType = at.Assembly.GetType("Multiplayer.API.PauseLockDelegate")!;
+       RegisterPauseLock(Delegate.CreateDelegate(delegateType, method));
+      } catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API: could not register the pause lock " + type.FullName + "." + method.Name + ": " + e.Message); }
      } else if (at.FullName == "Multiplayer.API.SyncWorkerAttribute") {
       try {
        var ps = method.GetParameters();
@@ -827,6 +846,7 @@ internal static partial class MpBridge {
       reg.CancelIfValueNull = (bool)at.GetField("cancelIfValueNull")!.GetValue(attr)!;
       reg.Buffer = (bool)(at.GetField("bufferChanges")?.GetValue(attr) ?? true);
       reg.HostOnly = (bool)(at.GetField("hostOnly")?.GetValue(attr) ?? false);
+      reg.DebugOnly = (bool)(at.GetField("debugOnly")?.GetValue(attr) ?? false);
       f++;
      } catch (Exception e) { Log.Warning("[RimCoop] Multiplayer API: could not register the field " + type.FullName + "." + field.Name + ": " + e.Message); }
     }

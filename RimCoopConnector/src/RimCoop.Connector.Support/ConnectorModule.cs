@@ -33,8 +33,9 @@ public static class ConnectorModule {
    MpApi.MpBridge.CheckEnabled();
   };
   ModHooks.SimulationBatch = ModDeterminism.BeginBatch;
-  ModHooks.ColonyReloading = MpApi.MpBridge.DropParts;
+  ModHooks.ColonyReloading = MpApi.MpBridge.DropPending;
   ModHooks.SyncedByMod = MpApi.MpBridge.SyncedByMod;
+  ModHooks.HoldsClock = MpApi.MpBridge.HoldsClock;
 
   ModHooks.EditedGizmos = ModGizmoSettings.Find;
 

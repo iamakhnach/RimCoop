@@ -29,7 +29,8 @@ internal static class ChooseWhereToLandSupport {
  internal static void Register() {
   if (!Available) return;
   ModSupport.Register(LandKind, Apply);
-  ModHooks.HoldsClock = () => Waiting != null;
+  var other = ModHooks.HoldsClock;
+  ModHooks.HoldsClock = () => Waiting != null || other?.Invoke() == true;
   ModHooks.OwnAim = ShowAim;
  }
 

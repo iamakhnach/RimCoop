@@ -1688,4 +1688,5 @@
   <RimCoop.Squad.Count>колонистов: {0}</RimCoop.Squad.Count>
   <RimCoop.Squad.Take>Взять себе</RimCoop.Squad.Take>
   <RimCoop.Squad.Release>Отпустить</RimCoop.Squad.Release>
+  <RimCoop.ModSessions>Окна модов ({0})</RimCoop.ModSessions>
 </LanguageData>

@@ -207,7 +207,7 @@ public static class MpCodec {
   value = args[1]!;
  }
 
- static void CallSynchronizable(object value, bool writing, BinaryWriter? w, BinaryReader? r) {
+ internal static void CallSynchronizable(object value, bool writing, BinaryWriter? w, BinaryReader? r) {
   var sync = value.GetType().GetInterfaces().First(i => i.FullName == "Multiplayer.API.ISynchronizable").GetMethod("Sync")!;
   var sw = WorkerFactory?.Invoke(sync.GetParameters()[0].ParameterType, writing, w, r) ?? throw new InvalidOperationException("Multiplayer API is not active");
   try { sync.Invoke(value, new[] { sw }); } catch (TargetInvocationException e) { throw e.InnerException ?? e; }
