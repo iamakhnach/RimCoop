@@ -414,4 +414,26 @@ static class TheNewsPersonaPatch {
  static MethodBase TargetMethod() => Target!;
  static bool Prefix() => !Session.LockstepControllingClock || Session.InSimulation;
 }
+
+/// <summary>A faction's power score is computed when first asked and after news reset it, from the state of that
+/// moment: a window computes it for itself and keeps nothing.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsPowerScorePatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static readonly FieldInfo? states = component == null ? null : AccessTools.Field(component, "_stateByFactionId");
+ static readonly Type? state = states?.FieldType.GetGenericArguments().LastOrDefault();
+ static readonly FieldInfo? score = state == null ? null : AccessTools.Field(state, "PowerScore");
+ static readonly MethodInfo? compute = component == null ? null : AccessTools.DeclaredMethod(component, "ComputePowerScore");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "GetFactionPowerScore");
+ static bool Prepare() => Target != null && score != null && compute != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object __instance, Faction? __0, ref int __result) {
+  if (!Session.LockstepControllingClock || Session.InSimulation || __0 == null || __0.IsPlayer || __0.defeated) return true;
+  var known = states!.GetValue(__instance) is IDictionary all && all.Contains(__0.loadID) && all[__0.loadID] is { } entry ? (int)score!.GetValue(entry) : 0;
+  __result = known > 0 ? known : (int)compute!.Invoke(__instance, new object[] { __0 });
+  return false;
+ }
+}
 }
