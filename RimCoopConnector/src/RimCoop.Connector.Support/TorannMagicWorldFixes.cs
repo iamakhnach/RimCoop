@@ -29,4 +29,24 @@ static class TorannMagicThreadPatch {
   return new Thread(() => { });
  }
 }
+
+/// <summary>Spells and portals that open the world map from inside the game: every computer would get the cursor, and each
+/// choice would happen on that computer alone. They are refused in a shared game.</summary>
+[ForMod(TorannMagicSupport.PackageId)]
+[HarmonyPatch]
+static class TorannMagicWorldTargetPatch {
+ static IEnumerable<MethodBase> Methods() {
+  var owner = AccessTools.TypeByName("TorannMagic.TorannMagicMod");
+  if (owner == null) yield break;
+  foreach (var type in AccessTools.GetTypesFromAssembly(owner.Assembly))
+   if (AccessTools.DeclaredMethod(type, "StartChoosingDestination") is { } method && method.ReturnType == typeof(void) && method.GetMethodBody() != null) yield return method;
+ }
+ static bool Prepare() => Methods().Any();
+ static IEnumerable<MethodBase> TargetMethods() => Methods();
+ static bool Prefix() {
+  if (!Session.LockstepControllingClock) return true;
+  Session.Notify("This spell picks a place on the world map and does not work in a co-op game yet");
+  return false;
+ }
+}
 }
