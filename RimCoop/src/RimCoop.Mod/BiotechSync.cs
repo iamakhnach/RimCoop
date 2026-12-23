@@ -151,4 +151,22 @@ static class XenogermWindowListsPatch {
  static bool Same(List<Genepack> shown, List<Genepack> held) => shown.Count == held.Count && !held.Except(shown).Any();
  static void Fill(List<Genepack> shown, List<Genepack> held) { shown.Clear(); shown.AddRange(held); shown.SortGenepacks(); }
 }
+
+/// <summary>
+/// A gene set gets its name from <see cref="Rand"/> the first time anything asks for it: for an extracted genepack that is
+/// usually the window of one player. Every player got another name, and whoever had not looked yet drew it from the shared
+/// stream when the game asked (a genepack that rots away is named in a message). The name is drawn from the genes alone.
+/// </summary>
+[HarmonyPatch(typeof(GeneSet), nameof(GeneSet.GenerateName))]
+static class GeneSetNamePatch {
+ static void Prefix(GeneSet __instance, out bool __state) {
+  __state = Session.LockstepControllingClock && UnityData.IsInMainThread;
+  if (__state) Rand.PushState(__instance.GenesListForReading.Aggregate(0, (seed, gene) => Gen.HashCombineInt(seed, GenText.StableStringHash(gene.defName))));
+ }
+
+ static Exception? Finalizer(bool __state, Exception? __exception) {
+  if (__state) Rand.PopState();
+  return __exception;
+ }
+}
 }
