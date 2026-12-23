@@ -1907,7 +1907,7 @@ static class OrderedHaulablesPatch {
 [HarmonyLib.HarmonyPatch(typeof(LongEventHandler), nameof(LongEventHandler.QueueLongEvent), new[] { typeof(Action), typeof(string), typeof(bool), typeof(Action<Exception>), typeof(bool), typeof(bool), typeof(Action) })]
 static class SimulationMapEventPatch {
  static bool Prefix(Action action, string textKey, Action<Exception> exceptionHandler, Action callback) {
-  if (!Session.InSimulation || action == null || (textKey != "GeneratingMapForNewEncounter" && textKey != "GeneratingMap" && textKey != "SpawningColonists" && textKey != "GeneratingLabyrinth")) return true;
+  if (!Session.InSimulation || action == null || (textKey != "GeneratingMapForNewEncounter" && textKey != "GeneratingMap" && textKey != "SpawningColonists" && textKey != "GeneratingLabyrinth" && textKey != "GeneratingCitadel")) return true; // GeneratingCitadel: RimCities
   var clock = System.Diagnostics.Stopwatch.StartNew();
   try { action(); }
   catch (Exception e) { if (exceptionHandler != null) exceptionHandler(e); else Log.Error("[RimCoop] Map generation inside the shared clock failed: " + e); }
