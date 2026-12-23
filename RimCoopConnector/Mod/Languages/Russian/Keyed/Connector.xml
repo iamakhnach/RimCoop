@@ -4,4 +4,5 @@
   <RimCoop.Connector.Version>Версии не совпадают: RimCoop Connector {0}, а RimCoop {1}. Коннектор выключен. Обновите оба мода до одной версии.</RimCoop.Connector.Version>
   <RimCoop.Connector.Order>RimCoop Connector должен стоять в списке модов сразу после RimCoop. Переставьте его и перезапустите игру, иначе поддержка некоторых модов может не заработать.</RimCoop.Connector.Order>
   <RimCoop.Connector.Broken>RimCoop Connector не смог запуститься: поддержка сторонних модов выключена. Переустановите RimCoop и коннектор; подробности в журнале.</RimCoop.Connector.Broken>
+  <RimCoop.Connector.LandformGodMode>Смена ландшафтов на карте мира в коопе выключена: изменение осталось бы только на вашем компьютере.</RimCoop.Connector.LandformGodMode>
 </LanguageData>

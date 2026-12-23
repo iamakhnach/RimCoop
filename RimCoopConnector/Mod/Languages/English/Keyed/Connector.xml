@@ -4,4 +4,5 @@
   <RimCoop.Connector.Version>The versions differ: RimCoop Connector {0}, RimCoop {1}. The connector is off. Update both mods to the same version.</RimCoop.Connector.Version>
   <RimCoop.Connector.Order>RimCoop Connector must stand right after RimCoop in the mod list. Move it there and restart the game, otherwise support of some mods may not work.</RimCoop.Connector.Order>
   <RimCoop.Connector.Broken>RimCoop Connector could not start: support of third-party mods is off. Reinstall RimCoop and the connector; details are in the log.</RimCoop.Connector.Broken>
+  <RimCoop.Connector.LandformGodMode>Changing landforms of the world map is off in co-op: the change would stay on your computer only.</RimCoop.Connector.LandformGodMode>
 </LanguageData>
