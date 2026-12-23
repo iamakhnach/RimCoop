@@ -62,6 +62,18 @@ internal static class SharedCalls {
   else AccessTools.Method(typeof(MonumentMarker), "PlaceBlueprintsSimilarTo").Invoke(marker, new object?[] { marker.sketch.Buildables[index], stuff });
  }
 
+ /// <summary>A xenogerm template is saved in the colony's game, not in a file: every player gets it.</summary>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void SaveXenogermTemplate(string name, XenotypeIconDef iconDef, List<Genepack> packs) {
+  if (packs.Count == 0 || packs.Any(p => p == null)) throw new Refused("The target no longer exists");
+  Find.CustomXenogermDatabase.Add(new CustomXenogerm(name, iconDef, packs));
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DeleteXenogermTemplate(string name) {
+  Find.CustomXenogermDatabase.CustomXenogermsForReading.RemoveAll(template => template.name == name);
+ }
+
  /// <summary>A check box of the prisoner tab, with what ticking "hemogen farm" does to the list of operations.</summary>
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void SetPrisonerCheck(Pawn pawn, PrisonerInteractionModeDef mode, bool enabled) {
@@ -246,6 +258,28 @@ static class BestowingStartPatch {
  static bool Prefix(LordToil_BestowingCeremony_Wait __instance, List<Pawn> pawns) {
   if (!SharedCalls.Capturing) return true;
   SharedCalls.StartBestowing(bestower(__instance), pawns);
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(CustomXenogermUtility), nameof(CustomXenogermUtility.SaveXenogermTemplate))]
+static class XenogermTemplateSavePatch {
+ static bool Prefix(string xenoTypeName, XenotypeIconDef iconDef, List<Genepack> selectedGenepacks, ref AcceptanceReport __result) {
+  // An incomplete template is refused by the game itself, which changes nothing.
+  if (!SharedCalls.Capturing || xenoTypeName.NullOrEmpty() || selectedGenepacks.NullOrEmpty()) return true;
+  SharedCalls.SaveXenogermTemplate(xenoTypeName, iconDef, selectedGenepacks);
+  Messages.Message("XenogermTemplateSaved".Translate(xenoTypeName.Named("NAME")), MessageTypeDefOf.PositiveEvent, historical: false);
+  __result = true;
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(CustomXenogermDatabase), nameof(CustomXenogermDatabase.Remove))]
+static class XenogermTemplateDeletePatch {
+ static bool Prefix(CustomXenogerm customXenogerm, ref bool __result) {
+  if (!SharedCalls.Capturing) return true;
+  SharedCalls.DeleteXenogermTemplate(customXenogerm.name);
+  __result = true;
   return false;
  }
 }

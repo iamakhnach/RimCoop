@@ -118,4 +118,55 @@ static class MechanitorLeftPatch {
   SimBoxes.BeforeAnswer(() => { left.Clear(); left.AddRange(mechs.Where(m => !m.Destroyed && m.GetMechControlGroup() != null)); });
  }
 }
+
+/// <summary>
+/// The xenogerm window keeps its own lists of genepacks. The game never changes the banks while it is open (it pauses),
+/// except through the window's own "eject", which updates the lists on the spot. In co-op the eject runs a tick later as a
+/// shared order, and another player may eject or move a genepack too: the lists follow the banks while the window is drawn,
+/// or a genepack that is gone stays chosen and the assembly is cancelled as soon as it starts.
+/// </summary>
+[HarmonyPatch(typeof(Dialog_CreateXenogerm), "DrawGenes")]
+static class XenogermWindowListsPatch {
+ static readonly AccessTools.FieldRef<Dialog_CreateXenogerm, Building_GeneAssembler> assembler = AccessTools.FieldRefAccess<Dialog_CreateXenogerm, Building_GeneAssembler>("geneAssembler");
+ static readonly AccessTools.FieldRef<Dialog_CreateXenogerm, List<Genepack>> library = AccessTools.FieldRefAccess<Dialog_CreateXenogerm, List<Genepack>>("libraryGenepacks");
+ static readonly AccessTools.FieldRef<Dialog_CreateXenogerm, List<Genepack>> unpowered = AccessTools.FieldRefAccess<Dialog_CreateXenogerm, List<Genepack>>("unpoweredGenepacks");
+ static readonly AccessTools.FieldRef<Dialog_CreateXenogerm, List<Genepack>> selected = AccessTools.FieldRefAccess<Dialog_CreateXenogerm, List<Genepack>>("selectedGenepacks");
+ static readonly System.Reflection.MethodInfo search = AccessTools.Method(typeof(Dialog_CreateXenogerm), "UpdateSearchResults");
+ static readonly System.Reflection.MethodInfo changed = AccessTools.Method(typeof(Dialog_CreateXenogerm), "OnGenesChanged");
+
+ static void Prefix(Dialog_CreateXenogerm __instance) {
+  if (!Session.LockstepControllingClock) return;
+  var building = assembler(__instance);
+  // GetGenepacks returns one shared list: copied at once.
+  var all = building.GetGenepacks(includePowered: true, includeUnpowered: true).ToList();
+  var off = building.GetGenepacks(includePowered: false, includeUnpowered: true).ToList();
+  if (Same(library(__instance), all) && Same(unpowered(__instance), off)) return;
+  Fill(library(__instance), all);
+  Fill(unpowered(__instance), off);
+  selected(__instance).RemoveAll(pack => !all.Contains(pack));
+  search.Invoke(__instance, null);
+  changed.Invoke(__instance, null);
+ }
+
+ static bool Same(List<Genepack> shown, List<Genepack> held) => shown.Count == held.Count && !held.Except(shown).Any();
+ static void Fill(List<Genepack> shown, List<Genepack> held) { shown.Clear(); shown.AddRange(held); shown.SortGenepacks(); }
+}
+
+/// <summary>
+/// A gene set gets its name from <see cref="Rand"/> the first time anything asks for it: for an extracted genepack that is
+/// usually the window of one player. Every player got another name, and whoever had not looked yet drew it from the shared
+/// stream when the game asked (a genepack that rots away is named in a message). The name is drawn from the genes alone.
+/// </summary>
+[HarmonyPatch(typeof(GeneSet), nameof(GeneSet.GenerateName))]
+static class GeneSetNamePatch {
+ static void Prefix(GeneSet __instance, out bool __state) {
+  __state = Session.LockstepControllingClock && UnityData.IsInMainThread;
+  if (__state) Rand.PushState(__instance.GenesListForReading.Aggregate(0, (seed, gene) => Gen.HashCombineInt(seed, GenText.StableStringHash(gene.defName))));
+ }
+
+ static Exception? Finalizer(bool __state, Exception? __exception) {
+  if (__state) Rand.PopState();
+  return __exception;
+ }
+}
 }
