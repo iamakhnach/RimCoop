@@ -1238,6 +1238,7 @@
   <RimCoop.Edit.TheHost>The host</RimCoop.Edit.TheHost>
   <RimCoop.Edit.Skipped>{0}: not carried over: {1}.</RimCoop.Edit.Skipped>
   <RimCoop.Edit.NoDraft>No draft could be made of {0}. This pawn cannot be edited here.</RimCoop.Edit.NoDraft>
+  <RimCoop.Edit.CustomDefs>Character Editor applies your own saved changes to genes, items and life stages. Players whose changes differ will drift apart: reset them in Character Editor or make them the same on every computer.</RimCoop.Edit.CustomDefs>
   <RimCoop.Edit.NotInDraft>This action is off in a draft.</RimCoop.Edit.NotInDraft>
   <RimCoop.Edit.BackupSaved>The colony as it was before the edit is saved: {0}</RimCoop.Edit.BackupSaved>
   <RimCoop.Edit.Refused.Off>{0}: the host does not let guests edit. The draft is kept.</RimCoop.Edit.Refused.Off>

@@ -1238,6 +1238,7 @@
   <RimCoop.Edit.TheHost>Хост</RimCoop.Edit.TheHost>
   <RimCoop.Edit.Skipped>{0}: не перенесено: {1}.</RimCoop.Edit.Skipped>
   <RimCoop.Edit.NoDraft>Не удалось сделать черновик: {0}. Эту пешку здесь править нельзя.</RimCoop.Edit.NoDraft>
+  <RimCoop.Edit.CustomDefs>Character Editor применяет ваши сохранённые изменения генов, предметов и стадий жизни. Если у игроков они разные, игра разойдётся: сбросьте их в Character Editor или сделайте одинаковыми на всех компьютерах.</RimCoop.Edit.CustomDefs>
   <RimCoop.Edit.NotInDraft>В черновике это действие отключено.</RimCoop.Edit.NotInDraft>
   <RimCoop.Edit.BackupSaved>Колония до правки сохранена: {0}</RimCoop.Edit.BackupSaved>
   <RimCoop.Edit.Refused.Off>{0}: хост запретил гостям править. Черновик сохранён.</RimCoop.Edit.Refused.Off>
