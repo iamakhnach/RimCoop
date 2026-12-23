@@ -121,8 +121,8 @@ static class LoadingBackgroundPatch {
   drawn = chosen;
   if (picture != null) UnityEngine.Object.Destroy(picture);
   picture = null;
-  // The first has its own copy for loading; the others are read from the file the menu shows.
-  string file = chosen == 0 ? Path.Combine(root, "Backgrounds", "Loading.png") : Path.Combine(root, "Textures", MenuPictures.Texture + ".png");
+  // Read from the file the menu shows: the loading screen may run while textures are not loaded.
+  string file = Path.Combine(root, "Textures", MenuPictures.Texture + ".png");
   try {
    var loaded = new Texture2D(2, 2, TextureFormat.RGBA32, false);
    if (loaded.LoadImage(File.ReadAllBytes(file), true)) picture = loaded;
