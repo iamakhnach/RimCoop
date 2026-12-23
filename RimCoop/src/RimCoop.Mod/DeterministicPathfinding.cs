@@ -115,6 +115,8 @@ static class UiCacheGuard {
    if (commands > 0) foreach (var region in map.regionGrid.AllRegions_NoRebuild_InvalidAllowed) dangersForTick(region) = -1;
   }
   if (commands > 0) { safeRangesForTick() = -1; ForgetTickCaches(); }
+  if (commands > 0) GravEngineCache.Forget();
+  WorldTileSearchFreshPatch.NextBatch();
  }
 
  // Vanilla answers these from a cache for the rest of the tick. A right-click menu fills them on one

@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -146,6 +148,92 @@ static class GravshipReachCachePatch {
   if (!Session.LockstepControllingClock) return;
   if (!Session.InSimulation) filledByUi.Add(__instance);
   else if (filledByUi.Remove(__instance)) cacheTick(__instance) = -1;
+ }
+}
+
+/// <summary>"The grav engine of this map" is remembered for one tick, and the interface asks between ticks: a command of
+/// the same tick then read, on one computer only, the answer from before it. The shared simulation starts without it.</summary>
+static class GravEngineCache {
+ static readonly AccessTools.FieldRef<int>? tick = AccessTools.Field(typeof(GravshipUtility), "lastCachedEngineTick") is { } f ? AccessTools.StaticFieldRefAccess<int>(f) : null;
+ internal static void Forget() { if (ModsConfig.OdysseyActive && tick != null) tick() = -1; }
+}
+
+/// <summary>A ship part remembers the engines of its map for one tick too: what the interface asked is not kept.</summary>
+[HarmonyPatch(typeof(CompGravshipFacility), nameof(CompGravshipFacility.CanBeActive), MethodType.Getter)]
+static class GravFacilityUiReadPatch {
+ static readonly AccessTools.FieldRef<CompGravshipFacility, int> tick = AccessTools.FieldRefAccess<CompGravshipFacility, int>("lastGotEnginesTick");
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Postfix(CompGravshipFacility __instance) {
+  if (Session.LockstepControllingClock && !Session.InSimulation) tick(__instance) = -1;
+ }
+}
+
+/// <summary>The world tile search keeps what it knows about every tile. A change dirties that tile alone, though whether
+/// a neighbour may take a settlement changes too, and the interface of one player builds or marks it at its own moment.
+/// The first search of a shared batch builds it anew, so every computer picks from the same list.</summary>
+[HarmonyPatch]
+static class WorldTileSearchFreshPatch {
+ static int batch;
+ static readonly ConditionalWeakTable<FastTileFinder, object> built = new ConditionalWeakTable<FastTileFinder, object>();
+ /// <summary>Called by every peer at the start of a batch.</summary>
+ internal static void NextBatch() => batch++;
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static IEnumerable<MethodBase> TargetMethods() => AccessTools.GetDeclaredMethods(typeof(FastTileFinder)).Where(m => m.Name == "Query" || m.Name == "Closest");
+ static void Prefix(FastTileFinder __instance) {
+  if (!Session.InSimulation || !Session.LockstepControllingClock) return;
+  if (built.TryGetValue(__instance, out var at) && (int)at == batch) return;
+  built.Remove(__instance);
+  built.Add(__instance, batch);
+  __instance.DirtyCache();
+ }
+}
+
+/// <summary>The wrecked gravship quest remembers, for as long as the program runs, whether the scenario switches the
+/// mechanoid signal off: a player who had another game open before kept that game's answer. Asked anew each time.</summary>
+[HarmonyPatch]
+static class WreckageScenarioPatch {
+ static readonly FieldInfo? remembered = AccessTools.Field(typeof(RimWorld.QuestGen.QuestNode_Root_Gravship_Wreckage), "scenarioMechSignalDisabled");
+ static MethodBase TargetMethod() => AccessTools.PropertyGetter(typeof(RimWorld.QuestGen.QuestNode_Root_Gravship_Wreckage), "ScenarioMechSignalDisabled");
+ static bool Prepare() => ModsConfig.OdysseyActive && remembered != null;
+ static void Prefix(object __instance) => remembered!.SetValue(__instance, null);
+}
+
+/// <summary>The gravcore stockpile keeps the hatches it placed on the generator itself and never forgets them, so a player
+/// who had generated such a map before places the next one's hatches elsewhere. Each map starts with none.</summary>
+[HarmonyPatch(typeof(GenStep_AncientStockpile_Gravcore), nameof(GenStep_AncientStockpile_Gravcore.Generate))]
+static class GravcoreHatchListPatch {
+ static readonly FieldInfo? hatches = AccessTools.Field(typeof(GenStep_AncientStockpile_Gravcore), "hatches");
+ static bool Prepare() => ModsConfig.OdysseyActive && hatches != null;
+ static void Prefix(GenStep_AncientStockpile_Gravcore __instance) => (hatches!.GetValue(__instance) as List<Thing>)?.Clear();
+}
+
+/// <summary>Which metal a mineral-rich tile holds comes from noise seeded by the world, built once and kept on the tile
+/// mutator for as long as the program runs: a player who had another world open before generated another metal.
+/// Built from the current world every time it is asked for; some biomes keep the same kind of noise.</summary>
+[HarmonyPatch]
+static class WorldSeededNoisePatch {
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(TileMutatorWorker_MineralRich), "GetMineableThingDefForTile");
+  yield return AccessTools.Method(typeof(BiomeWorker_LavaField), "AllowedAt");
+  yield return AccessTools.Method(typeof(BiomeWorker_Scarlands), "NoiseAt");
+  yield return AccessTools.Method(typeof(BiomeWorker_GlacialPlain), "NoiseAt");
+ }
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Prefix(object __instance) => AccessTools.Field(__instance.GetType(), "perlin")?.SetValue(__instance, null);
+}
+
+/// <summary>Ancient vents remember, per map number and tick, whether they rolled a switch, and keep it across games:
+/// a player who had another game open could skip a roll the others make. Every game starts with nothing remembered.</summary>
+[HarmonyPatch]
+static class AncientVentMemoryPatch {
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(Game), nameof(Game.LoadGame));
+  yield return AccessTools.Method(typeof(Game), nameof(Game.InitNewGame));
+ }
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Prefix() {
+  foreach (var name in new[] { "sharedLastCheckMtbTickPerMap", "sharedLastMtbCheckDidOccurPerMap" })
+   (AccessTools.Field(typeof(CompAncientVent), name)?.GetValue(null) as System.Collections.IDictionary)?.Clear();
  }
 }
 
