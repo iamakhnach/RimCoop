@@ -222,6 +222,21 @@ static class WorldSeededNoisePatch {
  static void Prefix(object __instance) => AccessTools.Field(__instance.GetType(), "perlin")?.SetValue(__instance, null);
 }
 
+/// <summary>Ancient vents remember, per map number and tick, whether they rolled a switch, and keep it across games:
+/// a player who had another game open could skip a roll the others make. Every game starts with nothing remembered.</summary>
+[HarmonyPatch]
+static class AncientVentMemoryPatch {
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(Game), nameof(Game.LoadGame));
+  yield return AccessTools.Method(typeof(Game), nameof(Game.InitNewGame));
+ }
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Prefix() {
+  foreach (var name in new[] { "sharedLastCheckMtbTickPerMap", "sharedLastMtbCheckDidOccurPerMap" })
+   (AccessTools.Field(typeof(CompAncientVent), name)?.GetValue(null) as System.Collections.IDictionary)?.Clear();
+ }
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
