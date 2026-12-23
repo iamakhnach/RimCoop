@@ -30,10 +30,14 @@ internal static class TorannMagicGolems {
  static List<object> Upgrades(object comp) => Items(Member(comp, "Upgrades"));
  static List<object> WorkTypes(object comp) => Items(Member(Member(Member(comp, "Golem"), "golemDef"), "golemWorkTypes"));
 
- internal sealed class State { public ThingComp Comp = null!; public object? Master; public bool Follow, Threat; public bool[] Upgrades = null!, Work = null!; }
+ // Checkboxes and sliders of the golem tabs.
+ static readonly string[] Switches = { "followsMaster", "followsMasterDrafted", "checkThreatPath", "remainDormantWhenUpgrading", "useAbilitiesWhenDormant" };
+ static readonly string[] Sliders = { "threatRange", "minEnergyPctForAbilities", "energyPctShouldRest", "energyPctShouldAwaken" };
+
+ internal sealed class State { public ThingComp Comp = null!; public object? Master; public object?[] Values = null!; public bool[] Upgrades = null!, Work = null!; }
 
  internal static State? Watch(ThingComp? comp) => comp == null || !MpApi.MpBridge.Capturing ? null : new State {
-  Comp = comp, Master = Member(comp, "pawnMaster"), Follow = Flag(comp, "followsMasterDrafted"), Threat = Flag(comp, "checkThreatPath"),
+  Comp = comp, Master = Member(comp, "pawnMaster"), Values = Switches.Concat(Sliders).Select(n => Member(comp, n)).ToArray(),
   Upgrades = Upgrades(comp).Select(u => Flag(u, "enabled")).ToArray(), Work = WorkTypes(comp).Select(w => Flag(w, "enabled")).ToArray(),
  };
 
@@ -52,12 +56,18 @@ internal static class TorannMagicGolems {
   if (s == null) return;
   var master = Member(s.Comp, "pawnMaster");
   bool masterChanged = !ReferenceEquals(master, s.Master);
-  int follow = Flag(s.Comp, "followsMasterDrafted") == s.Follow ? -1 : s.Follow ? 0 : 1;
-  int threat = Flag(s.Comp, "checkThreatPath") == s.Threat ? -1 : s.Threat ? 0 : 1;
+  var names = Switches.Concat(Sliders).ToArray();
+  var values = new List<string>();
+  for (int i = 0; i < names.Length; i++) {
+   var now = Member(s.Comp, names[i]);
+   if (now == null || Equals(now, s.Values[i])) continue;
+   values.Add(names[i] + "=" + Convert.ToString(now, CultureInfo.InvariantCulture));
+   Set(s.Comp, names[i], s.Values[i]);
+  }
   string upgrades = Changes(Upgrades(s.Comp), s.Upgrades), work = Changes(WorkTypes(s.Comp), s.Work);
-  if (!masterChanged && follow < 0 && threat < 0 && upgrades.Length == 0 && work.Length == 0) return;
-  Set(s.Comp, "pawnMaster", s.Master); Set(s.Comp, "followsMasterDrafted", s.Follow); Set(s.Comp, "checkThreatPath", s.Threat);
-  Send(s.Comp.parent, masterChanged, masterChanged ? master as Pawn : null, follow, threat, upgrades, work);
+  if (!masterChanged && values.Count == 0 && upgrades.Length == 0 && work.Length == 0) return;
+  Set(s.Comp, "pawnMaster", s.Master);
+  Send(s.Comp.parent, masterChanged, masterChanged ? master as Pawn : null, string.Join(";", values), upgrades, work);
  }
 
  static void Apply(List<object> items, string changes) {
@@ -73,11 +83,14 @@ internal static class TorannMagicGolems {
   ("TM_Golem_HollowPGDoom", "doomFieldHediffEnabled"), ("TM_Golem_HollowFGDeath", "deathFieldHediffEnabled"),
  };
 
- static void Send(Thing golem, bool setMaster, Pawn? master, int follow, int threat, string upgrades, string work) {
+ static void Send(Thing golem, bool setMaster, Pawn? master, string values, string upgrades, string work) {
   if (CompOf(golem) is not { } comp) return;
   if (setMaster) Set(comp, "pawnMaster", master);
-  if (follow >= 0) Set(comp, "followsMasterDrafted", follow == 1);
-  if (threat >= 0) Set(comp, "checkThreatPath", threat == 1);
+  foreach (var part in values.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) {
+   var p = part.Split('=');
+   if (Switches.Contains(p[0])) Set(comp, p[0], bool.Parse(p[1]));
+   else if (Sliders.Contains(p[0])) Set(comp, p[0], float.Parse(p[1], CultureInfo.InvariantCulture));
+  }
   Apply(WorkTypes(comp), work);
   if (upgrades.Length == 0 && work.Length == 0) return;
   Apply(Upgrades(comp), upgrades);
