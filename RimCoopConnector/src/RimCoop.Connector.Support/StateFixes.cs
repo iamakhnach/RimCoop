@@ -79,6 +79,8 @@ internal static class StaticStateReset {
   ("VanillaExpanded.VPlantsEMushrooms", "VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom", new[] { "nextMushroomZoneColorIndex" }),
   ("VanillaExpanded.VPlantsEFlowers", "VanillaPlantsExpandedFlowers.Zone_BloomingFlowerZone", new[] { "nextFlowerGardenZoneColorIndex" }),
   // Copied from the animal database building only now and then.
+  // Level Up: when each pawn last had its level-up shown.
+  ("Krafs.LevelUp", "LevelUp.Settings", new[] { "timerCache" }),
   ("sarg.alphamemes", "AlphaMemes.StaticCollections", new[] { "analyzedAnimals", "databaseCompletion" }),
  };
 
