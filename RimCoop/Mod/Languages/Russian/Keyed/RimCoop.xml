@@ -467,6 +467,18 @@
   <RimCoop.MapPreview.Button>Карта тайла</RimCoop.MapPreview.Button>
   <RimCoop.MapPreview.ButtonVariant>Карта тайла (вар. {0})</RimCoop.MapPreview.ButtonVariant>
   <RimCoop.Dev.Open>Инструменты разработчика</RimCoop.Dev.Open>
+  <RimCoop.Dev.Panel>Панель читов</RimCoop.Dev.Panel>
+  <RimCoop.Dev.PanelTip>Небольшая панель на экране: кнопка окна читов и закреплённые читы. Перетаскивается мышью. Только у вас.</RimCoop.Dev.PanelTip>
+  <RimCoop.Dev.PanelOpen>Все читы</RimCoop.Dev.PanelOpen>
+  <RimCoop.Dev.PanelFold>Свернуть или развернуть закреплённые читы</RimCoop.Dev.PanelFold>
+  <RimCoop.Dev.PanelEmpty>Ничего не закреплено</RimCoop.Dev.PanelEmpty>
+  <RimCoop.Dev.PanelEmptyTip>Откройте «Все читы» и нажмите булавку рядом с нужным.</RimCoop.Dev.PanelEmptyTip>
+  <RimCoop.Dev.PinAdd>Закрепить на панели читов</RimCoop.Dev.PinAdd>
+  <RimCoop.Dev.PinRemove>Открепить</RimCoop.Dev.PinRemove>
+  <RimCoop.Dev.PinUp>Поднять выше</RimCoop.Dev.PinUp>
+  <RimCoop.Dev.PinFull>На панели уже {0} читов. Открепите что-нибудь.</RimCoop.Dev.PinFull>
+  <RimCoop.Dev.PinPanelOff>Чит закреплён. Панель читов выключена: включите её во вкладке коопа или в настройках мода.</RimCoop.Dev.PinPanelOff>
+  <RimCoop.Dev.PinMissing>Этот чит сейчас недоступен: {0}</RimCoop.Dev.PinMissing>
   <RimCoop.Dev.Title>Инструменты разработчика</RimCoop.Dev.Title>
   <RimCoop.Dev.Tab.General>Обзор</RimCoop.Dev.Tab.General>
   <RimCoop.Dev.Tab.Things>Вещи</RimCoop.Dev.Tab.Things>

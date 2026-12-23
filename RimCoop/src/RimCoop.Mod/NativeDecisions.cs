@@ -197,6 +197,10 @@ public sealed class RimCoopSettings : ModSettings {
  /// <summary>Hosts this player joined, newest first: "address|port|UTC ticks" per line (at most 5).</summary>
  public string recentHosts = "";
  internal int devToolsPage;
+ /// <summary>This player only: the cheat panel on the screen, its place, and the cheats pinned to it.</summary>
+ public bool devPanel, devPanelFolded;
+ public float devPanelX = 220f, devPanelY = 70f;
+ public List<string> devPins = new List<string>();
  /// <summary>This player only, the mod window: preview pictures in the rows, and the order of the disabled list.</summary>
  public bool modPreviews = true;
  /// <summary>The game's own mod window instead of RimCoop's.</summary>
@@ -289,6 +293,12 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref devTools, "devTools", DevTools.HostOnly);
   Scribe_Values.Look(ref cheats, "cheats", true);
   Scribe_Values.Look(ref devToolsPage, "devToolsPage", 0);
+  Scribe_Values.Look(ref devPanel, "devPanel", false);
+  Scribe_Values.Look(ref devPanelFolded, "devPanelFolded", false);
+  Scribe_Values.Look(ref devPanelX, "devPanelX", 220f);
+  Scribe_Values.Look(ref devPanelY, "devPanelY", 70f);
+  Scribe_Collections.Look(ref devPins, "devPins", LookMode.Value);
+  devPins ??= new List<string>();
   Scribe_Values.Look(ref playerName, "playerName", "");
   Scribe_Values.Look(ref lastAddress, "lastAddress", "");
   Scribe_Values.Look(ref lastPort, "lastPort", "30503");

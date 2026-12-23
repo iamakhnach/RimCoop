@@ -129,7 +129,19 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   bool squads = Session.LockstepInputActive && Current.ProgramState == ProgramState.Playing;
   int buttons = 1 + (dev ? 1 : 0) + (squads ? 1 : 0);
   float part = (rect.width - 8f * (buttons - 1)) / buttons, bx = rect.x;
-  if (dev) { if (Widgets.ButtonText(new Rect(bx, by, part, ButtonHeight), T("Dev.Open"))) DevToolsWindow.Open(); bx += part + 8f; }
+  if (dev) {
+   // The cheats themselves are on the screen (DevPanelWindow); the tab only switches the panel.
+   var cell = new Rect(bx, by, part, ButtonHeight);
+   Panel(cell);
+   Widgets.DrawHighlightIfMouseover(cell);
+   bool panel = RimCoopSettings.Current.devPanel;
+   TooltipHandler.TipRegion(cell, T("Dev.PanelTip"));
+   Text.Anchor = TextAnchor.MiddleLeft;
+   Widgets.CheckboxLabeled(cell.ContractedBy(8f, 0f), T("Dev.Panel"), ref panel);
+   Text.Anchor = TextAnchor.UpperLeft;
+   if (panel != RimCoopSettings.Current.devPanel) { RimCoopSettings.Current.devPanel = panel; RimCoopSettings.Current.Write(); }
+   bx += part + 8f;
+  }
   if (squads) {
    if (Widgets.ButtonText(new Rect(bx, by, part, ButtonHeight), T("Squad.Open")) && !Find.WindowStack.IsOpen<SquadWindow>()) Find.WindowStack.Add(new SquadWindow());
    bx += part + 8f;

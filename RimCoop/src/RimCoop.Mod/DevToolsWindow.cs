@@ -65,6 +65,9 @@ internal sealed partial class DevToolsWindow : Window {
    window = new DevToolsWindow();
    Find.WindowStack.Add(window);
   }
+  // It may be there only to aim a pinned cheat: now the whole window is wanted.
+  window.quick = false;
+  window.StopAim();
   if (target.HasValue) window.SelectPage(target.Value);
  }
 
@@ -84,12 +87,14 @@ internal sealed partial class DevToolsWindow : Window {
  public override void WindowUpdate() {
   base.WindowUpdate();
   TakeCheatQuestion();
+  if (quick && !expanded.HasValue) { Close(false); return; }
   if (expanded.HasValue && !Find.Targeter.IsTargeting) {
    // A spawn was placed (not cancelled): aim again, until a right click or Esc stops it.
    if (rearm != null) { var again = rearm; rearm = null; again(); return; }
    windowRect = expanded.Value;
    expanded = null;
    closeOnCancel = true;
+   if (quick) Close(false);
   }
  }
 
@@ -292,7 +297,8 @@ internal sealed partial class DevToolsWindow : Window {
   const float pad = CoopUi.CardPad;
   CoopUi.Panel(new Rect(r.x, r.y, r.width, GodCard));
   Text.Font = GameFont.Small;
-  var toggle = new Rect(r.x + pad, r.y + 10f, r.width - 2f * pad, 30f);
+  var toggle = new Rect(r.x + pad, r.y + 10f, r.width - 2f * pad - PinSize - 4f, 30f);
+  PinButton(new Rect(toggle.xMax + 4f, toggle.y + 3f, PinSize, PinSize), "god");
   Widgets.CheckboxLabeled(toggle, T("Dev.GodMode"), ref godMode, disabled: !CanRun);
   if (godMode != DebugSettings.godMode) DevTools.SetGodMode(godMode);
   Hint(new Rect(r.x + pad, r.y + 46f, r.width - 2f * pad, 50f), T("Dev.GodModeTip"));
@@ -307,7 +313,8 @@ internal sealed partial class DevToolsWindow : Window {
    int n = 0;
    for (int i = 0; i < DevTools.Flags.Length; i++) {
     if (DevTools.Flags[i].Group != group) continue;
-    var cell = new Rect(r.x + pad + (n % 2) * (column + 24f), top + (n / 2) * 28f, column, 26f);
+    var cell = new Rect(r.x + pad + (n % 2) * (column + 24f), top + (n / 2) * 28f, column - PinSize - 4f, 26f);
+    PinButton(new Rect(cell.xMax + 4f, cell.y + 1f, PinSize, PinSize), "flag|" + DevTools.Flags[i].Name);
     bool on = DevTools.FlagOn(i);
     Text.Font = GameFont.Small;
     Widgets.DrawHighlightIfMouseover(cell);
@@ -322,12 +329,14 @@ internal sealed partial class DevToolsWindow : Window {
 
  void ResearchBar(Rect r) {
   var project = Find.ResearchManager.GetProject();
-  float half = (r.width - 8f) / 2f;
+  float half = (r.width - 8f) / 2f - PinSize - 4f;
   var current = new Rect(r.x, r.y, half, 34f);
+  PinButton(new Rect(current.xMax + 4f, r.y + 5f, PinSize, PinSize), "finish|current");
   if (Button(current, T("Dev.FinishResearch"), enabled: CanRun && project != null))
    DevTools.FinishResearch(project!);
   TooltipHandler.TipRegion(current, T("Dev.FinishResearchTip") + (project != null ? "\n" + project.LabelCap : ""));
-  var all = new Rect(current.xMax + 8f, r.y, half, 34f);
+  var all = new Rect(current.xMax + PinSize + 12f, r.y, half, 34f);
+  PinButton(new Rect(all.xMax + 4f, r.y + 5f, PinSize, PinSize), "finish|all");
   TooltipHandler.TipRegion(all, T("Dev.AllResearchTip"));
   if (Button(all, T("Dev.AllResearch"), enabled: CanRun))
    Confirm(T("Dev.AllResearch"), () => DevTools.FinishResearch(true));
@@ -435,10 +444,10 @@ internal sealed partial class DevToolsWindow : Window {
     Widgets.DefIcon(new Rect(6f, row.y + 3f, 36f, 36f), def);
     labelX = 49f;
    }
-   float labelWidth = row.width - labelX - width - 15f;
+   float labelWidth = row.width - labelX - width - 15f - PinSize;
    if (quantity && def is ThingDef rowThing) {
     // A click on the row picks the item: the quantity buttons follow it.
-    if (Widgets.ButtonInvisible(new Rect(0f, row.y, row.width - width - 12f, row.height))) selectedThing = rowThing;
+    if (Widgets.ButtonInvisible(new Rect(0f, row.y, row.width - width - 12f - PinSize, row.height))) selectedThing = rowThing;
     if (selectedThing == rowThing) Widgets.DrawHighlightSelected(row);
    }
    string name = def.LabelCap;
@@ -456,10 +465,11 @@ internal sealed partial class DevToolsWindow : Window {
     Label(new Rect(labelX, row.y + 2f, labelWidth, 22f), name, Color.white);
     Label(new Rect(labelX, row.y + 23f, labelWidth, 16f), def.defName, Widgets.SeparatorLabelColor, GameFont.Tiny);
    }
-   var tipArea = new Rect(0f, row.y, row.width - width - 12f, row.height);
+   var tipArea = new Rect(0f, row.y, row.width - width - 12f - PinSize, row.height);
    if (Mouse.IsOver(tipArea)) TooltipHandler.TipRegion(tipArea, RowTip(def, name));
    if (Button(new Rect(row.xMax - width - 7f, row.y + 6f, width, 30f), action(def),
     enabled: enabled && (available == null || available(def)))) pick(def);
+   if (PinOf(def) is { } pin) PinButton(new Rect(row.xMax - width - 9f - PinSize, row.y + 9f, PinSize, PinSize), pin);
   }
   Widgets.EndScrollView();
  }
@@ -551,33 +561,33 @@ internal sealed partial class DevToolsWindow : Window {
   var pawnRows = new Rect(pawns.x + 10f, pawns.y + 4f, pawns.width - 20f, pawns.height);
   var worldRows = new Rect(world.x + 10f, world.y + 4f, world.width - 20f, world.height);
 
-  Tool(pawnRows, 33f, "Dev.Heal", "Dev.HealTip", enabled, () => TargetThing("heal", true));
-  Tool(pawnRows, 75f, "Dev.TendBleeding", "Dev.TendBleedingTip", enabled, () => TargetThing("tend", true));
-  Tool(pawnRows, 117f, "Dev.RestoreNeeds", "Dev.NeedsTip", enabled, () => TargetThing("needs", true));
-  Tool(pawnRows, 159f, "Dev.Wound", "Dev.WoundTip", enabled, ChooseWound);
-  Tool(pawnRows, 201f, "Dev.Disease", "Dev.DiseaseTip", enabled && DevTools.Diseases.Count > 0, ChooseDisease);
-  Tool(pawnRows, 243f, "Dev.Resurrect", "Dev.ResurrectTip", enabled, PickCorpse);
+  Tool(pawnRows, 33f, "heal", "Dev.HealTip", enabled);
+  Tool(pawnRows, 75f, "tend", "Dev.TendBleedingTip", enabled);
+  Tool(pawnRows, 117f, "needs", "Dev.NeedsTip", enabled);
+  Tool(pawnRows, 159f, "wound", "Dev.WoundTip", enabled);
+  Tool(pawnRows, 201f, "disease", "Dev.DiseaseTip", enabled && DevTools.Diseases.Count > 0);
+  Tool(pawnRows, 243f, "resurrect", "Dev.ResurrectTip", enabled);
 
-  Tool(worldRows, 33f, "Dev.Repair", "Dev.RepairTip", enabled, () => TargetThing("repair", false));
-  Tool(worldRows, 75f, "Dev.Teleport", "Dev.TeleportTip", enabled, PickTeleport);
-  Tool(worldRows, 117f, "Dev.Ignite", "Dev.IgniteTip", enabled, () =>
-   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Ignite(t.Cell, currentMap)));
-  Tool(worldRows, 159f, "Dev.Extinguish", "Dev.FireTip", enabled, () =>
-   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.Extinguish(t.Cell, currentMap)));
-  Tool(worldRows, 201f, "Dev.GrowPlants", "Dev.GrowPlantsTip", enabled, () =>
-   Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, currentMap) => DevTools.GrowPlants(t.Cell, currentMap)));
-  Tool(worldRows, 243f, "Dev.Weather", "Dev.WeatherTip", enabled, () => ChooseWeather(map!));
+  Tool(worldRows, 33f, "repair", "Dev.RepairTip", enabled);
+  Tool(worldRows, 75f, "teleport", "Dev.TeleportTip", enabled);
+  Tool(worldRows, 117f, "ignite", "Dev.IgniteTip", enabled);
+  Tool(worldRows, 159f, "extinguish", "Dev.FireTip", enabled);
+  Tool(worldRows, 201f, "grow", "Dev.GrowPlantsTip", enabled);
+  Tool(worldRows, 243f, "weather", "Dev.WeatherTip", enabled);
 
   TooltipHandler.TipRegion(new Rect(r.x, r.y + 331f, r.width, 35f), T("Dev.AreaOpenTip"));
   TooltipHandler.TipRegion(new Rect(pawns.x, r.y + 389f, width, 35f), T("Dev.KillTip"));
   TooltipHandler.TipRegion(new Rect(world.x, r.y + 389f, width, 35f), T("Dev.DestroyTip"));
-  if (Button(new Rect(r.x, r.y + 331f, r.width, 35f), T("Dev.AreaOpen"), enabled: enabled))
-   ChooseAreaAction();
+  if (Button(new Rect(r.x, r.y + 331f, r.width - PinSize - 4f, 35f), T("Dev.AreaOpen"), enabled: enabled))
+   RunTool("area");
+  PinButton(new Rect(r.xMax - PinSize, r.y + 336f, PinSize, PinSize), "tool|area");
   Separator(r, 377f);
-  if (Button(new Rect(pawns.x, r.y + 389f, width, 35f), T("Dev.Kill"), enabled: enabled, danger: true))
-   TargetThing("kill", true, true);
-  if (Button(new Rect(world.x, r.y + 389f, width, 35f), T("Dev.Destroy"), enabled: enabled, danger: true))
-   TargetThing("destroy", false, true);
+  if (Button(new Rect(pawns.x, r.y + 389f, width - PinSize - 4f, 35f), T("Dev.Kill"), enabled: enabled, danger: true))
+   RunTool("kill");
+  PinButton(new Rect(pawns.xMax - PinSize, r.y + 394f, PinSize, PinSize), "tool|kill");
+  if (Button(new Rect(world.x, r.y + 389f, width - PinSize - 4f, 35f), T("Dev.Destroy"), enabled: enabled, danger: true))
+   RunTool("destroy");
+  PinButton(new Rect(world.xMax - PinSize, r.y + 394f, PinSize, PinSize), "tool|destroy");
  }
 
  void ChooseAreaAction() {
@@ -678,6 +688,7 @@ internal sealed partial class DevToolsWindow : Window {
  void Aim(TargetingParameters parms, string hint, Action<LocalTargetInfo, Map> picked, Action<LocalTargetInfo>? highlight = null, bool repeat = true) {
   var map = VisibleMap;
   if (map == null) return;
+  if (!Find.WindowStack.Windows.Contains(this)) Find.WindowStack.Add(this);
   expanded ??= windowRect;
   targetingHint = T(hint);
   targetingDetail = repeat ? T("Dev.RepeatHint") : "";
@@ -776,10 +787,11 @@ internal sealed partial class DevToolsWindow : Window {
   Label(new Rect(r.x + r.width * 0.46f, r.y, r.width * 0.54f - 10f, r.height), value, Color.white);
  }
 
- static void Tool(Rect r, float y, string title, string tip, bool enabled, Action action) {
-  var row = new Rect(r.x, r.y + y, r.width, 35f);
-  if (Button(row, T(title), enabled: enabled)) action();
+ void Tool(Rect r, float y, string tool, string tip, bool enabled) {
+  var row = new Rect(r.x, r.y + y, r.width - PinSize - 4f, 35f);
+  if (Button(row, T(Tools[tool]), enabled: enabled)) RunTool(tool);
   TooltipHandler.TipRegion(row, T(tip));
+  PinButton(new Rect(row.xMax + 4f, row.y + 5f, PinSize, PinSize), "tool|" + tool);
  }
 
  static void Confirm(string label, Action run, string key = "Dev.Confirm") =>

@@ -467,6 +467,18 @@
   <RimCoop.MapPreview.Button>Tile map</RimCoop.MapPreview.Button>
   <RimCoop.MapPreview.ButtonVariant>Tile map (var. {0})</RimCoop.MapPreview.ButtonVariant>
   <RimCoop.Dev.Open>Developer tools</RimCoop.Dev.Open>
+  <RimCoop.Dev.Panel>Cheat panel</RimCoop.Dev.Panel>
+  <RimCoop.Dev.PanelTip>A small panel on the screen: the button of the cheat window and your pinned cheats. Drag it with the mouse. Only on your screen.</RimCoop.Dev.PanelTip>
+  <RimCoop.Dev.PanelOpen>All cheats</RimCoop.Dev.PanelOpen>
+  <RimCoop.Dev.PanelFold>Fold or unfold the pinned cheats</RimCoop.Dev.PanelFold>
+  <RimCoop.Dev.PanelEmpty>Nothing pinned yet</RimCoop.Dev.PanelEmpty>
+  <RimCoop.Dev.PanelEmptyTip>Open "All cheats" and click the pin next to the one you want.</RimCoop.Dev.PanelEmptyTip>
+  <RimCoop.Dev.PinAdd>Pin to the cheat panel</RimCoop.Dev.PinAdd>
+  <RimCoop.Dev.PinRemove>Unpin</RimCoop.Dev.PinRemove>
+  <RimCoop.Dev.PinUp>Move up</RimCoop.Dev.PinUp>
+  <RimCoop.Dev.PinFull>The panel already holds {0} cheats. Unpin something first.</RimCoop.Dev.PinFull>
+  <RimCoop.Dev.PinPanelOff>Pinned. The cheat panel is off: switch it on in the co-op tab or the mod settings.</RimCoop.Dev.PinPanelOff>
+  <RimCoop.Dev.PinMissing>This cheat is not available now: {0}</RimCoop.Dev.PinMissing>
   <RimCoop.Dev.Title>Developer tools</RimCoop.Dev.Title>
   <RimCoop.Dev.Tab.General>Overview</RimCoop.Dev.Tab.General>
   <RimCoop.Dev.Tab.Things>Things</RimCoop.Dev.Tab.Things>

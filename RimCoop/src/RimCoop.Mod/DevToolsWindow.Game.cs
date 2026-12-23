@@ -103,6 +103,7 @@ internal sealed partial class DevToolsWindow {
   var map = VisibleMap;
   if (map == null || map.uniqueID != run.MapId) return;
   if (question.Kind == "list") {
+   quick = false;
    RefreshGame();
    ShowGameLevel();
    choosing = question;
@@ -138,17 +139,20 @@ internal sealed partial class DevToolsWindow {
    ShowGameLevel();
    return;
   }
-  var full = new List<string>(path) { entry.defName };
-  string label = entry.LabelCap.ToString();
-  if (entry.Kind == "rect") Aim(TargetingParameters.ForCell(), "Dev.AreaFirst", (t, map) => PickCorner(map, t.Cell,
+  RunGame(new List<string>(path) { entry.defName }, entry.Kind, entry.LabelCap.ToString());
+ }
+
+ /// <summary>One of the game's actions (not a list): aim or confirm as its kind asks, then send it.</summary>
+ void RunGame(List<string> full, string kind, string label) {
+  if (kind == "rect") Aim(TargetingParameters.ForCell(), "Dev.AreaFirst", (t, map) => PickCorner(map, t.Cell,
    area => DevTools.GameAction(full, map, new IntVec3(area.minX, 0, area.minZ), null, DevTools.Rectangle, new IntVec3(area.maxX, 0, area.maxZ))), repeat: false);
-  else if (entry.Kind == "two") Aim(TargetingParameters.ForCell(), "Dev.GameFirst", (t, map) => {
+  else if (kind == "two") Aim(TargetingParameters.ForCell(), "Dev.GameFirst", (t, map) => {
    var first = t.Cell;
    Aim(TargetingParameters.ForCell(), DevTools.IsComplex(full) ? "Dev.GameSecondComplex" : "Dev.GameSecond", (second, current) => { if (current == map) DevTools.GameAction(full, map, first, null, DevTools.TwoPoints, second.Cell); }, repeat: false);
   }, repeat: false);
-  else if (entry.Kind == "cell") Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.GameAction(full, map, t.Cell, null, DevTools.OnePoint));
-  else if (entry.Kind == "pawn") Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (t, map) => { if (t.Thing is Pawn pawn) DevTools.GameAction(full, map, pawn.Position, pawn, DevTools.OnePoint); });
-  else if (entry.Kind == "list") { if (VisibleMap is { } current) DevTools.GameAction(full, current, current.Center, null); }
+  else if (kind == "cell") Aim(TargetingParameters.ForCell(), "Dev.PickCell", (t, map) => DevTools.GameAction(full, map, t.Cell, null, DevTools.OnePoint));
+  else if (kind == "pawn") Aim(TargetingParameters.ForPawns(), "Dev.PickPawn", (t, map) => { if (t.Thing is Pawn pawn) DevTools.GameAction(full, map, pawn.Position, pawn, DevTools.OnePoint); });
+  else if (kind == "list") { if (VisibleMap is { } current) DevTools.GameAction(full, current, current.Center, null); }
   else Confirm(label, () => { if (VisibleMap is { } map) DevTools.GameAction(full, map, map.Center, null); });
  }
 }

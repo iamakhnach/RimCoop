@@ -133,6 +133,7 @@ internal static class SettingsPanel {
    bool cheats = settings.cheats;
    Check(r, ref y, "Cheats", "CheatsTip", ref cheats);
    if (cheats != settings.cheats) DevTools.SetCheats(cheats);
+  if (cheats) Check(r, ref y, "Dev.Panel", "Dev.PanelTip", ref settings.devPanel);
    Choice(r, ref y, "Settings.DevAccess", DevTools.AccessLabel(settings.devTools), () => {
     var options = new List<FloatMenuOption>();
     foreach (int v in new[] { DevTools.Off, DevTools.HostOnly, DevTools.Everyone }) {
