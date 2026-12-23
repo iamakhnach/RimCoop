@@ -1669,12 +1669,23 @@
   <RimCoop.Connect.CopySaved>Ваша копия колонии сохранена: «{0}».</RimCoop.Connect.CopySaved>
   <RimCoop.Squad.Open>Отряды</RimCoop.Squad.Open>
   <RimCoop.Squad.Title>Отряды колонии</RimCoop.Squad.Title>
-  <RimCoop.Squad.Hint>Колонисту отряда приказывают только игроки этого отряда, свободному — все. Игроков по отрядам расставляет хост. Сообщение в чате, начатое с «/о », видит только ваш отряд.</RimCoop.Squad.Hint>
   <RimCoop.Squad.Players>Игроки</RimCoop.Squad.Players>
   <RimCoop.Squad.Colonists>Колонисты</RimCoop.Squad.Colonists>
   <RimCoop.Squad.None>без отряда</RimCoop.Squad.None>
-  <RimCoop.Squad.Name>отряд {0}</RimCoop.Squad.Name>
   <RimCoop.Squad.NotYours>{0}: {1}, приказ не выполнен</RimCoop.Squad.NotYours>
   <RimCoop.Squad.MayNotAssign>Это изменить может только хост</RimCoop.Squad.MayNotAssign>
   <RimCoop.Squad.ChatMark>[отряду] {0}</RimCoop.Squad.ChatMark>
+  <RimCoop.Squad.Color1>Синие</RimCoop.Squad.Color1>
+  <RimCoop.Squad.Color2>Красные</RimCoop.Squad.Color2>
+  <RimCoop.Squad.Color3>Зелёные</RimCoop.Squad.Color3>
+  <RimCoop.Squad.Color4>Жёлтые</RimCoop.Squad.Color4>
+  <RimCoop.Squad.You>Вы в отряде «{0}»</RimCoop.Squad.You>
+  <RimCoop.Squad.YouNone>Вы пока без отряда</RimCoop.Squad.YouNone>
+  <RimCoop.Squad.HintHost>Нажмите цветной круг, чтобы поставить игрока или колониста в отряд. Колонистов можно выделить на карте и перевести сразу всех. Колонист без отряда слушается всех.</RimCoop.Squad.HintHost>
+  <RimCoop.Squad.HintGuest>Игроков по отрядам расставляет хост. Вы берёте свободных колонистов себе, отдаёте своих или отпускаете. Сообщение в чате с «/о » видит только ваш отряд.</RimCoop.Squad.HintGuest>
+  <RimCoop.Squad.Selected>Выделено на карте: {0}</RimCoop.Squad.Selected>
+  <RimCoop.Squad.Empty>нет игроков</RimCoop.Squad.Empty>
+  <RimCoop.Squad.Count>колонистов: {0}</RimCoop.Squad.Count>
+  <RimCoop.Squad.Take>Взять себе</RimCoop.Squad.Take>
+  <RimCoop.Squad.Release>Отпустить</RimCoop.Squad.Release>
 </LanguageData>

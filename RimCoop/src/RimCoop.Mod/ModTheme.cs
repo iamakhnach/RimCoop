@@ -59,6 +59,16 @@ internal static class ModTheme {
   }
  }
 
+ /// <summary>A filled circle with a dark rim, readable on snow and on rock alike.</summary>
+ internal static void Dot(Vector2 center, float size, Color color) {
+  var before = GUI.color;
+  GUI.color = new Color(0f, 0f, 0f, 0.85f * color.a);
+  GUI.DrawTexture(new Rect(center.x - size / 2f - 1.5f, center.y - size / 2f - 1.5f, size + 3f, size + 3f), Disc);
+  GUI.color = color;
+  GUI.DrawTexture(new Rect(center.x - size / 2f, center.y - size / 2f, size, size), Disc);
+  GUI.color = before;
+ }
+
  /// <summary>A filled box: with the corners rounded to the radius when the rounded design is chosen, else square.</summary>
  internal static void Fill(Rect r, Color color, float radius = 6f) {
   if (Classic) {

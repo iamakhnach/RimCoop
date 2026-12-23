@@ -190,7 +190,11 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   GUI.color = Color.white;
   Text.Anchor = TextAnchor.MiddleLeft;
   string name = p.Name + (p.You ? " " + T("You") : "");
-  Widgets.Label(new Rect(r.x + 24f, r.y, r.width * 0.46f - 24f, firstLine), name.Truncate(r.width * 0.46f - 24f));
+  // A player in a squad carries its circle after the name; the square before it stays the cursor's colour.
+  int squad = SquadState.Current?.OfPlayer(p.Name) ?? 0;
+  float nameWidth = r.width * 0.46f - 24f - (squad > 0 ? 16f : 0f);
+  Widgets.Label(new Rect(r.x + 24f, r.y, nameWidth, firstLine), name.Truncate(nameWidth));
+  if (squad > 0) ModTheme.Dot(new Vector2(r.x + 24f + Math.Min(Text.CalcSize(name).x, nameWidth) + 9f, r.y + firstLine / 2f), 11f, Squads.ColorOf(squad));
   GUI.color = Subtle;
   Widgets.Label(new Rect(r.x + r.width * 0.47f, r.y, r.width * 0.16f, firstLine), p.Host ? T("RoleHost") : T("RoleGuest"));
   if (ShowLink(p)) {

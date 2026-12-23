@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using RimCoop.Core;
 using RimWorld;
@@ -5,66 +6,139 @@ using UnityEngine;
 using Verse;
 
 namespace RimCoop {
-/// <summary>Who is in which squad. The host puts players in; a row of buttons per player and per colonist.</summary>
+/// <summary>
+/// Who is in which squad: a card per squad, then a row per player and per colonist with a circle per squad.
+/// The window leaves the map usable, so the colonists selected there can be moved together.
+/// </summary>
 public sealed class SquadWindow : Window {
  Vector2 scroll;
- const float Row=32f, Button=44f;
+ const float Row=36f, Chip=30f, CardHeight=86f, Gap=8f;
 
  public SquadWindow() { doCloseX=true; draggable=true; preventCameraMotion=false; closeOnClickedOutside=false; absorbInputAroundWindow=false; }
- public override Vector2 InitialSize => new Vector2(620f,560f);
+ public override Vector2 InitialSize => new Vector2(700f,Mathf.Min(660f,UI.screenHeight-60f));
 
  public override void DoWindowContents(Rect rect) {
   var state=SquadState.Current;
   if(state==null||!Session.LockstepInputActive){Close();return;}
-  Text.Font=GameFont.Medium;
-  Widgets.Label(new Rect(0f,0f,rect.width,32f),CoopUi.T("Squad.Title"));
-  Text.Font=GameFont.Small;
-  float hint=Text.CalcHeight(CoopUi.T("Squad.Hint"),rect.width);
-  Widgets.Label(new Rect(0f,36f,rect.width,hint),CoopUi.T("Squad.Hint"));
   var players=Session.Players.ToList();
   var pawns=PawnsFinder.AllMapsCaravansAndTravellingTransporters_Alive_OfPlayerFaction
    .Where(p=>p.RaceProps.Humanlike&&!p.Dead).OrderBy(p=>p.thingIDNumber).ToList();
-  var area=new Rect(0f,44f+hint,rect.width,rect.height-44f-hint);
-  var view=new Rect(0f,0f,area.width-18f,(players.Count+pawns.Count+2)*Row);
-  Widgets.BeginScrollView(area,ref scroll,view);
-  float y=0f;
-  Widgets.Label(new Rect(0f,y+6f,view.width,Row),CoopUi.T("Squad.Players")); y+=Row;
   string me=Squads.LocalName;
   int own=state.OfPlayer(me);
+  bool host=Session.Hosting;
+
+  Text.Font=GameFont.Medium;
+  Widgets.Label(new Rect(0f,0f,rect.width,32f),CoopUi.T("Squad.Title"));
+  Text.Font=GameFont.Small;
+  if(own>0)ModTheme.Dot(new Vector2(8f,45f),14f,Squads.ColorOf(own));
+  Widgets.Label(new Rect(own>0?22f:0f,34f,rect.width,24f),own>0?CoopUi.T("Squad.You",Squads.NameOf(own)):CoopUi.T("Squad.YouNone"));
+
+  float y=62f, card=(rect.width-Gap*(SquadRules.Teams-1))/SquadRules.Teams;
+  for(int team=1;team<=SquadRules.Teams;team++)
+   Card(new Rect((team-1)*(card+Gap),y,card,CardHeight),team,team==own,
+    players.Where(p=>state.OfPlayer(p.Name)==team).Select(p=>p.Name).ToList(),pawns.Count(p=>state.OfPawn(p.thingIDNumber)==team));
+  y+=CardHeight+Gap;
+
+  string hint=CoopUi.T(host?"Squad.HintHost":"Squad.HintGuest");
+  float height=Text.CalcHeight(hint,rect.width);
+  GUI.color=CoopUi.Subtle;
+  Widgets.Label(new Rect(0f,y,rect.width,height),hint);
+  GUI.color=Color.white;
+  y+=height+Gap;
+
+  // The colonists selected on the map, moved together.
+  var selected=Find.Selector.SelectedPawns.Where(pawns.Contains).ToList();
+  if(selected.Count>0) {
+   var bar=new Rect(0f,y,rect.width,Row);
+   CoopUi.Panel(bar);
+   Text.Anchor=TextAnchor.MiddleLeft;
+   Widgets.Label(new Rect(10f,y,rect.width/2f,Row),CoopUi.T("Squad.Selected",selected.Count));
+   Text.Anchor=TextAnchor.UpperLeft;
+   bool May(int t,Pawn p)=>SquadRules.MayAssignPawn(host,own,state.OfPawn(p.thingIDNumber),t);
+   int to=Chips(rect.width-10f,y,-1,t=>selected.Any(p=>state.OfPawn(p.thingIDNumber)!=t&&May(t,p)));
+   if(to>=0)foreach(var p in selected.Where(p=>state.OfPawn(p.thingIDNumber)!=to&&May(to,p)))
+    DialogSync.SubmitSquad(Squads.PawnKind,p.thingIDNumber,"",to);
+   y+=Row+Gap;
+  }
+
+  var area=new Rect(0f,y,rect.width,rect.height-y);
+  var view=new Rect(0f,0f,area.width-18f,(players.Count+pawns.Count)*Row+2f*30f+Gap);
+  Widgets.BeginScrollView(area,ref scroll,view);
+  float at=0f;
+  CoopUi.CardTitle(new Rect(-CoopUi.CardPad,at,view.width+2f*CoopUi.CardPad,30f),CoopUi.T("Squad.Players")); at+=30f;
   foreach(var player in players) {
    int team=state.OfPlayer(player.Name);
-   string name=player.Name+(player.You?" "+CoopUi.T("You"):"");
-   int picked=Line(y,view.width,name,team,t=>SquadRules.MayAssignPlayer(Session.Hosting,t));
+   Line(at,view.width,team,player.Name+(player.You?" "+CoopUi.T("You"):""),26f);
+   ModTheme.Dot(new Vector2(20f,at+Row/2f),14f,Squads.ColorOf(team));
+   int picked=Chips(view.width-6f,at,team,t=>SquadRules.MayAssignPlayer(host,t));
    if(picked>=0)DialogSync.SubmitSquad(Squads.PlayerKind,0,player.Name,picked);
-   y+=Row;
+   at+=Row;
   }
-  Widgets.Label(new Rect(0f,y+6f,view.width,Row),CoopUi.T("Squad.Colonists")); y+=Row;
+  at+=Gap;
+  CoopUi.CardTitle(new Rect(-CoopUi.CardPad,at,view.width+2f*CoopUi.CardPad,30f),CoopUi.T("Squad.Colonists")); at+=30f;
   foreach(var pawn in pawns) {
    int team=state.OfPawn(pawn.thingIDNumber);
-   int picked=Line(y,view.width,pawn.LabelShortCap,team,t=>SquadRules.MayAssignPawn(Session.Hosting,own,team,t));
+   Line(at,view.width,team,pawn.LabelShortCap,40f);
+   GUI.DrawTexture(new Rect(10f,at+1f,Row-4f,Row-4f),PortraitsCache.Get(pawn,new Vector2(64f,64f),Rot4.South,default,1.3f));
+   int picked=Chips(view.width-6f,at,team,t=>SquadRules.MayAssignPawn(host,own,team,t));
+   // A squad member's two everyday actions, said in words.
+   if(!host&&own>0&&(team==0||team==own)) {
+    var button=new Rect(view.width-6f-(SquadRules.Teams+1)*(Chip+6f)-128f,at+4f,118f,Row-8f);
+    if(CoopUi.SecondaryButton(button,CoopUi.T(team==0?"Squad.Take":"Squad.Release")))picked=team==0?own:0;
+   }
    if(picked>=0)DialogSync.SubmitSquad(Squads.PawnKind,pawn.thingIDNumber,"",picked);
-   y+=Row;
+   at+=Row;
   }
   Widgets.EndScrollView();
  }
 
- /// <returns>The squad clicked, or -1.</returns>
- static int Line(float y,float width,string name,int team,System.Func<int,bool> may) {
-  float buttons=(SquadRules.Teams+1)*(Button+4f);
-  var label=new Rect(8f,y+5f,width-buttons-16f,Row);
-  GUI.color=team==0?Color.white:Squads.ColorOf(team);
-  Widgets.Label(label,name.Truncate(label.width));
+ static void Card(Rect r,int team,bool mine,List<string> players,int colonists) {
+  var color=Squads.ColorOf(team);
+  Widgets.DrawBoxSolid(r,new Color(color.r,color.g,color.b,mine?0.22f:0.10f));
+  Widgets.DrawBoxSolid(new Rect(r.x,r.y,r.width,4f),color);
+  ModTheme.Dot(new Vector2(r.x+15f,r.y+20f),14f,color);
+  Widgets.Label(new Rect(r.x+28f,r.y+9f,r.width-32f,24f),Squads.NameOf(team).Truncate(r.width-32f));
+  string names=players.Count==0?CoopUi.T("Squad.Empty"):string.Join(", ",players);
+  Widgets.Label(new Rect(r.x+8f,r.y+34f,r.width-12f,24f),names.Truncate(r.width-12f));
+  GUI.color=CoopUi.Subtle;
+  Widgets.Label(new Rect(r.x+8f,r.y+58f,r.width-12f,24f),CoopUi.T("Squad.Count",colonists));
   GUI.color=Color.white;
+  if(players.Count>0)TooltipHandler.TipRegion(r,string.Join("\n",players));
+ }
+
+ /// <summary>The background of a row, striped in the squad's colour, and its name.</summary>
+ static void Line(float y,float width,int team,string name,float indent) {
+  var row=new Rect(0f,y+1f,width,Row-2f);
+  Widgets.DrawBoxSolid(row,new Color(0f,0f,0f,0.22f));
+  if(team>0)Widgets.DrawBoxSolid(new Rect(0f,row.y,4f,row.height),Squads.ColorOf(team));
+  Text.Anchor=TextAnchor.MiddleLeft;
+  float x=indent+10f, room=width-x-(SquadRules.Teams+1)*(Chip+6f)-140f;
+  Widgets.Label(new Rect(x,y,room,Row),name.Truncate(room));
+  Text.Anchor=TextAnchor.UpperLeft;
+ }
+
+ /// <summary>"No squad" and a circle per squad, ending at <paramref name="right"/>.</summary>
+ /// <returns>The squad clicked, or -1.</returns>
+ static int Chips(float right,float y,int current,System.Func<int,bool> may) {
   int picked=-1;
-  float x=width-buttons;
-  for(int t=0;t<=SquadRules.Teams;t++) {
-   var at=new Rect(x,y+2f,Button,Row-4f);
-   if(t==team)Widgets.DrawBoxSolid(at.ExpandedBy(2f),Squads.ColorOf(t));
-   bool allowed=t!=team&&may(t);
-   GUI.color=allowed||t==team?Color.white:new Color(1f,1f,1f,0.35f);
-   if(Widgets.ButtonText(at,t==0?"—":t.ToString(),active:allowed)&&allowed)picked=t;
-   GUI.color=Color.white;
-   x+=Button+4f;
+  float x=right-(SquadRules.Teams+1)*(Chip+6f)+6f;
+  for(int t=0;t<=SquadRules.Teams;t++,x+=Chip+6f) {
+   var at=new Rect(x,y+(Row-Chip)/2f,Chip,Chip);
+   bool chosen=t==current, allowed=!chosen&&may(t);
+   var color=Squads.ColorOf(t);
+   color.a=chosen||allowed?1f:0.25f;
+   if(chosen)ModTheme.Dot(at.center,26f,Color.white);
+   else if(allowed&&Mouse.IsOver(at))ModTheme.Dot(at.center,24f,new Color(1f,1f,1f,0.5f));
+   ModTheme.Dot(at.center,chosen?19f:18f,color);
+   if(t==0) {
+    Text.Anchor=TextAnchor.MiddleCenter;
+    GUI.color=new Color(1f,1f,1f,color.a);
+    Widgets.Label(at,"—");
+    GUI.color=Color.white;
+    Text.Anchor=TextAnchor.UpperLeft;
+   }
+   TooltipHandler.TipRegion(at,Squads.NameOf(t));
+   if(allowed&&Widgets.ButtonInvisible(at))picked=t;
   }
   return picked;
  }

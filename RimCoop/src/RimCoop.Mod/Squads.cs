@@ -39,7 +39,7 @@ internal static class Squads {
 
  static readonly Color[] colors={new Color(0.35f,0.65f,1f),new Color(1f,0.45f,0.35f),new Color(0.45f,0.85f,0.4f),new Color(1f,0.8f,0.25f)};
  internal static Color ColorOf(int team) => team>0&&team<=colors.Length?colors[team-1]:Color.gray;
- internal static string NameOf(int team) => team==0?CoopUi.T("Squad.None"):CoopUi.T("Squad.Name",team);
+ internal static string NameOf(int team) => team>0&&team<=colors.Length?CoopUi.T("Squad.Color"+team):CoopUi.T("Squad.None");
 
  /// <summary>This player's name as the others see it (the host adds a number to a repeated name).</summary>
  internal static string LocalName => Session.Players.FirstOrDefault(p=>p.You)?.Name??Session.PlayerName;
@@ -129,21 +129,34 @@ internal static class Squads {
  }
 }
 
-/// <summary>A bar in the squad's colour under the name of a colonist that belongs to a squad.</summary>
+/// <summary>A circle in the squad's colour beside the name of a colonist on the map.</summary>
 [HarmonyPatch(typeof(PawnUIOverlay),nameof(PawnUIOverlay.DrawPawnGUIOverlay))]
 static class SquadMarkPatch {
  static readonly AccessTools.FieldRef<PawnUIOverlay,Pawn> pawnOf=AccessTools.FieldRefAccess<PawnUIOverlay,Pawn>("pawn");
  static void Postfix(PawnUIOverlay __instance) {
-  if(!Session.LockstepInputActive)return;
+  if(!Session.LockstepInputActive||Event.current.type!=EventType.Repaint)return;
   var pawn=pawnOf(__instance);
   if(pawn==null||!pawn.Spawned||pawn.Map.fogGrid.IsFogged(pawn.Position))return;
   int team=SquadState.Current?.OfPawn(pawn.thingIDNumber)??0;
   if(team==0)return;
   var at=GenMapUI.LabelDrawPosFor(pawn,-0.6f);
-  var before=GUI.color;
-  GUI.color=Squads.ColorOf(team);
-  GUI.DrawTexture(new Rect(at.x-14f,at.y+14f,28f,4f),BaseContent.WhiteTex);
-  GUI.color=before;
+  var font=Text.Font;
+  Text.Font=GameFont.Tiny;
+  float name=Text.CalcSize(pawn.LabelShortCap).x;
+  Text.Font=font;
+  ModTheme.Dot(new Vector2(at.x-name/2f-10f,at.y+6f),10f,Squads.ColorOf(team));
+ }
+}
+
+/// <summary>The same circle on the colonist's portrait in the bar at the top of the screen.</summary>
+[HarmonyPatch(typeof(ColonistBarColonistDrawer),nameof(ColonistBarColonistDrawer.DrawColonist))]
+static class SquadPortraitMarkPatch {
+ static void Postfix(Rect rect,Pawn colonist) {
+  if(!Session.LockstepInputActive||Event.current.type!=EventType.Repaint||colonist==null)return;
+  int team=SquadState.Current?.OfPawn(colonist.thingIDNumber)??0;
+  if(team==0)return;
+  float size=Mathf.Max(8f,rect.width*0.26f);
+  ModTheme.Dot(new Vector2(rect.x+size/2f+2f,rect.y+size/2f+2f),size,Squads.ColorOf(team));
  }
 }
 }
