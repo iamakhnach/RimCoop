@@ -74,6 +74,12 @@ internal static class CallSync {
   // Orders with a body of their own (SharedCalls.cs).
   ("RimCoop.SharedCalls", nameof(SharedCalls.SetTargetFuel), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.ResetForcedApparel), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SetArchivePin), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SaveXenogerm), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.DeleteXenogerm), null),
+  // Pen food tab: the animals shown besides those in the pen are saved on the marker.
+  ("RimWorld.CompAnimalPenMarker", "AddForceDisplayedAnimal", null),
+  ("RimWorld.CompAnimalPenMarker", "RemoveForceDisplayedAnimal", null),
   // Assign tab, "carry" column: how much medicine (and which) a pawn keeps in the inventory.
   ("RimWorld.Pawn_InventoryStockTracker", "SetCountForGroup", null),
   ("RimWorld.Pawn_InventoryStockTracker", "SetThingForGroup", null),
