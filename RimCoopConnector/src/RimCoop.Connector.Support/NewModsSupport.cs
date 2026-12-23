@@ -204,4 +204,16 @@ static class ConversionFollowersPatch {
  static MethodBase TargetMethod() => Target!;
  static bool Prefix() => !Session.LockstepActive || Session.InSimulation;
 }
+
+/// <summary>Conversion Overhaul asks each player whether to turn prisoner conversion off and writes the answer into
+/// that player's own settings in the middle of the game. In co-op the question waits for single player; the
+/// setting is changed in the mod's options, which are compared when joining.</summary>
+[ForMod(NewModsSupport.Conversion)]
+[HarmonyPatch]
+static class ConversionPromptPatch {
+ static MethodBase? Target => InterfaceCache.Method("BlackPhoenix.ConversionOverhaul.PrisonerConversionPrompt", "TryShow");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix() => !Session.LockstepControllingClock;
+}
 }
