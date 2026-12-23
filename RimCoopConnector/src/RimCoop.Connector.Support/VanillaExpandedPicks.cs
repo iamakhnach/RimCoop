@@ -27,7 +27,9 @@ namespace RimCoop {
 ///  - mod caches that looking at a pawn filled on one computer only;
 ///  - VEF: the pregnancy approaches it adds to the game's menu; Empire: inviting a noble from the hierarchy tab;
 ///  - what mods hang on actions that RimCoop turns into commands: gravtech research, the consequences of a trade,
-///    pasting an animal trough's settings, a surgery bill for an android.
+///    pasting an animal trough's settings, a surgery bill for an android;
+///  - Alpha Memes: changing the style of buildings; VEF: choosing a building's look; Drone Factory: a drone's name
+///    and its standby checkbox.
 /// </summary>
 internal static partial class VanillaExpandedWindows {
  static void RegisterPicks() {
@@ -57,6 +59,32 @@ internal static partial class VanillaExpandedWindows {
   Try("trade consequences", TradeConsequences);
   Try("trough clipboard", TroughClipboard);
   Try("android surgery bill", AndroidBill);
+  Try("order consequences", OrderConsequences);
+  Try("new faction window", NewFactions);
+  Try("cleanup bin slider", BinSlider);
+  Try("mercenary hiring", Hiring);
+  Try("mood thoughts that act", ActingThoughts);
+  Try("deserter plots", DeserterPlots);
+  Try("imperial hierarchy tab", HierarchyTab);
+  Try("ideology pages", IdeoPages);
+  Try("vacuum roof colour", VacBarrierColor);
+  Try("drone self-repair column", DroneRepair);
+  Try("asteroid name", AsteroidName);
+  Try("tribal ethos text", Ethos);
+  Try("research panel queue", PanelQueue);
+  Try("hero gene resource packs", ResourcePacks);
+  Try("tribal ethos lock", EthosLock);
+  Try("pen animal checkboxes", PenAnimals);
+  Try("PipeSystem process delete button", ProcessResetButton);
+  Try("chunkskip chunks", Chunkskip);
+  Try("gravship upkeep slider", UpkeepSlider);
+  Try("genetron tuning sliders", TuningSliders);
+  Try("android self-repair checkbox", AndroidRepair);
+  Try("trading news checkbox", FollowedNews);
+  Try("Alpha Memes style windows", StyleWindows);
+  Try("building graphic window", BuildingGraphics);
+  Try("drone name", DroneName);
+  Try("drone standby column", DroneStandby);
  }
 
  static object? Read(object? target, string name) => target == null ? null : AccessTools.Field(target.GetType(), name) is FieldInfo f ? f.GetValue(target) : AccessTools.Property(target.GetType(), name)?.GetValue(target);
@@ -800,11 +828,17 @@ internal static partial class VanillaExpandedWindows {
  static readonly Dictionary<MethodBase, FieldInfo> interfaceCaches = new Dictionary<MethodBase, FieldInfo>();
 
  static void InterfaceCaches() {
+  PsycastAreaCaches();
+  GravEngineCache();
+  TimedMemories();
   foreach (var (typeName, method, field) in new[] {
    ("VanillaSocialInteractionsExpanded.VSIE_Utils", "GetAverageOpinionOf", "averageOpinionOfCache"),
    ("VREAndroids.SocialInteractionUtility_CanInitiateRandomInteraction_Patch", "Postfix", "cachedResults"),
    ("VREAndroids.MentalBreaker_CanDoRandomMentalBreaks_Patch", "Postfix", "cachedResults"),
-   ("VPEPuppeteer.MentalBreaker_CanDoRandomMentalBreaks_Patch", "Postfix", "cachedResults") }) {
+   ("VPEPuppeteer.MentalBreaker_CanDoRandomMentalBreaks_Patch", "Postfix", "cachedResults"),
+   ("VanillaTraitsExpanded.ThoughtWorker_AnimalsInColony", "GetAllAnimals", "mapPawns"),
+   ("VanillaPsycastsExpanded.NearbyFocusBoostCachingUtility", "GetOrCacheModifiedFociBoost", "cachedInfo"),
+   ("VFEMech.MechanoidUplink", "GetAllPawns", "mapPawns") }) {
    var type = Named(typeName); if (type == null) continue;
    var target = Method(type, method);
    interfaceCaches[target] = Field(type, field);
@@ -815,6 +849,99 @@ internal static partial class VanillaExpandedWindows {
  }
 
  static bool Looking => Session.LockstepActive && !Session.InSimulation;
+
+ // Answers kept on an object for a number of ticks (a trait's look around the map, whether a ritual can start):
+ // the interface asks too, and its answer was then the one the simulation of that computer used.
+ static readonly Dictionary<MethodBase, FieldInfo[]> timedMemories = new Dictionary<MethodBase, FieldInfo[]>();
+
+ static void TimedMemories() {
+  foreach (var (typeName, method, fields) in new[] {
+   ("VanillaTraitsExpanded.ThoughtWorker_ChildOfMountain", "HasEnoughMountainCheck", new[] { "mapChecks" }),
+   ("VanillaTraitsExpanded.ThoughtWorker_ChildOfSea", "HasEnoughSeaCheck", new[] { "mapChecks" }),
+   ("AlphaMemes.RitualObligationTarget_DreadnoughtCorpseStillValid", "CanUseTarget", new[] { "checkTick", "cachedObli" }),
+   ("AlphaMemes.RitualObligationTargetWorker_FuneralThingExtended", "CanUseTargetInternal", new[] { "checkTick", "cacheTarget", "cacheObli" }),
+   ("AlphaMemes.RitualObligationTargetWorker_HighTechThing", "CanUseTargetInternal", new[] { "checkTick", "cacheTarget" }),
+   ("AlphaMemes.RitualBehaviorWorker_FuneralFramework", "CanStartRitualNow", new[] { "checkTick", "lastResult" }) }) {
+   var type = Named(typeName); if (type == null) continue;
+   var target = Method(type, method);
+   timedMemories[target] = fields.Select(n => Field(type, n)).ToArray();
+   harmony.Patch(target, prefix: Own(nameof(MemoryAside)), finalizer: Own(nameof(MemoryBack)));
+  }
+ }
+
+ static void MemoryAside(object __instance, MethodBase __originalMethod, out object?[]? __state) {
+  __state = null;
+  if (!Looking) return;
+  var fields = timedMemories[__originalMethod];
+  __state = fields.Select(f => f.GetValue(__instance)).ToArray();
+  // A table is filled in place: the look gets an empty one of its own.
+  foreach (var field in fields)
+   if (typeof(IDictionary).IsAssignableFrom(field.FieldType)) field.SetValue(__instance, Activator.CreateInstance(field.FieldType));
+ }
+
+ static void MemoryBack(object __instance, MethodBase __originalMethod, object?[]? __state) {
+  if (__state == null) return;
+  var fields = timedMemories[__originalMethod];
+  for (int i = 0; i < fields.Length; i++) fields[i].SetValue(__instance, __state[i]);
+ }
+
+ // Psycasts keeps what lies around a cell (and its worth) until something appears or disappears there. A look at
+ // a psyfocus number on one screen filled it, and meditation then used that older worth there.
+ static FieldInfo[]? areaCaches;
+
+ static void PsycastAreaCaches() {
+  var cached = Named("VanillaPsycastsExpanded.GenRadialCached"); if (cached == null) return;
+  areaCaches = new[] { "cache", "meditationFocusCache", "wealthCache" }.Select(n => Field(cached, n)).ToArray();
+  var key = new[] { typeof(IntVec3), typeof(Map), typeof(float), typeof(bool) };
+  foreach (var name in new[] { "RadialDistinctThingsAround", "WealthAround", "MeditationFociAround" })
+   harmony.Patch(AccessTools.Method(cached, name, key) ?? throw new MissingMethodException(cached.FullName, name),
+    prefix: Own(nameof(AreaAside)), finalizer: Own(nameof(AreaBack)));
+ }
+
+ static void AreaAside(out object?[]? __state) {
+  __state = null;
+  if (!Looking) return;
+  __state = areaCaches!.Select(f => f.GetValue(null)).ToArray();
+  foreach (var field in areaCaches!) field.SetValue(null, Activator.CreateInstance(field.FieldType));
+ }
+
+ static void AreaBack(object?[]? __state) {
+  if (__state == null) return;
+  for (int i = 0; i < areaCaches!.Length; i++) areaCaches[i].SetValue(null, __state[i]);
+ }
+
+ // Gravship remembers the player's grav engine, and for 250 ticks that there is none. A screen that asked while
+ // there was none made the simulation of that computer miss an engine that appeared meanwhile. The interface
+ // keeps a memory of its own, so it does not search every map on every frame.
+ static FieldInfo? engineFound, engineMissedUntil;
+ static object? interfaceEngine;
+ static int interfaceMissedUntil;
+
+ static void GravEngineCache() {
+  var tracker = Named("VanillaGravshipExpanded.GravEngineTracker"); if (tracker == null) return;
+  engineFound = Field(tracker, "Cached");
+  engineMissedUntil = Field(tracker, "LastFailedRecacheTick");
+  harmony.Patch(Method(tracker, "GetPlayerGravEngine"), prefix: Own(nameof(EngineAside)), finalizer: Own(nameof(EngineBack)));
+ }
+
+ static void EngineAside(out (object?, int)? __state) {
+  __state = null;
+  if (!Looking || Current.Game == null) return;
+  __state = (engineFound!.GetValue(null), (int)engineMissedUntil!.GetValue(null));
+  // A tick left over from another game would hide the engine from the interface for long.
+  if (interfaceMissedUntil > Find.TickManager.TicksGame + 250) interfaceMissedUntil = 0;
+  if (interfaceEngine is Thing gone && (!gone.Spawned || Find.Maps.IndexOf(gone.Map) < 0)) interfaceEngine = null;
+  engineFound.SetValue(null, interfaceEngine);
+  engineMissedUntil.SetValue(null, interfaceMissedUntil);
+ }
+
+ static void EngineBack((object?, int)? __state) {
+  if (__state == null) return;
+  interfaceEngine = engineFound!.GetValue(null);
+  interfaceMissedUntil = (int)engineMissedUntil!.GetValue(null);
+  engineFound.SetValue(null, __state.Value.Item1);
+  engineMissedUntil.SetValue(null, __state.Value.Item2);
+ }
 
  static void CacheAside(MethodBase __originalMethod, out object? __state) {
   __state = null;
@@ -976,11 +1103,733 @@ internal static partial class VanillaExpandedWindows {
 
  static void SetTrough(Thing thing, float value) { if (thing != null && trough!.IsInstanceOfType(thing)) Method(trough, "SetNutritionTarget").Invoke(thing, new object[] { value }); }
 
+ // ---- Vanilla Furniture Expanded: the slider of the cleanup bin ---------------------------
+ // The slider sits in a button of the mod's own and wrote the bin's limit for the player who dragged it.
+
+ static Type? binCommand, binComp;
+ static float? binShown;
+ static object? binShownFor;
+
+ static void BinSlider() {
+  binCommand = Named("VanillaFurnitureEC.Command_CleanupTarget");
+  if (binCommand == null) return;
+  binComp = Named("VanillaFurnitureEC.CompBinClean")!;
+  Sync(nameof(SetCleanupTarget));
+  harmony.Patch(Method(binCommand, "GizmoOnGUI"), prefix: Own(nameof(BinSliderEnter)), postfix: Own(nameof(BinSliderLeft)));
+ }
+
+ static void BinSliderEnter(object __instance, out float __state) {
+  __state = 0f;
+  if (!Capturing || !(Read(__instance, "comp") is ThingComp comp)) return;
+  var field = Field(binComp!, "cleanupTarget");
+  __state = (float)field.GetValue(comp)!;
+  // While the button is held the slider shows what this player dragged it to, not yet the shared value.
+  if (ReferenceEquals(binShownFor, comp) && binShown is float shown && Input.GetMouseButton(0)) field.SetValue(comp, shown);
+  else { binShown = null; binShownFor = null; }
+ }
+
+ static void BinSliderLeft(object __instance, float __state) {
+  if (!Capturing || !(Read(__instance, "comp") is ThingComp comp)) return;
+  var field = Field(binComp!, "cleanupTarget");
+  float now = (float)field.GetValue(comp)!;
+  field.SetValue(comp, __state);
+  if (now == (ReferenceEquals(binShownFor, comp) && binShown is float shown ? shown : __state)) return;
+  binShown = now; binShownFor = comp;
+  SetCleanupTarget(comp.parent, now);
+ }
+
+ static void SetCleanupTarget(Thing thing, float value) {
+  if (thing is ThingWithComps owner && owner.AllComps.FirstOrDefault(binComp!.IsInstanceOfType) is ThingComp comp) Field(binComp!, "cleanupTarget").SetValue(comp, value);
+ }
+
+ // ---- controls that write a field by reference --------------------------------------------
+ // A slider or checkbox handed the field itself changed it for the player who touched it. The value is noted before
+ // the window draws; a change is taken back and sent as a command.
+
+ readonly struct Shared {
+  public readonly object? Owner; public readonly FieldInfo Field; public readonly object? Before; public readonly Action<object> Send;
+  public Shared(object? owner, FieldInfo field, Action<object> send) { Owner = owner; Field = field; Before = field.GetValue(owner); Send = send; }
+ }
+
+ // What this player is dragging a control to, until the shared value catches up.
+ static readonly Dictionary<(object?, FieldInfo), object> dragged = new Dictionary<(object?, FieldInfo), object>();
+
+ static List<Shared>? SharedEnter(Func<IEnumerable<(object? owner, FieldInfo field, Action<object> send)>> targets) {
+  if (!Capturing) return null;
+  if (!Input.GetMouseButton(0)) dragged.Clear();
+  var watched = targets().Select(t => new Shared(t.owner, t.field, t.send)).ToList();
+  foreach (var w in watched) if (dragged.TryGetValue((w.Owner, w.Field), out var shown)) w.Field.SetValue(w.Owner, shown);
+  return watched;
+ }
+
+ static void SharedLeft(List<Shared>? __state) {
+  if (__state == null) return;
+  foreach (var w in __state) {
+   var now = w.Field.GetValue(w.Owner)!;
+   w.Field.SetValue(w.Owner, w.Before);
+   if (Equals(now, dragged.TryGetValue((w.Owner, w.Field), out var shown) ? shown : w.Before)) continue;
+   dragged[(w.Owner, w.Field)] = now;
+   w.Send(now);
+  }
+ }
+
+ static void Controls(MethodInfo draw, string enter) => harmony.Patch(draw, prefix: Own(enter), finalizer: Own(nameof(SharedLeft)));
+
+ static Type? upkeepPatch, genetronUpkeep, genetronFuel, syntheticBody, tradingManager;
+
+ static void UpkeepSlider() {
+  var window = Named("VanillaGravshipExpanded.Window_SetDesiredMaintenance"); if (window == null) return;
+  upkeepPatch = Named("VanillaGravshipExpanded.World_ExposeData_Patch")!;
+  Sync(nameof(SetUpkeep));
+  Controls(Method(window, "DoWindowContents"), nameof(UpkeepEnter));
+ }
+
+ static void UpkeepEnter(out List<Shared>? __state) => __state = SharedEnter(() => new (object?, FieldInfo, Action<object>)[] { (null, Field(upkeepPatch!, "maintenanceThreshold"), v => SetUpkeep((float)v)) });
+ static void SetUpkeep(float value) => Field(upkeepPatch!, "maintenanceThreshold").SetValue(null, value);
+
+ static void TuningSliders() {
+  if (Named("VanillaQuestsExpandedTheGenerator.Window_Tuning") == null) return;
+  genetronUpkeep = Named("VanillaQuestsExpandedTheGenerator.Building_GenetronWithMaintenance")!;
+  genetronFuel = Named("VanillaQuestsExpandedTheGenerator.CompRefuelableWithOverdrive")!;
+  Sync(nameof(SetTuning));
+  foreach (var name in new[] { "Window_Tuning", "Window_FineTuning", "Window_SteamTuning" })
+   Controls(Method(Named("VanillaQuestsExpandedTheGenerator." + name)!, "DoWindowContents"), nameof(TuningEnter));
+ }
+
+ static void TuningEnter(object __instance, out List<Shared>? __state) => __state = SharedEnter(() => {
+  var targets = new List<(object?, FieldInfo, Action<object>)>();
+  if (!(Read(__instance, "building") is ThingWithComps building)) return targets;
+  if (genetronUpkeep!.IsInstanceOfType(building)) targets.Add((building, Field(genetronUpkeep, "maintenanceMultiplier"), v => SetTuning(building, true, (float)v)));
+  if (building.AllComps.FirstOrDefault(genetronFuel!.IsInstanceOfType) is ThingComp fuel) targets.Add((fuel, Field(genetronFuel, "tuningMultiplier"), v => SetTuning(building, false, (float)v)));
+  return targets;
+ });
+
+ static void SetTuning(Thing building, bool upkeep, float value) {
+  if (!(building is ThingWithComps owner)) return;
+  if (upkeep) { if (genetronUpkeep!.IsInstanceOfType(owner)) Field(genetronUpkeep, "maintenanceMultiplier").SetValue(owner, value); }
+  else if (owner.AllComps.FirstOrDefault(genetronFuel!.IsInstanceOfType) is ThingComp fuel) Field(genetronFuel!, "tuningMultiplier").SetValue(fuel, value);
+ }
+
+ static void AndroidRepair() {
+  var card = Named("VREAndroids.HealthCardUtility_DrawOverviewTab_Patch"); if (card == null) return;
+  syntheticBody = Named("VREAndroids.Gene_SyntheticBody")!;
+  Sync(nameof(SetAndroidRepair));
+  Controls(Method(card, "DrawOverviewTabAndroid"), nameof(RepairEnter));
+ }
+
+ static void RepairEnter(object[] __args, out List<Shared>? __state) => __state = SharedEnter(() => {
+  var targets = new List<(object?, FieldInfo, Action<object>)>();
+  if (__args.OfType<Pawn>().FirstOrDefault() is Pawn pawn && __args.FirstOrDefault(a => syntheticBody!.IsInstanceOfType(a)) is Gene gene)
+   targets.Add((gene, Field(syntheticBody!, "autoRepair"), v => SetAndroidRepair(pawn, (bool)v)));
+  return targets;
+ });
+
+ static void SetAndroidRepair(Pawn pawn, bool value) {
+  if (pawn?.genes?.GenesListForReading.FirstOrDefault(syntheticBody!.IsInstanceOfType) is Gene gene) Field(syntheticBody!, "autoRepair").SetValue(gene, value);
+ }
+
+ static void FollowedNews() {
+  var market = Named("VanillaTradingExpanded.Window_StockMarket"); if (market == null) return;
+  tradingManager = Named("VanillaTradingExpanded.TradingManager")!;
+  Sync(nameof(FollowNews));
+  Controls(Method(market, "DoWindowContents"), nameof(NewsEnter));
+ }
+
+ static IList? Companies() => Component(tradingManager!) is object manager ? (IList?)Read(manager, "companies") : null;
+
+ static void NewsEnter(out List<Shared>? __state) => __state = SharedEnter(() => {
+  var targets = new List<(object?, FieldInfo, Action<object>)>();
+  if (Companies() is IList companies)
+   for (int i = 0; i < companies.Count; i++) {
+    int index = i;
+    targets.Add((companies[i], Field(companies[i]!.GetType(), "playerFollowsNews"), v => FollowNews(index, (bool)v)));
+   }
+  return targets;
+ });
+
+ static void FollowNews(int index, bool value) {
+  if (Companies() is IList companies && index >= 0 && index < companies.Count) Field(companies[index]!.GetType(), "playerFollowsNews").SetValue(companies[index], value);
+ }
+
+ // ---- Vanilla Psycasts Expanded: Chunkskip ------------------------------------------------
+ // The ability kept the chunks it found for a target for good, also those found while a player was only aiming, and
+ // did not save them: the cast then moved different chunks on different computers. In a shared game it looks anew.
+
+ static void Chunkskip() {
+  var ability = Named("VanillaPsycastsExpanded.Skipmaster.Ability_Chunkskip");
+  if (ability != null) Prefix(ability, "FindClosestChunks", nameof(ForgetChunks));
+ }
+
+ static void ForgetChunks(object __instance) { if (Session.LockstepActive && Read(__instance, "foundChunksCache") is IDictionary found) found.Clear(); }
+
+ // ---- thoughts whose mood value also does something ---------------------------------------
+ // The first time the game asks these memories for their mood, they add a condition or drop other memories. The
+ // needs tab asks too, so it happened earlier on the computer of the player who looked.
+
+ static void ActingThoughts() {
+  foreach (var (type, done) in new[] { ("VEF.Cooking.Thought_Hediff", "added"), ("AlphaMemes.Thought_Catharsis", "appliedOnce"), ("VanillaMemesExpanded.Thought_DisableFirstDefeatThought", "removedOnce") }) {
+   if (!(Named(type) is Type thought)) continue;
+   thoughtDone[thought] = Field(thought, done);
+   harmony.Patch(Method(thought, "MoodOffset"), prefix: Own(nameof(ThoughtLooked)), finalizer: Own(nameof(ThoughtLookedAfter)));
+  }
+ }
+
+ static readonly Dictionary<Type, FieldInfo> thoughtDone = new Dictionary<Type, FieldInfo>();
+
+ static void ThoughtLooked(object __instance, out FieldInfo? __state) {
+  __state = null;
+  if (!Looking || !thoughtDone.TryGetValue(__instance.GetType(), out var done) || (bool)done.GetValue(__instance)!) return;
+  done.SetValue(__instance, true);
+  __state = done;
+ }
+
+ static void ThoughtLookedAfter(object __instance, FieldInfo? __state) => __state?.SetValue(__instance, false);
+
+ // ---- Vanilla Factions Expanded, Deserters: the plot missions -----------------------------
+ // The list was made when a player first opened the deserter window, with that player's own names and order.
+ // It is made when the world is ready instead, the same everywhere.
+
+ static Type? deserters;
+
+ static void DeserterPlots() {
+  deserters = Named("VFED.WorldComponent_Deserters");
+  if (deserters == null) return;
+  harmony.Patch(Method(typeof(World), nameof(World.FinalizeInit)), postfix: Own(nameof(MakePlots)));
+ }
+
+ static void MakePlots(World __instance) {
+  var component = __instance.components.FirstOrDefault(deserters!.IsInstanceOfType);
+  if (component == null || !(Read(component, "PlotMissions") is IList plots) || plots.Count > 0) return;
+  Rand.PushState(__instance.info.Seed ^ 0x564644);
+  try { Method(deserters, "InitializePlots").Invoke(component, null); }
+  catch (Exception e) { Log.Warning("[RimCoop Connector] Deserter plots: " + (e.InnerException ?? e).Message); }
+  finally { Rand.PopState(); }
+ }
+
+ // ---- Vanilla Factions Expanded, Empire: the hierarchy tab --------------------------------
+ // Opening the tab refreshed the list of title holders, creating new nobles for that player alone.
+
+ static Type? hierarchy;
+ static bool openingHierarchy;
+
+ static void HierarchyTab() {
+  var tab = Named("VFEEmpire.RoyaltyTabWorker_Hierarchy");
+  if (tab == null) return;
+  hierarchy = Named("VFEEmpire.WorldComponent_Hierarchy")!;
+  Sync(nameof(RefreshHierarchy));
+  harmony.Patch(Method(tab, "Notify_Open"), prefix: Own(nameof(HierarchyOpens)), finalizer: Own(nameof(HierarchyOpened)));
+  Prefix(hierarchy, "RefreshPawns", nameof(HierarchyRefresh));
+  Prefix(Named("VFEEmpire.EmpireUtility")!, "Notify_ColonistsChanged", nameof(HierarchyColonists));
+ }
+
+ static void HierarchyOpens() => openingHierarchy = true;
+ static void HierarchyOpened() => openingHierarchy = false;
+ static bool HierarchyColonists() => !(openingHierarchy && Looking);
+
+ static bool HierarchyRefresh() {
+  if (!openingHierarchy || !Looking) return true;
+  RefreshHierarchy();
+  return false;
+ }
+
+ static void RefreshHierarchy() {
+  if (Component(hierarchy!) is not object all) return;
+  Method(Named("VFEEmpire.EmpireUtility")!, "Notify_ColonistsChanged").Invoke(null, null);
+  Method(hierarchy!, "RefreshPawns").Invoke(all, new object[] { false });
+ }
+
+ // ---- Vanilla Ideology Expanded and Tribals: the pages that set up an ideoligion ---------
+ // These windows are opened by the shared simulation and change the ideoligions click by click as their player
+ // goes on: no command covers them. They are the host's alone, everyone continues from the host's result.
+ static void IdeoPages() {
+  foreach (var name in new[] { "VIESAS.Window_ConfigureIdeo", "VIESAS.Page_ConfigureIdeo_Colonists", "VIESAS.Page_ConfigureFluidIdeo_Colonists",
+     "VFETribals.Page_ConfigureIdeo_Colonists", "VFETribals.Page_ConfigureFluidIdeo_Colonists" })
+   if (Named(name) is Type page) HostOnlyWindows.AddSolo(page.FullName);
+ }
+
+ // ---- Vanilla Gravship Expanded: the colour of built vacuum roofs ------------------------
+
+ static Type? vacBarrier;
+
+ static void VacBarrierColor() {
+  var picker = Named("VanillaGravshipExpanded.Dialog_VacBarrierColorPicker"); if (picker == null) return;
+  vacBarrier = Named("VanillaGravshipExpanded.Building_VacBarrier_Recolorable")!;
+  Sync(nameof(PaintBarriers));
+  Prefix(picker, "SaveColor", nameof(BarrierColor));
+ }
+
+ static bool BarrierColor(object __instance, Color __0) {
+  if (!Capturing) return true;
+  PaintBarriers(((IEnumerable)Read(__instance, "extraVacBarriers")!).Cast<Thing>().ToList(), __0);
+  return false;
+ }
+
+ static void PaintBarriers(List<Thing> barriers, Color color) {
+  foreach (var barrier in barriers)
+   if (barrier != null && vacBarrier!.IsInstanceOfType(barrier)) { Field(vacBarrier, "barrierColor").SetValue(barrier, color); barrier.Notify_ColorChanged(); }
+ }
+
+ // ---- names and texts typed into a mod's window -------------------------------------------
+
+ static void AsteroidName() {
+  if (Named("VanillaGravshipExpanded.Window_RenameAsteroid") == null) return;
+  Sync(nameof(RenameSpace));
+  harmony.Patch(AccessTools.PropertySetter(typeof(SpaceMapParent), nameof(SpaceMapParent.Name)), prefix: Own(nameof(SpaceName)));
+ }
+
+ static bool SpaceName(SpaceMapParent __instance, string __0) {
+  if (!Capturing) return true;
+  RenameSpace(__instance, __0);
+  return false;
+ }
+
+ static void RenameSpace(WorldObject place, string name) { if (place is SpaceMapParent space) space.Name = name; }
+
+ static Type? tribals;
+
+ static void Ethos() {
+  var dialog = Named("VFETribals.Dialog_EditEthos"); if (dialog == null) return;
+  tribals = Named("VFETribals.GameComponent_Tribals")!;
+  Sync(nameof(SetEthos));
+  Prefix(dialog, "ApplyChanges", nameof(EthosPrefix));
+ }
+
+ static bool EthosPrefix(Window __instance) {
+  if (!Capturing) return true;
+  SetEthos((string)Read(__instance, "newDescription")!);
+  __instance.Close();
+  return false;
+ }
+
+ static void SetEthos(string text) {
+  if (!(Component(tribals!) is object component)) return;
+  Write(component, "ethos", text);
+  Write(component, "ethosLocked", true);
+ }
+
+ // ---- Vanilla Factions Tribals: the lock of the ethos text --------------------------------
+
+ static void EthosLock() {
+  var window = Named("VFETribals.Window_CustomizeCornerstones"); if (window == null) return;
+  tribals = Named("VFETribals.GameComponent_Tribals")!;
+  Sync(nameof(SetEthosLock));
+  harmony.Patch(Method(window, "DoEthos"), prefix: Own(nameof(LockEnter)), finalizer: Own(nameof(LockLeft)));
+ }
+
+ static void LockEnter(out (string?, bool)? __state) => __state = Capturing && Component(tribals!) is object all ? ((string?)Read(all, "ethos"), (bool)Read(all, "ethosLocked")!) : null;
+
+ static void LockLeft((string? text, bool locked)? __state) {
+  if (__state == null || !(Component(tribals!) is object all)) return;
+  var (text, locked) = __state.Value;
+  var now = ((string?)Read(all, "ethos"), (bool)Read(all, "ethosLocked")!);
+  if (now.Item1 == text && now.Item2 == locked) return;
+  Write(all, "ethos", text); Write(all, "ethosLocked", locked);
+  SetEthosLock(now.Item1, now.Item2);
+ }
+
+ static void SetEthosLock(string? text, bool locked) {
+  if (!(Component(tribals!) is object all)) return;
+  Write(all, "ethos", text); Write(all, "ethosLocked", locked);
+ }
+
+ // ---- Vanilla Ranching Expanded: which animals a pen marker takes -------------------------
+
+ static Type? penPatch, penAssignments;
+
+ static void PenAnimals() {
+  var patch = Named("VanillaRanchingExpanded.Listing_TreeThingFilter_DoThingDef_Patch"); if (patch == null) return;
+  penPatch = Named("VanillaRanchingExpanded.ITab_PenAnimals_FillTab_Patch")!;
+  penAssignments = Named("VanillaRanchingExpanded.CompAnimalAssignments")!;
+  Sync(nameof(SetPenAnimal));
+  harmony.Patch(Method(patch, "Postfix"), prefix: Own(nameof(PenEnter)), finalizer: Own(nameof(PenLeft)));
+ }
+
+ static HashSet<Pawn> PenSet(ThingComp comp, string name) => (HashSet<Pawn>)Read(comp, name)!;
+
+ static void PenEnter(out (ThingComp comp, List<Pawn> included, List<Pawn> excluded)? __state) {
+  __state = null;
+  if (Capturing && Field(penPatch!, "currentPenMarker").GetValue(null) is ThingComp marker && marker.parent.AllComps.FirstOrDefault(penAssignments!.IsInstanceOfType) is ThingComp comp)
+   __state = (comp, PenSet(comp, "forceIncluded").ToList(), PenSet(comp, "forceExcluded").ToList());
+ }
+
+ static void PenLeft((ThingComp comp, List<Pawn> included, List<Pawn> excluded)? __state) {
+  if (!(__state is (ThingComp comp, List<Pawn> included, List<Pawn> excluded))) return;
+  var wantedIn = PenSet(comp, "forceIncluded"); var wantedOut = PenSet(comp, "forceExcluded");
+  var changed = wantedIn.Except(included).Concat(included.Except(wantedIn)).Concat(wantedOut.Except(excluded)).Concat(excluded.Except(wantedOut)).Distinct()
+   .Select(p => (pawn: p, taken: wantedIn.Contains(p), refused: wantedOut.Contains(p))).ToList();
+  if (changed.Count == 0) return;
+  wantedIn.Clear(); wantedIn.UnionWith(included); wantedOut.Clear(); wantedOut.UnionWith(excluded);
+  foreach (var c in changed) SetPenAnimal(comp.parent, c.pawn, c.taken, c.refused);
+ }
+
+ static void SetPenAnimal(Thing marker, Pawn animal, bool taken, bool refused) {
+  if (animal == null || !(marker is ThingWithComps owner) || !(owner.AllComps.FirstOrDefault(penAssignments!.IsInstanceOfType) is ThingComp comp)) return;
+  if (taken) PenSet(comp, "forceIncluded").Add(animal); else PenSet(comp, "forceIncluded").Remove(animal);
+  if (refused) PenSet(comp, "forceExcluded").Add(animal); else PenSet(comp, "forceExcluded").Remove(animal);
+ }
+
+ // ---- PipeSystem: the delete button of a process without settings -------------------------
+ // It reset the process for the clicking player before the deletion was sent; the command resets it itself.
+
+ static void ProcessResetButton() {
+  var type = Named("PipeSystem.Process"); if (type == null) return;
+  Prefix(type, "ResetProcess", nameof(NotFromClick));
+ }
+
+ static bool NotFromClick() => !Capturing;
+
+ // ---- Vanilla Research Panel: the research queue -----------------------------------------
+ // The queue is saved with the world and picks the next project in ticks; clicks changed it for one player.
+
+ static Type? researchQueue;
+
+ static void PanelQueue() {
+  var window = Named("Vanilla_Research_Panel__Queue.MainTabWindow_Research_New") ?? Named("ResearchExpanded.MainTabWindow_Research_New") ?? Named("MainTabWindow_Research_New");
+  if (window == null) return;
+  researchQueue = Named("ResearchExpanded.RPEComponent")!;
+  Sync(nameof(SetPanelQueue));
+  foreach (var click in new[] { "OnClick_Node", "DrawResetButton" })
+   harmony.Patch(Method(window, click), prefix: Own(nameof(QueueEnter)), finalizer: Own(nameof(QueueLeft)));
+ }
+
+ static List<string>? Queued() => Component(researchQueue!) is object queue ? (List<string>?)Read(queue, "ResearchQueue") : null;
+
+ static void QueueEnter(out List<string>? __state) => __state = Capturing ? Queued()?.ToList() : null;
+
+ static void QueueLeft(List<string>? __state) {
+  if (__state == null || !(Queued() is List<string> queue) || queue.SequenceEqual(__state)) return;
+  var wanted = queue.ToList();
+  queue.Clear(); queue.AddRange(__state);
+  SetPanelQueue(wanted);
+ }
+
+ static void SetPanelQueue(List<string> projects) {
+  if (!(Queued() is List<string> queue)) return;
+  queue.Clear(); queue.AddRange(projects ?? new List<string>());
+ }
+
+ // ---- Superhero genes: the switch for using resource packs --------------------------------
+
+ static Type? heroResource;
+
+ static void ResourcePacks() {
+  var gizmo = Named("SuperHeroGenesBase.GeneGizmo_ResourceGene"); if (gizmo == null) return;
+  heroResource = Named("SuperHeroGenesBase.ResourceGene")!;
+  Sync(nameof(SetResourcePacks));
+  Controls(Method(gizmo, "DrawHeader"), nameof(PacksEnter));
+ }
+
+ static void PacksEnter(object __instance, out List<Shared>? __state) => __state = SharedEnter(() => {
+  var targets = new List<(object?, FieldInfo, Action<object>)>();
+  if (Read(__instance, "gene") is Gene gene && heroResource!.IsInstanceOfType(gene))
+   targets.Add((gene, Field(heroResource, "resourcePacksAllowed"), v => SetResourcePacks(gene.pawn, gene.def, (bool)v)));
+  return targets;
+ });
+
+ static void SetResourcePacks(Pawn pawn, GeneDef def, bool allowed) {
+  if (pawn?.genes?.GenesListForReading.FirstOrDefault(g => g.def == def && heroResource!.IsInstanceOfType(g)) is Gene gene) Field(heroResource!, "resourcePacksAllowed").SetValue(gene, allowed);
+ }
+
+ // ---- Vanilla Quests Expanded: the drone self-repair column -------------------------------
+
+ static Type? droneComp;
+
+ static void DroneRepair() {
+  var column = Named("VanillaQuestsExpandedDroneFactory.PawnColumnWorker_AutoRepair"); if (column == null) return;
+  droneComp = Named("VanillaQuestsExpandedDroneFactory.CompDrone")!;
+  Sync(nameof(SetDroneRepair));
+  Prefix(column, "SetValue", nameof(DroneRepairPrefix));
+ }
+
+ static bool DroneRepairPrefix(Pawn __0, bool __1) {
+  if (!Capturing) return true;
+  SetDroneRepair(__0, __1);
+  return false;
+ }
+
+ static void SetDroneRepair(Pawn drone, bool value) {
+  if (drone?.AllComps.FirstOrDefault(droneComp!.IsInstanceOfType) is ThingComp comp) Field(droneComp!, "autoRepair").SetValue(comp, value);
+ }
+
+ // ---- Vanilla Expanded Framework: hiring mercenaries at the comms console -----------------
+ // The window opens for everyone, and Confirm took the silver and dropped the mercenaries only on the computer of
+ // the player who pressed it; ending a contract early was the same.
+
+ static Type? hireDialog, contractDialog, hireTracker, hireables;
+
+ static void Hiring() {
+  hireDialog = Named("VEF.Planet.Dialog_Hire");
+  if (hireDialog == null) return;
+  contractDialog = Named("VEF.Planet.Dialog_ContractInfo")!;
+  hireTracker = Named("VEF.Planet.HiringContractTracker")!;
+  hireables = Named("VEF.Planet.HireableSystemStaticInitialization")!;
+  Sync(nameof(Hire)); Sync(nameof(EndContract));
+  Prefix(hireDialog, "OnAcceptKeyPressed", nameof(HirePrefix));
+  foreach (var ended in AccessTools.GetDeclaredMethods(contractDialog).Where(m => m.Name.StartsWith("<DoWindowContents>b__", StringComparison.Ordinal) && m.GetParameters().Length == 0 && m.ReturnType == typeof(void)))
+   harmony.Patch(ended, prefix: Own(nameof(EndContractPrefix)));
+ }
+
+ static bool HirePrefix(Window __instance) {
+  if (!Capturing) return true;
+  var counts = new List<string>();
+  foreach (DictionaryEntry entry in (IDictionary)Read(__instance, "hireData")!) {
+   int count = (int)Read(entry.Value, "first")!;
+   if (count > 0) counts.Add(((PawnKindDef)entry.Key).defName + ":" + count);
+  }
+  int days = (int)Read(__instance, "daysAmount")!;
+  __instance.Close();
+  if (days > 0 && counts.Count > 0 && Read(__instance, "curFaction") is Def faction)
+   Hire((Map)Read(__instance, "targetMap")!, (string)Read(Read(__instance, "hireable"), "Key")!, faction.defName, days, counts);
+  return false;
+ }
+
+ // The mod's own window does the hiring, built anew inside the shared game from what the player chose.
+ static void Hire(Map map, string key, string factionName, int days, List<string> counts) {
+  var tracker = Component(hireTracker!);
+  if (map == null || tracker == null || ((IList)Read(tracker, "pawns")!).Count > 0) return;
+  var hireable = ((IEnumerable)AccessTools.Field(hireables, "Hireables").GetValue(null)!).Cast<object>().FirstOrDefault(h => (string?)Read(h, "Key") == key);
+  var faction = ((IEnumerable?)hireable)?.Cast<Def>().FirstOrDefault(d => d.defName == factionName);
+  if (faction == null) return;
+  var dialog = (Window)FormatterServices.GetUninitializedObject(hireDialog!);
+  var field = Field(hireDialog!, "hireData");
+  var chosen = (IDictionary)Activator.CreateInstance(field.FieldType)!;
+  var pair = field.FieldType.GetGenericArguments()[1];
+  foreach (var entry in counts) {
+   var parts = entry.Split(':');
+   if (DefDatabase<PawnKindDef>.GetNamedSilentFail(parts[0]) is PawnKindDef kind) chosen[kind] = Activator.CreateInstance(pair, int.Parse(parts[1]), "");
+  }
+  field.SetValue(dialog, chosen);
+  Field(hireDialog!, "targetMap").SetValue(dialog, map);
+  Field(hireDialog!, "hireable").SetValue(dialog, hireable);
+  Field(hireDialog!, "curFaction").SetValue(dialog, faction);
+  Field(hireDialog!, "daysAmount").SetValue(dialog, days);
+  Field(hireDialog!, "riskMultiplier").SetValue(dialog, Method(hireTracker!, "GetFactorForHireable").Invoke(tracker, new[] { hireable }));
+  int silver = map.listerThings.ThingsOfDef(ThingDefOf.Silver).Where(x => !x.Position.Fogged(x.Map) && (map.areaManager.Home[x.Position] || x.IsInAnyStorage())).Sum(x => x.stackCount);
+  if (chosen.Count == 0 || (float)AccessTools.Property(hireDialog, "CostFinal").GetValue(dialog)! > silver) {
+   Messages.Message("NotEnoughSilver".Translate(), MessageTypeDefOf.RejectInput, false);
+   return;
+  }
+  Method(hireDialog!, "OnAcceptKeyPressed").Invoke(dialog, null);
+ }
+
+ static bool EndContractPrefix(Window __instance) {
+  if (!Capturing) return true;
+  __instance.Close();
+  EndContract();
+  return false;
+ }
+
+ static void EndContract() { if (Component(hireTracker!) is object tracker) Field(hireTracker!, "endTicks").SetValue(tracker, Find.TickManager.TicksAbs); }
+
+ // ---- Vanilla Expanded Framework: the window that adds a missing faction -----------------
+ // It opens for every player after a game with a newly added faction mod is loaded, and each button changed the world
+ // of the player who pressed it. The buttons are commands now, and the window of the others closes once it is done.
+
+ static Type? factionDialog, factionDefExtension;
+ static MethodInfo? spawnBare, spawnBased;
+
+ static void NewFactions() {
+  factionDialog = Named("VEF.Factions.Dialog_NewFactionSpawning");
+  if (factionDialog == null) return;
+  var utility = Named("VEF.Factions.NewFactionSpawningUtility")!;
+  factionDefExtension = Named("VEF.Factions.FactionDefExtension")!;
+  spawnBare = Method(utility, "SpawnWithoutSettlements");
+  spawnBased = Method(utility, "SpawnWithSettlements");
+  Sync(nameof(AddFaction)); Sync(nameof(IgnoreFaction));
+  Prefix(factionDialog, "SpawnWithoutBases", nameof(SpawnBarePrefix));
+  Prefix(factionDialog, "Ignore", nameof(IgnoreFactionPrefix));
+  Prefix(factionDialog, "DoWindowContents", nameof(FactionDialogPrefix));
+  Prefix(Named("VEF.Factions.Dialog_NewFactionSpawningSettlements")!, "OpenDialog", nameof(SettlementCountPrefix));
+ }
+
+ static FactionDef DialogFaction(object dialog) => (FactionDef)Read(dialog, "factionDef")!;
+
+ static bool FactionAdded(FactionDef def) {
+  if (!Find.FactionManager.AllFactions.Any(f => f.def == def)) return false;
+  var extension = Method(factionDefExtension!, "Get", new[] { typeof(Def) }).Invoke(null, new object[] { def })!;
+  var forced = Read(extension, "forcedFactionData")!;
+  return !((bool)Read(forced, "forcePlayerToAddFactionIfMissing")! && (bool)Method(forced.GetType(), "UnderRequiredGameplayFactionCount", new[] { typeof(FactionDef) }).Invoke(forced, new object[] { def })!);
+ }
+
+ static bool SpawnBarePrefix(Window __instance) {
+  if (!Capturing) return true;
+  AddFaction(DialogFaction(__instance).defName, false, 0, 0);
+  __instance.Close();
+  return false;
+ }
+
+ static void SettlementCountPrefix(ref Action<int, int> __0) {
+  if (!Capturing || !(__0.Target is Window dialog) || !factionDialog!.IsInstanceOfType(dialog)) return;
+  string def = DialogFaction(dialog).defName;
+  __0 = (amount, distance) => { AddFaction(def, true, amount, distance); dialog.Close(); };
+ }
+
+ static bool IgnoreFactionPrefix(Window __instance) {
+  if (!Capturing) return true;
+  IgnoreFaction(DialogFaction(__instance).defName);
+  __instance.Close();
+  return false;
+ }
+
+ static bool FactionDialogPrefix(Window __instance) {
+  if (!Capturing) return true;
+  var def = DialogFaction(__instance);
+  bool ignored = Component(Named("VEF.Factions.NewFactionSpawningState")!) is object state && (bool)Call(state, "IsIgnored", def)!;
+  if (!ignored && !FactionAdded(def)) return true;
+  __instance.Close();
+  return false;
+ }
+
+ static void AddFaction(string defName, bool settlements, int amount, int distance) {
+  var def = DefDatabase<FactionDef>.GetNamedSilentFail(defName);
+  if (def == null || FactionAdded(def)) return;
+  if (!settlements) { spawnBare!.Invoke(null, new object[] { def }); return; }
+  var args = new object[] { def, amount, distance, 0 };
+  spawnBased!.Invoke(null, args);
+  if (amount > 0 && (int)args[3] <= 0) Messages.Message("VanillaFactionsExpanded.FactionMessageFailedFull".Translate(), MessageTypeDefOf.RejectInput, false);
+ }
+
+ static void IgnoreFaction(string defName) {
+  if (DefDatabase<FactionDef>.GetNamedSilentFail(defName) is FactionDef def && Component(Named("VEF.Factions.NewFactionSpawningState")!) is object state)
+   Method(state.GetType(), "Ignore", new[] { typeof(FactionDef) }).Invoke(state, new object[] { def });
+ }
+
+ // An order given from a button becomes a command: the mods' postfixes ran at the click as well, and Traits
+ // then remembered an order the pawn had not got (absent-minded pawns roll to drop the remembered one).
+ static void OrderConsequences() {
+  if (Named("VanillaTraitsExpanded.TryTakeOrderedJob_Patch") is Type traits) Prefix(traits, "Postfix", nameof(OnlyShared));
+  if (Named("VEF.Pawns.VanillaExpandedFramework_Pawn_RelationsTracker_SetPregnancyApproach_Patch") is Type approach)
+   Prefix(approach, "Postfix", nameof(OnlyShared));
+ }
+
  // At the click the bill does not exist yet (the command makes it), and the mod's postfix threw.
  static void AndroidBill() {
   if (Named("VREAndroids.HealthCardUtility_CreateSurgeryBill_Patch") is Type type) Prefix(type, "Postfix", nameof(BillMade));
  }
 
  static bool BillMade(Bill_Medical __0) => __0 != null;
+
+ // ---- Alpha Memes: the windows that change the style of buildings --------------------------
+
+ static void StyleWindows() {
+  var found = new[] { "Dialog_ChangeStyles", "Dialog_ChangeStyles_Area", "Dialog_ChangeStyles_Swap_Second" }.Select(n => Named("AlphaMemes." + n)).Where(t => t != null).ToList();
+  if (found.Count == 0) return;
+  Sync(nameof(SetStyles));
+  foreach (var window in found) harmony.Patch(Method(window!, "DoWindowContents"), prefix: Own(nameof(StylesDrawing)), postfix: Own(nameof(StylesDrawn)));
+ }
+
+ static void StylesDrawing(object __instance, out List<(Thing thing, ThingStyleDef? style)>? __state) {
+  __state = null;
+  // The buttons answer the mouse only, and the window may hold every building of an area.
+  if (!Capturing || Event.current == null || Event.current.type != EventType.MouseDown && Event.current.type != EventType.MouseUp) return;
+  var things = Read(__instance, "thingsToChange") is IEnumerable<Thing> many ? many : new[] { (Thing)Read(__instance, "thingToChange")! };
+  __state = things.Where(t => t != null).Select(t => (t, (ThingStyleDef?)t.StyleDef)).ToList();
+ }
+
+ // The click is taken back here and sent: every computer then changes the same buildings.
+ static void StylesDrawn(List<(Thing thing, ThingStyleDef? style)>? __state) {
+  if (__state == null) return;
+  var changed = new List<Thing>(); var styles = new List<string>();
+  foreach (var (thing, before) in __state) {
+   var after = thing.StyleDef;
+   if (after == before) continue;
+   changed.Add(thing); styles.Add(after?.defName ?? "");
+   Restyle(thing, before);
+  }
+  if (changed.Count > 0) SetStyles(changed, styles);
+ }
+
+ static void SetStyles(List<Thing> things, List<string> styles) {
+  if (things == null || styles == null) return;
+  for (int i = 0; i < things.Count && i < styles.Count; i++)
+   if (things[i] != null && !things[i].Destroyed) Restyle(things[i], styles[i].Length == 0 ? null : DefDatabase<ThingStyleDef>.GetNamedSilentFail(styles[i]));
+ }
+
+ static void Restyle(Thing thing, ThingStyleDef? style) {
+  thing.StyleDef = style;
+  if (thing.Spawned) thing.DirtyMapMesh(thing.Map);
+ }
+
+ // ---- VEF: the window that picks a building's look ----------------------------------------
+
+ // It changes every selected building of the same kind, and the generic window watch only sees the first one.
+ static void BuildingGraphics() {
+  if (!(Named("VEF.Buildings.CompRandomBuildingGraphic") is Type comp)) return;
+  Sync(nameof(SetBuildingGraphic)); Sync(nameof(ResetBuildingGraphic));
+  Prefix(comp, "ChangeGraphic", nameof(GraphicPrefix));
+  Prefix(comp, "ResetGraphics", nameof(GraphicResetPrefix));
+ }
+
+ // random: the game and the "another look" button, which already run on every computer.
+ static bool GraphicPrefix(ThingComp __instance, bool __0, int __1) {
+  if (__0 || !Capturing) return true;
+  SetBuildingGraphic(__instance, __1);
+  return false;
+ }
+
+ static bool GraphicResetPrefix(ThingComp __instance) { if (!Capturing) return true; ResetBuildingGraphic(__instance); return false; }
+
+ static void SetBuildingGraphic(ThingComp comp, int index) {
+  if (comp?.parent == null) return;
+  Call(comp, "ChangeGraphic", false, index, false);
+  if (comp.parent.Spawned) comp.parent.DirtyMapMesh(comp.parent.Map);
+ }
+
+ static void ResetBuildingGraphic(ThingComp comp) {
+  if (comp?.parent == null) return;
+  Call(comp, "ResetGraphics");
+  if (comp.parent.Spawned) comp.parent.DirtyMapMesh(comp.parent.Map);
+ }
+
+ // ---- Drone Factory: the drone's name and the standby column ------------------------------
+
+ static void DroneName() {
+  if (!(Named("VanillaQuestsExpandedDroneFactory.Dialog_RenameDrone") is Type dialog)) return;
+  Sync(nameof(RenameDrone));
+  Prefix(dialog, "SetName", nameof(DroneNamePrefix));
+ }
+
+ static bool DroneNamePrefix(object __instance, string __0) {
+  if (!Capturing) return true;
+  if (Read(__instance, "pawn") is Pawn pawn) RenameDrone(pawn, __0);
+  return false;
+ }
+
+ static void RenameDrone(Pawn pawn, string name) {
+  if (pawn != null && !string.IsNullOrEmpty(name)) pawn.Name = new NameSingle(name);
+ }
+
+ static Type? standbyStation;
+
+ static void DroneStandby() {
+  var column = Named("VanillaQuestsExpandedDroneFactory.PawnColumnWorker_Standby"); if (column == null) return;
+  standbyStation = Named("VanillaQuestsExpandedDroneFactory.Building_DroneStandby")!;
+  Sync(nameof(OrderStandby)); Sync(nameof(OrderReactivation));
+  Prefix(column, "SetValue", nameof(StandbyPrefix));
+ }
+
+ static bool StandbyPrefix(Pawn __0, bool __1) {
+  if (!Capturing) return true;
+  if (__0.Spawned) OrderStandby(__0, __1);
+  else if (Find.Maps.SelectMany(m => m.listerBuildings.allBuildingsColonist).FirstOrDefault(b => standbyStation!.IsInstanceOfType(b) && ReferenceEquals(Read(b, "drone"), __0)) is Building station)
+   OrderReactivation(station, __1);
+  return false;
+ }
+
+ static void OrderStandby(Pawn drone, bool standby) {
+  var job = DefDatabase<JobDef>.GetNamedSilentFail("VQE_EnterStandby");
+  if (drone?.jobs == null || !drone.Spawned || job == null) return;
+  if (standby) drone.jobs.TryTakeOrderedJob(JobMaker.MakeJob(job, drone), Verse.AI.JobTag.Misc);
+  else if (drone.CurJobDef == job) drone.jobs.StopAll();
+ }
+
+ // The checkbox of a stored drone: ticked means "stay", unticked asks a colonist to wake it.
+ static void OrderReactivation(Thing station, bool stay) {
+  var def = DefDatabase<DesignationDef>.GetNamedSilentFail("VQE_ReactivateDrone");
+  if (station?.Map == null || def == null) return;
+  var mark = station.Map.designationManager.DesignationOn(station, def);
+  if (stay) mark?.Delete();
+  else if (mark == null) station.Map.designationManager.AddDesignation(new Designation(station, def));
+ }
 }
 }
