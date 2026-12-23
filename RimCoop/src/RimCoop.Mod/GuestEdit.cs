@@ -144,6 +144,10 @@ public static partial class Session {
   } catch (Exception e) {
    Log.Warning("[RimCoop] Could not save the colony before applying a draft: " + e);
    return false;
+  } finally {
+   // This save is made outside a long event, so NoteHostSaving does not see it. It changes the host's game
+   // like any save: the guests repeat it before the operations of the draft, also after a half-made one.
+   QueueSaveSync(false);
   }
  }
 }

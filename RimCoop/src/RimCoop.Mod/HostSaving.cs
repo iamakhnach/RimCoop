@@ -72,9 +72,14 @@ public static partial class Session {
   // (invalid designations, expired memories, dead lord members, transporter and trader leftovers).
   // The guests must make the same changes at the same tick, so the next batch starts with SaveSync
   // and every guest runs the same save into a throwaway file before any further tick.
-  // target 1: the host's choice "save for everyone" — the guests keep their copy as their own autosave.
+  QueueSaveSync(RimCoopSettings.Current.saveForEveryone);
+ }
+
+ /// <summary>Host, after any save of the running colony: the guests repeat it before the next tick or command.
+ /// keep: the host's choice "save for everyone" — the guests keep their copy as their own autosave.</summary>
+ static void QueueSaveSync(bool keep) {
   if (lockHost != null && guests.Any(p => p.Connected))
-   lockQueue.Insert(0, (LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", RimCoopSettings.Current.saveForEveryone ? 1 : 0, "", 0, 0, ""), null));
+   lockQueue.Insert(0, (LockstepLocalIntent(ActionKind.SaveSync, 0, 0, 0, Find.TickManager.TicksGame, "", "", keep ? 1 : 0, "", 0, 0, ""), null));
  }
 
  static readonly System.Reflection.MethodInfo? newAutosaveName = AccessTools.Method(typeof(Autosaver), "NewAutosaveFileName");
