@@ -825,4 +825,9 @@
     <note lang="Russian">Перелёты между системами и его окна в коопе не синхронизированы и не проверялись.</note>
     <note lang="English">Travel between star systems and its windows are not synchronized and were not checked.</note>
   </mod>
+  <mod packageId="acutus.AtmosphereOverhaul.release" steamId="3830470974" status="Unsupported">
+    <name>Atmosphere Overhaul</name>
+    <note lang="Russian">Не поддерживается: выключите его. Погоду и воздух мод считает в фоне и берёт результат, когда тот готов, поэтому у игроков игры расходятся.</note>
+    <note lang="English">Not supported in co-op: turn it off. It computes weather and air in the background and applies the result when it is ready, so the players' games drift apart.</note>
+  </mod>
 </ModCompat>
