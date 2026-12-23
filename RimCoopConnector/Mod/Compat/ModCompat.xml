@@ -2,7 +2,8 @@
 <!--
   RimCoop: co-op compatibility of mods, shown in the game's mod list (tag at the end of each row).
   status: Native (works as is) | Limited (works, with limits) |
-          CodeOnly (support written from the code, never run in a co-op game; green "✓?") | NeedsWork (desync until RimCoop supports it) | Unsupported.
+          CodeOnly (support written from the code, never run in a co-op game; green "✓?") | NeedsWork (desync until RimCoop supports it) | Unsupported |
+          Duplicate (RimCoop already does what the mod does).
   BEFORE setting or changing any status read docs/MOD-CHECK.md and go through all its points (settings storage included).
   Mods not listed here get an automatic verdict (no code / code not checked / suspicious calls found).
   Checked against the 1.6 assemblies of each mod, 2026-10-30 (RimCoop 0.18, protocol 42); updated in 0.24 (co-op QA run with mods) and 0.66 (Multiplayer Compatibility is no longer used).
@@ -189,10 +190,10 @@
     <note lang="Russian">Запас лекарств, лекарство на отдельную рану, постельный режим и «операции без ограничений» синхронизированы. Проверено разбором кода (сборка под 1.6), в игре не запускалось.</note>
     <note lang="English">Medicine stock, medicine per injury, bed rest and unlimited surgery are synchronized. Checked by code only (the 1.6 build), not run in the game.</note>
   </mod>
-  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Unsupported">
+  <mod packageId="m00nl1ght.MapPreview" steamId="2800857642" status="Duplicate">
     <name>Map Preview</name>
-    <note lang="Russian">Не поддерживается в кооперативе: выключите его. Превью карты и выбор варианта есть в самом RimCoop (кнопка «Карта тайла» на карте мира).</note>
-    <note lang="English">Not supported in co-op: turn it off. RimCoop has its own map preview and variant choice (the "Tile map" button on the world map).</note>
+    <note lang="Russian">Дублирует функции кооператива, выключите его: превью карты и выбор варианта есть в самом RimCoop (кнопка «Карта тайла» на карте мира).</note>
+    <note lang="English">Duplicates co-op features, turn it off: RimCoop has its own map preview and variant choice (the "Tile map" button on the world map).</note>
   </mod>
   <mod packageId="void.charactereditor" steamId="1874644848" status="Limited">
     <name>Character Editor</name>

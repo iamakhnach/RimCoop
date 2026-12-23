@@ -101,7 +101,7 @@ internal static class DiagReport {
   foreach (var mod in LoadedModManager.RunningModsListForReading) {
    if (mod.ModMetaData == null) continue;
    var status = ModHooks.Compat?.Invoke(mod.ModMetaData)?.Status;
-   if (status == ModCompatStatus.NeedsWork || status == ModCompatStatus.Unsupported || status == ModCompatStatus.Suspicious || status == ModCompatStatus.Unchecked) risky.Add(mod.Name);
+   if (status == ModCompatStatus.NeedsWork || status == ModCompatStatus.Unsupported || status == ModCompatStatus.Duplicate || status == ModCompatStatus.Suspicious || status == ModCompatStatus.Unchecked) risky.Add(mod.Name);
   }
   if (risky.Count > 0) Say(CoopUi.T("Report.RiskyMods", string.Join(", ", risky)), CoopUi.Warn);
   int errors = CoopConsole.Snapshot(3).Count;

@@ -663,6 +663,7 @@ Check("only translation packages get automatic OK", ()=>{
  foreach (var gameplayFile in new[] { "1.6/Patches/Balance.xml", "Defs/Game.xml", "Assemblies/Mod.dll", "Textures/Things/Thing.png" })
   Assert(!ModCompatRules.IsTranslationOnly(localization.Append(gameplayFile)));
 });
+Check("mod compatibility list knows mods that duplicate co-op",()=>{var t=ModCompatTable.Parse("<ModCompat><mod packageId=\"A.B\" status=\"Duplicate\"><name>B</name></mod></ModCompat>");Assert(t.Find("A.B",null)!.Status==ModCompatStatus.Duplicate);});
 Check("mod compatibility verdict: official, listed, no code, scanned",()=>{var listed=new ModCompatEntry{Status=ModCompatStatus.Limited};var risky=new ModScanResult();risky.Risky.Add("A.B -> UnityEngine.Random");
  Assert(ModCompatRules.Evaluate(null,true,true,risky)==ModCompatStatus.Native&&ModCompatRules.Evaluate(listed,false,true,risky)==ModCompatStatus.Limited&&ModCompatRules.Evaluate(null,false,false,null)==ModCompatStatus.XmlOnly
   &&ModCompatRules.Evaluate(null,false,true,null)==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,new ModScanResult())==ModCompatStatus.ScanOk&&ModCompatRules.Evaluate(null,false,true,new ModScanResult{Complete=false})==ModCompatStatus.Unchecked&&ModCompatRules.Evaluate(null,false,true,risky)==ModCompatStatus.Suspicious);

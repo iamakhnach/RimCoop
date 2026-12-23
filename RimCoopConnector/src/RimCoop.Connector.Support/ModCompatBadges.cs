@@ -113,6 +113,7 @@ internal static class ModCompatBook {
   ModCompatStatus.Unchecked => CoopUi.Subtle,
   ModCompatStatus.Suspicious => CoopUi.Warn,
   ModCompatStatus.MpApi => new Color(0.55f, 0.8f, 0.7f),
+  ModCompatStatus.Duplicate => new Color(0.75f, 0.6f, 0.9f),
   _ => CoopUi.Bad,
  };
 

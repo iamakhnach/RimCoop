@@ -572,6 +572,7 @@ QA_MODS="brrainz.harmony …" QA_ONLY=f-gizmo-selection,f-forbid-button,f-forbid
 - `burst of 600 commands does not disconnect the sender`
 - `grouped designation targets fit one command envelope`
 - `mod compatibility list parses entries, notes and paragraphs`
+- `mod compatibility list knows mods that duplicate co-op`
 - `mod compatibility lookup ignores case, duplicate suffixes and falls back to the Workshop id`
 - `mod compatibility list rejects unknown status, automatic status, duplicates and wrong root`
 - `only translation packages get automatic OK`

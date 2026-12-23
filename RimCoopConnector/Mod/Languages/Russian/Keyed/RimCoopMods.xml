@@ -14,6 +14,8 @@
   <RimCoop.ModCompat.Status.CodeOnly>Поддержка сделана по коду мода, в кооп-игре ещё не проверялась</RimCoop.ModCompat.Status.CodeOnly>
   <RimCoop.ModCompat.Status.NeedsWork>Требует доработки RimCoop: возможен рассинхрон</RimCoop.ModCompat.Status.NeedsWork>
   <RimCoop.ModCompat.Status.Unsupported>Не поддерживается в кооперативе</RimCoop.ModCompat.Status.Unsupported>
+  <RimCoop.ModCompat.Tag.Duplicate>×2</RimCoop.ModCompat.Tag.Duplicate>
+  <RimCoop.ModCompat.Status.Duplicate>Дублирует функции кооператива: выключите</RimCoop.ModCompat.Status.Duplicate>
   <RimCoop.ModCompat.Status.XmlOnly>Не проверен, но без кода: скорее всего работает</RimCoop.ModCompat.Status.XmlOnly>
   <RimCoop.ModCompat.Status.Unchecked>Не проверен: в моде есть код</RimCoop.ModCompat.Status.Unchecked>
   <RimCoop.ModCompat.Status.Suspicious>Не проверен: в коде есть опасные вызовы</RimCoop.ModCompat.Status.Suspicious>

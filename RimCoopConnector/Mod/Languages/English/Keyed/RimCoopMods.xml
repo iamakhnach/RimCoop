@@ -14,6 +14,8 @@
   <RimCoop.ModCompat.Status.CodeOnly>Support written from the mod's code, not yet run in a co-op game</RimCoop.ModCompat.Status.CodeOnly>
   <RimCoop.ModCompat.Status.NeedsWork>Needs RimCoop support: may desync</RimCoop.ModCompat.Status.NeedsWork>
   <RimCoop.ModCompat.Status.Unsupported>Not supported in co-op</RimCoop.ModCompat.Status.Unsupported>
+  <RimCoop.ModCompat.Tag.Duplicate>×2</RimCoop.ModCompat.Tag.Duplicate>
+  <RimCoop.ModCompat.Status.Duplicate>Duplicates co-op features: turn it off</RimCoop.ModCompat.Status.Duplicate>
   <RimCoop.ModCompat.Status.XmlOnly>Not checked, but has no code: most likely works</RimCoop.ModCompat.Status.XmlOnly>
   <RimCoop.ModCompat.Status.Unchecked>Not checked: the mod has code</RimCoop.ModCompat.Status.Unchecked>
   <RimCoop.ModCompat.Status.Suspicious>Not checked: risky calls found in its code</RimCoop.ModCompat.Status.Suspicious>
