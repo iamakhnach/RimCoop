@@ -18,7 +18,8 @@ static class TimetablePastePatch {
  }
 }
 
-/// <summary>The bookcase tab drops a book right in its row: the call is caught while the row is drawn.</summary>
+/// <summary>The bookcase tab drops a book right in its row: the call is caught while the row is drawn. The xenogerm
+/// window does the same to a gene bank from the menu of a genepack ("eject").</summary>
 [HarmonyPatch(typeof(ITab_ContentsBooks), "DoRow")]
 static class BookcaseRowPatch {
  internal static int Depth;
@@ -31,10 +32,13 @@ static class BookcaseDropPatch {
  static MethodBase TargetMethod() => AccessTools.Method(typeof(ThingOwner), "TryDrop",
   new[] { typeof(Thing), typeof(IntVec3), typeof(Map), typeof(ThingPlaceMode), typeof(int), typeof(Thing).MakeByRefType(), typeof(Action<Thing, int>), typeof(Predicate<IntVec3>) });
  static bool Prefix(ThingOwner __instance, Thing thing, ref Thing? __5, ref bool __result) {
-  if (BookcaseRowPatch.Depth == 0 || !SharedCalls.Capturing || !(__instance.Owner is Building_Bookcase shelf)) return true;
+  if (!SharedCalls.Capturing) return true;
+  if (BookcaseRowPatch.Depth > 0 && __instance.Owner is Building_Bookcase shelf) SharedCalls.DropFromBookcase(shelf, thing);
+  else if (__instance.Owner is CompGenepackContainer bank && Current.ProgramState == ProgramState.Playing && NativeInputEvent.IsPlayerInput() && Find.WindowStack.IsOpen<Dialog_CreateXenogerm>())
+   SharedCalls.EjectGenepack(bank.parent, thing);
+  else return true;
   __5 = null;
   __result = false;
-  SharedCalls.DropFromBookcase(shelf, thing);
   return false;
  }
 }

@@ -97,6 +97,13 @@ internal static class SharedCalls {
   if (held.TryDrop(book, cell, shelf.Map, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
  }
 
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void EjectGenepack(ThingWithComps bank, Thing pack) {
+  var held = bank.TryGetComp<CompGenepackContainer>()?.innerContainer;
+  if (!bank.Spawned || held == null || !held.Contains(pack)) throw new Refused("The target no longer exists");
+  held.TryDrop(pack, bank.def.hasInteractionCell ? bank.InteractionCell : bank.Position, bank.Map, ThingPlaceMode.Near, 1, out _);
+ }
+
  /// <summary>The "remove" button of a row on a forming caravan's items tab.</summary>
  /// <param name="thing">The row's only thing, or null for a row of several.</param>
  [MethodImpl(MethodImplOptions.NoInlining)]
