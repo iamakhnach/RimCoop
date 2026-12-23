@@ -112,4 +112,15 @@ static class SaveOurShipTemperatureCachePatch {
   return false;
  }
 }
+
+/// <summary>IRBM: whether a missile threatens the player, worked out once and kept; its alerts ask for it too.</summary>
+[ForMod(IrbmSupport.PackageId)]
+[HarmonyPatch]
+static class IrbmIncomingCachePatch {
+ static MethodBase? Target => AccessTools.TypeByName("IRBM.WorldObjectComp_Missile") is System.Type t ? AccessTools.PropertyGetter(t, "IsIncoming") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static void Prefix(object __instance, out (FieldInfo, object?)[]? __state) => InterfaceCache.Keep(__instance, out __state, "cachedIsIncoming");
+ static void Finalizer(object __instance, (FieldInfo, object?)[]? __state) => InterfaceCache.Restore(__instance, __state);
+}
 }
