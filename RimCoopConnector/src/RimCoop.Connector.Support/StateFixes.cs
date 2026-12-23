@@ -39,6 +39,13 @@ internal static class StaticStateReset {
   // "Make and wear": the request is not saved, so only a computer that was running when it was made has it.
   ("Andromeda.NiceInventoryTab", "NiceInventoryTab.BillFinished_Patch", new[] { "wearRequests" }),
   // A strike's countdown is not saved.
+  // Computed once per tick or now and then, and otherwise kept: a game loaded at the same tick read the old value.
+  ("vanillaexpanded.vee", "VEE.VEE_GenTemperature_OffsetFromSeasonCycle_Patch", new[] { "lastOffsetCachedTick", "cachedOffset" }),
+  ("vanillaexpanded.vfecryptoforge", "VanillaQuestsExpandedCryptoforge.Cryptofreeze", new[] { "lastFireCountUpdateTick" }),
+  ("oskarpotocki.vanillafactionsexpanded.core", "VEF.Maps.VanillaExpandedFramework_CompPowerPlantWater_CompTick_Patch", new[] { "cachedGameConditionMultiplier" }),
+  // The launch that is being prepared (sent to everyone when it is chosen, not saved).
+  ("vanillaexpanded.gravship", "VanillaGravshipExpanded.Dialog_BeginRitual_ShowRitualBeginWindow_Patch", new[] { "state", "IsNextLaunchGravlift", "IsGravliftLaunch" }),
+  ("vanillaexpanded.gravship", "VanillaGravshipExpanded.SettlementProximityGoodwillUtility_CheckConfirmSettle_Patch", new[] { "targetTile" }),
   ("kazepsi.irbm", "IRBM.StrategicImpactCountdown", new[] { "timeLeft", "targetMaps" }),
   ("kentington.saveourship2", "SaveOurShip2.CompShipScanner", new[] { "researchSpeedCache" }),
  };

@@ -46,6 +46,7 @@ internal static partial class VanillaExpandedWindows {
   Try("Medieval heraldry", Heraldry);
   Try("Medieval barter", Barter);
   Try("Empire vassals", Vassals);
+  RegisterPicks();
  }
 
  static void Try(string name, Action register) {

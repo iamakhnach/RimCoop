@@ -28,6 +28,8 @@ static class ModGizmoSettings {
   ("AncotLibrary.ThingCarrierGizmo", "carrier"), ("AncotLibrary.MechCarrierGizmo_Custom", "carrier"),
   ("AncotLibrary.Gizmo_SetFuelLevelAerocraftNotGrounded", "refuelable"),
   ("AncotLibrary.Gizmo_TurretGun", "comps"), ("AncotLibrary.Gizmo_TurretGunBuilding", "comps"),
+  // The cleanup threshold of a recycling bin.
+  ("VanillaFurnitureEC.Command_CleanupTarget", "comp"),
  };
 
  // The game's setting gizmos and the field of each that holds what it edits.

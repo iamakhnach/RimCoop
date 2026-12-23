@@ -245,8 +245,10 @@ internal static partial class VanillaExpandedWindows {
  static Exception? RollFinalizer(Exception? __exception, bool __state) { if (__state) Rand.PopState(); return __exception; }
 
  static void CustomPrefix(object __instance, ref Action __2) {
-  if (!Capturing || __instance.GetType() != customDialog) return;
+  if (!Capturing) return;
   var window = (Window)__instance;
+  if (__instance.GetType() == personaDialog) { __2 = PersonaConfirm(window); return; }
+  if (__instance.GetType() != customDialog) return;
   __2 = () => {
    var comp = (ThingComp)Get(window, "comp")!;
    var chosen = ((IEnumerable)Get(window, "currentVariants")!).Cast<object>().ToList();
