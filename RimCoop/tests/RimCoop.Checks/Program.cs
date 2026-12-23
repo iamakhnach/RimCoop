@@ -12,6 +12,16 @@ void Assert(bool value){if(!value)throw new Exception("Assertion failed");}
 void Reject(Action action){try{action();}catch(InvalidDataException){return;}catch(JoinRefusedException){return;}catch(ProtocolMismatchException){return;}catch(EndOfStreamException){return;}throw new Exception("Malformed data accepted");}
 Frame F(Kind k,byte[] data)=>new Frame{Kind=k,Sequence=1,Payload=data};
 byte[] Encode(Frame f){using var s=new MemoryStream();Wire.Write(s,f);return s.ToArray();}
+Check("squads: who may order, who may assign, squad chat",()=>{
+ Assert(SquadRules.MayOrder(0,0)&&SquadRules.MayOrder(2,0)&&SquadRules.MayOrder(2,2));
+ Assert(!SquadRules.MayOrder(1,2)&&!SquadRules.MayOrder(0,1));
+ Assert(SquadRules.MayAssignPlayer(true,4)&&!SquadRules.MayAssignPlayer(true,5)&&!SquadRules.MayAssignPlayer(false,1));
+ Assert(SquadRules.MayAssignPawn(true,0,2,3)&&SquadRules.MayAssignPawn(false,1,0,1)&&SquadRules.MayAssignPawn(false,1,1,2)&&SquadRules.MayAssignPawn(false,1,1,0));
+ Assert(!SquadRules.MayAssignPawn(false,1,0,2)&&!SquadRules.MayAssignPawn(false,1,2,1)&&!SquadRules.MayAssignPawn(false,0,0,0)&&!SquadRules.MayAssignPawn(true,1,0,-1));
+ Assert(SquadRules.TeamChat("/t go",out var en)&&en=="go"&&SquadRules.TeamChat("/О идём",out var ru)&&ru=="идём"&&!SquadRules.TeamChat("go /t",out var all)&&all=="go /t");
+ var squad=new Intent{Action=ActionKind.Dialog,Value=AuthorityPolicy.DialogSquad};
+ Assert(AuthorityPolicy.Allows(squad,false,false,false));
+});
 Check("desync class: what a silent repair may copy",()=>{
  const string host="colony.tick=60\ncolony.rand=1:5\ncolony.research=A:10\ncolony.ids=Thing:10 Job:5\nmap0.hash=AA\nmap0.hash.things=BB\nmap0.hash.pawns=CC\nmap0.things.Filth_Dirt=3\nmap0.things.Steel=2\nmap0.area.Area_Home/1=10\nmap0.zone.4=Zone_Stockpile 9";
  DesyncClass Of(params (string from,string to)[] changes){var g=host;foreach(var c in changes)g=g.Replace(c.from,c.to);return DesyncClass.Of(host,g,n=>n.StartsWith("Filth_"));}

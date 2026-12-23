@@ -1667,4 +1667,14 @@
   <RimCoop.Ui.OnlyBelowRecreation>Только при отдыхе ниже, %</RimCoop.Ui.OnlyBelowRecreation>
   <RimCoop.Connect.Ended>Соединение с хостом закрыто</RimCoop.Connect.Ended>
   <RimCoop.Connect.CopySaved>Ваша копия колонии сохранена: «{0}».</RimCoop.Connect.CopySaved>
+  <RimCoop.Squad.Open>Отряды</RimCoop.Squad.Open>
+  <RimCoop.Squad.Title>Отряды колонии</RimCoop.Squad.Title>
+  <RimCoop.Squad.Hint>Колонисту отряда приказывают только игроки этого отряда, свободному — все. Игроков по отрядам расставляет хост. Сообщение в чате, начатое с «/о », видит только ваш отряд.</RimCoop.Squad.Hint>
+  <RimCoop.Squad.Players>Игроки</RimCoop.Squad.Players>
+  <RimCoop.Squad.Colonists>Колонисты</RimCoop.Squad.Colonists>
+  <RimCoop.Squad.None>без отряда</RimCoop.Squad.None>
+  <RimCoop.Squad.Name>отряд {0}</RimCoop.Squad.Name>
+  <RimCoop.Squad.NotYours>{0}: {1}, приказ не выполнен</RimCoop.Squad.NotYours>
+  <RimCoop.Squad.MayNotAssign>Это изменить может только хост</RimCoop.Squad.MayNotAssign>
+  <RimCoop.Squad.ChatMark>[отряду] {0}</RimCoop.Squad.ChatMark>
 </LanguageData>

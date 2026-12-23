@@ -1241,6 +1241,7 @@ public static partial class Session {
 			if (Current.Game == null || !Find.Maps.Any(m => m.uniqueID.ToString() == c.Map)) return "Map no longer exists";
 		}
 		if (lockQueue.Count >= LockQueueLimit) return "Order queue is full; retry next tick";
+		if (Squads.Refusal(c, NameOf(peer), false) is string squad) return squad;
 		QueueLockCommand(c);
 		return null;
 	}
@@ -1271,6 +1272,7 @@ public static partial class Session {
 				return;
 		}
 		if (lockQueue.Count >= LockQueueLimit) { Notify("Order queue is full; the order was dropped"); return; }
+		if (Squads.Refusal(c, PlayerName, true) is string squad) { Notify(squad); return; }
 		QueueLockCommand(c);
 		CommandStatus = "Order queued for the next lockstep batch";
 	}

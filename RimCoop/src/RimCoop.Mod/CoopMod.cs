@@ -255,7 +255,7 @@ public static partial class Session {
   if(cfg.guestsMaySpeed==AllowControl&&cfg.guestsMayOrderPawns==AllowOrders&&cfg.guestsMayOrderColony==AllowBuild)return;
   cfg.guestsMaySpeed=AllowControl;cfg.guestsMayOrderPawns=AllowOrders;cfg.guestsMayOrderColony=AllowBuild;cfg.Write();
  }
- static bool SignsName(DialogSync.Op op)=>op==DialogSync.Op.Chat||op==DialogSync.Op.Ping||op==DialogSync.Op.Presence||op==DialogSync.Op.LetterChoice||op==DialogSync.Op.TreeChoice;
+ static bool SignsName(DialogSync.Op op)=>op==DialogSync.Op.Chat||op==DialogSync.Op.Ping||op==DialogSync.Op.Presence||op==DialogSync.Op.LetterChoice||op==DialogSync.Op.TreeChoice||op==DialogSync.Op.Squad;
  static readonly System.Runtime.CompilerServices.ConditionalWeakTable<Peer,Queue<float>> talk=new System.Runtime.CompilerServices.ConditionalWeakTable<Peer,Queue<float>>();
  /// <summary>Host: a guest may send eight chat lines or pings in five seconds.</summary>
  static bool TalksTooMuch(Peer p,Intent c)=>c.Action==ActionKind.Dialog&&(c.Value==(int)DialogSync.Op.Chat||c.Value==(int)DialogSync.Op.Ping)&&ChatsTooMuch(p);

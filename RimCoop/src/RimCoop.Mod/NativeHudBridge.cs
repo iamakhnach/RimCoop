@@ -126,9 +126,15 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
 
   // Bottom: the tools side by side, leaving on a row of its own in red.
   bool dev = DevTools.CanUse;
-  float half = (rect.width - 8f) / 2f;
-  var console = dev ? new Rect(rect.x + half + 8f, by, half, ButtonHeight) : new Rect(rect.x, by, rect.width, ButtonHeight);
-  if (dev && Widgets.ButtonText(new Rect(rect.x, by, half, ButtonHeight), T("Dev.Open"))) DevToolsWindow.Open();
+  bool squads = Session.LockstepInputActive && Current.ProgramState == ProgramState.Playing;
+  int buttons = 1 + (dev ? 1 : 0) + (squads ? 1 : 0);
+  float part = (rect.width - 8f * (buttons - 1)) / buttons, bx = rect.x;
+  if (dev) { if (Widgets.ButtonText(new Rect(bx, by, part, ButtonHeight), T("Dev.Open"))) DevToolsWindow.Open(); bx += part + 8f; }
+  if (squads) {
+   if (Widgets.ButtonText(new Rect(bx, by, part, ButtonHeight), T("Squad.Open")) && !Find.WindowStack.IsOpen<SquadWindow>()) Find.WindowStack.Add(new SquadWindow());
+   bx += part + 8f;
+  }
+  var console = new Rect(bx, by, part, ButtonHeight);
   if (Widgets.ButtonText(console, T("Console.Open"))) Find.WindowStack.Add(new CoopMenuWindow(false, true));
   var leave = new Rect(rect.x, rect.yMax - ButtonHeight, rect.width, ButtonHeight);
   bool clicked = DangerButton(leave, Session.Hosting ? T("StopHosting") : T("LeaveSession"));

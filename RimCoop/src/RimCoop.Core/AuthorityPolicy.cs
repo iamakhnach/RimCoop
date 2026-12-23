@@ -2,8 +2,10 @@ namespace RimCoop.Core {
 public static class AuthorityPolicy {
  // Dialog commands that only talk or show what a player is doing: no host permission covers them.
  public const int DialogPresence=8,DialogChat=23,DialogPing=24;
+ // Squad assignment: its own rules (SquadRules) decide who may change what.
+ public const int DialogSquad=36;
  public static bool Allows(Intent c,bool time,bool pawns,bool colony){
-  if(c.Action==ActionKind.Dialog&&(c.Value==DialogPresence||c.Value==DialogChat||c.Value==DialogPing))return true;
+  if(c.Action==ActionKind.Dialog&&(c.Value==DialogPresence||c.Value==DialogChat||c.Value==DialogPing||c.Value==DialogSquad))return true;
   switch(c.Action){
    case ActionKind.World:return c.Value==(int)WorldAction.SelectMap||colony;
    case ActionKind.Info:return c.Value==(int)InfoAction.Object||c.Value==(int)InfoAction.Letter||c.Value==(int)InfoAction.DismissLetter&&colony;

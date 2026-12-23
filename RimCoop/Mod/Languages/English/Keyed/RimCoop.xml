@@ -1667,4 +1667,14 @@
   <RimCoop.Ui.OnlyBelowRecreation>Only below recreation %</RimCoop.Ui.OnlyBelowRecreation>
   <RimCoop.Connect.Ended>The host closed the connection</RimCoop.Connect.Ended>
   <RimCoop.Connect.CopySaved>Your copy of the colony was saved as "{0}".</RimCoop.Connect.CopySaved>
+  <RimCoop.Squad.Open>Squads</RimCoop.Squad.Open>
+  <RimCoop.Squad.Title>Colony squads</RimCoop.Squad.Title>
+  <RimCoop.Squad.Hint>A squad's colonist takes orders only from that squad's players, a free colonist from everyone. The host puts players into squads. A chat line starting with "/t " is seen by your squad only.</RimCoop.Squad.Hint>
+  <RimCoop.Squad.Players>Players</RimCoop.Squad.Players>
+  <RimCoop.Squad.Colonists>Colonists</RimCoop.Squad.Colonists>
+  <RimCoop.Squad.None>no squad</RimCoop.Squad.None>
+  <RimCoop.Squad.Name>squad {0}</RimCoop.Squad.Name>
+  <RimCoop.Squad.NotYours>{0}: {1}, the order was not given</RimCoop.Squad.NotYours>
+  <RimCoop.Squad.MayNotAssign>Only the host can change this</RimCoop.Squad.MayNotAssign>
+  <RimCoop.Squad.ChatMark>[squad] {0}</RimCoop.Squad.ChatMark>
 </LanguageData>

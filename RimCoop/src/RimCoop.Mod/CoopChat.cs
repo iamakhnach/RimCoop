@@ -58,6 +58,15 @@ internal static class CoopChat {
   if (text.Length == 0) return null;
   string author = Author(c);
   bool mine = Session.IsLocalScope(c.Scope);
+  if (SquadRules.TeamChat(text, out string body)) {
+   var squads = SquadState.Current;
+   int team = squads?.OfPlayer(c.Def) ?? 0;
+   if (team > 0) {
+    if (!mine && squads!.OfPlayer(Squads.LocalName) != team) return null;
+    text = CoopUi.T("Squad.ChatMark", body);
+   } else text = body;
+   if (body.Length == 0) return null;
+  }
   lines.Add(new Line { Author = author, Text = text, At = Time.realtimeSinceStartup, Mine = mine, Clock = DateTime.Now.ToString("HH:mm") });
   while (lines.Count > 300) lines.RemoveAt(0);
   Received++;
