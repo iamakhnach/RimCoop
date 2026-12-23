@@ -37,6 +37,8 @@ internal static class StaticStateReset {
   // News ids carry a counter that only grows while the game runs.
   ("xwe1ss.thenews", "TheNews.NewsItem", new[] { "_eventIdCounter" }),
   ("Teiwaz.GTGTraderCore", "GTGTraderCore.GTGTC_WorldPawnGC_Accelerator", new[] { "PendingImmediateGC" }),
+  // RimWorld: Waves: who is going under water, and the last "is there a route ashore" answer.
+  ("patrickschwarzer.waves", "RimWorldWaves.Swimming", new[] { "Under", "routeMap", "routeTick", "routeExists" }),
   // "Make and wear": the request is not saved, so only a computer that was running when it was made has it.
   ("Andromeda.NiceInventoryTab", "NiceInventoryTab.BillFinished_Patch", new[] { "wearRequests" }),
   // A strike's countdown is not saved.
