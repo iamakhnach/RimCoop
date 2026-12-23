@@ -820,14 +820,19 @@
     <note lang="Russian">Подсказки не меняют статус храма, который видит симуляция.</note>
     <note lang="English">Tooltips no longer change the temple status the simulation sees.</note>
   </mod>
-  <mod packageId="CryptikLemur.InterstellarFramework" steamId="3807072789" status="NeedsWork">
+  <mod packageId="CryptikLemur.InterstellarFramework" steamId="3807072789" status="Unsupported">
     <name>Interstellar Framework</name>
-    <note lang="Russian">Перелёты между системами и его окна в коопе не синхронизированы и не проверялись.</note>
-    <note lang="English">Travel between star systems and its windows are not synchronized and were not checked.</note>
+    <note lang="Russian">Не поддерживается: выключите его. Перелёты между системами и его окна в коопе не синхронизированы и не проверялись.</note>
+    <note lang="English">Not supported in co-op: turn it off. Travel between star systems and its windows are not synchronized and were not checked.</note>
   </mod>
   <mod packageId="acutus.AtmosphereOverhaul.release" steamId="3830470974" status="Unsupported">
     <name>Atmosphere Overhaul</name>
     <note lang="Russian">Не поддерживается: выключите его. Погоду и воздух мод считает в фоне и берёт результат, когда тот готов, поэтому у игроков игры расходятся.</note>
     <note lang="English">Not supported in co-op: turn it off. It computes weather and air in the background and applies the result when it is ready, so the players' games drift apart.</note>
+  </mod>
+  <mod packageId="BiomesTeam.BiomesCore" steamId="2038000893" status="Unsupported">
+    <name>Biomes! Core</name>
+    <note lang="Russian">Не поддерживается: выключите его. В проверенной копии нет файла с кодом мода, на который ссылаются его данные.</note>
+    <note lang="English">Not supported in co-op: turn it off. The checked copy lacks the code file its data refers to.</note>
   </mod>
 </ModCompat>
