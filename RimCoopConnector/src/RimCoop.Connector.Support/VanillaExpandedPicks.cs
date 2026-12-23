@@ -72,6 +72,7 @@ internal static partial class VanillaExpandedWindows {
   Try("temperature steps", TemperatureSteps);
   Try("title bestowing", Bestowing);
   Try("funeral material", FuneralMaterial);
+  Try("abilities of worn apparel", ApparelAbilities);
   Try("ending a map condition from the settings", MapConditionButton);
   Try("resetting trade prices from the settings", PriceResetButton);
   Try("Winston Waves stat bonus from the settings", StatBonusSetting);
@@ -1385,6 +1386,35 @@ internal static partial class VanillaExpandedWindows {
   if (!Session.LockstepControllingClock) return true;
   __result = __0;
   return false;
+ }
+
+ // ---- Vanilla Expanded Framework: abilities given by a piece of apparel ---------------------
+
+ // They were tied to their wearer when the wearer's buttons were first drawn, which also put autocast back to its default:
+ // on the computer of the player who selected the pawn, and nowhere else. They are now tied when the apparel is put on and
+ // when the game is loaded, the same for everyone.
+ static void ApparelAbilities() {
+  var comp = Named("VEF.Abilities.CompAbilitiesApparel"); if (comp == null) return;
+  harmony.Patch(Method(comp, "PostExposeData"), postfix: Own(nameof(ApparelLoaded)));
+  harmony.Patch(Method(typeof(ThingComp), nameof(ThingComp.Notify_Equipped)), postfix: Own(nameof(ApparelPutOn)));
+  apparelAbilities = comp;
+ }
+
+ static Type? apparelAbilities;
+
+ static void ApparelLoaded(ThingComp __instance) { if (Scribe.mode == LoadSaveMode.PostLoadInit) TieToWearer(__instance); }
+ static void ApparelPutOn(ThingComp __instance) { if (apparelAbilities!.IsInstanceOfType(__instance)) TieToWearer(__instance); }
+
+ static void TieToWearer(ThingComp comp) {
+  var wearer = (comp.parent as Apparel)?.Wearer;
+  if (wearer == null || Get(comp, "pawn") == wearer) return;
+  Field(comp.GetType(), "pawn").SetValue(comp, wearer);
+  foreach (var ability in (IEnumerable)Get(comp, "givenAbilities")!) {
+   // A loaded ability already knows this wearer: setting it up again would forget its autocast choice.
+   if (Get(ability, "pawn") == wearer) continue;
+   Field(ability.GetType(), "pawn").SetValue(ability, wearer);
+   Method(ability.GetType(), "Init", Type.EmptyTypes).Invoke(ability, null);
+  }
  }
 
  // ---- Vanilla Events Expanded: "stop a map condition" in the mod settings ----
