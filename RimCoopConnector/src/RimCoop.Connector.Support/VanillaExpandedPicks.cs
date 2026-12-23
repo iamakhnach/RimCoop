@@ -70,6 +70,8 @@ internal static partial class VanillaExpandedWindows {
   Try("vacuum roof colour", VacBarrierColor);
   Try("temperature steps", TemperatureSteps);
   Try("title bestowing", Bestowing);
+  Try("funeral material", FuneralMaterial);
+  Try("ending a map condition from the settings", MapConditionButton);
   Try("drone self-repair column", DroneRepair);
   Try("asteroid name", AsteroidName);
   Try("tribal ethos text", Ethos);
@@ -1380,6 +1382,42 @@ internal static partial class VanillaExpandedWindows {
   if (!Session.LockstepControllingClock) return true;
   __result = __0;
   return false;
+ }
+
+ // ---- Vanilla Events Expanded: "stop a map condition" in the mod settings ----
+
+ // The button ended the condition straight from the settings window, for the player who pressed it only.
+ static void MapConditionButton() {
+  var settings = Named("VEE.Settings.VEESettings"); if (settings == null) return;
+  Sync(nameof(EndMapCondition));
+  Prefix(settings, "ResetMapCondButton", nameof(MapConditionMenu));
+ }
+
+ static bool MapConditionMenu(Rect __0) {
+  if (!Session.LockstepControllingClock) return true;
+  if (!Widgets.ButtonText(__0, "VEE_StopMapCondition".Translate()) || Find.CurrentMap == null) return false;
+  var map = Find.CurrentMap;
+  var options = map.gameConditionManager.ActiveConditions.Where(c => !c.Permanent)
+   .Select(c => { int id = c.uniqueID; return new FloatMenuOption(c.Label, () => EndMapCondition(map.uniqueID, id)); }).ToList();
+  if (options.Count == 0) options.Add(new FloatMenuOption("None".Translate(), null));
+  Find.WindowStack.Add(new FloatMenu(options));
+  return false;
+ }
+
+ static void EndMapCondition(int mapId, int conditionId) =>
+  Find.Maps.FirstOrDefault(m => m.uniqueID == mapId)?.gameConditionManager.ActiveConditions.FirstOrDefault(c => c.uniqueID == conditionId)?.End();
+
+ // ---- Alpha Memes: what a funeral's offering is made of ----
+
+ // The ritual window of one player picked a material (at random from the stock of the map in view) and left it on the mod's
+ // shared description; the funeral used it. At the funeral it is now the material the players chose for it, the same for all.
+ static void FuneralMaterial() {
+  var spawner = Named("AlphaMemes.FuneralFramework_ThingToSpawn"); if (spawner != null) Prefix(spawner, "DestroyThingsUsed", nameof(FuneralMaterialShared));
+ }
+
+ static void FuneralMaterialShared(object __instance, LordJob_Ritual __0) {
+  var behavior = __0.Ritual?.behavior;
+  if (Session.LockstepControllingClock && behavior != null) Write(__instance, "stuffDefToSpawn", Read(behavior, "stuffToUse"));
  }
 
  // ---- Empire: the title chosen for a bestowing ceremony ----
