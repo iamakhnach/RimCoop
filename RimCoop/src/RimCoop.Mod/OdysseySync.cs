@@ -207,6 +207,21 @@ static class GravcoreHatchListPatch {
  static void Prefix(GenStep_AncientStockpile_Gravcore __instance) => (hatches!.GetValue(__instance) as List<Thing>)?.Clear();
 }
 
+/// <summary>Which metal a mineral-rich tile holds comes from noise seeded by the world, built once and kept on the tile
+/// mutator for as long as the program runs: a player who had another world open before generated another metal.
+/// Built from the current world every time it is asked for; some biomes keep the same kind of noise.</summary>
+[HarmonyPatch]
+static class WorldSeededNoisePatch {
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(TileMutatorWorker_MineralRich), "GetMineableThingDefForTile");
+  yield return AccessTools.Method(typeof(BiomeWorker_LavaField), "AllowedAt");
+  yield return AccessTools.Method(typeof(BiomeWorker_Scarlands), "NoiseAt");
+  yield return AccessTools.Method(typeof(BiomeWorker_GlacialPlain), "NoiseAt");
+ }
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Prefix(object __instance) => AccessTools.Field(__instance.GetType(), "perlin")?.SetValue(__instance, null);
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
