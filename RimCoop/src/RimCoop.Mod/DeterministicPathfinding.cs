@@ -115,6 +115,7 @@ static class UiCacheGuard {
    if (commands > 0) foreach (var region in map.regionGrid.AllRegions_NoRebuild_InvalidAllowed) dangersForTick(region) = -1;
   }
   if (commands > 0) safeRangesForTick() = -1;
+  if (commands > 0) GravEngineCache.Forget();
  }
 }
 }

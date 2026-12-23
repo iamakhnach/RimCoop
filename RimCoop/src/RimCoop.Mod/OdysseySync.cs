@@ -149,6 +149,23 @@ static class GravshipReachCachePatch {
  }
 }
 
+/// <summary>"The grav engine of this map" is remembered for one tick, and the interface asks between ticks: a command of
+/// the same tick then read, on one computer only, the answer from before it. The shared simulation starts without it.</summary>
+static class GravEngineCache {
+ static readonly AccessTools.FieldRef<int>? tick = AccessTools.Field(typeof(GravshipUtility), "lastCachedEngineTick") is { } f ? AccessTools.StaticFieldRefAccess<int>(f) : null;
+ internal static void Forget() { if (ModsConfig.OdysseyActive && tick != null) tick() = -1; }
+}
+
+/// <summary>A ship part remembers the engines of its map for one tick too: what the interface asked is not kept.</summary>
+[HarmonyPatch(typeof(CompGravshipFacility), nameof(CompGravshipFacility.CanBeActive), MethodType.Getter)]
+static class GravFacilityUiReadPatch {
+ static readonly AccessTools.FieldRef<CompGravshipFacility, int> tick = AccessTools.FieldRefAccess<CompGravshipFacility, int>("lastGotEnginesTick");
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static void Postfix(CompGravshipFacility __instance) {
+  if (Session.LockstepControllingClock && !Session.InSimulation) tick(__instance) = -1;
+ }
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
