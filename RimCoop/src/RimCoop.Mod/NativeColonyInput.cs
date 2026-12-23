@@ -315,7 +315,7 @@ static class NativeThingFilterGuardPatch {
 /// recorded; a later difference can only come from local UI, so it is undone and sent as a command.
 /// </summary>
 internal static class LocalEditWatcher {
- struct PawnSettings { public Map Map; public int Medical, Hostility; public bool SelfTend; }
+ struct PawnSettings { public Map? Map; public int Medical, Hostility; public bool SelfTend; }
  struct ZoneToggles { public Map Map; public bool Sow, Cut; }
  static readonly Dictionary<Pawn, PawnSettings> pawns = new Dictionary<Pawn, PawnSettings>();
  static readonly Dictionary<Zone_Growing, ZoneToggles> zones = new Dictionary<Zone_Growing, ZoneToggles>();
@@ -329,8 +329,15 @@ internal static class LocalEditWatcher {
 
  internal static void Clear() { FieldWatcher.Clear(); pawns.Clear(); zones.Clear(); manualPriorities = null; playSettings.Clear(); recordedGame = null; lastInput = nextIdleScan = 0f; }
 
- static IEnumerable<Pawn> Watched(Map map) => map.mapPawns.AllPawnsSpawned.Where(p => p.playerSettings != null && (p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer))
-  .Concat(Held(map));
+ static bool Ours(Pawn p) => p.playerSettings != null && (p.Faction == Faction.OfPlayer || p.HostFaction == Faction.OfPlayer);
+
+ // Not only spawned pawns: the assign tab also lists colonists in caravans, in caskets or being carried.
+ static IEnumerable<Pawn> Watched(Map map) => map.mapPawns.AllPawns.Where(Ours).Concat(Held(map));
+
+ static IEnumerable<Pawn> Travelling() => PawnsFinder.AllCaravansAndTravellingTransporters_Alive.Where(Ours);
+
+ /// <summary>A pawn the watcher sees but that is not spawned: held on this map or travelling.</summary>
+ internal static Pawn? Unspawned(Map map, int id) => Watched(map).Concat(Travelling()).FirstOrDefault(p => !p.Spawned && p.thingIDNumber == id);
 
  /// <summary>Entities on holding platforms: not spawned themselves, and their tab sets their medical care.</summary>
  internal static IEnumerable<Pawn> Held(Map map) => ModsConfig.AnomalyActive
@@ -343,13 +350,16 @@ internal static class LocalEditWatcher {
   if (Current.Game == null) return;
   pawns.Clear(); zones.Clear(); recordedGame = Current.Game;
   foreach (var map in Find.Maps) {
-   foreach (var p in Watched(map)) pawns[p] = new PawnSettings { Map = map, Medical = (int)p.playerSettings.medCare, Hostility = (int)p.playerSettings.hostilityResponse, SelfTend = p.playerSettings.selfTend };
+   foreach (var p in Watched(map)) pawns[p] = Settings(p, map);
    foreach (var z in map.zoneManager.AllZones.OfType<Zone_Growing>()) zones[z] = new ZoneToggles { Map = map, Sow = z.allowSow, Cut = z.allowCut };
   }
+  foreach (var p in Travelling()) pawns[p] = Settings(p, null);
   manualPriorities = Find.PlaySettings.useWorkPriorities;
   playSettings.Clear();
   foreach (var name in WorkOrders.SharedPlaySettings) playSettings[name] = WorkOrders.ReadPlaySetting(name);
  }
+
+ static PawnSettings Settings(Pawn p, Map? map) => new PawnSettings { Map = map, Medical = (int)p.playerSettings.medCare, Hostility = (int)p.playerSettings.hostilityResponse, SelfTend = p.playerSettings.selfTend };
 
  /// <summary>Turns local edits made since the last batch into commands. Called once per frame outside the simulation.</summary>
  internal static void Check() {
@@ -372,8 +382,8 @@ internal static class LocalEditWatcher {
    var p = entry.Key; var s = entry.Value;
    // A map can be removed while the Game instance stays the same. Thing.Map/Spawned read the
    // global map list by index, so confirm the recorded map is still present before using them.
-   if (!maps.Contains(s.Map) || p.Destroyed || p.MapHeld != s.Map || p.playerSettings == null) continue;
-   var ps = p.playerSettings; string map = ColonyInput.MapOf(s.Map);
+   if (s.Map != null && !maps.Contains(s.Map) || p.Destroyed || p.MapHeld != s.Map || p.playerSettings == null) continue;
+   var ps = p.playerSettings; string map = ColonyInput.MapOf(s.Map ?? Find.CurrentMap ?? Find.AnyPlayerHomeMap);
    if ((int)ps.medCare != s.Medical) { int wanted = (int)ps.medCare; ps.medCare = (MedicalCareCategory)s.Medical; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted, value: (int)PawnPolicyAction.Medical, mapId: map); }
    if ((int)ps.hostilityResponse != s.Hostility) { int wanted = (int)ps.hostilityResponse; ps.hostilityResponse = (HostilityResponseMode)s.Hostility; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted, value: (int)PawnPolicyAction.Hostility, mapId: map); }
    if (ps.selfTend != s.SelfTend) { bool wanted = ps.selfTend; ps.selfTend = s.SelfTend; Session.SubmitLockstep(ActionKind.PawnPolicy, p.thingIDNumber, wanted ? 1 : 0, value: (int)PawnPolicyAction.SelfTend, mapId: map); }

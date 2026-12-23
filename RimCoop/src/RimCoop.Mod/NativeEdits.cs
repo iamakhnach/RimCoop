@@ -1302,7 +1302,7 @@ internal static class FieldWatcher {
   // The architect's building style choice (Ideology): a list on the ideoligion manager.
   if (ModsConfig.IdeologyActive && Find.IdeoManager != null) yield return (Find.IdeoManager, IdeoManagerIgnore);
   foreach (var map in Find.Maps)
-   foreach (var p in map.mapPawns.AllPawnsSpawned) {
+   foreach (var p in map.mapPawns.AllPawns) {
     if (p.Faction != Faction.OfPlayer && p.HostFaction != Faction.OfPlayer) continue;
     if (p.playerSettings != null) yield return (p.playerSettings, SettingsIgnore);
     if (p.guest != null && p.HostFaction == Faction.OfPlayer) yield return (p.guest, GuestIgnore);

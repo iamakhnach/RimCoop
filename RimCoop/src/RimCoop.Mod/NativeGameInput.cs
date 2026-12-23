@@ -255,7 +255,7 @@ static class NativeInputEvent {
  internal static bool RepeatedPaint(string kind,Def def,BatchTarget target)=>!IsPlayerInput()&&PaintedRecently(kind+def.defName+":"+target.Thing+":"+target.X+":"+target.Z);
  /// <summary>This player's input holds the "queue order" key right now.</summary>
  internal static bool QueueHeld()=>IsPlayerInput()&&(KeyBindingDefOf.QueueOrder.IsDownEvent||KeyBindingDefOf.QueueOrder.IsDown);
- internal static string MapOf(Pawn? pawn)=>MapOf(pawn?.Map);
+ internal static string MapOf(Pawn? pawn)=>MapOf(pawn?.MapHeld);
  internal static string MapOf(Map? map)=>map?.uniqueID.ToString()??Session.LockstepMapId();
  internal static bool IsContextClick(){var current=Event.current;return current!=null&&(current.type==EventType.MouseUp||current.type==EventType.MouseDown)&&current.button==1;}
 }
