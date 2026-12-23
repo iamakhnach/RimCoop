@@ -206,6 +206,41 @@ static class StyleMemoryUiIsolation {
 }
 
 /// <summary>
+/// Counting the hair, beard and tattoo frequencies of an ideoligion, the game adds the weights of repeated style tags into
+/// the tag objects of the loaded defs themselves. The defs live as long as the process, so the answer depended on how many
+/// times each player's game had counted before: a player who made the world and one who only loaded it got different styles.
+/// The defs are put back after every count.
+/// </summary>
+[HarmonyPatch(typeof(IdeoStyleTracker), nameof(IdeoStyleTracker.RecalculateAvailableStyleItems))]
+static class StyleTagWeightsKept {
+ static readonly AccessTools.FieldRef<StyleItemTagWeighted, float> weight =
+  AccessTools.FieldRefAccess<StyleItemTagWeighted, float>("baseWeight");
+ static readonly AccessTools.FieldRef<StyleItemTagWeighted, float> factor =
+  AccessTools.FieldRefAccess<StyleItemTagWeighted, float>("weightFactor");
+
+ static void Prefix(IdeoStyleTracker __instance, out List<(StyleItemTagWeighted tag, float weight, float factor)> __state) {
+  __state = new List<(StyleItemTagWeighted, float, float)>();
+  var ideo = __instance.ideo;
+  Remember(ideo.culture?.styleItemTags, __state);
+  foreach (var meme in ideo.memes) Remember(meme.styleItemTags, __state);
+ }
+
+ static void Remember(List<StyleItemTagWeighted>? tags, List<(StyleItemTagWeighted, float, float)> state) {
+  if (tags == null) return;
+  foreach (var tag in tags) state.Add((tag, weight(tag), factor(tag)));
+ }
+
+ static Exception? Finalizer(List<(StyleItemTagWeighted tag, float weight, float factor)>? __state, Exception? __exception) {
+  // Backwards, so that the first value remembered for a tag is the one that stays.
+  for (var i = (__state?.Count ?? 0) - 1; i >= 0; i--) {
+   weight(__state![i].tag) = __state[i].weight;
+   factor(__state[i].tag) = __state[i].factor;
+  }
+  return __exception;
+ }
+}
+
+/// <summary>
 /// The role change ritual keeps the number of spectators it needs in the ritual's own data, and only the window that starts
 /// it computes that number: on the computer of the player who opened the window. The outcome of the ritual depends on it, so
 /// the role could change for one player and not for another. The window now works with a copy, and every player computes the
