@@ -67,7 +67,12 @@ internal static class BlobSync {
 // Shared state kept outside the save is dropped with every load: a joining player starts without it.
 [HarmonyPatch(typeof(Game), nameof(Game.LoadGame))]
 static class UnsavedSharedStateReset {
- static void Prefix() { BlobSync.Reset(); RitualSync.calledOff.Clear(); }
+ static void Prefix() {
+  BlobSync.Reset(); RitualSync.calledOff.Clear();
+  // Loading a save by hand goes through the menu, which cancels a running ending countdown; a co-op reload does not.
+  if (ShipCountdown.CountingDown) ShipCountdown.CancelCountdown();
+  if (ArchonexusCountdown.CountdownActivated) ArchonexusCountdown.CancelCountdown();
+ }
 }
 
 /// <summary>Saving one object to XML and loading it back with references into the running game.</summary>
