@@ -17,6 +17,7 @@ internal static class TorannMagicGolems {
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Send)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Closed)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Rename)));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Toggle)));
  }
 
  static object? Member(object? target, string name) =>
@@ -118,6 +119,13 @@ internal static class TorannMagicGolems {
   pawn.Name = full;
  }
 
+ /// <summary>The "active" checkbox of the golem list: go dormant, or wake up in the station.</summary>
+ internal static void Toggle(Pawn golem) {
+  if (CompOf(golem) is not { } comp) return;
+  if (golem.Spawned) Set(comp, "shouldDespawn", true);
+  else if (golem.ParentHolder is Thing station) Set(station, "activating", true);
+ }
+
  internal static void Closed(Thing golem) { if (CompOf(golem) is { } comp) Refresh(comp); }
 
  /// <summary>The golem comp a closure of the mod holds.</summary>
@@ -186,6 +194,35 @@ static class TorannMagicGolemNamePatch {
   AccessTools.Field(comp.GetType(), "GolemName")?.SetValue(comp, __state.stored);
   pawn.Name = __state.name;
   if (AccessTools.Field(__instance.GetType(), "golemName")?.GetValue(__instance) is string text) TorannMagicGolems.Rename(comp.parent, text);
+ }
+}
+
+/// <summary>The sliders of the golem list.</summary>
+[ForMod(TorannMagicSupport.PackageId)]
+[HarmonyPatch]
+static class TorannMagicGolemColumnPatch {
+ static IEnumerable<MethodBase> Methods() {
+  foreach (var name in new[] { "RestPercent", "AwakenPercent", "ThreatRange" }) {
+   var type = AccessTools.TypeByName("TorannMagic.Golems.PawnColumnWorker_Golem" + name) ?? AccessTools.TypeByName("TorannMagic.PawnColumnWorker_Golem" + name);
+   if (type != null && AccessTools.DeclaredMethod(type, "DoCell") is { } method) yield return method;
+  }
+ }
+ static bool Prepare() => Methods().Any();
+ static IEnumerable<MethodBase> TargetMethods() => Methods();
+ static void Prefix(Pawn __1, out TorannMagicGolems.State? __state) => __state = TorannMagicGolems.Watch(TorannMagicGolems.CompOf(__1));
+ static void Postfix(TorannMagicGolems.State? __state) => TorannMagicGolems.Changed(__state);
+}
+
+[ForMod(TorannMagicSupport.PackageId)]
+[HarmonyPatch]
+static class TorannMagicGolemActivePatch {
+ static MethodBase? Target =>
+  (AccessTools.TypeByName("TorannMagic.Golems.PawnColumnWorker_GolemActive") ?? AccessTools.TypeByName("TorannMagic.PawnColumnWorker_GolemActive")) is { } t ? AccessTools.DeclaredMethod(t, "SetValue") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(Pawn __0) {
+  if (!MpApi.MpBridge.Capturing) return true;
+  TorannMagicGolems.Toggle(__0); return false;
  }
 }
 
