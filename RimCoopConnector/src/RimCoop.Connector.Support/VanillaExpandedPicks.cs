@@ -22,7 +22,8 @@ namespace RimCoop {
 ///  - Generator: downgrading; Insectoids: the kind a hive breeds; MVCF: weapon auto-fire and auto-reload switches;
 ///  - Alpha Memes: what a funeral ritual makes its grave goods from;
 ///  - Gravship Expanded: the destination chosen before the launch ritual, known only to the player who chose it;
-///  - VEF: the cached body sizes of pawns, refreshed at the same tick on every computer.
+///  - VEF: the cached body sizes of pawns, refreshed at the same tick on every computer;
+///  - mod caches that looking at a pawn filled on one computer only.
 /// </summary>
 internal static partial class VanillaExpandedWindows {
  static void RegisterPicks() {
@@ -45,6 +46,7 @@ internal static partial class VanillaExpandedWindows {
   Try("funeral grave goods", Funerals);
   Try("Gravship launch", GravshipLaunch);
   Try("body size cache", BodySizes);
+  Try("caches filled by the interface", InterfaceCaches);
  }
 
  static object? Read(object? target, string name) => target == null ? null : AccessTools.Field(target.GetType(), name) is FieldInfo f ? f.GetValue(target) : AccessTools.Property(target.GetType(), name)?.GetValue(target);
@@ -770,6 +772,50 @@ internal static partial class VanillaExpandedWindows {
   var refresh = Method(Named("VEF.AestheticScaling.PawnDataCache")!, "GetPawnDataCache");
   refresh.Invoke(null, new object[] { pawns[now / 25 % pawns.Count], true, true });
   return false;
+ }
+
+ // ---- Caches that the interface must not fill ---------------------------------------------
+
+ // A value looked at on one screen was kept there for a while and used by the simulation: looking now computes
+ // the value afresh and leaves the cache as the simulation left it.
+ static readonly Dictionary<MethodBase, FieldInfo> interfaceCaches = new Dictionary<MethodBase, FieldInfo>();
+
+ static void InterfaceCaches() {
+  foreach (var (typeName, method, field) in new[] {
+   ("VanillaSocialInteractionsExpanded.VSIE_Utils", "GetAverageOpinionOf", "averageOpinionOfCache"),
+   ("VREAndroids.SocialInteractionUtility_CanInitiateRandomInteraction_Patch", "Postfix", "cachedResults"),
+   ("VREAndroids.MentalBreaker_CanDoRandomMentalBreaks_Patch", "Postfix", "cachedResults"),
+   ("VPEPuppeteer.MentalBreaker_CanDoRandomMentalBreaks_Patch", "Postfix", "cachedResults") }) {
+   var type = Named(typeName); if (type == null) continue;
+   var target = Method(type, method);
+   interfaceCaches[target] = Field(type, field);
+   harmony.Patch(target, prefix: Own(nameof(CacheAside)), finalizer: Own(nameof(CacheBack)));
+  }
+  var hive = Named("VFEInsectoids.CompMaintenableHive");
+  if (hive != null) harmony.Patch(AccessTools.PropertyGetter(hive, "MaintainedByHivenode"), prefix: Own(nameof(HiveCheckAside)), finalizer: Own(nameof(HiveCheckBack)));
+ }
+
+ static bool Looking => Session.LockstepActive && !Session.InSimulation;
+
+ static void CacheAside(MethodBase __originalMethod, out object? __state) {
+  __state = null;
+  if (!Looking) return;
+  var field = interfaceCaches[__originalMethod];
+  __state = field.GetValue(null);
+  field.SetValue(null, Activator.CreateInstance(field.FieldType));
+ }
+
+ static void CacheBack(MethodBase __originalMethod, object? __state) {
+  if (__state != null) interfaceCaches[__originalMethod].SetValue(null, __state);
+ }
+
+ static void HiveCheckAside(object __instance, out (object?, object?)? __state) =>
+  __state = Looking ? (Get(__instance, "maintainedByHivenode"), Get(__instance, "ticksSinceLastCheck")) : ((object?, object?)?)null;
+
+ static void HiveCheckBack(object __instance, (object?, object?)? __state) {
+  if (__state == null) return;
+  Write(__instance, "maintainedByHivenode", __state.Value.Item1);
+  Write(__instance, "ticksSinceLastCheck", __state.Value.Item2);
  }
 }
 }
