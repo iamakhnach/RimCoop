@@ -380,4 +380,25 @@ static class TheNewsFlagDrawPatch {
  static bool Prepare() => TheNewsFlags.Available;
  static bool Prefix(WorldObject __instance) => !TheNewsFlags.Hidden(__instance);
 }
+
+/// <summary>Every question about a faction's capital looks at the world again and updates what is kept, and the map
+/// asks while drawing. From the interface a found capital is only read; one not yet found is left for the simulation.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsCapitalPatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "EnsureCapital");
+ static readonly FieldInfo? resolved = Target == null ? null : AccessTools.Field(Target.GetParameters()[0].ParameterType, "CapitalResolved");
+ static bool Prepare() => resolved != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object? __0, out bool __state) {
+  __state = false;
+  if (__0 == null || !Session.LockstepControllingClock || Session.InSimulation) return true;
+  if ((bool)resolved!.GetValue(__0)) return false;
+  __state = true;
+  return true;
+ }
+ static void Postfix(object? __0, bool __state) { if (__state) resolved!.SetValue(__0, false); }
+}
 }
