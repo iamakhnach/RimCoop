@@ -166,6 +166,7 @@ static class NativeDesignatorInputPatch {
   if (typeof(Def).IsAssignableFrom(field.FieldType)) return GenDefDatabase.GetDefSilentFail(field.FieldType, text, false);
   var type = Nullable.GetUnderlyingType(field.FieldType) ?? field.FieldType;
   if (type.IsEnum) return text.Length == 0 ? null : Enum.Parse(type, text);
+  if (type == typeof(bool)) return bool.Parse(text);
   var parts = text.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
   return new Color(parts[0], parts[1], parts[2], parts[3]);
  }
