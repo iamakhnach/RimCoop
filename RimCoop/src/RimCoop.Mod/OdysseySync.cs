@@ -114,6 +114,41 @@ static class MergeCaravansCheckPatch {
  }
 }
 
+/// <summary>The game opens the gravship naming window from whatever first reads the platform: the tick on one computer, the
+/// inspect pane or the map drawing on another, and whether it was shown is not saved. The window makes up a name from the
+/// shared random numbers when it is built, so only some computers moved them. The name now comes from its own seed.</summary>
+[HarmonyPatch(typeof(Dialog_NamePlayerGravship), MethodType.Constructor, typeof(Building_GravEngine))]
+static class GravshipNameRandPatch {
+ static void Prefix(Building_GravEngine engine, out bool __state) {
+  __state = Session.LockstepControllingClock && Find.TickManager != null;
+  if (__state) Rand.PushState(Gen.HashCombineInt(engine.thingIDNumber, Find.TickManager.TicksGame));
+ }
+ static void Finalizer(bool __state) { if (__state) Rand.PopState(); }
+}
+
+/// <summary>The gravship's platform is worked out by whoever asks first: on one computer the interface does it right after
+/// a change, on another the simulation may not ask for a long time, when the engine's support has already changed. The
+/// engine now works it out on its own tick.</summary>
+[HarmonyPatch(typeof(Building_GravEngine), "Tick")]
+static class GravEnginePlatformPatch {
+ static void Postfix(Building_GravEngine __instance) {
+  if (Session.LockstepControllingClock && __instance.substructureDirty && __instance.Spawned) _ = __instance.ValidSubstructure;
+ }
+}
+
+/// <summary>The launch ritual remembers for one tick who can reach the ship. Its window fills that memory on the screen of
+/// the player who has it open, so the shared simulation forgets what the interface put there.</summary>
+[HarmonyPatch(typeof(RitualBehaviorWorker_GravshipLaunch), "CanReachGravship")]
+static class GravshipReachCachePatch {
+ static readonly AccessTools.FieldRef<RitualBehaviorWorker_GravshipLaunch, int> cacheTick = AccessTools.FieldRefAccess<RitualBehaviorWorker_GravshipLaunch, int>("cacheTick");
+ static readonly HashSet<RitualBehaviorWorker_GravshipLaunch> filledByUi = new HashSet<RitualBehaviorWorker_GravshipLaunch>();
+ static void Prefix(RitualBehaviorWorker_GravshipLaunch __instance) {
+  if (!Session.LockstepControllingClock) return;
+  if (!Session.InSimulation) filledByUi.Add(__instance);
+  else if (filledByUi.Remove(__instance)) cacheTick(__instance) = -1;
+ }
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
