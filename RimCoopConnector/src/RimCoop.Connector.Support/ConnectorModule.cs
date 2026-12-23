@@ -64,6 +64,8 @@ public static class ConnectorModule {
   if (ModSupport.Active(WorksitesSupport.PackageId)) { WorksitesSupport.Register(); Log.Message("[RimCoop] Co-op support for Worksites Expanded enabled."); }
   if (ModSupport.Active(ReplaceStuffSupport.PackageId)) { ReplaceStuffSupport.Register(); Log.Message("[RimCoop] Co-op support for Replace Stuff enabled."); }
   DesignatorPickSupport.Register();
+  if (ModSupport.Active(MedievalOverhaulSupport.PackageId)) { MedievalOverhaulSupport.Register(); Log.Message("[RimCoop] Co-op support for Medieval Overhaul enabled."); }
+  if (ModSupport.Active(ProcessorFrameworkSupport.PackageId)) { ProcessorFrameworkSupport.Register(); Log.Message("[RimCoop] Co-op support for Processor Framework enabled."); }
   // Closing the gene list starts the checks of its queue over: the click is one player's, the pause is the game's.
   if (ModSupport.Active("radio14.PrisonerManagementPanel") && AccessTools.Method("PrisonerManagementPanel.GeneExtraction.GeneExtractionScheduler_CheckInterval:Reset") is { } geneQueueReset) MpApi.MpBridge.SyncMethod(geneQueueReset);
   if (ModSupport.Active(RpgInventoryCeSupport.PackageId)) RpgInventoryCeSupport.Register();
