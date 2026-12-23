@@ -13,7 +13,10 @@ namespace RimCoop {
 /// approach as for the ability points: read, let the mod draw, put back what changed and send it.
 /// </summary>
 internal static class TorannMagicGolems {
- internal static void Register() => MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Send)));
+ internal static void Register() {
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Send)));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Closed)));
+ }
 
  static object? Member(object? target, string name) =>
   target == null ? null : AccessTools.Property(target.GetType(), name) is { } p ? p.GetValue(target) : AccessTools.Field(target.GetType(), name)?.GetValue(target);
@@ -76,15 +79,24 @@ internal static class TorannMagicGolems {
   if (threat >= 0) Set(comp, "checkThreatPath", threat == 1);
   Apply(WorkTypes(comp), work);
   if (upgrades.Length == 0 && work.Length == 0) return;
-  var list = Upgrades(comp);
-  Apply(list, upgrades);
-  var pawn = Member(comp, "PawnGolem");
-  if (pawn == null) return;
-  foreach (var u in list)
+  Apply(Upgrades(comp), upgrades);
+  Refresh(comp);
+ }
+
+ /// <summary>What the ability window does to the golem when it is closed.</summary>
+ static void Refresh(ThingComp comp) {
+  if (Member(comp, "PawnGolem") is not Pawn pawn) return;
+  foreach (var u in Upgrades(comp))
    foreach (var (def, field) in Hollow)
     if (Member(u, "golemUpgradeDef") is Def d && d.defName == def) Set(pawn, field, Flag(u, "enabled"));
+  if (pawn.Spawned) {
+   (Member(pawn, "verbCommands") as IList)?.Clear();
+   if (AccessTools.Method(pawn.GetType(), "ValidRangedVerbs") is { } verbs) verbs.Invoke(pawn, verbs.GetParameters().Select(p => p.ParameterType == typeof(bool) ? (object)true : p.DefaultValue).ToArray());
+  }
   AccessTools.Method(pawn.GetType(), "SetGolemWorkPrioritiesAndSkills")?.Invoke(pawn, null);
  }
+
+ internal static void Closed(Thing golem) { if (CompOf(golem) is { } comp) Refresh(comp); }
 
  /// <summary>The golem comp a closure of the mod holds.</summary>
  internal static ThingComp? FromClosure(object? closure, int depth = 0) {
@@ -113,6 +125,22 @@ static class TorannMagicGolemTabPatch {
  static void Prefix(object __instance, out TorannMagicGolems.State? __state) =>
   __state = TorannMagicGolems.Watch(AccessTools.Field(__instance.GetType(), "cg")?.GetValue(__instance) as ThingComp ?? TorannMagicGolems.CompOf(Find.Selector.SingleSelectedThing));
  static void Postfix(TorannMagicGolems.State? __state) => TorannMagicGolems.Changed(__state);
+}
+
+/// <summary>Closing the ability window rewrites the golem's switches, verbs and work: on every computer, or on none.</summary>
+[ForMod(TorannMagicSupport.PackageId)]
+[HarmonyPatch]
+static class TorannMagicGolemClosePatch {
+ static MethodBase? Target =>
+  (AccessTools.TypeByName("TorannMagic.Golems.GolemAbilitiesWindow") ?? AccessTools.TypeByName("TorannMagic.GolemAbilitiesWindow")) is { } t ? AccessTools.DeclaredMethod(t, "Close") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(Window __instance, bool __0) {
+  if (!MpApi.MpBridge.Capturing) return true;
+  if (AccessTools.Field(__instance.GetType(), "cg")?.GetValue(__instance) is ThingComp comp) TorannMagicGolems.Closed(comp.parent);
+  Find.WindowStack.TryRemove(__instance, __0);
+  return false;
+ }
 }
 
 /// <summary>A line of the list of masters.</summary>
