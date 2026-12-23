@@ -11,9 +11,13 @@ namespace RimCoop.Core {
 /// <summary>
 /// Keys and passwords kept in mod settings. Only the value itself is personal: the rest of the file is sent to the
 /// other player and compared as before, while a secret is neither sent nor compared, and whoever takes the host's
-/// file keeps their own.
+/// file keeps their own. A folder on this computer kept in settings (a log directory) is treated the same way: it
+/// differs between players and means nothing on the other computer.
 /// </summary>
 public static class SecretSettings {
+ static readonly Regex pathName = new Regex(@"(dir|directory|path|folder)$", RegexOptions.IgnoreCase);
+ // Starts at a disk or at the root; a path inside the game's content ("Things/Item/…") does not.
+ static readonly Regex machinePath = new Regex(@"^(/|~[/\\]|[A-Za-z]:[/\\]|\\\\)");
  static readonly Regex strongName = new Regex(@"api_?key|(access|auth|bot|oauth)_?token|password|passwd|secret|webhook|private_?key", RegexOptions.IgnoreCase);
  static readonly Regex weakName = new Regex(@"([Kk][Ee][Yy]|[Tt][Oo][Kk][Ee][Nn])$");
  static readonly Regex longToken = new Regex(@"^[A-Za-z0-9_\-.:+/=]{16,}$");
@@ -21,6 +25,9 @@ public static class SecretSettings {
  static readonly Regex randomShape = new Regex(@"^[A-Za-z0-9_\-+/=]{20,}$");
  // A dashed identifier (GUID) names a thing, it opens nothing.
  static readonly Regex guid = new Regex(@"^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$");
+
+ /// <summary>Whether a value under this name is a folder or a file on this computer.</summary>
+ static bool IsMachinePath(string name, string value) => pathName.IsMatch(name) && machinePath.IsMatch(value.Trim());
 
  /// <summary>Whether a value under this name is a key or a password.</summary>
  public static bool IsSecret(string name, string value) {
@@ -69,8 +76,8 @@ public static class SecretSettings {
  static void Look(XmlElement element, List<XmlElement> found) {
   var children = Children(element).ToList();
   if (children.Count == 0) {
-   // An empty field of a secret's name says the same as no field.
-   if (IsSecret(element.Name, element.InnerText) || element.InnerText.Trim().Length == 0 && element.Name != "li" && strongName.IsMatch(element.Name)) found.Add(element);
+   // An empty field of a secret's or a path's name says the same as no field.
+   if (IsSecret(element.Name, element.InnerText) || IsMachinePath(element.Name, element.InnerText) || element.InnerText.Trim().Length == 0 && element.Name != "li" && (strongName.IsMatch(element.Name) || pathName.IsMatch(element.Name))) found.Add(element);
    return;
   }
   var keys = children.FirstOrDefault(c => c.Name == "keys");

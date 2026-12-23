@@ -99,7 +99,41 @@ public static partial class Session {
 
 [HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
 static class ModSettingsOpenPatch {
- static bool Prefix(Window window) => window is not Dialog_ModSettings || Session.ModSettingsOpenAllowed(window);
+ static bool Prefix(Window window) {
+  if (window is Dialog_ModSettings) return Session.ModSettingsOpenAllowed(window);
+  if (!ModSettingsWindows.IsForeign(window)) return true;
+  // Opened from a settings window that was already let in: not asked twice.
+  if (ModSettingsWindows.DrawingVanilla || Find.WindowStack.Windows.Any(ModSettingsWindows.IsForeign)) return true;
+  return Session.ModSettingsOpenAllowed(window);
+ }
+}
+
+/// <summary>Mods with a settings window of their own, which changes other mods' settings past the game's window.
+/// Known by the type's name, so that the mod does not have to be there.</summary>
+static class ModSettingsWindows {
+ /// <summary>The game's settings window is drawing: what it opens was let in with it.</summary>
+ internal static bool DrawingVanilla;
+
+ internal static bool IsForeign(Window window) {
+  for (var type = window.GetType(); type != null && type != typeof(Window); type = type.BaseType)
+   // XML Extensions: its "+" window, its main button and the menus of mods built on it.
+   if (type.FullName == "XmlExtensions.BaseSettingsWindow") return true;
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(Dialog_ModSettings), nameof(Dialog_ModSettings.DoWindowContents))]
+static class ModSettingsDrawPatch {
+ static void Prefix() => ModSettingsWindows.DrawingVanilla = true;
+ static void Finalizer() => ModSettingsWindows.DrawingVanilla = false;
+}
+
+// Such windows close in their own way (PreClose is theirs), so they are caught as they leave the stack.
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.TryRemove), new[] { typeof(Window), typeof(bool) })]
+static class ModSettingsForeignClosePatch {
+ static void Postfix(Window window, bool __result) {
+  if (__result && ModSettingsWindows.IsForeign(window)) Session.ModSettingsClosed();
+ }
 }
 
 [HarmonyPatch(typeof(Dialog_ModSettings), "PreClose")]
