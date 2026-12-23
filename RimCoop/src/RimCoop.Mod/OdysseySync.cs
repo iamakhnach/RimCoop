@@ -188,6 +188,16 @@ static class WorldTileSearchFreshPatch {
  }
 }
 
+/// <summary>The wrecked gravship quest remembers, for as long as the program runs, whether the scenario switches the
+/// mechanoid signal off: a player who had another game open before kept that game's answer. Asked anew each time.</summary>
+[HarmonyPatch]
+static class WreckageScenarioPatch {
+ static readonly FieldInfo? remembered = AccessTools.Field(typeof(RimWorld.QuestGen.QuestNode_Root_Gravship_Wreckage), "scenarioMechSignalDisabled");
+ static MethodBase TargetMethod() => AccessTools.PropertyGetter(typeof(RimWorld.QuestGen.QuestNode_Root_Gravship_Wreckage), "ScenarioMechSignalDisabled");
+ static bool Prepare() => ModsConfig.OdysseyActive && remembered != null;
+ static void Prefix(object __instance) => remembered!.SetValue(__instance, null);
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
