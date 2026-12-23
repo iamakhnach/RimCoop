@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Text;
 using System.Xml;
 using HarmonyLib;
@@ -133,10 +134,25 @@ internal static class IdeoReformSync {
 
  internal static bool Capture(Ideo ideo, Ideo newIdeo) {
   if (Replaying > 0 || Session.InSimulation || !EditWatch.Active) return false;
+  TemporaryNumbers(ideo, newIdeo);
   var xml = ScribeSync.Save(newIdeo);
   if (xml == null) { Session.Notify("Reforming the ideoligion is not synchronized in co-op yet"); return true; }
   BlobSync.Send(Kind, ideo.id.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" + Stamp(ideo), WithoutHolders(xml));
   return true;
+ }
+
+ /// <summary>
+ /// What was added in the window has numbers the interface took and gave back, so two additions can carry the same one and the
+ /// copy then does not load cleanly. Until CatchUp gives the real numbers, each gets its own (-1 means "none" to the game).
+ /// </summary>
+ static void TemporaryNumbers(Ideo ideo, Ideo copy) {
+  var precepts = new HashSet<int>(ideo.PreceptsListForReading.Select(p => p.Id));
+  var demands = new HashSet<int>(ideo.PreceptsListForReading.OfType<Precept_Building>().Where(b => b.presenceDemand != null).Select(b => (int)demandId.GetValue(b.presenceDemand)));
+  int next = -2;
+  foreach (var p in copy.PreceptsListForReading) {
+   if (!precepts.Contains(p.Id)) preceptId(p) = next--;
+   if (p is Precept_Building b && b.presenceDemand != null && !demands.Contains((int)demandId.GetValue(b.presenceDemand))) demandId.SetValue(b.presenceDemand, next--);
+  }
  }
 
  /// <summary>Which reform this is: a second one, confirmed while the first was on its way, is refused.</summary>
@@ -169,8 +185,13 @@ internal static class IdeoReformSync {
    if (from == null) {
     preceptId(to) = Find.UniqueIDsManager.GetNextPreceptID();
     // An ideology building carries a second number of its own, also taken (and given back) by the window.
-    if (to is Precept_Building building && building.presenceDemand != null) AccessTools.Field(typeof(IdeoBuildingPresenceDemand), "ID").SetValue(building.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
+    if (to is Precept_Building building && building.presenceDemand != null) demandId.SetValue(building.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
     continue;
+   }
+   // "Regenerate" on a building gives it a new demand, with a number the window took and gave back.
+   if (to is Precept_Building rebuilt && rebuilt.presenceDemand != null) {
+    var had = ((Precept_Building)from).presenceDemand;
+    if (had == null || (int)demandId.GetValue(had) != (int)demandId.GetValue(rebuilt.presenceDemand)) demandId.SetValue(rebuilt.presenceDemand, Find.UniqueIDsManager.GetNextPresenceDemandID());
    }
    switch (to) {
     case Precept_RoleSingle role: single(role) = single((Precept_RoleSingle)from); break;
@@ -191,7 +212,8 @@ internal static class IdeoReformSync {
   copy.relicsCollected = ideo.relicsCollected;
   if (ideo.development != null && copy.development != null) ideo.development.CopyTo(copy.development);
  }
- static readonly AccessTools.FieldRef<Precept, int> preceptId = AccessTools.FieldRefAccess<Precept, int>("ID");
+ static readonly FieldInfo demandId = AccessTools.Field(typeof(IdeoBuildingPresenceDemand), "ID");
+ internal static readonly AccessTools.FieldRef<Precept, int> preceptId = AccessTools.FieldRefAccess<Precept, int>("ID");
  static readonly AccessTools.FieldRef<Precept_Role, bool> active = AccessTools.FieldRefAccess<Precept_Role, bool>("active");
 
  internal static string? ApplyBlob(string target, string xml) {
@@ -276,5 +298,18 @@ static class UiIdCountersPatch {
 [HarmonyPatch(typeof(IdeoDevelopmentUtility), nameof(IdeoDevelopmentUtility.ApplyChangesToIdeo))]
 static class IdeoReformPatch {
  static bool Prefix(Ideo ideo, Ideo newIdeo) => !IdeoReformSync.Capture(ideo, newIdeo);
+}
+
+/// <summary>
+/// "Regenerate" on a precept in the reform window gives it a new number (the game calls Init again). CatchUp knows a precept by
+/// its number, so a role would lose its holder and a ritual its cooldown; in co-op the precept keeps the number it had.
+/// </summary>
+[HarmonyPatch(typeof(Precept), nameof(Precept.Regenerate))]
+static class RegeneratedPreceptNumber {
+ static void Prefix(Precept __instance, out int? __state) => __state = OutsideSimulation.Now ? IdeoReformSync.preceptId(__instance) : (int?)null;
+ static Exception? Finalizer(Precept __instance, int? __state, Exception? __exception) {
+  if (__state is int number) IdeoReformSync.preceptId(__instance) = number;
+  return __exception;
+ }
 }
 }
