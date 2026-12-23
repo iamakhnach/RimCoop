@@ -204,4 +204,34 @@ static class StyleMemoryUiIsolation {
   return __exception;
  }
 }
+
+/// <summary>
+/// The role change ritual keeps the number of spectators it needs in the ritual's own data, and only the window that starts
+/// it computes that number: on the computer of the player who opened the window. The outcome of the ritual depends on it, so
+/// the role could change for one player and not for another. The window now works with a copy, and every player computes the
+/// shared number from the same participants when the ritual begins.
+/// </summary>
+[HarmonyPatch]
+static class RoleChangeWindowData {
+ static readonly ConditionalWeakTable<RitualOutcomeComp_Data, RitualOutcomeComp_DataRoleChangeParticipants> copies =
+  new ConditionalWeakTable<RitualOutcomeComp_Data, RitualOutcomeComp_DataRoleChangeParticipants>();
+ static MethodBase TargetMethod() => AccessTools.Method(typeof(RitualOutcomeEffectWorker), nameof(RitualOutcomeEffectWorker.DataForComp));
+
+ static void Postfix(ref RitualOutcomeComp_Data __result) {
+  if (OutsideSimulation.Now && __result is RitualOutcomeComp_DataRoleChangeParticipants shared)
+   __result = copies.GetValue(shared, _ => new RitualOutcomeComp_DataRoleChangeParticipants());
+ }
+}
+
+[HarmonyPatch]
+static class RoleChangeSharedData {
+ static MethodBase TargetMethod() => AccessTools.GetDeclaredConstructors(typeof(LordJob_Ritual)).Single(c => c.GetParameters().Length > 0);
+
+ static void Postfix(LordJob_Ritual __instance) {
+  var effect = __instance.Ritual?.outcomeEffect;
+  if (!Session.InSimulation || effect?.def.comps == null) return;
+  foreach (var comp in effect.def.comps)
+   if (comp is RitualOutcomeComp_RoleChangeParticipants) comp.Notify_AssignmentsChanged(__instance.assignments, effect.DataForComp(comp));
+ }
+}
 }
