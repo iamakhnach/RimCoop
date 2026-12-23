@@ -76,17 +76,6 @@ static class PregnancyApproachReadPatch {
  }
 }
 
-/// <summary>Unticking "hemogen farm" on a prisoner takes the queued operation out of the list directly.</summary>
-[HarmonyPatch(typeof(ITab_Pawn_Visitor), nameof(ITab_Pawn_Visitor.NonExclusiveInteractionToggled))]
-static class HemogenFarmOffPatch {
- static readonly System.Reflection.MethodInfo selected = AccessTools.PropertyGetter(typeof(ITab), "SelPawn");
- static bool Prefix(ITab_Pawn_Visitor __instance, PrisonerInteractionModeDef mode, bool enabled) {
-  if (enabled || !SharedCalls.Capturing || !ModsConfig.BiotechActive || mode != PrisonerInteractionModeDefOf.HemogenFarm) return true;
-  if (selected.Invoke(__instance, null) is Pawn pawn) SharedCalls.CancelHemogenOperation(pawn);
-  return false;
- }
-}
-
 /// <summary>Which immobile mother a carrier takes a baby to is remembered in the process, and the order menu of one player
 /// fills it too. What a menu finds is forgotten again.</summary>
 [HarmonyPatch(typeof(ChildcareUtility), nameof(ChildcareUtility.ImmobileBreastfeederAvailable))]

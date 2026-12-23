@@ -54,10 +54,15 @@ internal static class SharedCalls {
   AccessTools.Method(typeof(LordToil_BestowingCeremony_Wait), "StartRitual").Invoke(toil, new object[] { pawns });
  }
 
+ /// <summary>A check box of the prisoner tab, with what ticking "hemogen farm" does to the list of operations.</summary>
  [MethodImpl(MethodImplOptions.NoInlining)]
- internal static void CancelHemogenOperation(Pawn pawn) {
+ internal static void SetPrisonerCheck(Pawn pawn, PrisonerInteractionModeDef mode, bool enabled) {
+  if (pawn.guest == null || mode == null || !mode.isNonExclusiveInteraction) throw new Refused("The target no longer exists");
+  pawn.guest.ToggleNonExclusiveInteraction(mode, enabled);
+  if (!ModsConfig.BiotechActive || mode != PrisonerInteractionModeDefOf.HemogenFarm) return;
   var bill = pawn.BillStack?.Bills.FirstOrDefault(b => b.recipe == RecipeDefOf.ExtractHemogenPack);
-  if (bill != null) pawn.BillStack!.Delete(bill);
+  if (enabled) { if (bill == null && SanguophageUtility.CanSafelyBeQueuedForHemogenExtraction(pawn)) HealthCardUtility.CreateSurgeryBill(pawn, RecipeDefOf.ExtractHemogenPack, null); }
+  else if (bill != null) pawn.BillStack!.Delete(bill);
  }
 
  /// <param name="arrival">The arrival action as JobSync.EncodeFields writes it, in Base64 (its separators are ours too).</param>
@@ -75,6 +80,45 @@ internal static class SharedCalls {
   if (!stand.OccupiedRect().AdjacentCells.Where(c => c.InBounds(stand.Map) && c.Walkable(stand.Map)).TryRandomElement(out var cell)) cell = stand.Position;
   if (stand.TryDrop(thing, cell, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
  }
+
+ /// <param name="hours">24 time assignment defNames, separated by commas.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void PasteTimetable(Pawn pawn, string hours) {
+  var names = hours.Split(',');
+  if (pawn.timetable == null || names.Length != 24) throw new Refused("This choice is no longer available");
+  for (int i = 0; i < 24; i++) pawn.timetable.SetAssignment(i, DefDatabase<TimeAssignmentDef>.GetNamed(names[i]));
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DropFromBookcase(Building_Bookcase shelf, Thing book) {
+  var held = shelf.GetDirectlyHeldThings();
+  if (!shelf.Spawned || !held.Contains(book)) throw new Refused("The target no longer exists");
+  if (!shelf.OccupiedRect().AdjacentCells.Where(c => c.InBounds(shelf.Map) && c.Walkable(shelf.Map)).TryRandomElement(out var cell)) cell = shelf.Position;
+  if (held.TryDrop(book, cell, shelf.Map, ThingPlaceMode.Near, 1, out var dropped) && dropped.TryGetComp(out CompForbiddable forbiddable)) forbiddable.Forbidden = true;
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void EjectGenepack(ThingWithComps bank, Thing pack) {
+  var held = bank.TryGetComp<CompGenepackContainer>()?.innerContainer;
+  if (!bank.Spawned || held == null || !held.Contains(pack)) throw new Refused("The target no longer exists");
+  held.TryDrop(pack, bank.def.hasInteractionCell ? bank.InteractionCell : bank.Position, bank.Map, ThingPlaceMode.Near, 1, out _);
+ }
+
+ /// <summary>The "remove" button of a row on a forming caravan's items tab.</summary>
+ /// <param name="thing">The row's only thing, or null for a row of several.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DropFromFormingCaravan(Pawn pawn, Thing? thing, ThingDef def, int count) {
+  if (!(pawn.GetLord()?.LordJob is LordJob_FormAndSendCaravan caravan) || count < 1) throw new Refused("This choice is no longer available");
+  if (thing?.ParentHolder is Pawn_CarryTracker carry) { carry.TryDropCarriedThing(carry.pawn.PositionHeld, Math.Min(count, thing.stackCount), ThingPlaceMode.Near, out _); return; }
+  if (thing?.ParentHolder is Pawn_InventoryTracker inventory) { inventory.innerContainer.TryDrop(thing, inventory.pawn.PositionHeld, inventory.pawn.MapHeld, ThingPlaceMode.Near, Math.Min(count, thing.stackCount), out _); return; }
+  var entry = caravan.transferables.FirstOrDefault(t => t.CountToTransfer > 0 && t.AnyThing.def == def);
+  if (entry == null) throw new Refused("This choice is no longer available");
+  var tab = new ITab_Pawn_FormingCaravan();
+  GizmoInput.WithSelection(EditAddress.Of(pawn)!, () => AccessTools.Method(typeof(ITab_Pawn_FormingCaravan), "DropThingToLoad").Invoke(tab, new object[] { entry, Math.Min(count, entry.CountToTransfer) }));
+ }
+
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void ResetForcedApparel(Pawn pawn) => pawn.outfits?.forcedHandler.Reset();
 
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ChooseStatueSubject(CompStatue statue) => StatueSubjectPatch.Choose(statue);

@@ -899,6 +899,15 @@ static class BillsTabEditPatch {
  static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
 }
 
+/// <summary>A bill's own row outside a work table's tab: the health tab's operations, whose "suspend" button writes
+/// the bill's field directly.</summary>
+[HarmonyPatch(typeof(Bill), nameof(Bill.DoInterface))]
+static class BillRowEditPatch {
+ static void Prefix(Bill __instance, out EditWatch.Scope? __state) =>
+  __state = EditWatch.Active && !(__instance.billStack?.billGiver is Building_WorkTable) ? EditWatch.Begin(__instance) : null;
+ static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
+}
+
 [HarmonyPatch(typeof(ITab_Storage), "FillTab")]
 static class StorageTabEditPatch {
  static readonly MethodInfo selParent = AccessTools.PropertyGetter(typeof(ITab_Storage), "SelStoreSettingsParent");

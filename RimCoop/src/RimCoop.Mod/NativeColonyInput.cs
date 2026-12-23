@@ -53,6 +53,18 @@ static class NativeDrugPolicyPatch {
  static bool Prefix(Pawn_DrugPolicyTracker __instance, DrugPolicy value) => NativePolicyInput.Submit(__instance.pawn, PawnPolicyAction.Drug, value);
 }
 
+/// <summary>The reading column of the assign tab. The command is the one for pawns outside a map: it takes any pawn.</summary>
+[HarmonyPatch(typeof(Pawn_ReadingTracker), "set_CurrentPolicy")]
+static class NativeReadingPolicyPatch {
+ static readonly AccessTools.FieldRef<Pawn_ReadingTracker, Pawn> pawnRef = AccessTools.FieldRefAccess<Pawn_ReadingTracker, Pawn>("pawn");
+ static bool Prefix(Pawn_ReadingTracker __instance, ReadingPolicy value) {
+  var pawn = pawnRef(__instance);
+  if (!ColonyInput.Capture || pawn == null || value == null) return true;
+  OffMapPolicySync.Submit(pawn, value);
+  return false;
+ }
+}
+
 internal static class NativePolicyInput {
  internal static bool Submit(Pawn? pawn, PawnPolicyAction action, Policy? policy) {
   if (!ColonyInput.Capture || pawn == null || policy == null) return true;

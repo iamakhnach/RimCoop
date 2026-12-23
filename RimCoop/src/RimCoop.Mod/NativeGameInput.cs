@@ -66,14 +66,21 @@ static class NativeMoveInputPatch {
  static readonly FieldInfo pawnField=AccessTools.GetDeclaredFields(typeof(Pawn_JobTracker)).FirstOrDefault(f=>typeof(Pawn).IsAssignableFrom(f.FieldType));
  // RimWorld 1.6: TryTakeOrderedJob(Job job, JobTag? tag, bool requestQueueing). Resolve by name and first parameter.
  static MethodBase TargetMethod()=>AccessTools.GetDeclaredMethods(typeof(Pawn_JobTracker)).FirstOrDefault(m=>m.Name=="TryTakeOrderedJob"&&m.GetParameters().Length>0&&m.GetParameters()[0].ParameterType==typeof(Job));
- static bool Prefix(Pawn_JobTracker __instance,Job __0,JobTag? __1,bool __2){
+ static bool Prefix(Pawn_JobTracker __instance,Job __0,JobTag? __1,bool __2,ref bool __result){
   // TryTakeOrderedJob marks the job player-forced itself, so any job ordered from this player's input counts.
   if(!Session.LockstepInputActive||Session.ApplyingNativeSnapshot||Session.InSimulation||JobSync.Replaying>0||__0==null||!NativeInputEvent.IsPlayerMouse())return true;
   var pawn=pawnField?.GetValue(__instance) as Pawn;if(pawn==null)return true;
   if(!HostOrders.Controllable(pawn)){Session.Notify("This pawn cannot receive synchronized player orders");return false;}
   // A guest must never execute a player order locally and then execute it a
   // second time on the host. Forward the supported order and suppress local AI.
-  if(pawn.Drafted&&__0.def==JobDefOf.Goto&&__0.targetA.Cell.IsValid){Session.SendNativeMove(pawn.thingIDNumber,__0.targetA.Cell.x,__0.targetA.Cell.z,NativeInputEvent.MapOf(pawn));return false;}
+  // A move to an exit cell carries "leave the map" on the job itself: the whole job is sent then.
+  if(pawn.Drafted&&__0.def==JobDefOf.Goto&&__0.targetA.Cell.IsValid){
+   // Accepted, as far as this screen knows: the game shows its "go here" mark only then.
+   __result=true;
+   if(__0.exitMapOnArrival)JobSync.Capture(pawn,__0,__1,__2);
+   else Session.SendNativeMove(pawn.thingIDNumber,__0.targetA.Cell.x,__0.targetA.Cell.z,NativeInputEvent.MapOf(pawn));
+   return false;
+  }
   if(pawn.Drafted&&(__0.def==JobDefOf.AttackMelee||__0.def==JobDefOf.AttackStatic)){var target=__0.targetA.Thing;if(target!=null&&target.thingIDNumber>0){int mode=__0.def==JobDefOf.AttackStatic?2:target is Pawn victim&&victim.Downed&&__0.killIncappedTarget?3:1;Session.SendNativeAttack(pawn.thingIDNumber,target.thingIDNumber,mode,NativeInputEvent.MapOf(pawn));return false;}}
   JobSync.Capture(pawn,__0,__1,__2);
   return false;
@@ -190,6 +197,16 @@ static class NativeBuildInputPatch {
 
 // Cancelling blueprints is covered by the generic designator bridge (NativeDesignatorInput.cs).
 
+/// <summary>Check boxes (and other draggable buttons) notice the released mouse button by polling it, so a click is
+/// usually seen while IMGUI lays out, before the mouse-up event: the change the box then makes is still the player's,
+/// and without this it ran on their computer only.</summary>
+[HarmonyPatch(typeof(Widgets),nameof(Widgets.ButtonInvisibleDraggable))]
+static class CheckboxPressPatch {
+ static void Postfix(Widgets.DraggableResult __result){
+  if(__result==Widgets.DraggableResult.Pressed||__result==Widgets.DraggableResult.DraggedThenPressed)NativeInputEvent.NotePress();
+ }
+}
+
 static class NativeInputEvent {
  // Player input = a change made while IMGUI processes a mouse or keyboard event and the shared
  // simulation is not running. Keyboard events matter: gizmo hotkeys (draft, forbid) arrive as
@@ -203,8 +220,13 @@ static class NativeInputEvent {
   if(simulated>0)return true;
   var current=Event.current;if(current==null)return false;
   var type=current.type;
-  return type==EventType.MouseUp||type==EventType.MouseDown||type==EventType.KeyDown||type==EventType.KeyUp||type==EventType.Used;
+  if(type==EventType.MouseUp||type==EventType.MouseDown||type==EventType.KeyDown||type==EventType.KeyUp||type==EventType.Used)return true;
+  return Time.frameCount==pressedFrame&&type==pressedPass;
  }
+ // The pass of IMGUI in which a polled click was noticed (CheckboxPressPatch).
+ static int pressedFrame=-1;
+ static EventType pressedPass;
+ internal static void NotePress(){var current=Event.current;if(current==null||Session.InSimulation)return;pressedFrame=Time.frameCount;pressedPass=current.type;}
  internal static bool IsPlayerMouse()=>IsPlayerInput();
  /// <summary>Drag painting (timetable hours, allowed areas): vanilla changes the value in whatever IMGUI event
  /// is being drawn while the button is held (Repaint, Layout, MouseDrag), not only on a mouse event. Those changes
