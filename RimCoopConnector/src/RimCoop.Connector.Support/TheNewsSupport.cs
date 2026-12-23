@@ -285,4 +285,155 @@ static class TheNewsReceptionInterfacePatch {
  }
  static void Postfix(bool __state) { if (__state) next!.SetValue(null, -1); }
 }
+
+/// <summary>The average technology of the world is computed on first use and news events weigh factions by it: a
+/// window computes its own and leaves it to the simulation to compute again.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsTechReferencePatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static readonly FieldInfo? ready = component == null ? null : AccessTools.Field(component, "_techReferenceInitialized");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "EnsureTechReference");
+ static bool Prepare() => Target != null && ready != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object __instance, out bool __state) {
+  __state = false;
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  if ((bool)ready!.GetValue(__instance)) return false;
+  __state = true;
+  return true;
+ }
+ static void Postfix(object __instance, bool __state) { if (__state) ready!.SetValue(__instance, false); }
+}
+
+/// <summary>
+/// The News puts incident flags on the world map as real world objects, and the map's "incident overlay" button,
+/// a setting of each player, creates and removes them. In co-op the objects exist for everyone whatever the button
+/// says, and the button only hides them on this computer.
+/// The mod also forgets after a load which flags it made and saves nothing to find them by, so each load added a
+/// second set (co-op loads at every checkpoint): the old ones are removed before new ones are made.
+/// </summary>
+internal static class TheNewsFlags {
+ static readonly Type? mod = AccessTools.TypeByName("TheNews.TheNewsMod");
+ static readonly FieldInfo? settings = mod == null ? null : AccessTools.Field(mod, "Settings");
+ static readonly FieldInfo? show = settings == null ? null : AccessTools.Field(settings.FieldType, "ShowWorldIncidentFlags");
+ internal static readonly Type? Flag = AccessTools.TypeByName("TheNews.TN_ThreadFlagWorldObject");
+ internal static readonly Type? Component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ internal static readonly FieldInfo? Known = Component == null ? null : AccessTools.Field(Component, "_flagsByKey");
+ internal static bool Available => Flag != null && Known != null && show != null;
+
+ internal static bool Shown => settings!.GetValue(null) is not { } current || (bool)show!.GetValue(current);
+ internal static bool Hidden(WorldObject o) => Session.LockstepControllingClock && Flag!.IsInstanceOfType(o) && !Shown;
+
+ internal static object? ForceShown() {
+  if (!Session.LockstepControllingClock || Shown) return null;
+  var current = settings!.GetValue(null);
+  show!.SetValue(current, true);
+  return current;
+ }
+ internal static void Restore(object? forced) { if (forced != null) show!.SetValue(forced, false); }
+}
+
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsFlagTickPatch {
+ static MethodInfo? Target => TheNewsFlags.Component == null ? null : AccessTools.DeclaredMethod(TheNewsFlags.Component, "TickWorldFlags");
+ static bool Prepare() => Target != null && TheNewsFlags.Available;
+ static MethodBase TargetMethod() => Target!;
+ static void Prefix(out object? __state) => __state = TheNewsFlags.ForceShown();
+ static void Finalizer(object? __state) => TheNewsFlags.Restore(__state);
+}
+
+/// <summary>The button's own refresh: in co-op the simulation alone keeps the objects.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsFlagTogglePatch {
+ static MethodInfo? Target => TheNewsFlags.Component == null ? null : AccessTools.DeclaredMethod(TheNewsFlags.Component, "OnIncidentOverlayToggled");
+ static bool Prepare() => Target != null && TheNewsFlags.Available;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix() => !Session.LockstepControllingClock;
+}
+
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsFlagRefreshPatch {
+ static MethodInfo? Target => TheNewsFlags.Component == null ? null : AccessTools.DeclaredMethod(TheNewsFlags.Component, "RefreshWorldFlags");
+ static bool Prepare() => Target != null && TheNewsFlags.Available;
+ static MethodBase TargetMethod() => Target!;
+ static void Prefix(object __instance) {
+  if (!Session.LockstepControllingClock || ((ICollection)TheNewsFlags.Known!.GetValue(__instance)).Count > 0) return;
+  foreach (var old in Find.WorldObjects.AllWorldObjects.Where(o => TheNewsFlags.Flag!.IsInstanceOfType(o)).ToList()) Find.WorldObjects.Remove(old);
+ }
+}
+
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch(typeof(ExpandableWorldObjectsUtility), nameof(ExpandableWorldObjectsUtility.HiddenByRules))]
+static class TheNewsFlagIconPatch {
+ static bool Prepare() => TheNewsFlags.Available;
+ static void Postfix(WorldObject wo, ref bool __result) { if (!__result && TheNewsFlags.Hidden(wo)) __result = true; }
+}
+
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch(typeof(WorldObject), nameof(WorldObject.Draw))]
+static class TheNewsFlagDrawPatch {
+ static bool Prepare() => TheNewsFlags.Available;
+ static bool Prefix(WorldObject __instance) => !TheNewsFlags.Hidden(__instance);
+}
+
+/// <summary>Every question about a faction's capital looks at the world again and updates what is kept, and the map
+/// asks while drawing. From the interface a found capital is only read; one not yet found is left for the simulation.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsCapitalPatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "EnsureCapital");
+ static readonly FieldInfo? resolved = Target == null ? null : AccessTools.Field(Target.GetParameters()[0].ParameterType, "CapitalResolved");
+ static bool Prepare() => resolved != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object? __0, out bool __state) {
+  __state = false;
+  if (__0 == null || !Session.LockstepControllingClock || Session.InSimulation) return true;
+  if ((bool)resolved!.GetValue(__0)) return false;
+  __state = true;
+  return true;
+ }
+ static void Postfix(object? __0, bool __state) { if (__state) resolved!.SetValue(__0, false); }
+}
+
+/// <summary>A new leader's persona is built by whoever asks first, and a window would draw it with another random
+/// stream than the simulation (and reset the faction's legitimacy on one computer). The interface reads what the
+/// simulation has built; it rebuilds within a quarter of a second of the game running.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsPersonaPatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "EnsurePersona");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix() => !Session.LockstepControllingClock || Session.InSimulation;
+}
+
+/// <summary>A faction's power score is computed when first asked and after news reset it, from the state of that
+/// moment: a window computes it for itself and keeps nothing.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsPowerScorePatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static readonly FieldInfo? states = component == null ? null : AccessTools.Field(component, "_stateByFactionId");
+ static readonly Type? state = states?.FieldType.GetGenericArguments().LastOrDefault();
+ static readonly FieldInfo? score = state == null ? null : AccessTools.Field(state, "PowerScore");
+ static readonly MethodInfo? compute = component == null ? null : AccessTools.DeclaredMethod(component, "ComputePowerScore");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "GetFactionPowerScore");
+ static bool Prepare() => Target != null && score != null && compute != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object __instance, Faction? __0, ref int __result) {
+  if (!Session.LockstepControllingClock || Session.InSimulation || __0 == null || __0.IsPlayer || __0.defeated) return true;
+  var known = states!.GetValue(__instance) is IDictionary all && all.Contains(__0.loadID) && all[__0.loadID] is { } entry ? (int)score!.GetValue(entry) : 0;
+  __result = known > 0 ? known : (int)compute!.Invoke(__instance, new object[] { __0 });
+  return false;
+ }
+}
 }
