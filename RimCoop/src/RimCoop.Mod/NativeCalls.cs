@@ -88,8 +88,6 @@ internal static class CallSync {
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromFormingCaravan), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.DropFromBookcase), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.EjectGenepack), null),
-  ("RimCoop.SharedCalls", nameof(SharedCalls.SaveXenogermTemplate), null),
-  ("RimCoop.SharedCalls", nameof(SharedCalls.DeleteXenogermTemplate), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.PasteTimetable), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleCaravan), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.SettleMap), null),
