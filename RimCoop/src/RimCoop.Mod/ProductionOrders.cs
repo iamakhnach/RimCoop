@@ -26,8 +26,9 @@ public static class ProductionOrders {
   }return s;
  }
  public static string? Apply(Intent c,Map map){
-  var t=map.listerThings.AllThings.OfType<Building_WorkTable>().FirstOrDefault(t=>t.thingIDNumber==c.Target);if(t==null||!Eligible(t))return "Work table no longer available";
-  var op=(BillAction)c.Value;
+  var t=map.listerThings.AllThings.OfType<Building_WorkTable>().FirstOrDefault(t=>t.thingIDNumber==c.Target);var op=(BillAction)c.Value;
+  // Vanilla colonists also work at unclaimed benches, so their bills can be removed and moved.
+  if(t==null||!(op==BillAction.Delete||op==BillAction.Reorder?t.Spawned&&!t.Position.Fogged(t.Map):Eligible(t)))return "Work table no longer available";
   if(op==BillAction.Add){if(t.billStack.Count>=BillStack.MaxCount)return "Work table has 15 bills already";var d=t.def.AllRecipes.FirstOrDefault(d=>d.defName==c.Def);if(d==null||!Supported(d)||!d.AvailableNow||!d.AvailableOnNow(t))return "Recipe unavailable on this table";var style=c.Option.Length==0?null:styles.Resolve(c.Option,Styles(d));if(c.Option.Length>0&&style==null)return "Style expired or unavailable for this recipe";t.billStack.AddBill(d.MakeNewBill(style));return null;}
   var bill=t.billStack.Bills.FirstOrDefault(b=>b.GetUniqueLoadID()==c.Stuff);if(bill==null||(op!=BillAction.Ingredient&&op!=BillAction.SpecialIngredient&&bill.recipe.defName!=c.Def))return "Bill changed or no longer exists";
   // Deleting and moving work for any bill class, a mod's own too; the settings below are only known for the game's.
