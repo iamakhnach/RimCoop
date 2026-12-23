@@ -48,6 +48,11 @@ internal static class StaticStateReset {
   ("vanillaexpanded.gravship", "VanillaGravshipExpanded.SettlementProximityGoodwillUtility_CheckConfirmSettle_Patch", new[] { "targetTile" }),
   ("kazepsi.irbm", "IRBM.StrategicImpactCountdown", new[] { "timeLeft", "targetMaps" }),
   ("kentington.saveourship2", "SaveOurShip2.CompShipScanner", new[] { "researchSpeedCache" }),
+  // Lists of the buildings of the game being played: the ones of an earlier game stayed in them.
+  ("AOBA.Framework", "Fortified.CompSignalTower", new[] { "cached" }),
+  ("AOBA.Framework", "Fortified.CompShieldingDevice", new[] { "cache" }),
+  // Shields of psycasts, gathered once a tick: a game loaded at the same tick read the old ones.
+  ("CETeam.CombatExtended", "CombatExtended.Compatibility.VanillaPsycastExpanded", new[] { "shieldZonesCacheTick", "shieldZones" }),
   // Fortified: when the last alarm letter came.
   ("AOBA.Framework", "Fortified.CompCamouflage", new[] { "lastNotified" }),
   ("AOBA.Framework", "Fortified.CompPerimeterScanner", new[] { "lastNotified" }),
