@@ -201,6 +201,18 @@ Check("settings are copied without keys, and each player keeps their own",()=>{
  Assert(T(back).Contains("<net Class=\"N\"><password>own</password></net>")&&SecretSettings.Digest(back)==SecretSettings.Digest(bare));
  Assert(SecretSettings.IsSecret("discordWebhook","https://x")&&SecretSettings.IsSecret("x","ghp_abcdefghijklmnopqrstu")&&!SecretSettings.IsSecret("apiKey",""));
 });
+Check("a folder on this computer kept in settings is neither sent nor compared",()=>{
+ byte[] B(string xml)=>System.Text.Encoding.UTF8.GetBytes(xml);string T(byte[] x)=>System.Text.Encoding.UTF8.GetString(x);
+ var host=B("<S><M><level>2</level><logDirectory>/Users/anna/Library/RimWorld/RimLogging</logDirectory></M></S>");
+ var guest=B("<S><M><level>2</level><logDirectory>C:\\Users\\boris\\AppData\\RimLogging</logDirectory></M></S>");
+ Assert(SecretSettings.Digest(host)==SecretSettings.Digest(guest));
+ Assert(SecretSettings.Digest(host)==SecretSettings.Digest(B("<S><M><level>2</level><logDirectory /></M></S>")));
+ var sent=SecretSettings.Strip(host)!;Assert(!T(sent).Contains("anna"));
+ var merged=SecretSettings.KeepOwn(sent,guest);Assert(T(merged).Contains("boris")&&SecretSettings.Digest(merged)==SecretSettings.Digest(host));
+ // Paths inside the game's content are settings like any other.
+ var content=B("<S><M><texPath>Things/Item/A</texPath></M></S>");
+ Assert(ReferenceEquals(SecretSettings.Strip(content),content)&&SecretSettings.Digest(content)!=SecretSettings.Digest(B("<S><M><texPath>Things/Item/B</texPath></M></S>")));
+});
 Check("a small frame cannot unpack without limit",()=>{var ms=new MemoryStream();using(var gz=new System.IO.Compression.GZipStream(ms,System.IO.Compression.CompressionLevel.Optimal,true))using(var w=new BinaryWriter(gz)){w.Write("modlist-1");w.Write(new string('a',ModListWire.MaxListUnpacked+1));}bool refused=false;try{ModListWire.Decode(ms.ToArray());}catch(InvalidDataException){refused=true;}Assert(refused);});
 Check("a report line loses addresses and ids",()=>{foreach(var line in new[]{"Connecting to home.example.org:25555","joining 192.168.1.5:25555","peer fe80::1a2b:3c4d","peer 2001:db8:0:1:2:3:4:5","steam:76561198000000001 left"})Assert(Redact.Line(line)!=line&&!Redact.Line(line).Contains("example")&&!Redact.Line(line).Contains("db8")&&!Redact.Line(line).Contains("fe80")&&!Redact.Line(line).Contains("7656"));Assert(Redact.Line("12:34:56.789 | CoopMod::Update ran")=="12:34:56.789 | CoopMod::Update ran");});
 Check("older colony copies are moved aside, not deleted",()=>{string dir=Path.Combine(Path.GetTempPath(),"rimcoop-shelf-"+Guid.NewGuid().ToString("N"));Directory.CreateDirectory(dir);try{for(int i=0;i<7;i++){string f=Path.Combine(dir,"RimCoop Town 2026-12-16 10-0"+i+".rws");File.WriteAllText(f,"x");File.SetLastWriteTimeUtc(f,DateTime.UtcNow.AddMinutes(i-10));}File.WriteAllText(Path.Combine(dir,"My save.rws"),"x");File.WriteAllText(Path.Combine(dir,"RimCoop mine.rws"),"x");Assert(BackupShelf.Tidy(dir)==2&&Directory.GetFiles(dir).Length==7&&File.Exists(Path.Combine(dir,BackupShelf.Folder,"RimCoop Town 2026-12-16 10-00.rws"))&&BackupShelf.Tidy(dir)==0);}finally{Directory.Delete(dir,true);}});
