@@ -314,6 +314,8 @@ static class DraftBlockPatch {
  /// <summary>Parts of the windows that are simply not drawn: buttons of the pawn list and the editors of item definitions.</summary>
  static readonly string[] Parts = {
   "CEditor+EditorUI+BlockPawnList:DrawTopBottons",
+  // The records tab's capsule button: its window takes things off the map and drops them elsewhere.
+  "CEditor+EditorUI+BlockRecords:DrawMiniCapsule",
   "DialogObjects:DrawStatFactors,DrawStatOffsets,DrawCosts,DrawCostsDiff,DrawCostStuffCount,DrawStuffCategories,DrawLayers,DrawCoveredBodyParts,DrawResearchBuilding,DrawTradeTags,DrawApparelTags,DrawOutfitTags,DrawWeaponTags,DrawWeaponTraits,DrawBulletBig,DrawBulletSmall,DrawRangedBig,DrawRangedSmall,DrawDamageSelectors,DrawSounds,DrawSoundCast,DrawOther,DrawEnums,DrawExtras",
  };
  static readonly HashSet<MethodBase> silent = new HashSet<MethodBase>();

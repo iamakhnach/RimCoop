@@ -22,7 +22,7 @@ public static class ConnectorModule {
   ModHooks.Register = Register;
   ModHooks.Rewrite = ModDeterminism.Install;
   ModHooks.Update = () => {
-   MpApi.MpBridge.Update(); ModWindowWatch.Update(); CharacterEditorDraft.Update();
+   MpApi.MpBridge.Update(); ModWindowWatch.Update(); CharacterEditorDraft.Update(); if (CharacterEditorSupport.Present) CharacterEditorBodySizePatch.Update();
 #if RIMCOOP_QA
    QaCharacterEditor.Update();
 #endif
