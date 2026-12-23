@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using System.Runtime.Serialization;
 using HarmonyLib;
@@ -72,6 +73,8 @@ internal static partial class VanillaExpandedWindows {
   Try("title bestowing", Bestowing);
   Try("funeral material", FuneralMaterial);
   Try("ending a map condition from the settings", MapConditionButton);
+  Try("resetting trade prices from the settings", PriceResetButton);
+  Try("Winston Waves stat bonus from the settings", StatBonusSetting);
   Try("drone self-repair column", DroneRepair);
   Try("asteroid name", AsteroidName);
   Try("tribal ethos text", Ethos);
@@ -1389,9 +1392,22 @@ internal static partial class VanillaExpandedWindows {
  // The button ended the condition straight from the settings window, for the player who pressed it only.
  static void MapConditionButton() {
   var settings = Named("VEE.Settings.VEESettings"); if (settings == null) return;
-  Sync(nameof(EndMapCondition));
+  Sync(nameof(EndMapCondition)); Sync(nameof(EndWorldCondition));
   Prefix(settings, "ResetMapCondButton", nameof(MapConditionMenu));
+  Prefix(settings, "ResetWorldCondButton", nameof(WorldConditionMenu));
  }
+
+ static bool WorldConditionMenu(Rect __0) {
+  if (!Session.LockstepControllingClock) return true;
+  if (!Widgets.ButtonText(__0, "VEE_StopWorldCondition".Translate()) || Find.World == null) return false;
+  var options = Find.World.gameConditionManager.ActiveConditions.Where(c => !c.Permanent)
+   .Select(c => { int id = c.uniqueID; return new FloatMenuOption(c.Label, () => EndWorldCondition(id)); }).ToList();
+  if (options.Count == 0) options.Add(new FloatMenuOption("None".Translate(), null));
+  Find.WindowStack.Add(new FloatMenu(options));
+  return false;
+ }
+
+ static void EndWorldCondition(int conditionId) => Find.World.gameConditionManager.ActiveConditions.FirstOrDefault(c => c.uniqueID == conditionId)?.End();
 
  static bool MapConditionMenu(Rect __0) {
   if (!Session.LockstepControllingClock) return true;
@@ -1406,6 +1422,58 @@ internal static partial class VanillaExpandedWindows {
 
  static void EndMapCondition(int mapId, int conditionId) =>
   Find.Maps.FirstOrDefault(m => m.uniqueID == mapId)?.gameConditionManager.ActiveConditions.FirstOrDefault(c => c.uniqueID == conditionId)?.End();
+
+ // ---- Trading Expanded: "reset price changes" in the mod settings --------------------------
+
+ static void PriceResetButton() {
+  var mod = Named("VanillaTradingExpanded.VanillaTradingExpandedMod"); if (mod == null) return;
+  Sync(nameof(ResetTradePrices));
+  harmony.Patch(Method(mod, "DoSettingsWindowContents"), transpiler: Own(nameof(PriceResetClick)));
+ }
+
+ static IEnumerable<CodeInstruction> PriceResetClick(IEnumerable<CodeInstruction> instructions) {
+  bool label = false, done = false;
+  foreach (var i in instructions) {
+   yield return i;
+   if (i.opcode == OpCodes.Ldstr && (string)i.operand == "VTE.ResetPriceChanges") label = true;
+   else if (label && !done && i.operand is MethodInfo m && m.Name == "ButtonText") {
+    done = true;
+    yield return new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(VanillaExpandedWindows), nameof(PriceReset)));
+   }
+  }
+  if (!done) throw new InvalidOperationException("the reset button was not found");
+ }
+
+ static bool PriceReset(bool clicked) {
+  if (!Session.LockstepControllingClock) return clicked;
+  if (clicked) ResetTradePrices();
+  return false;
+ }
+
+ static void ResetTradePrices() {
+  var manager = Component(Named("VanillaTradingExpanded.TradingManager")!); if (manager == null) return;
+  foreach (var name in new[] { "priceModifiers", "thingsAffectedBySoldPurchasedMarketValue", "priceHistoryRecorders" }) Call(Read(manager, name)!, "Clear");
+  Call(manager, "GenerateAllPriceRecorders");
+ }
+
+ // ---- Winston Waves: closing the mod settings gave or took the raid stat bonus --------------
+
+ static Type? winston;
+
+ static void StatBonusSetting() {
+  winston = Named("VSEWW.MapComponent_Winston"); if (winston == null) return;
+  Sync(nameof(SetStatBonus));
+  Prefix(winston, "AddStatHediff", nameof(StatBonusOn));
+  Prefix(winston, "RemoveStatHediff", nameof(StatBonusOff));
+ }
+
+ static bool StatBonusOn(MapComponent __instance) { if (!Capturing) return true; SetStatBonus(__instance.map.uniqueID, true); return false; }
+ static bool StatBonusOff(MapComponent __instance) { if (!Capturing) return true; SetStatBonus(__instance.map.uniqueID, false); return false; }
+
+ static void SetStatBonus(int mapId, bool on) {
+  var component = Find.Maps.FirstOrDefault(m => m.uniqueID == mapId)?.components.FirstOrDefault(c => winston!.IsInstanceOfType(c));
+  if (component != null) Call(component, on ? "AddStatHediff" : "RemoveStatHediff");
+ }
 
  // ---- Alpha Memes: what a funeral's offering is made of ----
 
