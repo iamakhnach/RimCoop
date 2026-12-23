@@ -12,10 +12,18 @@ namespace RimCoop {
 /// </summary>
 public sealed class SquadWindow : Window {
  Vector2 scroll;
- const float Row=36f, Chip=30f, CardHeight=86f, Gap=8f;
+ const float Row=44f, Chip=30f, CardHeight=86f, Gap=8f;
 
  public SquadWindow() { doCloseX=true; draggable=true; preventCameraMotion=false; closeOnClickedOutside=false; absorbInputAroundWindow=false; }
- public override Vector2 InitialSize => new Vector2(700f,Mathf.Min(660f,UI.screenHeight-60f));
+ public override Vector2 InitialSize => new Vector2(700f,Mathf.Min(560f,UI.screenHeight-60f));
+
+ /// <summary>The window is as tall as its rows need, up to the screen.</summary>
+ void Fit(float content) {
+  float height=Mathf.Ceil(Mathf.Min(content+2f*Margin,UI.screenHeight-60f));
+  if(Mathf.Abs(windowRect.height-height)<1f)return;
+  windowRect.height=height;
+  windowRect.y=Mathf.Clamp(windowRect.y,0f,UI.screenHeight-height);
+ }
 
  public override void DoWindowContents(Rect rect) {
   var state=SquadState.Current;
@@ -61,8 +69,10 @@ public sealed class SquadWindow : Window {
    y+=Row+Gap;
   }
 
+  float rows=(players.Count+pawns.Count)*Row+2f*30f+Gap;
+  if(Event.current.type==EventType.Layout)Fit(y+rows);
   var area=new Rect(0f,y,rect.width,rect.height-y);
-  var view=new Rect(0f,0f,area.width-18f,(players.Count+pawns.Count)*Row+2f*30f+Gap);
+  var view=new Rect(0f,0f,area.width-(rows>area.height+1f?18f:0f),rows);
   Widgets.BeginScrollView(area,ref scroll,view);
   float at=0f;
   CoopUi.CardTitle(new Rect(-CoopUi.CardPad,at,view.width+2f*CoopUi.CardPad,30f),CoopUi.T("Squad.Players")); at+=30f;
@@ -78,8 +88,9 @@ public sealed class SquadWindow : Window {
   CoopUi.CardTitle(new Rect(-CoopUi.CardPad,at,view.width+2f*CoopUi.CardPad,30f),CoopUi.T("Squad.Colonists")); at+=30f;
   foreach(var pawn in pawns) {
    int team=state.OfPawn(pawn.thingIDNumber);
-   Line(at,view.width,team,pawn.LabelShortCap,40f);
-   GUI.DrawTexture(new Rect(10f,at+1f,Row-4f,Row-4f),PortraitsCache.Get(pawn,new Vector2(64f,64f),Rot4.South,default,1.3f));
+   Line(at,view.width,team,pawn.LabelShortCap,48f);
+   // Head and shoulders, so that colonists can be told apart at this size.
+   GUI.DrawTexture(new Rect(8f,at+1f,Row-2f,Row-2f),PortraitsCache.Get(pawn,new Vector2(96f,96f),Rot4.South,new Vector3(0f,0f,0.3f),1.8f));
    int picked=Chips(view.width-6f,at,team,t=>SquadRules.MayAssignPawn(host,own,team,t));
    // A squad member's two everyday actions, said in words.
    if(!host&&own>0&&(team==0||team==own)) {
@@ -110,6 +121,7 @@ public sealed class SquadWindow : Window {
  static void Line(float y,float width,int team,string name,float indent) {
   var row=new Rect(0f,y+1f,width,Row-2f);
   Widgets.DrawBoxSolid(row,new Color(0f,0f,0f,0.22f));
+  if(team>0){var tint=Squads.ColorOf(team);tint.a=0.10f;Widgets.DrawBoxSolid(row,tint);}
   if(team>0)Widgets.DrawBoxSolid(new Rect(0f,row.y,4f,row.height),Squads.ColorOf(team));
   Text.Anchor=TextAnchor.MiddleLeft;
   float x=indent+10f, room=width-x-(SquadRules.Teams+1)*(Chip+6f)-140f;

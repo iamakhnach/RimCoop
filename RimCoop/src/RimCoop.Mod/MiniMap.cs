@@ -370,7 +370,7 @@ internal static partial class MiniMap {
  }
 
  static Color ColorOf(string name) {
-  foreach (var c in Session.OtherCursors) if (c.Name == name) return Session.CursorColor(c.Color);
+  foreach (var c in Session.OtherCursors) if (c.Name == name) return Squads.PlayerColor(c.Name, c.Color);
   return Color.yellow;
  }
 
@@ -681,7 +681,7 @@ internal static partial class MiniMap {
   // The other players: a ring where each one looks and a dot with the name where their mouse is.
   foreach (var c in players) {
    if (c.World || c.Map != map.uniqueID || !Settings.mmCursors) continue;
-   var color = Session.CursorColor(c.Color);
+   var color = Squads.PlayerColor(c.Name, c.Color);
    var looks = Place(r, view, new Vector2(c.CamX, c.CamZ));
    if (Inside(looks)) Draw(looks, 16f, new Color(color.r, color.g, color.b, 0.75f), hollow: true);
    var at = Place(r, view, Eased(c));
@@ -752,7 +752,7 @@ internal static partial class MiniMap {
   // Animals would only speckle so small a map.
   foreach (var m in marks) if (!m.Animal) Draw(Place(r, whole, m.At), 4f, m.Color);
   foreach (var c in players)
-   if (!c.World && c.Map == map.uniqueID) Draw(Place(r, whole, Eased(c)), 6f, Session.CursorColor(c.Color));
+   if (!c.World && c.Map == map.uniqueID) Draw(Place(r, whole, Eased(c)), 6f, Squads.PlayerColor(c.Name, c.Color));
   Box(view.X, view.Z, view.X + view.Width, view.Z + view.Height, new Color(1f, 0.85f, 0.3f, 0.95f));
   Box(seen.minX, seen.minZ, seen.maxX + 1, seen.maxZ + 1, new Color(1f, 1f, 1f, 0.9f));
  }
@@ -826,7 +826,7 @@ internal static partial class MiniMap {
    var c = player.You ? null : players.FirstOrDefault(o => o.Color == i);
    var row = PlayerRow(r, i, roster.Count);
    bool followed = c != null && follow == c.Color;
-   var color = Session.CursorColor((byte)i);
+   var color = Squads.PlayerColor(player.Name, i);
    var map = c == null ? null : Find.Maps.FirstOrDefault(m => m.uniqueID == c.Map);
    var (state, tint) = c == null ? player.State == RosterState.Playing ? (CoopUi.T("StatePlaying"), CoopUi.Good) : (CoopUi.T(player.State == RosterState.Loading ? "StateLoading" : "StateConnecting"), CoopUi.Warn)
     : c.World ? (CoopUi.T("MiniMap.OnWorld"), CoopUi.Subtle) : map != Find.CurrentMap ? (CoopUi.T("MiniMap.OtherMap"), CoopUi.Subtle)

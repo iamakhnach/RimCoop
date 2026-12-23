@@ -184,17 +184,13 @@ public sealed class MainTabWindow_Coop : MainTabWindow {
   const float firstLine = 27f;
   var row = new Rect(r.x, r.y, r.width, r.height - 3f);
   Widgets.DrawBoxSolid(row, new Color(0f, 0f, 0f, 0.24f));
-  Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), Session.CursorColor((byte)index));
-  GUI.color = Session.CursorColor((byte)index);
+  Widgets.DrawBoxSolid(new Rect(row.x, row.y, 3f, row.height), Squads.PlayerColor(p.Name, index));
+  GUI.color = Squads.PlayerColor(p.Name, index);
   GUI.DrawTexture(new Rect(r.x + 6f, r.y + firstLine / 2f - 5f, 10f, 10f), BaseContent.WhiteTex);
   GUI.color = Color.white;
   Text.Anchor = TextAnchor.MiddleLeft;
   string name = p.Name + (p.You ? " " + T("You") : "");
-  // A player in a squad carries its circle after the name; the square before it stays the cursor's colour.
-  int squad = SquadState.Current?.OfPlayer(p.Name) ?? 0;
-  float nameWidth = r.width * 0.46f - 24f - (squad > 0 ? 16f : 0f);
-  Widgets.Label(new Rect(r.x + 24f, r.y, nameWidth, firstLine), name.Truncate(nameWidth));
-  if (squad > 0) ModTheme.Dot(new Vector2(r.x + 24f + Math.Min(Text.CalcSize(name).x, nameWidth) + 9f, r.y + firstLine / 2f), 11f, Squads.ColorOf(squad));
+  Widgets.Label(new Rect(r.x + 24f, r.y, r.width * 0.46f - 24f, firstLine), name.Truncate(r.width * 0.46f - 24f));
   GUI.color = Subtle;
   Widgets.Label(new Rect(r.x + r.width * 0.47f, r.y, r.width * 0.16f, firstLine), p.Host ? T("RoleHost") : T("RoleGuest"));
   if (ShowLink(p)) {

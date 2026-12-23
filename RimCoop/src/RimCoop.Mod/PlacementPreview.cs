@@ -83,7 +83,7 @@ internal static class PlacementPreview {
  const int MostFramedCells = 2500;
 
  static void Draw(Map map, CursorInfo c, BuildableDef? def) {
-  var color = Session.CursorColor(c.Color);
+  var color = Squads.PlayerColor(c.Name, c.Color);
   var rotation = new Rot4(c.PlacingRot & 3);
   var thing = def as ThingDef;
   var stuff = c.PlacingStuff.Length == 0 ? null : DefDatabase<ThingDef>.GetNamedSilentFail(c.PlacingStuff);

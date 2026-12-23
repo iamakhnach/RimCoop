@@ -190,7 +190,7 @@ internal static class CoopCursorsUi {
   if (map == null || WorldRendererUtility.WorldSelected) return;
   Text.Font = GameFont.Tiny;
   foreach (var c in RimCoopSettings.Current.showCursors ? cursors : Array.Empty<CursorInfo>()) {
-   var color = Session.CursorColor(c.Color);
+   var color = Squads.PlayerColor(c.Name, c.Color);
    foreach (var id in c.Things) {
     var thing = FindThing(map, id);
     if (thing != null) Frame(thing, color);
@@ -210,7 +210,7 @@ internal static class CoopCursorsUi {
   if (cursors.Count == 0 || !WorldRendererUtility.WorldSelected || Find.World == null) return;
   Text.Font = GameFont.Tiny;
   foreach (var c in RimCoopSettings.Current.showCursors ? cursors : Array.Empty<CursorInfo>()) {
-   var color = Session.CursorColor(c.Color);
+   var color = Squads.PlayerColor(c.Name, c.Color);
    foreach (var id in c.WorldObjects) {
     var wo = Find.WorldObjects.AllWorldObjects.FirstOrDefault(o => o.ID == id);
     if (wo == null) continue;
@@ -281,7 +281,7 @@ internal static class CoopCursorsUi {
    float w = NameWidth(c.Name) + 22f;
    var rect = new Rect(x, y, w, 24f);
    Widgets.DrawBoxSolid(rect, new Color(0f, 0f, 0f, 0.45f));
-   GUI.color = Session.CursorColor(c.Color);
+   GUI.color = Squads.PlayerColor(c.Name, c.Color);
    Widgets.Label(new Rect(rect.x + 6f, rect.y + 2f, rect.width, rect.height), "● " + c.Name);
    GUI.color = Color.white;
    if (Widgets.ButtonInvisible(rect)) Jump(c);

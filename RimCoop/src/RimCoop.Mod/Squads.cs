@@ -41,6 +41,12 @@ internal static class Squads {
  internal static Color ColorOf(int team) => team>0&&team<=colors.Length?colors[team-1]:Color.gray;
  internal static string NameOf(int team) => team>0&&team<=colors.Length?CoopUi.T("Squad.Color"+team):CoopUi.T("Squad.None");
 
+ /// <summary>The one colour of a player on the screen: the squad's, else the cursor's own.</summary>
+ internal static Color PlayerColor(string name,int cursor) {
+  int team=SquadState.Current?.OfPlayer(name)??0;
+  return team>0?ColorOf(team):Session.CursorColor((byte)cursor);
+ }
+
  /// <summary>This player's name as the others see it (the host adds a number to a repeated name).</summary>
  internal static string LocalName => Session.Players.FirstOrDefault(p=>p.You)?.Name??Session.PlayerName;
 
