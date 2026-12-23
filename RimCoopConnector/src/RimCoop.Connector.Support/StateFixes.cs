@@ -51,6 +51,10 @@ internal static class StaticStateReset {
   // Lists of the buildings of the game being played: the ones of an earlier game stayed in them.
   ("AOBA.Framework", "Fortified.CompSignalTower", new[] { "cached" }),
   ("AOBA.Framework", "Fortified.CompShieldingDevice", new[] { "cache" }),
+  ("AOBA.Framework", "Fortified.CompSubRelay", new[] { "allSubRelays" }),
+  ("AOBA.Framework", "Fortified.CompCommandRelay", new[] { "allRelays" }),
+  ("AOBA.Framework", "Fortified.CompBuildingMover", new[] { "ActiveSensorDoors" }),
+  ("AOBA.Framework", "Fortified.QuestPart_FFF_SiteRaidController", new[] { "activeControllers" }),
   // Shields of psycasts, gathered once a tick: a game loaded at the same tick read the old ones.
   ("CETeam.CombatExtended", "CombatExtended.Compatibility.VanillaPsycastExpanded", new[] { "shieldZonesCacheTick", "shieldZones" }),
   // Fortified: when the last alarm letter came.
