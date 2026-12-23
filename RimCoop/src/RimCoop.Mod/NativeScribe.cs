@@ -64,6 +64,12 @@ internal static class BlobSync {
  }
 }
 
+// Shared state kept outside the save is dropped with every load: a joining player starts without it.
+[HarmonyPatch(typeof(Game), nameof(Game.LoadGame))]
+static class UnsavedSharedStateReset {
+ static void Prefix() { BlobSync.Reset(); RitualSync.calledOff.Clear(); }
+}
+
 /// <summary>Saving one object to XML and loading it back with references into the running game.</summary>
 internal static class ScribeSync {
  internal static string? Save(IExposable o) {
