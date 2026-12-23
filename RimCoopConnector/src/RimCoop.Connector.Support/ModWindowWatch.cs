@@ -329,6 +329,9 @@ internal static class ModWindowWatch {
 
  // ---- the objects a window can edit ----
 
+ /// <summary>For a window that edits something it keeps in no field of its own (a static "selected pawn").</summary>
+ internal static readonly Dictionary<string, Func<IEnumerable<object?>>> ExtraRoots = new Dictionary<string, Func<IEnumerable<object?>>>(StringComparer.Ordinal);
+
  static List<object> Roots(Info info, object instance, object? parent) {
   var roots = new List<object>();
   var seen = new HashSet<object>(ReferenceComparer.Instance);
@@ -347,6 +350,7 @@ internal static class ModWindowWatch {
 
   Fields(instance);
   if (parent != null && !ReferenceEquals(parent, instance)) Fields(parent);
+  if (ExtraRoots.TryGetValue(instance.GetType().FullName ?? "", out var extra)) foreach (var o in extra()) Add(o);
 
   var owner = parent ?? instance;
   if (owner is InspectTabBase) {

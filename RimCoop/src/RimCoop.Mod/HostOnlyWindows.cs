@@ -46,7 +46,11 @@ internal static class HostOnlyWindows {
   }
  }
 
- internal static bool IsSolo(Window window) => solo.Contains(window.GetType().FullName);
+ // A question or a choice that a solo window asks (a confirmation, a node tree) often outlives it: it is solo too,
+ // or its answer, given after the resync, would change the host's game alone.
+ static readonly List<Window> followUps = new List<Window>();
+
+ internal static bool IsSolo(Window window) => solo.Contains(window.GetType().FullName) || followUps.Contains(window);
 
  internal static bool AnyOpen {
   get {
@@ -69,6 +73,11 @@ internal static class HostOnlyWindows {
    if (!Session.Hosting) { Session.Notify(CoopUi.T("HostOnly.Solo")); return false; }
    if (!open.Contains(window)) open.Add(window);
    Log.Message("[RimCoop] Host opened " + window.GetType().Name + ": the game waits, guests continue from the host's result when it closes.");
+   return true;
+  }
+  if (Session.LockstepControllingClock && Session.Hosting && !Session.InSimulation && (window is Dialog_NodeTree || window is Dialog_MessageBox) && SoloHeld) {
+   followUps.Add(window);
+   open.Add(window);
    return true;
   }
   if (Session.LockstepControllingClock && Current.ProgramState == ProgramState.Playing && window.GetType().FullName == MoveColonyWindow) {
@@ -97,7 +106,9 @@ internal static class HostOnlyWindows {
   // host too) waits for the last solo window.
   if (IsSolo(window) && SoloHeld) return;
   // A solo window's result is only in the host's game: no tick may run between closing it and the resync.
-  if (Session.Hosting) Session.RequestResync("the host finished " + window.GetType().Name, urgent: IsSolo(window));
+  bool urgent = IsSolo(window);
+  followUps.Remove(window);
+  if (Session.Hosting) Session.RequestResync("the host finished " + window.GetType().Name, urgent: urgent);
  }
 }
 

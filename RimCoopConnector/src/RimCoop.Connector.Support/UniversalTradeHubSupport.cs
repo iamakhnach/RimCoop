@@ -195,4 +195,33 @@ static class UniversalTradeHubCancelPatch {
  static MethodBase TargetMethod() => UniversalTradeHubSupport.Cancel!;
  static bool Prefix(object __0) => UniversalTradeHubSupport.SendCancel(__0);
 }
+
+/// <summary>The console's window is opened by the pawn's job, inside the simulation, so it appeared for every player.
+/// It opens for the one who sent the pawn there.</summary>
+[ForMod(UniversalTradeHubSupport.PackageId)]
+[HarmonyPatch]
+static class UniversalTradeHubCallPatch {
+ /// <summary>Pawns another player sent to a console. Not saved: after a load the window shows to everyone once.</summary>
+ internal static readonly HashSet<int> SentByOthers = new HashSet<int>();
+ static MethodInfo? Target => AccessTools.TypeByName("Universal_Trade_Hub.Building_UniversalTradeConsole") is { } t ? AccessTools.DeclaredMethod(t, "CallHub") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+
+ static void Postfix(Pawn __0) {
+  if (!Session.InSimulation || Session.CurrentCommandScope == null) return;
+  if (Session.IsLocalScope(Session.CurrentCommandScope)) SentByOthers.Remove(__0.thingIDNumber);
+  else SentByOthers.Add(__0.thingIDNumber);
+ }
+}
+
+[ForMod(UniversalTradeHubSupport.PackageId)]
+[HarmonyPatch(typeof(WindowStack), nameof(WindowStack.Add))]
+static class UniversalTradeHubWindowPatch {
+ static readonly Type? menu = AccessTools.TypeByName("Universal_Trade_Hub.UTH_TradingMenu");
+ static readonly FieldInfo? pawn = menu == null ? null : AccessTools.GetDeclaredFields(menu).FirstOrDefault(f => f.FieldType == typeof(Pawn));
+ static bool Prepare() => pawn != null;
+
+ static bool Prefix(Window window) => !Session.LockstepControllingClock || !Session.InSimulation || window.GetType() != menu
+  || !(pawn!.GetValue(window) is Pawn p && UniversalTradeHubCallPatch.SentByOthers.Contains(p.thingIDNumber));
+}
 }

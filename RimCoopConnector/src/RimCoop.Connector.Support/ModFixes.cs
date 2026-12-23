@@ -354,4 +354,28 @@ static class HordeWaveRaidSeed {
 
  static int Seed(object pawns) => Session.LockstepControllingClock ? Rand.Int : pawns.GetHashCode();
 }
+
+// ---- 幻想乡物流服务 (CEOOCPlan) -------------------------------------------------------------------
+
+/// <summary>
+/// The president's energy is filled on first use, and the first use may be its gizmo: the regeneration timer then
+/// started from that player's tick. In the interface only the full charge (the same for everyone) is filled in; the
+/// timer is left for the simulation to start.
+/// </summary>
+[ForMod("trigger.ceoocplan")]
+[HarmonyPatch]
+static class PresidentEnergyInterfacePatch {
+ static readonly Type? comp = AccessTools.TypeByName("CEOOCPlan.HediffComp_PresidentEnergy");
+ static readonly System.Reflection.FieldInfo? energy = comp == null ? null : AccessTools.Field(comp, "currentEnergy");
+ static readonly System.Reflection.PropertyInfo? max = comp == null ? null : AccessTools.Property(comp, "MaxEnergy");
+ static System.Reflection.MethodInfo? Target => comp == null ? null : AccessTools.DeclaredMethod(comp, "EnsureInitialized");
+ static bool Prepare() => Target != null && energy != null && max != null;
+ static System.Reflection.MethodBase TargetMethod() => Target!;
+
+ static bool Prefix(object __instance) {
+  if (!Session.LockstepControllingClock || Session.InSimulation) return true;
+  if ((int)energy!.GetValue(__instance) < 0) energy.SetValue(__instance, max!.GetValue(__instance));
+  return false;
+ }
+}
 }
