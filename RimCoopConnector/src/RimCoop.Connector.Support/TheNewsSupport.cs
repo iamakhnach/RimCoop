@@ -401,4 +401,17 @@ static class TheNewsCapitalPatch {
  }
  static void Postfix(object? __0, bool __state) { if (__state) resolved!.SetValue(__0, false); }
 }
+
+/// <summary>A new leader's persona is built by whoever asks first, and a window would draw it with another random
+/// stream than the simulation (and reset the faction's legitimacy on one computer). The interface reads what the
+/// simulation has built; it rebuilds within a quarter of a second of the game running.</summary>
+[ForMod(TheNewsSupport.PackageId)]
+[HarmonyPatch]
+static class TheNewsPersonaPatch {
+ static readonly Type? component = AccessTools.TypeByName("TheNews.NewsWorldComponent");
+ static MethodInfo? Target => component == null ? null : AccessTools.DeclaredMethod(component, "EnsurePersona");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix() => !Session.LockstepControllingClock || Session.InSimulation;
+}
 }
