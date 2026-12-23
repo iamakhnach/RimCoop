@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <CoopExample.Drop>Сбросить сталь (синхронный вызов)</CoopExample.Drop>
+  <CoopExample.Choose>Сбросить другое (меню)</CoopExample.Choose>
+  <CoopExample.Amount>Количество: {0} (синхронное поле)</CoopExample.Amount>
+  <CoopExample.Order>Отправить заказ (свой класс, sync worker)</CoopExample.Order>
+  <CoopExample.Dialog>Открыть диалог с выбором</CoopExample.Dialog>
+  <CoopExample.Letter>Получить письмо с ограничением по времени</CoopExample.Letter>
+  <CoopExample.Vote>Окно голосования (сессия, игра на паузе)</CoopExample.Vote>
+  <CoopExample.VoteTitle>Сбросить 500 серебра? За: {0}</CoopExample.VoteTitle>
+  <CoopExample.Yes>Голосовать за</CoopExample.Yes>
+  <CoopExample.Finish>Завершить голосование</CoopExample.Finish>
+  <CoopExample.DialogText>Принять подарок?</CoopExample.DialogText>
+  <CoopExample.Take>Принять</CoopExample.Take>
+  <CoopExample.Refuse>Отказаться</CoopExample.Refuse>
+  <CoopExample.LetterText>Торговец оставил подарок. Если никто не ответит вовремя, это отказ.</CoopExample.LetterText>
+</LanguageData>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <MainButtonDef>
+    <defName>CoopExample</defName>
+    <label>co-op example</label>
+    <description>Examples of synchronized actions for mod authors.</description>
+    <tabWindowClass>CoopExample.ExampleTab</tabWindowClass>
+    <order>95</order>
+    <minimized>false</minimized>
+  </MainButtonDef>
+  <LetterDef>
+    <defName>CoopExample_Offer</defName>
+    <letterClass>CoopExample.OfferLetter</letterClass>
+    <color>(120, 176, 216)</color>
+  </LetterDef>
+</Defs>

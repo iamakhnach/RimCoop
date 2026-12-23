@@ -18,3 +18,5 @@ RimCoop/tools/build-and-install.sh --connector   # собрать и устан�
 ```
 
 QA-сценарии коннектора лежат в `RimCoop/tests/Integration/Connector`, библиотека Multiplayer API в `RimCoop/lib`.
+
+Как автору сделать свой мод кооперативным: [`ExampleCoopMod`](../ExampleCoopMod/README.md).

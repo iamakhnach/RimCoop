@@ -7,6 +7,7 @@
 | [`RimCoop`](RimCoop/README.md) | кооператив: одна колония на несколько игроков |
 | [`RimCoopConnector`](RimCoopConnector/README.md) | поддержка сторонних модов в RimCoop, работает только вместе с ним |
 | [`ModWindowRedux`](ModWindowRedux/README.md) | новое окно модов, отдельный мод без кооператива |
+| [`ExampleCoopMod`](ExampleCoopMod/README.md) | пример для авторов модов: как сделать свой мод кооперативным |
 
 Тесты, инструменты сборки и документы общие и лежат в `RimCoop`: [`tests`](RimCoop/tests/README.md), `tools`, `docs`.
 Собрать и установить: `RimCoop/tools/build-and-install.sh`, для коннектора с `--connector`, для окна модов с `--window`.

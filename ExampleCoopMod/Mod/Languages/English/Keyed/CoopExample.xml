@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <CoopExample.Drop>Drop steel (synchronized call)</CoopExample.Drop>
+  <CoopExample.Choose>Drop something else (menu)</CoopExample.Choose>
+  <CoopExample.Amount>Amount: {0} (synchronized field)</CoopExample.Amount>
+  <CoopExample.Order>Send an order (own class, sync worker)</CoopExample.Order>
+  <CoopExample.Dialog>Open a dialog with choices</CoopExample.Dialog>
+  <CoopExample.Letter>Get a letter with a time limit</CoopExample.Letter>
+  <CoopExample.Vote>Vote window (session, pauses the game)</CoopExample.Vote>
+  <CoopExample.VoteTitle>Shall we drop 500 silver? Yes: {0}</CoopExample.VoteTitle>
+  <CoopExample.Yes>Vote yes</CoopExample.Yes>
+  <CoopExample.Finish>Finish the vote</CoopExample.Finish>
+  <CoopExample.DialogText>Take the gift?</CoopExample.DialogText>
+  <CoopExample.Take>Take it</CoopExample.Take>
+  <CoopExample.Refuse>Refuse</CoopExample.Refuse>
+  <CoopExample.LetterText>A trader leaves a gift. If nobody answers in time, it is refused.</CoopExample.LetterText>
+</LanguageData>

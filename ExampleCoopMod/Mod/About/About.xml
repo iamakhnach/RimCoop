@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Co-op example (Multiplayer API)</name>
+  <author>STICKEERS</author>
+  <packageId>stickeers.coopexample</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>A small example for mod authors: how to make a mod work in co-op through the public Multiplayer API (RimCoop with RimCoop Connector, or the Multiplayer mod). It adds a "Co-op example" tab to the bottom bar. The source and the explanations are in the repository, folder ExampleCoopMod.</description>
+</ModMetaData>
