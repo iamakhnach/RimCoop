@@ -193,7 +193,7 @@ internal static class SharedCalls {
 
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void UseOnTarget(CompTargetable item, Pawn user, Thing target) {
-  if (user == null || !user.Spawned || !item.parent.Spawned || !target.Spawned || user.Map != target.Map) throw new Refused("This choice is no longer available");
+  if (user == null || !user.Spawned || !item.parent.Spawned || target.Destroyed || target.MapHeld != user.Map) throw new Refused("This choice is no longer available");
   TargetedUsePatch.User(item) = user;
   item.OrderForceTarget(target);
  }
