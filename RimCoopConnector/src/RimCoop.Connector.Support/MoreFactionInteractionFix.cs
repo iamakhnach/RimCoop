@@ -17,9 +17,10 @@ static class MoreFactionInteractionSeedPatch {
 
  static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
   foreach (var instruction in instructions) {
-   if (instruction.operand is MethodInfo { Name: nameof(GetHashCode), DeclaringType: var type } && type == typeof(object))
+   if (instruction.operand is MethodInfo { Name: nameof(GetHashCode), DeclaringType: var type } && type == typeof(object)) {
+    instruction.opcode = System.Reflection.Emit.OpCodes.Call;
     instruction.operand = AccessTools.Method(typeof(MoreFactionInteractionSeedPatch), nameof(Salt));
-   if (instruction.operand is MethodInfo { Name: nameof(Salt) }) instruction.opcode = System.Reflection.Emit.OpCodes.Call;
+   }
    yield return instruction;
   }
  }
