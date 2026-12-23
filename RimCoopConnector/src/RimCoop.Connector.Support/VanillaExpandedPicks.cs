@@ -73,6 +73,8 @@ internal static partial class VanillaExpandedWindows {
   Try("title bestowing", Bestowing);
   Try("funeral material", FuneralMaterial);
   Try("abilities of worn apparel", ApparelAbilities);
+  Try("insect horde waves", HordeWaves);
+  Try("current process of a processor", CurrentProcess);
   Try("ending a map condition from the settings", MapConditionButton);
   Try("resetting trade prices from the settings", PriceResetButton);
   Try("Winston Waves stat bonus from the settings", StatBonusSetting);
@@ -1415,6 +1417,56 @@ internal static partial class VanillaExpandedWindows {
    Field(ability.GetType(), "pawn").SetValue(ability, wearer);
    Method(ability.GetType(), "Init", Type.EmptyTypes).Invoke(ability, null);
   }
+ }
+
+ // ---- Vanilla Factions Expanded - Insectoids 2: horde mode ----------------------------------
+
+ // Who comes with the next wave was decided by the wave panel the first time it was drawn, so every player got their own
+ // answer, and the raid was built from it. The shared game now decides it on its tick; the panel waits for that.
+ static void HordeWaves() {
+  var manager = Named("VFEInsectoids.HordeModeManager"); if (manager == null) return;
+  harmony.Patch(Method(manager, "Tick"), prefix: Own(nameof(DecideWave)));
+  harmony.Patch(Method(manager, "DrawWaveOverlay"), prefix: Own(nameof(WaveDecided)));
+  // The raid seeded its lord with the address of a list in memory, different on every computer.
+  harmony.Patch(Method(Named("VFEInsectoids.IncidentWorker_HordeWaveRaid")!, "TryExecuteWorker"), transpiler: Own(nameof(SharedRaidSeed)));
+ }
+
+ static object? CurrentWave(object manager) => Get(manager, "waveActivities") is IList { Count: > 0 } waves ? waves[0] : null;
+
+ static void DecideWave(object __instance) {
+  if (Find.AnyPlayerHomeMap != null && CurrentWave(__instance) is { } wave && Get(wave, "insects") == null) Call(wave, "FormRaidComposition");
+ }
+
+ static bool WaveDecided(object __instance) => CurrentWave(__instance) is { } wave && Get(wave, "insects") != null;
+
+ static int RaidSeed(object _) => Rand.Int;
+
+ static IEnumerable<CodeInstruction> SharedRaidSeed(IEnumerable<CodeInstruction> instructions) {
+  var found = false;
+  foreach (var instruction in instructions) {
+   if (instruction.operand is MethodInfo { Name: nameof(GetHashCode), DeclaringType: var type } && type == typeof(object)) {
+    found = true;
+    instruction.opcode = OpCodes.Call;
+    instruction.operand = AccessTools.Method(typeof(VanillaExpandedWindows), nameof(RaidSeed));
+   }
+   yield return instruction;
+  }
+  if (!found) throw new InvalidOperationException("the raid seed was not found");
+ }
+
+ // ---- Pipe System: the process a processor is working on -------------------------------------
+
+ // Drawing the processor's tab picked that process and saved the choice in the building, on one computer only. The tab
+ // still shows what would be picked; only the shared game keeps it.
+ static void CurrentProcess() {
+  var stack = Named("PipeSystem.ProcessStack"); if (stack == null) return;
+  harmony.Patch(AccessTools.PropertyGetter(stack, "FirstCanDo"), prefix: Own(nameof(KeepProcess)), postfix: Own(nameof(RestoreProcess)));
+ }
+
+ static void KeepProcess(object __instance, out object? __state) => __state = Get(__instance, "currentProcess");
+
+ static void RestoreProcess(object __instance, object? __state) {
+  if (Capturing && __state == null) Field(__instance.GetType(), "currentProcess").SetValue(__instance, null);
  }
 
  // ---- Vanilla Events Expanded: "stop a map condition" in the mod settings ----
