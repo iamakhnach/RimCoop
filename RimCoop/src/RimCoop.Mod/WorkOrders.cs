@@ -5,7 +5,7 @@ using RimWorld;
 using Verse;
 namespace RimCoop {
 public static class WorkOrders {
- public static bool Eligible(Pawn pawn)=>pawn.Spawned&&!pawn.Dead&&pawn.IsColonistPlayerControlled&&pawn.workSettings?.EverWork==true&&pawn.timetable!=null;
+ public static bool Eligible(Pawn pawn)=>!pawn.Dead&&pawn.Faction==Faction.OfPlayer&&pawn.RaceProps.Humanlike&&!pawn.IsSubhuman&&pawn.workSettings?.EverWork==true&&pawn.timetable!=null;
  static TimeAssignmentDef[] Times()=>DefDatabase<TimeAssignmentDef>.AllDefs.Where(d=>d!=TimeAssignmentDefOf.Meditate||ModsConfig.RoyaltyActive).OrderBy(d=>d.defName).ToArray();
  public static WorkState Capture(Map map){
   var state=new WorkState{Map=map.uniqueID.ToString(),Tick=Find.TickManager.TicksGame,Manual=Find.PlaySettings.useWorkPriorities};var defs=WorkTypeDefsUtility.WorkTypeDefsInPriorityOrder.Where(d=>d.VisibleCurrently).ToArray();
@@ -30,7 +30,7 @@ public static class WorkOrders {
   foreach(var pawn in PawnsFinder.AllMapsWorldAndTemporary_Alive)if(pawn.Faction==Faction.OfPlayer&&pawn.workSettings!=null)pawn.workSettings.Notify_UseWorkPrioritiesChanged();return null;
  }
  public static string? Apply(Intent c,Map map){
-  var pawn=map.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.thingIDNumber==c.Pawn);if(pawn==null||!Eligible(pawn))return "Pawn has no editable assignments on this map";
+  var pawn=map.mapPawns.AllPawns.FirstOrDefault(p=>p.thingIDNumber==c.Pawn);if(pawn==null||!Eligible(pawn))return "Pawn has no editable assignments on this map";
   if(c.Action==ActionKind.Work){var def=DefDatabase<WorkTypeDef>.GetNamedSilentFail(c.Def);if(def==null||!def.VisibleCurrently)return "Unknown or unavailable work type";if(c.Value<0||c.Value>4)return "Priority must be 0–4";if(pawn.WorkTypeIsDisabled(def))return "Pawn is incapable of this work";if(!Find.PlaySettings.useWorkPriorities&&c.Value!=0&&c.Value!=3)return "Enable manual priorities first";pawn.workSettings.SetPriority(def,c.Value);return pawn.workSettings.GetPriority(def)==c.Value?null:"Priority refused by the game";}
   if(c.Action==ActionKind.ScheduleBatch){var hours=c.Option.Split('\n');if(hours.Length!=24)return "Schedule must contain exactly 24 hours";var available=Times();var defs=hours.Select(h=>available.FirstOrDefault(t=>t.defName==h)).ToArray();if(defs.Any(d=>d==null))return "Unknown or unavailable time assignment";for(int h=0;h<24;h++)pawn.timetable.SetAssignment(h,defs[h]!);return null;}
   if(c.Action==ActionKind.Schedule){var def=Times().FirstOrDefault(d=>d.defName==c.Def);if(def==null)return "Unknown or unavailable time assignment";if(c.Value< -1||c.Value>23)return "Hour must be 0–23 or all day";if(c.Value==-1)for(int h=0;h<24;h++)pawn.timetable.SetAssignment(h,def);else pawn.timetable.SetAssignment(c.Value,def);return null;}

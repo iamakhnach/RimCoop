@@ -112,4 +112,40 @@ static class PrisonerCheckPatch {
 static class PrisonerCheckAfterPatch {
  static bool Prefix() => !SharedCalls.Capturing;
 }
+
+/// <summary>The pins of the history tab. A pinned entry is never thrown out of the archive, which is part of the save.</summary>
+[HarmonyPatch]
+static class ArchivePinPatch {
+ static IEnumerable<MethodBase> TargetMethods() {
+  yield return AccessTools.Method(typeof(Archive), nameof(Archive.Pin));
+  yield return AccessTools.Method(typeof(Archive), nameof(Archive.Unpin));
+ }
+ static bool Prefix(MethodBase __originalMethod, IArchivable __0) {
+  if (!SharedCalls.Capturing || Current.ProgramState != ProgramState.Playing || !NativeInputEvent.IsPlayerInput() || __0 == null) return true;
+  SharedCalls.SetArchivePin(__0.GetUniqueLoadID(), __originalMethod.Name == nameof(Archive.Pin));
+  return false;
+ }
+}
+
+/// <summary>Saving and deleting a saved xenogerm (Biotech): the list is part of the save, not of the player's files.</summary>
+[HarmonyPatch(typeof(CustomXenogermUtility), nameof(CustomXenogermUtility.SaveXenogermTemplate))]
+static class XenogermSavePatch {
+ static bool Prefix(string xenoTypeName, XenotypeIconDef iconDef, List<Genepack> selectedGenepacks, ref AcceptanceReport __result) {
+  // With no name or no genepacks the game only says why it cannot save.
+  if (!SharedCalls.Capturing || xenoTypeName.NullOrEmpty() || selectedGenepacks.NullOrEmpty()) return true;
+  SharedCalls.SaveXenogerm(xenoTypeName, iconDef, string.Join(",", selectedGenepacks.Select(g => g.thingIDNumber)));
+  __result = true;
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(CustomXenogermDatabase), nameof(CustomXenogermDatabase.Remove))]
+static class XenogermDeletePatch {
+ static bool Prefix(CustomXenogermDatabase __instance, CustomXenogerm __0) {
+  if (!SharedCalls.Capturing || !NativeInputEvent.IsPlayerInput()) return true;
+  int index = __instance.CustomXenogermsForReading.IndexOf(__0);
+  if (index >= 0) SharedCalls.DeleteXenogerm(index, __0.name);
+  return false;
+ }
+}
 }

@@ -74,6 +74,12 @@ internal static class CallSync {
   // Orders with a body of their own (SharedCalls.cs).
   ("RimCoop.SharedCalls", nameof(SharedCalls.SetTargetFuel), null),
   ("RimCoop.SharedCalls", nameof(SharedCalls.ResetForcedApparel), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SetArchivePin), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.SaveXenogerm), null),
+  ("RimCoop.SharedCalls", nameof(SharedCalls.DeleteXenogerm), null),
+  // Pen food tab: the animals shown besides those in the pen are saved on the marker.
+  ("RimWorld.CompAnimalPenMarker", "AddForceDisplayedAnimal", null),
+  ("RimWorld.CompAnimalPenMarker", "RemoveForceDisplayedAnimal", null),
   // Assign tab, "carry" column: how much medicine (and which) a pawn keeps in the inventory.
   ("RimWorld.Pawn_InventoryStockTracker", "SetCountForGroup", null),
   ("RimWorld.Pawn_InventoryStockTracker", "SetThingForGroup", null),
@@ -340,7 +346,7 @@ internal static class RitualSync {
 
  // Rituals begun with an ability (a speech, a trial, a conversion) send the use of the ability right after the ritual. When the
  // ritual could not start, the ability is not used either, or its cooldown would begin for nothing.
- static readonly Dictionary<int, int> calledOff = new Dictionary<int, int>();
+ internal static readonly Dictionary<int, int> calledOff = new Dictionary<int, int>();
  internal static bool CalledOff(Pawn pawn, Ability ability) {
   if (!calledOff.TryGetValue(pawn.thingIDNumber, out int tick) || !(ability.comps?.Any(x => x is CompAbilityEffect_StartRitual) ?? false)) return false;
   calledOff.Remove(pawn.thingIDNumber);

@@ -11,7 +11,7 @@ public static class PawnPolicyOrders {
  internal static string Key(Policy? policy)=>policy==null?"":tokens.Get(policy);
  static bool Eligible(Pawn p)=>p.Spawned&&!p.Dead&&(p.Faction==Faction.OfPlayer||p.HostFaction==Faction.OfPlayer);
  static bool Medical(Pawn p)=>p.playerSettings!=null&&p.RaceProps.IsFlesh&&(!p.IsMutant||p.mutant.Def.entitledToMedicalCare);
- static bool SelfTend(Pawn p)=>p.IsColonistPlayerControlled&&!p.DevelopmentalStage.Baby()&&p.playerSettings!=null&&p.workSettings!=null;
+ static bool SelfTend(Pawn p)=>p.IsColonist&&!p.DevelopmentalStage.Baby()&&p.playerSettings!=null&&p.workSettings!=null;
  internal static IEnumerable<Policy> All()=>Current.Game.foodRestrictionDatabase.AllFoodRestrictions.Cast<Policy>().Concat(Current.Game.outfitDatabase.AllOutfits).Concat(Current.Game.drugPolicyDatabase.AllPolicies);
  internal static Policy? Resolve(string key)=>tokens.Resolve(key,All());
  public static PawnPolicyState Capture(Map map){var s=new PawnPolicyState{Map=map.uniqueID.ToString(),Tick=Find.TickManager.TicksGame};
@@ -20,11 +20,20 @@ public static class PawnPolicyOrders {
    s.Pawns.Add(new PawnPolicyView{Id=p.thingIDNumber,Name=p.LabelShort,Food=Key(food),Apparel=Key(apparel),Drug=Key(drugs),ForcedApparel=apparel==null?0:(p.outfits?.forcedHandler?.ForcedApparel.Count??0),CanMedical=Medical(p),Medical=(byte)(p.playerSettings?.medCare??MedicalCareCategory.NoCare),CanSelfTend=SelfTend(p),SelfTend=p.playerSettings?.selfTend==true,CanHostility=own&&p.playerSettings?.UsesConfigurableHostilityResponse==true,Hostility=(byte)(p.playerSettings?.hostilityResponse??HostilityResponseMode.Flee)});
   }var all=All().ToList();tokens.Retain(all);foreach(var p in all)s.Choices.Add(new PolicyChoiceView{Key=Key(p),Label=p.label??"Unnamed policy",Kind=(byte)(p is FoodPolicy?0:p is ApparelPolicy?1:2)});return s;
  }
+ // Caskets, holding platforms, carried pawns and caravans: only the settings the game stores as plain values.
+ static string? ApplyUnspawned(Pawn p,PawnPolicyAction op,int value){
+  if(op==PawnPolicyAction.Medical){if(value<0||value>4)return "Medical care setting unavailable";p.playerSettings.medCare=(MedicalCareCategory)value;return null;}
+  bool own=p.Faction==Faction.OfPlayer&&p.RaceProps.Humanlike;
+  if(op==PawnPolicyAction.SelfTend){if(value<0||value>1||!own)return "Self-tend requires a capable colonist";if(value==1&&p.WorkTypeIsDisabled(WorkTypeDefOf.Doctor))return "Pawn is incapable of Doctor work";p.playerSettings.selfTend=value==1;return null;}
+  if(op==PawnPolicyAction.Hostility){if(!own||value<0||value>2)return "Hostility response unavailable";p.playerSettings.hostilityResponse=(HostilityResponseMode)value;return null;}
+  return "Pawn no longer controlled or hosted by colony";
+ }
  public static string? Apply(Intent c,Map map){
-  var held=LocalEditWatcher.Held(map).FirstOrDefault(x=>x.thingIDNumber==c.Pawn);
-  if(held!=null){if((PawnPolicyAction)c.Value!=PawnPolicyAction.Medical||c.X<0||c.X>4)return "Medical care setting unavailable";held.playerSettings.medCare=(MedicalCareCategory)c.X;return null;}
+  var away=LocalEditWatcher.Unspawned(map,c.Pawn);
+  if(away!=null)return ApplyUnspawned(away,(PawnPolicyAction)c.Value,c.X);
   var p=map.mapPawns.AllPawnsSpawned.FirstOrDefault(p=>p.thingIDNumber==c.Pawn);if(p==null||!Eligible(p))return "Pawn no longer controlled or hosted by colony";
-  var op=(PawnPolicyAction)c.Value;bool own=p.IsColonistPlayerControlled;
+  // Not IsColonistPlayerControlled: the game's tabs also set these for a colonist in a mental break.
+  var op=(PawnPolicyAction)c.Value;bool own=p.IsColonist;
   if(op==PawnPolicyAction.Medical){if(!Medical(p)||c.X<0||c.X>4)return "Medical care setting unavailable";p.playerSettings.medCare=(MedicalCareCategory)c.X;return null;}
   if(op==PawnPolicyAction.SelfTend){if(c.X<0||c.X>1||!SelfTend(p))return "Self-tend requires a capable colonist";if(c.X==1&&p.WorkTypeIsDisabled(WorkTypeDefOf.Doctor))return "Pawn is incapable of Doctor work";p.playerSettings.selfTend=c.X==1;return null;}
   if(op==PawnPolicyAction.Hostility){if(!own||p.playerSettings?.UsesConfigurableHostilityResponse!=true||c.X<0||c.X>2)return "Hostility response unavailable";p.playerSettings.hostilityResponse=(HostilityResponseMode)c.X;return null;}

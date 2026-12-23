@@ -114,8 +114,20 @@ static class UiCacheGuard {
    map.reachability.ClearCache();
    if (commands > 0) foreach (var region in map.regionGrid.AllRegions_NoRebuild_InvalidAllowed) dangersForTick(region) = -1;
   }
-  if (commands > 0) safeRangesForTick() = -1;
+  if (commands > 0) { safeRangesForTick() = -1; ForgetTickCaches(); }
  }
+
+ // Vanilla answers these from a cache for the rest of the tick. A right-click menu fills them on one
+ // computer only, and a command run on the same tick (the game is paused) would then read its own answer.
+ static void ForgetTickCaches() {
+  SetStatic(typeof(GenConstruct), "canGetResourcesCacheTick", -1);
+  SetStatic(typeof(WorkGiver_ConstructDeliverResources), "noReachableResourceCacheTick", -1);
+  SetStatic(typeof(LargeBuildingCellFinder), "lastCalculatedCandidatesTick", -99999);
+  var defs = DefDatabase<WorkGiverDef>.AllDefsListForReading;
+  for (int i = 0; i < defs.Count; i++)
+   if (defs[i].Worker is WorkGiver_TakeToPen pen) AccessTools.Field(typeof(WorkGiver_TakeToPen), "balanceCalculatorsCachedTick").SetValue(pen, -1);
+ }
+ static void SetStatic(Type type, string field, int value) => AccessTools.Field(type, field).SetValue(null, value);
 }
 }
 

@@ -266,6 +266,16 @@ static class NativeDesignatorInputPatch {
 /// from this player's selection, so the command carries the thing, the cell and the rotation, and
 /// every peer places the same install blueprint.
 /// </summary>
+// Picking "reinstall" removes the old install blueprint at once, on the computer that clicked only.
+[HarmonyPatch(typeof(InstallBlueprintUtility), nameof(InstallBlueprintUtility.CancelBlueprintsFor))]
+static class NativeInstallCancelPatch {
+ static bool Prefix(Thing th) {
+  if (!Session.LockstepInputActive || Session.InSimulation || Session.ApplyingNativeSnapshot || th == null) return true;
+  var blueprint = InstallBlueprintUtility.ExistingBlueprintFor(th);
+  if (blueprint?.Map != null) Session.SubmitLockstep(ActionKind.Cancel, blueprint.thingIDNumber, mapId: blueprint.Map.uniqueID.ToString());
+  return false;
+ }
+}
 internal static class InstallInput {
  internal const string Prefix = "install:";
  static readonly MethodInfo thingToPlace = AccessTools.PropertyGetter(typeof(Designator_Install), "MiniToInstallOrBuildingToReinstall");
@@ -277,6 +287,8 @@ internal static class InstallInput {
   if (thing == null || thing.thingIDNumber <= 0 || map == null) { Session.Notify("Nothing selected to install"); return false; }
   var targets = new List<BatchTarget> { new BatchTarget { X = cell.x, Z = cell.z } };
   Session.SubmitLockstep(ActionKind.Designator, 0, value: (int)NativeDesignatorInputPatch.Mode.SingleCell, def: Prefix + thing.thingIDNumber, target: placingRot(designator).AsInt, mapId: map.uniqueID.ToString(), option: TargetList.Encode(targets));
+  // The game drops the tool after one placement; its own method, which does that, does not run here.
+  Find.DesignatorManager.Deselect();
   return false;
  }
 

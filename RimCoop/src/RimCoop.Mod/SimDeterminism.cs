@@ -234,7 +234,8 @@ static class SimForcePausedPatch {
 [HarmonyPatch]
 static class SimItemMakerSeedPatch {
  static readonly Dictionary<Type, FieldInfo> seeds = new Dictionary<Type, FieldInfo>();
- static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, StrongBox<int>> seededAt = new System.Runtime.CompilerServices.ConditionalWeakTable<object, StrongBox<int>>();
+ // The makers live in defs and outlive a reload, so the mark names the game as well as the tick.
+ static readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, StrongBox<(int game, int tick)>> seededAt = new System.Runtime.CompilerServices.ConditionalWeakTable<object, StrongBox<(int game, int tick)>>();
 
  static IEnumerable<MethodBase> TargetMethods() {
   foreach (var name in new[] { "RimWorld.ThingSetMaker_MarketValue", "RimWorld.ThingSetMaker_Nutrition" }) {
@@ -253,9 +254,10 @@ static class SimItemMakerSeedPatch {
   if (!Session.InSimulation || !Session.LockstepControllingClock || Current.Game == null) return;
   if (!seeds.TryGetValue(__instance.GetType(), out var field)) return;
   int tick = Find.TickManager.TicksGame;
-  var at = seededAt.GetValue(__instance, _ => new StrongBox<int>(int.MinValue));
-  if (at.Value == tick) return;
-  at.Value = tick;
+  var now = (System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(Current.Game), tick);
+  var at = seededAt.GetValue(__instance, _ => new StrongBox<(int game, int tick)>((0, int.MinValue)));
+  if (at.Value == now) return;
+  at.Value = now;
   field.SetValue(__instance, Gen.HashCombineInt(GenText.StableStringHash(__instance.GetType().FullName), tick));
  }
 }

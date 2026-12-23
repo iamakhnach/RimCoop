@@ -125,6 +125,31 @@ internal static class SharedCalls {
   GizmoInput.WithSelection(EditAddress.Of(pawn)!, () => AccessTools.Method(typeof(ITab_Pawn_FormingCaravan), "DropThingToLoad").Invoke(tab, new object[] { entry, Math.Min(count, entry.CountToTransfer) }));
  }
 
+ /// <summary>The pin of an entry of the history tab. An entry only this game has (a message of this player's own) is
+ /// pinned here; in the other games there is nothing to pin, and that is no refusal.</summary>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void SetArchivePin(string id, bool pinned) {
+  var entry = Find.Archive.ArchivablesListForReading.FirstOrDefault(a => a.GetUniqueLoadID() == id);
+  if (entry == null) return;
+  if (pinned) Find.Archive.Pin(entry); else Find.Archive.Unpin(entry);
+ }
+
+ /// <param name="packs">The thing IDs of the chosen genepacks, separated by commas.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void SaveXenogerm(string name, XenotypeIconDef icon, string packs) {
+  var chosen = packs.Split(',').Select(t => int.TryParse(t, out int id) ? EditAddress.FindThing(id) as Genepack : null).ToList();
+  if (chosen.Any(g => g == null)) throw new Refused("This choice is no longer available");
+  CustomXenogermUtility.SaveXenogermTemplate(name, icon, chosen!);
+ }
+
+ /// <summary>A saved xenogerm is named by its place in the list and checked by its name.</summary>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void DeleteXenogerm(int index, string name) {
+  var all = Find.CustomXenogermDatabase.CustomXenogermsForReading;
+  if (index < 0 || index >= all.Count || all[index].name != name) throw new Refused("The target no longer exists");
+  Find.CustomXenogermDatabase.Remove(all[index]);
+ }
+
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void ResetForcedApparel(Pawn pawn) => pawn.outfits?.forcedHandler.Reset();
 
