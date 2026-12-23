@@ -45,6 +45,8 @@ internal static class TorannMagicSupport {
   return ((int)(AccessTools.Field(t, "level")?.GetValue(power) ?? 0), (bool)(AccessTools.Field(t, "learned")?.GetValue(power) ?? false), (bool)(AccessTools.Field(t, "autocast")?.GetValue(power) ?? false));
  }
 
+ static int? Max(object power) => (AccessTools.Field(power.GetType(), "levelMax") ?? AccessTools.Field(power.GetType(), "maxLevel"))?.GetValue(power) as int?;
+
  static void Write(object power, int level, bool learned, bool autocast) {
   var t = power.GetType();
   AccessTools.Field(t, "level")?.SetValue(power, level);
@@ -101,12 +103,18 @@ internal static class TorannMagicSupport {
  static void Send(Pawn pawn, string school, string powers, string added, string removed, int points) {
   if (pawn == null || !Schools.Contains(school) || Take(pawn, school) is not { } state) return;
   var byKey = Entries(state.Data).ToDictionary(e => e.key, e => e.power, StringComparer.Ordinal);
+  var changes = new List<(object power, int level, bool learned, bool autocast)>();
   foreach (var part in powers.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries)) {
    var p = part.Split(',');
    if (p.Length != 4 || !byKey.TryGetValue(p[0], out var power)) continue;
    var now = Read(power);
-   Write(power, now.Item1 + int.Parse(p[1], CultureInfo.InvariantCulture), p[2] == "-" ? now.Item2 : p[2] == "1", p[3] == "-" ? now.Item3 : p[3] == "1");
+   int delta = int.Parse(p[1], CultureInfo.InvariantCulture), level = now.Item1 + delta;
+   // The same button pressed again before the first press arrived, here or by another player.
+   if (delta > 0 && Max(power) is int max && max > 0 && level > max || delta < 0 && level < 0 || points < 0 && p[2] == "1" && now.Item2) return;
+   changes.Add((power, level, p[2] == "-" ? now.Item2 : p[2] == "1", p[3] == "-" ? now.Item3 : p[3] == "1"));
   }
+  if (points < 0 && state.Points + points < 0) return;
+  foreach (var c in changes) Write(c.power, c.level, c.learned, c.autocast);
   if (points != 0) SetPoints(state.Data, school, state.Points + points);
   var type = AccessTools.TypeByName("AbilityUser.AbilityDef");
   foreach (var (list, add) in new[] { (removed, false), (added, true) })
