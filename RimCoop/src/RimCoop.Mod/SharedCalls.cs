@@ -21,8 +21,12 @@ internal static class SharedCalls {
 
  internal static bool Capturing => EditWatch.Active && !Session.InSimulation;
 
+ /// <summary>Button classes of other mods that run on this computer; their own support sends what is chosen.</summary>
+ internal static readonly HashSet<Type> OwnButtons = new HashSet<Type>();
+
  /// <summary>Buttons whose whole dialog runs on this computer; what they decide on is sent from here.</summary>
  internal static bool OwnsButton(Command c) {
+  if (OwnButtons.Contains(c.GetType())) return true;
   if (c is Command_SetTargetFuelLevel || c is Command_Settle || AtmosphericHeaterButtonPatch.Is(c)) return true;
   var owner = (c as Command_Action)?.action?.Method.DeclaringType;
   while (owner?.DeclaringType != null) owner = owner.DeclaringType;
