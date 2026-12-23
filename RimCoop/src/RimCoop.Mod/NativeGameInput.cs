@@ -197,6 +197,16 @@ static class NativeBuildInputPatch {
 
 // Cancelling blueprints is covered by the generic designator bridge (NativeDesignatorInput.cs).
 
+/// <summary>Check boxes (and other draggable buttons) notice the released mouse button by polling it, so a click is
+/// usually seen while IMGUI lays out, before the mouse-up event: the change the box then makes is still the player's,
+/// and without this it ran on their computer only.</summary>
+[HarmonyPatch(typeof(Widgets),nameof(Widgets.ButtonInvisibleDraggable))]
+static class CheckboxPressPatch {
+ static void Postfix(Widgets.DraggableResult __result){
+  if(__result==Widgets.DraggableResult.Pressed||__result==Widgets.DraggableResult.DraggedThenPressed)NativeInputEvent.NotePress();
+ }
+}
+
 static class NativeInputEvent {
  // Player input = a change made while IMGUI processes a mouse or keyboard event and the shared
  // simulation is not running. Keyboard events matter: gizmo hotkeys (draft, forbid) arrive as
@@ -210,8 +220,13 @@ static class NativeInputEvent {
   if(simulated>0)return true;
   var current=Event.current;if(current==null)return false;
   var type=current.type;
-  return type==EventType.MouseUp||type==EventType.MouseDown||type==EventType.KeyDown||type==EventType.KeyUp||type==EventType.Used;
+  if(type==EventType.MouseUp||type==EventType.MouseDown||type==EventType.KeyDown||type==EventType.KeyUp||type==EventType.Used)return true;
+  return Time.frameCount==pressedFrame&&type==pressedPass;
  }
+ // The pass of IMGUI in which a polled click was noticed (CheckboxPressPatch).
+ static int pressedFrame=-1;
+ static EventType pressedPass;
+ internal static void NotePress(){var current=Event.current;if(current==null||Session.InSimulation)return;pressedFrame=Time.frameCount;pressedPass=current.type;}
  internal static bool IsPlayerMouse()=>IsPlayerInput();
  /// <summary>Drag painting (timetable hours, allowed areas): vanilla changes the value in whatever IMGUI event
  /// is being drawn while the button is held (Repaint, Layout, MouseDrag), not only on a mouse event. Those changes
