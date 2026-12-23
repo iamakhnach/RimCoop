@@ -87,6 +87,8 @@ internal static class StaticStateReset {
   // Level Up: when each pawn last had its level-up shown.
   ("Krafs.LevelUp", "LevelUp.Settings", new[] { "timerCache" }),
   ("sarg.alphamemes", "AlphaMemes.StaticCollections", new[] { "analyzedAnimals", "databaseCompletion" }),
+  // Zombies far from home wander by the loudness of the night, recounted only now and then.
+  ("brrainz.zombieland", "ZombieLand.ZombieStateHandler", new[] { "creepyAmbientSoundVolumes" }),
  };
 
  static List<(FieldInfo field, object? initial)>? fields;
