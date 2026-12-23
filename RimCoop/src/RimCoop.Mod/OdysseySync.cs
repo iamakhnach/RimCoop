@@ -1,3 +1,5 @@
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -163,6 +165,26 @@ static class GravFacilityUiReadPatch {
  static bool Prepare() => ModsConfig.OdysseyActive;
  static void Postfix(CompGravshipFacility __instance) {
   if (Session.LockstepControllingClock && !Session.InSimulation) tick(__instance) = -1;
+ }
+}
+
+/// <summary>The world tile search keeps what it knows about every tile. A change dirties that tile alone, though whether
+/// a neighbour may take a settlement changes too, and the interface of one player builds or marks it at its own moment.
+/// The first search of a shared batch builds it anew, so every computer picks from the same list.</summary>
+[HarmonyPatch]
+static class WorldTileSearchFreshPatch {
+ static int batch;
+ static readonly ConditionalWeakTable<FastTileFinder, object> built = new ConditionalWeakTable<FastTileFinder, object>();
+ /// <summary>Called by every peer at the start of a batch.</summary>
+ internal static void NextBatch() => batch++;
+ static bool Prepare() => ModsConfig.OdysseyActive;
+ static IEnumerable<MethodBase> TargetMethods() => AccessTools.GetDeclaredMethods(typeof(FastTileFinder)).Where(m => m.Name == "Query" || m.Name == "Closest");
+ static void Prefix(FastTileFinder __instance) {
+  if (!Session.InSimulation || !Session.LockstepControllingClock) return;
+  if (built.TryGetValue(__instance, out var at) && (int)at == batch) return;
+  built.Remove(__instance);
+  built.Add(__instance, batch);
+  __instance.DirtyCache();
  }
 }
 

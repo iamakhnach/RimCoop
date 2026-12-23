@@ -116,6 +116,7 @@ static class UiCacheGuard {
   }
   if (commands > 0) safeRangesForTick() = -1;
   if (commands > 0) GravEngineCache.Forget();
+  WorldTileSearchFreshPatch.NextBatch();
  }
 }
 }
