@@ -197,4 +197,32 @@ static class WorksitePodCellLaunchPatch {
   return false;
  }
 }
+
+/// <summary>The caravan's buttons register an outpost's record the first time they are drawn, on one computer only.
+/// In co-op the simulation registers it (arrival, or the button replayed on every computer).</summary>
+[ForMod(WorksitesSupport.PackageId)]
+[HarmonyPatch]
+static class WorksiteRecordPatch {
+ static MethodInfo? Target => AccessTools.TypeByName("MiningOutpost.Parley.OutpostSiteTracker") is { } type ? AccessTools.DeclaredMethod(type, "RegisterSite") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix() => !MpApi.MpBridge.Capturing;
+}
+
+/// <summary>The "impress now" button asks whom a mercenary escorts, and that question also drops an escort whose
+/// target is gone: from the interface it only looks.</summary>
+[ForMod(WorksitesSupport.PackageId)]
+[HarmonyPatch]
+static class WorksiteEscortPeekPatch {
+ static readonly Type? tracker = AccessTools.TypeByName("MiningOutpost.WorksiteEscortTracker");
+ static readonly MethodInfo? peek = tracker == null ? null : AccessTools.DeclaredMethod(tracker, "PeekEscortTarget");
+ static MethodInfo? Target => tracker == null ? null : AccessTools.DeclaredMethod(tracker, "GetEscortTarget");
+ static bool Prepare() => Target != null && peek != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(Pawn __0, ref Pawn? __result) {
+  if (!MpApi.MpBridge.Capturing) return true;
+  __result = (Pawn?)peek!.Invoke(null, new object[] { __0 });
+  return false;
+ }
+}
 }
