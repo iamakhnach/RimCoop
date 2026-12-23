@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
+using System.Linq;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace RimCoop {
@@ -78,5 +80,39 @@ static class GeneticsChargeInTickPatch {
   catch (Exception e) { if (exceptionHandler != null) exceptionHandler(e); else Log.Error("[RimCoop] Genetics charge failed: " + e); }
   return false;
  }
+}
+
+// ---- Alpha Memes and Cryptoforge: the current map used instead of the event's --------------
+
+[ForMod("vanillaexpanded.vfecryptoforge")]
+[HarmonyPatch]
+static class FrozenMechanoidLordOwnMap {
+ // PopUpMechanoid(pos, map): the new group was made on the current map, in the simulation the first home map.
+ static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("VanillaQuestsExpandedCryptoforge.Building_FrozenMechanoid", "PopUpMechanoid");
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+  ModMapFixes.OwnMap(instructions, () => new[] { new CodeInstruction(OpCodes.Ldarg_2) });
+}
+
+[ForMod("sarg.alphamemes")]
+[HarmonyPatch]
+static class CampRaidLordOwnMap {
+ static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("AlphaMemes.CompRandomRaidSpawner", "SpawnHostileRaid");
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+  ModMapFixes.OwnMap(instructions, () => new[] {
+   new CodeInstruction(OpCodes.Ldarg_0), new CodeInstruction(OpCodes.Ldfld, AccessTools.Field(typeof(ThingComp), nameof(ThingComp.parent))),
+   new CodeInstruction(OpCodes.Callvirt, AccessTools.PropertyGetter(typeof(Thing), nameof(Thing.Map))) });
+}
+
+/// <summary>The cell for a thing a funeral leaves (Alpha Memes) was checked against the walls of the first home
+/// map instead of the funeral's: inside the simulation the current map is the same home map for every player.</summary>
+[ForMod("sarg.alphamemes")]
+[HarmonyPatch]
+static class FuneralSpotRitualMap {
+ static Map? ritualMap;
+ static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("AlphaMemes.RitualStageAction_ThingEffects", "Apply", "ValidSpotForThing");
+ static void Prefix(object[] __args) { if (__args.Length > 0 && __args[0] is LordJob_Ritual ritual) ritualMap = ritual.Map; }
+ static Map? RitualMap() => ritualMap ?? Find.CurrentMap;
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+  ModMapFixes.OwnMap(instructions, () => new[] { new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(FuneralSpotRitualMap), nameof(RitualMap))) });
 }
 }

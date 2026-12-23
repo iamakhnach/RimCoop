@@ -63,7 +63,8 @@ internal static class HostOnlyWindows {
 
  static bool Applies(Window window) {
   if (!Types.Contains(window.GetType())) return false;
-  if (ReformParts.Contains(window.GetType().FullName) && Find.WindowStack.Windows.Any(w => w is Dialog_ReformIdeo)) return false;
+  // Nor inside a mod's window that is already the host's alone: its own closing sends the resync.
+  if (ReformParts.Contains(window.GetType().FullName) && (SoloHeld || Find.WindowStack.Windows.Any(w => w is Dialog_ReformIdeo))) return false;
   return Current.ProgramState == ProgramState.Playing;
  }
 

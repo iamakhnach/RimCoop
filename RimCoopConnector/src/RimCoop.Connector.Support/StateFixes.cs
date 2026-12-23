@@ -64,6 +64,22 @@ internal static class StaticStateReset {
   ("CETeam.CombatExtended", "CombatExtended.Utility_HoldTracker", new[] { "_tickLastPurge" }),
   // InterRim: the radars found this tick are objects of the game that was open.
   ("kazepsi.irbm", "IRBM.RadarUtility", new[] { "lastCacheTick", "cachedRadars" }),
+  // Vanilla Expanded: a game component remembered from the first game that was open on this computer.
+  ("VanillaExpanded.VanillaSocialInteractionsExpanded", "VanillaSocialInteractionsExpanded.VSIE_Utils", new[] { "sManager" }),
+  ("OskarPotocki.VanillaFactionsExpanded.Core", "VEF.Planet.Dialog_Hire", new[] { "hiredIdeo" }),
+  ("VanillaExpanded.VPsycastsE", "VanillaPsycastsExpanded.NearbyFocusBoostCachingUtility", new[] { "cachedInfo" }),
+  ("VanillaExpanded.SuperHeroGenes", "SuperHeroGenesBase.HarmonyPatches", new[] { "cache" }),
+  // Filled as things appear and never emptied: the game that was open before stayed in them.
+  ("sarg.geneticrim", "GeneticRim.StaticCollectionsClass", new[] { "mech_antennas", "failures_in_map", "humanoid_hybrids", "horse_hybrids" }),
+  ("oskarpotocki.vanillafactionsexpanded.core", "VEF.AnimalBehaviours.StaticCollectionsClass", new[] { "numberOfAnimalControlHubsBuilt" }),
+  // Zone colours are dealt in turn, counted since the game was started.
+  ("VanillaExpanded.VPlantsEMorePlants", "VanillaPlantsExpandedMorePlants.Zone_GrowingFlowerGarden", new[] { "nextFlowerGardenZoneColorIndex" }),
+  ("VanillaExpanded.VPlantsEMorePlants", "VanillaPlantsExpandedMorePlants.Zone_GrowingSandy", new[] { "nextSandyZoneColorIndex" }),
+  ("VanillaExpanded.VPlantsEMorePlants", "VanillaPlantsExpandedMorePlants.Zone_GrowingAquatic", new[] { "nextAquaticZoneColorIndex" }),
+  ("VanillaExpanded.VPlantsEMushrooms", "VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom", new[] { "nextMushroomZoneColorIndex" }),
+  ("VanillaExpanded.VPlantsEFlowers", "VanillaPlantsExpandedFlowers.Zone_BloomingFlowerZone", new[] { "nextFlowerGardenZoneColorIndex" }),
+  // Copied from the animal database building only now and then.
+  ("sarg.alphamemes", "AlphaMemes.StaticCollections", new[] { "analyzedAnimals", "databaseCompletion" }),
  };
 
  static List<(FieldInfo field, object? initial)>? fields;

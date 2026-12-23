@@ -654,4 +654,16 @@ static class StoragePastePatch {
  static void Prefix(StorageSettings s, out EditWatch.Scope? __state) => __state = EditWatch.Begin(s);
  static void Finalizer(EditWatch.Scope? __state) => EditWatch.End(__state);
 }
+
+/// <summary>The temperature buttons of coolers, heaters and vents round their step in the units of the player's own settings
+/// (1 degree Fahrenheit is 0.55 Celsius), and a replayed press applied every computer's own. In the shared game the step is
+/// the same for everyone: 1 and 10 degrees Celsius; the button's label shows it in the player's units.</summary>
+[HarmonyPatch(typeof(CompTempControl), "RoundedToCurrentTempModeOffset")]
+static class TemperatureStepPatch {
+ static bool Prefix(float celsiusTemp, ref float __result) {
+  if (!Session.LockstepControllingClock) return true;
+  __result = celsiusTemp;
+  return false;
+ }
+}
 }
