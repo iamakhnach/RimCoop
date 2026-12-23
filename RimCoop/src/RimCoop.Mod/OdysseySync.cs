@@ -198,6 +198,15 @@ static class WreckageScenarioPatch {
  static void Prefix(object __instance) => remembered!.SetValue(__instance, null);
 }
 
+/// <summary>The gravcore stockpile keeps the hatches it placed on the generator itself and never forgets them, so a player
+/// who had generated such a map before places the next one's hatches elsewhere. Each map starts with none.</summary>
+[HarmonyPatch(typeof(GenStep_AncientStockpile_Gravcore), nameof(GenStep_AncientStockpile_Gravcore.Generate))]
+static class GravcoreHatchListPatch {
+ static readonly FieldInfo? hatches = AccessTools.Field(typeof(GenStep_AncientStockpile_Gravcore), "hatches");
+ static bool Prepare() => ModsConfig.OdysseyActive && hatches != null;
+ static void Prefix(GenStep_AncientStockpile_Gravcore __instance) => (hatches!.GetValue(__instance) as List<Thing>)?.Clear();
+}
+
 /// <summary>Seasonal flooding looked at the season of the world tile selected on this screen, not of its own map (a mistake of the game).</summary>
 [HarmonyPatch(typeof(IncidentWorker_SeasonalFlooding), "CanFireNowSub")]
 static class SeasonalFloodingPatch {
