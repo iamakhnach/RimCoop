@@ -54,6 +54,14 @@ internal static class SharedCalls {
   AccessTools.Method(typeof(LordToil_BestowingCeremony_Wait), "StartRitual").Invoke(toil, new object[] { pawns });
  }
 
+ /// <param name="index">The entry of the monument's sketch whose kind to place; -1 places all of them.</param>
+ [MethodImpl(MethodImplOptions.NoInlining)]
+ internal static void PlaceMonumentBlueprints(MonumentMarker marker, int index, ThingDef? stuff) {
+  if (!marker.Spawned || index >= marker.sketch.Buildables.Count) throw new Refused("This choice is no longer available");
+  if (index < 0) AccessTools.Method(typeof(MonumentMarker), "PlaceAllBlueprints").Invoke(marker, new object?[] { stuff });
+  else AccessTools.Method(typeof(MonumentMarker), "PlaceBlueprintsSimilarTo").Invoke(marker, new object?[] { marker.sketch.Buildables[index], stuff });
+ }
+
  /// <summary>A check box of the prisoner tab, with what ticking "hemogen farm" does to the list of operations.</summary>
  [MethodImpl(MethodImplOptions.NoInlining)]
  internal static void SetPrisonerCheck(Pawn pawn, PrisonerInteractionModeDef mode, bool enabled) {
@@ -223,6 +231,59 @@ static class BestowingStartPatch {
 static class AddPermitCheckPatch {
  static void Prefix(Pawn_RoyaltyTracker __instance, RoyalTitlePermitDef permit, Faction faction) {
   if (CallSync.Replaying > 0 && !permit.AvailableForPawn(__instance.pawn, faction)) throw new SharedCalls.Refused("This choice is no longer available");
+ }
+}
+
+/// <summary>"Place blueprints" of a monument marker places them at once when there is at most one stuff to pick, from a
+/// button that is otherwise a menu (and so is pressed on this computer): they appeared only for the player who pressed.</summary>
+[HarmonyPatch(typeof(MonumentMarker), "PlaceAllBlueprints")]
+static class MonumentPlaceAllPatch {
+ static bool Prefix(MonumentMarker __instance, ThingDef? preferredStuffIfNone) {
+  if (!SharedCalls.Capturing) return true;
+  SharedCalls.PlaceMonumentBlueprints(__instance, -1, preferredStuffIfNone);
+  return false;
+ }
+}
+
+[HarmonyPatch(typeof(MonumentMarker), "PlaceBlueprintsSimilarTo")]
+static class MonumentPlaceKindPatch {
+ static bool Prefix(MonumentMarker __instance, SketchBuildable buildable, ThingDef? preferredStuffIfNone) {
+  if (!SharedCalls.Capturing) return true;
+  SharedCalls.PlaceMonumentBlueprints(__instance, __instance.sketch.Buildables.IndexOf(buildable), preferredStuffIfNone);
+  return false;
+ }
+}
+
+/// <summary>A monument's sketch is turned by drawing it: the ghost under a player's cursor turns the sketch of that
+/// computer only, while the rules read the sketch as it happens to stand. In co-op it is turned to the rotation the
+/// rule is about before the rule reads it.</summary>
+[HarmonyPatch]
+static class MonumentSketchRotationPatch {
+ static IEnumerable<System.Reflection.MethodBase> TargetMethods() {
+  yield return AccessTools.PropertyGetter(typeof(MonumentMarker), nameof(MonumentMarker.AllDone));
+  yield return AccessTools.Method(typeof(MonumentMarker), nameof(MonumentMarker.IsPart));
+  yield return AccessTools.Method(typeof(MonumentMarker), nameof(MonumentMarker.AllowsPlacingBlueprint));
+  yield return AccessTools.Method(typeof(MonumentMarker), "PlaceAllBlueprints");
+  yield return AccessTools.Method(typeof(MonumentMarker), "PlaceBlueprintsSimilarTo");
+ }
+ static void Prefix(MonumentMarker __instance) {
+  if (Session.InSimulation && __instance.Spawned) __instance.sketch.Rotate(__instance.Rotation);
+ }
+}
+
+/// <summary>The quest's replacement of a destroyed monument copies the sketch as it stands, without its rotation.</summary>
+[HarmonyPatch(typeof(QuestPart_DropMonumentMarkerCopy), nameof(QuestPart_DropMonumentMarkerCopy.Notify_QuestSignalReceived))]
+static class MonumentCopyRotationPatch {
+ static void Prefix(Signal signal) {
+  if (Session.InSimulation && signal.args.TryGetArg("SUBJECT", out MonumentMarker marker)) marker.sketch.Rotate(marker.Rotation);
+ }
+}
+
+/// <summary>Installing a monument: the check of the place assumes the sketch already stands as the ghost does.</summary>
+[HarmonyPatch(typeof(PlaceWorker_MonumentMarker), nameof(PlaceWorker_MonumentMarker.AllowsPlacing))]
+static class MonumentPlacingRotationPatch {
+ static void Prefix(Rot4 rot, Thing thing) {
+  if (Session.InSimulation && thing is MonumentMarker marker) marker.sketch.Rotate(rot);
  }
 }
 

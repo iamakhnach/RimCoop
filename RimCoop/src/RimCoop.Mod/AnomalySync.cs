@@ -39,6 +39,15 @@ static class SharedAimCursorPatch {
 }
 
 [HarmonyPatch]
+static class PermitCursorPatch {
+ static IEnumerable<MethodBase> TargetMethods() => AccessTools.GetDeclaredMethods(typeof(Targeter))
+  .Where(m => m.Name == nameof(Targeter.BeginTargeting) && m.GetParameters()[0].ParameterType == typeof(ITargetingSource));
+ static void Postfix(object[] __args) {
+  if (__args[0] is RoyalTitlePermitWorker_Targeted worker && Session.LockstepControllingClock) PermitSync.CursorOpened(worker);
+ }
+}
+
+[HarmonyPatch]
 static class SharedAimChoicePatch {
  static IEnumerable<MethodBase> TargetMethods() => AccessTools.GetDeclaredMethods(typeof(Targeter))
   .Where(m => m.Name == nameof(Targeter.BeginTargeting) && m.GetParameters().Any(p => p.Name == "action" && p.ParameterType == typeof(Action<LocalTargetInfo>)));
