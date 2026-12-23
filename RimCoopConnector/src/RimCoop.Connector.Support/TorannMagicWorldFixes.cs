@@ -49,4 +49,23 @@ static class TorannMagicWorldTargetPatch {
   return false;
  }
 }
+
+/// <summary>Weapon damage of a pawn is kept for some 40 seconds and also filled by tooltips, so computers kept different
+/// numbers. In a shared game it is counted anew.</summary>
+[ForMod(TorannMagicSupport.PackageId)]
+[HarmonyPatch]
+static class TorannMagicDamageCachePatch {
+ static readonly string[] Names = { "GetSkillDamage", "GetSkillDamage_Melee", "GetSkillDamage_Range" };
+ static IEnumerable<MethodBase> Methods() {
+  if (AccessTools.TypeByName("TorannMagic.TM_Calc") is not { } calc) yield break;
+  foreach (var name in Names) if (AccessTools.GetDeclaredMethods(calc).FirstOrDefault(m => m.Name == name) is { } method) yield return method;
+ }
+ static bool Prepare() => Methods().Any();
+ static IEnumerable<MethodBase> TargetMethods() => Methods();
+ static void Prefix(MethodBase __originalMethod) {
+  if (!Session.LockstepControllingClock) return;
+  var timer = __originalMethod.Name == "GetSkillDamage" ? "DamageCacheTimer" : __originalMethod.Name.EndsWith("Melee", StringComparison.Ordinal) ? "DamageCacheTimer_Melee" : "DamageCacheTimer_Ranged";
+  AccessTools.Field(__originalMethod.DeclaringType, timer)?.SetValue(null, 0);
+ }
+}
 }
