@@ -78,6 +78,12 @@ static class EffectRandIsolation {
    var m = undercave == null ? null : AccessTools.Method(undercave, name);
    if (m != null && done.Add(m)) yield return m;
   }
+  // Ritual decorations: a mote is made only for a player who is looking at the place, and its turn, size and
+  // colour are rolled by the ritual effect itself, outside MoteMaker.
+  foreach (var name in new[] { nameof(RitualVisualEffect.Setup), nameof(RitualVisualEffect.Tick) }) {
+   var m = AccessTools.Method(typeof(RitualVisualEffect), name);
+   if (m != null && done.Add(m)) yield return m;
+  }
   var call = AccessTools.Method(typeof(Pawn_CallTracker), "TryDoCall");
   if (call != null && done.Add(call)) yield return call;
  }

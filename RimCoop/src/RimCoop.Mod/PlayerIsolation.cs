@@ -122,6 +122,7 @@ static class SlaveRebellionCacheUiIsolation {
 /// <summary>
 /// A biosculpter pod keeps "can this pawn reach the ingredients" for two seconds, one pawn and cycle at a time. The interface
 /// asks about its own pawn and overwrote the simulation's answer on one computer only. The two now keep separate answers.
+/// The two seconds are real time, so the simulation itself asks afresh every time: a faster computer kept an old answer longer.
 /// </summary>
 [HarmonyPatch]
 static class BiosculpterReachUiIsolation {
@@ -133,9 +134,12 @@ static class BiosculpterReachUiIsolation {
  static object?[] Read(CompBiosculpterPod pod) => fields.Select(f => (object?)f.GetValue(pod)).ToArray();
  static void Write(CompBiosculpterPod pod, object?[] values) { for (int i = 0; i < fields.Length; i++) fields[i].SetValue(pod, values[i]); }
 
- static void Prefix(CompBiosculpterPod __instance, out object?[]? __state) {
+ static void Prefix(CompBiosculpterPod __instance, ref bool useCache, out object?[]? __state) {
   __state = null;
-  if (!OutsideSimulation.Now) return;
+  if (!OutsideSimulation.Now) {
+   if (Session.LockstepControllingClock) useCache = false;
+   return;
+  }
   __state = Read(__instance);
   // The interface's first question starts from an empty answer.
   Write(__instance, shown.TryGetValue(__instance, out var mine) ? mine : new object?[] { null, null, float.MinValue, false });
@@ -203,5 +207,90 @@ static class StyleMemoryUiIsolation {
   if (__state) remembered(__instance).Remove(thing);
   return __exception;
  }
+}
+
+/// <summary>
+/// Counting the hair, beard and tattoo frequencies of an ideoligion, the game adds the weights of repeated style tags into
+/// the tag objects of the loaded defs themselves. The defs live as long as the process, so the answer depended on how many
+/// times each player's game had counted before: a player who made the world and one who only loaded it got different styles.
+/// The defs are put back after every count.
+/// </summary>
+[HarmonyPatch(typeof(IdeoStyleTracker), nameof(IdeoStyleTracker.RecalculateAvailableStyleItems))]
+static class StyleTagWeightsKept {
+ static readonly AccessTools.FieldRef<StyleItemTagWeighted, float> weight =
+  AccessTools.FieldRefAccess<StyleItemTagWeighted, float>("baseWeight");
+ static readonly AccessTools.FieldRef<StyleItemTagWeighted, float> factor =
+  AccessTools.FieldRefAccess<StyleItemTagWeighted, float>("weightFactor");
+
+ static void Prefix(IdeoStyleTracker __instance, out List<(StyleItemTagWeighted tag, float weight, float factor)> __state) {
+  __state = new List<(StyleItemTagWeighted, float, float)>();
+  var ideo = __instance.ideo;
+  Remember(ideo.culture?.styleItemTags, __state);
+  foreach (var meme in ideo.memes) Remember(meme.styleItemTags, __state);
+ }
+
+ static void Remember(List<StyleItemTagWeighted>? tags, List<(StyleItemTagWeighted, float, float)> state) {
+  if (tags == null) return;
+  foreach (var tag in tags) state.Add((tag, weight(tag), factor(tag)));
+ }
+
+ static Exception? Finalizer(List<(StyleItemTagWeighted tag, float weight, float factor)>? __state, Exception? __exception) {
+  // Backwards, so that the first value remembered for a tag is the one that stays.
+  for (var i = (__state?.Count ?? 0) - 1; i >= 0; i--) {
+   weight(__state![i].tag) = __state[i].weight;
+   factor(__state[i].tag) = __state[i].factor;
+  }
+  return __exception;
+ }
+}
+
+/// <summary>
+/// The role change ritual keeps the number of spectators it needs in the ritual's own data, and only the window that starts
+/// it computes that number: on the computer of the player who opened the window. The outcome of the ritual depends on it, so
+/// the role could change for one player and not for another. The window now works with a copy, and every player computes the
+/// shared number from the same participants when the ritual begins.
+/// </summary>
+[HarmonyPatch]
+static class RoleChangeWindowData {
+ static readonly ConditionalWeakTable<RitualOutcomeComp_Data, RitualOutcomeComp_DataRoleChangeParticipants> copies =
+  new ConditionalWeakTable<RitualOutcomeComp_Data, RitualOutcomeComp_DataRoleChangeParticipants>();
+ static MethodBase TargetMethod() => AccessTools.Method(typeof(RitualOutcomeEffectWorker), nameof(RitualOutcomeEffectWorker.DataForComp));
+
+ static void Postfix(ref RitualOutcomeComp_Data __result) {
+  if (OutsideSimulation.Now && __result is RitualOutcomeComp_DataRoleChangeParticipants shared)
+   __result = copies.GetValue(shared, _ => new RitualOutcomeComp_DataRoleChangeParticipants());
+ }
+}
+
+[HarmonyPatch]
+static class RoleChangeSharedData {
+ static MethodBase TargetMethod() => AccessTools.GetDeclaredConstructors(typeof(LordJob_Ritual)).Single(c => c.GetParameters().Length > 0);
+
+ static void Postfix(LordJob_Ritual __instance) {
+  var effect = __instance.Ritual?.outcomeEffect;
+  if (!Session.InSimulation || effect?.def.comps == null) return;
+  foreach (var comp in effect.def.comps)
+   if (comp is RitualOutcomeComp_RoleChangeParticipants) comp.Notify_AssignmentsChanged(__instance.assignments, effect.DataForComp(comp));
+ }
+}
+
+/// <summary>
+/// The developer's "Edit mode" and debug buttons of the ideoligion tab write straight into the shared ideoligion, so only the
+/// player who pressed them got the change. In a shared game they are off, except in the reform window, which edits a copy
+/// that is sent to everyone.
+/// </summary>
+internal static class IdeoDevTools {
+ internal static bool Off => Session.LockstepControllingClock && !Session.InSimulation && Current.ProgramState == ProgramState.Playing && !Find.WindowStack.IsOpen<Dialog_ReformIdeo>();
+}
+
+// The check box is cleared where the details are drawn: a patch of the short DevEditMode getter could be inlined away.
+[HarmonyPatch(typeof(IdeoUIUtility), nameof(IdeoUIUtility.DoIdeoDetails))]
+static class IdeoDevEditModePatch {
+ static void Prefix() { if (IdeoDevTools.Off) IdeoUIUtility.devEditMode = false; }
+}
+
+[HarmonyPatch(typeof(IdeoUIUtility), "DoDebugButtons")]
+static class IdeoDebugButtonsPatch {
+ static bool Prefix() => !IdeoDevTools.Off;
 }
 }
