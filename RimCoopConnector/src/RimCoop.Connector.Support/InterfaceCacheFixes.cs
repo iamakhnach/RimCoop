@@ -94,4 +94,22 @@ static class AriandelReturnCellCachePatch {
  static void Prefix(object __instance, out (FieldInfo, object?)[]? __state) => InterfaceCache.Keep(__instance, out __state, "cachedReturnMap", "cachedReturnCell", "cachedReturnCellTick");
  static void Finalizer(object __instance, (FieldInfo, object?)[]? __state) => InterfaceCache.Restore(__instance, __state);
 }
+
+/// <summary>
+/// Save Our Ship 2: comfortable temperatures of pawns, remembered for up to 360 ticks in its own patch of the game.
+/// Outside the simulation that patch is skipped, so the game computes the value and nothing is remembered.
+/// </summary>
+[ForMod(SaveOurShipSupport.PackageId)]
+[HarmonyPatch]
+static class SaveOurShipTemperatureCachePatch {
+ static MethodBase? Target => InterfaceCache.Method("SaveOurShip2.FasterComfortableTemperature", "Prefix");
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static bool Prefix(ref bool __result, ref bool __2) {
+  if (!Session.LockstepActive || Session.InSimulation) return true;
+  __result = true; // the game's own method runs
+  __2 = false; // and its result is not stored
+  return false;
+ }
+}
 }
