@@ -90,6 +90,30 @@ static class MonolithOrderPatch {
  }
 }
 
+/// <summary>An item that is used on a chosen pawn or corpse (serums, resurrector and the like): the choice and the user were
+/// kept in the item's fields only on the computer that picked, so the effect happened only there.</summary>
+[HarmonyPatch(typeof(CompTargetable), nameof(CompTargetable.OrderForceTarget))]
+static class TargetedUsePatch {
+ internal static readonly AccessTools.FieldRef<CompTargetable, Pawn?> User = AccessTools.FieldRefAccess<CompTargetable, Pawn?>("caster");
+ static bool Prefix(CompTargetable __instance, LocalTargetInfo target) {
+  if (!SharedCalls.Capturing || target.Thing == null) return true;
+  var user = User(__instance);
+  if (user != null) SharedCalls.UseOnTarget(__instance, user, target.Thing);
+  User(__instance) = null;
+  return false;
+ }
+}
+
+/// <summary>Sending a pawn to analyze a thing with the button's cursor also lifts the thing's "forbidden", and that happened only where the pawn was picked.</summary>
+[HarmonyPatch(typeof(CompAnalyzable), nameof(CompAnalyzable.OrderForceTarget))]
+static class AnalysisOrderPatch {
+ static bool Prefix(CompAnalyzable __instance, LocalTargetInfo target) {
+  if (!SharedCalls.Capturing || target.Pawn == null) return true;
+  SharedCalls.OrderAnalysis(__instance, target.Pawn);
+  return false;
+ }
+}
+
 /// <summary>The atmospheric heater's temperature buttons act through the group of selected heaters, which the replay of buttons does not run.</summary>
 [HarmonyPatch]
 static class AtmosphericHeaterButtonPatch {
