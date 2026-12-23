@@ -31,6 +31,8 @@ internal static class StaticStateReset {
   ("hatti.qualitybuilder", "QualityBuilder._WorkGiver_ConstructFinishFrames", new[] { "lastKickTick" }),
   ("Ariandel.AriandelLibrary", "RimCoop.AriandelSupport", new[] { "asked" }),
   ("juanlopez2008.LightsOut", "LightsOut.Patches.ModCompatibility.Ideology.PatchTick", new[] { "_tick" }),
+  // The pause between checks of the gene extraction queue doubles while nothing is found, and is not saved.
+  ("radio14.PrisonerManagementPanel", "PrisonerManagementPanel.GeneExtraction.GeneExtractionScheduler_CheckInterval", new[] { "currentCheckInterval" }),
   // News ids carry a counter that only grows while the game runs.
   ("xwe1ss.thenews", "TheNews.NewsItem", new[] { "_eventIdCounter" }),
   ("Teiwaz.GTGTraderCore", "GTGTraderCore.GTGTC_WorldPawnGC_Accelerator", new[] { "PendingImmediateGC" }),
