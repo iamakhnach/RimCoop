@@ -122,6 +122,7 @@ static class SlaveRebellionCacheUiIsolation {
 /// <summary>
 /// A biosculpter pod keeps "can this pawn reach the ingredients" for two seconds, one pawn and cycle at a time. The interface
 /// asks about its own pawn and overwrote the simulation's answer on one computer only. The two now keep separate answers.
+/// The two seconds are real time, so the simulation itself asks afresh every time: a faster computer kept an old answer longer.
 /// </summary>
 [HarmonyPatch]
 static class BiosculpterReachUiIsolation {
@@ -133,9 +134,12 @@ static class BiosculpterReachUiIsolation {
  static object?[] Read(CompBiosculpterPod pod) => fields.Select(f => (object?)f.GetValue(pod)).ToArray();
  static void Write(CompBiosculpterPod pod, object?[] values) { for (int i = 0; i < fields.Length; i++) fields[i].SetValue(pod, values[i]); }
 
- static void Prefix(CompBiosculpterPod __instance, out object?[]? __state) {
+ static void Prefix(CompBiosculpterPod __instance, ref bool useCache, out object?[]? __state) {
   __state = null;
-  if (!OutsideSimulation.Now) return;
+  if (!OutsideSimulation.Now) {
+   if (Session.LockstepControllingClock) useCache = false;
+   return;
+  }
   __state = Read(__instance);
   // The interface's first question starts from an empty answer.
   Write(__instance, shown.TryGetValue(__instance, out var mine) ? mine : new object?[] { null, null, float.MinValue, false });
