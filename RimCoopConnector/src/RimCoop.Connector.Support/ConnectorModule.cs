@@ -86,6 +86,7 @@ public static class ConnectorModule {
   if (ModSupport.Active(CombatExtendedSupport.PackageId)) { CombatExtendedSupport.Register(); CombatExtendedArtillery.Register(); CombatExtendedWindows.Register(); }
   if (ModSupport.Active(DefensivePositionsSupport.PackageId)) DefensivePositionsSupport.Register();
   if (ModSupport.Active(RimatomicsSupport.PackageId)) RimatomicsSupport.Register();
+  if (ModSupport.Active(RatkinSupport.PackageId)) RatkinSupport.Register();
   if (ModSupport.Active(ModFixes.VehicleFramework)) { VehicleTargeting.Register(); VehicleWindows.Register(); VehicleControls.Register(); }
   if (ModSupport.Active(MeleeAnimationSupport.PackageId)) MeleeAnimationOptions.Register();
   if (ModSupport.Active(FortifiedSupport.PackageId)) FortifiedSupport.Register();
