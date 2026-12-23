@@ -68,6 +68,8 @@ internal static partial class VanillaExpandedWindows {
   Try("imperial hierarchy tab", HierarchyTab);
   Try("ideology pages", IdeoPages);
   Try("vacuum roof colour", VacBarrierColor);
+  Try("temperature steps", TemperatureSteps);
+  Try("title bestowing", Bestowing);
   Try("drone self-repair column", DroneRepair);
   Try("asteroid name", AsteroidName);
   Try("tribal ethos text", Ethos);
@@ -1356,6 +1358,49 @@ internal static partial class VanillaExpandedWindows {
   vacBarrier = Named("VanillaGravshipExpanded.Building_VacBarrier_Recolorable")!;
   Sync(nameof(PaintBarriers));
   Prefix(picker, "SaveColor", nameof(BarrierColor));
+  barrierFrame = Field(vacBarrier, "LastBarrierGizmoUpdateFrameCount");
+  Prefix(vacBarrier, "GetGizmos", nameof(BarrierGizmos));
+ }
+
+ static FieldInfo? barrierFrame;
+
+ // The colour buttons are built by the first selected barrier of a frame only. A replayed press rebuilds them in the same
+ // frame on one computer and not on another, and the button would be missing there.
+ static void BarrierGizmos() { if (Session.InSimulation) barrierFrame!.SetValue(null, -1); }
+
+ // ---- Temperature Expanded: the network thermostat's steps ----
+
+ static void TemperatureSteps() {
+  if (Named("VanillaTemperatureExpanded.Buildings.Building_AcControlUnit") is Type unit) Prefix(unit, "RoundedToCurrentTempModeOffset", nameof(TemperatureStep));
+ }
+
+ // The step was rounded in the units of the player's own settings (1 degree Fahrenheit is 0.55 Celsius), and every computer
+ // applied its own.
+ static bool TemperatureStep(float __0, ref float __result) {
+  if (!Session.LockstepControllingClock) return true;
+  __result = __0;
+  return false;
+ }
+
+ // ---- Empire: the title chosen for a bestowing ceremony ----
+
+ static Type? bestow;
+
+ // The confirmation of the ceremony's window wrote the title and the ability on the computer of the player who pressed it
+ // only. The use of the ability follows the ceremony to everyone, so they are written there.
+ static void Bestowing() {
+  bestow = Named("VFEEmpire.CompAbilityEffect_StartBestowing"); if (bestow == null) return;
+  harmony.Patch(AccessTools.Method(typeof(Ability), nameof(Ability.QueueCastingJob), new[] { typeof(LocalTargetInfo), typeof(LocalTargetInfo) }), prefix: Own(nameof(BestowCast)));
+ }
+
+ static void BestowCast(Ability __instance, LocalTargetInfo __0) {
+  if (Capturing || __0.Pawn == null) return;
+  var comp = __instance.comps?.FirstOrDefault(c => bestow!.IsInstanceOfType(c));
+  if (comp == null) return;
+  var behavior = (Method(bestow!, "RitualForTarget").Invoke(comp, new object[] { __0.Pawn }) as Precept_Ritual)?.behavior;
+  if (behavior == null || behavior.GetType().Name != "RitualBehaviorWorker_BestowTitle") return;
+  Field(behavior.GetType(), "defToBestow").SetValue(behavior, Read(comp.props, "titleDef"));
+  Field(behavior.GetType(), "startAbility").SetValue(behavior, __instance);
  }
 
  static bool BarrierColor(object __instance, Color __0) {
