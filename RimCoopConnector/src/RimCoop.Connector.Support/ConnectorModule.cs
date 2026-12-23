@@ -61,6 +61,7 @@ public static class ConnectorModule {
   GearMarkSupport.Register();
   if (ModSupport.Active(CustomizeWeaponSupport.PackageId)) CustomizeWeaponSupport.Register();
   if (ModSupport.Active(HostageTakerSupport.PackageId)) HostageTakerSupport.Register();
+  NewModsSupport.Register();
   if (ModSupport.Active(WorksitesSupport.PackageId)) { WorksitesSupport.Register(); Log.Message("[RimCoop] Co-op support for Worksites Expanded enabled."); }
   if (ModSupport.Active(ReplaceStuffSupport.PackageId)) { ReplaceStuffSupport.Register(); Log.Message("[RimCoop] Co-op support for Replace Stuff enabled."); }
   DesignatorPickSupport.Register();

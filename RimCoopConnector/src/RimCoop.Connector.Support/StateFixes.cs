@@ -82,6 +82,10 @@ internal static class StaticStateReset {
   ("VanillaExpanded.VPlantsEMushrooms", "VanillaPlantsExpandedMushrooms.Zone_GrowingMushroom", new[] { "nextMushroomZoneColorIndex" }),
   ("VanillaExpanded.VPlantsEFlowers", "VanillaPlantsExpandedFlowers.Zone_BloomingFlowerZone", new[] { "nextFlowerGardenZoneColorIndex" }),
   // Copied from the animal database building only now and then.
+  // Vanilla Achievements Expanded: colonists of every game opened on this computer, never emptied.
+  ("vanillaexpanded.achievements", "AchievementsExpanded.StaticCollections", new[] { "colonyPawns" }),
+  // Level Up: when each pawn last had its level-up shown.
+  ("Krafs.LevelUp", "LevelUp.Settings", new[] { "timerCache" }),
   ("sarg.alphamemes", "AlphaMemes.StaticCollections", new[] { "analyzedAnimals", "databaseCompletion" }),
  };
 

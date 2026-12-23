@@ -798,4 +798,31 @@
     <note lang="Russian">Поддерживается Connector (RimCoop 0.87): цена наёмников в принятой сделке считается по самой сделке и одинакова у всех. Остальное в моде не разбиралось под кооператив отдельно. Проверено разбором кода, в игре не запускалось.</note>
     <note lang="English">Supported by the Connector (RimCoop 0.87): the mercenary price of an accepted deal is counted from the deal itself and is the same for everyone. The rest of the mod was not checked for co-op separately. Checked by code only, not run in the game.</note>
   </mod>
+
+  <!-- ===== Added 23 December 2026 (from the code, not run in a game) ===== -->
+  <mod packageId="vanillaexpanded.achievements" steamId="2288125657" status="CodeOnly">
+    <name>Vanilla Achievements Expanded</name>
+    <note lang="Russian">Покупка награды за очки выполняется у всех.</note>
+    <note lang="English">Buying a reward with points runs for everyone.</note>
+  </mod>
+  <mod packageId="lordfelix.FieldTents" steamId="3823513030" status="CodeOnly">
+    <name>Field Tents</name>
+    <note lang="Russian">Кнопки палаток и копирование с содержимым выполняются у всех.</note>
+    <note lang="English">Tent buttons and copying with contents run for everyone.</note>
+  </mod>
+  <mod packageId="sk.movetogether" steamId="3850058781" status="CodeOnly">
+    <name>Move Together</name>
+    <note lang="Russian">Общий шаг одинаков у всех. В коопе группа не «запоминает» связи между пересчётами.</note>
+    <note lang="English">The shared pace is the same for everyone. In co-op a group does not remember links between recounts.</note>
+  </mod>
+  <mod packageId="BlackPhoenix.ConversionOverhaul" steamId="3841854931" status="CodeOnly">
+    <name>Conversion Overhaul</name>
+    <note lang="Russian">Подсказки не меняют статус храма, который видит симуляция.</note>
+    <note lang="English">Tooltips no longer change the temple status the simulation sees.</note>
+  </mod>
+  <mod packageId="CryptikLemur.InterstellarFramework" steamId="3807072789" status="NeedsWork">
+    <name>Interstellar Framework</name>
+    <note lang="Russian">Перелёты между системами и его окна в коопе не синхронизированы и не проверялись.</note>
+    <note lang="English">Travel between star systems and its windows are not synchronized and were not checked.</note>
+  </mod>
 </ModCompat>
