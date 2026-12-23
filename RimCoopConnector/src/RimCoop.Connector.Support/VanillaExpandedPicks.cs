@@ -25,7 +25,9 @@ namespace RimCoop {
 ///  - Gravship Expanded: the destination chosen before the launch ritual, known only to the player who chose it;
 ///  - VEF: the cached body sizes of pawns, refreshed at the same tick on every computer;
 ///  - mod caches that looking at a pawn filled on one computer only;
-///  - VEF: the pregnancy approaches it adds to the game's menu; Empire: inviting a noble from the hierarchy tab.
+///  - VEF: the pregnancy approaches it adds to the game's menu; Empire: inviting a noble from the hierarchy tab;
+///  - what mods hang on actions that RimCoop turns into commands: gravtech research, the consequences of a trade,
+///    pasting an animal trough's settings, a surgery bill for an android.
 /// </summary>
 internal static partial class VanillaExpandedWindows {
  static void RegisterPicks() {
@@ -51,6 +53,10 @@ internal static partial class VanillaExpandedWindows {
   Try("caches filled by the interface", InterfaceCaches);
   Try("pregnancy approaches", PregnancyApproaches);
   Try("noble invitation", Invitations);
+  Try("gravtech research", Gravtech);
+  Try("trade consequences", TradeConsequences);
+  Try("trough clipboard", TroughClipboard);
+  Try("android surgery bill", AndroidBill);
  }
 
  static object? Read(object? target, string name) => target == null ? null : AccessTools.Field(target.GetType(), name) is FieldInfo f ? f.GetValue(target) : AccessTools.Property(target.GetType(), name)?.GetValue(target);
@@ -907,5 +913,74 @@ internal static partial class VanillaExpandedWindows {
   slate.Set("honorCost", cost);
   QuestUtility.SendLetterQuestAvailable(QuestUtility.GenerateQuestAndMakeAvailable(script, slate));
  }
+
+ // ---- Mods' additions to actions that RimCoop sends as commands ---------------------------
+
+ static Type? gravData;
+
+ // Gravtech is chosen into the mod's own field, by several research windows, before the game's choice is reached.
+ static void Gravtech() {
+  var utility = Named("VanillaGravshipExpanded.GravshipResearchUtility"); if (utility == null) return;
+  gravData = Named("VanillaGravshipExpanded.World_ExposeData_Patch")!;
+  Sync(nameof(ChooseGravtech)); Sync(nameof(StopGravtech));
+  Prefix(utility, "SetGravshipResearch", nameof(GravtechPrefix));
+  if (Named("VanillaGravshipExpanded.ResearchManager_StopProject_Patch") is Type stop) Prefix(stop, "Prefix", nameof(GravtechStopPrefix));
+ }
+
+ static bool GravtechPrefix(ResearchProjectDef __0, ref bool __result) {
+  if (!Capturing || (Named("VanillaGravshipExpanded.GravshipResearchUtility") is Type utility
+      && !(bool)Method(utility, "IsGravshipResearch").Invoke(null, new object[] { __0 })!)) return true;
+  if (__0.PrerequisitesCompleted) ChooseGravtech(__0);
+  __result = true;
+  return false;
+ }
+
+ static void ChooseGravtech(ResearchProjectDef project) {
+  if (project != null && !project.IsFinished && project.PrerequisitesCompleted) Field(gravData!, "currentGravtechProject").SetValue(null, project);
+ }
+
+ static bool GravtechStopPrefix(ResearchProjectDef __0) {
+  if (!Capturing) return true;
+  if (__0 != null && Equals(Field(gravData!, "currentGravtechProject").GetValue(null), __0)) StopGravtech(__0);
+  return false;
+ }
+
+ static void StopGravtech(ResearchProjectDef project) {
+  if (Equals(Field(gravData!, "currentGravtechProject").GetValue(null), project)) Field(gravData!, "currentGravtechProject").SetValue(null, null);
+ }
+
+ // A trade becomes a command, and the mods' postfixes ran at the click as well as in the command.
+ static void TradeConsequences() {
+  foreach (var name in new[] { "AlphaMemes.AlphaMemes_TradeDeal_TryExecute_Patch", "VanillaMemesExpanded.VanillaMemesExpanded_TradeDeal_TryExecute_Patch" })
+   if (Named(name) is Type type) Prefix(type, "NotifySuccessfulTrade", nameof(OnlyShared));
+ }
+
+ static bool OnlyShared() => !Looking;
+
+ static Type? troughPatches, trough;
+
+ // What was copied from a trough is remembered by the mod on the computer that pressed Copy only.
+ static void TroughClipboard() {
+  troughPatches = Named("VanillaRanchingExpanded.VanillaRanchingExpanded_StorageSettingsClipboard_Patches"); if (troughPatches == null) return;
+  trough = Named("VanillaRanchingExpanded.Building_AnimalTrough")!;
+  Sync(nameof(SetTrough));
+  Prefix(troughPatches, "Paste", nameof(TroughPaste));
+ }
+
+ static bool TroughPaste(StorageSettings __0) {
+  if (!Session.LockstepActive) return true;
+  if (!Looking || !(Field(troughPatches!, "copiedNutritionTarget").GetValue(null) is float value)) return false;
+  if (Method(troughPatches!, "FindTrough").Invoke(null, new object[] { __0 }) is Thing found) SetTrough(found, value);
+  return false;
+ }
+
+ static void SetTrough(Thing thing, float value) { if (thing != null && trough!.IsInstanceOfType(thing)) Method(trough, "SetNutritionTarget").Invoke(thing, new object[] { value }); }
+
+ // At the click the bill does not exist yet (the command makes it), and the mod's postfix threw.
+ static void AndroidBill() {
+  if (Named("VREAndroids.HealthCardUtility_CreateSurgeryBill_Patch") is Type type) Prefix(type, "Postfix", nameof(BillMade));
+ }
+
+ static bool BillMade(Bill_Medical __0) => __0 != null;
 }
 }
