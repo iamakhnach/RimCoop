@@ -8,6 +8,7 @@ using System.Runtime.Serialization;
 using HarmonyLib;
 using RimWorld;
 using RimWorld.Planet;
+using RimWorld.QuestGen;
 using UnityEngine;
 using Verse;
 
@@ -23,7 +24,8 @@ namespace RimCoop {
 ///  - Alpha Memes: what a funeral ritual makes its grave goods from;
 ///  - Gravship Expanded: the destination chosen before the launch ritual, known only to the player who chose it;
 ///  - VEF: the cached body sizes of pawns, refreshed at the same tick on every computer;
-///  - mod caches that looking at a pawn filled on one computer only.
+///  - mod caches that looking at a pawn filled on one computer only;
+///  - VEF: the pregnancy approaches it adds to the game's menu; Empire: inviting a noble from the hierarchy tab.
 /// </summary>
 internal static partial class VanillaExpandedWindows {
  static void RegisterPicks() {
@@ -47,6 +49,8 @@ internal static partial class VanillaExpandedWindows {
   Try("Gravship launch", GravshipLaunch);
   Try("body size cache", BodySizes);
   Try("caches filled by the interface", InterfaceCaches);
+  Try("pregnancy approaches", PregnancyApproaches);
+  Try("noble invitation", Invitations);
  }
 
  static object? Read(object? target, string name) => target == null ? null : AccessTools.Field(target.GetType(), name) is FieldInfo f ? f.GetValue(target) : AccessTools.Property(target.GetType(), name)?.GetValue(target);
@@ -816,6 +820,83 @@ internal static partial class VanillaExpandedWindows {
   if (__state == null) return;
   Write(__instance, "maintainedByHivenode", __state.Value.Item1);
   Write(__instance, "ticksSinceLastCheck", __state.Value.Item2);
+ }
+
+ // ---- VEF: the pregnancy approaches it adds to the game's menu ----------------------------
+
+ static MethodInfo? approachOptions;
+
+ static void PregnancyApproaches() {
+  var type = Named("VEF.Genes.VanillaExpandedFramework_SocialCardUtility_DrawPregnancyApproach_Patch") ?? Named("VEF.Pawns.VanillaExpandedFramework_SocialCardUtility_DrawPregnancyApproach_Patch");
+  if (type == null) return;
+  approachOptions = Method(type, "AddPregnancyApproachOptions");
+  Sync(nameof(SetApproach));
+  harmony.Patch(approachOptions, prefix: Own(nameof(ApproachesBefore)), postfix: Own(nameof(ApproachesAdded)));
+ }
+
+ static void ApproachesBefore(List<FloatMenuOption> __2, out int __state) => __state = __2.Count;
+
+ // The game's own approaches in the same menu are sent by RimCoop; the mod's ones write its own record.
+ static void ApproachesAdded(Pawn __0, Pawn __1, List<FloatMenuOption> __2, int __state) {
+  for (int i = __state; i < __2.Count; i++) {
+   var option = __2[i];
+   var original = option.action; if (original == null) continue;
+   string label = option.Label;
+   option.action = () => { if (Capturing) SetApproach(__1, __0, label); else original(); };
+  }
+ }
+
+ static void SetApproach(Pawn pawn, Pawn other, string label) {
+  if (pawn?.relations == null || other?.relations == null) return;
+  var options = new List<FloatMenuOption>();
+  approachOptions!.Invoke(null, new object[] { other, pawn, options });
+  options.FirstOrDefault(o => o.Label == label)?.action?.Invoke();
+ }
+
+ // ---- Empire: inviting a noble ------------------------------------------------------------
+
+ static void Invitations() {
+  var tab = Named("VFEEmpire.RoyaltyTabWorker_Hierarchy"); if (tab == null) return;
+  Sync(nameof(InviteNoble));
+  // The menu entry of one of the player's titled colonists: the callback that makes it.
+  var entry = tab.GetNestedTypes(AccessTools.all).Append(tab).SelectMany(t => t.GetMethods(AccessTools.allDeclared))
+   .Single(m => m.ReturnType == typeof(FloatMenuOption) && m.GetParameters().Length == 1 && m.GetParameters()[0].ParameterType == typeof(Pawn));
+  harmony.Patch(entry, postfix: Own(nameof(InvitationEntry)));
+ }
+
+ /// <summary>A value captured by a callback: in it or in one of the closures it sits in.</summary>
+ static T? Captured<T>(object? holder, string? name, int depth = 0) {
+  if (holder == null || depth > 3) return default;
+  var fields = holder.GetType().GetFields(AccessTools.all).Where(f => !f.IsStatic).ToList();
+  foreach (var f in fields) if (f.FieldType == typeof(T) && (name == null || f.Name == name)) return (T?)f.GetValue(holder);
+  foreach (var f in fields)
+   if (f.FieldType.Name.Contains("<>") && Captured<T>(f.GetValue(holder), name, depth + 1) is T found) return found;
+  return default;
+ }
+
+ static void InvitationEntry(object __instance, Pawn __0, FloatMenuOption __result) {
+  var original = __result?.action;
+  if (original == null || !(Captured<Pawn>(__instance, "pawn") is Pawn noble) || !TryCost(original.Target, out int cost)) return;
+  var inviter = __0;
+  __result!.action = () => { if (Capturing) InviteNoble(inviter, noble, cost); else original(); };
+ }
+
+ static bool TryCost(object? holder, out int cost) {
+  var field = holder == null ? null : AccessTools.Field(holder.GetType(), "honorCost");
+  cost = field == null ? 0 : (int)field.GetValue(holder)!;
+  return field != null;
+ }
+
+ static void InviteNoble(Pawn inviter, Pawn noble, int cost) {
+  var script = DefDatabase<QuestScriptDef>.GetNamedSilentFail("VFEE_NobleVisit");
+  // The other player may have invited the same noble first: then the noble is no longer away.
+  if (script == null || inviter?.royalty == null || noble == null || !Find.WorldPawns.Contains(noble)) return;
+  if (Find.QuestManager.QuestsListForReading.Any(q => q.root == script && !q.Historical && q.QuestLookTargets.Any(t => t.Thing == noble))) return;
+  if (!inviter.royalty.TryRemoveFavor(Faction.OfEmpire, cost)) { Messages.Message("CommandCallRoyalAidNotEnoughFavor".Translate(), MessageTypeDefOf.RejectInput, false); return; }
+  var slate = new Slate();
+  slate.Set("noble", noble);
+  slate.Set("honorCost", cost);
+  QuestUtility.SendLetterQuestAvailable(QuestUtility.GenerateQuestAndMakeAvailable(script, slate));
  }
 }
 }
