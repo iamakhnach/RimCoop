@@ -37,6 +37,9 @@ internal static class SaveOurShipSupport {
   if (T("Dialog_Pirate") != null) HostOnlyWindows.AddSolo("SaveOurShip2.Dialog_Pirate");
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(SaveOurShipSupport), nameof(SetCloakThreshold)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(SaveOurShipSupport), nameof(SetRetreatHealth)));
+  // Shuttle missions picked on the world map start at once, on the computer of the one who picked.
+  if (AccessTools.Method("SaveOurShip2.Vehicles.ShuttleTakeoff:LaunchShuttleToCombatManager") is MethodInfo shuttle) MpApi.MpBridge.SyncMethod(shuttle);
+  else Log.Warning("[RimCoop] Save Our Ship 2 has changed: shuttle missions are not synchronized.");
   if (MapUpdate == null || MapTick == null || CloakGizmo == null || RetreatGizmo == null) Log.Warning("[RimCoop] Save Our Ship 2 has changed: some of its support is off.");
  }
 

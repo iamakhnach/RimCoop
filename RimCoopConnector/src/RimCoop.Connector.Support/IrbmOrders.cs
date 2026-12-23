@@ -33,6 +33,8 @@ internal static class IrbmOrders {
   if (StartAssembly != null) MpApi.MpBridge.SyncMethod(StartAssembly); else Changed("missile assembly");
   foreach (var name in new[] { "SetAntiAir", "SendDismantle", "SendSalvo", "SendObserve", "SendTeleport" })
    MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(IrbmOrders), name));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(IrbmOrders), nameof(QuantumStrike)));
+  if (ExecuteStrike == null) Changed("the quantum strike");
   foreach (var name in new[] { "ActivatePowerBeam", "ActivateBombardment" })
    if (M("WorldObject_Satellite", name) is MethodInfo strike) MpApi.MpBridge.SyncMethod(strike); else Changed(name);
   if (AntiAirWindow == null || Dismantle == null || Salvo == null || Teleport == null || Observe == null) Changed("some orders");
@@ -58,6 +60,25 @@ internal static class IrbmOrders {
  static string[] Split(string s, char by) => s.Split(new[] { by }, StringSplitOptions.RemoveEmptyEntries);
  static string Ids(IEnumerable things) => string.Join(",", things.Cast<Thing>().Select(t => N(t.thingIDNumber)));
  static List<Thing> Things(string ids) => Split(ids, ',').Select(i => EditAddress.FindThing(I(i))).Where(t => t != null).Cast<Thing>().ToList();
+
+ // ---- the quantum strike of an ability ----
+
+ internal static MethodInfo? ExecuteStrike => M("Ability_QuantumTacticalStrike", "ExecuteStrike");
+
+ /// <summary>The ability has a cursor of its own that strikes at once: the pick becomes a command.</summary>
+ internal static bool SendStrike(Ability ability, Def warhead, IntVec3 cell, Pawn? locked) {
+  if (!MpApi.MpBridge.Capturing) return true;
+  QuantumStrike(ability.pawn, ability.def, warhead.defName, cell, locked);
+  return false;
+ }
+
+ static void QuantumStrike(Pawn pawn, AbilityDef def, string warhead, IntVec3 cell, Pawn? locked) {
+  var ability = pawn?.abilities?.GetAbility(def, true);
+  // Two players may have aimed the same charge.
+  if (ability == null || ExecuteStrike == null || !ability.CanCast) return;
+  var type = ExecuteStrike.GetParameters()[0].ParameterType;
+  if (GenDefDatabase.GetDefSilentFail(type, warhead, false) is Def found) ExecuteStrike.Invoke(ability, new object?[] { found, cell, locked });
+ }
 
  // ---- anti-air settings ----
 
@@ -257,5 +278,13 @@ static class IrbmTeleportPatch {
  static bool Prepare() => IrbmOrders.Teleport != null;
  static MethodBase TargetMethod() => IrbmOrders.Teleport!;
  static bool Prefix(object __instance) => IrbmOrders.CaptureTeleport(__instance);
+}
+
+[ForMod(IrbmSupport.PackageId)]
+[HarmonyPatch]
+static class IrbmQuantumStrikePatch {
+ static bool Prepare() => IrbmOrders.ExecuteStrike != null;
+ static MethodBase TargetMethod() => IrbmOrders.ExecuteStrike!;
+ static bool Prefix(Ability __instance, Def __0, IntVec3 __1, Pawn? __2) => IrbmOrders.SendStrike(__instance, __0, __1, __2);
 }
 }

@@ -29,6 +29,10 @@ internal static class FortifiedSupport {
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(Drop)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(SelectAmmo)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(FortifiedSupport), nameof(RemoveWeapon)));
+  // Targets these two pick with the game's own cursor are handed to the object itself, past every other command.
+  foreach (var name in new[] { "Building_Overseer", "CompAccessKeyActivatable" })
+   if (T(name) is Type type && AccessTools.DeclaredMethod(type, "OrderForceTarget") is MethodInfo order) MpApi.MpBridge.SyncMethod(order);
+   else Log.Warning("[RimCoop] Fortified Features Framework has changed: " + name + ".OrderForceTarget is not synchronized.");
   if (AmmoChoices().Count() < 2 || RemoveWeaponMethod == null) Log.Warning("[RimCoop] Fortified Features Framework has changed: the controls of carried turrets are not synchronized.");
  }
 
