@@ -17,8 +17,10 @@ namespace RimCoop {
 ///  - Vanilla Genetics Expanded: a random item spawner (CompRandomItemSpawner) turned into its item only when the map in
 ///    view had colonists;
 ///  - Vehicle Framework: the reinforcements of a crash site brought a raid sized by the wealth of the map in view.
+///  - Combat Extended: a raid in answer to shelling was prepared for, and sent to, the map in view;
 ///  - Vanilla Furniture Expanded - Spacer: the repair effect of stored items appeared only on the map in view;
-/// Each of these now reads the map of the building, the comp's parent or the crash site.
+/// Each of these now reads the map of the building, the comp's parent or the crash site,
+/// or the map the raid was asked for.
 /// </summary>
 static class ModMapFixes {
  internal const string PropsAndDecor = "VanillaExpanded.VFEPropsandDecor";
@@ -75,5 +77,13 @@ static class RepairStoredOwnMap {
   ModMapFixes.OwnMap(instructions, () => new[] {
    new CodeInstruction(OpCodes.Ldarg_0), new CodeInstruction(OpCodes.Ldfld, AccessTools.Field(typeof(ThingComp), nameof(ThingComp.parent))),
    new CodeInstruction(OpCodes.Callvirt, AccessTools.PropertyGetter(typeof(Thing), nameof(Thing.MapHeld))) });
+}
+
+[ForMod(CombatExtendedSupport.PackageId)]
+[HarmonyPatch]
+static class CounterRaidOwnMap {
+ static IEnumerable<MethodBase> TargetMethods() => ModFixes.DeclaredMethods("CombatExtended.WorldObjects.HostilityRaider", "TryRaid");
+ static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) =>
+  ModMapFixes.OwnMap(instructions, () => new[] { new CodeInstruction(OpCodes.Ldarg_1) });
 }
 }
