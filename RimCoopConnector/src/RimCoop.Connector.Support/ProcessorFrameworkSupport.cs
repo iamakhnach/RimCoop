@@ -33,7 +33,7 @@ internal static class ProcessorFrameworkSupport {
  static Type? compType;
  static MethodInfo? toggleProcess, toggleIngredient, enableAll, replaceBarrels;
  static PropertyInfo? targetQuality;
- static FieldInfo? enabledProcesses, activeProcesses, batchOwner, batchDef, searchTick;
+ static FieldInfo? enabledProcesses, activeProcesses, batchOwner, batchDef, searchTick, cachedQualities, usesQuality;
 
  internal static void Register() {
   Try("processor tab", () => {
@@ -56,6 +56,12 @@ internal static class ProcessorFrameworkSupport {
    targetQuality = AccessTools.Property(batch, "TargetQuality") ?? throw new MissingMemberException("ActiveProcess.TargetQuality");
    Sync(nameof(SetQuality));
    harmony.Patch(targetQuality.GetSetMethod(true), prefix: Own(nameof(QualityPrefix)));
+  });
+  Try("quality button", () => {
+   cachedQualities = Field(Named("CompProcessor"), "cachedTargetQualities");
+   usesQuality = Field(Named("ProcessDef"), "usesQuality");
+   Sync(nameof(SetAllQuality));
+   harmony.Patch(Method(Named("Command_Quality"), "ChangeQuality"), prefix: Own(nameof(SelectionQualityPrefix)));
   });
   Try("barrel replacement", () => {
    replaceBarrels = Method(Named("ProcessorFramework_Core"), "ReplaceVanillaBarrels");
@@ -96,7 +102,7 @@ internal static class ProcessorFrameworkSupport {
   __state = null;
   if (!Capturing) return;
   __state = new List<(ThingComp, DictionaryEntry[])>();
-  foreach (var comp in Find.Selector.SelectedObjects.OfType<ThingWithComps>().SelectMany(t => t.AllComps).Where(c => compType!.IsInstanceOfType(c))) {
+  foreach (var comp in SelectedProcessors()) {
    var list = (IDictionary)enabledProcesses!.GetValue(comp)!;
    var entries = new DictionaryEntry[list.Count];
    var e = list.GetEnumerator();
@@ -131,6 +137,27 @@ internal static class ProcessorFrameworkSupport {
    : batches.Cast<object>().FirstOrDefault(b => Equals(batchDef.GetValue(b), process));
   if (batch != null) targetQuality!.SetValue(batch, (QualityCategory)quality);
  }
+
+ // Right-clicking a quality button opens its menu outside the button's press, so the core does not send the choice.
+ static bool SelectionQualityPrefix(QualityCategory quality) {
+  if (!Capturing) return true;
+  foreach (var comp in SelectedProcessors()) SetAllQuality(comp, (int)quality);
+  return false;
+ }
+
+ static void SetAllQuality(ThingComp comp, int quality) {
+  if (comp == null) return;
+  var used = (IDictionary)cachedQualities!.GetValue(comp)!;
+  foreach (var batch in (IList)activeProcesses!.GetValue(comp)!) {
+   var process = batchDef!.GetValue(batch);
+   if (process == null || !(bool)usesQuality!.GetValue(process)!) continue;
+   targetQuality!.SetValue(batch, (QualityCategory)quality);
+   used[process] = (QualityCategory)quality;
+  }
+ }
+
+ static IEnumerable<ThingComp> SelectedProcessors() =>
+  Find.Selector.SelectedObjects.OfType<ThingWithComps>().SelectMany(t => t.AllComps).Where(c => compType!.IsInstanceOfType(c));
 
  // ---- settings button and search ----------------------------------------------------------
 
