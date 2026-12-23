@@ -34,6 +34,7 @@ internal static class DubsMintMenusSupport {
    nullOff = methods.Single(m => m.Name == "NullOff");
   }
   if (PowerOffButton != null && wantSwitchOn != null) MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(DubsMintMenusSupport), nameof(PowerOff)));
+  DubsMintMenusScreens.Register();
   Log.Message("[RimCoop] Co-op support for Dubs Mint Menus enabled.");
  }
 

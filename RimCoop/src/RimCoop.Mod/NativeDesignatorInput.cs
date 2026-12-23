@@ -148,18 +148,24 @@ static class NativeDesignatorInputPatch {
 
  static readonly AccessTools.FieldRef<Designator_Place, Rot4> placingRot = AccessTools.FieldRefAccess<Designator_Place, Rot4>("placingRot");
 
- // A paint or plan tool keeps the colour picked by this player in its own field: it travels with the command,
- // after the tool's key, or every computer would use the colour picked there.
+ // A paint or plan tool keeps the colour picked by this player in its own field, and a mod's tool may keep the material
+ // or quality picked in its menu the same way: it travels with the command, after the tool's key, or every computer
+ // would use what was picked there.
  const char ColorMark = '\u001e';
+ /// <summary>Fields of mods' designators that hold this player's choice (RimCoop Connector): type name to field name.</summary>
+ internal static readonly Dictionary<string, string> PickFields = new Dictionary<string, string>(StringComparer.Ordinal);
  // A mod's paint tool with a free colour (Vanilla Gravship Expanded's vacuum roof) keeps a Color in "color".
  static FieldInfo? ColorField(Designator d) =>
-  AccessTools.Field(d.GetType(), "colorDef") is { } f && f.FieldType == typeof(ColorDef) ? f
+  PickFields.TryGetValue(d.GetType().FullName, out var pick) && AccessTools.Field(d.GetType(), pick) is { } picked ? picked
+  : AccessTools.Field(d.GetType(), "colorDef") is { } f && f.FieldType == typeof(ColorDef) ? f
   : d is DesignatorWithEyedropper && AccessTools.Field(d.GetType(), "color") is { } free && free.FieldType == typeof(Color) ? free : null;
- static string WithColor(Designator d, string key) => ColorField(d) is not { } f ? key
-  : key + ColorMark + (f.FieldType == typeof(Color) ? ColorText((Color)f.GetValue(d)) : ((ColorDef?)f.GetValue(d))?.defName);
+ static string WithColor(Designator d, string key) => ColorField(d) is not { } f ? key : key + ColorMark + PickText(f.GetValue(d));
+ static string PickText(object? value) => value is Color c ? ColorText(c) : value is Def def ? def.defName : value?.ToString() ?? "";
  static string ColorText(Color c) => string.Join(",", new[] { c.r, c.g, c.b, c.a }.Select(v => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture)));
  static object? ColorValue(FieldInfo field, string text) {
-  if (field.FieldType != typeof(Color)) return DefDatabase<ColorDef>.GetNamedSilentFail(text);
+  if (typeof(Def).IsAssignableFrom(field.FieldType)) return GenDefDatabase.GetDefSilentFail(field.FieldType, text, false);
+  var type = Nullable.GetUnderlyingType(field.FieldType) ?? field.FieldType;
+  if (type.IsEnum) return text.Length == 0 ? null : Enum.Parse(type, text);
   var parts = text.Split(',').Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
   return new Color(parts[0], parts[1], parts[2], parts[3]);
  }

@@ -1,3 +1,4 @@
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -62,6 +63,10 @@ public static class ConnectorModule {
   if (ModSupport.Active(HostageTakerSupport.PackageId)) HostageTakerSupport.Register();
   if (ModSupport.Active(WorksitesSupport.PackageId)) { WorksitesSupport.Register(); Log.Message("[RimCoop] Co-op support for Worksites Expanded enabled."); }
   if (ModSupport.Active(ReplaceStuffSupport.PackageId)) { ReplaceStuffSupport.Register(); Log.Message("[RimCoop] Co-op support for Replace Stuff enabled."); }
+  DesignatorPickSupport.Register();
+  // Closing the gene list starts the checks of its queue over: the click is one player's, the pause is the game's.
+  if (ModSupport.Active("radio14.PrisonerManagementPanel") && AccessTools.Method("PrisonerManagementPanel.GeneExtraction.GeneExtractionScheduler_CheckInterval:Reset") is { } geneQueueReset) MpApi.MpBridge.SyncMethod(geneQueueReset);
+  if (ModSupport.Active(RpgInventoryCeSupport.PackageId)) RpgInventoryCeSupport.Register();
   if (ModSupport.Active(AriandelSupport.PackageId)) { AriandelSupport.Register(); Log.Message("[RimCoop] Co-op support for Ariandel Library enabled."); }
   if (ModSupport.Active(AncotSupport.PackageId)) { AncotSupport.Register(); Log.Message("[RimCoop] Co-op support for Ancot Library enabled."); }
   if (ModSupport.Active(SimpleSidearmsSupport.PackageId) && SimpleSidearmsSupport.Available) { SimpleSidearmsSupport.Register(); Log.Message("[RimCoop] Co-op support for Simple Sidearms enabled."); }
