@@ -16,6 +16,7 @@ internal static class TorannMagicGolems {
  internal static void Register() {
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Send)));
   MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Closed)));
+  MpApi.MpBridge.SyncMethod(AccessTools.Method(typeof(TorannMagicGolems), nameof(Rename)));
  }
 
  static object? Member(object? target, string name) =>
@@ -96,6 +97,14 @@ internal static class TorannMagicGolems {
   AccessTools.Method(pawn.GetType(), "SetGolemWorkPrioritiesAndSkills")?.Invoke(pawn, null);
  }
 
+ internal static void Rename(Thing golem, string name) {
+  if (CompOf(golem) is not { } comp || Member(comp, "PawnGolem") is not Pawn pawn) return;
+  var full = NameTriple.FromString(name);
+  AccessTools.Property(comp.GetType(), "GolemName")?.SetValue(comp, full);
+  AccessTools.Field(comp.GetType(), "GolemName")?.SetValue(comp, full);
+  pawn.Name = full;
+ }
+
  internal static void Closed(Thing golem) { if (CompOf(golem) is { } comp) Refresh(comp); }
 
  /// <summary>The golem comp a closure of the mod holds.</summary>
@@ -140,6 +149,30 @@ static class TorannMagicGolemClosePatch {
   if (AccessTools.Field(__instance.GetType(), "cg")?.GetValue(__instance) is ThingComp comp) TorannMagicGolems.Closed(comp.parent);
   Find.WindowStack.TryRemove(__instance, __0);
   return false;
+ }
+}
+
+/// <summary>The "Apply" button of the golem name window.</summary>
+[ForMod(TorannMagicSupport.PackageId)]
+[HarmonyPatch]
+static class TorannMagicGolemNamePatch {
+ static MethodBase? Target =>
+  (AccessTools.TypeByName("TorannMagic.Golems.GolemNameWindow") ?? AccessTools.TypeByName("TorannMagic.GolemNameWindow")) is { } t ? AccessTools.DeclaredMethod(t, "DoWindowContents") : null;
+ static bool Prepare() => Target != null;
+ static MethodBase TargetMethod() => Target!;
+ static ThingComp? Comp(Window window) => AccessTools.Field(window.GetType(), "cg")?.GetValue(window) as ThingComp;
+ static Pawn? Golem(ThingComp? comp) => comp == null ? null : AccessTools.Property(comp.GetType(), "PawnGolem")?.GetValue(comp) as Pawn ?? AccessTools.Field(comp.GetType(), "PawnGolem")?.GetValue(comp) as Pawn;
+ static object? Stored(ThingComp comp) => AccessTools.Property(comp.GetType(), "GolemName") is { } p ? p.GetValue(comp) : AccessTools.Field(comp.GetType(), "GolemName")?.GetValue(comp);
+ static void Prefix(Window __instance, out (object? stored, Name? name) __state) {
+  var comp = !MpApi.MpBridge.Capturing ? null : Comp(__instance);
+  __state = comp == null ? default : (Stored(comp), Golem(comp)?.Name);
+ }
+ static void Postfix(Window __instance, (object? stored, Name? name) __state) {
+  if (!MpApi.MpBridge.Capturing || Comp(__instance) is not { } comp || Golem(comp) is not { } pawn || ReferenceEquals(pawn.Name, __state.name)) return;
+  AccessTools.Property(comp.GetType(), "GolemName")?.SetValue(comp, __state.stored);
+  AccessTools.Field(comp.GetType(), "GolemName")?.SetValue(comp, __state.stored);
+  pawn.Name = __state.name;
+  if (AccessTools.Field(__instance.GetType(), "golemName")?.GetValue(__instance) is string text) TorannMagicGolems.Rename(comp.parent, text);
  }
 }
 
