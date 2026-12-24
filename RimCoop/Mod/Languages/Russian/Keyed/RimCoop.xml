@@ -638,7 +638,7 @@
   <RimCoop.Settings.PrettyConsole>Консоль игры в стиле RimCoop</RimCoop.Settings.PrettyConsole>
   <RimCoop.Settings.PrettyConsoleTip>Окно журнала отладки с фильтрами, поиском и цветными метками. Выключите, чтобы вернуть окно игры. Только на вашем экране.</RimCoop.Settings.PrettyConsoleTip>
   <RimCoop.Settings.MenuBackground>Свои экраны RimCoop: фон меню и экраны загрузки</RimCoop.Settings.MenuBackground>
-  <RimCoop.Settings.MenuBackgroundTip>Картинки и экраны мода вместо фона и окошек игры в главном меню и при любой загрузке (создание планеты и карты, загрузка и сохранение). Выключите, чтобы вернуть ванильные. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
+  <RimCoop.Settings.MenuBackgroundTip>Картинки и экраны мода вместо фона, логотипа и окошек игры в главном меню и при любой загрузке (создание планеты и карты, загрузка и сохранение). Выключите, чтобы вернуть ванильные. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
   <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>
   <RimCoop.Battery.Unavailable>Уровень заряда недоступен</RimCoop.Battery.Unavailable>
   <RimCoop.Battery.Low>Батарея почти разряжена: {0}%. Подключите зарядку.</RimCoop.Battery.Low>
