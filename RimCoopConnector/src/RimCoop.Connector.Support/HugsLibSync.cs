@@ -46,14 +46,19 @@ internal static class HugsLibSync {
    if (root == null) return result;
    foreach (var el in root.Elements()) {
     string name = el.Name.LocalName;
-    if (name.Equals("HugsLib", StringComparison.OrdinalIgnoreCase) || name.Equals("AllowTool", StringComparison.OrdinalIgnoreCase)) continue;
-    if (!BelongsToActiveMod(name)) continue;
-    string text = Canonical(el);
+    if (!Shared(name)) continue;
+    // Keys, folders and server addresses are neither sent nor compared.
+    string stripped = RimCoop.Core.SecretSettings.StripElement(el.ToString(SaveOptions.DisableFormatting));
+    if (stripped.Length == 0) continue;
+    string text = Canonical(XElement.Parse(stripped));
     if (text.Length <= MaxElementText) result.Add(new KeyValuePair<string, string>(Prefix + name, text));
    }
   } catch (Exception e) { Log.Warning("[RimCoop] Could not read HugsLib mod settings: " + e.Message); }
   return result;
  }
+
+ static bool Shared(string name) => !name.Equals("HugsLib", StringComparison.OrdinalIgnoreCase)
+  && !name.Equals("AllowTool", StringComparison.OrdinalIgnoreCase) && BelongsToActiveMod(name);
 
  static bool backedUp;
 
@@ -62,6 +67,10 @@ internal static class HugsLibSync {
   string name = key.Substring(Prefix.Length);
   var doc = File.Exists(FilePath) ? XDocument.Load(FilePath) : new XDocument(new XElement("ModSettings"));
   var root = doc.Root ?? throw new InvalidDataException("HugsLib settings file has no root");
+  // The host names the element: only those this player would compare may change.
+  if (!Shared(name)) throw new InvalidDataException("Not a shared settings element: " + key);
+  var own = root.Elements().FirstOrDefault(e => e.Name.LocalName == name);
+  value = RimCoop.Core.SecretSettings.KeepOwnElement(value, own?.ToString(SaveOptions.DisableFormatting) ?? "");
   root.Elements().Where(e => e.Name.LocalName == name).ToList().ForEach(e => e.Remove());
   if (value.Length > 0) {
    var parsed = XElement.Parse(value);

@@ -19,7 +19,7 @@ namespace RimCoop {
 /// pointing to the things, pawns, factions and world objects that already exist.
 /// </summary>
 internal static class BlobSync {
- const int Chunk = 6000;
+ const int Chunk = 6000, MaxChunks = 64, MaxUnpacked = 16 * 1024 * 1024;
  static readonly Dictionary<string, StringBuilder> parts = new Dictionary<string, StringBuilder>(StringComparer.Ordinal);
  static readonly Dictionary<string, Func<string, string, string?>> handlers = new Dictionary<string, Func<string, string, string?>>(StringComparer.Ordinal);
 
@@ -29,7 +29,7 @@ internal static class BlobSync {
   string packed = Pack(xml);
   string id = Guid.NewGuid().ToString("N").Substring(0, 12);
   int count = (packed.Length + Chunk - 1) / Chunk;
-  if (count > 64) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return; }
+  if (count > MaxChunks) { Session.Notify("This change is too large to synchronize at once; change fewer items at a time"); return; }
   string map = (Find.CurrentMap ?? Find.AnyPlayerHomeMap)?.uniqueID.ToString() ?? "";
   for (int i = 0; i < count; i++)
    Session.SubmitLockstep(ActionKind.Dialog, i, count, value: (int)DialogSync.Op.Blob, def: kind, stuff: id + "|" + target, mapId: map, option: packed.Substring(i * Chunk, Math.Min(Chunk, packed.Length - i * Chunk)));
@@ -37,8 +37,14 @@ internal static class BlobSync {
 
  internal static string? Apply(Intent c) {
   string key = c.Scope + "|" + c.Stuff;
-  if (c.Pawn == 0) parts[key] = new StringBuilder();
+  // The numbers come from another player: one unfinished change per sender, of the size Send can make.
+  if (c.X < 1 || c.X > MaxChunks || c.Pawn < 0 || c.Pawn >= c.X || c.Option.Length > Chunk) return "Invalid value";
+  if (c.Pawn == 0) {
+   foreach (var old in parts.Keys.Where(k => k.StartsWith(c.Scope + "|", StringComparison.Ordinal)).ToList()) parts.Remove(old);
+   parts[key] = new StringBuilder();
+  }
   if (!parts.TryGetValue(key, out var sb)) return "Invalid value";
+  if (sb.Length + c.Option.Length > Chunk * MaxChunks) { parts.Remove(key); return "Invalid value"; }
   sb.Append(c.Option);
   if (c.Pawn < c.X - 1) return null;
   parts.Remove(key);
@@ -59,8 +65,14 @@ internal static class BlobSync {
 
  static string Unpack(string packed) {
   using var input = new DeflateStream(new MemoryStream(Convert.FromBase64String(packed)), CompressionMode.Decompress);
-  using var reader = new StreamReader(input, Encoding.UTF8);
-  return reader.ReadToEnd();
+  using var output = new MemoryStream();
+  var buffer = new byte[81920];
+  int n;
+  while ((n = input.Read(buffer, 0, buffer.Length)) > 0) {
+   if (output.Length + n > MaxUnpacked) throw new InvalidDataException("Change is too large");
+   output.Write(buffer, 0, n);
+  }
+  return Encoding.UTF8.GetString(output.ToArray());
  }
 }
 

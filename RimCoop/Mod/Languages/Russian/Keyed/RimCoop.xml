@@ -377,7 +377,11 @@
   <RimCoop.ModSync.DifferentHeader>Другая версия мода ({0})</RimCoop.ModSync.DifferentHeader>
   <RimCoop.ModSync.Versions>Версия у хоста: {0}, у вас: {1}.</RimCoop.ModSync.Versions>
   <RimCoop.ModSync.WillUpdate>Будет обновлён из Мастерской Steam. Если после этого версии всё равно разные — пусть хост тоже обновит этот мод.</RimCoop.ModSync.WillUpdate>
-  <RimCoop.ModSync.DownloadConfirm>Хост просит скачать из Мастерской Steam:\n{0}\n\nМод — это программа: он может делать на компьютере всё, что может игра. Названия прислал хост, поэтому проверяйте по адресу страницы. Скачать и включить?</RimCoop.ModSync.DownloadConfirm>
+  <RimCoop.ModSync.DownloadConfirm>Хост просит скачать из Мастерской Steam:\n{0}\n\nМод — это программа: он может делать на компьютере всё, что может игра. Названия и число подписчиков взяты из Steam; проверьте, что это те самые моды. Скачать и включить?</RimCoop.ModSync.DownloadConfirm>
+  <RimCoop.ModSync.ItemKnown>{0} (подписчиков: {1})</RimCoop.ModSync.ItemKnown>
+  <RimCoop.ModSync.ItemUnknown>{0} (Steam не ответил, это название от хоста)</RimCoop.ModSync.ItemUnknown>
+  <RimCoop.ModSync.ItemHostName>[у хоста он назван «{0}»]</RimCoop.ModSync.ItemHostName>
+  <RimCoop.ModSync.WrongItem>Скачанное не совпадает с тем, что назвал хост: {0}. Список модов не изменён. Проверьте страницу мода и отпишитесь, если он вам не нужен.</RimCoop.ModSync.WrongItem>
   <RimCoop.ModSync.NeedSameFiles>Файлы мода отличаются. Возьмите у хоста ту же версию мода (папку из Mods).</RimCoop.ModSync.NeedSameFiles>
   <RimCoop.ModSync.ExtraHeader>Лишние моды ({0})</RimCoop.ModSync.ExtraHeader>
   <RimCoop.ModSync.WillDisable>У хоста его нет — будет выключен (не удалён).</RimCoop.ModSync.WillDisable>

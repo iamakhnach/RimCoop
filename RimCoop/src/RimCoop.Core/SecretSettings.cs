@@ -12,7 +12,8 @@ namespace RimCoop.Core {
 /// Keys and passwords kept in mod settings. Only the value itself is personal: the rest of the file is sent to the
 /// other player and compared as before, while a secret is neither sent nor compared, and whoever takes the host's
 /// file keeps their own. A folder on this computer kept in settings (a log directory) is treated the same way: it
-/// differs between players and means nothing on the other computer.
+/// differs between players and means nothing on the other computer. A server address is personal too: a mod sends
+/// the player's key to it, so another player's file must never choose it.
 /// </summary>
 public static class SecretSettings {
  static readonly Regex pathName = new Regex(@"(dir|directory|path|folder)$", RegexOptions.IgnoreCase);
@@ -25,6 +26,16 @@ public static class SecretSettings {
  static readonly Regex randomShape = new Regex(@"^[A-Za-z0-9_\-+/=]{20,}$");
  // A dashed identifier (GUID) names a thing, it opens nothing.
  static readonly Regex guid = new Regex(@"^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$");
+
+ static readonly Regex addressName = new Regex(@"((?i:url|uri|endpoint|host|hostname|server|proxy|address|domain|api_?base)|^ip|Ip|IP|_ip)$");
+ static readonly Regex withScheme = new Regex(@"^(https?|wss?|tcp|udp|ftp)://\S+$", RegexOptions.IgnoreCase);
+ static readonly Regex hostLike = new Regex(@"^(localhost|\[[0-9a-fA-F:]+\]|(\d{1,3}\.){3}\d{1,3}|([A-Za-z0-9_\-]+\.)+[A-Za-z]{2,})(:\d{1,5})?([/?]\S*)?$");
+
+ /// <summary>Whether a value under this name is the address of a server.</summary>
+ static bool IsAddress(string name, string value) {
+  value = value.Trim();
+  return withScheme.IsMatch(value) || addressName.IsMatch(name) && hostLike.IsMatch(value);
+ }
 
  /// <summary>Whether a value under this name is a folder or a file on this computer.</summary>
  static bool IsMachinePath(string name, string value) => pathName.IsMatch(name) && machinePath.IsMatch(value.Trim());
@@ -77,7 +88,8 @@ public static class SecretSettings {
   var children = Children(element).ToList();
   if (children.Count == 0) {
    // An empty field of a secret's or a path's name says the same as no field.
-   if (IsSecret(element.Name, element.InnerText) || IsMachinePath(element.Name, element.InnerText) || element.InnerText.Trim().Length == 0 && element.Name != "li" && (strongName.IsMatch(element.Name) || pathName.IsMatch(element.Name))) found.Add(element);
+   if (IsSecret(element.Name, element.InnerText) || IsMachinePath(element.Name, element.InnerText) || IsAddress(element.Name, element.InnerText)
+    || element.InnerText.Trim().Length == 0 && element.Name != "li" && element.ParentNode is XmlElement && (strongName.IsMatch(element.Name) || pathName.IsMatch(element.Name) || addressName.IsMatch(element.Name))) found.Add(element);
    return;
   }
   var keys = children.FirstOrDefault(c => c.Name == "keys");
@@ -85,7 +97,7 @@ public static class SecretSettings {
   if (keys != null && values != null) {
    var names = Children(keys).ToList(); var held = Children(values).ToList();
    for (int i = 0; i < names.Count && i < held.Count; i++)
-    if (!Children(held[i]).Any() && held[i].InnerText.Trim().Length > 0 && strongName.IsMatch(names[i].InnerText)) found.Add(held[i]);
+    if (!Children(held[i]).Any() && held[i].InnerText.Trim().Length > 0 && (strongName.IsMatch(names[i].InnerText) || IsAddress(names[i].InnerText, held[i].InnerText))) found.Add(held[i]);
   }
   foreach (var child in children) if (!found.Contains(child)) Look(child, found);
  }
@@ -229,6 +241,23 @@ public static class SecretSettings {
   Prune(own.DocumentElement, keep);
   return new UTF8Encoding(false).GetBytes(own.OuterXml);
  }
+ // One element of a shared settings file (HugsLib's), handled like a file: inside a root of its own.
+ static byte[] Wrap(string element) => Encoding.UTF8.GetBytes("<w>" + element + "</w>");
+ static string Unwrap(byte[]? file) {
+  if (file == null) return "";
+  var document = Read(file, keepSpace: false);
+  return document?.DocumentElement == null ? "" : Children(document.DocumentElement).FirstOrDefault()?.OuterXml ?? "";
+ }
+ /// <summary>The element as it may be sent; empty when nothing of it may be.</summary>
+ public static string StripElement(string element) => Unwrap(Strip(Wrap(element)));
+ /// <summary>The host's element (empty: the host has none) with this player's own secrets in it; empty removes it.</summary>
+ public static string KeepOwnElement(string hostElement, string ownElement) {
+  var host = hostElement.Length == 0 ? "" : StripElement(hostElement);
+  if (ownElement.Length == 0) return host;
+  if (host.Length == 0) return Unwrap(OnlySecrets(Wrap(ownElement)));
+  return Unwrap(KeepOwn(Wrap(host), Wrap(ownElement)));
+ }
+
  static void Prune(XmlElement element, HashSet<XmlNode> keep) {
   foreach (var child in Children(element).ToList()) if (!keep.Contains(child)) element.RemoveChild(child); else Prune(child, keep);
  }

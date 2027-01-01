@@ -459,9 +459,13 @@ internal static class EditState {
    string last = dot < 0 ? path : path.Substring(dot + 1);
    object? target = dot < 0 ? root : Navigate(root, path.Substring(0, dot));
    if (target == null) throw new InvalidOperationException("Edit path " + path + " no longer exists");
+   // Definitions are the same for everyone and never edited by a player; a thing does not turn into another.
+   if (target is Def) throw new InvalidOperationException("Definitions cannot be edited");
    if (target is ThingFilter filter) { ApplyFilter(filter, last, change.Value); continue; }
    if (last == "#") { continue; }
    var field = FieldNamed(target.GetType(), last) ?? throw new InvalidOperationException("Unknown field " + last);
+   if (field.Name == "def" && (target is Thing || target is Hediff || target is Gene || target is Faction || target is RimWorld.Planet.WorldObject))
+    throw new InvalidOperationException("The kind of a thing cannot be edited");
    // A collection is refilled in place: other objects may hold the same instance.
    if (CollectionKind(field.FieldType) != null && (change.Value.StartsWith("C", StringComparison.Ordinal) || change.Value.StartsWith("M", StringComparison.Ordinal))) {
     var existing = field.GetValue(target);
@@ -487,6 +491,7 @@ internal static class EditState {
    if (field == null) return null;
    current = field.GetValue(current);
    if (index >= 0) current = current is IList list && index < list.Count ? list[index] : null;
+   if (current is Def) return null;
   }
   return current;
  }

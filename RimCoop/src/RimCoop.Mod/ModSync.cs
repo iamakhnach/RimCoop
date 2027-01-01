@@ -234,9 +234,15 @@ internal sealed class Dialog_ModSync : Window {
  static ModMetaData? Installed(ModEntry e) {
   var all = ModLister.AllInstalledMods.Where(m => ModListDiff.Normalize(m.PackageId) == ModListDiff.Normalize(e.Id)).ToList();
   if (all.Count == 0) return null;
-  // Several copies (a local one and the Workshop one): the one the host uses.
-  return all.FirstOrDefault(m => e.Workshop != 0 && m.OnSteamWorkshop) ?? all.FirstOrDefault(m => !m.OnSteamWorkshop) ?? all[0];
+  // Several copies (a local one and the Workshop one): the Workshop item the host uses, else this player's own.
+  return all.FirstOrDefault(m => e.Workshop != 0 && m.OnSteamWorkshop && ItemOf(m) == e.Workshop) ?? all.FirstOrDefault(m => !m.OnSteamWorkshop) ?? all[0];
  }
+ static ulong ItemOf(ModMetaData m) => m.GetPublishedFileId().m_PublishedFileId;
+
+ /// <summary>An installed mod is updated only from the item this player already has it from: the host cannot point
+ /// an installed mod at another one.</summary>
+ static bool MayUpdate(ModEntry e) => e.Workshop != 0 && ModLister.AllInstalledMods.Any(m => ModListDiff.Normalize(m.PackageId) == ModListDiff.Normalize(e.Id) && ItemOf(m) == e.Workshop);
+ IEnumerable<ModEntry> Fetched => !Steam ? Enumerable.Empty<ModEntry>() : diff.Missing.Where(e => FixFor(e) == Fix.Download).Concat(diff.Different.Select(d => d.Item1).Where(MayUpdate));
 
  /// <summary>What the sync does for a missing mod: enable it, download it, or nothing it can do.</summary>
  enum Fix { Enable, Download, Manual, Dlc }
@@ -285,6 +291,8 @@ internal sealed class Dialog_ModSync : Window {
   float by = rect.yMax - 84f;
   if (phase == Phase.Downloading) { DrawDownloads(new Rect(rect.x, by, rect.width, 84f)); return; }
   if (problem.Length > 0) { GUI.color = CoopUi.Bad; Widgets.Label(new Rect(rect.x, by + 26f, rect.width, 24f), problem); GUI.color = Color.white; }
+  // Steam did not answer: ask without its names.
+  if (asked != null && Time.realtimeSinceStartup - askedAt > 10f) { query?.Cancel(); AskDownload(new Dictionary<ulong, (string title, ulong subscribers)>()); }
   var button = new Rect(rect.xMax - 330f, rect.yMax - 40f, 330f, 40f);
   if (Blocked) {
    GUI.color = CoopUi.Warn; Widgets.Label(new Rect(rect.x, rect.yMax - 36f, rect.width - 340f, 36f), CoopUi.T("ModSync.Blocked")); GUI.color = Color.white;
@@ -328,7 +336,7 @@ internal sealed class Dialog_ModSync : Window {
    Header(CoopUi.T("ModSync.DifferentHeader", diff.Different.Count), CoopUi.Warn);
    foreach (var (h, m) in diff.Different) {
     string versions = h.Version.Length > 0 || m.Version.Length > 0 ? CoopUi.T("ModSync.Versions", Or(h.Version), Or(m.Version)) + " " : "";
-    string note = h.Workshop != 0 && Steam ? CoopUi.T("ModSync.WillUpdate") + " " + WorkshopPage(h.Workshop) : CoopUi.T("ModSync.NeedSameFiles");
+    string note = Steam && MayUpdate(h) ? CoopUi.T("ModSync.WillUpdate") + " " + WorkshopPage(h.Workshop) : CoopUi.T("ModSync.NeedSameFiles");
     Line(Label(h), versions + note);
    }
   }
@@ -369,9 +377,50 @@ internal sealed class Dialog_ModSync : Window {
 
  /// <summary>A mod is a program, and the host chooses which ones are downloaded: the player sees each page first.</summary>
  void ConfirmApply() {
-  var fetched = !Steam ? new List<ModEntry>() : diff.Missing.Where(e => FixFor(e) == Fix.Download).Concat(diff.Different.Select(d => d.Item1).Where(h => h.Workshop != 0)).ToList();
+  var fetched = Fetched.ToList();
   if (fetched.Count == 0) { ConfirmSettings(); return; }
-  string list = string.Join("\n", fetched.Select(e => Label(e) + " — " + WorkshopPage(e.Workshop)));
+  Describe(fetched);
+ }
+
+ // What Steam itself says about the items, asked before the player agrees: the names in the list are the host's.
+ CallResult<SteamUGCQueryCompleted_t>? query;
+ List<ModEntry>? asked;
+ float askedAt;
+
+ void Describe(List<ModEntry> fetched) {
+  if (asked != null) return;
+  asked = fetched; askedAt = Time.realtimeSinceStartup;
+  try {
+   var ids = fetched.Select(e => new PublishedFileId_t(e.Workshop)).Distinct().Take(50).ToArray();
+   var handle = SteamUGC.CreateQueryUGCDetailsRequest(ids, (uint)ids.Length);
+   query = CallResult<SteamUGCQueryCompleted_t>.Create((result, failed) => {
+    var found = new Dictionary<ulong, (string title, ulong subscribers)>();
+    if (!failed && result.m_eResult == EResult.k_EResultOK)
+     for (uint i = 0; i < result.m_unNumResultsReturned; i++) {
+      if (!SteamUGC.GetQueryUGCResult(result.m_handle, i, out var d) || d.m_eResult != EResult.k_EResultOK) continue;
+      SteamUGC.GetQueryUGCStatistic(result.m_handle, i, EItemStatistic.k_EItemStatistic_NumUniqueSubscriptions, out ulong subscribers);
+      found[d.m_nPublishedFileId.m_PublishedFileId] = (d.m_rgchTitle, subscribers);
+     }
+    SteamUGC.ReleaseQueryUGCRequest(result.m_handle);
+    AskDownload(found);
+   });
+   query.Set(SteamUGC.SendQueryUGCRequest(handle));
+  } catch (Exception e) {
+   Log.Warning("[RimCoop] Could not ask Steam about the items: " + e.Message);
+   AskDownload(new Dictionary<ulong, (string title, ulong subscribers)>());
+  }
+ }
+
+ void AskDownload(Dictionary<ulong, (string title, ulong subscribers)> found) {
+  var fetched = asked;
+  if (fetched == null || !Find.WindowStack.IsOpen(this)) return;
+  asked = null;
+  string list = string.Join("\n", fetched.Select(e => {
+   if (!found.TryGetValue(e.Workshop, out var item)) return CoopUi.T("ModSync.ItemUnknown", Label(e)) + " — " + WorkshopPage(e.Workshop);
+   string title = CoopChat.Clean(item.title);
+   string line = CoopUi.T("ModSync.ItemKnown", title, item.subscribers.ToString()) + " — " + WorkshopPage(e.Workshop);
+   return string.Equals(title.Trim(), Label(e).Trim(), StringComparison.OrdinalIgnoreCase) ? line : line + " " + CoopUi.T("ModSync.ItemHostName", Label(e));
+  }));
   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.DownloadConfirm", list), ConfirmSettings, true));
  }
 
@@ -389,8 +438,7 @@ internal sealed class Dialog_ModSync : Window {
   problem = "";
   downloads.Clear();
   if (Steam) {
-   foreach (var e in diff.Missing) if (FixFor(e) == Fix.Download) downloads.Add(e.Workshop);
-   foreach (var (h, _) in diff.Different) if (h.Workshop != 0) downloads.Add(h.Workshop);
+   foreach (var e in Fetched) downloads.Add(e.Workshop);
   }
   try {
    foreach (var id in downloads.Distinct()) {
@@ -427,6 +475,15 @@ internal sealed class Dialog_ModSync : Window {
   try {
    try { HarmonyLib.AccessTools.Method(typeof(WorkshopItems), "RebuildItemsList")?.Invoke(null, null); } catch { }
    ModLister.RebuildModList();
+   // A downloaded item must hold the mod the host named, not another one under its name.
+   var wanted = diff.Missing.Concat(diff.Different.Select(d => d.Item1)).Where(e => downloads.Contains(e.Workshop)).ToList();
+   var wrong = wanted.Where(e => !ModLister.AllInstalledMods.Any(m => m.OnSteamWorkshop && ItemOf(m) == e.Workshop && ModListDiff.Normalize(m.PackageId) == ModListDiff.Normalize(e.Id))).ToList();
+   if (wrong.Count > 0) {
+    phase = Phase.Review;
+    problem = CoopUi.T("ModSync.WrongItem", string.Join(", ", wrong.Select(Label)));
+    Log.Warning("[RimCoop] The downloaded Workshop items are not the mods the host named, nothing was changed: " + string.Join(", ", wrong.Select(e => e.Id + " " + WorkshopPage(e.Workshop))));
+    return;
+   }
    var ids = new List<string>();
    var missing = new List<string>();
    foreach (var e in host.Mods) {

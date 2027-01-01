@@ -40,6 +40,8 @@ public static class ModSettingsSync {
   var digest = SecretSettings.Digest(bytes);
   if (hostFile.Hash.Length != 12 || digest == null || !digest.StartsWith(hostFile.Hash, StringComparison.OrdinalIgnoreCase))
    throw new InvalidDataException("Host settings checksum mismatch for " + hostFile.Key);
+  // Another player's file may carry keys or server addresses (the host does not have to cut them): never take them.
+  bytes = SecretSettings.Strip(bytes) ?? throw new InvalidDataException("Host settings hold a key and cannot be read: " + hostFile.Key);
   if (File.Exists(path)) {
    var own = File.ReadAllBytes(path);
    bytes = SecretSettings.KeepOwn(bytes, own);
