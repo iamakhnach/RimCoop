@@ -10,7 +10,7 @@
 
 | Как хотите играть | Что понадобится каждому |
 | --- | --- |
-| Вместе, с базовой игрой и любыми официальными дополнениями | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) и [RimCoop](https://steamcommunity.com/sharedfiles/filedetails/?id=3829088998) |
+| Вместе, с базовой игрой и любыми официальными дополнениями | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) и [RimCoop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867942622) |
 | Вместе, со сторонними модами | Добавьте [RimCoop Connector](https://steamcommunity.com/sharedfiles/filedetails/?id=3854182247) той же версии, что и RimCoop. [Как проверить свою сборку](RimCoopConnector/README.md) |
 | В одиночку, с новым меню модов | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) и [Mod Window Redux](https://steamcommunity.com/sharedfiles/filedetails/?id=3857541233). [Это меню уже входит в RimCoop](ModWindowRedux/README.md) |
 

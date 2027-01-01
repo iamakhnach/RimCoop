@@ -10,7 +10,7 @@
 
 | How you play | What to install |
 | --- | --- |
-| Co-op with the base game and optional DLC | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [RimCoop](https://steamcommunity.com/sharedfiles/filedetails/?id=3829088998) |
+| Co-op with the base game and optional DLC | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [RimCoop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867942622) |
 | Co-op with other mods | Add [RimCoop Connector](https://steamcommunity.com/sharedfiles/filedetails/?id=3854182247). Its version must match RimCoop. Some mods have limited support. |
 | Single player with the redesigned Mods menu | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Mod Window Redux](https://steamcommunity.com/sharedfiles/filedetails/?id=3857541233). RimCoop already includes this menu. |
 
