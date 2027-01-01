@@ -20,17 +20,50 @@ body:
       description: "Кто отдал приказ, какое окно было открыто, повторяется ли проблема при тех же действиях?"
     validations:
       required: false
-  - type: textarea
-    id: setup
+  - type: input
+    id: versions
     attributes:
-      label: "Какая у вас сборка?"
-      description: "Укажите версии RimWorld, RimCoop и Connector, дополнения, число игроков и способ входа."
+      label: "Версии"
+      description: "RimWorld (внизу главного меню), RimCoop и Connector. Например: 1.7.5041, 0.105.0, 0.105.0."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Системы игроков"
+      description: "Можно выбрать несколько."
+      multiple: true
+      options:
+        - "Windows"
+        - "macOS"
+        - "Linux"
+    validations:
+      required: false
+  - type: input
+    id: dlc
+    attributes:
+      label: "Дополнения"
+      description: "Royalty, Ideology, Biotech, Anomaly, Odyssey или «нет»."
+    validations:
+      required: false
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Список модов"
+      description: "Если приложен журнал RimCoop, список уже есть в нём. Иначе: «Моды» → «Действия» → «Все показанные включённые» → «Скопировать список»."
+    validations:
+      required: false
+  - type: input
+    id: players
+    attributes:
+      label: "Игроки и способ входа"
+      description: "Сколько игроков, через Steam, по адресу или RimCoop Link."
     validations:
       required: false
   - type: textarea
     id: logs
     attributes:
-      label: "Записи за эту партию"
-      description: "Если есть возможность, приложите очищенные от личных данных фрагменты журналов хоста и гостя. Папка открывается из раздела «Управление и помощь» в гайде RimCoop."
+      label: "Журналы за эту партию"
+      description: "Перетащите сюда самый новый файл RimCoop *.log от хоста и от гостя (кнопка «Открыть папку журналов» в настройках мода). Если игра падает, приложите и Player.log. Сначала удалите адреса, коды и личные данные."
     validations:
       required: false

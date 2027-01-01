@@ -19,17 +19,50 @@ body:
       description: "Describe what the host and guest did and what each player saw. For a mod conflict, include the Workshop link."
     validations:
       required: false
-  - type: textarea
-    id: setup
+  - type: input
+    id: versions
     attributes:
-      label: "Game and mod versions"
-      description: "If known, include your RimWorld build, mod versions, DLC, operating system and how you connected."
+      label: "Versions"
+      description: "RimWorld (bottom of the main menu), RimCoop and Connector. For example: 1.7.5041, 0.105.0, 0.105.0."
+    validations:
+      required: false
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Operating systems of the players"
+      description: "Select all that apply."
+      multiple: true
+      options:
+        - "Windows"
+        - "macOS"
+        - "Linux"
+    validations:
+      required: false
+  - type: input
+    id: dlc
+    attributes:
+      label: "DLC"
+      description: "Royalty, Ideology, Biotech, Anomaly, Odyssey or none."
+    validations:
+      required: false
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Mod list"
+      description: "A RimCoop log already contains it. Otherwise: Mods → Actions → All shown enabled mods → Copy list."
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs of that session"
+      description: "Drag in the newest RimCoop *.log from the host and the guest (the Open log folder button in the mod settings). If the game crashes, add Player.log too. Remove addresses, codes and personal details first."
     validations:
       required: false
   - type: textarea
     id: details
     attributes:
       label: "Optional details"
-      description: "Include a screenshot or a short log excerpt with personal details removed."
+      description: "A screenshot or the error text with personal details removed."
     validations:
       required: false

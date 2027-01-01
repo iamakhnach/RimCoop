@@ -24,7 +24,14 @@ body:
     id: setup
     attributes:
       label: "Версии и настройки"
-      description: "Если знаете, укажите версии игры, RimCoop, Connector и стороннего мода. Что говорит подсказка о совместимости?"
+      description: "Версии игры, RimCoop, Connector и стороннего мода, система, дополнения. Что говорит подсказка о совместимости?"
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Журналы за эту партию"
+      description: "Перетащите сюда самый новый файл RimCoop *.log от хоста и от гостя (кнопка «Открыть папку журналов» в настройках мода). Если игра падает, приложите и Player.log. Сначала удалите адреса, коды и личные данные."
     validations:
       required: false
   - type: textarea

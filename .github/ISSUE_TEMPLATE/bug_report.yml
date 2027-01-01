@@ -20,11 +20,44 @@ body:
       description: "Укажите, кто создавал игру, как подключался гость и на каком шаге возникла проблема."
     validations:
       required: false
-  - type: textarea
-    id: setup
+  - type: input
+    id: versions
     attributes:
-      label: "Игра и моды"
-      description: "Если знаете, укажите версию RimWorld, название и версию мода, систему и активные дополнения."
+      label: "Версии"
+      description: "RimWorld (внизу главного меню), RimCoop и Connector. Например: 1.7.5041, 0.105.0, 0.105.0."
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: "Системы игроков"
+      description: "Можно выбрать несколько."
+      multiple: true
+      options:
+        - "Windows"
+        - "macOS"
+        - "Linux"
+    validations:
+      required: false
+  - type: input
+    id: dlc
+    attributes:
+      label: "Дополнения"
+      description: "Royalty, Ideology, Biotech, Anomaly, Odyssey или «нет»."
+    validations:
+      required: false
+  - type: textarea
+    id: mods
+    attributes:
+      label: "Список модов"
+      description: "Если приложен журнал RimCoop, список уже есть в нём. Иначе: «Моды» → «Действия» → «Все показанные включённые» → «Скопировать список»."
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Журналы за эту партию"
+      description: "Перетащите сюда самый новый файл RimCoop *.log от хоста и от гостя (кнопка «Открыть папку журналов» в настройках мода). Если игра падает, приложите и Player.log. Сначала удалите адреса, коды и личные данные."
     validations:
       required: false
   - type: textarea

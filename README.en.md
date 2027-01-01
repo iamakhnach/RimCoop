@@ -39,6 +39,8 @@ RimCoop is experimental. Windows, groups of three or more and gravship landings 
 
 [Report a problem or suggest an improvement](https://github.com/iamakhnach/RimCoop/issues/new/choose). Include what happened and whether you were hosting or joining. Remove addresses, room codes, invitations and personal details from anything you share.
 
+**Logs:** press **Open log folder** in the RimCoop settings and attach the newest `RimCoop *.log` from the host and the guest. It includes the mod list. On a Mac the folder is `~/Library/Application Support/RimWorld/RimCoop/Logs`. If the game crashes, also attach `Player.log` from `~/Library/Application Support/Ludeon Studios/RimWorld by Ludeon Studios/Logs`.
+
 ## License
 
 You may modify RimCoop and publish mods based on it if you visibly credit the author: “Based on RimCoop by STICKEERS” with a link to this repository. The rights to the original stay with STICKEERS. See [LICENSE](LICENSE).
