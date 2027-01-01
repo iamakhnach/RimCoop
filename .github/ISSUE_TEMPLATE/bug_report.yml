@@ -1,0 +1,36 @@
+name: "Ошибка или вопрос"
+description: "Не получается начать игру, войти к другу или воспользоваться функцией мода"
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Сообщение будет видно всем. Уберите из текста, журналов и снимков экрана адреса, приглашения, коды комнат и личные данные."
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Что случилось или с чем нужна помощь?"
+      description: "Например, друг видит лобби, но после входа снова попадает в главное меню."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Что вы делали перед этим?"
+      description: "Укажите, кто создавал игру, как подключался гость и на каком шаге возникла проблема."
+    validations:
+      required: false
+  - type: textarea
+    id: setup
+    attributes:
+      label: "Игра и моды"
+      description: "Если знаете, укажите версию RimWorld, название и версию мода, систему и активные дополнения."
+    validations:
+      required: false
+  - type: textarea
+    id: details
+    attributes:
+      label: "Сообщение об ошибке или снимок экрана"
+      description: "Можно вставить текст ошибки или приложить снимок без личных данных."
+    validations:
+      required: false

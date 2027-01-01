@@ -1,0 +1,36 @@
+name: "У игроков разошлись события"
+description: "Игроки видят разное или игра постоянно перезагружает колонию"
+title: "[DESYNC] "
+labels: ["desync"]
+body:
+  - type: markdown
+    attributes:
+      value: "Сообщение будет видно всем. Уберите из текста, журналов и снимков экрана адреса, приглашения, коды комнат и личные данные."
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Что заметили игроки?"
+      description: "Например, у хоста поселенец пошёл на работу, а у гостя остался стоять. Укажите, помогла ли перезагрузка колонии."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Что произошло перед этим?"
+      description: "Кто отдал приказ, какое окно было открыто, повторяется ли проблема при тех же действиях?"
+    validations:
+      required: false
+  - type: textarea
+    id: setup
+    attributes:
+      label: "Какая у вас сборка?"
+      description: "Укажите версии RimWorld, RimCoop и Connector, дополнения, число игроков и способ входа."
+    validations:
+      required: false
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Записи за эту партию"
+      description: "Если есть возможность, приложите очищенные от личных данных фрагменты журналов хоста и гостя. Папка открывается из раздела «Управление и помощь» в гайде RimCoop."
+    validations:
+      required: false

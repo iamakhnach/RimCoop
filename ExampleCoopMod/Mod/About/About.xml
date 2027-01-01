@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>Co-op example (Multiplayer API)</name>
+  <author>STICKEERS</author>
+  <packageId>stickeers.coopexample</packageId>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <description>This example adds a “Co-op example” tab to the bottom bar. Leave it disabled for regular games. RimCoop and RimCoop Connector work without it.
+
+Учебный пример добавляет вкладку в нижнюю панель. Для обычной игры оставьте его выключенным. RimCoop и RimCoop Connector работают без него.</description>
+</ModMetaData>

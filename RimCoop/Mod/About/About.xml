@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimCoop</name>
+  <author>STICKEERS</author>
+  <packageId>stickeers.rimcoop</packageId>
+  <modVersion>0.105.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependenciesByVersion>
+    <v1.7>
+      <li>
+        <packageId>brrainz.harmony</packageId>
+        <displayName>Harmony</displayName>
+        <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+        <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+      </li>
+    </v1.7>
+  </modDependenciesByVersion>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+  </loadAfter>
+  <forceLoadAfter>
+    <li>Ludeon.RimWorld</li>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>Ludeon.RimWorld.Odyssey</li>
+  </forceLoadAfter>
+  <description>Run one RimWorld 1.7 colony with friends. Build, trade and defend it together. Each player controls their own camera. Press Enter to chat and Alt + left-click to mark a spot.
+
+Load Harmony before Core, then your DLC and RimCoop. For other mods, add the matching version of RimCoop Connector immediately after RimCoop. Everyone needs the same game build, language, active DLC, mods, load order and settings.
+
+Host a game from Co-op → Host a game → Open lobby. Guests can accept a Steam invitation or use Join a friend. Only share direct invitations privately with people you trust.
+
+Experimental. Back up your save first. Some mod actions are limited. Steam Deck is unsupported.
+
+Управляйте одной колонией в RimWorld 1.7 вместе с друзьями. Стройте, торгуйте и отражайте набеги. У каждого игрока своя камера. Нажмите Enter для чата или зажмите Alt и щёлкните левой кнопкой мыши, чтобы поставить метку.
+
+Включите Harmony перед Core, затем дополнения и RimCoop. Для сторонних модов сразу после RimCoop добавьте RimCoop Connector той же версии. Сверьте с друзьями версию игры, язык, активные дополнения, моды, их порядок и настройки.
+
+Хост выбирает «Кооператив» → «Создать игру» → «Открыть лобби». Гости принимают приглашение в Steam или выбирают «Подключиться». Приглашение с адресом и кодом комнаты отправляйте только друзьям в личных сообщениях.
+
+Мод экспериментальный. Сделайте копию сохранения перед игрой. Часть действий сторонних модов ограничена. Steam Deck пока не поддерживается.
+
+https://github.com/iamakhnach/RimCoop</description>
+</ModMetaData>

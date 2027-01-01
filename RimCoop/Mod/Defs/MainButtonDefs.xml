@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The co-op tab in the bottom bar; visible only during a co-op session (MainButtonWorker_Coop). -->
+  <MainButtonDef>
+    <defName>RimCoop_Coop</defName>
+    <label>co-op</label>
+    <description>Who is playing, the invitation for friends and what guests may do.</description>
+    <tabWindowClass>RimCoop.MainTabWindow_Coop</tabWindowClass>
+    <workerClass>RimCoop.MainButtonWorker_Coop</workerClass>
+    <order>95</order>
+  </MainButtonDef>
+</Defs>

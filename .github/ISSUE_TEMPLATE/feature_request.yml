@@ -1,0 +1,22 @@
+name: "Предложить улучшение"
+description: "Расскажите, чего вам не хватает во время игры"
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: "Сообщение будет видно всем. Уберите из текста, журналов и снимков экрана адреса, приглашения, коды комнат и личные данные."
+  - type: textarea
+    id: idea
+    attributes:
+      label: "Что вы хотите упростить или добавить?"
+      description: "Опишите ситуацию из вашей партии и желаемый результат."
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "Как это могло бы работать?"
+      description: "Например, какой кнопки не хватает, где её искать и кто ей пользуется."
+    validations:
+      required: false

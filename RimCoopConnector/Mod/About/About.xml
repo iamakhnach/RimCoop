@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimCoop Connector</name>
+  <author>STICKEERS</author>
+  <packageId>stickeers.rimcoop.connector</packageId>
+  <modVersion>0.105.0</modVersion>
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+  <modDependenciesByVersion>
+    <v1.7>
+      <li>
+        <packageId>brrainz.harmony</packageId>
+        <displayName>Harmony</displayName>
+        <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+        <downloadUrl>https://github.com/pardeike/HarmonyRimWorld/releases/latest</downloadUrl>
+      </li>
+      <li>
+        <packageId>stickeers.rimcoop</packageId>
+        <displayName>RimCoop</displayName>
+        <steamWorkshopUrl>steam://url/CommunityFilePage/3829088998</steamWorkshopUrl>
+        <downloadUrl>https://github.com/iamakhnach/RimCoop</downloadUrl>
+      </li>
+    </v1.7>
+  </modDependenciesByVersion>
+  <loadAfter>
+    <li>brrainz.harmony</li>
+    <li>stickeers.rimcoop</li>
+  </loadAfter>
+  <forceLoadAfter>
+    <li>Ludeon.RimWorld</li>
+    <li>Ludeon.RimWorld.Royalty</li>
+    <li>Ludeon.RimWorld.Ideology</li>
+    <li>Ludeon.RimWorld.Biotech</li>
+    <li>Ludeon.RimWorld.Anomaly</li>
+    <li>Ludeon.RimWorld.Odyssey</li>
+    <li>stickeers.rimcoop</li>
+    <li>stickeers.rimcoop_steam</li>
+  </forceLoadAfter>
+  <description>Use RimCoop Connector when you play RimCoop with other mods. With just the base game and official DLC, Harmony and RimCoop are enough.
+
+Everyone must load Connector immediately after RimCoop. Make sure both have the same version. Check the compatibility notes in Mods and try your mod list on a new colony first. Some actions may be limited to the host or unavailable in co-op.
+
+RimCoop Connector нужен для совместной игры со сторонними модами. Для базовой игры и официальных дополнений достаточно Harmony и RimCoop.
+
+Все игроки должны поставить Connector сразу после RimCoop. Версии обоих модов должны совпадать. Посмотрите подсказки о совместимости в меню «Моды» и проверьте сборку на новой колонии. Некоторые действия доступны только хосту или пока недоступны в кооперативе.
+
+https://github.com/iamakhnach/RimCoop/issues/new/choose</description>
+</ModMetaData>

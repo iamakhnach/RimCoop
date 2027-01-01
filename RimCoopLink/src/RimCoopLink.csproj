@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- Compiled against the game's own libraries, like RimCoop. -->
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>RimCoopLink</AssemblyName><Nullable>enable</Nullable><NoStdLib>true</NoStdLib>
+<!-- The game's System libraries are the builds for this system; the game loads its own on each. -->
+<NoWarn>$(NoWarn);CA1416</NoWarn><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+<RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
+<ItemGroup>
+  <Reference Include="$(RimWorldManaged)/System*.dll" Private="false"/>
+  <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="UnityStubs"><HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith"><HintPath>$(RimWorldManaged)/Waylith.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.UnityCompat"><HintPath>$(RimWorldManaged)/Waylith.UnityCompat.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.Windowing"><HintPath>$(RimWorldManaged)/Waylith.Windowing.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="mscorlib"><HintPath>$(RimWorldManaged)/mscorlib.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup>
+<Target Name="PackageMod" AfterTargets="Build"><Copy SourceFiles="$(TargetDir)RimCoopLink.dll" DestinationFolder="../Mod/Assemblies"/></Target>
+<!-- RimCoop's own types start and join games; Harmony comes from the Harmony mod at run time. -->
+<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/>
+  <ProjectReference Include="../../RimCoop/src/RimCoop.Mod/RimCoop.Mod.csproj" Private="false"/></ItemGroup>
+</Project>

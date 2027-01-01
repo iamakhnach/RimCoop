@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoopLink.Intro>Play RimCoop without a public IP or Steam, over Tailscale. The connection lasts while the game is open.</RimCoopLink.Intro>
+  <RimCoopLink.Open>Open RimCoop Link</RimCoopLink.Open>
+  <RimCoopLink.SwitchToGuest>I am joining a friend</RimCoopLink.SwitchToGuest>
+  <RimCoopLink.SwitchToHost>I am the host</RimCoopLink.SwitchToHost>
+  <RimCoopLink.GuestTitle>Paste the host's invite code. RimCoop connects by itself; the room code is inside.</RimCoopLink.GuestTitle>
+  <RimCoopLink.PasteCode>Paste from the clipboard</RimCoopLink.PasteCode>
+  <RimCoopLink.Join>Connect</RimCoopLink.Join>
+  <RimCoopLink.HostTitle>You host: the world stays with you, friends join with the invite code.</RimCoopLink.HostTitle>
+  <RimCoopLink.KeySaved>A Tailscale key is saved on this computer (days ago: {0}).</RimCoopLink.KeySaved>
+  <RimCoopLink.KeyMissing>No key yet. Create an auth key following the guide, copy it and press "Paste the key".</RimCoopLink.KeyMissing>
+  <RimCoopLink.KeyOld>The key soon stops letting new guests in (90 days at most). Create a new one.</RimCoopLink.KeyOld>
+  <RimCoopLink.PasteKey>Paste the key from the clipboard</RimCoopLink.PasteKey>
+  <RimCoopLink.Guide>Open the guide</RimCoopLink.Guide>
+  <RimCoopLink.Port>RimCoop port</RimCoopLink.Port>
+  <RimCoopLink.NewRoom>Change the room code</RimCoopLink.NewRoom>
+  <RimCoopLink.NewRoomDone>Room code changed: send your friends a new invite code.</RimCoopLink.NewRoomDone>
+  <RimCoopLink.Host>Host a game for friends</RimCoopLink.Host>
+  <RimCoopLink.HostColony>Open this colony to friends</RimCoopLink.HostColony>
+  <RimCoopLink.Connecting>Joining the Tailscale network, this may take up to a minute and a half…</RimCoopLink.Connecting>
+  <RimCoopLink.HostReady>Ready. Send your friend the invite code. It holds the key: send it privately.</RimCoopLink.HostReady>
+  <RimCoopLink.Guests>Guest connections now: {0}</RimCoopLink.Guests>
+  <RimCoopLink.CopyCode>Copy the invite code</RimCoopLink.CopyCode>
+  <RimCoopLink.Copied>Copied</RimCoopLink.Copied>
+  <RimCoopLink.Lobby>To RimCoop's lobby</RimCoopLink.Lobby>
+  <RimCoopLink.Looking>Looking for the host…</RimCoopLink.Looking>
+  <RimCoopLink.HostOffline>The host does not answer. Check that their game and RimCoop Link are open.</RimCoopLink.HostOffline>
+  <RimCoopLink.OnlineDirect>Host online, direct connection, {0} ms.</RimCoopLink.OnlineDirect>
+  <RimCoopLink.OnlineRelay>Host online through Tailscale's relay, {0} ms. The game may stutter.</RimCoopLink.OnlineRelay>
+  <RimCoopLink.Stop>Disconnect</RimCoopLink.Stop>
+  <RimCoopLink.Forget>Forget the key and codes on this computer</RimCoopLink.Forget>
+  <RimCoopLink.ForgetConfirm>Delete the saved key, invite code and Tailscale sign-in data on this computer?</RimCoopLink.ForgetConfirm>
+  <RimCoopLink.CopyLog>Copy details for troubleshooting</RimCoopLink.CopyLog>
+  <RimCoopLink.BadPort>The port must be a number from 1024 to 65535.</RimCoopLink.BadPort>
+  <RimCoopLink.NoKey>Paste a Tailscale key first.</RimCoopLink.NoKey>
+  <RimCoopLink.NoCode>Paste an invite code first.</RimCoopLink.NoCode>
+  <RimCoopLink.NotKey>The clipboard holds no key: it starts with tskey-auth-.</RimCoopLink.NotKey>
+  <RimCoopLink.AlreadyHosting>You are already hosting in RimCoop. Stop it there and press again.</RimCoopLink.AlreadyHosting>
+  <RimCoopLink.AlreadyJoined>You are already in someone's game. Leave it first.</RimCoopLink.AlreadyJoined>
+  <RimCoopLink.FromMenu>Join from the main menu.</RimCoopLink.FromMenu>
+  <RimCoopLink.Failed>That failed. If the helper does not start, check whether an antivirus or the system blocked it.</RimCoopLink.Failed>
+  <RimCoopLink.Error.not_invite>This is not a RimCoop Link invite code.</RimCoopLink.Error.not_invite>
+  <RimCoopLink.Error.damaged>The invite code is damaged: copy all of it.</RimCoopLink.Error.damaged>
+  <RimCoopLink.Error.bad_key>This is not an auth key: it starts with tskey-auth-.</RimCoopLink.Error.bad_key>
+  <RimCoopLink.Error.bad_host>The code has no host address. Ask the host for a new one.</RimCoopLink.Error.bad_host>
+  <RimCoopLink.Error.bad_room>The code has a wrong room code. Ask the host for a new one.</RimCoopLink.Error.bad_room>
+  <RimCoopLink.Error.login>Tailscale refused the key: it may have expired or been revoked. The host has to create a new one.</RimCoopLink.Error.login>
+  <RimCoopLink.Error.login_timeout>Tailscale did not answer in time. Check the internet; some countries block Tailscale.</RimCoopLink.Error.login_timeout>
+  <RimCoopLink.Error.port>The port is taken by another program.</RimCoopLink.Error.port>
+  <RimCoopLink.Error.files>Could not write the sign-in data to disk.</RimCoopLink.Error.files>
+  <RimCoopLink.Error.internal>The helper failed:</RimCoopLink.Error.internal>
+</LanguageData>

@@ -1,0 +1,36 @@
+name: "Проблема со сторонним модом"
+description: "Что-то не работает с другим модом или вы хотите предложить его поддержку"
+title: "[MOD] "
+labels: ["mod-compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: "Сообщение будет видно всем. Уберите из текста, журналов и снимков экрана адреса, приглашения, коды комнат и личные данные."
+  - type: textarea
+    id: mod
+    attributes:
+      label: "Название мода и ссылка на него"
+      description: "Если мод есть в Мастерской Steam, добавьте ссылку на его страницу."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Что вы хотите сделать в совместной игре?"
+      description: "Укажите, что происходит у хоста и гостя. Если нужна поддержка мода, опишите важную для вас функцию."
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: "Версии и настройки"
+      description: "Если знаете, укажите версии игры, RimCoop, Connector и стороннего мода. Что говорит подсказка о совместимости?"
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Как повторить проблему?"
+      description: "Опишите действия или приложите снимок окна. Для запроса поддержки можно пропустить."
+    validations:
+      required: false

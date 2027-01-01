@@ -1,0 +1,34 @@
+# Build output
+**/bin/
+**/obj/
+# Собранные файлы мода: их делает RimCoop/tools/build-and-install.sh
+**/Mod/Assemblies/*.dll
+
+# Старые снимки проекта (копии перед правками), в истории git они не нужны
+backup/
+
+# IDE / OS
+*.user
+.vs/
+.idea/
+.DS_Store
+
+# Тесты, рабочие заметки и инструменты разработки лежат только на машине автора
+.claude/
+RimCoop/tests/
+RimCoop/qa/
+RimCoop/*.command
+RimCoop/tools/*
+!RimCoop/tools/build-and-install.sh
+RimCoop/docs/*
+!RimCoop/docs/BUILD.md
+!RimCoop/docs/CHANGELOG.md
+!RimCoop/docs/DEVMODE.md
+!RimCoop/docs/LOCKSTEP.md
+!RimCoop/docs/MOD-WINDOW.md
+!RimCoop/docs/MODS.md
+!RimCoop/docs/REFERENCE.md
+!RimCoop/docs/art/
+RimCoop/docs/art/*
+!RimCoop/docs/art/cover.png
+*_test.go

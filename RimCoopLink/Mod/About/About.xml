@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <name>RimCoop Link</name>
+  <author>STICKEERS</author>
+  <packageId>stickeers.rimcoop.link</packageId>
+  <modVersion>0.2.0</modVersion>
+  <supportedVersions><li>1.7</li></supportedVersions>
+  <modDependenciesByVersion>
+    <v1.7>
+      <li><packageId>stickeers.rimcoop</packageId><displayName>RimCoop</displayName><downloadUrl>https://github.com/iamakhnach/RimCoop</downloadUrl></li>
+    </v1.7>
+  </modDependenciesByVersion>
+  <loadAfter><li>stickeers.rimcoop</li><li>stickeers.rimcoop.connector</li></loadAfter>
+  <description>Experimental. Play RimCoop without a public IP or Steam, over Tailscale. Press RimCoop Link in the main menu: the host pastes a Tailscale key, the friend pastes an invite code. Everyone needs the same build of RimCoop and RimCoop Link. Includes a separate helper program that uses Tailscale's tsnet. Not affiliated with Tailscale.
+
+Экспериментальный. Игра в RimCoop без белого IP и без Steam, через Tailscale. Нажмите RimCoop Link в главном меню: хост вставляет ключ Tailscale, друг вставляет код приглашения. У всех должна быть одна сборка RimCoop и RimCoop Link. Внутри отдельная программа-помощник на tsnet. Не связан с компанией Tailscale.</description>
+</ModMetaData>

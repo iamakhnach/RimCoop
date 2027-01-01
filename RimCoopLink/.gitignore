@@ -1,0 +1,5 @@
+# Собирает build.sh
+Mod/Helper/
+Mod/Licenses/
+Mod/LICENSE.txt
+dist/

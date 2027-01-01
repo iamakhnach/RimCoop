@@ -1,0 +1,49 @@
+RimCoop · RimWorld 1.7 · STICKEERS
+
+РУССКИЙ
+
+1. Установите Harmony и RimCoop из Мастерской Steam или используйте готовую сборку.
+   При ручной установке проверьте, что в RimWorld/Mods/RimCoop (на Mac —
+   RimWorld.app/Mods/RimCoop) лежат папки
+   About, Assemblies и Languages. При обновлении замените старую папку целиком.
+   Оставьте одну копию каждого мода. Архив исходников GitHub для установки не подходит.
+2. В меню «Моды» включите по порядку Harmony → Core → дополнения → RimCoop.
+   Для сторонних модов сразу после RimCoop добавьте RimCoop Connector той же версии.
+   Отключите другие моды сетевой игры. Перезапустите RimWorld.
+3. Сверьте с друзьями версию игры, язык, активные дополнения, версии модов,
+   их порядок и настройки. Перед первой игрой сделайте копию сохранения.
+4. Хост выбирает «Кооператив» → «Создать игру» → «Открыть лобби».
+   Начните новую колонию или загрузите копию сохранения.
+5. Гость принимает приглашение в Steam или в главном меню выбирает
+   «Кооператив» → «Подключиться» и находит друга в списке.
+
+По адресу играйте в доверенной локальной сети или через VPN. Игра не проверяет
+личность хоста. Хост выбирает «Скопировать приглашение» и отправляет его лично.
+Гость копирует сообщение и выбирает «Вставить приглашение» → «Подключиться».
+
+Мод экспериментальный. Некоторые действия сторонних модов могут быть недоступны.
+Помощь и сообщения об ошибках — https://github.com/iamakhnach/RimCoop
+
+ENGLISH
+
+1. Subscribe to Harmony and RimCoop on Steam Workshop or use a ready-to-play copy.
+   For a manual install, check that RimWorld/Mods/RimCoop (on Mac,
+   RimWorld.app/Mods/RimCoop) contains About,
+   Assemblies and Languages. Replace the entire old folder when updating.
+   Keep one copy of each mod. The GitHub source archive lacks the compiled mods.
+2. In Mods, load Harmony → Core → active DLC → RimCoop. For other mods, put
+   RimCoop Connector immediately after RimCoop. Both must have the same version.
+   Disable other multiplayer mods and restart RimWorld.
+3. Match your game build, language, active DLC, mod versions, order and settings.
+   Back up your save before your first session.
+4. Host — select Co-op → Host a game → Open lobby. Start a new colony or load
+   a copy of your save.
+5. Guest — accept a Steam invitation or select Co-op → Join a friend from the
+   main menu and choose the host.
+
+For direct connections, use a trusted LAN or VPN. The game does not verify
+the host's identity. The host selects Copy invitation and sends it privately.
+Guests copy the message and select Paste invitation → Join.
+
+RimCoop is experimental. Some actions in other mods may be unavailable.
+Help and feedback — https://github.com/iamakhnach/RimCoop/blob/main/README.en.md

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoopLink.Intro>Игра с RimCoop без белого IP и без Steam, через Tailscale. Связь работает, пока открыта игра.</RimCoopLink.Intro>
+  <RimCoopLink.Open>Открыть RimCoop Link</RimCoopLink.Open>
+  <RimCoopLink.SwitchToGuest>Я подключаюсь к другу</RimCoopLink.SwitchToGuest>
+  <RimCoopLink.SwitchToHost>Я хост</RimCoopLink.SwitchToHost>
+  <RimCoopLink.GuestTitle>Вставьте код приглашения от хоста. RimCoop подключится сам, код комнаты уже внутри.</RimCoopLink.GuestTitle>
+  <RimCoopLink.PasteCode>Вставить из буфера обмена</RimCoopLink.PasteCode>
+  <RimCoopLink.Join>Подключиться</RimCoopLink.Join>
+  <RimCoopLink.HostTitle>Вы хост: мир будет у вас, друзья войдут по коду приглашения.</RimCoopLink.HostTitle>
+  <RimCoopLink.KeySaved>Ключ Tailscale сохранён на этом компьютере (дней назад: {0}).</RimCoopLink.KeySaved>
+  <RimCoopLink.KeyMissing>Ключа нет. Создайте auth key по инструкции, скопируйте его и нажмите «Вставить ключ».</RimCoopLink.KeyMissing>
+  <RimCoopLink.KeyOld>Ключ скоро перестанет впускать новых гостей (срок не больше 90 дней). Создайте новый.</RimCoopLink.KeyOld>
+  <RimCoopLink.PasteKey>Вставить ключ из буфера обмена</RimCoopLink.PasteKey>
+  <RimCoopLink.Guide>Открыть инструкцию</RimCoopLink.Guide>
+  <RimCoopLink.Port>Порт RimCoop</RimCoopLink.Port>
+  <RimCoopLink.NewRoom>Сменить код комнаты</RimCoopLink.NewRoom>
+  <RimCoopLink.NewRoomDone>Код комнаты изменён: отправьте друзьям новый код приглашения.</RimCoopLink.NewRoomDone>
+  <RimCoopLink.Host>Создать игру для друзей</RimCoopLink.Host>
+  <RimCoopLink.HostColony>Открыть эту колонию друзьям</RimCoopLink.HostColony>
+  <RimCoopLink.Connecting>Вхожу в сеть Tailscale, это может занять до полутора минут…</RimCoopLink.Connecting>
+  <RimCoopLink.HostReady>Готово. Отправьте другу код приглашения. В нём ключ: только в личные сообщения.</RimCoopLink.HostReady>
+  <RimCoopLink.Guests>Соединений с гостями сейчас: {0}</RimCoopLink.Guests>
+  <RimCoopLink.CopyCode>Скопировать код приглашения</RimCoopLink.CopyCode>
+  <RimCoopLink.Copied>Скопировано</RimCoopLink.Copied>
+  <RimCoopLink.Lobby>К лобби RimCoop</RimCoopLink.Lobby>
+  <RimCoopLink.Looking>Ищу хоста…</RimCoopLink.Looking>
+  <RimCoopLink.HostOffline>Хост не отвечает. Проверьте, что у него открыты игра и RimCoop Link.</RimCoopLink.HostOffline>
+  <RimCoopLink.OnlineDirect>Хост на связи напрямую, задержка {0} мс.</RimCoopLink.OnlineDirect>
+  <RimCoopLink.OnlineRelay>Хост на связи через ретранслятор Tailscale, задержка {0} мс. Игра может идти с рывками.</RimCoopLink.OnlineRelay>
+  <RimCoopLink.Stop>Отключить</RimCoopLink.Stop>
+  <RimCoopLink.Forget>Забыть ключ и коды на этом компьютере</RimCoopLink.Forget>
+  <RimCoopLink.ForgetConfirm>Удалить сохранённые ключ, код приглашения и данные входа в Tailscale на этом компьютере?</RimCoopLink.ForgetConfirm>
+  <RimCoopLink.CopyLog>Скопировать сведения для разбора ошибки</RimCoopLink.CopyLog>
+  <RimCoopLink.BadPort>Порт должен быть числом от 1024 до 65535.</RimCoopLink.BadPort>
+  <RimCoopLink.NoKey>Сначала вставьте ключ Tailscale.</RimCoopLink.NoKey>
+  <RimCoopLink.NoCode>Сначала вставьте код приглашения.</RimCoopLink.NoCode>
+  <RimCoopLink.NotKey>В буфере обмена нет ключа: он начинается с tskey-auth-.</RimCoopLink.NotKey>
+  <RimCoopLink.AlreadyHosting>Вы уже держите игру в RimCoop. Остановите её там и нажмите ещё раз.</RimCoopLink.AlreadyHosting>
+  <RimCoopLink.AlreadyJoined>Вы уже подключены к чужой игре. Сначала выйдите из неё.</RimCoopLink.AlreadyJoined>
+  <RimCoopLink.FromMenu>Подключаться нужно из главного меню.</RimCoopLink.FromMenu>
+  <RimCoopLink.Failed>Не получилось. Если помощник не запускается, проверьте, не заблокировал ли его антивирус или защита системы.</RimCoopLink.Failed>
+  <RimCoopLink.Error.not_invite>Это не код приглашения RimCoop Link.</RimCoopLink.Error.not_invite>
+  <RimCoopLink.Error.damaged>Код приглашения повреждён: скопируйте его целиком.</RimCoopLink.Error.damaged>
+  <RimCoopLink.Error.bad_key>Это не auth key: он начинается с tskey-auth-.</RimCoopLink.Error.bad_key>
+  <RimCoopLink.Error.bad_host>В коде нет адреса хоста. Попросите у хоста новый код.</RimCoopLink.Error.bad_host>
+  <RimCoopLink.Error.bad_room>В коде неверный код комнаты. Попросите у хоста новый код.</RimCoopLink.Error.bad_room>
+  <RimCoopLink.Error.login>Tailscale не принял ключ: он мог истечь или быть отозван. Хосту нужно создать новый.</RimCoopLink.Error.login>
+  <RimCoopLink.Error.login_timeout>Tailscale не ответил вовремя. Проверьте интернет; в некоторых странах Tailscale заблокирован.</RimCoopLink.Error.login_timeout>
+  <RimCoopLink.Error.port>Порт занят другой программой.</RimCoopLink.Error.port>
+  <RimCoopLink.Error.files>Не удалось записать данные входа на диск.</RimCoopLink.Error.files>
+  <RimCoopLink.Error.internal>Ошибка помощника:</RimCoopLink.Error.internal>
+</LanguageData>

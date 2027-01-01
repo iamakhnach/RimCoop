@@ -1,0 +1,1715 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.WindowTitle>Co-op</RimCoop.WindowTitle>
+  <RimCoop.WindowSubtitle>Play one colony together with friends.</RimCoop.WindowSubtitle>
+  <RimCoop.TabHost>Host a game</RimCoop.TabHost>
+  <RimCoop.TabJoin>Join a friend</RimCoop.TabJoin>
+  <RimCoop.HostIntro>Open a lobby, then start a new colony or load a save. Friends join with your address and the room code while you set things up.</RimCoop.HostIntro>
+  <RimCoop.HostIntroInGame>Open this colony to friends. They join with your address and the room code and play the same colony with you.</RimCoop.HostIntroInGame>
+  <RimCoop.RoomCode>Room code</RimCoop.RoomCode>
+  <RimCoop.RoomCodeHint>A new player enters with this code (or you let them in yourself). If a stranger saw it, make a new one.</RimCoop.RoomCodeHint>
+  <RimCoop.NewCode>New code</RimCoop.NewCode>
+  <RimCoop.Port>Port</RimCoop.Port>
+  <RimCoop.PortHint>Usually 30503. Friends type the same port.</RimCoop.PortHint>
+  <RimCoop.YourAddress>Your address for friends on the same network:</RimCoop.YourAddress>
+  <RimCoop.NoAddress>No network connection found. Connect to Wi-Fi, a cable or a virtual LAN.</RimCoop.NoAddress>
+  <RimCoop.InternetHint>Playing over the internet? Use a virtual LAN (Radmin VPN, ZeroTier, Tailscale) and give friends its address. Better not open the port to the whole internet: the connection is encrypted, but the host's identity is not verified.</RimCoop.InternetHint>
+  <RimCoop.OpenLobby>Open lobby</RimCoop.OpenLobby>
+  <RimCoop.HostColony>Host this colony</RimCoop.HostColony>
+  <RimCoop.BadPort>The port must be a number from 1024 to 65535.</RimCoop.BadPort>
+  <RimCoop.JoinIntro>Ask the host for their address, port and room code. Stay in the main menu: the host's colony loads for you when the game starts.</RimCoop.JoinIntro>
+  <RimCoop.HostAddress>Host's address</RimCoop.HostAddress>
+  <RimCoop.SameModsHint>You and the host need the same RimWorld version, the same mods in the same order and the same RimCoop version.</RimCoop.SameModsHint>
+  <RimCoop.Join>Join</RimCoop.Join>
+  <RimCoop.Cancel>Cancel</RimCoop.Cancel>
+  <RimCoop.JoinFromMenu>To join a friend, return to the main menu first.</RimCoop.JoinFromMenu>
+  <RimCoop.NeedAddress>Type the host's address.</RimCoop.NeedAddress>
+  <RimCoop.NeedCode>The room code has 6 digits.</RimCoop.NeedCode>
+  <RimCoop.JoinPaste>Paste invitation</RimCoop.JoinPaste>
+  <RimCoop.JoinPasteTip>Copy the host's invitation (the "Copy invitation" button in their lobby, or any message with the address and code) and press this button: the address, port and code are filled in.</RimCoop.JoinPasteTip>
+  <RimCoop.JoinPasteNothing>There is no host address on the clipboard.</RimCoop.JoinPasteNothing>
+  <RimCoop.JoinPasted>Address, port and code taken from the invitation.</RimCoop.JoinPasted>
+  <RimCoop.JoinPastedNoCode>Address taken from the invitation; type the room code yourself.</RimCoop.JoinPastedNoCode>
+  <RimCoop.JoinRecent>Hosts you joined before</RimCoop.JoinRecent>
+  <RimCoop.JoinRecentUse>Use</RimCoop.JoinRecentUse>
+  <RimCoop.JoinRecentForget>Remove from the list</RimCoop.JoinRecentForget>
+  <RimCoop.JoinTo>Join {0}</RimCoop.JoinTo>
+  <RimCoop.JoinPortFromAddress>port {0} taken from the address</RimCoop.JoinPortFromAddress>
+  <RimCoop.JoinPortDefault>Reset to {0}</RimCoop.JoinPortDefault>
+  <RimCoop.JoinCheck>Check connection</RimCoop.JoinCheck>
+  <RimCoop.JoinCheckTip>Only checks whether the host's computer answers on this address and port. The room code and mods are checked when you join.</RimCoop.JoinCheckTip>
+  <RimCoop.JoinChecking>Checking {0}…</RimCoop.JoinChecking>
+  <RimCoop.JoinCheckOk>Host {0} answers — you can join.</RimCoop.JoinCheckOk>
+  <RimCoop.JoinCheckFail>No answer from {0}. Check that the host opened the lobby, the port is the same, you are on the same network or the same VPN (Radmin, ZeroTier, Tailscale), and the host's firewall lets RimWorld through.</RimCoop.JoinCheckFail>
+  <RimCoop.Addr.Bad>This does not look like an address (example: 192.168.1.5)</RimCoop.Addr.Bad>
+  <RimCoop.Addr.Self>This same computer</RimCoop.Addr.Self>
+  <RimCoop.Addr.Lan>Local network</RimCoop.Addr.Lan>
+  <RimCoop.Addr.Radmin>Radmin VPN</RimCoop.Addr.Radmin>
+  <RimCoop.Addr.Hamachi>Hamachi</RimCoop.Addr.Hamachi>
+  <RimCoop.Addr.Tailscale>Tailscale</RimCoop.Addr.Tailscale>
+  <RimCoop.Addr.Name>Computer name</RimCoop.Addr.Name>
+  <RimCoop.Addr.Steam>Steam</RimCoop.Addr.Steam>
+  <RimCoop.Addr.Other>Other network</RimCoop.Addr.Other>
+  <RimCoop.LobbyTitle>Lobby</RimCoop.LobbyTitle>
+  <RimCoop.LobbyHostSubtitle>Friends join now; start the colony when everyone is here.</RimCoop.LobbyHostSubtitle>
+  <RimCoop.LobbyGuestSubtitle>{0} is setting up the colony. It loads for you when the game starts.</RimCoop.LobbyGuestSubtitle>
+  <RimCoop.CloseLobby>Close lobby</RimCoop.CloseLobby>
+  <RimCoop.CloseLobbyConfirm>Close the lobby? Everyone in it will be disconnected.</RimCoop.CloseLobbyConfirm>
+  <RimCoop.InviteFriends>Invite friends</RimCoop.InviteFriends>
+  <RimCoop.Address>Address</RimCoop.Address>
+  <RimCoop.InviteText>Join my RimWorld co-op game (RimCoop): address {0}, port and code {1}</RimCoop.InviteText>
+  <RimCoop.CopyInvite>Copy invitation</RimCoop.CopyInvite>
+  <RimCoop.CopyTip>Copy</RimCoop.CopyTip>
+  <RimCoop.Copied>Copied: {0}</RimCoop.Copied>
+  <RimCoop.ChooseColony>Choose the colony</RimCoop.ChooseColony>
+  <RimCoop.NewColony>New colony</RimCoop.NewColony>
+  <RimCoop.OrLoadSave>…or load a save:</RimCoop.OrLoadSave>
+  <RimCoop.LoadSave>Load "{0}"</RimCoop.LoadSave>
+  <RimCoop.PickSave>Pick a save above</RimCoop.PickSave>
+  <RimCoop.Leave>Leave</RimCoop.Leave>
+  <RimCoop.HostPickedSave>The host picked the save "{0}"</RimCoop.HostPickedSave>
+  <RimCoop.HostIsOn>The host is on: {0}</RimCoop.HostIsOn>
+  <RimCoop.HostChoosing>The host is choosing the colony</RimCoop.HostChoosing>
+  <RimCoop.HostSetsUp>Only the host changes the setup. Talk it over in the chat.</RimCoop.HostSetsUp>
+  <RimCoop.Players>Players ({0})</RimCoop.Players>
+  <RimCoop.WaitingForFriends>Waiting for friends to join…</RimCoop.WaitingForFriends>
+  <RimCoop.Chat>Chat</RimCoop.Chat>
+  <RimCoop.ChatEmpty>No messages yet. Say hello!</RimCoop.ChatEmpty>
+  <RimCoop.Send>Send</RimCoop.Send>
+  <RimCoop.You>(you)</RimCoop.You>
+  <RimCoop.RoleHost>Host</RimCoop.RoleHost>
+  <RimCoop.RoleGuest>Guest</RimCoop.RoleGuest>
+  <RimCoop.PingMs>{0} ms</RimCoop.PingMs>
+  <RimCoop.Net.Rtt>RTT: {0}</RimCoop.Net.Rtt>
+  <RimCoop.Net.Jitter>Jitter: {0}</RimCoop.Net.Jitter>
+  <RimCoop.Net.StepAck>Tick acknowledgement: {0}</RimCoop.Net.StepAck>
+  <RimCoop.Net.GuestBehind>Guest behind: {0} ticks</RimCoop.Net.GuestBehind>
+  <RimCoop.Net.HostBehind>Host behind: {0} ticks</RimCoop.Net.HostBehind>
+  <RimCoop.Net.NoTickGap>No confirmed tick gap</RimCoop.Net.NoTickGap>
+  <RimCoop.Net.LocalTickQueue>Local queue: {0} ticks</RimCoop.Net.LocalTickQueue>
+  <RimCoop.Net.ConfirmedGapTip>The host compares its current tick with the latest tick this guest acknowledged.</RimCoop.Net.ConfirmedGapTip>
+  <RimCoop.Net.Rate>Up / down: {0} / {1} KiB/s</RimCoop.Net.Rate>
+  <RimCoop.Net.Queue>Frames queued, outgoing / incoming: {0} / {1}</RimCoop.Net.Queue>
+  <RimCoop.Net.Timeouts>Probe timeouts: {0}</RimCoop.Net.Timeouts>
+  <RimCoop.Net.LossUnavailable>TCP and Steam reliable transport do not expose raw packet loss here.</RimCoop.Net.LossUnavailable>
+  <RimCoop.PingTip>Connection round-trip time to this player: {0} ms.</RimCoop.PingTip>
+  <RimCoop.StatePlaying>Playing</RimCoop.StatePlaying>
+  <RimCoop.StateLoading>Loading…</RimCoop.StateLoading>
+  <RimCoop.StateInLobby>In the lobby</RimCoop.StateInLobby>
+  <RimCoop.StateConnecting>Connecting…</RimCoop.StateConnecting>
+  <RimCoop.StageConnecting>Connecting to the host…</RimCoop.StageConnecting>
+  <RimCoop.StageRetrying>Lost the connection — trying again…</RimCoop.StageRetrying>
+  <RimCoop.StageLobbyHost>Lobby open</RimCoop.StageLobbyHost>
+  <RimCoop.StageLobbyGuest>In the lobby</RimCoop.StageLobbyGuest>
+  <RimCoop.StageLoading>Loading the shared colony…</RimCoop.StageLoading>
+  <RimCoop.StageHeld>Game paused for everyone: {0}</RimCoop.StageHeld>
+  <RimCoop.StageResync>Re-synchronizing…</RimCoop.StageResync>
+  <RimCoop.StageHosting>You are hosting · everyone in sync</RimCoop.StageHosting>
+  <RimCoop.StagePlaying>Connected · in sync with the host</RimCoop.StagePlaying>
+  <RimCoop.StageOffline>Not connected</RimCoop.StageOffline>
+  <RimCoop.HudButton>Co-op · {0}</RimCoop.HudButton>
+  <RimCoop.SessionTitle>Co-op session</RimCoop.SessionTitle>
+  <RimCoop.SessionYouHost>You are the host: guests connect to your game.</RimCoop.SessionYouHost>
+  <RimCoop.SessionYouGuest>You are a guest of {0}.</RimCoop.SessionYouGuest>
+  <RimCoop.SessionTips>Tips</RimCoop.SessionTips>
+  <RimCoop.SessionTipKeys>Enter — chat · Alt + click — a mark on the map for everyone</RimCoop.SessionTipKeys>
+  <RimCoop.ChatOpen>Open chat</RimCoop.ChatOpen>
+  <RimCoop.GuestsMay>What guests may do</RimCoop.GuestsMay>
+  <RimCoop.AllowSpeed>Pause and change game speed</RimCoop.AllowSpeed>
+  <RimCoop.AllowSpeedTip>Guests can use the time controls; the speed changes for everyone.</RimCoop.AllowSpeedTip>
+  <RimCoop.AllowOrders>Give orders to colonists</RimCoop.AllowOrders>
+  <RimCoop.AllowOrdersTip>Draft, move, right-click orders and colonists' buttons.</RimCoop.AllowOrdersTip>
+  <RimCoop.AllowColony>Manage the colony</RimCoop.AllowColony>
+  <RimCoop.AllowColonyTip>Build, zones, research, work, policies, bills, trade and answering events.</RimCoop.AllowColonyTip>
+  <RimCoop.PauseForDecisions>Pause for everyone while a decision waits</RimCoop.PauseForDecisions>
+  <RimCoop.PauseForDecisionsTip>Off: the game goes on while someone reads a letter or answers an event; whoever answers first decides. On: the game stops for everyone until the decision is answered.</RimCoop.PauseForDecisionsTip>
+  <RimCoop.SaveForEveryone>Save the game for every player</RimCoop.SaveForEveryone>
+  <RimCoop.SaveForEveryoneTip>For the host. Off: only the host keeps saves. On: after a successful host save each guest keeps a copy in separate RimCoop autosave slots, rotated by their own autosave count. Solo autosaves are untouched.</RimCoop.SaveForEveryoneTip>
+  <RimCoop.SaveProtection.Failed>The colony could not be saved safely. If a previous version existed, it remains in the original file or backup folder. See the log for details.</RimCoop.SaveProtection.Failed>
+  <RimCoop.SaveProtection.Unavailable>Save protection did not load. The co-op save was cancelled to protect the file.</RimCoop.SaveProtection.Unavailable>
+  <RimCoop.Cheats>Cheat mode</RimCoop.Cheats>
+  <RimCoop.CheatsTip>RimCoop's developer tools: god mode, spawning things and pawns, incidents, instant research. Off: the cheat buttons and window are hidden and, if you are the host, every player's cheat commands are refused, whoever has access. Switching it off during a game turns god mode off for everyone. God mode turned on by the host still applies to guests with cheats off: it is part of the shared game.</RimCoop.CheatsTip>
+  <RimCoop.CheatsOffShort>off in the mod settings</RimCoop.CheatsOffShort>
+  <RimCoop.SavedForEveryone>The host's save was written on your computer too: {0}</RimCoop.SavedForEveryone>
+  <RimCoop.GuestHint>Play as usual: your orders reach everyone at the same moment. The host decides what guests may do.</RimCoop.GuestHint>
+  <RimCoop.StopHosting>Stop hosting</RimCoop.StopHosting>
+  <RimCoop.StopHostingConfirm>Stop hosting? Guests will be disconnected; your colony stays open for you.</RimCoop.StopHostingConfirm>
+  <RimCoop.LeaveSession>Leave the game</RimCoop.LeaveSession>
+  <RimCoop.LeaveSessionConfirm>Leave the shared colony and return to the main menu? The host keeps playing.</RimCoop.LeaveSessionConfirm>
+  <RimCoop.Decisions>Colony decisions</RimCoop.Decisions>
+  <RimCoop.DecisionsHeld>Colony decisions · game paused until answered</RimCoop.DecisionsHeld>
+  <RimCoop.IsAnswering>{0} is answering…</RimCoop.IsAnswering>
+  <RimCoop.AnsweringWhat>{0} is answering: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.GravHostLaunches>Only the host can confirm takeoff and choose the gravship destination.</RimCoop.GravHostLaunches>
+  <RimCoop.GravHostPlaces>The host chooses where the gravship lands.</RimCoop.GravHostPlaces>
+  <RimCoop.GravHostChoosing>{0} is choosing where the gravship lands — you see where it is placed</RimCoop.GravHostChoosing>
+  <RimCoop.LandingHostChooses>{0} is choosing where to land</RimCoop.LandingHostChooses>
+  <RimCoop.LandingReturn>Return to the arrivals' map to choose where they land</RimCoop.LandingReturn>
+  <RimCoop.GravWaitingCutscene>Waiting for the gravship cutscene to finish for the other players</RimCoop.GravWaitingCutscene>
+  <RimCoop.GravSaveAfterCutscene>You can save once the gravship cutscene is over</RimCoop.GravSaveAfterCutscene>
+  <RimCoop.DecisionWatch>Watch</RimCoop.DecisionWatch>
+  <RimCoop.DecisionWatchTip>Open a copy of the window {0} is deciding in</RimCoop.DecisionWatchTip>
+  <RimCoop.DecisionWatching>{0} is deciding — you are only watching</RimCoop.DecisionWatching>
+  <RimCoop.DecisionWatchNone>This window cannot be shown: the decision is made or your game does not have it.</RimCoop.DecisionWatchNone>
+  <RimCoop.Open>Open</RimCoop.Open>
+  <RimCoop.PausedTitle>Game paused for everyone</RimCoop.PausedTitle>
+  <RimCoop.Join.Connecting>Connecting to the host… {0}</RimCoop.Join.Connecting>
+  <RimCoop.Join.ConnectingSlow>The first route through Steam can take 20–30 s.</RimCoop.Join.ConnectingSlow>
+  <RimCoop.Join.Waiting>Connected. Waiting for the host to save the colony… {0}</RimCoop.Join.Waiting>
+  <RimCoop.Join.WaitingHost>Host: {0}</RimCoop.Join.WaitingHost>
+  <RimCoop.Join.Total>The colony's size is not known yet: it appears when the host finishes saving and starts sending. Housekeeping data received: {0}</RimCoop.Join.Total>
+  <RimCoop.Join.Downloading>Downloading the colony: {0} of {1} ({2}%) · {3}/s</RimCoop.Join.Downloading>
+  <RimCoop.Join.DownloadStats>Elapsed {1} · about {2} left</RimCoop.Join.DownloadStats>
+  <RimCoop.Join.DownloadStatsNoEta>Elapsed {1}</RimCoop.Join.DownloadStatsNoEta>
+  <RimCoop.Join.Loading>Downloaded {0} in {1} (average {2}/s). Loading the colony… {3}</RimCoop.Join.Loading>
+  <RimCoop.Join.Stalled>No data from the host for {0} s (the connection drops after {1} s). The host may be busy, or the route through Steam is unstable.</RimCoop.Join.Stalled>
+  <RimCoop.Join.UnitKB>KB</RimCoop.Join.UnitKB>
+  <RimCoop.Join.UnitMB>MB</RimCoop.Join.UnitMB>
+  <RimCoop.Join.UnitSec>s</RimCoop.Join.UnitSec>
+  <RimCoop.TabConsole>Console</RimCoop.TabConsole>
+  <RimCoop.Console.Important>Important</RimCoop.Console.Important>
+  <RimCoop.Console.All>Everything</RimCoop.Console.All>
+  <RimCoop.Console.Problems>Problems</RimCoop.Console.Problems>
+  <RimCoop.Console.Copy>Copy</RimCoop.Console.Copy>
+  <RimCoop.Console.Clear>Clear</RimCoop.Console.Clear>
+  <RimCoop.Console.AllGood>All good: RimCoop is running without errors or warnings.</RimCoop.Console.AllGood>
+  <RimCoop.Console.Copied>Copied to the clipboard</RimCoop.Console.Copied>
+  <RimCoop.Console.LogFile>Full log: {0}</RimCoop.Console.LogFile>
+  <RimCoop.Console.Open>RimCoop console</RimCoop.Console.Open>
+  <RimCoop.Diag.ResyncAck>The game restarts for everyone: a guest did not confirm the game for {0} s. Usually a poor connection (packet loss, high ping, Wi-Fi), or the guest's game froze or runs very slowly. Check the guests' connections and close extra programs.</RimCoop.Diag.ResyncAck>
+  <RimCoop.Diag.ResyncDigest>The players' games drifted apart: the shared calculation gave different results. Most often the mods or their settings differ, or a mod RimCoop does not support yet is active. Compare the mod lists and settings of everyone.</RimCoop.Diag.ResyncDigest>
+  <RimCoop.Diag.ResyncPeer>A guest asked for a resync itself: its game drifted from the host (a missed step or a change outside the shared calculation, for example a mod window). See the guest's RimCoop log for details.</RimCoop.Diag.ResyncPeer>
+  <RimCoop.Diag.ResyncWindow>A mod window or action changed the game for one player only, so the game had to be synchronized again ({1}).</RimCoop.Diag.ResyncWindow>
+  <RimCoop.Diag.ResyncInternal>Internal host error while issuing ticks; the game is synchronizing again. If it repeats, send the RimCoop log.</RimCoop.Diag.ResyncInternal>
+  <RimCoop.Diag.ResyncStep>The game hit an error during the shared simulation, so everyone reloads the host's game. If it happens again, send the RimCoop log ({1}).</RimCoop.Diag.ResyncStep>
+  <RimCoop.Diag.ResyncOther>The game is synchronizing again: {1}.</RimCoop.Diag.ResyncOther>
+  <RimCoop.Desync.Cause>Cause found: "{0}" {1} {2} (cell {3}, tick {4}).</RimCoop.Desync.Cause>
+  <RimCoop.Desync.CauseStep>Cause found: the first difference is a step of the game {0} (tick {1}).</RimCoop.Desync.CauseStep>
+  <RimCoop.Desync.CauseVia>Game code: {0}</RimCoop.Desync.CauseVia>
+  <RimCoop.Desync.CauseOutside>It happened outside the shared simulation: a window, the interface or drawing changed the game without syncing.</RimCoop.Desync.CauseOutside>
+  <RimCoop.Desync.OpAppeared>appeared</RimCoop.Desync.OpAppeared>
+  <RimCoop.Desync.OpDisappeared>disappeared</RimCoop.Desync.OpDisappeared>
+  <RimCoop.Desync.SideHost>only on the host</RimCoop.Desync.SideHost>
+  <RimCoop.Desync.SideGuest>only on the guest</RimCoop.Desync.SideGuest>
+  <RimCoop.Desync.SideBoth>differently on the host and the guest</RimCoop.Desync.SideBoth>
+  <RimCoop.Diag.Often>Resynchronized {0} time(s) in {1} min.</RimCoop.Diag.Often>
+  <RimCoop.Diag.OftenNet>Most likely someone's connection is poor: weak or unstable internet, high ping, Wi-Fi instead of a cable, a busy line. Try a cable, close downloads and streams, restart the router.</RimCoop.Diag.OftenNet>
+  <RimCoop.Diag.OftenOther>Most likely it is not the internet but a difference between the games: check the mods and their settings of every player.</RimCoop.Diag.OftenOther>
+  <RimCoop.Diag.AckLag>A guest has not answered for {0} s. The game waits for them and continues by itself, no restart needed. Cause: a weak connection or packet loss on the guest's side, or their game froze. If the connection drops completely, the guest disconnects.</RimCoop.Diag.AckLag>
+  <RimCoop.Diag.SyncLoop>Cannot stay in sync with the host: right after every load of the colony your game goes out of step with the host (3 times in a row). The connection was stopped so that the game does not reload for everyone over and over. The usual cause is a different game or mod version, a second copy of the mod or a save from another RimWorld version. Send the RimCoop logs of the host and the guest.</RimCoop.Diag.SyncLoop>
+  <RimCoop.Diag.LostSilent>The connection to the host dropped: no data from it for over 30 s. Causes: unstable internet or Steam route; the host froze or is saving a big colony; the host closed the game. Reconnecting by itself.</RimCoop.Diag.LostSilent>
+  <RimCoop.Diag.LostSteam>Steam could not connect you to the host. Check that you are both online in Steam (not invisible) and that a firewall or antivirus does not block Steam. Restarting Steam on both sides helps.</RimCoop.Diag.LostSteam>
+  <RimCoop.Diag.LostSteamSend>Steam did not accept data to send to the host. Restart Steam and check your internet.</RimCoop.Diag.LostSteamSend>
+  <RimCoop.Diag.LostSlow>Your computer or internet cannot take data from the host fast enough. Close downloads and extra programs, use a cable.</RimCoop.Diag.LostSlow>
+  <RimCoop.Diag.LostClosed>The host closed the connection: it stopped the game or left. If that was not planned, ask the host.</RimCoop.Diag.LostClosed>
+  <RimCoop.Diag.LostBroken>Data from the host arrived out of order or damaged. Usually the mod versions of you and the host differ. Update the mod on both.</RimCoop.Diag.LostBroken>
+  <RimCoop.Diag.LostOther>The connection to the host was lost: {0}.</RimCoop.Diag.LostOther>
+  <RimCoop.Diag.LostOften>The connection has dropped {0} time(s) in {1} min. Almost always a poor internet connection (packet loss, Wi-Fi, a busy line) or an unstable Steam route. Try a cable and restart the router.</RimCoop.Diag.LostOften>
+  <RimCoop.Diag.JoinSilent>No data from the host for {0} s. The host may be saving a big colony, or its game froze; an unstable Steam route is possible too. The wait while joining is extended to 90 s.</RimCoop.Diag.JoinSilent>
+  <RimCoop.Diag.GuestSameLists>The guest's game and mod list are the same (guest's game {0}, host's {1}), yet the check failed. Common causes: the guest has a second copy of RimCoop (in Mods and from the Workshop), different saved mod settings, or different mod files.</RimCoop.Diag.GuestSameLists>
+  <RimCoop.Diag.DuplicateOwn>{0} copies of RimCoop are installed. {1}. Because of this joining may fail the check (the copies get different ids and possibly different files), and it is unclear which one runs. Keep one: unsubscribe from the mod in the Steam Workshop or delete the folder from Mods, then restart the game.</RimCoop.Diag.DuplicateOwn>
+  <RimCoop.Diag.SourceWorkshop>Steam Workshop:</RimCoop.Diag.SourceWorkshop>
+  <RimCoop.Diag.SourceFolder>Folder:</RimCoop.Diag.SourceFolder>
+  <RimCoop.Diag.Active>active</RimCoop.Diag.Active>
+  <RimCoop.Dup.Title>{0} copies of RimCoop are installed</RimCoop.Dup.Title>
+  <RimCoop.Dup.FixWorkshop>Unsubscribe from the Workshop one and restart the game, or joining may fail.</RimCoop.Dup.FixWorkshop>
+  <RimCoop.Dup.FixFolder>Keep one copy in Mods and restart the game, or joining may fail.</RimCoop.Dup.FixFolder>
+  <RimCoop.Dup.Details>Details</RimCoop.Dup.Details>
+  <RimCoop.Dup.Workshop>Open Workshop</RimCoop.Dup.Workshop>
+  <RimCoop.JoinByAddress>Join by address</RimCoop.JoinByAddress>
+  <RimCoop.PausedWaiting>Waiting {0} s · it continues by itself</RimCoop.PausedWaiting>
+  <RimCoop.HoldJoining>A player is joining</RimCoop.HoldJoining>
+  <RimCoop.HoldResync>Re-synchronizing the game for everyone</RimCoop.HoldResync>
+  <RimCoop.HoldSlowGuest>Waiting for a player</RimCoop.HoldSlowGuest>
+  <RimCoop.StageReloadSending>Reloading the colony and sending it to {0}: {1}</RimCoop.StageReloadSending>
+  <RimCoop.StageReloading>The host is reloading the colony…</RimCoop.StageReloading>
+  <RimCoop.StageSending>Sending the colony to {0}: {1}</RimCoop.StageSending>
+  <RimCoop.StageSaving>Saving the shared colony…</RimCoop.StageSaving>
+  <RimCoop.StageWaitingLoad>Waiting for {0} to finish loading…</RimCoop.StageWaitingLoad>
+  <RimCoop.StageSlowGuest>No answer from {0} for {1} s. The game goes on when they catch up.</RimCoop.StageSlowGuest>
+  <RimCoop.Pause.SendStats>Sending at {0}/s · elapsed {1} · about {2} left</RimCoop.Pause.SendStats>
+  <RimCoop.Pause.SendStatsNoEta>Sending at {0}/s · elapsed {1}</RimCoop.Pause.SendStatsNoEta>
+  <RimCoop.Pause.SendSlow>Sending is slow: most likely a weak link between you and the player (the host’s upload or the guest’s download) or a slow Steam route.</RimCoop.Pause.SendSlow>
+  <RimCoop.PlayersCount>{0} player(s)</RimCoop.PlayersCount>
+  <RimCoop.MainMenuButton>Co-op</RimCoop.MainMenuButton>
+  <RimCoop.MainMenuLobby>Co-op lobby ({0})</RimCoop.MainMenuLobby>
+  <RimCoop.MainMenuConnected>Co-op · connected</RimCoop.MainMenuConnected>
+  <RimCoop.MessagePrefix>Co-op: </RimCoop.MessagePrefix>
+  <RimCoop.HostBar.Copied>Copied!</RimCoop.HostBar.Copied>
+  <RimCoop.HostBar.Title>Co-op lobby</RimCoop.HostBar.Title>
+  <RimCoop.HostBar.ShowChat>Chat ▾</RimCoop.HostBar.ShowChat>
+  <RimCoop.HostBar.HideChat>Chat ▴</RimCoop.HostBar.HideChat>
+  <RimCoop.HostBar.GeneratingPlanet>generating the planet…</RimCoop.HostBar.GeneratingPlanet>
+  <RimCoop.HostBar.PlanetDiffers>planet differs — watches your screen</RimCoop.HostBar.PlanetDiffers>
+  <RimCoop.OverlayShow>Co-op lobby · {0} · show chat</RimCoop.OverlayShow>
+  <RimCoop.OverlayHide>Co-op lobby · {0} · hide chat</RimCoop.OverlayHide>
+  <RimCoop.OverlayInvite>Address {0} · code {1}</RimCoop.OverlayInvite>
+  <RimCoop.SettingsIntro>RimCoop lets friends play one colony together. Open the co-op window from the main menu.</RimCoop.SettingsIntro>
+  <RimCoop.SettingsName>Your name for other players</RimCoop.SettingsName>
+  <RimCoop.SettingsNameHint>Others see you as: {0}. Leave empty to use your Steam name.</RimCoop.SettingsNameHint>
+  <RimCoop.OpenCoop>Open the co-op window</RimCoop.OpenCoop>
+  <RimCoop.DefaultPlayerName>Player</RimCoop.DefaultPlayerName>
+  <RimCoop.GuestN>Guest {0}</RimCoop.GuestN>
+  <RimCoop.NoSaves>No saves yet. Start a new colony instead.</RimCoop.NoSaves>
+  <RimCoop.ToldLetter>{0} answered "{1}": {2}</RimCoop.ToldLetter>
+  <RimCoop.ToldChose>{0} chose: {1}</RimCoop.ToldChose>
+  <RimCoop.ToldNamed>{0} chose the name {1}</RimCoop.ToldNamed>
+  <RimCoop.ToldNamedPawn>{0} named the pawn {1}</RimCoop.ToldNamedPawn>
+  <RimCoop.AnotherPlayer>Another player</RimCoop.AnotherPlayer>
+  <RimCoop.TradeHostName>the host</RimCoop.TradeHostName>
+  <RimCoop.TradeSharedOwner>Every player sees this trade and can change the amounts. You accept the deal.</RimCoop.TradeSharedOwner>
+  <RimCoop.TradeSharedViewer>{0} accepts this deal. You can change the amounts, but only that player can press Accept.</RimCoop.TradeSharedViewer>
+  <RimCoop.TradeOnlyOwner>Only {0} can accept this deal.</RimCoop.TradeOnlyOwner>
+  <RimCoop.BarterChanged>The barter is no longer possible: the goods have changed.</RimCoop.BarterChanged>
+  <RimCoop.DevModeOff>The game's developer mode is off in co-op: its actions would change the game for one player only. God mode and the main commands are in RimCoop's Developer tools (Co-op panel).</RimCoop.DevModeOff>
+  <RimCoop.SteamHostHint>Steam friends can join you without any address or port: they see your game in their co-op window, or use "Join game" in Steam.</RimCoop.SteamHostHint>
+  <RimCoop.JoinIntroSteam>Or connect by address: ask the host for their address, port and room code (for a Steam host the address is steam: followed by their id). Stay in the main menu: the host's colony loads for you when the game starts.</RimCoop.JoinIntroSteam>
+  <RimCoop.SteamFriendsHosting>Steam friends in RimWorld</RimCoop.SteamFriendsHosting>
+  <RimCoop.SteamNoneHosting>None of your Steam friends is in RimWorld right now.</RimCoop.SteamNoneHosting>
+  <RimCoop.SteamInvite>Invite a Steam friend…</RimCoop.SteamInvite>
+  <RimCoop.FriendState.HostLobby>Hosting a lobby</RimCoop.FriendState.HostLobby>
+  <RimCoop.FriendState.GuestLobby>In a lobby</RimCoop.FriendState.GuestLobby>
+  <RimCoop.FriendState.GuestLoading>Loading a colony</RimCoop.FriendState.GuestLoading>
+  <RimCoop.FriendState.InGame>In game</RimCoop.FriendState.InGame>
+  <RimCoop.FriendState.InRimWorld>In RimWorld</RimCoop.FriendState.InRimWorld>
+  <RimCoop.SteamNoFriends>No Steam friends to invite.</RimCoop.SteamNoFriends>
+  <RimCoop.SteamInvited>Invitation sent to {0}.</RimCoop.SteamInvited>
+  <RimCoop.SteamInviteFailed>Steam did not send the invitation.</RimCoop.SteamInviteFailed>
+  <RimCoop.SteamJoinFromMenu>To join a friend's co-op game, go to the main menu first: the join starts there by itself.</RimCoop.SteamJoinFromMenu>
+  <RimCoop.JoinRefused>The host refused the connection:</RimCoop.JoinRefused>
+  <RimCoop.ChatSomeone>Someone</RimCoop.ChatSomeone>
+  <RimCoop.PingMessage>{0} marked a place on the map</RimCoop.PingMessage>
+  <RimCoop.ChatHide>Hide</RimCoop.ChatHide>
+  <RimCoop.ChatSend>Send</RimCoop.ChatSend>
+  <RimCoop.ChatNewBelow>↓ New messages</RimCoop.ChatNewBelow>
+  <RimCoop.ChatKeys>Enter sends, Esc closes, Up/Down recall your messages, Alt + click marks the map</RimCoop.ChatKeys>
+  <RimCoop.JumpToPlayer>Look where {0} is looking</RimCoop.JumpToPlayer>
+  <RimCoop.PlayerNotOnMap>{0} is not on a map right now</RimCoop.PlayerNotOnMap>
+  <RimCoop.HostPaused>The host paused the game</RimCoop.HostPaused>
+  <RimCoop.OpenLogs>Open log folder</RimCoop.OpenLogs>
+  <RimCoop.OpenLogsTip>RimCoop writes a readable log of every session (orders, refusals, errors, desyncs) to this folder, one file per game launch. Send the newest file when something goes wrong.</RimCoop.OpenLogsTip>
+
+  <!-- Mod list: co-op compatibility tag (ModCompatBadges.cs) -->
+  <RimCoop.SetupMirrorOpen>Host's windows (view)</RimCoop.SetupMirrorOpen>
+  <RimCoop.SetupBarTitle>Host ({0}): {1}</RimCoop.SetupBarTitle>
+  <RimCoop.SetupBarReadOnly>Only the host chooses. You can hover, scroll and turn the planet</RimCoop.SetupBarReadOnly>
+  <RimCoop.SetupBarLobby>Lobby</RimCoop.SetupBarLobby>
+  <RimCoop.SetupBarJump>To host's site</RimCoop.SetupBarJump>
+  <RimCoop.SetupHostChooses>Only the host makes the choices while setting up the colony — you can only watch</RimCoop.SetupHostChooses>
+  <RimCoop.SetupWaitGuestsPlanet>Wait for your guests ({0}): they are generating the planet on their side. Once it is ready you can discuss together where to found the colony.</RimCoop.SetupWaitGuestsPlanet>
+  <RimCoop.SetupTilePreview>Preview the tile's map</RimCoop.SetupTilePreview>
+  <RimCoop.SetupTilePreviewGuestTip>The preview is made on your computer and changes nothing for the host or other players.</RimCoop.SetupTilePreviewGuestTip>
+  <RimCoop.SetupTilePreviewNoTile>Select a tile on the planet first.</RimCoop.SetupTilePreviewNoTile>
+  <RimCoop.HostChoiceCopyHint>This is how the host sees it. The host chooses a new colony or a save; once they start, you will see their setup pages.</RimCoop.HostChoiceCopyHint>
+  <RimCoop.Loading.Brand>RimCoop co-op game</RimCoop.Loading.Brand>
+  <RimCoop.Loading.Generic>Loading</RimCoop.Loading.Generic>
+  <RimCoop.Loading.Tip>Tip</RimCoop.Loading.Tip>
+  <RimCoop.Loading.Colony>Loading the host's colony</RimCoop.Loading.Colony>
+  <RimCoop.Loading.World>The host is creating the planet</RimCoop.Loading.World>
+  <RimCoop.Loading.Map>The host is generating the colony's map</RimCoop.Loading.Map>
+  <RimCoop.Loading.Save>The host is loading the save "{0}"</RimCoop.Loading.Save>
+  <RimCoop.Loading.SaveNoName>The host is loading a save</RimCoop.Loading.SaveNoName>
+  <RimCoop.Loading.Other>The host is busy: {0}</RimCoop.Loading.Other>
+  <RimCoop.Loading.Elapsed>Elapsed</RimCoop.Loading.Elapsed>
+  <RimCoop.Loading.Hint>This can take a few minutes. The colony appears here by itself; there is nothing to press.</RimCoop.Loading.Hint>
+  <RimCoop.Loading.StepHost>The host prepares the colony</RimCoop.Loading.StepHost>
+  <RimCoop.Loading.StepHostDone>Colony created</RimCoop.Loading.StepHostDone>
+  <RimCoop.Loading.StepSave>The host saves it for you</RimCoop.Loading.StepSave>
+  <RimCoop.Loading.StepDownload>Download</RimCoop.Loading.StepDownload>
+  <RimCoop.Loading.StepLoad>Loading here</RimCoop.Loading.StepLoad>
+  <RimCoop.Loading.Joining>Joining {0}</RimCoop.Loading.Joining>
+  <RimCoop.Loading.Downloaded>Downloaded</RimCoop.Loading.Downloaded>
+  <RimCoop.Loading.Speed>Speed</RimCoop.Loading.Speed>
+  <RimCoop.Loading.Eta>Remaining</RimCoop.Loading.Eta>
+  <RimCoop.Loading.Received>Received in all</RimCoop.Loading.Received>
+  <RimCoop.Loading.LastData>Last data</RimCoop.Loading.LastData>
+  <RimCoop.Loading.Now>just now</RimCoop.Loading.Now>
+  <RimCoop.Loading.StalledHint>Nothing has come from the host for a while. If it stays like this, check that the host's game is not minimized or frozen, or reconnect.</RimCoop.Loading.StalledHint>
+  <RimCoop.Loading.Hide>Hide</RimCoop.Loading.Hide>
+  <RimCoop.Loading.Leave>Disconnect</RimCoop.Loading.Leave>
+  <RimCoop.Loading.LeaveConfirm>Disconnect from the host? To play together you will have to join again.</RimCoop.Loading.LeaveConfirm>
+  <RimCoop.SetupHostChoosesLook>Only the host chooses. Click a pawn on the left to look at it; the "i" button shows details.</RimCoop.SetupHostChoosesLook>
+  <RimCoop.SetupHostChoosesScenario>The host chose: {0}. Click scenarios to compare them — the choice stays with the host.</RimCoop.SetupHostChoosesScenario>
+  <RimCoop.SetupHostChoosesStoryteller>The host chose the storyteller: {0}. Click the portraits to look at the others — the choice stays with the host.</RimCoop.SetupHostChoosesStoryteller>
+  <RimCoop.SetupHostChoosesIdeo>Only the host chooses. Click ideoligions and styles to look at them.</RimCoop.SetupHostChoosesIdeo>
+  <RimCoop.SetupBackToHost>← Back to the host's choice</RimCoop.SetupBackToHost>
+  <RimCoop.Refused.Code>Wrong room code. Check the six digits the host sent you; the code changes with every new lobby.</RimCoop.Refused.Code>
+  <RimCoop.Refused.Protocol>The host has RimCoop {0}, you have {1}. You can only play together on the same version: update RimCoop for whoever has the older one and restart the game.</RimCoop.Refused.Protocol>
+  <RimCoop.Refused.Mods>Your mods differ from the host's:</RimCoop.Refused.Mods>
+  <RimCoop.Refused.ModsUnknown>Your mods or their settings differ from the host's, but the host did not send its list (it has an older RimCoop). Compare the mod lists by hand.</RimCoop.Refused.ModsUnknown>
+  <RimCoop.Refused.Handshake>The host did not accept the connection. Try again; if that does not help, reopen the lobby on the host.</RimCoop.Refused.Handshake>
+  <RimCoop.HostRefused.Code>Someone tried to join with a wrong room code.</RimCoop.HostRefused.Code>
+  <RimCoop.HostRefused.Mods>A player could not join: their mods differ. They were shown what differs and offered to match your list.</RimCoop.HostRefused.Mods>
+  <RimCoop.HostRefused.Protocol>A player could not join: they have another RimCoop version.</RimCoop.HostRefused.Protocol>
+  <RimCoop.HostRefused.Other>A player's connection could not be accepted.</RimCoop.HostRefused.Other>
+  <RimCoop.Connect.Timeout>The host does not answer. Check the address, and allow RimWorld in the host's firewall (private network).</RimCoop.Connect.Timeout>
+  <RimCoop.Connect.GaveUp>The host has not answered for {0} min, so reconnecting stopped. Join again when the host is back.</RimCoop.Connect.GaveUp>
+  <RimCoop.Connect.Refused>Nobody is waiting for players at this address. Is the host's lobby open, and is the port the same?</RimCoop.Connect.Refused>
+  <RimCoop.Connect.Unreachable>This address cannot be reached. Are you on the same network as the host? Over the internet, joining through Steam is easier.</RimCoop.Connect.Unreachable>
+  <RimCoop.Connect.Closed>The host closed the connection right away. This usually means different RimCoop versions: update the mod for both players.</RimCoop.Connect.Closed>
+  <RimCoop.Connect.NoSteam>Steam is not running. Start Steam or join by address.</RimCoop.Connect.NoSteam>
+  <RimCoop.Connect.SteamTimeout>The host did not answer through Steam. Make sure the lobby is open and try again.</RimCoop.Connect.SteamTimeout>
+  <RimCoop.Connect.BadAddress>This address does not exist. Check it for typos.</RimCoop.Connect.BadAddress>
+  <RimCoop.Connect.Other>Could not connect: {0}</RimCoop.Connect.Other>
+  <RimCoop.ModSync.SumGame>another RimWorld version</RimCoop.ModSync.SumGame>
+  <RimCoop.ModSync.SumRimCoop>another RimCoop version</RimCoop.ModSync.SumRimCoop>
+  <RimCoop.ModSync.SumMissing>missing mods: {0}</RimCoop.ModSync.SumMissing>
+  <RimCoop.ModSync.SumExtra>extra mods: {0}</RimCoop.ModSync.SumExtra>
+  <RimCoop.ModSync.SumDifferent>other mod versions: {0}</RimCoop.ModSync.SumDifferent>
+  <RimCoop.ModSync.SumOrder>another mod order</RimCoop.ModSync.SumOrder>
+  <RimCoop.ModSync.SumSettings>different mod settings: {0}</RimCoop.ModSync.SumSettings>
+  <RimCoop.ModSync.SumUnclear>the mod lists match, but the check failed: you or the host may have a second copy of a mod (in Mods and from the Steam Workshop), or the saved mod settings differ</RimCoop.ModSync.SumUnclear>
+  <RimCoop.ModSync.Open>Show differences and match the host</RimCoop.ModSync.Open>
+  <RimCoop.ModSync.Title>Your mods differ from the host's</RimCoop.ModSync.Title>
+  <RimCoop.ModSync.Intro>To play together, everyone needs the same mods, in the same order, with the same settings. Below is everything that differs. The button at the bottom makes your list the same as the host's: it downloads what is needed from the Steam Workshop, turns off extra mods, sets the order and restarts the game. After the restart you join the host by yourself.</RimCoop.ModSync.Intro>
+  <RimCoop.ModSync.GameHeader>Game version</RimCoop.ModSync.GameHeader>
+  <RimCoop.ModSync.GameLine>The host has RimWorld {0}, you have {1}</RimCoop.ModSync.GameLine>
+  <RimCoop.ModSync.GameNote>Fix this by hand: update the game in Steam for whoever has the older version. The game version must match.</RimCoop.ModSync.GameNote>
+  <RimCoop.ModSync.RimCoopHeader>RimCoop version</RimCoop.ModSync.RimCoopHeader>
+  <RimCoop.ModSync.RimCoopLine>The host has RimCoop {0}, you have {1}</RimCoop.ModSync.RimCoopLine>
+  <RimCoop.ModSync.RimCoopNote>RimCoop's files differ. Update the mod for both players to the same version.</RimCoop.ModSync.RimCoopNote>
+  <RimCoop.ModSync.MissingHeader>Missing mods ({0})</RimCoop.ModSync.MissingHeader>
+  <RimCoop.ModSync.WillEnable>Installed here: it will be turned on.</RimCoop.ModSync.WillEnable>
+  <RimCoop.ModSync.WillDownload>It will be downloaded from the Steam Workshop.</RimCoop.ModSync.WillDownload>
+  <RimCoop.ModSync.NeedDlc>This is a RimWorld expansion. You need to buy or install it: without it you cannot play with this host.</RimCoop.ModSync.NeedDlc>
+  <RimCoop.ModSync.NeedSteam>Steam is needed: subscribe to the mod in the Workshop (item {0}).</RimCoop.ModSync.NeedSteam>
+  <RimCoop.ModSync.NeedFiles>This mod is not in the Workshop. Ask the host for the mod's folder and put it in your Mods folder.</RimCoop.ModSync.NeedFiles>
+  <RimCoop.ModSync.DifferentHeader>Another mod version ({0})</RimCoop.ModSync.DifferentHeader>
+  <RimCoop.ModSync.Versions>Host's version: {0}, yours: {1}.</RimCoop.ModSync.Versions>
+  <RimCoop.ModSync.WillUpdate>It will be updated from the Steam Workshop. If the versions still differ afterwards, the host should update this mod too.</RimCoop.ModSync.WillUpdate>
+  <RimCoop.ModSync.DownloadConfirm>The host asks to download from the Steam Workshop:\n{0}\n\nA mod is a program: it can do on this computer anything the game can. The host sent these names, so check each page address. Download and enable them?</RimCoop.ModSync.DownloadConfirm>
+  <RimCoop.ModSync.NeedSameFiles>The mod's files differ. Get the same version from the host (its folder in Mods).</RimCoop.ModSync.NeedSameFiles>
+  <RimCoop.ModSync.ExtraHeader>Extra mods ({0})</RimCoop.ModSync.ExtraHeader>
+  <RimCoop.ModSync.WillDisable>The host does not use it: it will be turned off (not deleted).</RimCoop.ModSync.WillDisable>
+  <RimCoop.ModSync.OrderHeader>Mod order</RimCoop.ModSync.OrderHeader>
+  <RimCoop.ModSync.OrderLine>Your mods are in another order: it will be set like the host's.</RimCoop.ModSync.OrderLine>
+  <RimCoop.ModSync.SettingsHeader>Mod settings ({0})</RimCoop.ModSync.SettingsHeader>
+  <RimCoop.ModSync.SettingsTake>Can be copied from the host’s settings file.</RimCoop.ModSync.SettingsTake>
+  <RimCoop.ModSync.SettingsReset>Reset the local file because the host has none. A backup will stay in the settings folder.</RimCoop.ModSync.SettingsReset>
+  <RimCoop.ModSync.SettingsManual>Open this mod's settings and set them like the host's.</RimCoop.ModSync.SettingsManual>
+  <RimCoop.ModSync.ValuesHeader>Single settings ({0})</RimCoop.ModSync.ValuesHeader>
+  <RimCoop.ModSync.ValueHost>The host has: {0}. Change it in the mod's settings.</RimCoop.ModSync.ValueHost>
+  <RimCoop.ModSync.SettingsConfirmFirst>Apply the host’s mod settings for {0} differing entries? RimCoop will copy the available host files and keep your previous settings files as backups (*.bak) next to them. The game will then restart and try to rejoin.</RimCoop.ModSync.SettingsConfirmFirst>
+  <RimCoop.ModSync.Apply>Match the host and restart</RimCoop.ModSync.Apply>
+  <RimCoop.ModSync.Close>Close</RimCoop.ModSync.Close>
+  <RimCoop.ModSync.Cancel>Cancel</RimCoop.ModSync.Cancel>
+  <RimCoop.ModSync.Blocked>First fix what is marked red: it cannot be done automatically.</RimCoop.ModSync.Blocked>
+  <RimCoop.ModSync.Downloading>Downloading mods from the Steam Workshop: {0} of {1} ready…</RimCoop.ModSync.Downloading>
+  <RimCoop.ModSync.SteamFailed>Steam did not let the mods download. Check that Steam is running and online.</RimCoop.ModSync.SteamFailed>
+  <RimCoop.ModSync.SteamSlow>The mods take too long to download. Check the downloads in Steam and try again.</RimCoop.ModSync.SteamSlow>
+  <RimCoop.ModSync.Failed>Could not change the mod list. The game's log has the details.</RimCoop.ModSync.Failed>
+  <RimCoop.MapReroll.Tip>Preview this tile's map: look at other variants and pick one. The pick is the same for every player.</RimCoop.MapReroll.Tip>
+  <RimCoop.MapReroll.TipRerolled>Preview this tile's map. Variant {0} is picked now.</RimCoop.MapReroll.TipRerolled>
+  <RimCoop.MapReroll.Done>The tile's map has been rerolled ({0}). It appears when someone arrives at or settles the tile.</RimCoop.MapReroll.Done>
+  <RimCoop.MapReroll.DoneReset>The tile has its original map again.</RimCoop.MapReroll.DoneReset>
+  <RimCoop.MapPreview.Title>Tile map</RimCoop.MapPreview.Title>
+  <RimCoop.MapPreview.Original>Original map</RimCoop.MapPreview.Original>
+  <RimCoop.MapPreview.Variant>Variant {0}</RimCoop.MapPreview.Variant>
+  <RimCoop.MapPreview.Chosen>picked</RimCoop.MapPreview.Chosen>
+  <RimCoop.MapPreview.NotChosen>not picked</RimCoop.MapPreview.NotChosen>
+  <RimCoop.MapPreview.HasMap>This tile already has a map.</RimCoop.MapPreview.HasMap>
+  <RimCoop.MapPreview.Making>Making the preview…</RimCoop.MapPreview.Making>
+  <RimCoop.MapPreview.Failed>The preview could not be made: {0}</RimCoop.MapPreview.Failed>
+  <RimCoop.MapPreview.GuestBadge>View only</RimCoop.MapPreview.GuestBadge>
+  <RimCoop.MapPreview.Mountains>Mountains</RimCoop.MapPreview.Mountains>
+  <RimCoop.MapPreview.Water>Water</RimCoop.MapPreview.Water>
+  <RimCoop.MapPreview.Size>Map size</RimCoop.MapPreview.Size>
+  <RimCoop.MapPreview.Note>Ruins, plants and animals are not shown. Ruins may move some geysers.</RimCoop.MapPreview.Note>
+  <RimCoop.MapPreview.PickDone>This variant is picked</RimCoop.MapPreview.PickDone>
+  <RimCoop.MapPreview.ViewTerrain>Terrain</RimCoop.MapPreview.ViewTerrain>
+  <RimCoop.MapPreview.ViewSoil>Fertility</RimCoop.MapPreview.ViewSoil>
+  <RimCoop.MapPreview.ViewStone>Stone</RimCoop.MapPreview.ViewStone>
+  <RimCoop.MapPreview.ViewPollution>Pollution</RimCoop.MapPreview.ViewPollution>
+  <RimCoop.MapPreview.NoStone>No rock on this map</RimCoop.MapPreview.NoStone>
+  <RimCoop.MapPreview.Polluted>Polluted</RimCoop.MapPreview.Polluted>
+  <RimCoop.MapPreview.Clean>Clean</RimCoop.MapPreview.Clean>
+  <RimCoop.MapPreview.NeverPolluted>Never polluted</RimCoop.MapPreview.NeverPolluted>
+  <RimCoop.MapPreview.PollutionApprox>Spots approximate</RimCoop.MapPreview.PollutionApprox>
+  <RimCoop.MapPreview.CheatOff>Cheat mode: off</RimCoop.MapPreview.CheatOff>
+  <RimCoop.MapPreview.CheatOn>Cheat mode: on</RimCoop.MapPreview.CheatOn>
+  <RimCoop.MapPreview.CheatTip>Shows what is hidden: ores, caves, the ancient danger and the caves where hives may appear. Only you see it; the map and the game do not change.</RimCoop.MapPreview.CheatTip>
+  <RimCoop.MapPreview.CardHidden>Hidden (cheat mode)</RimCoop.MapPreview.CardHidden>
+  <RimCoop.MapPreview.Caves>Caves</RimCoop.MapPreview.Caves>
+  <RimCoop.MapPreview.None>none</RimCoop.MapPreview.None>
+  <RimCoop.MapPreview.CellCount>{0} cells</RimCoop.MapPreview.CellCount>
+  <RimCoop.MapPreview.Danger>Ancient danger</RimCoop.MapPreview.Danger>
+  <RimCoop.MapPreview.DangerMore>≈ 1 and up to {0} more</RimCoop.MapPreview.DangerMore>
+  <RimCoop.MapPreview.NotExpected>not expected</RimCoop.MapPreview.NotExpected>
+  <RimCoop.MapPreview.Hives>Insect hives</RimCoop.MapPreview.Hives>
+  <RimCoop.MapPreview.UpTo>up to {0}</RimCoop.MapPreview.UpTo>
+  <RimCoop.MapPreview.HiddenNote>The ≈ sign: the place is approximate, ruins may move it. Where a second ancient danger goes is not known in advance. For hives, the caves where they may appear are marked. Structures may cover some of the ore.</RimCoop.MapPreview.HiddenNote>
+  <RimCoop.MapPreview.Cave>Cave</RimCoop.MapPreview.Cave>
+  <RimCoop.MapPreview.CaveHives>Cave, hives are possible here</RimCoop.MapPreview.CaveHives>
+  <RimCoop.MapPreview.DangerHere>Ancient danger (approximate place)</RimCoop.MapPreview.DangerHere>
+  <RimCoop.MapPreview.SoilRich>Rich soil</RimCoop.MapPreview.SoilRich>
+  <RimCoop.MapPreview.SoilNormal>Normal soil</RimCoop.MapPreview.SoilNormal>
+  <RimCoop.MapPreview.SoilPoor>Poor soil</RimCoop.MapPreview.SoilPoor>
+  <RimCoop.MapPreview.SoilRichShort>Rich</RimCoop.MapPreview.SoilRichShort>
+  <RimCoop.MapPreview.SoilNormalShort>Normal</RimCoop.MapPreview.SoilNormalShort>
+  <RimCoop.MapPreview.SoilPoorShort>Poor</RimCoop.MapPreview.SoilPoorShort>
+  <RimCoop.MapPreview.SoilNoneShort>Barren</RimCoop.MapPreview.SoilNoneShort>
+  <RimCoop.MapPreview.RockShort>Rock</RimCoop.MapPreview.RockShort>
+  <RimCoop.MapPreview.WaterShort>Water</RimCoop.MapPreview.WaterShort>
+  <RimCoop.MapPreview.Rock>Rock</RimCoop.MapPreview.Rock>
+  <RimCoop.MapPreview.Cell>{0} · fertility {1}</RimCoop.MapPreview.Cell>
+  <RimCoop.MapPreview.Hover>Red marks: steam geysers. Point at a cell to see its ground.</RimCoop.MapPreview.Hover>
+  <RimCoop.MapPreview.Geysers>Geysers</RimCoop.MapPreview.Geysers>
+  <RimCoop.MapPreview.HideGeysers>Hide geysers</RimCoop.MapPreview.HideGeysers>
+  <RimCoop.MapPreview.ShowGeysers>Show geysers</RimCoop.MapPreview.ShowGeysers>
+  <RimCoop.MapPreview.HoverPlain>Point at a cell to see its ground.</RimCoop.MapPreview.HoverPlain>
+  <RimCoop.MapPreview.CardMap>On this map</RimCoop.MapPreview.CardMap>
+  <RimCoop.MapPreview.CardClimate>Climate</RimCoop.MapPreview.CardClimate>
+  <RimCoop.MapPreview.CardTile>World tile</RimCoop.MapPreview.CardTile>
+  <RimCoop.MapPreview.CardFeatures>Features</RimCoop.MapPreview.CardFeatures>
+  <RimCoop.MapPreview.Previous>Previous</RimCoop.MapPreview.Previous>
+  <RimCoop.MapPreview.Next>Next</RimCoop.MapPreview.Next>
+  <RimCoop.MapPreview.Pick>Pick this one</RimCoop.MapPreview.Pick>
+  <RimCoop.MapPreview.GuestLooks>you are looking, the host picks the variant</RimCoop.MapPreview.GuestLooks>
+  <RimCoop.MapPreview.GuestPickTip>The host picks the map variant: a guest's preview is for looking only.</RimCoop.MapPreview.GuestPickTip>
+  <RimCoop.MapPreview.Button>Tile map</RimCoop.MapPreview.Button>
+  <RimCoop.MapPreview.ButtonVariant>Tile map (var. {0})</RimCoop.MapPreview.ButtonVariant>
+  <RimCoop.Dev.Open>Developer tools</RimCoop.Dev.Open>
+  <RimCoop.Dev.Panel>Cheat panel</RimCoop.Dev.Panel>
+  <RimCoop.Dev.PanelTip>A small panel on the screen: the button of the cheat window and your pinned cheats. Drag it with the mouse. Only on your screen.</RimCoop.Dev.PanelTip>
+  <RimCoop.Dev.PanelOpen>All cheats</RimCoop.Dev.PanelOpen>
+  <RimCoop.Dev.PanelFold>Fold or unfold the pinned cheats</RimCoop.Dev.PanelFold>
+  <RimCoop.Dev.PanelEmpty>Nothing pinned yet</RimCoop.Dev.PanelEmpty>
+  <RimCoop.Dev.PanelEmptyTip>Open "All cheats" and click the pin next to the one you want.</RimCoop.Dev.PanelEmptyTip>
+  <RimCoop.Dev.PinAdd>Pin to the cheat panel</RimCoop.Dev.PinAdd>
+  <RimCoop.Dev.PinRemove>Unpin</RimCoop.Dev.PinRemove>
+  <RimCoop.Dev.PinUp>Move up</RimCoop.Dev.PinUp>
+  <RimCoop.Dev.PinFull>The panel already holds {0} cheats. Unpin something first.</RimCoop.Dev.PinFull>
+  <RimCoop.Dev.PinPanelOff>Pinned. The cheat panel is off: switch it on in the co-op tab or the mod settings.</RimCoop.Dev.PinPanelOff>
+  <RimCoop.Dev.PinMissing>This cheat is not available now: {0}</RimCoop.Dev.PinMissing>
+  <RimCoop.Dev.Title>Developer tools</RimCoop.Dev.Title>
+  <RimCoop.Dev.Tab.General>Overview</RimCoop.Dev.Tab.General>
+  <RimCoop.Dev.Tab.Things>Things</RimCoop.Dev.Tab.Things>
+  <RimCoop.Dev.Tab.Pawns>Pawns</RimCoop.Dev.Tab.Pawns>
+  <RimCoop.Dev.Tab.Map>Map</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Events>Events</RimCoop.Dev.Tab.Events>
+  <RimCoop.Dev.GodMode>God mode</RimCoop.Dev.GodMode>
+  <RimCoop.Dev.GodModeTip>Instant building without resources, instant work, "DEV: …" buttons on objects. Each player has their own: turning it on for you does not turn it on for others.</RimCoop.Dev.GodModeTip>
+  <RimCoop.Dev.FinishResearch>Finish current project</RimCoop.Dev.FinishResearch>
+  <RimCoop.Dev.AllResearch>Finish all research</RimCoop.Dev.AllResearch>
+  <RimCoop.Dev.FactionColony>Colony</RimCoop.Dev.FactionColony>
+  <RimCoop.Dev.FactionHostile>Hostile</RimCoop.Dev.FactionHostile>
+  <RimCoop.Dev.FactionNone>No faction</RimCoop.Dev.FactionNone>
+  <RimCoop.Dev.Destroy>Destroy object</RimCoop.Dev.Destroy>
+  <RimCoop.Dev.Kill>Kill pawn</RimCoop.Dev.Kill>
+  <RimCoop.Dev.Heal>Heal pawn</RimCoop.Dev.Heal>
+  <RimCoop.Dev.Teleport>Teleport pawn</RimCoop.Dev.Teleport>
+  <RimCoop.Dev.MapHint>After pressing, pick the target on the map. Right click cancels.</RimCoop.Dev.MapHint>
+  <RimCoop.Dev.Search>Search…</RimCoop.Dev.Search>
+  <RimCoop.Dev.Count>Count (max. {0} for this item)</RimCoop.Dev.Count>
+  <RimCoop.Dev.Access>Developer commands</RimCoop.Dev.Access>
+  <RimCoop.Dev.AccessTip>Who may use RimCoop's developer tools (god mode, spawning things and pawns, events). Click to change.</RimCoop.Dev.AccessTip>
+  <RimCoop.Dev.AccessOff>off</RimCoop.Dev.AccessOff>
+  <RimCoop.Dev.AccessHost>host only</RimCoop.Dev.AccessHost>
+  <RimCoop.Dev.AccessEveryone>every player</RimCoop.Dev.AccessEveryone>
+  <RimCoop.Dev.GodOn>God mode is on (for you only).</RimCoop.Dev.GodOn>
+  <RimCoop.Dev.GodOff>God mode is off.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.GodGuestsOff>The host no longer allows guests cheats: god mode is off for the guests.</RimCoop.Dev.GodGuestsOff>
+  <RimCoop.Dev.ResearchAll>All research is finished.</RimCoop.Dev.ResearchAll>
+  <RimCoop.Dev.ResearchDone>Research finished: {0}.</RimCoop.Dev.ResearchDone>
+  <RimCoop.Dev.Spawned>Spawned: {0}.</RimCoop.Dev.Spawned>
+  <RimCoop.Dev.Done>Done: {0}.</RimCoop.Dev.Done>
+  <RimCoop.Dev.IncidentDone>Event started: {0}.</RimCoop.Dev.IncidentDone>
+  <RimCoop.Dev.IncidentFailed>The event could not start: {0}.</RimCoop.Dev.IncidentFailed>
+  <RimCoop.Dev.Tab.Research>Research</RimCoop.Dev.Tab.Research>
+  <RimCoop.Dev.Tab.Diagnostics>Diagnostics</RimCoop.Dev.Tab.Diagnostics>
+  <RimCoop.Dev.RoleHost>Host</RimCoop.Dev.RoleHost>
+  <RimCoop.Dev.RoleGuest>Guest</RimCoop.Dev.RoleGuest>
+  <RimCoop.Dev.RoleSolo>Single player</RimCoop.Dev.RoleSolo>
+  <RimCoop.Dev.HostControls>Access set by host</RimCoop.Dev.HostControls>
+  <RimCoop.Dev.ResearchHint>Find and complete a project by name.</RimCoop.Dev.ResearchHint>
+  <RimCoop.Dev.DiagnosticsHint>Inspect an object and copy session details.</RimCoop.Dev.DiagnosticsHint>
+  <RimCoop.Dev.All>All</RimCoop.Dev.All>
+  <RimCoop.Dev.Category.Item>Items</RimCoop.Dev.Category.Item>
+  <RimCoop.Dev.Category.Building>Buildings</RimCoop.Dev.Category.Building>
+  <RimCoop.Dev.Category.Plant>Plants</RimCoop.Dev.Category.Plant>
+  <RimCoop.Dev.Results>Results: {0}</RimCoop.Dev.Results>
+  <RimCoop.Dev.Empty>No results. Try a different search or filter.</RimCoop.Dev.Empty>
+  <RimCoop.Dev.NeedVisibleMap>Open a local map to use these tools.</RimCoop.Dev.NeedVisibleMap>
+  <RimCoop.Dev.Unavailable>Developer commands are unavailable.</RimCoop.Dev.Unavailable>
+  <RimCoop.Dev.NoResearch>Research project not found.</RimCoop.Dev.NoResearch>
+  <RimCoop.Dev.AlreadyFinished>The project is already complete.</RimCoop.Dev.AlreadyFinished>
+  <RimCoop.Dev.Place>Place</RimCoop.Dev.Place>
+  <RimCoop.Dev.Trigger>Start</RimCoop.Dev.Trigger>
+  <RimCoop.Dev.Complete>Complete</RimCoop.Dev.Complete>
+  <RimCoop.Dev.Finished>Completed</RimCoop.Dev.Finished>
+  <RimCoop.Dev.CountTip>Click an item to see its quantities. Buildings and plants are placed one at a time.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.PickCell>Pick a cell · Right click to cancel</RimCoop.Dev.PickCell>
+  <RimCoop.Dev.RepeatHint>Right click to finish</RimCoop.Dev.RepeatHint>
+  <RimCoop.Dev.PawnLoad>On the map: {0} creatures</RimCoop.Dev.PawnLoad>
+  <RimCoop.Dev.PawnLoadHigh>On the map: {0} creatures, the game will slow down</RimCoop.Dev.PawnLoadHigh>
+  <RimCoop.Dev.Tab.Effects>Effects</RimCoop.Dev.Tab.Effects>
+  <RimCoop.Dev.Tab.Minds>Minds</RimCoop.Dev.Tab.Minds>
+  <RimCoop.Dev.Radius>Radius {0}</RimCoop.Dev.Radius>
+  <RimCoop.Dev.Create>Create</RimCoop.Dev.Create>
+  <RimCoop.Dev.Apply>Apply</RimCoop.Dev.Apply>
+  <RimCoop.Dev.Minds.0>Mental states</RimCoop.Dev.Minds.0>
+  <RimCoop.Dev.Minds.1>Inspirations</RimCoop.Dev.Minds.1>
+  <RimCoop.Dev.Minds.2>Ideoligion</RimCoop.Dev.Minds.2>
+  <RimCoop.Dev.Explosion>Explosion: {0}</RimCoop.Dev.Explosion>
+  <RimCoop.Dev.Lightning>Lightning strike</RimCoop.Dev.Lightning>
+  <RimCoop.Dev.Gas.BlindSmoke>Smoke screen</RimCoop.Dev.Gas.BlindSmoke>
+  <RimCoop.Dev.Gas.ToxGas>Toxic gas</RimCoop.Dev.Gas.ToxGas>
+  <RimCoop.Dev.Gas.RotStink>Rot stink</RimCoop.Dev.Gas.RotStink>
+  <RimCoop.Dev.Gas.DeadlifeDust>Deadlife dust</RimCoop.Dev.Gas.DeadlifeDust>
+  <RimCoop.Dev.EffectDone>Created: {0}</RimCoop.Dev.EffectDone>
+  <RimCoop.Dev.MindDone>{0}: {1}</RimCoop.Dev.MindDone>
+  <RimCoop.Dev.MindRefused>The pawn cannot take it now.</RimCoop.Dev.MindRefused>
+  <RimCoop.Dev.NeedLivingPawn>Pick a living pawn.</RimCoop.Dev.NeedLivingPawn>
+  <RimCoop.Dev.Group.0>Modes</RimCoop.Dev.Group.0>
+  <RimCoop.Dev.Group.1>Create</RimCoop.Dev.Group.1>
+  <RimCoop.Dev.Group.2>Tools</RimCoop.Dev.Group.2>
+  <RimCoop.Dev.Group.3>Events and research</RimCoop.Dev.Group.3>
+  <RimCoop.Dev.Group.4>System</RimCoop.Dev.Group.4>
+  <RimCoop.Dev.FlagGroup.Economy>Economy and speed</RimCoop.Dev.FlagGroup.Economy>
+  <RimCoop.Dev.FlagGroup.World>World</RimCoop.Dev.FlagGroup.World>
+  <RimCoop.Dev.FlagGroup.Pawns>Pawns</RimCoop.Dev.FlagGroup.Pawns>
+  <RimCoop.Dev.FlagGroup.Ship>Ship and monolith</RimCoop.Dev.FlagGroup.Ship>
+  <RimCoop.Dev.FlagOn>On: {0}</RimCoop.Dev.FlagOn>
+  <RimCoop.Dev.FlagOff>Off: {0}</RimCoop.Dev.FlagOff>
+  <RimCoop.Dev.Flag.unlimitedPower>Free electricity</RimCoop.Dev.Flag.unlimitedPower>
+  <RimCoop.Dev.Flag.fastResearch>Instant research</RimCoop.Dev.Flag.fastResearch>
+  <RimCoop.Dev.Flag.fastLearning>Fast learning</RimCoop.Dev.Flag.fastLearning>
+  <RimCoop.Dev.Flag.fastCrafting>Instant crafting</RimCoop.Dev.Flag.fastCrafting>
+  <RimCoop.Dev.Flag.fastEcology>Fast plant and animal growth</RimCoop.Dev.Flag.fastEcology>
+  <RimCoop.Dev.Flag.fastCaravans>Fast caravans</RimCoop.Dev.Flag.fastCaravans>
+  <RimCoop.Dev.Flag.fastMapUnpollution>Fast pollution cleanup</RimCoop.Dev.Flag.fastMapUnpollution>
+  <RimCoop.Dev.Flag.instantRecruit>Instant recruiting</RimCoop.Dev.Flag.instantRecruit>
+  <RimCoop.Dev.Flag.instantVisitorsGift>Instant visitor gifts</RimCoop.Dev.Flag.instantVisitorsGift>
+  <RimCoop.Dev.Flag.noAnimals>No wild animals</RimCoop.Dev.Flag.noAnimals>
+  <RimCoop.Dev.Flag.enableStoryteller>Storyteller events</RimCoop.Dev.Flag.enableStoryteller>
+  <RimCoop.Dev.Flag.enableRandomDiseases>Random diseases</RimCoop.Dev.Flag.enableRandomDiseases>
+  <RimCoop.Dev.Flag.enableRandomMentalStates>Random mental breaks</RimCoop.Dev.Flag.enableRandomMentalStates>
+  <RimCoop.Dev.Flag.enableDamage>Damage</RimCoop.Dev.Flag.enableDamage>
+  <RimCoop.Dev.Flag.enablePlayerDamage>Damage to colonists</RimCoop.Dev.Flag.enablePlayerDamage>
+  <RimCoop.Dev.Flag.pathThroughWalls>Walk through walls</RimCoop.Dev.Flag.pathThroughWalls>
+  <RimCoop.Dev.Flag.allowUndraftedMechOrders>Orders to mechs without drafting</RimCoop.Dev.Flag.allowUndraftedMechOrders>
+  <RimCoop.Dev.Flag.alwaysSocialFight>Social fights always</RimCoop.Dev.Flag.alwaysSocialFight>
+  <RimCoop.Dev.Flag.alwaysDoLovin>Always lovin</RimCoop.Dev.Flag.alwaysDoLovin>
+  <RimCoop.Dev.Flag.activateAllIdeoRoles>All ideoligion roles active</RimCoop.Dev.Flag.activateAllIdeoRoles>
+  <RimCoop.Dev.Flag.activateAllBuildingDemands>All building demands active</RimCoop.Dev.Flag.activateAllBuildingDemands>
+  <RimCoop.Dev.Flag.ignoreGravshipRange>Gravship ignores range</RimCoop.Dev.Flag.ignoreGravshipRange>
+  <RimCoop.Dev.Flag.fastMonolithRespawn>Fast monolith respawn</RimCoop.Dev.Flag.fastMonolithRespawn>
+  <RimCoop.Settings.Player>Player</RimCoop.Settings.Player>
+  <RimCoop.Settings.Screen>On screen</RimCoop.Settings.Screen>
+  <RimCoop.Settings.Game>Game</RimCoop.Settings.Game>
+  <RimCoop.Settings.Host>Host</RimCoop.Settings.Host>
+  <RimCoop.Settings.Cheats>Cheats</RimCoop.Settings.Cheats>
+  <RimCoop.Settings.Tools>Tools</RimCoop.Settings.Tools>
+  <RimCoop.ModSync.SumLanguage>a different game language (the host uses {0}): “Match the host and restart” switches it</RimCoop.ModSync.SumLanguage>
+  <RimCoop.ModSync.Language>Game language</RimCoop.ModSync.Language>
+  <RimCoop.Settings.DesyncLogs>Desync logs</RimCoop.Settings.DesyncLogs>
+  <RimCoop.Settings.DesyncLogsTip>When the games differ, writes “Last desync host.txt” and “Last desync guest.txt” to the RimCoop log folder; the previous pair is kept as “Previous desync”. Send them to find the cause. Keep it on for every player, so the host gets both files.</RimCoop.Settings.DesyncLogsTip>
+  <RimCoop.Settings.SilentRepair>Silent desync repair</RimCoop.Settings.SilentRepair>
+  <RimCoop.Settings.SilentRepairTip>Host setting. When only research, storage, bill or policy settings, filth, designations, zones or areas differ, the guest takes the host’s values without a reload. Anything else, or a difference that comes back, reloads as before.</RimCoop.Settings.SilentRepairTip>
+  <RimCoop.Settings.ShowCursors>Show other players' cursors</RimCoop.Settings.ShowCursors>
+  <RimCoop.Settings.ShowCursorsTip>A dot with the name where a player points, a frame around what they have selected and the outline of what they are placing. Only on your screen.</RimCoop.Settings.ShowCursorsTip>
+  <RimCoop.Settings.ShowStrip>Show the strip with players' names</RimCoop.Settings.ShowStrip>
+  <RimCoop.Settings.ShowStripTip>Names in the top right corner while the list of players under the minimap is not on the screen: the minimap is off, collapsed, or the planet is open. Click a name to jump to that player. Only on your screen.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.ShowBatteryCharge>Show battery charge</RimCoop.Settings.ShowBatteryCharge>
+  <RimCoop.Settings.ShowBatteryChargeTip>Shows the battery percentage in the top left corner, above the resource list. Only on devices with a battery. This setting applies only to you.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Log.Title>RimCoop console</RimCoop.Log.Title>
+  <RimCoop.Log.Shown>Showing {0} of {1}</RimCoop.Log.Shown>
+  <RimCoop.Log.Mods>mods: {0}</RimCoop.Log.Mods>
+  <RimCoop.Log.ToEnd>↓ To the end</RimCoop.Log.ToEnd>
+  <RimCoop.Log.Info>Info</RimCoop.Log.Info>
+  <RimCoop.Log.Warnings>Warnings</RimCoop.Log.Warnings>
+  <RimCoop.Log.Errors>Errors</RimCoop.Log.Errors>
+  <RimCoop.Log.OnlyRimCoop>RimCoop only</RimCoop.Log.OnlyRimCoop>
+  <RimCoop.Log.Search>Search messages…</RimCoop.Log.Search>
+  <RimCoop.Log.Clear>Clear</RimCoop.Log.Clear>
+  <RimCoop.Log.CopyAll>Copy all</RimCoop.Log.CopyAll>
+  <RimCoop.Log.CopyOne>Copy</RimCoop.Log.CopyOne>
+  <RimCoop.Log.AutoOpen>Open on error</RimCoop.Log.AutoOpen>
+  <RimCoop.Log.PauseOnError>Pause on error</RimCoop.Log.PauseOnError>
+  <RimCoop.Log.Trace>Details:</RimCoop.Log.Trace>
+  <RimCoop.Log.More>More</RimCoop.Log.More>
+  <RimCoop.Log.ToError>Go to the last error</RimCoop.Log.ToError>
+  <RimCoop.Log.CloseDetails>Close details</RimCoop.Log.CloseDetails>
+  <RimCoop.Log.NoMatches>No matching messages</RimCoop.Log.NoMatches>
+  <RimCoop.Log.Message>Message</RimCoop.Log.Message>
+  <RimCoop.Log.Warning>Warning</RimCoop.Log.Warning>
+  <RimCoop.Log.Error>Error</RimCoop.Log.Error>
+  <RimCoop.Settings.ConsoleTheme>Console style</RimCoop.Settings.ConsoleTheme>
+  <RimCoop.Log.Theme.Game>Classic</RimCoop.Log.Theme.Game>
+  <RimCoop.Log.Theme.Mod>RimCoop</RimCoop.Log.Theme.Mod>
+  <RimCoop.Settings.PrettyConsole>RimCoop style game console</RimCoop.Settings.PrettyConsole>
+  <RimCoop.Settings.PrettyConsoleTip>The debug log window with filters, search and colour marks. Turn it off to get the game's window back. Only on your screen.</RimCoop.Settings.PrettyConsoleTip>
+  <RimCoop.Settings.MenuBackground>RimCoop screens: menu background and loading screens</RimCoop.Settings.MenuBackground>
+  <RimCoop.Settings.MenuBackgroundTip>The mod's pictures and screens instead of the game's background, logo and boxes in the main menu and on every loading (generating the planet and the map, loading and saving). Turn it off to get the game's own back. Only on your screen.</RimCoop.Settings.MenuBackgroundTip>
+  <RimCoop.Battery.Charge>Device battery charge</RimCoop.Battery.Charge>
+  <RimCoop.Battery.Unavailable>Battery level unavailable</RimCoop.Battery.Unavailable>
+  <RimCoop.Battery.Low>Battery almost empty: {0}%. Plug in the charger.</RimCoop.Battery.Low>
+  <RimCoop.Battery.NoteLeft>{0} left</RimCoop.Battery.NoteLeft>
+  <RimCoop.Battery.NoteBattery>on battery</RimCoop.Battery.NoteBattery>
+  <RimCoop.Battery.NoteToFull>full in {0}</RimCoop.Battery.NoteToFull>
+  <RimCoop.Battery.NoteCharging>charging</RimCoop.Battery.NoteCharging>
+  <RimCoop.Battery.NotePlugged>plugged in</RimCoop.Battery.NotePlugged>
+  <RimCoop.Battery.NoteFull>charged</RimCoop.Battery.NoteFull>
+  <RimCoop.Battery.TipBattery>Running on battery.</RimCoop.Battery.TipBattery>
+  <RimCoop.Battery.TipCharging>Charging.</RimCoop.Battery.TipCharging>
+  <RimCoop.Battery.TipPlugged>Plugged in, the battery is not charging.</RimCoop.Battery.TipPlugged>
+  <RimCoop.Battery.TipFull>The battery is full and the device is plugged in.</RimCoop.Battery.TipFull>
+  <RimCoop.Battery.TipLeft>About {0} left (h:mm).</RimCoop.Battery.TipLeft>
+  <RimCoop.Battery.TipToFull>About {0} until full (h:mm).</RimCoop.Battery.TipToFull>
+  <RimCoop.Battery.TipSettings>The panel can be hidden in the mod settings.</RimCoop.Battery.TipSettings>
+  <RimCoop.Settings.HostNote>These apply when you host. The same switches are in the co-op window, in the host tab.</RimCoop.Settings.HostNote>
+  <RimCoop.Settings.SteamVisibility>Who sees the game in Steam</RimCoop.Settings.SteamVisibility>
+  <RimCoop.Settings.DevAccess>Who may use the tools</RimCoop.Settings.DevAccess>
+  <RimCoop.Settings.DevAccessTip>Host only: the developer window and god mode. "Every player" lets guests use them too, as long as their cheat switch is on.</RimCoop.Settings.DevAccessTip>
+  <RimCoop.Settings.Version>RimCoop protocol {0}</RimCoop.Settings.Version>
+  <RimCoop.HostOnly.MoveColony>Only the host can move the colony in co-op; ask the host.</RimCoop.HostOnly.MoveColony>
+  <RimCoop.HostOnly.Solo>Only the host uses this mod window in co-op.</RimCoop.HostOnly.Solo>
+  <RimCoop.HoldSolo>The host is in a mod window</RimCoop.HoldSolo>
+  <RimCoop.StageSolo>The game goes on when the host closes it</RimCoop.StageSolo>
+  <RimCoop.ModSettings.Restore>Restore previous settings</RimCoop.ModSettings.Restore>
+  <RimCoop.ModSettings.RestoreTitle>Restore mod settings</RimCoop.ModSettings.RestoreTitle>
+  <RimCoop.ModSettings.RestoreAsk>Restore the mod settings you had before copying the host’s settings? The game will restart. The mod list, load order and saved games will not change. If you keep the host’s settings, you can restore yours later from the mod settings window.</RimCoop.ModSettings.RestoreAsk>
+  <RimCoop.ModSettings.RestoreNow>Restore</RimCoop.ModSettings.RestoreNow>
+  <RimCoop.ModSettings.KeepHost>Keep host settings</RimCoop.ModSettings.KeepHost>
+  <RimCoop.ModSettings.RestoreNone>No settings from before copying the host’s settings have been saved.</RimCoop.ModSettings.RestoreNone>
+  <RimCoop.ModSettings.RestoreMenuOnly>Restoring is available in the main menu outside a co-op session.</RimCoop.ModSettings.RestoreMenuOnly>
+  <RimCoop.ModSettings.RestoreTip>Restore the mod settings from before co-op and restart the game.</RimCoop.ModSettings.RestoreTip>
+  <RimCoop.ModSettings.RestoreFailed>Could not restore the mod settings or restart the game. Check the game log; if restoring failed, the backup has been kept.</RimCoop.ModSettings.RestoreFailed>
+  <RimCoop.ModSettings.HostAsk>A shared game is running. If you change mod settings, every guest is sent back to the main menu and must take your settings and restart the game. Open the mod settings?</RimCoop.ModSettings.HostAsk>
+  <RimCoop.ModSettings.GuestBlocked>During a shared game only the host changes mod settings: otherwise the players' rules differ and the game desyncs.</RimCoop.ModSettings.GuestBlocked>
+  <RimCoop.ModSettings.HostChanged>Mod settings changed. The guests were sent back to the main menu and must take your settings.</RimCoop.ModSettings.HostChanged>
+  <RimCoop.ModSettings.HostChangedAlone>Mod settings changed. New players can join only with the same settings.</RimCoop.ModSettings.HostChangedAlone>
+  <RimCoop.ModSettings.ChangedTitle>The host changed the mod settings</RimCoop.ModSettings.ChangedTitle>
+  <RimCoop.ModSettings.Changed>The host changed the mod settings, so you were returned to the main menu. The game will connect to the host again: in the mod sync window agree to take the host's settings and restart the game.</RimCoop.ModSettings.Changed>
+  <RimCoop.Dev.CountMax>Max</RimCoop.Dev.CountMax>
+  <RimCoop.Dev.CountMaxTip>Set the largest count ({0})</RimCoop.Dev.CountMaxTip>
+  <RimCoop.Dev.PickPawn>Pick a pawn · Right click to cancel</RimCoop.Dev.PickPawn>
+  <RimCoop.Dev.PickThing>Pick an object · Right click to cancel</RimCoop.Dev.PickThing>
+  <RimCoop.Dev.RestoreNeeds>Restore pawn needs</RimCoop.Dev.RestoreNeeds>
+  <RimCoop.Dev.NeedsTip>Fills food, rest, recreation and comfort when the pawn has those needs.</RimCoop.Dev.NeedsTip>
+  <RimCoop.Dev.Repair>Repair object</RimCoop.Dev.Repair>
+  <RimCoop.Dev.CannotRepair>This object cannot be repaired.</RimCoop.Dev.CannotRepair>
+  <RimCoop.Dev.Extinguish>Extinguish fires in an area</RimCoop.Dev.Extinguish>
+  <RimCoop.Dev.FireTip>Extinguishes fires within 5 cells of the selected cell.</RimCoop.Dev.FireTip>
+  <RimCoop.Dev.FiresOut>Fires extinguished: {0}.</RimCoop.Dev.FiresOut>
+  <RimCoop.Dev.Confirm>Run this action?\n{0}</RimCoop.Dev.Confirm>
+  <RimCoop.Dev.ConfirmKill>Kill this pawn?\n{0}</RimCoop.Dev.ConfirmKill>
+  <RimCoop.Dev.ConfirmDestroy>Destroy this object?\n{0}</RimCoop.Dev.ConfirmDestroy>
+  <RimCoop.Dev.Tick>Game tick</RimCoop.Dev.Tick>
+  <RimCoop.Dev.MapId>Map ID</RimCoop.Dev.MapId>
+  <RimCoop.Dev.Mods>Active mods</RimCoop.Dev.Mods>
+  <RimCoop.Dev.Inspect>Inspect an object on the map</RimCoop.Dev.Inspect>
+  <RimCoop.Dev.InspectHint>Object ID, definition and coordinates appear here.</RimCoop.Dev.InspectHint>
+  <RimCoop.Dev.CopyReport>Copy diagnostic report</RimCoop.Dev.CopyReport>
+  <RimCoop.Dev.ReportCopied>Report copied</RimCoop.Dev.ReportCopied>
+  <RimCoop.Dev.Sync>Sync incidents</RimCoop.Dev.Sync>
+  <RimCoop.Dev.SyncCounts>{0} desyncs / {1} resyncs</RimCoop.Dev.SyncCounts>
+  <RimCoop.Dev.Protocol>protocol</RimCoop.Dev.Protocol>
+  <RimCoop.Dev.ThingsHint>Find and place items, buildings and plants.</RimCoop.Dev.ThingsHint>
+  <RimCoop.Dev.MapShortcutHint>Heal, repair, move and extinguish fires.</RimCoop.Dev.MapShortcutHint>
+  <RimCoop.Dev.SpawnedCount>Placed {1} × {0}.</RimCoop.Dev.SpawnedCount>
+  <RimCoop.Dev.SpawnedPartial>Placed {0} of {1}. There is no more room near the selected cell.</RimCoop.Dev.SpawnedPartial>
+  <RimCoop.Dev.TendBleeding>Stop bleeding</RimCoop.Dev.TendBleeding>
+  <RimCoop.Dev.TendBleedingTip>Tends bleeding wounds without consuming medicine.</RimCoop.Dev.TendBleedingTip>
+  <RimCoop.Dev.Wound>Wound pawn…</RimCoop.Dev.Wound>
+  <RimCoop.Dev.WoundTip>Choose the amount of cut damage and pick a pawn.</RimCoop.Dev.WoundTip>
+  <RimCoop.Dev.DamageAmount>Cut damage: {0}</RimCoop.Dev.DamageAmount>
+  <RimCoop.Dev.Disease>Give disease…</RimCoop.Dev.Disease>
+  <RimCoop.Dev.DiseaseTip>Choose a disease and apply it to a living organic pawn.</RimCoop.Dev.DiseaseTip>
+  <RimCoop.Dev.DiseaseAdded>Applied to {1}: {0}.</RimCoop.Dev.DiseaseAdded>
+  <RimCoop.Dev.AlreadySick>The pawn already has this disease.</RimCoop.Dev.AlreadySick>
+  <RimCoop.Dev.NeedOrganicPawn>Pick a living organic pawn.</RimCoop.Dev.NeedOrganicPawn>
+  <RimCoop.Dev.NotLivingPawn>The target is not a living pawn.</RimCoop.Dev.NotLivingPawn>
+  <RimCoop.Dev.Resurrect>Resurrect pawn</RimCoop.Dev.Resurrect>
+  <RimCoop.Dev.PickCorpse>Pick a corpse · Right click to cancel</RimCoop.Dev.PickCorpse>
+  <RimCoop.Dev.NeedCorpse>Pick the corpse of a dead pawn.</RimCoop.Dev.NeedCorpse>
+  <RimCoop.Dev.ResurrectFailed>The pawn could not be resurrected.</RimCoop.Dev.ResurrectFailed>
+  <RimCoop.Dev.Ignite>Ignite cell</RimCoop.Dev.Ignite>
+  <RimCoop.Dev.IgniteTip>Starts a fire on a flammable cell.</RimCoop.Dev.IgniteTip>
+  <RimCoop.Dev.CannotIgnite>A fire cannot start on this cell.</RimCoop.Dev.CannotIgnite>
+  <RimCoop.Dev.FireStarted>Fire started.</RimCoop.Dev.FireStarted>
+  <RimCoop.Dev.GrowPlants>Grow plants in an area</RimCoop.Dev.GrowPlants>
+  <RimCoop.Dev.GrowPlantsTip>Grows plants within 5 cells of the selected cell to maturity.</RimCoop.Dev.GrowPlantsTip>
+  <RimCoop.Dev.PlantsGrown>Plants grown to maturity: {0}.</RimCoop.Dev.PlantsGrown>
+  <RimCoop.Dev.Weather>Change weather…</RimCoop.Dev.Weather>
+  <RimCoop.Dev.WeatherTip>Choose the weather on the current map.</RimCoop.Dev.WeatherTip>
+  <RimCoop.Dev.WeatherChanged>Weather changed: {0}.</RimCoop.Dev.WeatherChanged>
+  <RimCoop.Dev.AreaOpen>Area tools…</RimCoop.Dev.AreaOpen>
+  <RimCoop.Dev.Area.Heal>Heal pawns</RimCoop.Dev.Area.Heal>
+  <RimCoop.Dev.Area.Repair>Repair buildings</RimCoop.Dev.Area.Repair>
+  <RimCoop.Dev.Area.Grow>Grow plants</RimCoop.Dev.Area.Grow>
+  <RimCoop.Dev.Area.Extinguish>Extinguish fires</RimCoop.Dev.Area.Extinguish>
+  <RimCoop.Dev.Area.Clean>Clear filth</RimCoop.Dev.Area.Clean>
+  <RimCoop.Dev.Area.Kill>Kill pawns</RimCoop.Dev.Area.Kill>
+  <RimCoop.Dev.Area.Destroy>Delete objects</RimCoop.Dev.Area.Destroy>
+  <RimCoop.Dev.AreaFirst>Pick the first corner · Right click to cancel</RimCoop.Dev.AreaFirst>
+  <RimCoop.Dev.AreaSecond>Pick the opposite corner · Right click to cancel</RimCoop.Dev.AreaSecond>
+  <RimCoop.Dev.AreaSize>Area {0} × {1} = {2} cells</RimCoop.Dev.AreaSize>
+  <RimCoop.Dev.AreaInvalid>Select cells on the same map.</RimCoop.Dev.AreaInvalid>
+  <RimCoop.Dev.AreaEmpty>There are no matching targets in the selected area.</RimCoop.Dev.AreaEmpty>
+  <RimCoop.Dev.AreaConfirm>{0}? Targets in the preview: {1}.</RimCoop.Dev.AreaConfirm>
+  <RimCoop.Dev.AreaDone>{0}. Targets affected: {1}.</RimCoop.Dev.AreaDone>
+  <RimCoop.Dev.Tab.Journal>Journal</RimCoop.Dev.Tab.Journal>
+  <RimCoop.Dev.JournalFailures>Refusals</RimCoop.Dev.JournalFailures>
+  <RimCoop.Dev.JournalCopy>Copy journal</RimCoop.Dev.JournalCopy>
+  <RimCoop.Dev.JournalApplied>Applied</RimCoop.Dev.JournalApplied>
+  <RimCoop.Dev.JournalFailed>Refused</RimCoop.Dev.JournalFailed>
+  <RimCoop.Dev.JournalEmpty>No developer commands match this view.</RimCoop.Dev.JournalEmpty>
+  <RimCoop.Dev.JournalDesync>Latest desync at tick {0}. First reported difference: {1}</RimCoop.Dev.JournalDesync>
+  <RimCoop.Dev.JournalDesyncNoDetails>Latest desync at tick {0}. A breakdown is unavailable.</RimCoop.Dev.JournalDesyncNoDetails>
+  <RimCoop.Dev.JournalCopied>Journal copied</RimCoop.Dev.JournalCopied>
+  <RimCoop.Host.Ways>How friends connect</RimCoop.Host.Ways>
+  <RimCoop.Host.ViaSteam>Through Steam</RimCoop.Host.ViaSteam>
+  <RimCoop.Host.SteamOff>Steam is not running</RimCoop.Host.SteamOff>
+  <RimCoop.Host.SteamJoin>Friends see the game and join at once</RimCoop.Host.SteamJoin>
+  <RimCoop.Host.SteamAsk>Friends see the game, I let them in</RimCoop.Host.SteamAsk>
+  <RimCoop.Host.SteamInvite>Invited friends only</RimCoop.Host.SteamInvite>
+  <RimCoop.Host.SteamJoinHint>Steam friends see your game in their co-op window and in Steam and join with one button, without an address or code.</RimCoop.Host.SteamJoinHint>
+  <RimCoop.Host.SteamAskHint>Friends see your game but not the room code: when a friend presses Join, you decide whether to let them in.</RimCoop.Host.SteamAskHint>
+  <RimCoop.Host.SteamInviteHint>Nobody sees the game in Steam. Friends join through an invitation from the lobby ("Invite a Steam friend") or with the code.</RimCoop.Host.SteamInviteHint>
+  <RimCoop.Host.ViaIp>By IP address</RimCoop.Host.ViaIp>
+  <RimCoop.Host.OwnAddress>Your own address:</RimCoop.Host.OwnAddress>
+  <RimCoop.Host.OwnAddressHint>Type the address friends should enter if it is not in the list: your public IP, a domain, or a Radmin VPN, ZeroTier or Tailscale address. It goes into the invitation. A public IP needs the port opened on your router; a virtual network or Steam is more reliable.</RimCoop.Host.OwnAddressHint>
+  <RimCoop.Host.NoWay>Turn on at least one way to connect: through Steam or by IP address.</RimCoop.Host.NoWay>
+  <RimCoop.Host.IpOffNote>Joining by IP address is off: friends join through Steam.</RimCoop.Host.IpOffNote>
+  <RimCoop.Host.Admission>Who enters</RimCoop.Host.Admission>
+  <RimCoop.Host.AutoKnown>Known players enter without the code</RimCoop.Host.AutoKnown>
+  <RimCoop.Host.KnownCount>Known players: {0}. Everyone you let in becomes known; next time they join with one button.</RimCoop.Host.KnownCount>
+  <RimCoop.Host.ForgetKnown>Forget all</RimCoop.Host.ForgetKnown>
+  <RimCoop.Host.ForgetKnownConfirm>Forget the known players ({0})? Next time they will need the room code or your permission.</RimCoop.Host.ForgetKnownConfirm>
+  <RimCoop.Host.AskNew>Ask me before a new player enters</RimCoop.Host.AskNew>
+  <RimCoop.Host.AskNewHint>When a new player connects, a window with their name asks whether to let them in. A new player without the code can knock too; you decide.</RimCoop.Host.AskNewHint>
+  <RimCoop.Host.NoAskHint>New players enter at once with the right room code. Without the code they cannot enter.</RimCoop.Host.NoAskHint>
+  <RimCoop.Host.AskNeeded>The Steam mode "I let them in" works only while asking about new players is on.</RimCoop.Host.AskNeeded>
+  <RimCoop.Admit.Title>A player wants to join</RimCoop.Admit.Title>
+  <RimCoop.Admit.Text>{0} wants to join {1}.</RimCoop.Admit.Text>
+  <RimCoop.Admit.ViaSteam>through Steam</RimCoop.Admit.ViaSteam>
+  <RimCoop.Admit.ViaIp>from {0}</RimCoop.Admit.ViaIp>
+  <RimCoop.Admit.WithCode>The room code is right.</RimCoop.Admit.WithCode>
+  <RimCoop.Admit.NoCode>The player has no room code.</RimCoop.Admit.NoCode>
+  <RimCoop.Admit.Countdown>The player waits {0} s more, then the connection is cancelled.</RimCoop.Admit.Countdown>
+  <RimCoop.Admit.Allow>Let in</RimCoop.Admit.Allow>
+  <RimCoop.Admit.Deny>Don't let in</RimCoop.Admit.Deny>
+  <RimCoop.Admit.NoName>Unnamed player</RimCoop.Admit.NoName>
+  <RimCoop.Refused.NeedCode>The host does not know you yet: enter the room code the host sent you.</RimCoop.Refused.NeedCode>
+  <RimCoop.Refused.Declined>The host did not let you in, or did not answer in time.</RimCoop.Refused.Declined>
+  <RimCoop.HostRefused.Declined>A player did not enter: you did not let them in or did not answer in time.</RimCoop.HostRefused.Declined>
+  <RimCoop.Kick.Button>Remove</RimCoop.Kick.Button>
+  <RimCoop.Kick.Title>Removed from the session</RimCoop.Kick.Title>
+  <RimCoop.Kick.Confirm>Remove {0} from the session? They will not be able to come back until you stop hosting.</RimCoop.Kick.Confirm>
+  <RimCoop.Kick.Done>{0} was removed from the session.</RimCoop.Kick.Done>
+  <RimCoop.Kick.Notice>The host removed you from the session.</RimCoop.Kick.Notice>
+  <RimCoop.Kick.Backup>Your copy of the colony was saved as "{0}".</RimCoop.Kick.Backup>
+  <RimCoop.Kick.StripTip>Right-click: remove this player from the session</RimCoop.Kick.StripTip>
+  <RimCoop.Takeover.Title>The host is gone</RimCoop.Takeover.Title>
+  <RimCoop.Takeover.Text>Your copy of the colony was saved as "{0}".\n\nThe game keeps reconnecting, so you can wait for the host. Or open this colony yourself and become the host; your friends then join you (through Steam, or by your address and the new code).</RimCoop.Takeover.Text>
+  <RimCoop.Takeover.Host>Become host</RimCoop.Takeover.Host>
+  <RimCoop.Takeover.Wait>Wait for the host</RimCoop.Takeover.Wait>
+  <RimCoop.Takeover.NoSave>The save "{0}" was not found.</RimCoop.Takeover.NoSave>
+  <RimCoop.Takeover.Failed>Could not open the game. The copy of the colony "{0}" is still among your saves.</RimCoop.Takeover.Failed>
+  <RimCoop.Refused.Kicked>The host removed you from this session.</RimCoop.Refused.Kicked>
+  <RimCoop.HostRefused.Kicked>A player you removed tried to come back and was turned away.</RimCoop.HostRefused.Kicked>
+  <RimCoop.Refused.Full>The host’s game has no free place.</RimCoop.Refused.Full>
+  <RimCoop.HostRefused.Full>A player did not enter: there is no free place.</RimCoop.HostRefused.Full>
+  <RimCoop.Refused.Stopped>The host’s shared game has stopped after a synchronization error. Ask the host to load a save or host again, then join.</RimCoop.Refused.Stopped>
+  <RimCoop.HostRefused.Stopped>A player did not enter: the shared game has stopped. Load a save or host again.</RimCoop.HostRefused.Stopped>
+  <RimCoop.Host.HideSetup>Hide colony creation from players</RimCoop.Host.HideSetup>
+  <RimCoop.Host.HideSetupHint>While you set up a new colony (scenario, storyteller, planet, pawns), players see a waiting screen instead of your setup pages.</RimCoop.Host.HideSetupHint>
+  <RimCoop.Loading.Setup>The host is creating the colony</RimCoop.Loading.Setup>
+  <RimCoop.Loading.SetupText>{0} is choosing the scenario, the planet and the colonists. You will join as soon as the colony is ready.</RimCoop.Loading.SetupText>
+  <RimCoop.Loading.SetupHint>Nothing to press: this screen closes by itself.</RimCoop.Loading.SetupHint>
+  <RimCoop.Loading.SetupChat>To the chat</RimCoop.Loading.SetupChat>
+  <RimCoop.Join.AwaitingHost>The host is deciding whether to let you in… {0}</RimCoop.Join.AwaitingHost>
+  <RimCoop.JoinRecentFill>Put the address and port into the fields below.</RimCoop.JoinRecentFill>
+  <RimCoop.JoinRecentGoTip>Connect now. If the host has let you in before, no code is needed; otherwise the host can let you in.</RimCoop.JoinRecentGoTip>
+  <RimCoop.JoinCodeOptional>May stay empty if the host knows you or lets you in.</RimCoop.JoinCodeOptional>
+  <RimCoop.JoinRememberHosts>Remember hosts for quick joining</RimCoop.JoinRememberHosts>
+  <RimCoop.JoinRememberHostsTip>A host you joined appears in the list on the Join tab. If the host lets known players in without the code, next time just press Join.</RimCoop.JoinRememberHostsTip>
+  <RimCoop.SteamPresence.HostLobby>RimCoop — Hosting a lobby</RimCoop.SteamPresence.HostLobby>
+  <RimCoop.SteamPresence.HostColony>RimCoop — Hosting a co-op colony</RimCoop.SteamPresence.HostColony>
+  <RimCoop.SteamPresence.GuestLobby>RimCoop — In a co-op lobby</RimCoop.SteamPresence.GuestLobby>
+  <RimCoop.SteamPresence.GuestColony>RimCoop — Playing a co-op colony</RimCoop.SteamPresence.GuestColony>
+  <RimCoop.SteamPresence.Solo>RimCoop — Playing solo</RimCoop.SteamPresence.Solo>
+  <RimCoop.SteamPresence.GuestLoading>RimCoop — Loading a co-op colony</RimCoop.SteamPresence.GuestLoading>
+  <RimCoop.GravBusy>The gravship is already taking off or landing.</RimCoop.GravBusy>
+  <RimCoop.GravOtherShipFlying>Another gravship is still flying or waiting to land. Ships launch one at a time.</RimCoop.GravOtherShipFlying>
+  <RimCoop.GravDestinationInvalid>The gravship can no longer use that destination.</RimCoop.GravDestinationInvalid>
+  <RimCoop.GravCutsceneFailed>Gravship transition failed. The host should reload a save if the session stays paused.</RimCoop.GravCutsceneFailed>
+  <RimCoop.Lockstep.Tps>{0} · {1} TPS</RimCoop.Lockstep.Tps>
+  <RimCoop.Lockstep.Faulted>Simulation stopped</RimCoop.Lockstep.Faulted>
+  <RimCoop.Lockstep.WaitingForClient>Waiting for a player</RimCoop.Lockstep.WaitingForClient>
+  <RimCoop.Lockstep.WaitingForCommit>Waiting for committed ticks</RimCoop.Lockstep.WaitingForCommit>
+  <RimCoop.Lockstep.Adapting>Adjusting speed</RimCoop.Lockstep.Adapting>
+  <RimCoop.Lockstep.Paused>Paused</RimCoop.Lockstep.Paused>
+  <RimCoop.Lockstep.FrameBudget>Simulation time per frame · {0} ms</RimCoop.Lockstep.FrameBudget>
+  <RimCoop.Dev.GameOpen>Open</RimCoop.Dev.GameOpen>
+  <RimCoop.Dev.GameBack>Back</RimCoop.Dev.GameBack>
+  <RimCoop.Dev.GameRan>Done: {0}</RimCoop.Dev.GameRan>
+  <RimCoop.Dev.GameMissing>This action is not available now, or the target is gone.</RimCoop.Dev.GameMissing>
+  <RimCoop.Dev.GameClock>"{0}" moves the game clock, which cannot be shared in co-op.</RimCoop.Dev.GameClock>
+  <RimCoop.Dev.GameNeedsChoice>“{0}” asks for a further choice, which co-op cannot share.</RimCoop.Dev.GameNeedsChoice>
+  <RimCoop.Dev.GameFirst>First click: whom or from where</RimCoop.Dev.GameFirst>
+  <RimCoop.Dev.Warn.Complex>Needs a rectangle of about {0}×{0} or larger</RimCoop.Dev.Warn.Complex>
+  <RimCoop.Dev.Warn.ComplexSmall>A {0}×{1} rectangle is too small for a complex: the game needs about {2}×{2}.</RimCoop.Dev.Warn.ComplexSmall>
+  <RimCoop.Dev.Warn.BossNote>Not allowed normally right now; the cheat calls it anyway</RimCoop.Dev.Warn.BossNote>
+  <RimCoop.Dev.Warn.Boss>The game itself would not call this group now: {0}\nThe cheat calls it anyway.</RimCoop.Dev.Warn.Boss>
+  <RimCoop.Dev.GameSecondComplex>Second corner: a complex needs about 40×40 cells or more</RimCoop.Dev.GameSecondComplex>
+  <RimCoop.Dev.GameSecond>Second click: where to or on whom</RimCoop.Dev.GameSecond>
+  <RimCoop.Dev.Error.UnknownSwitch>Unknown switch</RimCoop.Dev.Error.UnknownSwitch>
+  <RimCoop.Dev.Error.Command>Invalid command</RimCoop.Dev.Error.Command>
+  <RimCoop.Dev.Error.Explosion>Unknown explosion</RimCoop.Dev.Error.Explosion>
+  <RimCoop.Dev.Error.Gas>Unknown gas</RimCoop.Dev.Error.Gas>
+  <RimCoop.Dev.Error.Effect>Unknown effect</RimCoop.Dev.Error.Effect>
+  <RimCoop.Dev.Error.MentalState>Unknown mental state</RimCoop.Dev.Error.MentalState>
+  <RimCoop.Dev.Error.Inspiration>Unknown inspiration</RimCoop.Dev.Error.Inspiration>
+  <RimCoop.Dev.Error.Ideo>Unknown ideoligion</RimCoop.Dev.Error.Ideo>
+  <RimCoop.Dev.Error.Action>Unknown action</RimCoop.Dev.Error.Action>
+  <RimCoop.Dev.Error.HostOnlyGod>Only the host can switch guests’ god mode off</RimCoop.Dev.Error.HostOnlyGod>
+  <RimCoop.Dev.Error.Thing>Unknown thing</RimCoop.Dev.Error.Thing>
+  <RimCoop.Dev.Error.PawnKind>Unknown pawn kind</RimCoop.Dev.Error.PawnKind>
+  <RimCoop.Dev.Error.TargetGone>The target no longer exists</RimCoop.Dev.Error.TargetGone>
+  <RimCoop.Dev.Error.NotAlive>Not a living pawn</RimCoop.Dev.Error.NotAlive>
+  <RimCoop.Dev.Error.Cell>Invalid cell</RimCoop.Dev.Error.Cell>
+  <RimCoop.Dev.Error.Disease>Unknown disease</RimCoop.Dev.Error.Disease>
+  <RimCoop.Dev.GameMore>“{0}”: make the next choice in the tools window.</RimCoop.Dev.GameMore>
+  <RimCoop.Dev.Tab.Actions>Quick</RimCoop.Dev.Tab.Actions>
+  <RimCoop.Dev.Note.menu>list of actions</RimCoop.Dev.Note.menu>
+  <RimCoop.Dev.Note.rect>pick an area</RimCoop.Dev.Note.rect>
+  <RimCoop.Dev.Note.two>two clicks on the map</RimCoop.Dev.Note.two>
+  <RimCoop.Dev.Note.cell>click a cell</RimCoop.Dev.Note.cell>
+  <RimCoop.Dev.Note.pawn>pick a pawn</RimCoop.Dev.Note.pawn>
+  <RimCoop.Dev.Note.run>at once, after confirmation</RimCoop.Dev.Note.run>
+  <RimCoop.Dev.Note.list>pick from a list</RimCoop.Dev.Note.list>
+  <RimCoop.Dev.Tab.PawnTools>Pawns</RimCoop.Dev.Tab.PawnTools>
+  <RimCoop.Dev.Tab.Objects>Objects</RimCoop.Dev.Tab.Objects>
+  <RimCoop.Dev.Tab.MapOps>Map</RimCoop.Dev.Tab.MapOps>
+  <RimCoop.Dev.Tab.World>World</RimCoop.Dev.Tab.World>
+  <RimCoop.Dev.Special>Special</RimCoop.Dev.Special>
+  <RimCoop.Dev.SpecialPawns>Special</RimCoop.Dev.SpecialPawns>
+  <RimCoop.Dev.Minds.3>Breaks</RimCoop.Dev.Minds.3>
+  <RimCoop.Dev.PawnPart.0>Health</RimCoop.Dev.PawnPart.0>
+  <RimCoop.Dev.PawnPart.1>Skills</RimCoop.Dev.PawnPart.1>
+  <RimCoop.Dev.PawnPart.2>Relations</RimCoop.Dev.PawnPart.2>
+  <RimCoop.Dev.PawnPart.3>Status</RimCoop.Dev.PawnPart.3>
+  <RimCoop.Dev.PawnPart.4>Behaviour</RimCoop.Dev.PawnPart.4>
+  <RimCoop.Dev.MapPart.0>Terrain</RimCoop.Dev.MapPart.0>
+  <RimCoop.Dev.MapPart.1>Conditions</RimCoop.Dev.MapPart.1>
+  <RimCoop.Dev.MapPart.2>Combat</RimCoop.Dev.MapPart.2>
+  <RimCoop.Dev.MapPart.3>Generation</RimCoop.Dev.MapPart.3>
+  <RimCoop.Dev.WorldPart.0>Factions</RimCoop.Dev.WorldPart.0>
+  <RimCoop.Dev.WorldPart.1>Ideoligion and anomaly</RimCoop.Dev.WorldPart.1>
+  <RimCoop.Pause.Step0>Saving</RimCoop.Pause.Step0>
+  <RimCoop.Pause.Step1>Sending</RimCoop.Pause.Step1>
+  <RimCoop.Pause.Step2>Loading</RimCoop.Pause.Step2>
+  <RimCoop.Pause.CauseTitle>What differs</RimCoop.Pause.CauseTitle>
+  <RimCoop.Peek.Menu>The host is choosing from a menu</RimCoop.Peek.Menu>
+  <RimCoop.Peek.Window>The host opened a window</RimCoop.Peek.Window>
+  <RimCoop.Peek.Choice>Choosing an option</RimCoop.Peek.Choice>
+  <RimCoop.Peek.ReadOnly>read only</RimCoop.Peek.ReadOnly>
+  <RimCoop.Report.Findings>Findings</RimCoop.Report.Findings>
+  <RimCoop.Report.Build>Build and system</RimCoop.Report.Build>
+  <RimCoop.Report.Session>Session and sync</RimCoop.Report.Session>
+  <RimCoop.Report.Players>Players and connection</RimCoop.Report.Players>
+  <RimCoop.Report.Settings>Mod settings</RimCoop.Report.Settings>
+  <RimCoop.Report.Mods>Mods in load order</RimCoop.Report.Mods>
+  <RimCoop.Report.Events>Events and advice</RimCoop.Report.Events>
+  <RimCoop.Report.Log>End of the log</RimCoop.Report.Log>
+  <RimCoop.Report.Save>Save to file</RimCoop.Report.Save>
+  <RimCoop.Report.Saved>Report saved: {0}</RimCoop.Report.Saved>
+  <RimCoop.Report.Clean>No obvious problems.</RimCoop.Report.Clean>
+  <RimCoop.Report.PatchesFailed>{0} patches failed. Some features do not work.</RimCoop.Report.PatchesFailed>
+  <RimCoop.Report.ClockFaulted>The shared clock stopped after an error.</RimCoop.Report.ClockFaulted>
+  <RimCoop.Report.Desyncs>{0} desyncs this session.</RimCoop.Report.Desyncs>
+  <RimCoop.Report.BadLink>Poor connection with {0}.</RimCoop.Report.BadLink>
+  <RimCoop.Report.RiskyMods>Mods that may desync — {0}</RimCoop.Report.RiskyMods>
+  <RimCoop.Report.Errors>{0} errors in the events.</RimCoop.Report.Errors>
+  <RimCoop.Stat.Players>players</RimCoop.Stat.Players>
+  <RimCoop.Stat.Speed>speed</RimCoop.Stat.Speed>
+  <RimCoop.Stat.Tps>ticks a second</RimCoop.Stat.Tps>
+  <RimCoop.Stat.Desyncs>desyncs</RimCoop.Stat.Desyncs>
+  <RimCoop.Peek.Win.Page_ScenarioEditor>Scenario editor</RimCoop.Peek.Win.Page_ScenarioEditor>
+  <RimCoop.Peek.Win.Dialog_CreateXenotype>Xenotype editor</RimCoop.Peek.Win.Dialog_CreateXenotype>
+  <RimCoop.Peek.Win.Dialog_AnomalySettings>Anomaly settings</RimCoop.Peek.Win.Dialog_AnomalySettings>
+  <RimCoop.Peek.Win.Dialog_AdvancedGameConfig>Advanced settings</RimCoop.Peek.Win.Dialog_AdvancedGameConfig>
+  <RimCoop.Peek.Win.Dialog_FactionDuringLanding>Factions</RimCoop.Peek.Win.Dialog_FactionDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeosDuringLanding>Ideoligions</RimCoop.Peek.Win.Dialog_IdeosDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Load>Load an ideoligion</RimCoop.Peek.Win.Dialog_IdeoList_Load>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Save>Save the ideoligion</RimCoop.Peek.Win.Dialog_IdeoList_Save>
+  <RimCoop.Peek.Win.Dialog_ChooseMemes>Choose memes</RimCoop.Peek.Win.Dialog_ChooseMemes>
+  <RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>Name and symbol</RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>
+  <RimCoop.Peek.Win.Dialog_ReformIdeo>Reform the ideoligion</RimCoop.Peek.Win.Dialog_ReformIdeo>
+  <RimCoop.Peek.Win.Dialog_EditIdeoDescription>Description</RimCoop.Peek.Win.Dialog_EditIdeoDescription>
+  <RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>Appearance</RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>
+  <RimCoop.Peek.Win.Dialog_EditPrecept>Edit a precept</RimCoop.Peek.Win.Dialog_EditPrecept>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Load>Load a scenario</RimCoop.Peek.Win.Dialog_ScenarioList_Load>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Save>Save the scenario</RimCoop.Peek.Win.Dialog_ScenarioList_Save>
+  <RimCoop.Peek.Win.Dialog_XenotypeList_Load>Load a xenotype</RimCoop.Peek.Win.Dialog_XenotypeList_Load>
+  <RimCoop.Peek.Win.Dialog_ViewGenes>Genes</RimCoop.Peek.Win.Dialog_ViewGenes>
+  <RimCoop.Peek.Win.Dialog_InfoCard>Information card</RimCoop.Peek.Win.Dialog_InfoCard>
+  <RimCoop.Peek.Win.Dialog_MessageBox>Message</RimCoop.Peek.Win.Dialog_MessageBox>
+  <RimCoop.Peek.Win.TilePreviewWindow>Tile preview</RimCoop.Peek.Win.TilePreviewWindow>
+  <RimCoop.Dev.GroupTip.0>Shared game switches and god mode.</RimCoop.Dev.GroupTip.0>
+  <RimCoop.Dev.GroupTip.1>Spawn things, pawns and effects.</RimCoop.Dev.GroupTip.1>
+  <RimCoop.Dev.GroupTip.2>Actions on pawns, objects and the map.</RimCoop.Dev.GroupTip.2>
+  <RimCoop.Dev.GroupTip.3>Events, the world and research.</RimCoop.Dev.GroupTip.3>
+  <RimCoop.Dev.GroupTip.4>Mod diagnostics and the command journal.</RimCoop.Dev.GroupTip.4>
+  <RimCoop.Dev.TabTip.Things>Place an item, building or plant on the map.</RimCoop.Dev.TabTip.Things>
+  <RimCoop.Dev.TabTip.Pawns>Spawn a person, animal or mechanoid.</RimCoop.Dev.TabTip.Pawns>
+  <RimCoop.Dev.TabTip.Effects>Explosions, gas, lightning and other effects.</RimCoop.Dev.TabTip.Effects>
+  <RimCoop.Dev.TabTip.Map>Frequent actions: heal, repair, extinguish, ignite.</RimCoop.Dev.TabTip.Map>
+  <RimCoop.Dev.TabTip.PawnTools>Pawn health, skills, relations and behavior.</RimCoop.Dev.TabTip.PawnTools>
+  <RimCoop.Dev.TabTip.Objects>Object quality, material, color and damage.</RimCoop.Dev.TabTip.Objects>
+  <RimCoop.Dev.TabTip.MapOps>Terrain, conditions, combat and generation.</RimCoop.Dev.TabTip.MapOps>
+  <RimCoop.Dev.TabTip.Minds>Mental states, inspirations and ideoligion.</RimCoop.Dev.TabTip.Minds>
+  <RimCoop.Dev.TabTip.Events>Trigger raids, caravans, diseases and other events.</RimCoop.Dev.TabTip.Events>
+  <RimCoop.Dev.TabTip.World>Factions, ideoligion and anomalies.</RimCoop.Dev.TabTip.World>
+  <RimCoop.Dev.TabTip.Research>Finish research instantly.</RimCoop.Dev.TabTip.Research>
+  <RimCoop.Dev.TabTip.Diagnostics>A report on the mod for troubleshooting.</RimCoop.Dev.TabTip.Diagnostics>
+  <RimCoop.Dev.TabTip.Journal>Who ran which developer commands.</RimCoop.Dev.TabTip.Journal>
+  <RimCoop.Dev.FlagTip.unlimitedPower>Every device has power without generators.</RimCoop.Dev.FlagTip.unlimitedPower>
+  <RimCoop.Dev.FlagTip.fastResearch>Research finishes almost at once.</RimCoop.Dev.FlagTip.fastResearch>
+  <RimCoop.Dev.FlagTip.fastLearning>Colonists’ skills grow much faster.</RimCoop.Dev.FlagTip.fastLearning>
+  <RimCoop.Dev.FlagTip.fastCrafting>Crafting takes moments.</RimCoop.Dev.FlagTip.fastCrafting>
+  <RimCoop.Dev.FlagTip.fastEcology>Plants and animals grow much faster.</RimCoop.Dev.FlagTip.fastEcology>
+  <RimCoop.Dev.FlagTip.fastCaravans>Caravans travel much faster.</RimCoop.Dev.FlagTip.fastCaravans>
+  <RimCoop.Dev.FlagTip.fastMapUnpollution>Pollution is cleared quickly.</RimCoop.Dev.FlagTip.fastMapUnpollution>
+  <RimCoop.Dev.FlagTip.instantRecruit>A prisoner is recruited on the first try.</RimCoop.Dev.FlagTip.instantRecruit>
+  <RimCoop.Dev.FlagTip.instantVisitorsGift>Visitors give their gifts at once.</RimCoop.Dev.FlagTip.instantVisitorsGift>
+  <RimCoop.Dev.FlagTip.noAnimals>No new wild animals appear.</RimCoop.Dev.FlagTip.noAnimals>
+  <RimCoop.Dev.FlagTip.enableStoryteller>The storyteller sends events. Turn off for a quiet game.</RimCoop.Dev.FlagTip.enableStoryteller>
+  <RimCoop.Dev.FlagTip.enableRandomDiseases>Colonists and animals can fall ill on their own.</RimCoop.Dev.FlagTip.enableRandomDiseases>
+  <RimCoop.Dev.FlagTip.enableRandomMentalStates>Unhappy pawns can have mental breaks.</RimCoop.Dev.FlagTip.enableRandomMentalStates>
+  <RimCoop.Dev.FlagTip.enableDamage>Off: nothing and nobody takes damage.</RimCoop.Dev.FlagTip.enableDamage>
+  <RimCoop.Dev.FlagTip.enablePlayerDamage>Off: colonists and colony property cannot be hurt.</RimCoop.Dev.FlagTip.enablePlayerDamage>
+  <RimCoop.Dev.FlagTip.pathThroughWalls>Pawns walk through walls and rock.</RimCoop.Dev.FlagTip.pathThroughWalls>
+  <RimCoop.Dev.FlagTip.allowUndraftedMechOrders>Mechanoids take orders without being drafted.</RimCoop.Dev.FlagTip.allowUndraftedMechOrders>
+  <RimCoop.Dev.FlagTip.alwaysSocialFight>Every insult ends in a fight.</RimCoop.Dev.FlagTip.alwaysSocialFight>
+  <RimCoop.Dev.FlagTip.alwaysDoLovin>Couples always do lovin when they can.</RimCoop.Dev.FlagTip.alwaysDoLovin>
+  <RimCoop.Dev.FlagTip.activateAllIdeoRoles>Roles work without the required number of believers.</RimCoop.Dev.FlagTip.activateAllIdeoRoles>
+  <RimCoop.Dev.FlagTip.activateAllBuildingDemands>The ideoligion demands all its buildings at once.</RimCoop.Dev.FlagTip.activateAllBuildingDemands>
+  <RimCoop.Dev.FlagTip.ignoreGravshipRange>The gravship can fly any distance.</RimCoop.Dev.FlagTip.ignoreGravshipRange>
+  <RimCoop.Dev.FlagTip.fastMonolithRespawn>The monolith returns without the long wait.</RimCoop.Dev.FlagTip.fastMonolithRespawn>
+  <RimCoop.Dev.HealTip>Heals the chosen pawn’s wounds and diseases.</RimCoop.Dev.HealTip>
+  <RimCoop.Dev.ResurrectTip>Brings a pawn back: choose the corpse.</RimCoop.Dev.ResurrectTip>
+  <RimCoop.Dev.RepairTip>Restores an object’s hit points.</RimCoop.Dev.RepairTip>
+  <RimCoop.Dev.TeleportTip>Moves a pawn: pick it, then the cell.</RimCoop.Dev.TeleportTip>
+  <RimCoop.Dev.KillTip>Kills the chosen pawn after a confirmation.</RimCoop.Dev.KillTip>
+  <RimCoop.Dev.DestroyTip>Removes the chosen object after a confirmation.</RimCoop.Dev.DestroyTip>
+  <RimCoop.Dev.AreaOpenTip>Heal, repair, extinguish, clean or remove everything in a rectangle.</RimCoop.Dev.AreaOpenTip>
+  <RimCoop.Dev.FinishResearchTip>Finishes the current project at once.</RimCoop.Dev.FinishResearchTip>
+  <RimCoop.Dev.AllResearchTip>Unlocks every technology at once.</RimCoop.Dev.AllResearchTip>
+  <RimCoop.Dev.CopyReportTip>Copies the report so you can send it.</RimCoop.Dev.CopyReportTip>
+  <RimCoop.Dev.SaveReportTip>Saves the report to the log folder.</RimCoop.Dev.SaveReportTip>
+  <RimCoop.Dev.InspectTip>Shows an object’s ID and position.</RimCoop.Dev.InspectTip>
+  <RimCoop.Dev.JournalAllTip>Show every command.</RimCoop.Dev.JournalAllTip>
+  <RimCoop.Dev.JournalFailuresTip>Show only refused commands.</RimCoop.Dev.JournalFailuresTip>
+  <RimCoop.Dev.JournalCopyTip>Copies the entries shown.</RimCoop.Dev.JournalCopyTip>
+  <RimCoop.Dev.Hint.Thing>Press Place, then pick a cell. Set the amount above.</RimCoop.Dev.Hint.Thing>
+  <RimCoop.Dev.Hint.Pawn>Press Place, then pick a cell. Choose the faction above.</RimCoop.Dev.Hint.Pawn>
+  <RimCoop.Dev.Hint.Event>Triggers the event on the current map after a confirmation.</RimCoop.Dev.Hint.Event>
+  <RimCoop.Dev.Hint.Research>Finishes this project instantly.</RimCoop.Dev.Hint.Research>
+  <RimCoop.Dev.Hint.Choice>Chooses this option for the action.</RimCoop.Dev.Hint.Choice>
+  <RimCoop.Dev.Hint.explosion>An explosion at the chosen cell. Set the radius above.</RimCoop.Dev.Hint.explosion>
+  <RimCoop.Dev.Hint.gas>Releases gas at the chosen spot. Set the radius above.</RimCoop.Dev.Hint.gas>
+  <RimCoop.Dev.Hint.lightning>Lightning strikes the chosen cell.</RimCoop.Dev.Hint.lightning>
+  <RimCoop.Dev.Hint.mental>Puts the chosen pawn into this mental state.</RimCoop.Dev.Hint.mental>
+  <RimCoop.Dev.Hint.inspire>Gives the pawn this inspiration.</RimCoop.Dev.Hint.inspire>
+  <RimCoop.Dev.Hint.ideo>Converts the pawn to this ideoligion.</RimCoop.Dev.Hint.ideo>
+  <RimCoop.Settings.ShowMiniMap>Show the minimap</RimCoop.Settings.ShowMiniMap>
+  <RimCoop.Settings.ShowMiniMapTip>A map of the colony with the players' cursors, pings and quick jumps. Only on your screen.</RimCoop.Settings.ShowMiniMapTip>
+  <RimCoop.MiniMap.Title>Map</RimCoop.MiniMap.Title>
+  <RimCoop.MiniMap.Help>Click or drag on the map to move the camera.\nRight click pings for everyone.\nThe mouse wheel zooms.\nDrag this line to move the panel.</RimCoop.MiniMap.Help>
+  <RimCoop.MiniMap.SizeTip>Minimap size</RimCoop.MiniMap.SizeTip>
+  <RimCoop.MiniMap.Animals>Animals</RimCoop.MiniMap.Animals>
+  <RimCoop.MiniMap.AnimalsTip>Show or hide animals: yours are yellow, wild ones lilac. Hostile ones always show.</RimCoop.MiniMap.AnimalsTip>
+  <RimCoop.MiniMap.ZoomCycleTip>Next zoom level</RimCoop.MiniMap.ZoomCycleTip>
+  <RimCoop.MiniMap.ResizeTip>Drag to make the minimap larger or smaller</RimCoop.MiniMap.ResizeTip>
+  <RimCoop.MiniMap.CollapseTip>Collapse or expand</RimCoop.MiniMap.CollapseTip>
+  <RimCoop.MiniMap.HideUiTip>Hide the buttons and panels: only the map stays</RimCoop.MiniMap.HideUiTip>
+  <RimCoop.MiniMap.ShowUiTip>Show the buttons and panels</RimCoop.MiniMap.ShowUiTip>
+  <RimCoop.MM.Open>Minimap settings…</RimCoop.MM.Open>
+  <RimCoop.MM.Theme>Minimap and chat style</RimCoop.MM.Theme>
+  <RimCoop.MM.Theme.Classic>Classic</RimCoop.MM.Theme.Classic>
+  <RimCoop.MM.Theme.Tactical>RimCoop</RimCoop.MM.Theme.Tactical>
+  <RimCoop.MM.OpenTip>Minimap settings (also right click on the title)</RimCoop.MM.OpenTip>
+  <RimCoop.MM.Note>All of this is only on your screen and changes nothing in the game. If every button is hidden, the settings open with a right click on the minimap title or from the mod settings.</RimCoop.MM.Note>
+  <RimCoop.MM.Panel>Window</RimCoop.MM.Panel>
+  <RimCoop.MM.Picture>Picture</RimCoop.MM.Picture>
+  <RimCoop.MM.Marks>Marks</RimCoop.MM.Marks>
+  <RimCoop.MM.Style>Style</RimCoop.MM.Style>
+  <RimCoop.MM.Reset>Reset</RimCoop.MM.Reset>
+  <RimCoop.MM.Clean>Clean map</RimCoop.MM.Clean>
+  <RimCoop.MM.mmTitle>"Map" title</RimCoop.MM.mmTitle>
+  <RimCoop.MM.mmBtnSettings>Settings button "..."</RimCoop.MM.mmBtnSettings>
+  <RimCoop.MM.mmBtnSize>Size button S/M/L</RimCoop.MM.mmBtnSize>
+  <RimCoop.MM.mmBtnBare>"UI" button (map only)</RimCoop.MM.mmBtnBare>
+  <RimCoop.MM.mmBtnCollapse>Collapse button</RimCoop.MM.mmBtnCollapse>
+  <RimCoop.MM.mmStats>Tiles: colonists, enemies, zoom</RimCoop.MM.mmStats>
+  <RimCoop.MM.mmTools>Row of buttons under the map</RimCoop.MM.mmTools>
+  <RimCoop.MM.mmToolZoom>"-" and "+" buttons</RimCoop.MM.mmToolZoom>
+  <RimCoop.MM.mmToolEnemy>"Enemy" button</RimCoop.MM.mmToolEnemy>
+  <RimCoop.MM.mmToolPing>"Ping" button</RimCoop.MM.mmToolPing>
+  <RimCoop.MM.mmToolAnimals>"Animals" button</RimCoop.MM.mmToolAnimals>
+  <RimCoop.MM.mmPlayers>List of players</RimCoop.MM.mmPlayers>
+  <RimCoop.MM.miniMapBare>Show only the picture</RimCoop.MM.miniMapBare>
+  <RimCoop.MM.mmNorth>North mark</RimCoop.MM.mmNorth>
+  <RimCoop.MM.mmReadout>Label under the mouse (ground and cell)</RimCoop.MM.mmReadout>
+  <RimCoop.MM.mmCameraFrame>Frame of your camera</RimCoop.MM.mmCameraFrame>
+  <RimCoop.MM.mmHoverFrame>Frame under the mouse</RimCoop.MM.mmHoverFrame>
+  <RimCoop.MM.mmInset>Overview of the whole map in the corner</RimCoop.MM.mmInset>
+  <RimCoop.MM.mmShade>Darkening at the edges</RimCoop.MM.mmShade>
+  <RimCoop.MM.mmCursors>Other players' cursors</RimCoop.MM.mmCursors>
+  <RimCoop.MM.mmPings>Pings</RimCoop.MM.mmPings>
+  <RimCoop.MM.mmColonists>Colonists</RimCoop.MM.mmColonists>
+  <RimCoop.MM.mmEnemies>Enemies</RimCoop.MM.mmEnemies>
+  <RimCoop.MM.mmOthers>Visitors and others</RimCoop.MM.mmOthers>
+  <RimCoop.MM.miniMapAnimals>Animals</RimCoop.MM.miniMapAnimals>
+  <RimCoop.MM.mmFires>Fires</RimCoop.MM.mmFires>
+  <RimCoop.MM.MapStyle>Map style</RimCoop.MM.MapStyle>
+  <RimCoop.MM.FrameStyle>Frame</RimCoop.MM.FrameStyle>
+  <RimCoop.MM.MarkerStyle>Mark shape</RimCoop.MM.MarkerStyle>
+  <RimCoop.MM.MarkerScale>Mark size</RimCoop.MM.MarkerScale>
+  <RimCoop.MM.PanelAlpha>Window opacity</RimCoop.MM.PanelAlpha>
+  <RimCoop.MM.MapStyle.Classic>Classic</RimCoop.MM.MapStyle.Classic>
+  <RimCoop.MM.MapStyle.Dark>Dark</RimCoop.MM.MapStyle.Dark>
+  <RimCoop.MM.MapStyle.Gray>Black and white</RimCoop.MM.MapStyle.Gray>
+  <RimCoop.MM.MapStyle.Blueprint>Blueprint</RimCoop.MM.MapStyle.Blueprint>
+  <RimCoop.MM.MapStyle.Sepia>Sepia</RimCoop.MM.MapStyle.Sepia>
+  <RimCoop.MM.MapStyle.Vivid>Vivid</RimCoop.MM.MapStyle.Vivid>
+  <RimCoop.MM.FrameStyle.Accent>Gold, enemies pulse</RimCoop.MM.FrameStyle.Accent>
+  <RimCoop.MM.FrameStyle.Thin>Thin</RimCoop.MM.FrameStyle.Thin>
+  <RimCoop.MM.FrameStyle.None>No frame</RimCoop.MM.FrameStyle.None>
+  <RimCoop.MM.MarkerStyle.Dot>Dot</RimCoop.MM.MarkerStyle.Dot>
+  <RimCoop.MM.MarkerStyle.Square>Square</RimCoop.MM.MarkerStyle.Square>
+  <RimCoop.MM.MarkerStyle.Diamond>Diamond</RimCoop.MM.MarkerStyle.Diamond>
+  <RimCoop.MM.MarkerStyle.Ring>Ring</RimCoop.MM.MarkerStyle.Ring>
+  <RimCoop.MiniMap.ZoomOutTip>Zoom out</RimCoop.MiniMap.ZoomOutTip>
+  <RimCoop.MiniMap.ZoomInTip>Zoom in</RimCoop.MiniMap.ZoomInTip>
+  <RimCoop.MiniMap.HomeTip>To the colonists</RimCoop.MiniMap.HomeTip>
+  <RimCoop.MiniMap.Enemy>Enemy</RimCoop.MiniMap.Enemy>
+  <RimCoop.MiniMap.EnemyTip>To the next enemy</RimCoop.MiniMap.EnemyTip>
+  <RimCoop.MiniMap.NoEnemies>No enemies in sight.</RimCoop.MiniMap.NoEnemies>
+  <RimCoop.MiniMap.Ping>Ping</RimCoop.MiniMap.Ping>
+  <RimCoop.MiniMap.PingTip>Press, then click the minimap. Faster: right click on the map.</RimCoop.MiniMap.PingTip>
+  <RimCoop.MiniMap.OnWorld>on the planet</RimCoop.MiniMap.OnWorld>
+  <RimCoop.MiniMap.OtherMap>on another map</RimCoop.MiniMap.OtherMap>
+  <RimCoop.MiniMap.Following>following</RimCoop.MiniMap.Following>
+  <RimCoop.MiniMap.PlayerTip>{0}: click to look there, right click to follow their camera.</RimCoop.MiniMap.PlayerTip>
+  <RimCoop.MiniMap.North>N</RimCoop.MiniMap.North>
+  <RimCoop.MiniMap.Colonists>colonists</RimCoop.MiniMap.Colonists>
+  <RimCoop.MiniMap.Enemies>enemies</RimCoop.MiniMap.Enemies>
+  <RimCoop.MiniMap.Zoom>zoom</RimCoop.MiniMap.Zoom>
+  <RimCoop.MiniMap.Downed>downed</RimCoop.MiniMap.Downed>
+  <RimCoop.Harmony.Enabled>RimCoop requires the Harmony mod. It has been enabled and moved to the top of the list. Restart the game now?</RimCoop.Harmony.Enabled>
+  <RimCoop.Harmony.Missing>RimCoop requires the Harmony mod, which is not installed. Subscribe to it in the Steam Workshop and restart the game.</RimCoop.Harmony.Missing>
+  <RimCoop.Harmony.Restart>Restart</RimCoop.Harmony.Restart>
+  <RimCoop.Harmony.Later>Later</RimCoop.Harmony.Later>
+  <RimCoop.Harmony.OpenPage>Open the Harmony page</RimCoop.Harmony.OpenPage>
+  <RimCoop.ModList.DisableAll>Disable all mods</RimCoop.ModList.DisableAll>
+  <RimCoop.ModList.DisableAllConfirm>Disable all mods? The game with its expansions, Harmony and RimCoop stay on. The change is kept only after "Save and close".</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Refresh>Refresh</RimCoop.ModList.Refresh>
+  <RimCoop.ModList.RefreshTip>Read the installed mods again: new subscriptions appear without a restart</RimCoop.ModList.RefreshTip>
+  <RimCoop.ModList.Refreshed>List refreshed, new mods: {0}</RimCoop.ModList.Refreshed>
+  <RimCoop.ModList.RefreshedNone>List refreshed, no new mods. If Steam is still downloading, press again later</RimCoop.ModList.RefreshedNone>
+  <RimCoop.ModList.Fetch>Download requirements ({0})</RimCoop.ModList.Fetch>
+  <RimCoop.ModList.FetchNone>Requirements are not on the Workshop</RimCoop.ModList.FetchNone>
+  <RimCoop.ModList.FetchUnknown>No Workshop address: {0}</RimCoop.ModList.FetchUnknown>
+  <RimCoop.ModList.Fetching>Subscribing to the requirements. Press Refresh once Steam has downloaded them</RimCoop.ModList.Fetching>
+  <RimCoop.Settings.Picture1>RimCoop: variant 1</RimCoop.Settings.Picture1>
+  <RimCoop.Settings.Picture2>RimCoop: variant 2</RimCoop.Settings.Picture2>
+  <RimCoop.ModList.NoActions>This mod has no other actions</RimCoop.ModList.NoActions>
+  <RimCoop.Translations.Title>Translations: {0}</RimCoop.Translations.Title>
+  <RimCoop.Translations.Language>Language: {0}</RimCoop.Translations.Language>
+  <RimCoop.Translations.OnlySure>Only for this mod</RimCoop.Translations.OnlySure>
+  <RimCoop.Translations.OnlyVersion>Only for {0}</RimCoop.Translations.OnlyVersion>
+  <RimCoop.Translations.NoSteam>Steam is needed.</RimCoop.Translations.NoSteam>
+  <RimCoop.Translations.Loading>Asking the Workshop…</RimCoop.Translations.Loading>
+  <RimCoop.Translations.Failed>The Workshop did not answer.</RimCoop.Translations.Failed>
+  <RimCoop.Translations.None>Nothing found. Clear "Only for this mod" or choose another language.</RimCoop.Translations.None>
+  <RimCoop.Translations.Count>Found: {0}</RimCoop.Translations.Count>
+  <RimCoop.Translations.Requires>requires this mod</RimCoop.Translations.Requires>
+  <RimCoop.Translations.ByName>named after it</RimCoop.Translations.ByName>
+  <RimCoop.Translations.Similar>similar</RimCoop.Translations.Similar>
+  <RimCoop.Translations.Subscribers>{0} subscribers</RimCoop.Translations.Subscribers>
+  <RimCoop.Translations.Subscribed>Subscribed</RimCoop.Translations.Subscribed>
+  <RimCoop.Translations.Subscribe>Subscribe</RimCoop.Translations.Subscribe>
+  <RimCoop.Translations.WillAppear>Subscribed. The translation appears in the mod list once Steam has downloaded it.</RimCoop.Translations.WillAppear>
+  <RimCoop.Translations.Page>Steam page</RimCoop.Translations.Page>
+  <RimCoop.ModList.Translations>Translations…</RimCoop.ModList.Translations>
+  <RimCoop.ModList.ApplyAsk>These changes touch no mods with code, so they can be applied without a restart: the game loads its data again, as when the language changes. This is experimental: restart if anything looks wrong.</RimCoop.ModList.ApplyAsk>
+  <RimCoop.ModList.ApplyNow>Apply without restart</RimCoop.ModList.ApplyNow>
+  <RimCoop.ModList.ApplyRestart>Restart</RimCoop.ModList.ApplyRestart>
+  <RimCoop.ModList.Restore>Restore the list of the start at {0}…</RimCoop.ModList.Restore>
+  <RimCoop.ModList.RestoreNone>Earlier starts had this same list</RimCoop.ModList.RestoreNone>
+  <RimCoop.ModList.RestoreAsk>Restore the mods the game started with at {0}? This will change:</RimCoop.ModList.RestoreAsk>
+  <RimCoop.ModList.LoadAsk>Load this mod list? This will change:</RimCoop.ModList.LoadAsk>
+  <RimCoop.ModList.Missing>Not installed: {0}</RimCoop.ModList.Missing>
+  <RimCoop.ModList.Chip.Favorite>Favourites {0}</RimCoop.ModList.Chip.Favorite>
+  <RimCoop.ModList.Show.Favorite>Favourites</RimCoop.ModList.Show.Favorite>
+  <RimCoop.ModList.Favorite>Add to favourites</RimCoop.ModList.Favorite>
+  <RimCoop.ModList.Unfavorite>In favourites</RimCoop.ModList.Unfavorite>
+  <RimCoop.ModList.EditNotes>Tags and note…</RimCoop.ModList.EditNotes>
+  <RimCoop.ModList.TagsField>Tags (comma separated). Search: tag:name</RimCoop.ModList.TagsField>
+  <RimCoop.ModList.NoteField>Note</RimCoop.ModList.NoteField>
+  <RimCoop.ModList.Save>Save</RimCoop.ModList.Save>
+  <RimCoop.ModList.Compact>Compact rows</RimCoop.ModList.Compact>
+  <RimCoop.ModList.Chip.Duplicates>Duplicates {0}</RimCoop.ModList.Chip.Duplicates>
+  <RimCoop.ModList.Show.Duplicates>Duplicates</RimCoop.ModList.Show.Duplicates>
+  <RimCoop.ModList.Field.Dependency>dependencies</RimCoop.ModList.Field.Dependency>
+  <RimCoop.ModList.Field.Tag>tags and note</RimCoop.ModList.Field.Tag>
+  <RimCoop.ModList.Tag.Dependency>needs</RimCoop.ModList.Tag.Dependency>
+  <RimCoop.ModList.Tag.Tag>tag</RimCoop.ModList.Tag.Tag>
+  <RimCoop.ModList.Modern>Back to the RimCoop design</RimCoop.ModList.Modern>
+  <RimCoop.ModList.ModernTip>Back to RimCoop's dark window (the design can also be chosen in the mod's settings).</RimCoop.ModList.ModernTip>
+  <RimCoop.ModList.Style.0>RimCoop, square</RimCoop.ModList.Style.0>
+  <RimCoop.ModList.Style.1>RimCoop, rounded</RimCoop.ModList.Style.1>
+  <RimCoop.ModList.Style.2>Classic</RimCoop.ModList.Style.2>
+  <RimCoop.ModList.Style.3>The game's own window</RimCoop.ModList.Style.3>
+  <RimCoop.Settings.ModStyle>Mod window design</RimCoop.Settings.ModStyle>
+  <RimCoop.Settings.ModStyleTip>Square: RimCoop's dark window with straight corners (the default). Rounded: the same with rounded corners. Vanilla: the game's own window, with a button in the bottom right of the mod window to come back, or here. Only on your screen.</RimCoop.Settings.ModStyleTip>
+  <RimCoop.ModList.Classic>The game's own window</RimCoop.ModList.Classic>
+  <RimCoop.ModList.MoreActions>More…</RimCoop.ModList.MoreActions>
+  <RimCoop.ModList.EnableOne>Enable</RimCoop.ModList.EnableOne>
+  <RimCoop.ModList.View>View</RimCoop.ModList.View>
+  <RimCoop.ModList.Actions>Actions</RimCoop.ModList.Actions>
+  <RimCoop.ModList.NoDescription>The mod has no description.</RimCoop.ModList.NoDescription>
+  <RimCoop.ModList.Source.Game>Game</RimCoop.ModList.Source.Game>
+  <RimCoop.ModList.Source.Workshop>Workshop</RimCoop.ModList.Source.Workshop>
+  <RimCoop.ModList.Source.Local>Local</RimCoop.ModList.Source.Local>
+  <RimCoop.ModList.CopyId>Click to copy the ID</RimCoop.ModList.CopyId>
+  <RimCoop.ModList.Folder>Folder</RimCoop.ModList.Folder>
+  <RimCoop.ModList.SearchHint>Name, author, ID, description</RimCoop.ModList.SearchHint>
+  <RimCoop.ModList.DisableOne>Disable</RimCoop.ModList.DisableOne>
+  <RimCoop.ModList.Page>Mod page</RimCoop.ModList.Page>
+  <RimCoop.ModList.UnsubscribeOne>Unsubscribe</RimCoop.ModList.UnsubscribeOne>
+  <RimCoop.ModList.All>All {0}</RimCoop.ModList.All>
+  <RimCoop.ModList.Chip.Workshop>Workshop {0}</RimCoop.ModList.Chip.Workshop>
+  <RimCoop.ModList.Chip.Local>Local {0}</RimCoop.ModList.Chip.Local>
+  <RimCoop.ModList.Chip.Problems>Warnings {0}</RimCoop.ModList.Chip.Problems>
+  <RimCoop.ModList.Chip.Recent>New {0}</RimCoop.ModList.Chip.Recent>
+  <RimCoop.ModList.Chip.Marked>RimCoop marks {0}</RimCoop.ModList.Chip.Marked>
+  <RimCoop.ModList.More>More…</RimCoop.ModList.More>
+  <RimCoop.ModList.MoreOn>More: {0}</RimCoop.ModList.MoreOn>
+  <RimCoop.ModList.OnlyFor>for {0} only</RimCoop.ModList.OnlyFor>
+  <RimCoop.ModList.PlaceAfter>Cannot move {0}: its place is right after {1}.</RimCoop.ModList.PlaceAfter>
+  <RimCoop.ModList.PlaceAfterGame>Cannot move {0}: its place is right after the game and its expansions.</RimCoop.ModList.PlaceAfterGame>
+  <RimCoop.ModList.PlaceTaken>Cannot put {0} here: the place right after the game and its expansions is taken ({1}).</RimCoop.ModList.PlaceTaken>
+  <RimCoop.ModList.Undo>Undo</RimCoop.ModList.Undo>
+  <RimCoop.ModList.UndoTip>Undo the last change of the list: Ctrl or Cmd + Z. Unsubscribing cannot be undone.</RimCoop.ModList.UndoTip>
+  <RimCoop.ModList.Redo>Redo</RimCoop.ModList.Redo>
+  <RimCoop.ModList.RedoTip>Redo: Ctrl or Cmd + Shift + Z, or Ctrl + Y.</RimCoop.ModList.RedoTip>
+  <RimCoop.ModList.Changes>Changes: {0}</RimCoop.ModList.Changes>
+  <RimCoop.ModList.ChangesTip>What "Save and close" will change.</RimCoop.ModList.ChangesTip>
+  <RimCoop.ModList.ChangesTitle>Unsaved changes</RimCoop.ModList.ChangesTitle>
+  <RimCoop.ModList.ChangesEnabled>Enabled ({0})</RimCoop.ModList.ChangesEnabled>
+  <RimCoop.ModList.ChangesDisabled>Disabled ({0})</RimCoop.ModList.ChangesDisabled>
+  <RimCoop.ModList.ChangesMoved>Moved ({0})</RimCoop.ModList.ChangesMoved>
+  <RimCoop.ModList.ChangesNone>No changes.</RimCoop.ModList.ChangesNone>
+  <RimCoop.ModList.ChangesRevert>Restore the list as it was when opened</RimCoop.ModList.ChangesRevert>
+  <RimCoop.ModList.SortTip>Order of the disabled mods. Enabled mods always stay in load order. While searching, the best matches come first.</RimCoop.ModList.SortTip>
+  <RimCoop.ModList.Order.Default>game default</RimCoop.ModList.Order.Default>
+  <RimCoop.ModList.Order.Name>by name</RimCoop.ModList.Order.Name>
+  <RimCoop.ModList.Order.Author>by author</RimCoop.ModList.Order.Author>
+  <RimCoop.ModList.Order.Added>by date added</RimCoop.ModList.Order.Added>
+  <RimCoop.ModList.Order.Updated>by update</RimCoop.ModList.Order.Updated>
+  <RimCoop.ModList.Show.Workshop>Steam Workshop</RimCoop.ModList.Show.Workshop>
+  <RimCoop.ModList.Show.Local>Mods folder</RimCoop.ModList.Show.Local>
+  <RimCoop.ModList.Show.Official>Game and expansions</RimCoop.ModList.Show.Official>
+  <RimCoop.ModList.Show.Problems>With warnings</RimCoop.ModList.Show.Problems>
+  <RimCoop.ModList.Show.OtherVersion>Not for this game version</RimCoop.ModList.Show.OtherVersion>
+  <RimCoop.ModList.Show.Recent>Added in the last 7 days</RimCoop.ModList.Show.Recent>
+  <RimCoop.ModList.Show.WithCode>With code (DLL)</RimCoop.ModList.Show.WithCode>
+  <RimCoop.ModList.Show.WithoutCode>Without code</RimCoop.ModList.Show.WithoutCode>
+  <RimCoop.ModList.Show.Marked>Marked by RimCoop</RimCoop.ModList.Show.Marked>
+  <RimCoop.ModList.Show.Unmarked>Not marked by RimCoop</RimCoop.ModList.Show.Unmarked>
+  <RimCoop.ModList.PreviewsOn>Previews: on</RimCoop.ModList.PreviewsOn>
+  <RimCoop.ModList.PreviewsOff>Previews: off</RimCoop.ModList.PreviewsOff>
+  <RimCoop.ModList.SelectDisabled>All shown disabled mods</RimCoop.ModList.SelectDisabled>
+  <RimCoop.ModList.SelectEnabled>All shown enabled mods</RimCoop.ModList.SelectEnabled>
+  <RimCoop.ModList.SelectNone>Clear selection</RimCoop.ModList.SelectNone>
+  <RimCoop.ModList.SelectTip>You can also select several mods with the mouse: Ctrl or Cmd one by one, Shift for a range.</RimCoop.ModList.SelectTip>
+  <RimCoop.ModList.SearchTip>Searches names, authors, ids and descriptions, forgives typos and a wrong keyboard layout.\n\nauthor:name or @name — authors only\nname:, id:, desc: — that field only\n-word — hide mods with this word</RimCoop.ModList.SearchTip>
+  <RimCoop.ModList.Field.Name>name</RimCoop.ModList.Field.Name>
+  <RimCoop.ModList.Field.Author>author</RimCoop.ModList.Field.Author>
+  <RimCoop.ModList.Field.PackageId>mod ID</RimCoop.ModList.Field.PackageId>
+  <RimCoop.ModList.Field.Description>description</RimCoop.ModList.Field.Description>
+  <RimCoop.ModList.Tag.Name>name</RimCoop.ModList.Tag.Name>
+  <RimCoop.ModList.Tag.Author>author</RimCoop.ModList.Tag.Author>
+  <RimCoop.ModList.Tag.PackageId>ID</RimCoop.ModList.Tag.PackageId>
+  <RimCoop.ModList.Tag.Description>description</RimCoop.ModList.Tag.Description>
+  <RimCoop.ModList.FoundBy>Found by: {0}</RimCoop.ModList.FoundBy>
+  <RimCoop.ModList.Inexact>≈ means an inexact match: a typo or the other keyboard layout.</RimCoop.ModList.Inexact>
+  <RimCoop.ModList.Selected>Mods selected: {0}</RimCoop.ModList.Selected>
+  <RimCoop.ModList.Enable>Enable ({0})</RimCoop.ModList.Enable>
+  <RimCoop.ModList.EnableDeps>With dependencies</RimCoop.ModList.EnableDeps>
+  <RimCoop.ModList.EnableDepsTip>Enable the selected mods together with the installed mods they need, and sort the list.</RimCoop.ModList.EnableDepsTip>
+  <RimCoop.ModList.Disable>Disable ({0})</RimCoop.ModList.Disable>
+  <RimCoop.ModList.Unsubscribe>Unsubscribe ({0})</RimCoop.ModList.Unsubscribe>
+  <RimCoop.ModList.Copy>Copy list</RimCoop.ModList.Copy>
+  <RimCoop.ModList.Copied>Mods copied: {0}</RimCoop.ModList.Copied>
+  <RimCoop.ModList.Missing>Required mods are not installed: {0}</RimCoop.ModList.Missing>
+  <RimCoop.Catalog.Open>RimCoop catalog</RimCoop.Catalog.Open>
+  <RimCoop.Edit.Setting>Guests may change pawns with Character Editor</RimCoop.Edit.Setting>
+  <RimCoop.Edit.SettingTip>The host's setting. A player edits a copy of the pawn while the game runs. On "Done" the game pauses and the changes go onto the pawn for everyone at once, with no loading.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.Draft>Draft</RimCoop.Edit.Draft>
+  <RimCoop.Edit.Changed>Pawns changed: {0}. Nothing in the game has changed yet.</RimCoop.Edit.Changed>
+  <RimCoop.Edit.Done>Done</RimCoop.Edit.Done>
+  <RimCoop.Edit.Discard>Discard draft</RimCoop.Edit.Discard>
+  <RimCoop.Edit.Sent>The draft is sent.</RimCoop.Edit.Sent>
+  <RimCoop.Edit.NothingSent>Nothing to send, or no connection. The draft is kept.</RimCoop.Edit.NothingSent>
+  <RimCoop.Edit.Applied>{0}: the changes to {1} are applied, the game is paused.</RimCoop.Edit.Applied>
+  <RimCoop.Edit.TheHost>The host</RimCoop.Edit.TheHost>
+  <RimCoop.Edit.Skipped>{0}: not carried over: {1}.</RimCoop.Edit.Skipped>
+  <RimCoop.Edit.NoDraft>No draft could be made of {0}. This pawn cannot be edited here.</RimCoop.Edit.NoDraft>
+  <RimCoop.Edit.CustomDefs>Character Editor applies your own saved changes to genes, items and life stages. Players whose changes differ will drift apart: reset them in Character Editor or make them the same on every computer.</RimCoop.Edit.CustomDefs>
+  <RimCoop.Edit.NotInDraft>This action is off in a draft.</RimCoop.Edit.NotInDraft>
+  <RimCoop.Edit.BackupSaved>The colony as it was before the edit is saved: {0}</RimCoop.Edit.BackupSaved>
+  <RimCoop.Edit.Refused.Off>{0}: the host does not let guests edit. The draft is kept.</RimCoop.Edit.Refused.Off>
+  <RimCoop.Edit.Refused.Busy>{0}: the host is busy, try later. The draft is kept.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.Edit.Refused.Gone>{0}: the pawn is gone or dead. The draft is kept.</RimCoop.Edit.Refused.Gone>
+  <RimCoop.Edit.Refused.Backup>{0}: the colony could not be saved before the edit, nothing was applied.</RimCoop.Edit.Refused.Backup>
+  <RimCoop.Edit.Refused.Failed>{0}: applying failed, some changes may be in. The draft is kept.</RimCoop.Edit.Refused.Failed>
+  <RimCoop.Edit.Part.Name>name</RimCoop.Edit.Part.Name>
+  <RimCoop.Edit.Part.Age>age</RimCoop.Edit.Part.Age>
+  <RimCoop.Edit.Part.Body>gender and body</RimCoop.Edit.Part.Body>
+  <RimCoop.Edit.Part.Look>appearance</RimCoop.Edit.Part.Look>
+  <RimCoop.Edit.Part.Backstory>backstory</RimCoop.Edit.Part.Backstory>
+  <RimCoop.Edit.Part.Skills>skills</RimCoop.Edit.Part.Skills>
+  <RimCoop.Edit.Part.Traits>traits</RimCoop.Edit.Part.Traits>
+  <RimCoop.Edit.Part.Health>health</RimCoop.Edit.Part.Health>
+  <RimCoop.Edit.Part.Weapons>weapons</RimCoop.Edit.Part.Weapons>
+  <RimCoop.Edit.Part.Apparel>apparel</RimCoop.Edit.Part.Apparel>
+  <RimCoop.Edit.Part.Items>items</RimCoop.Edit.Part.Items>
+  <RimCoop.Edit.Part.Work>work priorities</RimCoop.Edit.Part.Work>
+  <RimCoop.Edit.Part.Needs>needs</RimCoop.Edit.Part.Needs>
+  <RimCoop.Edit.Part.Abilities>abilities</RimCoop.Edit.Part.Abilities>
+  <RimCoop.Edit.Part.Genes>genes</RimCoop.Edit.Part.Genes>
+  <RimCoop.Edit.Part.Faction>faction and pawn kind</RimCoop.Edit.Part.Faction>
+  <RimCoop.Edit.Part.Title>title</RimCoop.Edit.Part.Title>
+  <RimCoop.Edit.Part.Thoughts>thoughts</RimCoop.Edit.Part.Thoughts>
+  <RimCoop.Edit.Part.Records>records</RimCoop.Edit.Part.Records>
+  <RimCoop.Edit.Part.Other>other</RimCoop.Edit.Part.Other>
+  <RimCoop.NoConnector.Title>Other mods without RimCoop Connector: {0}</RimCoop.NoConnector.Title>
+  <RimCoop.NoConnector.Text>{0} — without the connector these mods are not supported and the games may drift apart. Every player should install RimCoop Connector right after RimCoop.</RimCoop.NoConnector.Text>
+  <!-- Windows and panels of the colony view (zones, bills, policies, research, planet, lobby panel). -->
+  <RimCoop.Ui.AllowedAreasNativeMovementRestrictions>Allowed areas — native movement restrictions</RimCoop.Ui.AllowedAreasNativeMovementRestrictions>
+  <RimCoop.Ui.WorldChangedOrConnectionUnavailable>World changed or connection unavailable; reopen areas</RimCoop.Ui.WorldChangedOrConnectionUnavailable>
+  <RimCoop.Ui.WaitingForAllowedAreas>Waiting for allowed areas…</RimCoop.Ui.WaitingForAllowedAreas>
+  <RimCoop.Ui.CreateArea>Create area</RimCoop.Ui.CreateArea>
+  <RimCoop.Ui.HideOverlay>Hide overlay</RimCoop.Ui.HideOverlay>
+  <RimCoop.Ui.BuiltIn>(built-in)</RimCoop.Ui.BuiltIn>
+  <RimCoop.Ui.Rename>Rename</RimCoop.Ui.Rename>
+  <RimCoop.Ui.AddCells>Add cells</RimCoop.Ui.AddCells>
+  <RimCoop.Ui.RemoveCells>Remove cells</RimCoop.Ui.RemoveCells>
+  <RimCoop.Ui.Invert>Invert</RimCoop.Ui.Invert>
+  <RimCoop.Ui.Clear>Clear</RimCoop.Ui.Clear>
+  <RimCoop.Ui.Delete>Delete</RimCoop.Ui.Delete>
+  <RimCoop.Ui.SetRGBColor>Set RGB color</RimCoop.Ui.SetRGBColor>
+  <RimCoop.Ui.CopyCellsFrom>Copy cells from…</RimCoop.Ui.CopyCellsFrom>
+  <RimCoop.Ui.AssignmentsFollowTheGameS>Assignments follow the game's rules. Drafted pawns and some duties can ignore an assigned area.</RimCoop.Ui.AssignmentsFollowTheGameS>
+  <RimCoop.Ui.TemporarilyIgnored>temporarily ignored</RimCoop.Ui.TemporarilyIgnored>
+  <RimCoop.Ui.Unrestricted>Unrestricted</RimCoop.Ui.Unrestricted>
+  <RimCoop.Ui.WorldChangedReopenBuild>World changed; reopen Build</RimCoop.Ui.WorldChangedReopenBuild>
+  <RimCoop.Ui.BuildAvailableOnTheHost>Build — available on the host</RimCoop.Ui.BuildAvailableOnTheHost>
+  <RimCoop.Ui.ChooseAMaterial>Choose a material ·</RimCoop.Ui.ChooseAMaterial>
+  <RimCoop.Ui.Choose>Choose</RimCoop.Ui.Choose>
+  <RimCoop.Ui.WorldChangedOrColonyEditing>World changed or colony editing disabled. Reopen settings.</RimCoop.Ui.WorldChangedOrColonyEditing>
+  <RimCoop.Ui.WaitingForBuildingSettings>Waiting for building settings…</RimCoop.Ui.WaitingForBuildingSettings>
+  <RimCoop.Ui.SharedStorage>shared storage:</RimCoop.Ui.SharedStorage>
+  <RimCoop.Ui.HostConfirmation>Host confirmation</RimCoop.Ui.HostConfirmation>
+  <RimCoop.Ui.BuildingSettings>Building settings</RimCoop.Ui.BuildingSettings>
+  <RimCoop.Ui.StorageFilters>Storage filters</RimCoop.Ui.StorageFilters>
+  <RimCoop.Ui.Categories>Categories</RimCoop.Ui.Categories>
+  <RimCoop.Ui.RenameGroup>Rename group</RimCoop.Ui.RenameGroup>
+  <RimCoop.Ui.OpenStorageFiltersToConfigure>Open Storage filters to configure this store.</RimCoop.Ui.OpenStorageFiltersToConfigure>
+  <RimCoop.Ui.NoSupportedSettingsForThis>No supported settings for this building.</RimCoop.Ui.NoSupportedSettingsForThis>
+  <RimCoop.Ui.On>On</RimCoop.Ui.On>
+  <RimCoop.Ui.Off>Off</RimCoop.Ui.Off>
+  <RimCoop.Ui.Apply>Apply</RimCoop.Ui.Apply>
+  <RimCoop.Ui.Priority>Priority:</RimCoop.Ui.Priority>
+  <RimCoop.Ui.AllowAll>Allow all</RimCoop.Ui.AllowAll>
+  <RimCoop.Ui.DisallowAll>Disallow all</RimCoop.Ui.DisallowAll>
+  <RimCoop.Ui.CopySettings>Copy settings…</RimCoop.Ui.CopySettings>
+  <RimCoop.Ui.Special>Special ·</RimCoop.Ui.Special>
+  <RimCoop.Ui.Allowed>Allowed</RimCoop.Ui.Allowed>
+  <RimCoop.Ui.Forbidden>Forbidden</RimCoop.Ui.Forbidden>
+  <RimCoop.Ui.CategoryControlsChangeItemTypes>Category controls change item types; special conditions remain separate.</RimCoop.Ui.CategoryControlsChangeItemTypes>
+  <RimCoop.Ui.Mixed>Mixed</RimCoop.Ui.Mixed>
+  <RimCoop.Ui.WorldChangedReopenColonyInformation>World changed; reopen colony information.</RimCoop.Ui.WorldChangedReopenColonyInformation>
+  <RimCoop.Ui.WaitingForColonyInformation>Waiting for colony information…</RimCoop.Ui.WaitingForColonyInformation>
+  <RimCoop.Ui.ColonyInformationHostTick>Colony information · host tick</RimCoop.Ui.ColonyInformationHostTick>
+  <RimCoop.Ui.SomeEntriesOmittedByTransfer>some entries omitted by transfer limit</RimCoop.Ui.SomeEntriesOmittedByTransfer>
+  <RimCoop.Ui.Resources>Resources</RimCoop.Ui.Resources>
+  <RimCoop.Ui.Messages>Messages</RimCoop.Ui.Messages>
+  <RimCoop.Ui.Letters>Letters</RimCoop.Ui.Letters>
+  <RimCoop.Ui.Alerts>Alerts</RimCoop.Ui.Alerts>
+  <RimCoop.Ui.Threats>Threats</RimCoop.Ui.Threats>
+  <RimCoop.Ui.Read>Read</RimCoop.Ui.Read>
+  <RimCoop.Ui.Details>Details</RimCoop.Ui.Details>
+  <RimCoop.Ui.Show>Show</RimCoop.Ui.Show>
+  <RimCoop.Ui.NativeStoredResourceCountsLoose>Native stored-resource counts. Loose items outside storage are not included.</RimCoop.Ui.NativeStoredResourceCountsLoose>
+  <RimCoop.Ui.WorldChangedReopenDetails>World changed; reopen details.</RimCoop.Ui.WorldChangedReopenDetails>
+  <RimCoop.Ui.WaitingForObjectInformation>Waiting for object information…</RimCoop.Ui.WaitingForObjectInformation>
+  <RimCoop.Ui.TextTruncated>text truncated</RimCoop.Ui.TextTruncated>
+  <RimCoop.Ui.DismissLetter>Dismiss letter</RimCoop.Ui.DismissLetter>
+  <RimCoop.Ui.Colony>Colony</RimCoop.Ui.Colony>
+  <RimCoop.Ui.Paused>Paused</RimCoop.Ui.Paused>
+  <RimCoop.Ui.Speed>Speed</RimCoop.Ui.Speed>
+  <RimCoop.Ui.World>World</RimCoop.Ui.World>
+  <RimCoop.Ui.Information>Information</RimCoop.Ui.Information>
+  <RimCoop.Ui.Connection>Connection</RimCoop.Ui.Connection>
+  <RimCoop.Ui.Pause>Pause</RimCoop.Ui.Pause>
+  <RimCoop.Ui.WorkSchedule>Work &amp; schedule</RimCoop.Ui.WorkSchedule>
+  <RimCoop.Ui.Pawns>Pawns</RimCoop.Ui.Pawns>
+  <RimCoop.Ui.Map>Map</RimCoop.Ui.Map>
+  <RimCoop.Ui.Build>Build</RimCoop.Ui.Build>
+  <RimCoop.Ui.Research>Research</RimCoop.Ui.Research>
+  <RimCoop.Ui.Policies>Policies</RimCoop.Ui.Policies>
+  <RimCoop.Ui.PawnPolicies>Pawn policies</RimCoop.Ui.PawnPolicies>
+  <RimCoop.Ui.Areas>Areas</RimCoop.Ui.Areas>
+  <RimCoop.Ui.Production>Production</RimCoop.Ui.Production>
+  <RimCoop.Ui.NoProductionTableIsAvailable>No production table is available on the host</RimCoop.Ui.NoProductionTableIsAvailable>
+  <RimCoop.Ui.Filters>Filters</RimCoop.Ui.Filters>
+  <RimCoop.Ui.Layers>Layers</RimCoop.Ui.Layers>
+  <RimCoop.Ui.Inventory>Inventory</RimCoop.Ui.Inventory>
+  <RimCoop.Ui.SelectedObject>Selected object</RimCoop.Ui.SelectedObject>
+  <RimCoop.Ui.Focus>Focus</RimCoop.Ui.Focus>
+  <RimCoop.Ui.Undraft>Undraft</RimCoop.Ui.Undraft>
+  <RimCoop.Ui.Draft>Draft</RimCoop.Ui.Draft>
+  <RimCoop.Ui.Settings>Settings</RimCoop.Ui.Settings>
+  <RimCoop.Ui.Cancel>Cancel</RimCoop.Ui.Cancel>
+  <RimCoop.Ui.Bills>Bills</RimCoop.Ui.Bills>
+  <RimCoop.Ui.ResourcesInStorage>Resources in storage</RimCoop.Ui.ResourcesInStorage>
+  <RimCoop.Ui.Threats_e3a>threats</RimCoop.Ui.Threats_e3a>
+  <RimCoop.Ui.ReturnToColony>Return to colony</RimCoop.Ui.ReturnToColony>
+  <RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>RimCoop — multiplayer lobby and colony observer</RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>
+  <RimCoop.Ui.Address>Address</RimCoop.Ui.Address>
+  <RimCoop.Ui.Port>Port</RimCoop.Ui.Port>
+  <RimCoop.Ui.RoomCode6Digits>Room code (6 digits)</RimCoop.Ui.RoomCode6Digits>
+  <RimCoop.Ui.HostLobby>Host lobby</RimCoop.Ui.HostLobby>
+  <RimCoop.Ui.HostColony>Host colony</RimCoop.Ui.HostColony>
+  <RimCoop.Ui.Connecting>Connecting…</RimCoop.Ui.Connecting>
+  <RimCoop.Ui.Connect>Connect</RimCoop.Ui.Connect>
+  <RimCoop.Ui.Disconnect>Disconnect</RimCoop.Ui.Disconnect>
+  <RimCoop.Ui.NewCode>New code</RimCoop.Ui.NewCode>
+  <RimCoop.Ui.AllowPauseSpeed>Allow pause/speed</RimCoop.Ui.AllowPauseSpeed>
+  <RimCoop.Ui.AllowPawnOrders>Allow pawn orders</RimCoop.Ui.AllowPawnOrders>
+  <RimCoop.Ui.AllowColonyOrders>Allow colony orders</RimCoop.Ui.AllowColonyOrders>
+  <RimCoop.Ui.HostCreateALobbyFrom>Host: create a lobby from the main menu before opening New colony or Load save; an already loaded colony can still be hosted. Guest: stay in the main menu and join with the host LAN address, port and room token. Both: enable the same mod list and settings.</RimCoop.Ui.HostCreateALobbyFrom>
+  <RimCoop.Ui.Tick>Tick</RimCoop.Ui.Tick>
+  <RimCoop.Ui.Map_377>map</RimCoop.Ui.Map_377>
+  <RimCoop.Ui.Pawns_89c>pawns</RimCoop.Ui.Pawns_89c>
+  <RimCoop.Ui.Speed_92b>speed</RimCoop.Ui.Speed_92b>
+  <RimCoop.Ui.Assignments>Assignments</RimCoop.Ui.Assignments>
+  <RimCoop.Ui.ColonyInfo>Colony info</RimCoop.Ui.ColonyInfo>
+  <RimCoop.Ui.PawnCoordinatesHealthCurrentJob>Pawn | coordinates | health | current job (refreshed twice per second)</RimCoop.Ui.PawnCoordinatesHealthCurrentJob>
+  <RimCoop.Ui.RimCoopPreGameLobby>RimCoop · Pre-game lobby</RimCoop.Ui.RimCoopPreGameLobby>
+  <RimCoop.Ui.RimCoopConnectedToLobby>RimCoop · Connected to lobby</RimCoop.Ui.RimCoopConnectedToLobby>
+  <RimCoop.Ui.CloseLobby>Close lobby</RimCoop.Ui.CloseLobby>
+  <RimCoop.Ui.Leave>Leave</RimCoop.Ui.Leave>
+  <RimCoop.Ui.Players>Players:</RimCoop.Ui.Players>
+  <RimCoop.Ui.Address_303>Address:</RimCoop.Ui.Address_303>
+  <RimCoop.Ui.Port_448>Port:</RimCoop.Ui.Port_448>
+  <RimCoop.Ui.Code>Code:</RimCoop.Ui.Code>
+  <RimCoop.Ui.CreateNewColony>Create new colony</RimCoop.Ui.CreateNewColony>
+  <RimCoop.Ui.OrSelectAHostSave>Or select a host save:</RimCoop.Ui.OrSelectAHostSave>
+  <RimCoop.Ui.Selected>selected</RimCoop.Ui.Selected>
+  <RimCoop.Ui.LoadSelectedSave>Load selected save</RimCoop.Ui.LoadSelectedSave>
+  <RimCoop.Ui.ShareTheAddressPortAnd>Share the address, port and code with guests.</RimCoop.Ui.ShareTheAddressPortAnd>
+  <RimCoop.Ui.Players_291>players</RimCoop.Ui.Players_291>
+  <RimCoop.Ui.Host>Host:</RimCoop.Ui.Host>
+  <RimCoop.Ui.HostSave>Host save:</RimCoop.Ui.HostSave>
+  <RimCoop.Ui.DiscussTheSetupWithThe>Discuss the setup with the host</RimCoop.Ui.DiscussTheSetupWithThe>
+  <RimCoop.Ui.Send>Send</RimCoop.Ui.Send>
+  <RimCoop.Ui.MapObjectFilters>Map object filters</RimCoop.Ui.MapObjectFilters>
+  <RimCoop.Ui.ColonistsAndNeutralPawns>Colonists and neutral pawns</RimCoop.Ui.ColonistsAndNeutralPawns>
+  <RimCoop.Ui.HostilePawnsAndObjects>Hostile pawns and objects</RimCoop.Ui.HostilePawnsAndObjects>
+  <RimCoop.Ui.BuildingsAndFurniture>Buildings and furniture</RimCoop.Ui.BuildingsAndFurniture>
+  <RimCoop.Ui.ItemsAndStacks>Items and stacks</RimCoop.Ui.ItemsAndStacks>
+  <RimCoop.Ui.PlantsAndTrees>Plants and trees</RimCoop.Ui.PlantsAndTrees>
+  <RimCoop.Ui.BlueprintsAndFrames>Blueprints and frames</RimCoop.Ui.BlueprintsAndFrames>
+  <RimCoop.Ui.OtherObjects>Other objects</RimCoop.Ui.OtherObjects>
+  <RimCoop.Ui.ShowAll>Show all</RimCoop.Ui.ShowAll>
+  <RimCoop.Ui.HideProps>Hide props</RimCoop.Ui.HideProps>
+  <RimCoop.Ui.MapLayers>Map layers</RimCoop.Ui.MapLayers>
+  <RimCoop.Ui.TerrainTextures>Terrain textures</RimCoop.Ui.TerrainTextures>
+  <RimCoop.Ui.RoofOverlays>Roof overlays</RimCoop.Ui.RoofOverlays>
+  <RimCoop.Ui.StockpileAndGrowingZones>Stockpile and growing zones</RimCoop.Ui.StockpileAndGrowingZones>
+  <RimCoop.Ui.WorkDesignationsAndForbiddenMarks>Work designations and forbidden marks</RimCoop.Ui.WorkDesignationsAndForbiddenMarks>
+  <RimCoop.Ui.CellGrid>Cell grid</RimCoop.Ui.CellGrid>
+  <RimCoop.Ui.PawnNames>Pawn names</RimCoop.Ui.PawnNames>
+  <RimCoop.Ui.WorkMarkKey>Work mark key</RimCoop.Ui.WorkMarkKey>
+  <RimCoop.Ui.UUninstallBlueStockpileGreen>U = Uninstall · blue = stockpile · green = growing zone</RimCoop.Ui.UUninstallBlueStockpileGreen>
+  <RimCoop.Ui.OverviewMapMarkers>Overview map markers</RimCoop.Ui.OverviewMapMarkers>
+  <RimCoop.Ui.HostilePawnsAndThreats>Hostile pawns and threats</RimCoop.Ui.HostilePawnsAndThreats>
+  <RimCoop.Ui.Blueprints>Blueprints</RimCoop.Ui.Blueprints>
+  <RimCoop.Ui.CurrentViewRectangle>Current view rectangle</RimCoop.Ui.CurrentViewRectangle>
+  <RimCoop.Ui.InCoOpThisItem>In co-op this item filter is not synchronized yet, so it cannot be edited here.</RimCoop.Ui.InCoOpThisItem>
+  <RimCoop.Ui.WaitingForCompleteMapSnapshot>Waiting for complete map snapshot…</RimCoop.Ui.WaitingForCompleteMapSnapshot>
+  <RimCoop.Ui.Drafted>Drafted</RimCoop.Ui.Drafted>
+  <RimCoop.Ui.Undrafted>Undrafted</RimCoop.Ui.Undrafted>
+  <RimCoop.Ui.RetryLast>Retry last</RimCoop.Ui.RetryLast>
+  <RimCoop.Ui.Target>Target…</RimCoop.Ui.Target>
+  <RimCoop.Ui.Attack>Attack</RimCoop.Ui.Attack>
+  <RimCoop.Ui.Stop>Stop</RimCoop.Ui.Stop>
+  <RimCoop.Ui.SelectAColonistDraftRight>Select a colonist · Draft · right-click destination</RimCoop.Ui.SelectAColonistDraftRight>
+  <RimCoop.Ui.InventoryCare>Inventory / care</RimCoop.Ui.InventoryCare>
+  <RimCoop.Ui.ChooseTarget>Choose target…</RimCoop.Ui.ChooseTarget>
+  <RimCoop.Ui.Interact>Interact</RimCoop.Ui.Interact>
+  <RimCoop.Ui.Select>Select</RimCoop.Ui.Select>
+  <RimCoop.Ui.Orders>Orders</RimCoop.Ui.Orders>
+  <RimCoop.Ui.Zones>Zones</RimCoop.Ui.Zones>
+  <RimCoop.Ui.Rotate>Rotate</RimCoop.Ui.Rotate>
+  <RimCoop.Ui.CancelBuild>Cancel build</RimCoop.Ui.CancelBuild>
+  <RimCoop.Ui.ClickACell>click a cell</RimCoop.Ui.ClickACell>
+  <RimCoop.Ui.ChooseSecondCorner>choose second corner</RimCoop.Ui.ChooseSecondCorner>
+  <RimCoop.Ui.ChooseFirstCorner>choose first corner</RimCoop.Ui.ChooseFirstCorner>
+  <RimCoop.Ui.Area>area —</RimCoop.Ui.Area>
+  <RimCoop.Ui.Mode>Mode:</RimCoop.Ui.Mode>
+  <RimCoop.Ui.Auto>auto</RimCoop.Ui.Auto>
+  <RimCoop.Ui.Melee>melee</RimCoop.Ui.Melee>
+  <RimCoop.Ui.Ranged>ranged</RimCoop.Ui.Ranged>
+  <RimCoop.Ui.FitMap>Fit map</RimCoop.Ui.FitMap>
+  <RimCoop.Ui.Cell>Cell</RimCoop.Ui.Cell>
+  <RimCoop.Ui.Fogged>fogged</RimCoop.Ui.Fogged>
+  <RimCoop.Ui.Roof>roof</RimCoop.Ui.Roof>
+  <RimCoop.Ui.Mine>mine</RimCoop.Ui.Mine>
+  <RimCoop.Ui.Growing>growing</RimCoop.Ui.Growing>
+  <RimCoop.Ui.Stockpile>stockpile</RimCoop.Ui.Stockpile>
+  <RimCoop.Ui.OverviewClickToFocus>Overview · click to focus</RimCoop.Ui.OverviewClickToFocus>
+  <RimCoop.Ui.WorldChangedOrPawnOrders>World changed or pawn orders disabled. Reopen this window.</RimCoop.Ui.WorldChangedOrPawnOrders>
+  <RimCoop.Ui.Pawn>Pawn</RimCoop.Ui.Pawn>
+  <RimCoop.Ui.InventoryAndCare>inventory and care</RimCoop.Ui.InventoryAndCare>
+  <RimCoop.Ui.GearInventory>Gear &amp; inventory</RimCoop.Ui.GearInventory>
+  <RimCoop.Ui.FoodHealth>Food &amp; health</RimCoop.Ui.FoodHealth>
+  <RimCoop.Ui.Interactions>Interactions</RimCoop.Ui.Interactions>
+  <RimCoop.Ui.Operations>Operations</RimCoop.Ui.Operations>
+  <RimCoop.Ui.WaitingForHost>Waiting for host…</RimCoop.Ui.WaitingForHost>
+  <RimCoop.Ui.CarriedMass>Carried mass:</RimCoop.Ui.CarriedMass>
+  <RimCoop.Ui.Equipment>Equipment ·</RimCoop.Ui.Equipment>
+  <RimCoop.Ui.Apparel>Apparel ·</RimCoop.Ui.Apparel>
+  <RimCoop.Ui.Inventory_ce6>Inventory ·</RimCoop.Ui.Inventory_ce6>
+  <RimCoop.Ui.Locked>locked</RimCoop.Ui.Locked>
+  <RimCoop.Ui.Forced>forced</RimCoop.Ui.Forced>
+  <RimCoop.Ui.Unforce>Unforce</RimCoop.Ui.Unforce>
+  <RimCoop.Ui.Consume>Consume</RimCoop.Ui.Consume>
+  <RimCoop.Ui.Remove>Remove</RimCoop.Ui.Remove>
+  <RimCoop.Ui.Drop>Drop</RimCoop.Ui.Drop>
+  <RimCoop.Ui.Food>Food:</RimCoop.Ui.Food>
+  <RimCoop.Ui.Rest>Rest:</RimCoop.Ui.Rest>
+  <RimCoop.Ui.Job>Job:</RimCoop.Ui.Job>
+  <RimCoop.Ui.NoVisibleHealthConditions>No visible health conditions</RimCoop.Ui.NoVisibleHealthConditions>
+  <RimCoop.Ui.ClearMenu>Clear menu</RimCoop.Ui.ClearMenu>
+  <RimCoop.Ui.ChooseAnItemOrPatient>Choose an item or patient; the host supplies available native actions.</RimCoop.Ui.ChooseAnItemOrPatient>
+  <RimCoop.Ui.AddNativeMedicalOperation>Add native medical operation</RimCoop.Ui.AddNativeMedicalOperation>
+  <RimCoop.Ui.Suspended>suspended</RimCoop.Ui.Suspended>
+  <RimCoop.Ui.Resume>Resume</RimCoop.Ui.Resume>
+  <RimCoop.Ui.Suspend>Suspend</RimCoop.Ui.Suspend>
+  <RimCoop.Ui.ConfirmationClosedOrWorldChanged>Confirmation closed or world changed.</RimCoop.Ui.ConfirmationClosedOrWorldChanged>
+  <RimCoop.Ui.Amount>Amount (</RimCoop.Ui.Amount>
+  <RimCoop.Ui.WorldChangedOrPawnOrders_472>World changed or pawn orders disabled.</RimCoop.Ui.WorldChangedOrPawnOrders_472>
+  <RimCoop.Ui.NativeItemPatientActions>Native item / patient actions</RimCoop.Ui.NativeItemPatientActions>
+  <RimCoop.Ui.Refresh>Refresh</RimCoop.Ui.Refresh>
+  <RimCoop.Ui.MenuExpiredRefreshToUse>Menu expired. Refresh to use current native actions.</RimCoop.Ui.MenuExpiredRefreshToUse>
+  <RimCoop.Ui.NoNativeActionsAvailableFor>No native actions available for this actor and target.</RimCoop.Ui.NoNativeActionsAvailableFor>
+  <RimCoop.Ui.Unavailable>Unavailable</RimCoop.Ui.Unavailable>
+  <RimCoop.Ui.Waiting>Waiting…</RimCoop.Ui.Waiting>
+  <RimCoop.Ui.PawnPoliciesNativeColonySettings>Pawn policies — native colony settings</RimCoop.Ui.PawnPoliciesNativeColonySettings>
+  <RimCoop.Ui.WorldChangedOrPawnControl>World changed or pawn control unavailable; reopen policies</RimCoop.Ui.WorldChangedOrPawnControl>
+  <RimCoop.Ui.WaitingForPawnPolicies>Waiting for pawn policies…</RimCoop.Ui.WaitingForPawnPolicies>
+  <RimCoop.Ui.EditPolicies>Edit policies</RimCoop.Ui.EditPolicies>
+  <RimCoop.Ui.Food_35b>Food</RimCoop.Ui.Food_35b>
+  <RimCoop.Ui.Apparel_634>Apparel</RimCoop.Ui.Apparel_634>
+  <RimCoop.Ui.Drugs>Drugs</RimCoop.Ui.Drugs>
+  <RimCoop.Ui.MedicalCare>Medical care</RimCoop.Ui.MedicalCare>
+  <RimCoop.Ui.SelfTend>Self-tend</RimCoop.Ui.SelfTend>
+  <RimCoop.Ui.HostileResponse>Hostile response</RimCoop.Ui.HostileResponse>
+  <RimCoop.Ui.ForcedApparel>Forced apparel</RimCoop.Ui.ForcedApparel>
+  <RimCoop.Ui.Unlock>Unlock (</RimCoop.Ui.Unlock>
+  <RimCoop.Ui.ClickAPawnForInventory>Click a pawn for inventory and medical operations. Edit policies requires colony permission.</RimCoop.Ui.ClickAPawnForInventory>
+  <RimCoop.Ui.WorldMapIndependentColonyView>World map · independent colony view · shared host simulation</RimCoop.Ui.WorldMapIndependentColonyView>
+  <RimCoop.Ui.FormCaravan>Form caravan</RimCoop.Ui.FormCaravan>
+  <RimCoop.Ui.AttachTrade>Attach trade</RimCoop.Ui.AttachTrade>
+  <RimCoop.Ui.WaitingForWorldDataFrom>Waiting for world data from host…</RimCoop.Ui.WaitingForWorldDataFrom>
+  <RimCoop.Ui.ColonyMaps>Colony maps</RimCoop.Ui.ColonyMaps>
+  <RimCoop.Ui.GeneratingWorldAtlas>Generating world atlas…</RimCoop.Ui.GeneratingWorldAtlas>
+  <RimCoop.Ui.CaravansAndWorldSites>Caravans and world sites</RimCoop.Ui.CaravansAndWorldSites>
+  <RimCoop.Ui.Selected_9a9>Selected</RimCoop.Ui.Selected_9a9>
+  <RimCoop.Ui.Caravan>Caravan</RimCoop.Ui.Caravan>
+  <RimCoop.Ui.Travel>Travel</RimCoop.Ui.Travel>
+  <RimCoop.Ui.CaravanActions>Caravan actions</RimCoop.Ui.CaravanActions>
+  <RimCoop.Ui.Destination>Destination</RimCoop.Ui.Destination>
+  <RimCoop.Ui.SetDestination>Set destination</RimCoop.Ui.SetDestination>
+  <RimCoop.Ui.Quests>Quests</RimCoop.Ui.Quests>
+  <RimCoop.Ui.SetCaravanRoute>Set caravan route</RimCoop.Ui.SetCaravanRoute>
+  <RimCoop.Ui.CreateCaravan>Create caravan</RimCoop.Ui.CreateCaravan>
+  <RimCoop.Ui.CompleteTrade>Complete trade</RimCoop.Ui.CompleteTrade>
+  <RimCoop.Ui.ChooseAQuestStartCaravan>Choose a quest, start caravan formation, or attach an active native trade to edit it here.</RimCoop.Ui.ChooseAQuestStartCaravan>
+  <RimCoop.Ui.WorldListCapped>world list capped</RimCoop.Ui.WorldListCapped>
+  <RimCoop.Ui.ColonyPolicyEditor>Colony policy editor</RimCoop.Ui.ColonyPolicyEditor>
+  <RimCoop.Ui.WorldChangedOrColonyEditing_c40>World changed or colony editing disabled. Reopen policies.</RimCoop.Ui.WorldChangedOrColonyEditing_c40>
+  <RimCoop.Ui.WaitingForPolicyCatalogue>Waiting for policy catalogue…</RimCoop.Ui.WaitingForPolicyCatalogue>
+  <RimCoop.Ui.SelectPolicy>Select policy</RimCoop.Ui.SelectPolicy>
+  <RimCoop.Ui.Food_154>Food ·</RimCoop.Ui.Food_154>
+  <RimCoop.Ui.Drugs_940>Drugs ·</RimCoop.Ui.Drugs_940>
+  <RimCoop.Ui.New>New</RimCoop.Ui.New>
+  <RimCoop.Ui.FoodPolicy>Food policy</RimCoop.Ui.FoodPolicy>
+  <RimCoop.Ui.ApparelPolicy>Apparel policy</RimCoop.Ui.ApparelPolicy>
+  <RimCoop.Ui.DrugPolicy>Drug policy</RimCoop.Ui.DrugPolicy>
+  <RimCoop.Ui.CreatingNativePolicy>Creating native policy…</RimCoop.Ui.CreatingNativePolicy>
+  <RimCoop.Ui.ChooseAPolicyToEdit>Choose a policy to edit.</RimCoop.Ui.ChooseAPolicyToEdit>
+  <RimCoop.Ui.DefaultPolicy>Default policy</RimCoop.Ui.DefaultPolicy>
+  <RimCoop.Ui.MakeDefault>Make default</RimCoop.Ui.MakeDefault>
+  <RimCoop.Ui.CopyFrom>Copy from…</RimCoop.Ui.CopyFrom>
+  <RimCoop.Ui.HitPoints>Hit points %</RimCoop.Ui.HitPoints>
+  <RimCoop.Ui.Quality06>Quality 0–6</RimCoop.Ui.Quality06>
+  <RimCoop.Ui.Editing>editing</RimCoop.Ui.Editing>
+  <RimCoop.Ui.ForAddiction>For addiction</RimCoop.Ui.ForAddiction>
+  <RimCoop.Ui.ForRecreation>For recreation</RimCoop.Ui.ForRecreation>
+  <RimCoop.Ui.Scheduled>Scheduled</RimCoop.Ui.Scheduled>
+  <RimCoop.Ui.On_db3>on</RimCoop.Ui.On_db3>
+  <RimCoop.Ui.Off_da7>off</RimCoop.Ui.Off_da7>
+  <RimCoop.Ui.Current>current</RimCoop.Ui.Current>
+  <RimCoop.Ui.AllStorage>All storage</RimCoop.Ui.AllStorage>
+  <RimCoop.Ui.DropOnFloor>Drop on floor</RimCoop.Ui.DropOnFloor>
+  <RimCoop.Ui.BestStockpile>Best stockpile</RimCoop.Ui.BestStockpile>
+  <RimCoop.Ui.CountProductsIn>Count products in:</RimCoop.Ui.CountProductsIn>
+  <RimCoop.Ui.DeliverProductsTo>Deliver products to:</RimCoop.Ui.DeliverProductsTo>
+  <RimCoop.Ui.ProductionSettingsHostConfirmed>Production settings — host confirmed</RimCoop.Ui.ProductionSettingsHostConfirmed>
+  <RimCoop.Ui.WorldChangedOrColonyControl>World changed or colony control unavailable</RimCoop.Ui.WorldChangedOrColonyControl>
+  <RimCoop.Ui.BillNoLongerExists>Bill no longer exists</RimCoop.Ui.BillNoLongerExists>
+  <RimCoop.Ui.CopyBill>Copy bill</RimCoop.Ui.CopyBill>
+  <RimCoop.Ui.Worker>Worker:</RimCoop.Ui.Worker>
+  <RimCoop.Ui.State>State:</RimCoop.Ui.State>
+  <RimCoop.Ui.WorkerProduction>Worker production</RimCoop.Ui.WorkerProduction>
+  <RimCoop.Ui.WorkerGroup>Worker group:</RimCoop.Ui.WorkerGroup>
+  <RimCoop.Ui.AnyMechanitor>Any mechanitor</RimCoop.Ui.AnyMechanitor>
+  <RimCoop.Ui.Anyone>Anyone</RimCoop.Ui.Anyone>
+  <RimCoop.Ui.SlavesOnly>Slaves only</RimCoop.Ui.SlavesOnly>
+  <RimCoop.Ui.MechsOnly>Mechs only</RimCoop.Ui.MechsOnly>
+  <RimCoop.Ui.NonMechsOnly>Non-mechs only</RimCoop.Ui.NonMechsOnly>
+  <RimCoop.Ui.CountedProducts>Counted products:</RimCoop.Ui.CountedProducts>
+  <RimCoop.Ui.ThresholdPause>threshold pause</RimCoop.Ui.ThresholdPause>
+  <RimCoop.Ui.PauseAtTarget>Pause at target:</RimCoop.Ui.PauseAtTarget>
+  <RimCoop.Ui.ResumeBelowTargetWhenInventory>Resume below target when inventory reaches</RimCoop.Ui.ResumeBelowTargetWhenInventory>
+  <RimCoop.Ui.IncludeEquipped>Include equipped:</RimCoop.Ui.IncludeEquipped>
+  <RimCoop.Ui.IncludeTainted>Include tainted:</RimCoop.Ui.IncludeTainted>
+  <RimCoop.Ui.CountOnlyAllowedMaterials>Count only allowed materials:</RimCoop.Ui.CountOnlyAllowedMaterials>
+  <RimCoop.Ui.Quality0Awful1Poor>Quality: 0 Awful · 1 Poor · 2 Normal · 3 Good · 4 Excellent · 5 Masterwork · 6 Legendary</RimCoop.Ui.Quality0Awful1Poor>
+  <RimCoop.Ui.SpecialIngredientFilters>Special ingredient filters</RimCoop.Ui.SpecialIngredientFilters>
+  <RimCoop.Ui.BillIngredientsFixedIngredientsRemain>Bill ingredients — fixed ingredients remain mandatory</RimCoop.Ui.BillIngredientsFixedIngredientsRemain>
+  <RimCoop.Ui.ClearOptional>Clear optional</RimCoop.Ui.ClearOptional>
+  <RimCoop.Ui.RecipeDefaults>Recipe defaults</RimCoop.Ui.RecipeDefaults>
+  <RimCoop.Ui.ProductionBillsHostQueue>Production bills — host queue</RimCoop.Ui.ProductionBillsHostQueue>
+  <RimCoop.Ui.WorldChangedOrColonyControl_2d0>World changed or colony control unavailable; reopen bills</RimCoop.Ui.WorldChangedOrColonyControl_2d0>
+  <RimCoop.Ui.WaitingForWorkTableOr>Waiting for work table, or table removed</RimCoop.Ui.WaitingForWorkTableOr>
+  <RimCoop.Ui.Operational>Operational</RimCoop.Ui.Operational>
+  <RimCoop.Ui.NeedsPowerFuelOrRepair>Needs power, fuel or repair</RimCoop.Ui.NeedsPowerFuelOrRepair>
+  <RimCoop.Ui.Bills_7e2>bills</RimCoop.Ui.Bills_7e2>
+  <RimCoop.Ui.AddRecipe>Add recipe</RimCoop.Ui.AddRecipe>
+  <RimCoop.Ui.Suspended_e5e>Suspended ·</RimCoop.Ui.Suspended_e5e>
+  <RimCoop.Ui.Forever>Forever</RimCoop.Ui.Forever>
+  <RimCoop.Ui.Until>Until</RimCoop.Ui.Until>
+  <RimCoop.Ui.Remaining>Remaining</RimCoop.Ui.Remaining>
+  <RimCoop.Ui.SelectABillToChange>Select a bill to change settings</RimCoop.Ui.SelectABillToChange>
+  <RimCoop.Ui.Quantity>Quantity</RimCoop.Ui.Quantity>
+  <RimCoop.Ui.DoCount>Do count</RimCoop.Ui.DoCount>
+  <RimCoop.Ui.UntilTarget>Until target</RimCoop.Ui.UntilTarget>
+  <RimCoop.Ui.Ingredients>Ingredients</RimCoop.Ui.Ingredients>
+  <RimCoop.Ui.SetRadius>Set radius</RimCoop.Ui.SetRadius>
+  <RimCoop.Ui.SkillRange>Skill range</RimCoop.Ui.SkillRange>
+  <RimCoop.Ui.SetSkills>Set skills</RimCoop.Ui.SetSkills>
+  <RimCoop.Ui.IngredientFilter>Ingredient filter</RimCoop.Ui.IngredientFilter>
+  <RimCoop.Ui.MoreSettings>More settings</RimCoop.Ui.MoreSettings>
+  <RimCoop.Ui.ResearchHostSimulation>Research — host simulation</RimCoop.Ui.ResearchHostSimulation>
+  <RimCoop.Ui.WorldChangedReopenResearch>World changed; reopen research</RimCoop.Ui.WorldChangedReopenResearch>
+  <RimCoop.Ui.WaitingForResearch>Waiting for research…</RimCoop.Ui.WaitingForResearch>
+  <RimCoop.Ui.HostHasNotAllowedColony>Host has not allowed colony orders</RimCoop.Ui.HostHasNotAllowedColony>
+  <RimCoop.Ui.Completed>Completed (</RimCoop.Ui.Completed>
+  <RimCoop.Ui.Continue>Continue —</RimCoop.Ui.Continue>
+  <RimCoop.Ui.Active>Active:</RimCoop.Ui.Active>
+  <RimCoop.Ui.None>None</RimCoop.Ui.None>
+  <RimCoop.Ui.AllCategories>All categories</RimCoop.Ui.AllCategories>
+  <RimCoop.Ui.ShowCompleted>Show completed</RimCoop.Ui.ShowCompleted>
+  <RimCoop.Ui.ColonyAssignmentsConfirmedByThe>Colony assignments — confirmed by the host</RimCoop.Ui.ColonyAssignmentsConfirmedByThe>
+  <RimCoop.Ui.WorldChangedReopenAssignments>World changed; reopen assignments</RimCoop.Ui.WorldChangedReopenAssignments>
+  <RimCoop.Ui.WaitingForAssignments>Waiting for assignments…</RimCoop.Ui.WaitingForAssignments>
+  <RimCoop.Ui.HostHasNotAllowedPawn>Host has not allowed pawn orders</RimCoop.Ui.HostHasNotAllowedPawn>
+  <RimCoop.Ui.Work>Work</RimCoop.Ui.Work>
+  <RimCoop.Ui.Schedule>Schedule</RimCoop.Ui.Schedule>
+  <RimCoop.Ui.ManualPriorities>Manual priorities:</RimCoop.Ui.ManualPriorities>
+  <RimCoop.Ui.1First4LastOff>1 first · 4 last · Off disables work</RimCoop.Ui.1First4LastOff>
+  <RimCoop.Ui.ClickToEnableOrDisable>Click to enable or disable work</RimCoop.Ui.ClickToEnableOrDisable>
+  <RimCoop.Ui.Assign>Assign:</RimCoop.Ui.Assign>
+  <RimCoop.Ui.SelectAnAssignmentThenAn>Select an assignment, then an hour or All day</RimCoop.Ui.SelectAnAssignmentThenAn>
+  <RimCoop.Ui.Colonist>Colonist</RimCoop.Ui.Colonist>
+  <RimCoop.Ui.AllDay>All day</RimCoop.Ui.AllDay>
+  <RimCoop.Ui.Copy>Copy</RimCoop.Ui.Copy>
+  <RimCoop.Ui.Paste>Paste</RimCoop.Ui.Paste>
+  <RimCoop.Ui.First>first</RimCoop.Ui.First>
+  <RimCoop.Ui.Last>last</RimCoop.Ui.Last>
+  <RimCoop.Ui.Enabled>enabled</RimCoop.Ui.Enabled>
+  <RimCoop.Ui.WorldChangedReopenZones>World changed; reopen zones</RimCoop.Ui.WorldChangedReopenZones>
+  <RimCoop.Ui.ZonesTwoClicksChooseOpposite>Zones — two clicks choose opposite corners (max 4096 cells)</RimCoop.Ui.ZonesTwoClicksChooseOpposite>
+  <RimCoop.Ui.NewStockpile>New stockpile</RimCoop.Ui.NewStockpile>
+  <RimCoop.Ui.NewGrowingZone>New growing zone</RimCoop.Ui.NewGrowingZone>
+  <RimCoop.Ui.Crop>Crop</RimCoop.Ui.Crop>
+  <RimCoop.Ui.SelectAZoneToEdit>Select a zone to edit its confirmed settings</RimCoop.Ui.SelectAZoneToEdit>
+  <RimCoop.Ui.Expand>Expand</RimCoop.Ui.Expand>
+  <RimCoop.Ui.Shrink>Shrink</RimCoop.Ui.Shrink>
+  <RimCoop.Ui.DeleteZone>Delete zone</RimCoop.Ui.DeleteZone>
+  <RimCoop.Ui.Sowing>Sowing:</RimCoop.Ui.Sowing>
+  <RimCoop.Ui.Allowed_c3d>allowed</RimCoop.Ui.Allowed_c3d>
+  <RimCoop.Ui.Harvest>Harvest:</RimCoop.Ui.Harvest>
+  <RimCoop.Ui.Next>(next)</RimCoop.Ui.Next>
+  <RimCoop.Ui.ClearFilter>Clear filter</RimCoop.Ui.ClearFilter>
+  <RimCoop.Ui.AdvancedStorage>Advanced storage…</RimCoop.Ui.AdvancedStorage>
+  <RimCoop.Ui.Quality>Quality</RimCoop.Ui.Quality>
+  <RimCoop.Ui.Min>Min:</RimCoop.Ui.Min>
+  <RimCoop.Ui.Max>Max:</RimCoop.Ui.Max>
+  <RimCoop.Ui.ApplyRange>Apply range</RimCoop.Ui.ApplyRange>
+  <RimCoop.Ui.Current_198>Current:</RimCoop.Ui.Current_198>
+  <RimCoop.Ui.PlantType>Plant type</RimCoop.Ui.PlantType>
+  <RimCoop.Ui.ItemFilter>Item filter</RimCoop.Ui.ItemFilter>
+  <RimCoop.Ui.DeletePolicyConfirm>Delete policy '{0}'? Native rules prevent deletion while it is assigned.</RimCoop.Ui.DeletePolicyConfirm>
+  <RimCoop.Ui.MedicalOperationLimitReached>Medical operation limit reached</RimCoop.Ui.MedicalOperationLimitReached>
+  <RimCoop.Ui.NoCare>No care</RimCoop.Ui.NoCare>
+  <RimCoop.Ui.NoMedicine>No medicine</RimCoop.Ui.NoMedicine>
+  <RimCoop.Ui.HerbalOrWorse>Herbal or worse</RimCoop.Ui.HerbalOrWorse>
+  <RimCoop.Ui.NormalOrWorse>Normal or worse</RimCoop.Ui.NormalOrWorse>
+  <RimCoop.Ui.BestAvailable>Best available</RimCoop.Ui.BestAvailable>
+  <RimCoop.Ui.Ignore>Ignore</RimCoop.Ui.Ignore>
+  <RimCoop.Ui.Flee>Flee</RimCoop.Ui.Flee>
+  <RimCoop.Ui.CountProductHp>Count product HP %</RimCoop.Ui.CountProductHp>
+  <RimCoop.Ui.CountProductQuality>Count product quality (0–6)</RimCoop.Ui.CountProductQuality>
+  <RimCoop.Ui.IngredientHp>Ingredient HP %</RimCoop.Ui.IngredientHp>
+  <RimCoop.Ui.IngredientQuality>Ingredient quality (0–6)</RimCoop.Ui.IngredientQuality>
+  <RimCoop.Ui.CarryInInventory>Carry in inventory (0–{0})</RimCoop.Ui.CarryInInventory>
+  <RimCoop.Ui.EveryNDays>Every N days (0.1–25)</RimCoop.Ui.EveryNDays>
+  <RimCoop.Ui.OnlyBelowMood>Only below mood %</RimCoop.Ui.OnlyBelowMood>
+  <RimCoop.Ui.OnlyBelowRecreation>Only below recreation %</RimCoop.Ui.OnlyBelowRecreation>
+  <RimCoop.Connect.Ended>The host closed the connection</RimCoop.Connect.Ended>
+  <RimCoop.Connect.CopySaved>Your copy of the colony was saved as "{0}".</RimCoop.Connect.CopySaved>
+  <RimCoop.Squad.Open>Squads</RimCoop.Squad.Open>
+  <RimCoop.Squad.Title>Colony squads</RimCoop.Squad.Title>
+  <RimCoop.Squad.Players>Players</RimCoop.Squad.Players>
+  <RimCoop.Squad.Colonists>Colonists</RimCoop.Squad.Colonists>
+  <RimCoop.Squad.None>no squad</RimCoop.Squad.None>
+  <RimCoop.Squad.NotYours>{0}: {1}, the order was not given</RimCoop.Squad.NotYours>
+  <RimCoop.Squad.MayNotAssign>Only the host can change this</RimCoop.Squad.MayNotAssign>
+  <RimCoop.Squad.ChatMark>[squad] {0}</RimCoop.Squad.ChatMark>
+  <RimCoop.Squad.Color1>Blue</RimCoop.Squad.Color1>
+  <RimCoop.Squad.Color2>Red</RimCoop.Squad.Color2>
+  <RimCoop.Squad.Color3>Green</RimCoop.Squad.Color3>
+  <RimCoop.Squad.Color4>Yellow</RimCoop.Squad.Color4>
+  <RimCoop.Squad.You>You are in the {0} squad</RimCoop.Squad.You>
+  <RimCoop.Squad.YouNone>You are in no squad yet</RimCoop.Squad.YouNone>
+  <RimCoop.Squad.HintHost>Click a coloured circle to put a player or a colonist into a squad. Colonists selected on the map can be moved together. A colonist of no squad obeys everyone.</RimCoop.Squad.HintHost>
+  <RimCoop.Squad.HintGuest>The host puts players into squads. You take free colonists, hand yours over or release them. A chat line with "/t " is seen by your squad only.</RimCoop.Squad.HintGuest>
+  <RimCoop.Squad.Selected>Selected on the map: {0}</RimCoop.Squad.Selected>
+  <RimCoop.Squad.Empty>no players</RimCoop.Squad.Empty>
+  <RimCoop.Squad.Count>colonists: {0}</RimCoop.Squad.Count>
+  <RimCoop.Squad.Take>Take</RimCoop.Squad.Take>
+  <RimCoop.Squad.Release>Release</RimCoop.Squad.Release>
+  <RimCoop.ModSessions>Mod windows ({0})</RimCoop.ModSessions>
+</LanguageData>

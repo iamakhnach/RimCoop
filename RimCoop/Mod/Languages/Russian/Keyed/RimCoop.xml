@@ -1,0 +1,1715 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <RimCoop.WindowTitle>Кооператив</RimCoop.WindowTitle>
+  <RimCoop.WindowSubtitle>Одна колония на всех — играйте вместе с друзьями.</RimCoop.WindowSubtitle>
+  <RimCoop.TabHost>Создать игру</RimCoop.TabHost>
+  <RimCoop.TabJoin>Подключиться</RimCoop.TabJoin>
+  <RimCoop.HostIntro>Откройте лобби, затем начните новую колонию или загрузите сохранение. Друзья подключаются по вашему адресу и коду комнаты, пока вы всё настраиваете.</RimCoop.HostIntro>
+  <RimCoop.HostIntroInGame>Откройте эту колонию для друзей. Они подключатся по вашему адресу и коду комнаты и будут играть в ней вместе с вами.</RimCoop.HostIntroInGame>
+  <RimCoop.RoomCode>Код комнаты</RimCoop.RoomCode>
+  <RimCoop.RoomCodeHint>С этим кодом новый игрок входит в игру (или вы впускаете его сами). Если код увидел посторонний, сделайте новый.</RimCoop.RoomCodeHint>
+  <RimCoop.NewCode>Новый код</RimCoop.NewCode>
+  <RimCoop.Port>Порт</RimCoop.Port>
+  <RimCoop.PortHint>Обычно 30503. Друзья вводят такой же.</RimCoop.PortHint>
+  <RimCoop.YourAddress>Ваш адрес для друзей в той же сети:</RimCoop.YourAddress>
+  <RimCoop.NoAddress>Сеть не найдена. Подключитесь к Wi-Fi, кабелю или виртуальной локальной сети.</RimCoop.NoAddress>
+  <RimCoop.InternetHint>Играете через интернет? Используйте виртуальную локальную сеть (Radmin VPN, ZeroTier, Tailscale) и дайте друзьям её адрес. Лучше не открывать порт всему интернету: соединение шифруется, но подлинность хоста не проверяется.</RimCoop.InternetHint>
+  <RimCoop.OpenLobby>Открыть лобби</RimCoop.OpenLobby>
+  <RimCoop.HostColony>Открыть колонию для друзей</RimCoop.HostColony>
+  <RimCoop.BadPort>Порт — число от 1024 до 65535.</RimCoop.BadPort>
+  <RimCoop.JoinIntro>Спросите у хоста адрес, порт и код комнаты. Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntro>
+  <RimCoop.HostAddress>Адрес хоста</RimCoop.HostAddress>
+  <RimCoop.SameModsHint>У вас и хоста должны совпадать версия RimWorld, список модов и их порядок, версия RimCoop.</RimCoop.SameModsHint>
+  <RimCoop.Join>Подключиться</RimCoop.Join>
+  <RimCoop.Cancel>Отмена</RimCoop.Cancel>
+  <RimCoop.JoinFromMenu>Чтобы подключиться к другу, сначала выйдите в главное меню.</RimCoop.JoinFromMenu>
+  <RimCoop.NeedAddress>Введите адрес хоста.</RimCoop.NeedAddress>
+  <RimCoop.NeedCode>Код комнаты — 6 цифр.</RimCoop.NeedCode>
+  <RimCoop.JoinPaste>Вставить приглашение</RimCoop.JoinPaste>
+  <RimCoop.JoinPasteTip>Скопируйте приглашение хоста (кнопка «Скопировать приглашение» в его лобби или любое сообщение с адресом и кодом) и нажмите эту кнопку: адрес, порт и код заполнятся сами.</RimCoop.JoinPasteTip>
+  <RimCoop.JoinPasteNothing>В буфере обмена нет адреса хоста.</RimCoop.JoinPasteNothing>
+  <RimCoop.JoinPasted>Адрес, порт и код взяты из приглашения.</RimCoop.JoinPasted>
+  <RimCoop.JoinPastedNoCode>Адрес взят из приглашения, код комнаты введите сами.</RimCoop.JoinPastedNoCode>
+  <RimCoop.JoinRecent>Вы подключались раньше</RimCoop.JoinRecent>
+  <RimCoop.JoinRecentUse>Выбрать</RimCoop.JoinRecentUse>
+  <RimCoop.JoinRecentForget>Убрать из списка</RimCoop.JoinRecentForget>
+  <RimCoop.JoinTo>Подключиться к {0}</RimCoop.JoinTo>
+  <RimCoop.JoinPortFromAddress>порт {0} взят из адреса</RimCoop.JoinPortFromAddress>
+  <RimCoop.JoinPortDefault>Вернуть {0}</RimCoop.JoinPortDefault>
+  <RimCoop.JoinCheck>Проверить связь</RimCoop.JoinCheck>
+  <RimCoop.JoinCheckTip>Проверяет только, отвечает ли компьютер хоста на этом адресе и порту. Код комнаты и моды проверяются при подключении.</RimCoop.JoinCheckTip>
+  <RimCoop.JoinChecking>Проверяем {0}…</RimCoop.JoinChecking>
+  <RimCoop.JoinCheckOk>Хост {0} отвечает — можно подключаться.</RimCoop.JoinCheckOk>
+  <RimCoop.JoinCheckFail>Нет ответа от {0}. Проверьте: хост открыл лобби; порт тот же; вы в одной сети или в одной VPN (Radmin, ZeroTier, Tailscale); брандмауэр хоста пропускает RimWorld.</RimCoop.JoinCheckFail>
+  <RimCoop.Addr.Bad>Это не похоже на адрес (пример: 192.168.1.5)</RimCoop.Addr.Bad>
+  <RimCoop.Addr.Self>Этот же компьютер</RimCoop.Addr.Self>
+  <RimCoop.Addr.Lan>Локальная сеть</RimCoop.Addr.Lan>
+  <RimCoop.Addr.Radmin>Radmin VPN</RimCoop.Addr.Radmin>
+  <RimCoop.Addr.Hamachi>Hamachi</RimCoop.Addr.Hamachi>
+  <RimCoop.Addr.Tailscale>Tailscale</RimCoop.Addr.Tailscale>
+  <RimCoop.Addr.Name>Имя компьютера</RimCoop.Addr.Name>
+  <RimCoop.Addr.Steam>Steam</RimCoop.Addr.Steam>
+  <RimCoop.Addr.Other>Другая сеть</RimCoop.Addr.Other>
+  <RimCoop.LobbyTitle>Лобби</RimCoop.LobbyTitle>
+  <RimCoop.LobbyHostSubtitle>Друзья подключаются сейчас; начинайте колонию, когда все соберутся.</RimCoop.LobbyHostSubtitle>
+  <RimCoop.LobbyGuestSubtitle>{0} настраивает колонию. Она загрузится у вас, когда игра начнётся.</RimCoop.LobbyGuestSubtitle>
+  <RimCoop.CloseLobby>Закрыть лобби</RimCoop.CloseLobby>
+  <RimCoop.CloseLobbyConfirm>Закрыть лобби? Все подключённые игроки будут отключены.</RimCoop.CloseLobbyConfirm>
+  <RimCoop.InviteFriends>Пригласить друзей</RimCoop.InviteFriends>
+  <RimCoop.Address>Адрес</RimCoop.Address>
+  <RimCoop.InviteText>Заходи в мою кооп-игру RimWorld (RimCoop): адрес {0}, порт и код {1}</RimCoop.InviteText>
+  <RimCoop.CopyInvite>Скопировать приглашение</RimCoop.CopyInvite>
+  <RimCoop.CopyTip>Скопировать</RimCoop.CopyTip>
+  <RimCoop.Copied>Скопировано: {0}</RimCoop.Copied>
+  <RimCoop.ChooseColony>Выберите колонию</RimCoop.ChooseColony>
+  <RimCoop.NewColony>Новая колония</RimCoop.NewColony>
+  <RimCoop.OrLoadSave>…или загрузите сохранение:</RimCoop.OrLoadSave>
+  <RimCoop.LoadSave>Загрузить «{0}»</RimCoop.LoadSave>
+  <RimCoop.PickSave>Выберите сохранение выше</RimCoop.PickSave>
+  <RimCoop.Leave>Выйти</RimCoop.Leave>
+  <RimCoop.HostPickedSave>Хост выбрал сохранение «{0}»</RimCoop.HostPickedSave>
+  <RimCoop.HostIsOn>Хост сейчас на экране: {0}</RimCoop.HostIsOn>
+  <RimCoop.HostChoosing>Хост выбирает колонию</RimCoop.HostChoosing>
+  <RimCoop.HostSetsUp>Настройки меняет только хост. Обсуждайте их в чате.</RimCoop.HostSetsUp>
+  <RimCoop.Players>Игроки ({0})</RimCoop.Players>
+  <RimCoop.WaitingForFriends>Ждём, пока подключатся друзья…</RimCoop.WaitingForFriends>
+  <RimCoop.Chat>Чат</RimCoop.Chat>
+  <RimCoop.ChatEmpty>Сообщений пока нет. Поздоровайтесь!</RimCoop.ChatEmpty>
+  <RimCoop.Send>Отправить</RimCoop.Send>
+  <RimCoop.You>(вы)</RimCoop.You>
+  <RimCoop.RoleHost>Хост</RimCoop.RoleHost>
+  <RimCoop.RoleGuest>Гость</RimCoop.RoleGuest>
+  <RimCoop.PingMs>{0} мс</RimCoop.PingMs>
+  <RimCoop.Net.Rtt>Пинг (RTT): {0}</RimCoop.Net.Rtt>
+  <RimCoop.Net.Jitter>Колебание пинга: {0}</RimCoop.Net.Jitter>
+  <RimCoop.Net.StepAck>Подтверждение тиков: {0}</RimCoop.Net.StepAck>
+  <RimCoop.Net.GuestBehind>Гость отстаёт: {0} тик.</RimCoop.Net.GuestBehind>
+  <RimCoop.Net.HostBehind>Хост отстаёт: {0} тик.</RimCoop.Net.HostBehind>
+  <RimCoop.Net.NoTickGap>Подтверждённое отставание: 0 тик.</RimCoop.Net.NoTickGap>
+  <RimCoop.Net.LocalTickQueue>Локальная очередь: {0} тик.</RimCoop.Net.LocalTickQueue>
+  <RimCoop.Net.ConfirmedGapTip>Хост сравнивает свой текущий тик с последним тиком, который подтвердил этот гость.</RimCoop.Net.ConfirmedGapTip>
+  <RimCoop.Net.Rate>Отправка / приём: {0} / {1} КиБ/с</RimCoop.Net.Rate>
+  <RimCoop.Net.Queue>Кадры в очереди, исходящие / входящие: {0} / {1}</RimCoop.Net.Queue>
+  <RimCoop.Net.Timeouts>Пробы без ответа: {0}</RimCoop.Net.Timeouts>
+  <RimCoop.Net.LossUnavailable>Доля потерянных пакетов недоступна на уровне надёжного транспорта TCP и Steam.</RimCoop.Net.LossUnavailable>
+  <RimCoop.PingTip>Время обмена данными с этим игроком туда и обратно: {0} мс.</RimCoop.PingTip>
+  <RimCoop.StatePlaying>В игре</RimCoop.StatePlaying>
+  <RimCoop.StateLoading>Загружается…</RimCoop.StateLoading>
+  <RimCoop.StateInLobby>В лобби</RimCoop.StateInLobby>
+  <RimCoop.StateConnecting>Подключается…</RimCoop.StateConnecting>
+  <RimCoop.StageConnecting>Подключение к хосту…</RimCoop.StageConnecting>
+  <RimCoop.StageRetrying>Связь потеряна — пробуем снова…</RimCoop.StageRetrying>
+  <RimCoop.StageLobbyHost>Лобби открыто</RimCoop.StageLobbyHost>
+  <RimCoop.StageLobbyGuest>В лобби</RimCoop.StageLobbyGuest>
+  <RimCoop.StageLoading>Загружаем общую колонию…</RimCoop.StageLoading>
+  <RimCoop.StageHeld>Игра на паузе у всех: {0}</RimCoop.StageHeld>
+  <RimCoop.StageResync>Синхронизация…</RimCoop.StageResync>
+  <RimCoop.StageHosting>Вы хост · у всех одна и та же игра</RimCoop.StageHosting>
+  <RimCoop.StagePlaying>Подключено · игра совпадает с хостом</RimCoop.StagePlaying>
+  <RimCoop.StageOffline>Не подключено</RimCoop.StageOffline>
+  <RimCoop.HudButton>Кооп · {0}</RimCoop.HudButton>
+  <RimCoop.SessionTitle>Кооп-сессия</RimCoop.SessionTitle>
+  <RimCoop.SessionYouHost>Вы хост: гости подключаются к вашей игре.</RimCoop.SessionYouHost>
+  <RimCoop.SessionYouGuest>Вы в гостях у игрока {0}.</RimCoop.SessionYouGuest>
+  <RimCoop.SessionTips>Подсказки</RimCoop.SessionTips>
+  <RimCoop.SessionTipKeys>Enter — чат · Alt + клик — метка на карте для всех</RimCoop.SessionTipKeys>
+  <RimCoop.ChatOpen>Открыть чат</RimCoop.ChatOpen>
+  <RimCoop.GuestsMay>Что можно гостям</RimCoop.GuestsMay>
+  <RimCoop.AllowSpeed>Ставить паузу и менять скорость</RimCoop.AllowSpeed>
+  <RimCoop.AllowSpeedTip>Гости могут пользоваться кнопками времени; скорость меняется у всех.</RimCoop.AllowSpeedTip>
+  <RimCoop.AllowOrders>Отдавать приказы колонистам</RimCoop.AllowOrders>
+  <RimCoop.AllowOrdersTip>Призыв, движение, приказы правой кнопкой и кнопки колонистов.</RimCoop.AllowOrdersTip>
+  <RimCoop.AllowColony>Управлять колонией</RimCoop.AllowColony>
+  <RimCoop.AllowColonyTip>Строительство, зоны, исследования, работы, политики, счета, торговля и ответы на события.</RimCoop.AllowColonyTip>
+  <RimCoop.PauseForDecisions>Пауза у всех, пока решение ждёт ответа</RimCoop.PauseForDecisions>
+  <RimCoop.PauseForDecisionsTip>Выключено: игра идёт, пока кто-то читает письмо или отвечает на событие; решает тот, кто ответил первым. Включено: игра стоит у всех, пока на решение не ответят.</RimCoop.PauseForDecisionsTip>
+  <RimCoop.SaveForEveryone>Сохранять игру у всех игроков</RimCoop.SaveForEveryone>
+  <RimCoop.SaveForEveryoneTip>Для хоста. Выключено: игра сохраняется только у хоста. Включено: при успешном сохранении хоста каждый гость сохраняет свою копию в отдельные слоты RimCoop, по своей настройке числа автосохранений. Одиночные автосохранения не затрагиваются.</RimCoop.SaveForEveryoneTip>
+  <RimCoop.SaveProtection.Failed>Не удалось безопасно сохранить колонию. Если предыдущая версия существовала, она осталась в исходном файле или в резервной папке. Подробности в журнале.</RimCoop.SaveProtection.Failed>
+  <RimCoop.SaveProtection.Unavailable>Система защиты сохранений не загрузилась. Сохранение кооператива отменено, чтобы не повредить файл.</RimCoop.SaveProtection.Unavailable>
+  <RimCoop.Cheats>Режим читов</RimCoop.Cheats>
+  <RimCoop.CheatsTip>Инструменты разработчика RimCoop: режим бога, создание вещей и пешек, события, мгновенное исследование. Выключено: кнопки и окно читов скрыты, а если вы хост, команды читов от всех игроков отклоняются, кто бы ни имел к ним доступ. При выключении во время игры режим бога выключается у всех. Если хост включил режим бога, он действует и у гостей с выключенными читами: это общее состояние игры.</RimCoop.CheatsTip>
+  <RimCoop.CheatsOffShort>выключены в настройках мода</RimCoop.CheatsOffShort>
+  <RimCoop.SavedForEveryone>Сохранение хоста записано и у вас: {0}</RimCoop.SavedForEveryone>
+  <RimCoop.GuestHint>Играйте как обычно: ваши приказы доходят до всех в один и тот же момент. Что можно гостям, решает хост.</RimCoop.GuestHint>
+  <RimCoop.StopHosting>Закрыть сессию</RimCoop.StopHosting>
+  <RimCoop.StopHostingConfirm>Закрыть сессию? Гости будут отключены, а колония останется открытой у вас.</RimCoop.StopHostingConfirm>
+  <RimCoop.LeaveSession>Выйти из игры</RimCoop.LeaveSession>
+  <RimCoop.LeaveSessionConfirm>Выйти из общей колонии в главное меню? Хост продолжит играть.</RimCoop.LeaveSessionConfirm>
+  <RimCoop.Decisions>Решения колонии</RimCoop.Decisions>
+  <RimCoop.DecisionsHeld>Решения колонии · игра на паузе до ответа</RimCoop.DecisionsHeld>
+  <RimCoop.IsAnswering>{0} отвечает…</RimCoop.IsAnswering>
+  <RimCoop.AnsweringWhat>{0} отвечает: {1}</RimCoop.AnsweringWhat>
+  <RimCoop.GravHostLaunches>Подтвердить взлёт и выбрать цель полёта гравикорабля может только хост.</RimCoop.GravHostLaunches>
+  <RimCoop.GravHostPlaces>Место посадки корабля выбирает хост.</RimCoop.GravHostPlaces>
+  <RimCoop.GravHostChoosing>{0} выбирает место посадки корабля — вы видите, куда он его ставит</RimCoop.GravHostChoosing>
+  <RimCoop.LandingHostChooses>{0} выбирает место посадки</RimCoop.LandingHostChooses>
+  <RimCoop.LandingReturn>Вернитесь на карту прибытия и выберите место посадки</RimCoop.LandingReturn>
+  <RimCoop.GravWaitingCutscene>Ждём, пока заставка корабля закончится у остальных игроков</RimCoop.GravWaitingCutscene>
+  <RimCoop.GravSaveAfterCutscene>Сохранить можно после заставки корабля</RimCoop.GravSaveAfterCutscene>
+  <RimCoop.DecisionWatch>Смотреть</RimCoop.DecisionWatch>
+  <RimCoop.DecisionWatchTip>Открыть копию окна, в котором сейчас решает {0}</RimCoop.DecisionWatchTip>
+  <RimCoop.DecisionWatching>Решает {0} — вы только смотрите</RimCoop.DecisionWatching>
+  <RimCoop.DecisionWatchNone>Это окно нельзя показать: решение уже принято или его нет в вашей игре.</RimCoop.DecisionWatchNone>
+  <RimCoop.Open>Открыть</RimCoop.Open>
+  <RimCoop.PausedTitle>Игра на паузе у всех</RimCoop.PausedTitle>
+  <RimCoop.Join.Connecting>Подключаемся к хосту… {0}</RimCoop.Join.Connecting>
+  <RimCoop.Join.ConnectingSlow>Первое соединение через Steam может занять 20–30 с.</RimCoop.Join.ConnectingSlow>
+  <RimCoop.Join.Waiting>Подключились. Ждём, пока хост сохранит колонию… {0}</RimCoop.Join.Waiting>
+  <RimCoop.Join.WaitingHost>Хост: {0}</RimCoop.Join.WaitingHost>
+  <RimCoop.Join.Total>Размер колонии пока неизвестен: он появится, когда хост закончит сохранение и начнёт передачу. Служебных данных получено: {0}</RimCoop.Join.Total>
+  <RimCoop.Join.Downloading>Скачиваем колонию: {0} из {1} ({2}%) · {3}/с</RimCoop.Join.Downloading>
+  <RimCoop.Join.DownloadStats>Прошло {1} · осталось около {2}</RimCoop.Join.DownloadStats>
+  <RimCoop.Join.DownloadStatsNoEta>Прошло {1}</RimCoop.Join.DownloadStatsNoEta>
+  <RimCoop.Join.Loading>Скачано {0} за {1} (в среднем {2}/с). Загружаем колонию… {3}</RimCoop.Join.Loading>
+  <RimCoop.Join.Stalled>От хоста нет данных уже {0} с (соединение оборвётся через {1} с). Хост может быть занят, или маршрут через Steam нестабилен.</RimCoop.Join.Stalled>
+  <RimCoop.Join.UnitKB>КБ</RimCoop.Join.UnitKB>
+  <RimCoop.Join.UnitMB>МБ</RimCoop.Join.UnitMB>
+  <RimCoop.Join.UnitSec>с</RimCoop.Join.UnitSec>
+  <RimCoop.TabConsole>Консоль</RimCoop.TabConsole>
+  <RimCoop.Console.Important>Важное</RimCoop.Console.Important>
+  <RimCoop.Console.All>Всё</RimCoop.Console.All>
+  <RimCoop.Console.Problems>Проблемы</RimCoop.Console.Problems>
+  <RimCoop.Console.Copy>Копировать</RimCoop.Console.Copy>
+  <RimCoop.Console.Clear>Очистить</RimCoop.Console.Clear>
+  <RimCoop.Console.AllGood>Всё в порядке: RimCoop работает без ошибок и предупреждений.</RimCoop.Console.AllGood>
+  <RimCoop.Console.Copied>Скопировано в буфер обмена</RimCoop.Console.Copied>
+  <RimCoop.Console.LogFile>Полный журнал: {0}</RimCoop.Console.LogFile>
+  <RimCoop.Console.Open>Консоль RimCoop</RimCoop.Console.Open>
+  <RimCoop.Diag.ResyncAck>Игра перезапускается для всех: один из гостей не подтверждал ход игры {0} с. Обычно это плохой интернет (потери пакетов, высокий пинг, Wi-Fi) или у гостя зависла либо сильно тормозит игра. Проверьте связь у гостей и закройте лишние программы.</RimCoop.Diag.ResyncAck>
+  <RimCoop.Diag.ResyncDigest>Игры игроков разошлись: общий расчёт дал разный результат. Чаще всего виноваты отличающиеся моды или их настройки, либо мод, который RimCoop пока не поддерживает. Сверьте списки модов и их настройки у всех.</RimCoop.Diag.ResyncDigest>
+  <RimCoop.Diag.ResyncPeer>Гость сам запросил пересинхронизацию: его игра разошлась с хостом (пропущенный ход или изменение вне общего расчёта, например окно мода). Подробности в журнале RimCoop у гостя.</RimCoop.Diag.ResyncPeer>
+  <RimCoop.Diag.ResyncWindow>Окно или действие мода изменило игру только у одного игрока, поэтому игру пришлось синхронизировать заново ({1}).</RimCoop.Diag.ResyncWindow>
+  <RimCoop.Diag.ResyncInternal>Внутренняя ошибка хоста при выпуске ходов, игра синхронизируется заново. Если повторяется, пришлите журнал RimCoop.</RimCoop.Diag.ResyncInternal>
+  <RimCoop.Diag.ResyncStep>В игре произошла ошибка во время общего расчёта, поэтому все загружают игру хоста заново. Если повторится, пришлите журнал RimCoop ({1}).</RimCoop.Diag.ResyncStep>
+  <RimCoop.Diag.ResyncOther>Игра синхронизируется заново: {1}.</RimCoop.Diag.ResyncOther>
+  <RimCoop.Desync.Cause>Причина найдена: «{0}» {1} {2} (клетка {3}, тик {4}).</RimCoop.Desync.Cause>
+  <RimCoop.Desync.CauseStep>Причина найдена: первое расхождение — действие игры {0} (тик {1}).</RimCoop.Desync.CauseStep>
+  <RimCoop.Desync.CauseVia>Код игры: {0}</RimCoop.Desync.CauseVia>
+  <RimCoop.Desync.CauseOutside>Это случилось вне общего расчёта: игру изменили окно, интерфейс или отрисовка в обход синхронизации.</RimCoop.Desync.CauseOutside>
+  <RimCoop.Desync.OpAppeared>появился</RimCoop.Desync.OpAppeared>
+  <RimCoop.Desync.OpDisappeared>исчез</RimCoop.Desync.OpDisappeared>
+  <RimCoop.Desync.SideHost>только у хоста</RimCoop.Desync.SideHost>
+  <RimCoop.Desync.SideGuest>только у гостя</RimCoop.Desync.SideGuest>
+  <RimCoop.Desync.SideBoth>у хоста и гостя по-разному</RimCoop.Desync.SideBoth>
+  <RimCoop.Diag.Often>Пересинхронизация уже {0} раз(а) за {1} мин.</RimCoop.Diag.Often>
+  <RimCoop.Diag.OftenNet>Скорее всего, у кого-то из игроков плохое соединение: слабый или нестабильный интернет, высокий пинг, Wi-Fi вместо кабеля, занятый канал. Попробуйте кабель, закройте загрузки и стримы, перезапустите роутер.</RimCoop.Diag.OftenNet>
+  <RimCoop.Diag.OftenOther>Скорее всего, дело не в интернете, а в различиях между играми: проверьте моды и их настройки у всех игроков.</RimCoop.Diag.OftenOther>
+  <RimCoop.Diag.AckLag>Один из гостей не отвечает уже {0} с. Игра ждёт его и продолжится сама, перезапуск не нужен. Причина: слабый интернет или потери связи у гостя, либо его игра зависла. Если связь оборвётся совсем, гость отключится.</RimCoop.Diag.AckLag>
+  <RimCoop.Diag.SyncLoop>Синхронизация с хостом не удаётся: после каждой загрузки колонии ваша игра сразу расходится с хостом (3 раза подряд). Подключение остановлено, чтобы не перезагружать игру у всех по кругу. Обычно причина в разных версиях игры или модов, второй копии мода или сохранении из другой версии RimWorld. Пришлите журналы RimCoop хоста и гостя.</RimCoop.Diag.SyncLoop>
+  <RimCoop.Diag.LostSilent>Связь с хостом пропала: от него не было данных больше 30 с. Причины: нестабильный интернет или маршрут через Steam; хост завис или сохраняет большую колонию; хост закрыл игру. Переподключение идёт само.</RimCoop.Diag.LostSilent>
+  <RimCoop.Diag.LostSteam>Steam не смог соединить вас с хостом. Проверьте, что вы оба в сети Steam (не «невидимка») и что брандмауэр или антивирус не блокирует Steam. Помогает перезапуск Steam у обоих.</RimCoop.Diag.LostSteam>
+  <RimCoop.Diag.LostSteamSend>Steam не принял данные для отправки хосту. Перезапустите Steam и проверьте интернет.</RimCoop.Diag.LostSteamSend>
+  <RimCoop.Diag.LostSlow>Ваш компьютер или интернет не успевают принимать данные от хоста (слишком медленно). Закройте загрузки и лишние программы, подключитесь по кабелю.</RimCoop.Diag.LostSlow>
+  <RimCoop.Diag.LostClosed>Хост закрыл соединение: он остановил игру или вышел. Если это не планировалось, спросите хоста.</RimCoop.Diag.LostClosed>
+  <RimCoop.Diag.LostBroken>Данные от хоста пришли в неправильном порядке или повреждены. Обычно это значит, что у вас и у хоста разные версии мода. Обновите мод у обоих.</RimCoop.Diag.LostBroken>
+  <RimCoop.Diag.LostOther>Соединение с хостом потеряно: {0}.</RimCoop.Diag.LostOther>
+  <RimCoop.Diag.LostOften>Соединение рвётся уже {0} раз(а) за {1} мин. Почти всегда это плохой интернет (потери пакетов, Wi-Fi, перегруженный канал) или нестабильный маршрут через Steam. Попробуйте кабель и перезапуск роутера.</RimCoop.Diag.LostOften>
+  <RimCoop.Diag.JoinSilent>От хоста уже {0} с нет данных. Хост может сохранять большую колонию, или его игра зависла; возможен и нестабильный маршрут через Steam. Ожидание при входе продлено до 90 с.</RimCoop.Diag.JoinSilent>
+  <RimCoop.Diag.GuestSameLists>Игра и список модов у гостя те же (игра гостя {0}, хоста {1}), но проверка не прошла. Частые причины: у гостя вторая копия RimCoop (в папке Mods и из Мастерской), разные сохранённые настройки модов или разные файлы мода.</RimCoop.Diag.GuestSameLists>
+  <RimCoop.Diag.DuplicateOwn>Установлено копий RimCoop: {0}. {1}. Из-за этого вход может не пройти проверку (у копий разные идентификаторы и, возможно, файлы), и не ясно, какая из них работает. Оставьте одну: отпишитесь от мода в Мастерской Steam или удалите папку из Mods, затем перезапустите игру.</RimCoop.Diag.DuplicateOwn>
+  <RimCoop.Diag.SourceWorkshop>Мастерская Steam:</RimCoop.Diag.SourceWorkshop>
+  <RimCoop.Diag.SourceFolder>Папка:</RimCoop.Diag.SourceFolder>
+  <RimCoop.Diag.Active>включена</RimCoop.Diag.Active>
+  <RimCoop.Dup.Title>Установлено копий RimCoop: {0}</RimCoop.Dup.Title>
+  <RimCoop.Dup.FixWorkshop>Отпишитесь от мода в Мастерской и перезапустите игру, иначе вход может не пройти.</RimCoop.Dup.FixWorkshop>
+  <RimCoop.Dup.FixFolder>Оставьте в Mods одну копию и перезапустите игру, иначе вход может не пройти.</RimCoop.Dup.FixFolder>
+  <RimCoop.Dup.Details>Подробнее</RimCoop.Dup.Details>
+  <RimCoop.Dup.Workshop>В Мастерскую</RimCoop.Dup.Workshop>
+  <RimCoop.JoinByAddress>Подключение по адресу</RimCoop.JoinByAddress>
+  <RimCoop.PausedWaiting>Ждём {0} с · продолжится само</RimCoop.PausedWaiting>
+  <RimCoop.HoldJoining>Подключается игрок</RimCoop.HoldJoining>
+  <RimCoop.HoldResync>Синхронизируем игру у всех</RimCoop.HoldResync>
+  <RimCoop.HoldSlowGuest>Ждём игрока</RimCoop.HoldSlowGuest>
+  <RimCoop.StageReloadSending>Перезагружаем колонию и отправляем: {0}, {1}</RimCoop.StageReloadSending>
+  <RimCoop.StageReloading>Хост перезагружает колонию…</RimCoop.StageReloading>
+  <RimCoop.StageSending>Отправляем колонию: {0}, {1}</RimCoop.StageSending>
+  <RimCoop.StageSaving>Сохраняем общую колонию…</RimCoop.StageSaving>
+  <RimCoop.StageWaitingLoad>Ждём окончания загрузки: {0}…</RimCoop.StageWaitingLoad>
+  <RimCoop.StageSlowGuest>Нет ответа от {0} уже {1} с. Игра продолжится, когда он догонит.</RimCoop.StageSlowGuest>
+  <RimCoop.Pause.SendStats>Скорость отправки {0}/с · прошло {1} · осталось около {2}</RimCoop.Pause.SendStats>
+  <RimCoop.Pause.SendStatsNoEta>Скорость отправки {0}/с · прошло {1}</RimCoop.Pause.SendStatsNoEta>
+  <RimCoop.Pause.SendSlow>Отправка идёт медленно: скорее всего, слабый канал между вами и игроком (отдача хоста или приём гостя) или медленный маршрут Steam.</RimCoop.Pause.SendSlow>
+  <RimCoop.PlayersCount>игроков: {0}</RimCoop.PlayersCount>
+  <RimCoop.MainMenuButton>Кооператив</RimCoop.MainMenuButton>
+  <RimCoop.MainMenuLobby>Кооп-лобби ({0})</RimCoop.MainMenuLobby>
+  <RimCoop.MainMenuConnected>Кооп · подключено</RimCoop.MainMenuConnected>
+  <RimCoop.MessagePrefix>Кооп: </RimCoop.MessagePrefix>
+  <RimCoop.HostBar.Copied>Скопировано!</RimCoop.HostBar.Copied>
+  <RimCoop.HostBar.Title>Кооп-лобби</RimCoop.HostBar.Title>
+  <RimCoop.HostBar.ShowChat>Чат ▾</RimCoop.HostBar.ShowChat>
+  <RimCoop.HostBar.HideChat>Чат ▴</RimCoop.HostBar.HideChat>
+  <RimCoop.HostBar.GeneratingPlanet>создаёт планету…</RimCoop.HostBar.GeneratingPlanet>
+  <RimCoop.HostBar.PlanetDiffers>планета другая — смотрит ваш экран</RimCoop.HostBar.PlanetDiffers>
+  <RimCoop.OverlayShow>Кооп-лобби · {0} · показать чат</RimCoop.OverlayShow>
+  <RimCoop.OverlayHide>Кооп-лобби · {0} · скрыть чат</RimCoop.OverlayHide>
+  <RimCoop.OverlayInvite>Адрес {0} · код {1}</RimCoop.OverlayInvite>
+  <RimCoop.SettingsIntro>RimCoop позволяет играть одной колонией с друзьями. Окно кооператива открывается из главного меню.</RimCoop.SettingsIntro>
+  <RimCoop.SettingsName>Ваше имя для других игроков</RimCoop.SettingsName>
+  <RimCoop.SettingsNameHint>Другие видят вас как: {0}. Оставьте пустым, чтобы использовать имя в Steam.</RimCoop.SettingsNameHint>
+  <RimCoop.OpenCoop>Открыть окно кооператива</RimCoop.OpenCoop>
+  <RimCoop.DefaultPlayerName>Игрок</RimCoop.DefaultPlayerName>
+  <RimCoop.GuestN>Гость {0}</RimCoop.GuestN>
+  <RimCoop.NoSaves>Сохранений пока нет. Начните новую колонию.</RimCoop.NoSaves>
+  <RimCoop.ToldLetter>{0} ответил на «{1}»: {2}</RimCoop.ToldLetter>
+  <RimCoop.ToldChose>{0} выбрал: {1}</RimCoop.ToldChose>
+  <RimCoop.ToldNamed>{0} выбрал имя {1}</RimCoop.ToldNamed>
+  <RimCoop.ToldNamedPawn>{0} назвал пешку {1}</RimCoop.ToldNamedPawn>
+  <RimCoop.AnotherPlayer>Другой игрок</RimCoop.AnotherPlayer>
+  <RimCoop.TradeHostName>хост</RimCoop.TradeHostName>
+  <RimCoop.TradeSharedOwner>Эту сделку видят все игроки и могут менять количество. Принимаете сделку вы.</RimCoop.TradeSharedOwner>
+  <RimCoop.TradeSharedViewer>Сделку принимает {0}. Вы можете менять количество, но кнопка «Принять» работает только у этого игрока.</RimCoop.TradeSharedViewer>
+  <RimCoop.TradeOnlyOwner>Принять эту сделку может только {0}.</RimCoop.TradeOnlyOwner>
+  <RimCoop.BarterChanged>Обмен уже невозможен: товары изменились.</RimCoop.BarterChanged>
+  <RimCoop.DevModeOff>Режим разработчика игры в кооперативе выключен: его действия меняли бы игру только у одного игрока. Режим бога и основные команды есть в «Инструментах разработчика» RimCoop (панель «Кооп»).</RimCoop.DevModeOff>
+  <RimCoop.SteamHostHint>Друзья из Steam могут подключиться без адреса и порта: они увидят вашу игру в окне кооператива или нажмут «Присоединиться» в Steam.</RimCoop.SteamHostHint>
+  <RimCoop.JoinIntroSteam>Или подключитесь по адресу: спросите у хоста адрес, порт и код комнаты (для хоста в Steam адрес — steam: и его id). Оставайтесь в главном меню — колония хоста загрузится у вас, когда игра начнётся.</RimCoop.JoinIntroSteam>
+  <RimCoop.SteamFriendsHosting>Друзья в Steam, играющие в RimWorld</RimCoop.SteamFriendsHosting>
+  <RimCoop.SteamNoneHosting>Сейчас никто из друзей в Steam не играет в RimWorld.</RimCoop.SteamNoneHosting>
+  <RimCoop.SteamInvite>Пригласить друга из Steam…</RimCoop.SteamInvite>
+  <RimCoop.FriendState.HostLobby>Создал лобби</RimCoop.FriendState.HostLobby>
+  <RimCoop.FriendState.GuestLobby>В лобби</RimCoop.FriendState.GuestLobby>
+  <RimCoop.FriendState.GuestLoading>Загружает колонию</RimCoop.FriendState.GuestLoading>
+  <RimCoop.FriendState.InGame>В игре</RimCoop.FriendState.InGame>
+  <RimCoop.FriendState.InRimWorld>В RimWorld</RimCoop.FriendState.InRimWorld>
+  <RimCoop.SteamNoFriends>Некого пригласить из друзей в Steam.</RimCoop.SteamNoFriends>
+  <RimCoop.SteamInvited>Приглашение отправлено: {0}.</RimCoop.SteamInvited>
+  <RimCoop.SteamInviteFailed>Steam не отправил приглашение.</RimCoop.SteamInviteFailed>
+  <RimCoop.SteamJoinFromMenu>Чтобы присоединиться к кооперативу друга, выйдите в главное меню — подключение начнётся там само.</RimCoop.SteamJoinFromMenu>
+  <RimCoop.JoinRefused>Хост не пустил в игру:</RimCoop.JoinRefused>
+  <RimCoop.ChatSomeone>Кто-то</RimCoop.ChatSomeone>
+  <RimCoop.PingMessage>{0} отметил(а) место на карте</RimCoop.PingMessage>
+  <RimCoop.ChatHide>Скрыть</RimCoop.ChatHide>
+  <RimCoop.ChatSend>Отправить</RimCoop.ChatSend>
+  <RimCoop.ChatNewBelow>↓ Новые сообщения</RimCoop.ChatNewBelow>
+  <RimCoop.ChatKeys>Enter — отправить, Esc — закрыть, ↑ ↓ — прошлые сообщения, Alt + клик — метка на карте</RimCoop.ChatKeys>
+  <RimCoop.JumpToPlayer>Посмотреть туда, куда смотрит {0}</RimCoop.JumpToPlayer>
+  <RimCoop.PlayerNotOnMap>{0} сейчас не на карте</RimCoop.PlayerNotOnMap>
+  <RimCoop.HostPaused>Хост поставил игру на паузу</RimCoop.HostPaused>
+  <RimCoop.OpenLogs>Открыть папку журналов</RimCoop.OpenLogs>
+  <RimCoop.OpenLogsTip>RimCoop пишет понятный журнал каждой сессии (приказы, отказы, ошибки, рассинхроны) в эту папку, по файлу на каждый запуск игры. Если что-то пошло не так, пришлите самый новый файл.</RimCoop.OpenLogsTip>
+
+  <!-- Mod list: co-op compatibility tag (ModCompatBadges.cs) -->
+  <RimCoop.SetupMirrorOpen>Окна хоста (просмотр)</RimCoop.SetupMirrorOpen>
+  <RimCoop.SetupBarTitle>Хост ({0}): {1}</RimCoop.SetupBarTitle>
+  <RimCoop.SetupBarReadOnly>Выбирает только хост. Можно наводить мышь, листать и крутить планету</RimCoop.SetupBarReadOnly>
+  <RimCoop.SetupBarLobby>Лобби</RimCoop.SetupBarLobby>
+  <RimCoop.SetupBarJump>К участку хоста</RimCoop.SetupBarJump>
+  <RimCoop.SetupHostChooses>Все выборы при создании колонии делает только хост — вы можете только смотреть</RimCoop.SetupHostChooses>
+  <RimCoop.SetupWaitGuestsPlanet>Подождите гостей ({0}): они создают планету у себя. Когда она будет готова, вы сможете вместе обсудить, где основать колонию.</RimCoop.SetupWaitGuestsPlanet>
+  <RimCoop.SetupTilePreview>Превью карты клетки</RimCoop.SetupTilePreview>
+  <RimCoop.SetupTilePreviewGuestTip>Превью собирается на вашем компьютере и ничего не меняет у хоста и других игроков.</RimCoop.SetupTilePreviewGuestTip>
+  <RimCoop.SetupTilePreviewNoTile>Сначала выберите клетку на планете.</RimCoop.SetupTilePreviewNoTile>
+  <RimCoop.HostChoiceCopyHint>Так это выглядит у хоста. Выбирает хост — новую колонию или сохранение; когда он начнёт, вы увидите его экраны настройки.</RimCoop.HostChoiceCopyHint>
+  <RimCoop.Loading.Brand>Совместная игра RimCoop</RimCoop.Loading.Brand>
+  <RimCoop.Loading.Generic>Загрузка</RimCoop.Loading.Generic>
+  <RimCoop.Loading.Tip>Совет</RimCoop.Loading.Tip>
+  <RimCoop.Loading.Colony>Загружаем колонию хоста</RimCoop.Loading.Colony>
+  <RimCoop.Loading.World>Хост создаёт планету</RimCoop.Loading.World>
+  <RimCoop.Loading.Map>Хост генерирует карту колонии</RimCoop.Loading.Map>
+  <RimCoop.Loading.Save>Хост загружает сохранение «{0}»</RimCoop.Loading.Save>
+  <RimCoop.Loading.SaveNoName>Хост загружает сохранение</RimCoop.Loading.SaveNoName>
+  <RimCoop.Loading.Other>Хост занят: {0}</RimCoop.Loading.Other>
+  <RimCoop.Loading.Elapsed>Прошло</RimCoop.Loading.Elapsed>
+  <RimCoop.Loading.Hint>Это может занять несколько минут. Колония появится у вас сама, ничего нажимать не нужно.</RimCoop.Loading.Hint>
+  <RimCoop.Loading.StepHost>Хост готовит колонию</RimCoop.Loading.StepHost>
+  <RimCoop.Loading.StepHostDone>Колония создана</RimCoop.Loading.StepHostDone>
+  <RimCoop.Loading.StepSave>Хост сохраняет её для вас</RimCoop.Loading.StepSave>
+  <RimCoop.Loading.StepDownload>Скачивание</RimCoop.Loading.StepDownload>
+  <RimCoop.Loading.StepLoad>Загрузка у вас</RimCoop.Loading.StepLoad>
+  <RimCoop.Loading.Joining>Подключение к игроку {0}</RimCoop.Loading.Joining>
+  <RimCoop.Loading.Downloaded>Скачано</RimCoop.Loading.Downloaded>
+  <RimCoop.Loading.Speed>Скорость</RimCoop.Loading.Speed>
+  <RimCoop.Loading.Eta>Осталось</RimCoop.Loading.Eta>
+  <RimCoop.Loading.Received>Принято всего</RimCoop.Loading.Received>
+  <RimCoop.Loading.LastData>Последние данные</RimCoop.Loading.LastData>
+  <RimCoop.Loading.Now>только что</RimCoop.Loading.Now>
+  <RimCoop.Loading.StalledHint>От хоста давно ничего не приходит. Если так останется долго, проверьте, что игра хоста не свёрнута и не зависла, или переподключитесь.</RimCoop.Loading.StalledHint>
+  <RimCoop.Loading.Hide>Скрыть</RimCoop.Loading.Hide>
+  <RimCoop.Loading.Leave>Отключиться</RimCoop.Loading.Leave>
+  <RimCoop.Loading.LeaveConfirm>Отключиться от хоста? Чтобы играть вместе, придётся подключиться заново.</RimCoop.Loading.LeaveConfirm>
+  <RimCoop.SetupHostChoosesLook>Выбирает только хост. Нажмите на пешку слева, чтобы посмотреть её; кнопка «i» открывает подробности.</RimCoop.SetupHostChoosesLook>
+  <RimCoop.SetupHostChoosesScenario>Хост выбрал: {0}. Нажимайте на сценарии, чтобы сравнить их — выбор останется за хостом.</RimCoop.SetupHostChoosesScenario>
+  <RimCoop.SetupHostChoosesStoryteller>Хост выбрал рассказчика: {0}. Нажимайте на портреты, чтобы посмотреть других, — выбор останется за хостом.</RimCoop.SetupHostChoosesStoryteller>
+  <RimCoop.SetupHostChoosesIdeo>Выбирает только хост. Нажимайте на идеологии и стили, чтобы посмотреть их.</RimCoop.SetupHostChoosesIdeo>
+  <RimCoop.SetupBackToHost>← К выбору хоста</RimCoop.SetupBackToHost>
+  <RimCoop.Refused.Code>Неверный код комнаты. Проверьте шесть цифр, которые прислал хост, — код меняется при каждом новом лобби.</RimCoop.Refused.Code>
+  <RimCoop.Refused.Protocol>У хоста RimCoop {0}, а у вас {1}. Играть вместе можно только на одной версии мода — обновите RimCoop у того, у кого он старее, и перезапустите игру.</RimCoop.Refused.Protocol>
+  <RimCoop.Refused.Mods>Ваши моды отличаются от модов хоста:</RimCoop.Refused.Mods>
+  <RimCoop.Refused.ModsUnknown>Ваши моды или их настройки отличаются от хоста, но хост не прислал свой список (у него старая версия RimCoop). Сравните списки модов вручную.</RimCoop.Refused.ModsUnknown>
+  <RimCoop.Refused.Handshake>Хост не принял подключение. Попробуйте ещё раз; если не помогло — перезапустите лобби у хоста.</RimCoop.Refused.Handshake>
+  <RimCoop.HostRefused.Code>Кто-то пытался подключиться с неверным кодом комнаты.</RimCoop.HostRefused.Code>
+  <RimCoop.HostRefused.Mods>Игрок не смог подключиться: у него другие моды. Ему показано, что отличается, и предложено сделать как у вас.</RimCoop.HostRefused.Mods>
+  <RimCoop.HostRefused.Protocol>Игрок не смог подключиться: у него другая версия RimCoop.</RimCoop.HostRefused.Protocol>
+  <RimCoop.HostRefused.Other>Не удалось принять подключение игрока.</RimCoop.HostRefused.Other>
+  <RimCoop.Connect.Timeout>Хост не отвечает. Проверьте адрес и разрешите RimWorld в брандмауэре хоста (для частной сети).</RimCoop.Connect.Timeout>
+  <RimCoop.Connect.GaveUp>Хост не отвечает уже {0} мин, переподключение остановлено. Подключитесь снова, когда хост вернётся.</RimCoop.Connect.GaveUp>
+  <RimCoop.Connect.Refused>По этому адресу никто не ждёт игроков. Открыто ли лобби у хоста и совпадает ли порт?</RimCoop.Connect.Refused>
+  <RimCoop.Connect.Unreachable>До этого адреса не достучаться. Вы в одной сети с хостом? Через интернет удобнее подключаться через Steam.</RimCoop.Connect.Unreachable>
+  <RimCoop.Connect.Closed>Хост сразу закрыл соединение. Обычно это значит, что у вас разные версии RimCoop — обновите мод у обоих игроков.</RimCoop.Connect.Closed>
+  <RimCoop.Connect.NoSteam>Steam не запущен. Запустите Steam или подключитесь по адресу.</RimCoop.Connect.NoSteam>
+  <RimCoop.Connect.SteamTimeout>Хост не ответил через Steam. Убедитесь, что лобби открыто, и попробуйте ещё раз.</RimCoop.Connect.SteamTimeout>
+  <RimCoop.Connect.BadAddress>Такого адреса не существует. Проверьте, нет ли в нём опечатки.</RimCoop.Connect.BadAddress>
+  <RimCoop.Connect.Other>Не удалось подключиться: {0}</RimCoop.Connect.Other>
+  <RimCoop.ModSync.SumGame>другая версия RimWorld</RimCoop.ModSync.SumGame>
+  <RimCoop.ModSync.SumRimCoop>другая версия RimCoop</RimCoop.ModSync.SumRimCoop>
+  <RimCoop.ModSync.SumMissing>не хватает модов: {0}</RimCoop.ModSync.SumMissing>
+  <RimCoop.ModSync.SumExtra>лишних модов: {0}</RimCoop.ModSync.SumExtra>
+  <RimCoop.ModSync.SumDifferent>других версий модов: {0}</RimCoop.ModSync.SumDifferent>
+  <RimCoop.ModSync.SumOrder>другой порядок модов</RimCoop.ModSync.SumOrder>
+  <RimCoop.ModSync.SumSettings>отличаются настройки модов: {0}</RimCoop.ModSync.SumSettings>
+  <RimCoop.ModSync.SumUnclear>списки модов совпадают, но проверка не прошла: у вас или у хоста может быть вторая копия мода (в папке Mods и из Мастерской Steam) либо разные сохранённые настройки модов</RimCoop.ModSync.SumUnclear>
+  <RimCoop.ModSync.Open>Показать отличия и сделать как у хоста</RimCoop.ModSync.Open>
+  <RimCoop.ModSync.Title>Моды не совпадают с хостом</RimCoop.ModSync.Title>
+  <RimCoop.ModSync.Intro>Чтобы играть вместе, у всех должны быть одни и те же моды, в том же порядке и с теми же настройками. Ниже — всё, что отличается. Кнопка внизу сделает ваш список таким же, как у хоста: скачает нужное из Мастерской Steam, выключит лишнее, расставит порядок и перезапустит игру. После перезапуска вы подключитесь к хосту сами.</RimCoop.ModSync.Intro>
+  <RimCoop.ModSync.GameHeader>Версия игры</RimCoop.ModSync.GameHeader>
+  <RimCoop.ModSync.GameLine>У хоста RimWorld {0}, у вас {1}</RimCoop.ModSync.GameLine>
+  <RimCoop.ModSync.GameNote>Это нужно исправить вручную: обновите игру в Steam у того, у кого версия старее. Версия игры должна совпадать.</RimCoop.ModSync.GameNote>
+  <RimCoop.ModSync.RimCoopHeader>Версия RimCoop</RimCoop.ModSync.RimCoopHeader>
+  <RimCoop.ModSync.RimCoopLine>У хоста RimCoop {0}, у вас {1}</RimCoop.ModSync.RimCoopLine>
+  <RimCoop.ModSync.RimCoopNote>Файлы RimCoop отличаются. Обновите мод у обоих игроков до одной версии.</RimCoop.ModSync.RimCoopNote>
+  <RimCoop.ModSync.MissingHeader>Не хватает модов ({0})</RimCoop.ModSync.MissingHeader>
+  <RimCoop.ModSync.WillEnable>Установлен у вас — будет включён.</RimCoop.ModSync.WillEnable>
+  <RimCoop.ModSync.WillDownload>Будет скачан из Мастерской Steam.</RimCoop.ModSync.WillDownload>
+  <RimCoop.ModSync.NeedDlc>Это дополнение RimWorld. Его нужно купить или установить — без него играть с этим хостом нельзя.</RimCoop.ModSync.NeedDlc>
+  <RimCoop.ModSync.NeedSteam>Нужен Steam: подпишитесь на мод в Мастерской (номер {0}).</RimCoop.ModSync.NeedSteam>
+  <RimCoop.ModSync.NeedFiles>Этого мода нет в Мастерской. Попросите хоста прислать папку мода и положите её в папку Mods.</RimCoop.ModSync.NeedFiles>
+  <RimCoop.ModSync.DifferentHeader>Другая версия мода ({0})</RimCoop.ModSync.DifferentHeader>
+  <RimCoop.ModSync.Versions>Версия у хоста: {0}, у вас: {1}.</RimCoop.ModSync.Versions>
+  <RimCoop.ModSync.WillUpdate>Будет обновлён из Мастерской Steam. Если после этого версии всё равно разные — пусть хост тоже обновит этот мод.</RimCoop.ModSync.WillUpdate>
+  <RimCoop.ModSync.DownloadConfirm>Хост просит скачать из Мастерской Steam:\n{0}\n\nМод — это программа: он может делать на компьютере всё, что может игра. Названия прислал хост, поэтому проверяйте по адресу страницы. Скачать и включить?</RimCoop.ModSync.DownloadConfirm>
+  <RimCoop.ModSync.NeedSameFiles>Файлы мода отличаются. Возьмите у хоста ту же версию мода (папку из Mods).</RimCoop.ModSync.NeedSameFiles>
+  <RimCoop.ModSync.ExtraHeader>Лишние моды ({0})</RimCoop.ModSync.ExtraHeader>
+  <RimCoop.ModSync.WillDisable>У хоста его нет — будет выключен (не удалён).</RimCoop.ModSync.WillDisable>
+  <RimCoop.ModSync.OrderHeader>Порядок модов</RimCoop.ModSync.OrderHeader>
+  <RimCoop.ModSync.OrderLine>Моды стоят в другом порядке — он будет как у хоста.</RimCoop.ModSync.OrderLine>
+  <RimCoop.ModSync.SettingsHeader>Настройки модов ({0})</RimCoop.ModSync.SettingsHeader>
+  <RimCoop.ModSync.SettingsTake>Можно скопировать настройки из файла хоста.</RimCoop.ModSync.SettingsTake>
+  <RimCoop.ModSync.SettingsReset>Сбросим локальный файл, поскольку у хоста его нет. Резервная копия останется в папке настроек.</RimCoop.ModSync.SettingsReset>
+  <RimCoop.ModSync.SettingsManual>Откройте настройки этого мода и выставьте их как у хоста.</RimCoop.ModSync.SettingsManual>
+  <RimCoop.ModSync.ValuesHeader>Отдельные настройки ({0})</RimCoop.ModSync.ValuesHeader>
+  <RimCoop.ModSync.ValueHost>У хоста: {0}. Измените в настройках мода.</RimCoop.ModSync.ValueHost>
+  <RimCoop.ModSync.SettingsConfirmFirst>Применить настройки хоста для {0} отличающихся записей? RimCoop скопирует доступные файлы хоста, а ваши прежние файлы настроек сохранит в резервные копии (*.bak) рядом с ними. Затем игра перезапустится и попробует подключиться снова.</RimCoop.ModSync.SettingsConfirmFirst>
+  <RimCoop.ModSync.Apply>Сделать как у хоста и перезапустить</RimCoop.ModSync.Apply>
+  <RimCoop.ModSync.Close>Закрыть</RimCoop.ModSync.Close>
+  <RimCoop.ModSync.Cancel>Отмена</RimCoop.ModSync.Cancel>
+  <RimCoop.ModSync.Blocked>Сначала исправьте то, что отмечено красным: это нельзя сделать автоматически.</RimCoop.ModSync.Blocked>
+  <RimCoop.ModSync.Downloading>Скачиваем моды из Мастерской Steam: готово {0} из {1}…</RimCoop.ModSync.Downloading>
+  <RimCoop.ModSync.SteamFailed>Steam не дал скачать моды. Проверьте, что Steam запущен и вы в сети.</RimCoop.ModSync.SteamFailed>
+  <RimCoop.ModSync.SteamSlow>Моды скачиваются слишком долго. Проверьте загрузки в Steam и попробуйте ещё раз.</RimCoop.ModSync.SteamSlow>
+  <RimCoop.ModSync.Failed>Не получилось изменить список модов. Подробности — в логе игры.</RimCoop.ModSync.Failed>
+  <RimCoop.MapReroll.Tip>Превью карты этого тайла: можно посмотреть другие варианты и выбрать один. Выбор одинаков у всех игроков.</RimCoop.MapReroll.Tip>
+  <RimCoop.MapReroll.TipRerolled>Превью карты этого тайла. Сейчас выбран вариант {0}.</RimCoop.MapReroll.TipRerolled>
+  <RimCoop.MapReroll.Done>Карта тайла перегенерирована ({0}). Она появится, когда на тайл придут или поселятся.</RimCoop.MapReroll.Done>
+  <RimCoop.MapReroll.DoneReset>Для тайла снова исходная карта.</RimCoop.MapReroll.DoneReset>
+  <RimCoop.MapPreview.Title>Карта тайла</RimCoop.MapPreview.Title>
+  <RimCoop.MapPreview.Original>Исходная карта</RimCoop.MapPreview.Original>
+  <RimCoop.MapPreview.Variant>Вариант {0}</RimCoop.MapPreview.Variant>
+  <RimCoop.MapPreview.Chosen>выбран</RimCoop.MapPreview.Chosen>
+  <RimCoop.MapPreview.NotChosen>не выбран</RimCoop.MapPreview.NotChosen>
+  <RimCoop.MapPreview.HasMap>На этом тайле уже есть карта.</RimCoop.MapPreview.HasMap>
+  <RimCoop.MapPreview.Making>Строим превью…</RimCoop.MapPreview.Making>
+  <RimCoop.MapPreview.Failed>Не удалось построить превью: {0}</RimCoop.MapPreview.Failed>
+  <RimCoop.MapPreview.GuestBadge>Только просмотр</RimCoop.MapPreview.GuestBadge>
+  <RimCoop.MapPreview.Mountains>Горы</RimCoop.MapPreview.Mountains>
+  <RimCoop.MapPreview.Water>Вода</RimCoop.MapPreview.Water>
+  <RimCoop.MapPreview.Size>Размер карты</RimCoop.MapPreview.Size>
+  <RimCoop.MapPreview.Note>Руины, растения и животные не показаны. Руины могут сдвинуть часть гейзеров.</RimCoop.MapPreview.Note>
+  <RimCoop.MapPreview.PickDone>Этот вариант уже выбран</RimCoop.MapPreview.PickDone>
+  <RimCoop.MapPreview.ViewTerrain>Местность</RimCoop.MapPreview.ViewTerrain>
+  <RimCoop.MapPreview.ViewSoil>Плодородие</RimCoop.MapPreview.ViewSoil>
+  <RimCoop.MapPreview.ViewStone>Камень</RimCoop.MapPreview.ViewStone>
+  <RimCoop.MapPreview.ViewPollution>Загрязнение</RimCoop.MapPreview.ViewPollution>
+  <RimCoop.MapPreview.NoStone>На этой карте нет скал</RimCoop.MapPreview.NoStone>
+  <RimCoop.MapPreview.Polluted>Загрязнено</RimCoop.MapPreview.Polluted>
+  <RimCoop.MapPreview.Clean>Чисто</RimCoop.MapPreview.Clean>
+  <RimCoop.MapPreview.NeverPolluted>Не загрязняется</RimCoop.MapPreview.NeverPolluted>
+  <RimCoop.MapPreview.PollutionApprox>Места примерные</RimCoop.MapPreview.PollutionApprox>
+  <RimCoop.MapPreview.CheatOff>Чит-режим: выкл.</RimCoop.MapPreview.CheatOff>
+  <RimCoop.MapPreview.CheatOn>Чит-режим: вкл.</RimCoop.MapPreview.CheatOn>
+  <RimCoop.MapPreview.CheatTip>Показывает скрытое: руды, пещеры, древнюю опасность и пещеры, где могут появиться ульи. Видно только вам, карта и игра не меняются.</RimCoop.MapPreview.CheatTip>
+  <RimCoop.MapPreview.CardHidden>Скрытое (чит-режим)</RimCoop.MapPreview.CardHidden>
+  <RimCoop.MapPreview.Caves>Пещеры</RimCoop.MapPreview.Caves>
+  <RimCoop.MapPreview.None>нет</RimCoop.MapPreview.None>
+  <RimCoop.MapPreview.CellCount>{0} кл.</RimCoop.MapPreview.CellCount>
+  <RimCoop.MapPreview.Danger>Древняя опасность</RimCoop.MapPreview.Danger>
+  <RimCoop.MapPreview.DangerMore>≈ 1 и ещё до {0}</RimCoop.MapPreview.DangerMore>
+  <RimCoop.MapPreview.NotExpected>не ожидается</RimCoop.MapPreview.NotExpected>
+  <RimCoop.MapPreview.Hives>Ульи насекомых</RimCoop.MapPreview.Hives>
+  <RimCoop.MapPreview.UpTo>до {0}</RimCoop.MapPreview.UpTo>
+  <RimCoop.MapPreview.HiddenNote>Знак ≈: место примерное, его могут сдвинуть руины. Где встанет вторая древняя опасность, заранее неизвестно. Для ульев отмечены пещеры, где они могут появиться. Постройки могут закрыть часть руды.</RimCoop.MapPreview.HiddenNote>
+  <RimCoop.MapPreview.Cave>Пещера</RimCoop.MapPreview.Cave>
+  <RimCoop.MapPreview.CaveHives>Пещера, здесь возможны ульи</RimCoop.MapPreview.CaveHives>
+  <RimCoop.MapPreview.DangerHere>Древняя опасность (место примерное)</RimCoop.MapPreview.DangerHere>
+  <RimCoop.MapPreview.SoilRich>Богатая почва</RimCoop.MapPreview.SoilRich>
+  <RimCoop.MapPreview.SoilNormal>Обычная почва</RimCoop.MapPreview.SoilNormal>
+  <RimCoop.MapPreview.SoilPoor>Бедная почва</RimCoop.MapPreview.SoilPoor>
+  <RimCoop.MapPreview.SoilRichShort>Богатая</RimCoop.MapPreview.SoilRichShort>
+  <RimCoop.MapPreview.SoilNormalShort>Обычная</RimCoop.MapPreview.SoilNormalShort>
+  <RimCoop.MapPreview.SoilPoorShort>Бедная</RimCoop.MapPreview.SoilPoorShort>
+  <RimCoop.MapPreview.SoilNoneShort>Пустая</RimCoop.MapPreview.SoilNoneShort>
+  <RimCoop.MapPreview.RockShort>Горы</RimCoop.MapPreview.RockShort>
+  <RimCoop.MapPreview.WaterShort>Вода</RimCoop.MapPreview.WaterShort>
+  <RimCoop.MapPreview.Rock>Скала</RimCoop.MapPreview.Rock>
+  <RimCoop.MapPreview.Cell>{0} · плодородие {1}</RimCoop.MapPreview.Cell>
+  <RimCoop.MapPreview.Hover>Красные метки: паровые гейзеры. Наведите на клетку, чтобы узнать почву.</RimCoop.MapPreview.Hover>
+  <RimCoop.MapPreview.Geysers>Гейзеры</RimCoop.MapPreview.Geysers>
+  <RimCoop.MapPreview.HideGeysers>Скрыть гейзеры</RimCoop.MapPreview.HideGeysers>
+  <RimCoop.MapPreview.ShowGeysers>Показать гейзеры</RimCoop.MapPreview.ShowGeysers>
+  <RimCoop.MapPreview.HoverPlain>Наведите на клетку, чтобы узнать почву.</RimCoop.MapPreview.HoverPlain>
+  <RimCoop.MapPreview.CardMap>На этой карте</RimCoop.MapPreview.CardMap>
+  <RimCoop.MapPreview.CardClimate>Климат</RimCoop.MapPreview.CardClimate>
+  <RimCoop.MapPreview.CardTile>Клетка планеты</RimCoop.MapPreview.CardTile>
+  <RimCoop.MapPreview.CardFeatures>Особенности</RimCoop.MapPreview.CardFeatures>
+  <RimCoop.MapPreview.Previous>Предыдущий</RimCoop.MapPreview.Previous>
+  <RimCoop.MapPreview.Next>Следующий</RimCoop.MapPreview.Next>
+  <RimCoop.MapPreview.Pick>Выбрать этот</RimCoop.MapPreview.Pick>
+  <RimCoop.MapPreview.GuestLooks>вы смотрите, вариант выбирает хост</RimCoop.MapPreview.GuestLooks>
+  <RimCoop.MapPreview.GuestPickTip>Вариант карты выбирает хост: превью гостя только для просмотра.</RimCoop.MapPreview.GuestPickTip>
+  <RimCoop.MapPreview.Button>Карта тайла</RimCoop.MapPreview.Button>
+  <RimCoop.MapPreview.ButtonVariant>Карта тайла (вар. {0})</RimCoop.MapPreview.ButtonVariant>
+  <RimCoop.Dev.Open>Инструменты разработчика</RimCoop.Dev.Open>
+  <RimCoop.Dev.Panel>Панель читов</RimCoop.Dev.Panel>
+  <RimCoop.Dev.PanelTip>Небольшая панель на экране: кнопка окна читов и закреплённые читы. Перетаскивается мышью. Только у вас.</RimCoop.Dev.PanelTip>
+  <RimCoop.Dev.PanelOpen>Все читы</RimCoop.Dev.PanelOpen>
+  <RimCoop.Dev.PanelFold>Свернуть или развернуть закреплённые читы</RimCoop.Dev.PanelFold>
+  <RimCoop.Dev.PanelEmpty>Ничего не закреплено</RimCoop.Dev.PanelEmpty>
+  <RimCoop.Dev.PanelEmptyTip>Откройте «Все читы» и нажмите булавку рядом с нужным.</RimCoop.Dev.PanelEmptyTip>
+  <RimCoop.Dev.PinAdd>Закрепить на панели читов</RimCoop.Dev.PinAdd>
+  <RimCoop.Dev.PinRemove>Открепить</RimCoop.Dev.PinRemove>
+  <RimCoop.Dev.PinUp>Поднять выше</RimCoop.Dev.PinUp>
+  <RimCoop.Dev.PinFull>На панели уже {0} читов. Открепите что-нибудь.</RimCoop.Dev.PinFull>
+  <RimCoop.Dev.PinPanelOff>Чит закреплён. Панель читов выключена: включите её во вкладке коопа или в настройках мода.</RimCoop.Dev.PinPanelOff>
+  <RimCoop.Dev.PinMissing>Этот чит сейчас недоступен: {0}</RimCoop.Dev.PinMissing>
+  <RimCoop.Dev.Title>Инструменты разработчика</RimCoop.Dev.Title>
+  <RimCoop.Dev.Tab.General>Обзор</RimCoop.Dev.Tab.General>
+  <RimCoop.Dev.Tab.Things>Вещи</RimCoop.Dev.Tab.Things>
+  <RimCoop.Dev.Tab.Pawns>Пешки</RimCoop.Dev.Tab.Pawns>
+  <RimCoop.Dev.Tab.Map>Карта</RimCoop.Dev.Tab.Map>
+  <RimCoop.Dev.Tab.Events>События</RimCoop.Dev.Tab.Events>
+  <RimCoop.Dev.GodMode>Режим бога</RimCoop.Dev.GodMode>
+  <RimCoop.Dev.GodModeTip>Стройка сразу и без ресурсов, мгновенные работы, кнопки «DEV: …» на объектах. У каждого игрока свой: включение у вас не включает его у других.</RimCoop.Dev.GodModeTip>
+  <RimCoop.Dev.FinishResearch>Завершить текущий проект</RimCoop.Dev.FinishResearch>
+  <RimCoop.Dev.AllResearch>Изучить всё</RimCoop.Dev.AllResearch>
+  <RimCoop.Dev.FactionColony>Колония</RimCoop.Dev.FactionColony>
+  <RimCoop.Dev.FactionHostile>Враги</RimCoop.Dev.FactionHostile>
+  <RimCoop.Dev.FactionNone>Без фракции</RimCoop.Dev.FactionNone>
+  <RimCoop.Dev.Destroy>Удалить объект</RimCoop.Dev.Destroy>
+  <RimCoop.Dev.Kill>Убить пешку</RimCoop.Dev.Kill>
+  <RimCoop.Dev.Heal>Вылечить пешку</RimCoop.Dev.Heal>
+  <RimCoop.Dev.Teleport>Телепортировать пешку</RimCoop.Dev.Teleport>
+  <RimCoop.Dev.MapHint>После нажатия выберите цель на карте. Правая кнопка мыши — отмена.</RimCoop.Dev.MapHint>
+  <RimCoop.Dev.Search>Поиск…</RimCoop.Dev.Search>
+  <RimCoop.Dev.Count>Кол-во (макс. {0} для этого предмета)</RimCoop.Dev.Count>
+  <RimCoop.Dev.Access>Команды разработчика</RimCoop.Dev.Access>
+  <RimCoop.Dev.AccessTip>Кто может пользоваться инструментами разработчика RimCoop (режим бога, создание вещей и пешек, события). Нажмите, чтобы сменить.</RimCoop.Dev.AccessTip>
+  <RimCoop.Dev.AccessOff>выключены</RimCoop.Dev.AccessOff>
+  <RimCoop.Dev.AccessHost>только хост</RimCoop.Dev.AccessHost>
+  <RimCoop.Dev.AccessEveryone>все игроки</RimCoop.Dev.AccessEveryone>
+  <RimCoop.Dev.GodOn>Режим бога включён (только у вас).</RimCoop.Dev.GodOn>
+  <RimCoop.Dev.GodOff>Режим бога выключен.</RimCoop.Dev.GodOff>
+  <RimCoop.Dev.GodGuestsOff>Хост запретил читы гостям: режим бога у гостей выключен.</RimCoop.Dev.GodGuestsOff>
+  <RimCoop.Dev.ResearchAll>Все исследования завершены.</RimCoop.Dev.ResearchAll>
+  <RimCoop.Dev.ResearchDone>Исследование завершено: {0}.</RimCoop.Dev.ResearchDone>
+  <RimCoop.Dev.Spawned>Создано: {0}.</RimCoop.Dev.Spawned>
+  <RimCoop.Dev.Done>Готово: {0}.</RimCoop.Dev.Done>
+  <RimCoop.Dev.IncidentDone>Событие запущено: {0}.</RimCoop.Dev.IncidentDone>
+  <RimCoop.Dev.IncidentFailed>Событие не смогло начаться: {0}.</RimCoop.Dev.IncidentFailed>
+  <RimCoop.Dev.Tab.Research>Исследования</RimCoop.Dev.Tab.Research>
+  <RimCoop.Dev.Tab.Diagnostics>Диагностика</RimCoop.Dev.Tab.Diagnostics>
+  <RimCoop.Dev.RoleHost>Хост</RimCoop.Dev.RoleHost>
+  <RimCoop.Dev.RoleGuest>Гость</RimCoop.Dev.RoleGuest>
+  <RimCoop.Dev.RoleSolo>Одиночная игра</RimCoop.Dev.RoleSolo>
+  <RimCoop.Dev.HostControls>Доступ задаёт хост</RimCoop.Dev.HostControls>
+  <RimCoop.Dev.ResearchHint>Найдите и завершите проект по названию.</RimCoop.Dev.ResearchHint>
+  <RimCoop.Dev.DiagnosticsHint>Осмотрите объект и скопируйте сведения о сессии.</RimCoop.Dev.DiagnosticsHint>
+  <RimCoop.Dev.All>Все</RimCoop.Dev.All>
+  <RimCoop.Dev.Category.Item>Предметы</RimCoop.Dev.Category.Item>
+  <RimCoop.Dev.Category.Building>Постройки</RimCoop.Dev.Category.Building>
+  <RimCoop.Dev.Category.Plant>Растения</RimCoop.Dev.Category.Plant>
+  <RimCoop.Dev.Results>Найдено: {0}</RimCoop.Dev.Results>
+  <RimCoop.Dev.Empty>Ничего не найдено. Измените запрос или фильтр.</RimCoop.Dev.Empty>
+  <RimCoop.Dev.NeedVisibleMap>Откройте локальную карту для этих инструментов.</RimCoop.Dev.NeedVisibleMap>
+  <RimCoop.Dev.Unavailable>Команды разработчика недоступны.</RimCoop.Dev.Unavailable>
+  <RimCoop.Dev.NoResearch>Исследовательский проект не найден.</RimCoop.Dev.NoResearch>
+  <RimCoop.Dev.AlreadyFinished>Этот проект уже завершён.</RimCoop.Dev.AlreadyFinished>
+  <RimCoop.Dev.Place>Разместить</RimCoop.Dev.Place>
+  <RimCoop.Dev.Trigger>Запустить</RimCoop.Dev.Trigger>
+  <RimCoop.Dev.Complete>Завершить</RimCoop.Dev.Complete>
+  <RimCoop.Dev.Finished>Завершено</RimCoop.Dev.Finished>
+  <RimCoop.Dev.CountTip>Нажмите на предмет, чтобы увидеть его количества. Постройки и растения создаются по одному.</RimCoop.Dev.CountTip>
+  <RimCoop.Dev.PickCell>Выберите клетку · ПКМ для отмены</RimCoop.Dev.PickCell>
+  <RimCoop.Dev.RepeatHint>Правая кнопка — закончить</RimCoop.Dev.RepeatHint>
+  <RimCoop.Dev.PawnLoad>На карте существ: {0}</RimCoop.Dev.PawnLoad>
+  <RimCoop.Dev.PawnLoadHigh>На карте существ: {0}, игра будет тормозить</RimCoop.Dev.PawnLoadHigh>
+  <RimCoop.Dev.Tab.Effects>Эффекты</RimCoop.Dev.Tab.Effects>
+  <RimCoop.Dev.Tab.Minds>Разум</RimCoop.Dev.Tab.Minds>
+  <RimCoop.Dev.Radius>Радиус {0}</RimCoop.Dev.Radius>
+  <RimCoop.Dev.Create>Создать</RimCoop.Dev.Create>
+  <RimCoop.Dev.Apply>Применить</RimCoop.Dev.Apply>
+  <RimCoop.Dev.Minds.0>Психические состояния</RimCoop.Dev.Minds.0>
+  <RimCoop.Dev.Minds.1>Вдохновения</RimCoop.Dev.Minds.1>
+  <RimCoop.Dev.Minds.2>Религия</RimCoop.Dev.Minds.2>
+  <RimCoop.Dev.Explosion>Взрыв: {0}</RimCoop.Dev.Explosion>
+  <RimCoop.Dev.Lightning>Удар молнии</RimCoop.Dev.Lightning>
+  <RimCoop.Dev.Gas.BlindSmoke>Дымовая завеса</RimCoop.Dev.Gas.BlindSmoke>
+  <RimCoop.Dev.Gas.ToxGas>Токсичный газ</RimCoop.Dev.Gas.ToxGas>
+  <RimCoop.Dev.Gas.RotStink>Трупная вонь</RimCoop.Dev.Gas.RotStink>
+  <RimCoop.Dev.Gas.DeadlifeDust>Пыль мертвожизни</RimCoop.Dev.Gas.DeadlifeDust>
+  <RimCoop.Dev.EffectDone>Создано: {0}</RimCoop.Dev.EffectDone>
+  <RimCoop.Dev.MindDone>{0}: {1}</RimCoop.Dev.MindDone>
+  <RimCoop.Dev.MindRefused>Пешка не может это принять сейчас.</RimCoop.Dev.MindRefused>
+  <RimCoop.Dev.NeedLivingPawn>Выберите живую пешку.</RimCoop.Dev.NeedLivingPawn>
+  <RimCoop.Dev.Group.0>Режимы</RimCoop.Dev.Group.0>
+  <RimCoop.Dev.Group.1>Создание</RimCoop.Dev.Group.1>
+  <RimCoop.Dev.Group.2>Инструменты</RimCoop.Dev.Group.2>
+  <RimCoop.Dev.Group.3>События и наука</RimCoop.Dev.Group.3>
+  <RimCoop.Dev.Group.4>Система</RimCoop.Dev.Group.4>
+  <RimCoop.Dev.FlagGroup.Economy>Экономика и скорость</RimCoop.Dev.FlagGroup.Economy>
+  <RimCoop.Dev.FlagGroup.World>Мир</RimCoop.Dev.FlagGroup.World>
+  <RimCoop.Dev.FlagGroup.Pawns>Пешки</RimCoop.Dev.FlagGroup.Pawns>
+  <RimCoop.Dev.FlagGroup.Ship>Корабль и монолит</RimCoop.Dev.FlagGroup.Ship>
+  <RimCoop.Dev.FlagOn>Включено: {0}</RimCoop.Dev.FlagOn>
+  <RimCoop.Dev.FlagOff>Выключено: {0}</RimCoop.Dev.FlagOff>
+  <RimCoop.Dev.Flag.unlimitedPower>Бесплатное электричество</RimCoop.Dev.Flag.unlimitedPower>
+  <RimCoop.Dev.Flag.fastResearch>Мгновенное исследование</RimCoop.Dev.Flag.fastResearch>
+  <RimCoop.Dev.Flag.fastLearning>Быстрое обучение</RimCoop.Dev.Flag.fastLearning>
+  <RimCoop.Dev.Flag.fastCrafting>Мгновенное производство</RimCoop.Dev.Flag.fastCrafting>
+  <RimCoop.Dev.Flag.fastEcology>Быстрый рост растений и животных</RimCoop.Dev.Flag.fastEcology>
+  <RimCoop.Dev.Flag.fastCaravans>Быстрые караваны</RimCoop.Dev.Flag.fastCaravans>
+  <RimCoop.Dev.Flag.fastMapUnpollution>Быстрая очистка загрязнения</RimCoop.Dev.Flag.fastMapUnpollution>
+  <RimCoop.Dev.Flag.instantRecruit>Мгновенная вербовка</RimCoop.Dev.Flag.instantRecruit>
+  <RimCoop.Dev.Flag.instantVisitorsGift>Мгновенные подарки гостей</RimCoop.Dev.Flag.instantVisitorsGift>
+  <RimCoop.Dev.Flag.noAnimals>Без диких животных</RimCoop.Dev.Flag.noAnimals>
+  <RimCoop.Dev.Flag.enableStoryteller>События рассказчика</RimCoop.Dev.Flag.enableStoryteller>
+  <RimCoop.Dev.Flag.enableRandomDiseases>Случайные болезни</RimCoop.Dev.Flag.enableRandomDiseases>
+  <RimCoop.Dev.Flag.enableRandomMentalStates>Случайные срывы</RimCoop.Dev.Flag.enableRandomMentalStates>
+  <RimCoop.Dev.Flag.enableDamage>Урон</RimCoop.Dev.Flag.enableDamage>
+  <RimCoop.Dev.Flag.enablePlayerDamage>Урон колонистам</RimCoop.Dev.Flag.enablePlayerDamage>
+  <RimCoop.Dev.Flag.pathThroughWalls>Ходьба сквозь стены</RimCoop.Dev.Flag.pathThroughWalls>
+  <RimCoop.Dev.Flag.allowUndraftedMechOrders>Приказы механоидам без призыва</RimCoop.Dev.Flag.allowUndraftedMechOrders>
+  <RimCoop.Dev.Flag.alwaysSocialFight>Драки при каждой ссоре</RimCoop.Dev.Flag.alwaysSocialFight>
+  <RimCoop.Dev.Flag.alwaysDoLovin>Всегда любовь</RimCoop.Dev.Flag.alwaysDoLovin>
+  <RimCoop.Dev.Flag.activateAllIdeoRoles>Все роли идеолигии активны</RimCoop.Dev.Flag.activateAllIdeoRoles>
+  <RimCoop.Dev.Flag.activateAllBuildingDemands>Все требования к зданиям активны</RimCoop.Dev.Flag.activateAllBuildingDemands>
+  <RimCoop.Dev.Flag.ignoreGravshipRange>Гравикорабль без ограничения дальности</RimCoop.Dev.Flag.ignoreGravshipRange>
+  <RimCoop.Dev.Flag.fastMonolithRespawn>Быстрое возрождение монолита</RimCoop.Dev.Flag.fastMonolithRespawn>
+  <RimCoop.Settings.Player>Игрок</RimCoop.Settings.Player>
+  <RimCoop.Settings.Screen>На экране</RimCoop.Settings.Screen>
+  <RimCoop.Settings.Game>Игра</RimCoop.Settings.Game>
+  <RimCoop.Settings.Host>Хост</RimCoop.Settings.Host>
+  <RimCoop.Settings.Cheats>Читы</RimCoop.Settings.Cheats>
+  <RimCoop.Settings.Tools>Инструменты</RimCoop.Settings.Tools>
+  <RimCoop.ModSync.SumLanguage>другой язык игры (у хоста {0}): кнопка «Сделать как у хоста» переключит его</RimCoop.ModSync.SumLanguage>
+  <RimCoop.ModSync.Language>Язык игры</RimCoop.ModSync.Language>
+  <RimCoop.Settings.DesyncLogs>Журналы рассинхрона</RimCoop.Settings.DesyncLogs>
+  <RimCoop.Settings.DesyncLogsTip>При расхождении игр пишет в папку логов RimCoop файлы «Last desync host.txt» и «Last desync guest.txt»; прошлые остаются как «Previous desync». Пришлите их, чтобы найти причину. Нужно включить у всех игроков: тогда у хоста окажутся оба файла.</RimCoop.Settings.DesyncLogsTip>
+  <RimCoop.Settings.SilentRepair>Тихое исправление рассинхрона</RimCoop.Settings.SilentRepair>
+  <RimCoop.Settings.SilentRepairTip>Настройка хоста. Если разошлись только исследования, настройки складов, счетов и политик, грязь, пометки, зоны или области, гость получает значения хоста без перезагрузки. Всё остальное, а также повторное расхождение, лечится обычной перезагрузкой.</RimCoop.Settings.SilentRepairTip>
+  <RimCoop.Settings.ShowCursors>Показывать курсоры других игроков</RimCoop.Settings.ShowCursors>
+  <RimCoop.Settings.ShowCursorsTip>Точка с именем там, куда указывает игрок, рамка вокруг выбранного им и контур того, что он размещает. Только на вашем экране.</RimCoop.Settings.ShowCursorsTip>
+  <RimCoop.Settings.ShowStrip>Показывать полоску с именами игроков</RimCoop.Settings.ShowStrip>
+  <RimCoop.Settings.ShowStripTip>Имена в правом верхнем углу, когда списка игроков под мини-картой нет на экране: она выключена, свёрнута или открыта планета. Щелчок по имени переносит камеру к игроку. Только на вашем экране.</RimCoop.Settings.ShowStripTip>
+  <RimCoop.Settings.ShowBatteryCharge>Показывать заряд батареи</RimCoop.Settings.ShowBatteryCharge>
+  <RimCoop.Settings.ShowBatteryChargeTip>Процент заряда в левом верхнем углу, над списком ресурсов. Есть только на устройствах с батареей. Настройка действует только у вас.</RimCoop.Settings.ShowBatteryChargeTip>
+  <RimCoop.Log.Title>Консоль RimCoop</RimCoop.Log.Title>
+  <RimCoop.Log.Shown>Показано {0} из {1}</RimCoop.Log.Shown>
+  <RimCoop.Log.Mods>модов: {0}</RimCoop.Log.Mods>
+  <RimCoop.Log.ToEnd>↓ В конец</RimCoop.Log.ToEnd>
+  <RimCoop.Log.Info>Инфо</RimCoop.Log.Info>
+  <RimCoop.Log.Warnings>Предупреждения</RimCoop.Log.Warnings>
+  <RimCoop.Log.Errors>Ошибки</RimCoop.Log.Errors>
+  <RimCoop.Log.OnlyRimCoop>Только RimCoop</RimCoop.Log.OnlyRimCoop>
+  <RimCoop.Log.Search>Поиск по сообщениям…</RimCoop.Log.Search>
+  <RimCoop.Log.Clear>Очистить</RimCoop.Log.Clear>
+  <RimCoop.Log.CopyAll>Копировать всё</RimCoop.Log.CopyAll>
+  <RimCoop.Log.CopyOne>Копировать</RimCoop.Log.CopyOne>
+  <RimCoop.Log.AutoOpen>Открывать при ошибке</RimCoop.Log.AutoOpen>
+  <RimCoop.Log.PauseOnError>Пауза при ошибке</RimCoop.Log.PauseOnError>
+  <RimCoop.Log.Trace>Подробности:</RimCoop.Log.Trace>
+  <RimCoop.Log.More>Ещё</RimCoop.Log.More>
+  <RimCoop.Log.ToError>К последней ошибке</RimCoop.Log.ToError>
+  <RimCoop.Log.CloseDetails>Закрыть подробности</RimCoop.Log.CloseDetails>
+  <RimCoop.Log.NoMatches>Нет подходящих сообщений</RimCoop.Log.NoMatches>
+  <RimCoop.Log.Message>Сообщение</RimCoop.Log.Message>
+  <RimCoop.Log.Warning>Предупреждение</RimCoop.Log.Warning>
+  <RimCoop.Log.Error>Ошибка</RimCoop.Log.Error>
+  <RimCoop.Settings.ConsoleTheme>Стиль консоли</RimCoop.Settings.ConsoleTheme>
+  <RimCoop.Log.Theme.Game>Классический</RimCoop.Log.Theme.Game>
+  <RimCoop.Log.Theme.Mod>Фирменный</RimCoop.Log.Theme.Mod>
+  <RimCoop.Settings.PrettyConsole>Консоль игры в стиле RimCoop</RimCoop.Settings.PrettyConsole>
+  <RimCoop.Settings.PrettyConsoleTip>Окно журнала отладки с фильтрами, поиском и цветными метками. Выключите, чтобы вернуть окно игры. Только на вашем экране.</RimCoop.Settings.PrettyConsoleTip>
+  <RimCoop.Settings.MenuBackground>Свои экраны RimCoop: фон меню и экраны загрузки</RimCoop.Settings.MenuBackground>
+  <RimCoop.Settings.MenuBackgroundTip>Картинки и экраны мода вместо фона, логотипа и окошек игры в главном меню и при любой загрузке (создание планеты и карты, загрузка и сохранение). Выключите, чтобы вернуть ванильные. Только на вашем экране.</RimCoop.Settings.MenuBackgroundTip>
+  <RimCoop.Battery.Charge>Заряд батареи устройства</RimCoop.Battery.Charge>
+  <RimCoop.Battery.Unavailable>Уровень заряда недоступен</RimCoop.Battery.Unavailable>
+  <RimCoop.Battery.Low>Батарея почти разряжена: {0}%. Подключите зарядку.</RimCoop.Battery.Low>
+  <RimCoop.Battery.NoteLeft>ещё {0}</RimCoop.Battery.NoteLeft>
+  <RimCoop.Battery.NoteBattery>от батареи</RimCoop.Battery.NoteBattery>
+  <RimCoop.Battery.NoteToFull>до 100% {0}</RimCoop.Battery.NoteToFull>
+  <RimCoop.Battery.NoteCharging>зарядка</RimCoop.Battery.NoteCharging>
+  <RimCoop.Battery.NotePlugged>от сети</RimCoop.Battery.NotePlugged>
+  <RimCoop.Battery.NoteFull>заряжен</RimCoop.Battery.NoteFull>
+  <RimCoop.Battery.TipBattery>Работает от батареи.</RimCoop.Battery.TipBattery>
+  <RimCoop.Battery.TipCharging>Идёт зарядка.</RimCoop.Battery.TipCharging>
+  <RimCoop.Battery.TipPlugged>Подключено к сети, батарея не заряжается.</RimCoop.Battery.TipPlugged>
+  <RimCoop.Battery.TipFull>Батарея заряжена, устройство подключено к сети.</RimCoop.Battery.TipFull>
+  <RimCoop.Battery.TipLeft>Хватит примерно на {0} (ч:мин).</RimCoop.Battery.TipLeft>
+  <RimCoop.Battery.TipToFull>До полной зарядки примерно {0} (ч:мин).</RimCoop.Battery.TipToFull>
+  <RimCoop.Battery.TipSettings>Скрыть панель можно в настройках мода.</RimCoop.Battery.TipSettings>
+  <RimCoop.Settings.HostNote>Действуют, когда вы хост. Те же переключатели есть в окне кооператива, на вкладке хоста.</RimCoop.Settings.HostNote>
+  <RimCoop.Settings.SteamVisibility>Кто видит игру в Steam</RimCoop.Settings.SteamVisibility>
+  <RimCoop.Settings.DevAccess>Кто может пользоваться инструментами</RimCoop.Settings.DevAccess>
+  <RimCoop.Settings.DevAccessTip>Только для хоста: окно разработчика и режим бога. «Каждый игрок» разрешает их и гостям, если у них включён переключатель читов.</RimCoop.Settings.DevAccessTip>
+  <RimCoop.Settings.Version>Протокол RimCoop {0}</RimCoop.Settings.Version>
+  <RimCoop.HostOnly.MoveColony>Переезд колонии в кооперативе делает только хост, попросите хоста.</RimCoop.HostOnly.MoveColony>
+  <RimCoop.HostOnly.Solo>Это окно мода в кооперативе ведёт только хост.</RimCoop.HostOnly.Solo>
+  <RimCoop.HoldSolo>Хост в окне мода</RimCoop.HoldSolo>
+  <RimCoop.StageSolo>Игра продолжится, когда хост его закроет</RimCoop.StageSolo>
+  <RimCoop.ModSettings.Restore>Вернуть старые настройки</RimCoop.ModSettings.Restore>
+  <RimCoop.ModSettings.RestoreTitle>Восстановление настроек модов</RimCoop.ModSettings.RestoreTitle>
+  <RimCoop.ModSettings.RestoreAsk>Вернуть настройки модов, которые были у вас до копирования настроек хоста? Игра перезапустится. Список модов, их порядок и сохранения не изменятся. Если оставить настройки хоста, вы сможете восстановить свои позже в окне настроек модов.</RimCoop.ModSettings.RestoreAsk>
+  <RimCoop.ModSettings.RestoreNow>Восстановить</RimCoop.ModSettings.RestoreNow>
+  <RimCoop.ModSettings.KeepHost>Оставить настройки</RimCoop.ModSettings.KeepHost>
+  <RimCoop.ModSettings.RestoreNone>Нет сохранённых настроек до копирования настроек хоста.</RimCoop.ModSettings.RestoreNone>
+  <RimCoop.ModSettings.RestoreMenuOnly>Восстановление доступно в главном меню вне кооперативной сессии.</RimCoop.ModSettings.RestoreMenuOnly>
+  <RimCoop.ModSettings.RestoreTip>Восстановить настройки модов до кооператива и перезапустить игру.</RimCoop.ModSettings.RestoreTip>
+  <RimCoop.ModSettings.RestoreFailed>Не удалось восстановить настройки модов или перезапустить игру. Проверьте журнал игры; при ошибке восстановления резервная копия сохранена.</RimCoop.ModSettings.RestoreFailed>
+  <RimCoop.ModSettings.HostAsk>Сейчас идёт совместная игра. Если вы измените настройки модов, у всех гостей игра вернётся в главное меню, и им придётся принять ваши настройки и перезапустить игру. Открыть настройки модов?</RimCoop.ModSettings.HostAsk>
+  <RimCoop.ModSettings.GuestBlocked>Во время совместной игры настройки модов меняет только хост: иначе у игроков разойдутся правила игры и начнётся рассинхрон.</RimCoop.ModSettings.GuestBlocked>
+  <RimCoop.ModSettings.HostChanged>Настройки модов изменены. Гостей вернули в главное меню: им нужно принять ваши настройки.</RimCoop.ModSettings.HostChanged>
+  <RimCoop.ModSettings.HostChangedAlone>Настройки модов изменены. Новые игроки смогут войти только с такими же настройками.</RimCoop.ModSettings.HostChangedAlone>
+  <RimCoop.ModSettings.ChangedTitle>Хост изменил настройки модов</RimCoop.ModSettings.ChangedTitle>
+  <RimCoop.ModSettings.Changed>Хост изменил настройки модов, поэтому вы вернулись в главное меню. Игра подключится к хосту заново: в окне синхронизации модов согласитесь взять настройки хоста и перезапустите игру.</RimCoop.ModSettings.Changed>
+  <RimCoop.Dev.CountMax>Макс</RimCoop.Dev.CountMax>
+  <RimCoop.Dev.CountMaxTip>Поставить наибольшее количество ({0})</RimCoop.Dev.CountMaxTip>
+  <RimCoop.Dev.PickPawn>Выберите пешку · ПКМ для отмены</RimCoop.Dev.PickPawn>
+  <RimCoop.Dev.PickThing>Выберите объект · ПКМ для отмены</RimCoop.Dev.PickThing>
+  <RimCoop.Dev.RestoreNeeds>Восполнить потребности</RimCoop.Dev.RestoreNeeds>
+  <RimCoop.Dev.NeedsTip>Восполняет сытость, отдых, развлечения и комфорт, если у пешки есть эти потребности.</RimCoop.Dev.NeedsTip>
+  <RimCoop.Dev.Repair>Починить объект</RimCoop.Dev.Repair>
+  <RimCoop.Dev.CannotRepair>Этот объект нельзя починить.</RimCoop.Dev.CannotRepair>
+  <RimCoop.Dev.Extinguish>Потушить огонь в области</RimCoop.Dev.Extinguish>
+  <RimCoop.Dev.FireTip>Тушит огонь в радиусе 5 клеток от выбранной точки.</RimCoop.Dev.FireTip>
+  <RimCoop.Dev.FiresOut>Потушено очагов: {0}.</RimCoop.Dev.FiresOut>
+  <RimCoop.Dev.Confirm>Выполнить действие?\n{0}</RimCoop.Dev.Confirm>
+  <RimCoop.Dev.ConfirmKill>Убить эту пешку?\n{0}</RimCoop.Dev.ConfirmKill>
+  <RimCoop.Dev.ConfirmDestroy>Удалить этот объект?\n{0}</RimCoop.Dev.ConfirmDestroy>
+  <RimCoop.Dev.Tick>Тик игры</RimCoop.Dev.Tick>
+  <RimCoop.Dev.MapId>ID карты</RimCoop.Dev.MapId>
+  <RimCoop.Dev.Mods>Активные моды</RimCoop.Dev.Mods>
+  <RimCoop.Dev.Inspect>Осмотреть объект на карте</RimCoop.Dev.Inspect>
+  <RimCoop.Dev.InspectHint>Здесь появятся ID объекта, его тип и координаты.</RimCoop.Dev.InspectHint>
+  <RimCoop.Dev.CopyReport>Скопировать диагностику</RimCoop.Dev.CopyReport>
+  <RimCoop.Dev.ReportCopied>Диагностика скопирована</RimCoop.Dev.ReportCopied>
+  <RimCoop.Dev.Sync>Синхронизация</RimCoop.Dev.Sync>
+  <RimCoop.Dev.SyncCounts>{0} сбоев / {1} восстановлений</RimCoop.Dev.SyncCounts>
+  <RimCoop.Dev.Protocol>протокол</RimCoop.Dev.Protocol>
+  <RimCoop.Dev.ThingsHint>Найдите и разместите предметы, постройки и растения.</RimCoop.Dev.ThingsHint>
+  <RimCoop.Dev.MapShortcutHint>Лечение, ремонт, телепорт и тушение огня.</RimCoop.Dev.MapShortcutHint>
+  <RimCoop.Dev.SpawnedCount>Размещено: {0} × {1}.</RimCoop.Dev.SpawnedCount>
+  <RimCoop.Dev.SpawnedPartial>Размещено {0} из {1}. Рядом с выбранной клеткой больше нет места.</RimCoop.Dev.SpawnedPartial>
+  <RimCoop.Dev.TendBleeding>Остановить кровотечение</RimCoop.Dev.TendBleeding>
+  <RimCoop.Dev.TendBleedingTip>Перевязывает кровоточащие раны без расхода лекарств.</RimCoop.Dev.TendBleedingTip>
+  <RimCoop.Dev.Wound>Ранить пешку…</RimCoop.Dev.Wound>
+  <RimCoop.Dev.WoundTip>Выберите силу пореза, затем пешку.</RimCoop.Dev.WoundTip>
+  <RimCoop.Dev.DamageAmount>Урон порезом: {0}</RimCoop.Dev.DamageAmount>
+  <RimCoop.Dev.Disease>Дать болезнь…</RimCoop.Dev.Disease>
+  <RimCoop.Dev.DiseaseTip>Выберите болезнь и живую органическую пешку.</RimCoop.Dev.DiseaseTip>
+  <RimCoop.Dev.DiseaseAdded>Болезнь «{0}» добавлена пешке {1}.</RimCoop.Dev.DiseaseAdded>
+  <RimCoop.Dev.AlreadySick>У пешки уже есть эта болезнь.</RimCoop.Dev.AlreadySick>
+  <RimCoop.Dev.NeedOrganicPawn>Выберите живую органическую пешку.</RimCoop.Dev.NeedOrganicPawn>
+  <RimCoop.Dev.NotLivingPawn>Цель должна быть живой пешкой.</RimCoop.Dev.NotLivingPawn>
+  <RimCoop.Dev.Resurrect>Воскресить пешку</RimCoop.Dev.Resurrect>
+  <RimCoop.Dev.PickCorpse>Выберите тело · ПКМ для отмены</RimCoop.Dev.PickCorpse>
+  <RimCoop.Dev.NeedCorpse>Выберите тело погибшей пешки.</RimCoop.Dev.NeedCorpse>
+  <RimCoop.Dev.ResurrectFailed>Воскресить пешку не удалось.</RimCoop.Dev.ResurrectFailed>
+  <RimCoop.Dev.Ignite>Поджечь клетку</RimCoop.Dev.Ignite>
+  <RimCoop.Dev.IgniteTip>Разжигает огонь на клетке, которая может загореться.</RimCoop.Dev.IgniteTip>
+  <RimCoop.Dev.CannotIgnite>Эта клетка не может загореться.</RimCoop.Dev.CannotIgnite>
+  <RimCoop.Dev.FireStarted>Огонь разожжён.</RimCoop.Dev.FireStarted>
+  <RimCoop.Dev.GrowPlants>Вырастить растения в области</RimCoop.Dev.GrowPlants>
+  <RimCoop.Dev.GrowPlantsTip>Доводит растения в радиусе 5 клеток до зрелости.</RimCoop.Dev.GrowPlantsTip>
+  <RimCoop.Dev.PlantsGrown>Растений доведено до зрелости: {0}.</RimCoop.Dev.PlantsGrown>
+  <RimCoop.Dev.Weather>Сменить погоду…</RimCoop.Dev.Weather>
+  <RimCoop.Dev.WeatherTip>Выберите погоду на текущей карте.</RimCoop.Dev.WeatherTip>
+  <RimCoop.Dev.WeatherChanged>Установлена погода: {0}.</RimCoop.Dev.WeatherChanged>
+  <RimCoop.Dev.AreaOpen>Команды по области…</RimCoop.Dev.AreaOpen>
+  <RimCoop.Dev.Area.Heal>Вылечить пешек</RimCoop.Dev.Area.Heal>
+  <RimCoop.Dev.Area.Repair>Починить постройки</RimCoop.Dev.Area.Repair>
+  <RimCoop.Dev.Area.Grow>Вырастить растения</RimCoop.Dev.Area.Grow>
+  <RimCoop.Dev.Area.Extinguish>Потушить пожары</RimCoop.Dev.Area.Extinguish>
+  <RimCoop.Dev.Area.Clean>Убрать грязь</RimCoop.Dev.Area.Clean>
+  <RimCoop.Dev.Area.Kill>Убить пешек</RimCoop.Dev.Area.Kill>
+  <RimCoop.Dev.Area.Destroy>Удалить объекты</RimCoop.Dev.Area.Destroy>
+  <RimCoop.Dev.AreaFirst>Выберите первый угол · ПКМ для отмены</RimCoop.Dev.AreaFirst>
+  <RimCoop.Dev.AreaSecond>Выберите противоположный угол · ПКМ для отмены</RimCoop.Dev.AreaSecond>
+  <RimCoop.Dev.AreaSize>Область {0} × {1} = {2} клеток</RimCoop.Dev.AreaSize>
+  <RimCoop.Dev.AreaInvalid>Выберите клетки на одной карте.</RimCoop.Dev.AreaInvalid>
+  <RimCoop.Dev.AreaEmpty>В выбранной области нет подходящих целей.</RimCoop.Dev.AreaEmpty>
+  <RimCoop.Dev.AreaConfirm>{0}? Целей в выбранной области: {1}.</RimCoop.Dev.AreaConfirm>
+  <RimCoop.Dev.AreaDone>{0}. Обработано целей: {1}.</RimCoop.Dev.AreaDone>
+  <RimCoop.Dev.Tab.Journal>Журнал</RimCoop.Dev.Tab.Journal>
+  <RimCoop.Dev.JournalFailures>Отказы</RimCoop.Dev.JournalFailures>
+  <RimCoop.Dev.JournalCopy>Скопировать журнал</RimCoop.Dev.JournalCopy>
+  <RimCoop.Dev.JournalApplied>Выполнено</RimCoop.Dev.JournalApplied>
+  <RimCoop.Dev.JournalFailed>Отклонено</RimCoop.Dev.JournalFailed>
+  <RimCoop.Dev.JournalEmpty>Здесь пока нет команд разработчика.</RimCoop.Dev.JournalEmpty>
+  <RimCoop.Dev.JournalDesync>Последнее расхождение на тике {0}. Первое отличие в отчёте: {1}</RimCoop.Dev.JournalDesync>
+  <RimCoop.Dev.JournalDesyncNoDetails>Последнее расхождение на тике {0}. Подробности недоступны.</RimCoop.Dev.JournalDesyncNoDetails>
+  <RimCoop.Dev.JournalCopied>Журнал скопирован</RimCoop.Dev.JournalCopied>
+  <RimCoop.Host.Ways>Как друзья подключаются</RimCoop.Host.Ways>
+  <RimCoop.Host.ViaSteam>Через Steam</RimCoop.Host.ViaSteam>
+  <RimCoop.Host.SteamOff>Steam не запущен</RimCoop.Host.SteamOff>
+  <RimCoop.Host.SteamJoin>Друзья видят игру и входят сразу</RimCoop.Host.SteamJoin>
+  <RimCoop.Host.SteamAsk>Друзья видят игру, вход с моего разрешения</RimCoop.Host.SteamAsk>
+  <RimCoop.Host.SteamInvite>Только по приглашению</RimCoop.Host.SteamInvite>
+  <RimCoop.Host.SteamJoinHint>Друзья из Steam видят вашу игру в окне кооператива и в Steam и входят одной кнопкой, без адреса и кода.</RimCoop.Host.SteamJoinHint>
+  <RimCoop.Host.SteamAskHint>Друзья видят вашу игру, но код комнаты им не виден: когда друг нажимает «Подключиться», вы решаете, впустить ли его.</RimCoop.Host.SteamAskHint>
+  <RimCoop.Host.SteamInviteHint>Игру в Steam никто не видит. Войти можно по приглашению из лобби («Пригласить друга из Steam») или по коду.</RimCoop.Host.SteamInviteHint>
+  <RimCoop.Host.ViaIp>По IP-адресу</RimCoop.Host.ViaIp>
+  <RimCoop.Host.OwnAddress>Свой адрес:</RimCoop.Host.OwnAddress>
+  <RimCoop.Host.OwnAddressHint>Впишите сюда адрес, который должны вводить друзья, если его нет в списке: внешний («белый») IP, домен или адрес Radmin VPN, ZeroTier, Tailscale. Он попадёт в приглашение. Для внешнего IP откройте порт на роутере; без этого надёжнее виртуальная сеть или Steam.</RimCoop.Host.OwnAddressHint>
+  <RimCoop.Host.NoWay>Включите хотя бы один способ подключения: через Steam или по IP-адресу.</RimCoop.Host.NoWay>
+  <RimCoop.Host.IpOffNote>Подключение по IP-адресу выключено: друзья входят через Steam.</RimCoop.Host.IpOffNote>
+  <RimCoop.Host.Admission>Вход игроков</RimCoop.Host.Admission>
+  <RimCoop.Host.AutoKnown>Знакомые игроки входят без кода</RimCoop.Host.AutoKnown>
+  <RimCoop.Host.KnownCount>Знакомых игроков: {0}. Знакомым становится каждый, кого вы впустили; в следующий раз он входит одной кнопкой.</RimCoop.Host.KnownCount>
+  <RimCoop.Host.ForgetKnown>Забыть всех</RimCoop.Host.ForgetKnown>
+  <RimCoop.Host.ForgetKnownConfirm>Забыть знакомых игроков ({0})? В следующий раз им понадобится код комнаты или ваше разрешение.</RimCoop.Host.ForgetKnownConfirm>
+  <RimCoop.Host.AskNew>Спрашивать меня, впускать ли нового игрока</RimCoop.Host.AskNew>
+  <RimCoop.Host.AskNewHint>Когда подключается новый игрок, появится окно с его именем: впустить или нет. Новичок без кода тоже может постучаться, решаете вы.</RimCoop.Host.AskNewHint>
+  <RimCoop.Host.NoAskHint>Новые игроки входят сразу, если ввели верный код комнаты. Без кода войти нельзя.</RimCoop.Host.NoAskHint>
+  <RimCoop.Host.AskNeeded>Режим «вход с моего разрешения» в Steam работает, только когда включён вопрос о новых игроках.</RimCoop.Host.AskNeeded>
+  <RimCoop.Admit.Title>Игрок хочет подключиться</RimCoop.Admit.Title>
+  <RimCoop.Admit.Text>{0} хочет подключиться {1}.</RimCoop.Admit.Text>
+  <RimCoop.Admit.ViaSteam>через Steam</RimCoop.Admit.ViaSteam>
+  <RimCoop.Admit.ViaIp>с адреса {0}</RimCoop.Admit.ViaIp>
+  <RimCoop.Admit.WithCode>Код комнаты введён верно.</RimCoop.Admit.WithCode>
+  <RimCoop.Admit.NoCode>Кода комнаты у игрока нет.</RimCoop.Admit.NoCode>
+  <RimCoop.Admit.Countdown>Игрок ждёт ещё {0} с, затем подключение отменится.</RimCoop.Admit.Countdown>
+  <RimCoop.Admit.Allow>Впустить</RimCoop.Admit.Allow>
+  <RimCoop.Admit.Deny>Не впускать</RimCoop.Admit.Deny>
+  <RimCoop.Admit.NoName>Игрок без имени</RimCoop.Admit.NoName>
+  <RimCoop.Refused.NeedCode>Хост вас ещё не знает: введите код комнаты, который прислал хост.</RimCoop.Refused.NeedCode>
+  <RimCoop.Refused.Declined>Хост не впустил вас или не ответил вовремя.</RimCoop.Refused.Declined>
+  <RimCoop.HostRefused.Declined>Игрок не вошёл: вы не впустили его или не ответили вовремя.</RimCoop.HostRefused.Declined>
+  <RimCoop.Kick.Button>Выгнать</RimCoop.Kick.Button>
+  <RimCoop.Kick.Title>Вас убрали из сессии</RimCoop.Kick.Title>
+  <RimCoop.Kick.Confirm>Убрать {0} из сессии? Игрок не сможет вернуться, пока вы не прекратите хостить.</RimCoop.Kick.Confirm>
+  <RimCoop.Kick.Done>{0} убран из сессии.</RimCoop.Kick.Done>
+  <RimCoop.Kick.Notice>Хост убрал вас из сессии.</RimCoop.Kick.Notice>
+  <RimCoop.Kick.Backup>Ваша копия колонии сохранена как «{0}».</RimCoop.Kick.Backup>
+  <RimCoop.Kick.StripTip>Правая кнопка: убрать этого игрока из сессии</RimCoop.Kick.StripTip>
+  <RimCoop.Takeover.Title>Связь с хостом потеряна</RimCoop.Takeover.Title>
+  <RimCoop.Takeover.Text>Ваша копия колонии сохранена как «{0}».\n\nИгра сама пробует переподключиться, так что хоста можно подождать. Или откройте эту колонию сами и станьте хостом, тогда друзьям нужно подключиться уже к вам (через Steam или по вашему адресу и новому коду).</RimCoop.Takeover.Text>
+  <RimCoop.Takeover.Host>Стать хостом</RimCoop.Takeover.Host>
+  <RimCoop.Takeover.Wait>Ждать хоста</RimCoop.Takeover.Wait>
+  <RimCoop.Takeover.NoSave>Сохранение «{0}» не найдено.</RimCoop.Takeover.NoSave>
+  <RimCoop.Takeover.Failed>Не получилось открыть игру. Копия колонии «{0}» осталась в сохранениях.</RimCoop.Takeover.Failed>
+  <RimCoop.Refused.Kicked>Хост убрал вас из этой сессии.</RimCoop.Refused.Kicked>
+  <RimCoop.HostRefused.Kicked>Убранный вами игрок пытался вернуться, его не впустили.</RimCoop.HostRefused.Kicked>
+  <RimCoop.Refused.Full>В игре хоста нет свободных мест.</RimCoop.Refused.Full>
+  <RimCoop.HostRefused.Full>Игрок не вошёл: свободных мест нет.</RimCoop.HostRefused.Full>
+  <RimCoop.Refused.Stopped>Общая игра у хоста остановлена из-за ошибки синхронизации. Попросите хоста загрузить сохранение или открыть игру заново и подключитесь снова.</RimCoop.Refused.Stopped>
+  <RimCoop.HostRefused.Stopped>Игрок не вошёл: общая игра остановлена. Загрузите сохранение или откройте игру заново.</RimCoop.HostRefused.Stopped>
+  <RimCoop.Host.HideSetup>Скрывать создание колонии от игроков</RimCoop.Host.HideSetup>
+  <RimCoop.Host.HideSetupHint>Пока вы создаёте новую колонию (сценарий, рассказчик, планета, колонисты), игроки видят экран ожидания, а не ваши страницы настройки.</RimCoop.Host.HideSetupHint>
+  <RimCoop.Loading.Setup>Хост создаёт колонию</RimCoop.Loading.Setup>
+  <RimCoop.Loading.SetupText>{0} выбирает сценарий, планету и колонистов. Вы войдёте, как только колония будет готова.</RimCoop.Loading.SetupText>
+  <RimCoop.Loading.SetupHint>Ничего нажимать не нужно: экран закроется сам.</RimCoop.Loading.SetupHint>
+  <RimCoop.Loading.SetupChat>В чат</RimCoop.Loading.SetupChat>
+  <RimCoop.Join.AwaitingHost>Хост решает, впустить ли вас… {0}</RimCoop.Join.AwaitingHost>
+  <RimCoop.JoinRecentFill>Подставить адрес и порт в поля ниже.</RimCoop.JoinRecentFill>
+  <RimCoop.JoinRecentGoTip>Подключиться сразу. Если хост вас уже впускал, код не нужен; иначе хост может впустить вас сам.</RimCoop.JoinRecentGoTip>
+  <RimCoop.JoinCodeOptional>Можно не вводить, если хост вас уже знает или впустит сам.</RimCoop.JoinCodeOptional>
+  <RimCoop.JoinRememberHosts>Запоминать хосты для быстрого входа</RimCoop.JoinRememberHosts>
+  <RimCoop.JoinRememberHostsTip>Хост, к которому вы подключились, появится в списке на вкладке «Подключиться». Если хост разрешает знакомым входить без кода, в следующий раз достаточно нажать «Подключиться».</RimCoop.JoinRememberHostsTip>
+  <RimCoop.SteamPresence.HostLobby>RimCoop — Создал лобби</RimCoop.SteamPresence.HostLobby>
+  <RimCoop.SteamPresence.HostColony>RimCoop — Ведёт общую колонию</RimCoop.SteamPresence.HostColony>
+  <RimCoop.SteamPresence.GuestLobby>RimCoop — В лобби кооператива</RimCoop.SteamPresence.GuestLobby>
+  <RimCoop.SteamPresence.GuestColony>RimCoop — Играет в общей колонии</RimCoop.SteamPresence.GuestColony>
+  <RimCoop.SteamPresence.Solo>RimCoop — Играет в одиночку</RimCoop.SteamPresence.Solo>
+  <RimCoop.SteamPresence.GuestLoading>RimCoop — Загружает общую колонию</RimCoop.SteamPresence.GuestLoading>
+  <RimCoop.GravBusy>Гравикорабль уже взлетает или садится.</RimCoop.GravBusy>
+  <RimCoop.GravOtherShipFlying>Другой гравикорабль ещё в полёте или ждёт посадки. Корабли взлетают по одному.</RimCoop.GravOtherShipFlying>
+  <RimCoop.GravDestinationInvalid>Гравикорабль больше не может использовать выбранное место.</RimCoop.GravDestinationInvalid>
+  <RimCoop.GravCutsceneFailed>Перелёт прерван. Если игра остаётся на паузе, хосту нужно загрузить сохранение.</RimCoop.GravCutsceneFailed>
+  <RimCoop.Lockstep.Tps>{0} · {1} тик/с</RimCoop.Lockstep.Tps>
+  <RimCoop.Lockstep.Faulted>Симуляция остановлена</RimCoop.Lockstep.Faulted>
+  <RimCoop.Lockstep.WaitingForClient>Ожидание игрока</RimCoop.Lockstep.WaitingForClient>
+  <RimCoop.Lockstep.WaitingForCommit>Ожидание подтверждённых тиков</RimCoop.Lockstep.WaitingForCommit>
+  <RimCoop.Lockstep.Adapting>Адаптация скорости</RimCoop.Lockstep.Adapting>
+  <RimCoop.Lockstep.Paused>Пауза</RimCoop.Lockstep.Paused>
+  <RimCoop.Lockstep.FrameBudget>Время симуляции на кадр · {0} мс</RimCoop.Lockstep.FrameBudget>
+  <RimCoop.Dev.GameOpen>Открыть</RimCoop.Dev.GameOpen>
+  <RimCoop.Dev.GameBack>Назад</RimCoop.Dev.GameBack>
+  <RimCoop.Dev.GameRan>Выполнено: {0}</RimCoop.Dev.GameRan>
+  <RimCoop.Dev.GameMissing>Это действие сейчас недоступно или цель уже исчезла.</RimCoop.Dev.GameMissing>
+  <RimCoop.Dev.GameClock>«{0}» переводит игровое время, в кооперативе это не передаётся.</RimCoop.Dev.GameClock>
+  <RimCoop.Dev.GameNeedsChoice>«{0}» просит выбрать что-то ещё, в кооперативе это не передаётся.</RimCoop.Dev.GameNeedsChoice>
+  <RimCoop.Dev.GameFirst>Первый щелчок: кого или откуда</RimCoop.Dev.GameFirst>
+  <RimCoop.Dev.Warn.Complex>Нужен прямоугольник примерно {0}×{0} или больше</RimCoop.Dev.Warn.Complex>
+  <RimCoop.Dev.Warn.ComplexSmall>Прямоугольник {0}×{1} мал для комплекса: игре нужно примерно {2}×{2}.</RimCoop.Dev.Warn.ComplexSmall>
+  <RimCoop.Dev.Warn.BossNote>Обычным путём сейчас нельзя, чит всё равно вызовет</RimCoop.Dev.Warn.BossNote>
+  <RimCoop.Dev.Warn.Boss>Игра сейчас не дала бы вызвать эту группу сама: {0}\nЧит вызовет её всё равно.</RimCoop.Dev.Warn.Boss>
+  <RimCoop.Dev.GameSecondComplex>Второй угол: комплексу нужно примерно 40×40 клеток или больше</RimCoop.Dev.GameSecondComplex>
+  <RimCoop.Dev.GameSecond>Второй щелчок: куда или на кого</RimCoop.Dev.GameSecond>
+  <RimCoop.Dev.Error.UnknownSwitch>Неизвестный переключатель</RimCoop.Dev.Error.UnknownSwitch>
+  <RimCoop.Dev.Error.Command>Неверная или устаревшая команда</RimCoop.Dev.Error.Command>
+  <RimCoop.Dev.Error.Explosion>Неизвестный вид взрыва</RimCoop.Dev.Error.Explosion>
+  <RimCoop.Dev.Error.Gas>Неизвестный газ</RimCoop.Dev.Error.Gas>
+  <RimCoop.Dev.Error.Effect>Неизвестный эффект</RimCoop.Dev.Error.Effect>
+  <RimCoop.Dev.Error.MentalState>Это психическое состояние недоступно</RimCoop.Dev.Error.MentalState>
+  <RimCoop.Dev.Error.Inspiration>Это вдохновение недоступно</RimCoop.Dev.Error.Inspiration>
+  <RimCoop.Dev.Error.Ideo>Идеология не найдена</RimCoop.Dev.Error.Ideo>
+  <RimCoop.Dev.Error.Action>Неизвестное действие</RimCoop.Dev.Error.Action>
+  <RimCoop.Dev.Error.HostOnlyGod>Только хост может отключить режим бога у гостей</RimCoop.Dev.Error.HostOnlyGod>
+  <RimCoop.Dev.Error.Thing>Такой предмет создать нельзя</RimCoop.Dev.Error.Thing>
+  <RimCoop.Dev.Error.PawnKind>Такой вид пешек не найден</RimCoop.Dev.Error.PawnKind>
+  <RimCoop.Dev.Error.TargetGone>Цели уже нет</RimCoop.Dev.Error.TargetGone>
+  <RimCoop.Dev.Error.NotAlive>Это не живая пешка</RimCoop.Dev.Error.NotAlive>
+  <RimCoop.Dev.Error.Cell>Неподходящая клетка</RimCoop.Dev.Error.Cell>
+  <RimCoop.Dev.Error.Disease>Неизвестная болезнь</RimCoop.Dev.Error.Disease>
+  <RimCoop.Dev.GameMore>«{0}»: выберите дальше в окне инструментов.</RimCoop.Dev.GameMore>
+  <RimCoop.Dev.Tab.Actions>Быстрые</RimCoop.Dev.Tab.Actions>
+  <RimCoop.Dev.Note.menu>список действий</RimCoop.Dev.Note.menu>
+  <RimCoop.Dev.Note.rect>выбор области</RimCoop.Dev.Note.rect>
+  <RimCoop.Dev.Note.two>два щелчка по карте</RimCoop.Dev.Note.two>
+  <RimCoop.Dev.Note.cell>щелчок по клетке</RimCoop.Dev.Note.cell>
+  <RimCoop.Dev.Note.pawn>выбор пешки</RimCoop.Dev.Note.pawn>
+  <RimCoop.Dev.Note.run>сразу, с подтверждением</RimCoop.Dev.Note.run>
+  <RimCoop.Dev.Note.list>выбор из списка</RimCoop.Dev.Note.list>
+  <RimCoop.Dev.Tab.PawnTools>Пешки</RimCoop.Dev.Tab.PawnTools>
+  <RimCoop.Dev.Tab.Objects>Объекты</RimCoop.Dev.Tab.Objects>
+  <RimCoop.Dev.Tab.MapOps>Карта</RimCoop.Dev.Tab.MapOps>
+  <RimCoop.Dev.Tab.World>Мир</RimCoop.Dev.Tab.World>
+  <RimCoop.Dev.Special>Особое</RimCoop.Dev.Special>
+  <RimCoop.Dev.SpecialPawns>Особые</RimCoop.Dev.SpecialPawns>
+  <RimCoop.Dev.Minds.3>Срывы</RimCoop.Dev.Minds.3>
+  <RimCoop.Dev.PawnPart.0>Здоровье</RimCoop.Dev.PawnPart.0>
+  <RimCoop.Dev.PawnPart.1>Навыки</RimCoop.Dev.PawnPart.1>
+  <RimCoop.Dev.PawnPart.2>Отношения</RimCoop.Dev.PawnPart.2>
+  <RimCoop.Dev.PawnPart.3>Статус</RimCoop.Dev.PawnPart.3>
+  <RimCoop.Dev.PawnPart.4>Поведение</RimCoop.Dev.PawnPart.4>
+  <RimCoop.Dev.MapPart.0>Местность</RimCoop.Dev.MapPart.0>
+  <RimCoop.Dev.MapPart.1>Условия</RimCoop.Dev.MapPart.1>
+  <RimCoop.Dev.MapPart.2>Бой</RimCoop.Dev.MapPart.2>
+  <RimCoop.Dev.MapPart.3>Генерация</RimCoop.Dev.MapPart.3>
+  <RimCoop.Dev.WorldPart.0>Фракции</RimCoop.Dev.WorldPart.0>
+  <RimCoop.Dev.WorldPart.1>Идеология и аномалии</RimCoop.Dev.WorldPart.1>
+  <RimCoop.Pause.Step0>Сохранение</RimCoop.Pause.Step0>
+  <RimCoop.Pause.Step1>Отправка</RimCoop.Pause.Step1>
+  <RimCoop.Pause.Step2>Загрузка</RimCoop.Pause.Step2>
+  <RimCoop.Pause.CauseTitle>Что разошлось</RimCoop.Pause.CauseTitle>
+  <RimCoop.Peek.Menu>Хост выбирает из меню</RimCoop.Peek.Menu>
+  <RimCoop.Peek.Window>Хост открыл окно</RimCoop.Peek.Window>
+  <RimCoop.Peek.Choice>Выбор варианта</RimCoop.Peek.Choice>
+  <RimCoop.Peek.ReadOnly>только просмотр</RimCoop.Peek.ReadOnly>
+  <RimCoop.Report.Findings>Что не так</RimCoop.Report.Findings>
+  <RimCoop.Report.Build>Сборка и система</RimCoop.Report.Build>
+  <RimCoop.Report.Session>Сессия и синхронизация</RimCoop.Report.Session>
+  <RimCoop.Report.Players>Игроки и связь</RimCoop.Report.Players>
+  <RimCoop.Report.Settings>Настройки мода</RimCoop.Report.Settings>
+  <RimCoop.Report.Mods>Моды по порядку загрузки</RimCoop.Report.Mods>
+  <RimCoop.Report.Events>События и советы</RimCoop.Report.Events>
+  <RimCoop.Report.Log>Конец журнала</RimCoop.Report.Log>
+  <RimCoop.Report.Save>Сохранить в файл</RimCoop.Report.Save>
+  <RimCoop.Report.Saved>Отчёт сохранён: {0}</RimCoop.Report.Saved>
+  <RimCoop.Report.Clean>Явных проблем не видно.</RimCoop.Report.Clean>
+  <RimCoop.Report.PatchesFailed>Не применились патчи ({0}). Часть функций не работает.</RimCoop.Report.PatchesFailed>
+  <RimCoop.Report.ClockFaulted>Общие часы остановились из-за ошибки.</RimCoop.Report.ClockFaulted>
+  <RimCoop.Report.Desyncs>Рассинхронов за сессию — {0}.</RimCoop.Report.Desyncs>
+  <RimCoop.Report.BadLink>Плохая связь с игроком {0}.</RimCoop.Report.BadLink>
+  <RimCoop.Report.RiskyMods>Моды, которые могут рассинхронить — {0}</RimCoop.Report.RiskyMods>
+  <RimCoop.Report.Errors>Ошибок в событиях — {0}.</RimCoop.Report.Errors>
+  <RimCoop.Stat.Players>игроков</RimCoop.Stat.Players>
+  <RimCoop.Stat.Speed>скорость</RimCoop.Stat.Speed>
+  <RimCoop.Stat.Tps>тиков в секунду</RimCoop.Stat.Tps>
+  <RimCoop.Stat.Desyncs>рассинхронов</RimCoop.Stat.Desyncs>
+  <RimCoop.Peek.Win.Page_ScenarioEditor>Редактор сценариев</RimCoop.Peek.Win.Page_ScenarioEditor>
+  <RimCoop.Peek.Win.Dialog_CreateXenotype>Редактор ксенотипа</RimCoop.Peek.Win.Dialog_CreateXenotype>
+  <RimCoop.Peek.Win.Dialog_AnomalySettings>Настройки аномалии</RimCoop.Peek.Win.Dialog_AnomalySettings>
+  <RimCoop.Peek.Win.Dialog_AdvancedGameConfig>Расширенные настройки</RimCoop.Peek.Win.Dialog_AdvancedGameConfig>
+  <RimCoop.Peek.Win.Dialog_FactionDuringLanding>Фракции</RimCoop.Peek.Win.Dialog_FactionDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeosDuringLanding>Идеолигии мира</RimCoop.Peek.Win.Dialog_IdeosDuringLanding>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Load>Загрузка идеолигии</RimCoop.Peek.Win.Dialog_IdeoList_Load>
+  <RimCoop.Peek.Win.Dialog_IdeoList_Save>Сохранение идеолигии</RimCoop.Peek.Win.Dialog_IdeoList_Save>
+  <RimCoop.Peek.Win.Dialog_ChooseMemes>Выбор мемов</RimCoop.Peek.Win.Dialog_ChooseMemes>
+  <RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>Название и символ идеолигии</RimCoop.Peek.Win.Dialog_ChooseIdeoSymbols>
+  <RimCoop.Peek.Win.Dialog_ReformIdeo>Реформа идеолигии</RimCoop.Peek.Win.Dialog_ReformIdeo>
+  <RimCoop.Peek.Win.Dialog_EditIdeoDescription>Описание идеолигии</RimCoop.Peek.Win.Dialog_EditIdeoDescription>
+  <RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>Внешний вид последователей</RimCoop.Peek.Win.Dialog_EditIdeoStyleItems>
+  <RimCoop.Peek.Win.Dialog_EditPrecept>Правка предписания</RimCoop.Peek.Win.Dialog_EditPrecept>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Load>Загрузка сценария</RimCoop.Peek.Win.Dialog_ScenarioList_Load>
+  <RimCoop.Peek.Win.Dialog_ScenarioList_Save>Сохранение сценария</RimCoop.Peek.Win.Dialog_ScenarioList_Save>
+  <RimCoop.Peek.Win.Dialog_XenotypeList_Load>Загрузка ксенотипа</RimCoop.Peek.Win.Dialog_XenotypeList_Load>
+  <RimCoop.Peek.Win.Dialog_ViewGenes>Гены</RimCoop.Peek.Win.Dialog_ViewGenes>
+  <RimCoop.Peek.Win.Dialog_InfoCard>Карточка сведений</RimCoop.Peek.Win.Dialog_InfoCard>
+  <RimCoop.Peek.Win.Dialog_MessageBox>Сообщение</RimCoop.Peek.Win.Dialog_MessageBox>
+  <RimCoop.Peek.Win.TilePreviewWindow>Превью карты клетки</RimCoop.Peek.Win.TilePreviewWindow>
+  <RimCoop.Dev.GroupTip.0>Общие переключатели игры и режим бога.</RimCoop.Dev.GroupTip.0>
+  <RimCoop.Dev.GroupTip.1>Создание вещей, пешек и эффектов.</RimCoop.Dev.GroupTip.1>
+  <RimCoop.Dev.GroupTip.2>Действия над пешками, объектами и картой.</RimCoop.Dev.GroupTip.2>
+  <RimCoop.Dev.GroupTip.3>События, мир и исследования.</RimCoop.Dev.GroupTip.3>
+  <RimCoop.Dev.GroupTip.4>Диагностика мода и журнал команд.</RimCoop.Dev.GroupTip.4>
+  <RimCoop.Dev.TabTip.Things>Поставить на карту предмет, постройку или растение.</RimCoop.Dev.TabTip.Things>
+  <RimCoop.Dev.TabTip.Pawns>Создать человека, животное или механоида.</RimCoop.Dev.TabTip.Pawns>
+  <RimCoop.Dev.TabTip.Effects>Взрывы, газ, молния и другие эффекты.</RimCoop.Dev.TabTip.Effects>
+  <RimCoop.Dev.TabTip.Map>Частые действия: лечить, чинить, тушить, поджигать.</RimCoop.Dev.TabTip.Map>
+  <RimCoop.Dev.TabTip.PawnTools>Здоровье, навыки, отношения и поведение пешек.</RimCoop.Dev.TabTip.PawnTools>
+  <RimCoop.Dev.TabTip.Objects>Качество, материал, цвет и урон объектов.</RimCoop.Dev.TabTip.Objects>
+  <RimCoop.Dev.TabTip.MapOps>Местность, погодные условия, бой и генерация.</RimCoop.Dev.TabTip.MapOps>
+  <RimCoop.Dev.TabTip.Minds>Психические состояния, вдохновения и религия.</RimCoop.Dev.TabTip.Minds>
+  <RimCoop.Dev.TabTip.Events>Запустить налёт, караван, болезнь и другие события.</RimCoop.Dev.TabTip.Events>
+  <RimCoop.Dev.TabTip.World>Фракции, идеология и аномалии.</RimCoop.Dev.TabTip.World>
+  <RimCoop.Dev.TabTip.Research>Мгновенно завершить исследования.</RimCoop.Dev.TabTip.Research>
+  <RimCoop.Dev.TabTip.Diagnostics>Отчёт о состоянии мода для разбора проблем.</RimCoop.Dev.TabTip.Diagnostics>
+  <RimCoop.Dev.TabTip.Journal>Кто и какие команды разработчика выполнял.</RimCoop.Dev.TabTip.Journal>
+  <RimCoop.Dev.FlagTip.unlimitedPower>Электричества хватает всем приборам без генераторов.</RimCoop.Dev.FlagTip.unlimitedPower>
+  <RimCoop.Dev.FlagTip.fastResearch>Исследования завершаются почти сразу.</RimCoop.Dev.FlagTip.fastResearch>
+  <RimCoop.Dev.FlagTip.fastLearning>Навыки колонистов растут намного быстрее.</RimCoop.Dev.FlagTip.fastLearning>
+  <RimCoop.Dev.FlagTip.fastCrafting>Изготовление вещей занимает мгновения.</RimCoop.Dev.FlagTip.fastCrafting>
+  <RimCoop.Dev.FlagTip.fastEcology>Растения и животные растут гораздо быстрее.</RimCoop.Dev.FlagTip.fastEcology>
+  <RimCoop.Dev.FlagTip.fastCaravans>Караваны ходят по миру намного быстрее.</RimCoop.Dev.FlagTip.fastCaravans>
+  <RimCoop.Dev.FlagTip.fastMapUnpollution>Загрязнение на карте убирается быстро.</RimCoop.Dev.FlagTip.fastMapUnpollution>
+  <RimCoop.Dev.FlagTip.instantRecruit>Пленника вербуют с первой же попытки.</RimCoop.Dev.FlagTip.instantRecruit>
+  <RimCoop.Dev.FlagTip.instantVisitorsGift>Гости сразу дарят подарки.</RimCoop.Dev.FlagTip.instantVisitorsGift>
+  <RimCoop.Dev.FlagTip.noAnimals>Новые дикие животные не появляются.</RimCoop.Dev.FlagTip.noAnimals>
+  <RimCoop.Dev.FlagTip.enableStoryteller>Рассказчик присылает события. Выключите для спокойной игры.</RimCoop.Dev.FlagTip.enableStoryteller>
+  <RimCoop.Dev.FlagTip.enableRandomDiseases>Колонисты и животные могут сами заболеть.</RimCoop.Dev.FlagTip.enableRandomDiseases>
+  <RimCoop.Dev.FlagTip.enableRandomMentalStates>Недовольные пешки могут сорваться.</RimCoop.Dev.FlagTip.enableRandomMentalStates>
+  <RimCoop.Dev.FlagTip.enableDamage>Выключено: никто и ничто не получает урона.</RimCoop.Dev.FlagTip.enableDamage>
+  <RimCoop.Dev.FlagTip.enablePlayerDamage>Выключено: колонисты и вещи колонии неуязвимы.</RimCoop.Dev.FlagTip.enablePlayerDamage>
+  <RimCoop.Dev.FlagTip.pathThroughWalls>Пешки проходят сквозь стены и скалы.</RimCoop.Dev.FlagTip.pathThroughWalls>
+  <RimCoop.Dev.FlagTip.allowUndraftedMechOrders>Механоидам можно приказывать без призыва.</RimCoop.Dev.FlagTip.allowUndraftedMechOrders>
+  <RimCoop.Dev.FlagTip.alwaysSocialFight>Каждая обида кончается дракой.</RimCoop.Dev.FlagTip.alwaysSocialFight>
+  <RimCoop.Dev.FlagTip.alwaysDoLovin>Пары всегда занимаются любовью, когда могут.</RimCoop.Dev.FlagTip.alwaysDoLovin>
+  <RimCoop.Dev.FlagTip.activateAllIdeoRoles>Роли идеологии доступны без нужного числа верующих.</RimCoop.Dev.FlagTip.activateAllIdeoRoles>
+  <RimCoop.Dev.FlagTip.activateAllBuildingDemands>Идеология требует все свои здания сразу.</RimCoop.Dev.FlagTip.activateAllBuildingDemands>
+  <RimCoop.Dev.FlagTip.ignoreGravshipRange>Гравикорабль летит на любое расстояние.</RimCoop.Dev.FlagTip.ignoreGravshipRange>
+  <RimCoop.Dev.FlagTip.fastMonolithRespawn>Монолит появляется снова без долгого ожидания.</RimCoop.Dev.FlagTip.fastMonolithRespawn>
+  <RimCoop.Dev.HealTip>Лечит раны и болезни выбранной пешки.</RimCoop.Dev.HealTip>
+  <RimCoop.Dev.ResurrectTip>Оживляет пешку: выберите её тело.</RimCoop.Dev.ResurrectTip>
+  <RimCoop.Dev.RepairTip>Восстанавливает прочность объекта.</RimCoop.Dev.RepairTip>
+  <RimCoop.Dev.TeleportTip>Переносит пешку: сначала её, потом клетку.</RimCoop.Dev.TeleportTip>
+  <RimCoop.Dev.KillTip>Убивает выбранную пешку после подтверждения.</RimCoop.Dev.KillTip>
+  <RimCoop.Dev.DestroyTip>Удаляет выбранный объект без следа после подтверждения.</RimCoop.Dev.DestroyTip>
+  <RimCoop.Dev.AreaOpenTip>Лечить, чинить, тушить, чистить или удалять сразу всё в прямоугольнике.</RimCoop.Dev.AreaOpenTip>
+  <RimCoop.Dev.FinishResearchTip>Сразу завершает изучаемый сейчас проект.</RimCoop.Dev.FinishResearchTip>
+  <RimCoop.Dev.AllResearchTip>Сразу открывает все технологии.</RimCoop.Dev.AllResearchTip>
+  <RimCoop.Dev.CopyReportTip>Копирует отчёт, чтобы отправить его разработчику.</RimCoop.Dev.CopyReportTip>
+  <RimCoop.Dev.SaveReportTip>Сохраняет отчёт файлом в папку журналов.</RimCoop.Dev.SaveReportTip>
+  <RimCoop.Dev.InspectTip>Показывает ID и координаты объекта на карте.</RimCoop.Dev.InspectTip>
+  <RimCoop.Dev.JournalAllTip>Показать все команды.</RimCoop.Dev.JournalAllTip>
+  <RimCoop.Dev.JournalFailuresTip>Показать только отклонённые команды.</RimCoop.Dev.JournalFailuresTip>
+  <RimCoop.Dev.JournalCopyTip>Копирует показанные записи.</RimCoop.Dev.JournalCopyTip>
+  <RimCoop.Dev.Hint.Thing>«Разместить», затем клетка на карте. Количество задаётся сверху.</RimCoop.Dev.Hint.Thing>
+  <RimCoop.Dev.Hint.Pawn>«Разместить», затем клетка. Фракция выбирается сверху.</RimCoop.Dev.Hint.Pawn>
+  <RimCoop.Dev.Hint.Event>Запускает событие на открытой карте после подтверждения.</RimCoop.Dev.Hint.Event>
+  <RimCoop.Dev.Hint.Research>Мгновенно завершает этот проект.</RimCoop.Dev.Hint.Research>
+  <RimCoop.Dev.Hint.Choice>Выбирает этот вариант для действия.</RimCoop.Dev.Hint.Choice>
+  <RimCoop.Dev.Hint.explosion>Взрыв в выбранной клетке. Радиус задаётся сверху.</RimCoop.Dev.Hint.explosion>
+  <RimCoop.Dev.Hint.gas>Выпускает газ в выбранном месте. Радиус задаётся сверху.</RimCoop.Dev.Hint.gas>
+  <RimCoop.Dev.Hint.lightning>Молния бьёт в выбранную клетку.</RimCoop.Dev.Hint.lightning>
+  <RimCoop.Dev.Hint.mental>Вызывает этот срыв у выбранной пешки.</RimCoop.Dev.Hint.mental>
+  <RimCoop.Dev.Hint.inspire>Даёт пешке это вдохновение.</RimCoop.Dev.Hint.inspire>
+  <RimCoop.Dev.Hint.ideo>Переводит пешку в эту идеологию.</RimCoop.Dev.Hint.ideo>
+  <RimCoop.Settings.ShowMiniMap>Показывать мини-карту</RimCoop.Settings.ShowMiniMap>
+  <RimCoop.Settings.ShowMiniMapTip>Карта колонии с курсорами игроков, пингами и быстрым переходом. Только на вашем экране.</RimCoop.Settings.ShowMiniMapTip>
+  <RimCoop.MiniMap.Title>Карта</RimCoop.MiniMap.Title>
+  <RimCoop.MiniMap.Help>Щелчок или перетаскивание по карте — переместить камеру.\nПравый щелчок — пинг для всех.\nКолесо мыши — масштаб.\nЗа эту строку панель можно перетащить.</RimCoop.MiniMap.Help>
+  <RimCoop.MiniMap.SizeTip>Размер мини-карты</RimCoop.MiniMap.SizeTip>
+  <RimCoop.MiniMap.Animals>Звери</RimCoop.MiniMap.Animals>
+  <RimCoop.MiniMap.AnimalsTip>Показывать или скрывать животных: свои жёлтые, дикие сиреневые. Враждебные видны всегда.</RimCoop.MiniMap.AnimalsTip>
+  <RimCoop.MiniMap.ZoomCycleTip>Следующий масштаб</RimCoop.MiniMap.ZoomCycleTip>
+  <RimCoop.MiniMap.ResizeTip>Потяните, чтобы увеличить или уменьшить мини-карту</RimCoop.MiniMap.ResizeTip>
+  <RimCoop.MiniMap.CollapseTip>Свернуть или развернуть</RimCoop.MiniMap.CollapseTip>
+  <RimCoop.MiniMap.HideUiTip>Скрыть кнопки и панели: останется только карта</RimCoop.MiniMap.HideUiTip>
+  <RimCoop.MiniMap.ShowUiTip>Показать кнопки и панели</RimCoop.MiniMap.ShowUiTip>
+  <RimCoop.MM.Open>Настроить мини-карту…</RimCoop.MM.Open>
+  <RimCoop.MM.Theme>Стиль мини-карты и чата</RimCoop.MM.Theme>
+  <RimCoop.MM.Theme.Classic>Классический</RimCoop.MM.Theme.Classic>
+  <RimCoop.MM.Theme.Tactical>Фирменный</RimCoop.MM.Theme.Tactical>
+  <RimCoop.MM.OpenTip>Настройки мини-карты (то же по правому клику на заголовке)</RimCoop.MM.OpenTip>
+  <RimCoop.MM.Note>Всё это только на вашем экране и ни на что не влияет в игре. Если спрятать все кнопки, окно настроек открывается правым кликом по заголовку мини-карты или из настроек мода.</RimCoop.MM.Note>
+  <RimCoop.MM.Panel>Окно</RimCoop.MM.Panel>
+  <RimCoop.MM.Picture>Картинка</RimCoop.MM.Picture>
+  <RimCoop.MM.Marks>Отметки</RimCoop.MM.Marks>
+  <RimCoop.MM.Style>Стиль</RimCoop.MM.Style>
+  <RimCoop.MM.Reset>Сбросить</RimCoop.MM.Reset>
+  <RimCoop.MM.Clean>Чистая карта</RimCoop.MM.Clean>
+  <RimCoop.MM.mmTitle>Заголовок «Карта»</RimCoop.MM.mmTitle>
+  <RimCoop.MM.mmBtnSettings>Кнопка настроек «...»</RimCoop.MM.mmBtnSettings>
+  <RimCoop.MM.mmBtnSize>Кнопка размера S/M/L</RimCoop.MM.mmBtnSize>
+  <RimCoop.MM.mmBtnBare>Кнопка «UI» (только карта)</RimCoop.MM.mmBtnBare>
+  <RimCoop.MM.mmBtnCollapse>Кнопка свернуть</RimCoop.MM.mmBtnCollapse>
+  <RimCoop.MM.mmStats>Плитки: колонисты, враги, масштаб</RimCoop.MM.mmStats>
+  <RimCoop.MM.mmTools>Ряд кнопок под картой</RimCoop.MM.mmTools>
+  <RimCoop.MM.mmToolZoom>Кнопки «-» и «+»</RimCoop.MM.mmToolZoom>
+  <RimCoop.MM.mmToolEnemy>Кнопка «Враг»</RimCoop.MM.mmToolEnemy>
+  <RimCoop.MM.mmToolPing>Кнопка «Пинг»</RimCoop.MM.mmToolPing>
+  <RimCoop.MM.mmToolAnimals>Кнопка «Звери»</RimCoop.MM.mmToolAnimals>
+  <RimCoop.MM.mmPlayers>Список игроков</RimCoop.MM.mmPlayers>
+  <RimCoop.MM.miniMapBare>Показывать только картинку</RimCoop.MM.miniMapBare>
+  <RimCoop.MM.mmNorth>Метка севера</RimCoop.MM.mmNorth>
+  <RimCoop.MM.mmReadout>Подпись под мышью (местность и клетка)</RimCoop.MM.mmReadout>
+  <RimCoop.MM.mmCameraFrame>Рамка вашей камеры</RimCoop.MM.mmCameraFrame>
+  <RimCoop.MM.mmHoverFrame>Рамка под мышью</RimCoop.MM.mmHoverFrame>
+  <RimCoop.MM.mmInset>Обзор всей карты в углу</RimCoop.MM.mmInset>
+  <RimCoop.MM.mmShade>Затемнение по краям</RimCoop.MM.mmShade>
+  <RimCoop.MM.mmCursors>Курсоры других игроков</RimCoop.MM.mmCursors>
+  <RimCoop.MM.mmPings>Пинги</RimCoop.MM.mmPings>
+  <RimCoop.MM.mmColonists>Колонисты</RimCoop.MM.mmColonists>
+  <RimCoop.MM.mmEnemies>Враги</RimCoop.MM.mmEnemies>
+  <RimCoop.MM.mmOthers>Гости и прочие</RimCoop.MM.mmOthers>
+  <RimCoop.MM.miniMapAnimals>Звери</RimCoop.MM.miniMapAnimals>
+  <RimCoop.MM.mmFires>Огонь</RimCoop.MM.mmFires>
+  <RimCoop.MM.MapStyle>Стиль карты</RimCoop.MM.MapStyle>
+  <RimCoop.MM.FrameStyle>Рамка</RimCoop.MM.FrameStyle>
+  <RimCoop.MM.MarkerStyle>Форма отметок</RimCoop.MM.MarkerStyle>
+  <RimCoop.MM.MarkerScale>Размер отметок</RimCoop.MM.MarkerScale>
+  <RimCoop.MM.PanelAlpha>Прозрачность окна</RimCoop.MM.PanelAlpha>
+  <RimCoop.MM.MapStyle.Classic>Классика</RimCoop.MM.MapStyle.Classic>
+  <RimCoop.MM.MapStyle.Dark>Тёмная</RimCoop.MM.MapStyle.Dark>
+  <RimCoop.MM.MapStyle.Gray>Чёрно-белая</RimCoop.MM.MapStyle.Gray>
+  <RimCoop.MM.MapStyle.Blueprint>Чертёж</RimCoop.MM.MapStyle.Blueprint>
+  <RimCoop.MM.MapStyle.Sepia>Сепия</RimCoop.MM.MapStyle.Sepia>
+  <RimCoop.MM.MapStyle.Vivid>Яркая</RimCoop.MM.MapStyle.Vivid>
+  <RimCoop.MM.FrameStyle.Accent>Золотая, враги мигают</RimCoop.MM.FrameStyle.Accent>
+  <RimCoop.MM.FrameStyle.Thin>Тонкая</RimCoop.MM.FrameStyle.Thin>
+  <RimCoop.MM.FrameStyle.None>Без рамки</RimCoop.MM.FrameStyle.None>
+  <RimCoop.MM.MarkerStyle.Dot>Точка</RimCoop.MM.MarkerStyle.Dot>
+  <RimCoop.MM.MarkerStyle.Square>Квадрат</RimCoop.MM.MarkerStyle.Square>
+  <RimCoop.MM.MarkerStyle.Diamond>Ромб</RimCoop.MM.MarkerStyle.Diamond>
+  <RimCoop.MM.MarkerStyle.Ring>Кольцо</RimCoop.MM.MarkerStyle.Ring>
+  <RimCoop.MiniMap.ZoomOutTip>Отдалить</RimCoop.MiniMap.ZoomOutTip>
+  <RimCoop.MiniMap.ZoomInTip>Приблизить</RimCoop.MiniMap.ZoomInTip>
+  <RimCoop.MiniMap.HomeTip>К колонистам</RimCoop.MiniMap.HomeTip>
+  <RimCoop.MiniMap.Enemy>Враг</RimCoop.MiniMap.Enemy>
+  <RimCoop.MiniMap.EnemyTip>К следующему врагу</RimCoop.MiniMap.EnemyTip>
+  <RimCoop.MiniMap.NoEnemies>Врагов не видно.</RimCoop.MiniMap.NoEnemies>
+  <RimCoop.MiniMap.Ping>Пинг</RimCoop.MiniMap.Ping>
+  <RimCoop.MiniMap.PingTip>Нажмите, затем щёлкните по мини-карте. Быстрее: правый щелчок по карте.</RimCoop.MiniMap.PingTip>
+  <RimCoop.MiniMap.OnWorld>на планете</RimCoop.MiniMap.OnWorld>
+  <RimCoop.MiniMap.OtherMap>на другой карте</RimCoop.MiniMap.OtherMap>
+  <RimCoop.MiniMap.Following>следим</RimCoop.MiniMap.Following>
+  <RimCoop.MiniMap.PlayerTip>{0}: щелчок — посмотреть туда же, правый щелчок — следить за камерой.</RimCoop.MiniMap.PlayerTip>
+  <RimCoop.MiniMap.North>С</RimCoop.MiniMap.North>
+  <RimCoop.MiniMap.Colonists>колонистов</RimCoop.MiniMap.Colonists>
+  <RimCoop.MiniMap.Enemies>врагов</RimCoop.MiniMap.Enemies>
+  <RimCoop.MiniMap.Zoom>масштаб</RimCoop.MiniMap.Zoom>
+  <RimCoop.MiniMap.Downed>без сознания или ранен</RimCoop.MiniMap.Downed>
+  <RimCoop.Harmony.Enabled>Для RimCoop обязателен мод Harmony. Он включён и поставлен в начало списка. Перезапустить игру сейчас?</RimCoop.Harmony.Enabled>
+  <RimCoop.Harmony.Missing>Для RimCoop обязателен мод Harmony, а он не установлен. Подпишитесь на него в Мастерской Steam и перезапустите игру.</RimCoop.Harmony.Missing>
+  <RimCoop.Harmony.Restart>Перезапустить</RimCoop.Harmony.Restart>
+  <RimCoop.Harmony.Later>Позже</RimCoop.Harmony.Later>
+  <RimCoop.Harmony.OpenPage>Открыть страницу Harmony</RimCoop.Harmony.OpenPage>
+  <RimCoop.ModList.DisableAll>Отключить все моды</RimCoop.ModList.DisableAll>
+  <RimCoop.ModList.DisableAllConfirm>Отключить все моды? Останутся игра с дополнениями, Harmony и RimCoop. Изменение сохранится только после «Сохранить и закрыть».</RimCoop.ModList.DisableAllConfirm>
+  <RimCoop.ModList.Refresh>Обновить</RimCoop.ModList.Refresh>
+  <RimCoop.ModList.RefreshTip>Перечитать установленные моды: новые подписки появятся в списке без перезапуска</RimCoop.ModList.RefreshTip>
+  <RimCoop.ModList.Refreshed>Список обновлён, новых модов: {0}</RimCoop.ModList.Refreshed>
+  <RimCoop.ModList.RefreshedNone>Список обновлён, новых модов нет. Если Steam ещё качает, нажмите позже</RimCoop.ModList.RefreshedNone>
+  <RimCoop.ModList.Fetch>Скачать зависимости ({0})</RimCoop.ModList.Fetch>
+  <RimCoop.ModList.FetchNone>Зависимости нет в Мастерской</RimCoop.ModList.FetchNone>
+  <RimCoop.ModList.FetchUnknown>Без адреса в Мастерской: {0}</RimCoop.ModList.FetchUnknown>
+  <RimCoop.ModList.Fetching>Подписываюсь на зависимости. Когда Steam докачает, нажмите «Обновить»</RimCoop.ModList.Fetching>
+  <RimCoop.Settings.Picture1>RimCoop: вариант 1</RimCoop.Settings.Picture1>
+  <RimCoop.Settings.Picture2>RimCoop: вариант 2</RimCoop.Settings.Picture2>
+  <RimCoop.ModList.NoActions>Других действий у этого мода нет</RimCoop.ModList.NoActions>
+  <RimCoop.Translations.Title>Переводы: {0}</RimCoop.Translations.Title>
+  <RimCoop.Translations.Language>Язык: {0}</RimCoop.Translations.Language>
+  <RimCoop.Translations.OnlySure>Только для этого мода</RimCoop.Translations.OnlySure>
+  <RimCoop.Translations.OnlyVersion>Только для {0}</RimCoop.Translations.OnlyVersion>
+  <RimCoop.Translations.NoSteam>Нужен запущенный Steam.</RimCoop.Translations.NoSteam>
+  <RimCoop.Translations.Loading>Спрашиваем Мастерскую…</RimCoop.Translations.Loading>
+  <RimCoop.Translations.Failed>Мастерская не ответила.</RimCoop.Translations.Failed>
+  <RimCoop.Translations.None>Ничего не нашлось. Снимите «Только для этого мода» или выберите другой язык.</RimCoop.Translations.None>
+  <RimCoop.Translations.Count>Найдено: {0}</RimCoop.Translations.Count>
+  <RimCoop.Translations.Requires>требует этот мод</RimCoop.Translations.Requires>
+  <RimCoop.Translations.ByName>название совпадает</RimCoop.Translations.ByName>
+  <RimCoop.Translations.Similar>похожее</RimCoop.Translations.Similar>
+  <RimCoop.Translations.Subscribers>подписчиков {0}</RimCoop.Translations.Subscribers>
+  <RimCoop.Translations.Subscribed>Вы подписаны</RimCoop.Translations.Subscribed>
+  <RimCoop.Translations.Subscribe>Подписаться</RimCoop.Translations.Subscribe>
+  <RimCoop.Translations.WillAppear>Подписка оформлена. Когда Steam скачает перевод, он появится в списке модов.</RimCoop.Translations.WillAppear>
+  <RimCoop.Translations.Page>Страница в Steam</RimCoop.Translations.Page>
+  <RimCoop.ModList.Translations>Переводы…</RimCoop.ModList.Translations>
+  <RimCoop.ModList.ApplyAsk>Изменения не затрагивают моды с кодом, поэтому их можно применить без перезапуска: игра загрузит данные заново, как при смене языка. Это опыт: если что-то выглядит не так, перезапустите игру.</RimCoop.ModList.ApplyAsk>
+  <RimCoop.ModList.ApplyNow>Применить без перезапуска</RimCoop.ModList.ApplyNow>
+  <RimCoop.ModList.ApplyRestart>Перезапустить</RimCoop.ModList.ApplyRestart>
+  <RimCoop.ModList.Restore>Вернуть сборку запуска {0}…</RimCoop.ModList.Restore>
+  <RimCoop.ModList.RestoreNone>Прошлые запуски были с этой же сборкой</RimCoop.ModList.RestoreNone>
+  <RimCoop.ModList.RestoreAsk>Вернуть моды, с которыми игра запускалась {0}? Изменится:</RimCoop.ModList.RestoreAsk>
+  <RimCoop.ModList.LoadAsk>Загрузить список модов? Изменится:</RimCoop.ModList.LoadAsk>
+  <RimCoop.ModList.Missing>Не установлено: {0}</RimCoop.ModList.Missing>
+  <RimCoop.ModList.Chip.Favorite>Избранные {0}</RimCoop.ModList.Chip.Favorite>
+  <RimCoop.ModList.Show.Favorite>Избранные</RimCoop.ModList.Show.Favorite>
+  <RimCoop.ModList.Favorite>В избранное</RimCoop.ModList.Favorite>
+  <RimCoop.ModList.Unfavorite>В избранном</RimCoop.ModList.Unfavorite>
+  <RimCoop.ModList.EditNotes>Теги и заметка…</RimCoop.ModList.EditNotes>
+  <RimCoop.ModList.TagsField>Теги (через запятую). Поиск: тег:название</RimCoop.ModList.TagsField>
+  <RimCoop.ModList.NoteField>Заметка</RimCoop.ModList.NoteField>
+  <RimCoop.ModList.Save>Сохранить</RimCoop.ModList.Save>
+  <RimCoop.ModList.Compact>Компактные строки</RimCoop.ModList.Compact>
+  <RimCoop.ModList.Chip.Duplicates>Дубликаты {0}</RimCoop.ModList.Chip.Duplicates>
+  <RimCoop.ModList.Show.Duplicates>Дубликаты</RimCoop.ModList.Show.Duplicates>
+  <RimCoop.ModList.Field.Dependency>зависимости</RimCoop.ModList.Field.Dependency>
+  <RimCoop.ModList.Field.Tag>теги и заметка</RimCoop.ModList.Field.Tag>
+  <RimCoop.ModList.Tag.Dependency>зависимость</RimCoop.ModList.Tag.Dependency>
+  <RimCoop.ModList.Tag.Tag>тег</RimCoop.ModList.Tag.Tag>
+  <RimCoop.ModList.Modern>Вернуть дизайн RimCoop</RimCoop.ModList.Modern>
+  <RimCoop.ModList.ModernTip>Вернуть тёмное окно RimCoop (дизайн можно выбрать и в настройках мода).</RimCoop.ModList.ModernTip>
+  <RimCoop.ModList.Style.0>Фирменный, прямые углы</RimCoop.ModList.Style.0>
+  <RimCoop.ModList.Style.1>Фирменный, скруглённый</RimCoop.ModList.Style.1>
+  <RimCoop.ModList.Style.2>Классический</RimCoop.ModList.Style.2>
+  <RimCoop.ModList.Style.3>Окно игры без оформления</RimCoop.ModList.Style.3>
+  <RimCoop.Settings.ModStyle>Дизайн окна модов</RimCoop.Settings.ModStyle>
+  <RimCoop.Settings.ModStyleTip>Квадратный: тёмное окно RimCoop с прямыми углами (по умолчанию). Округлый: то же со скруглёнными углами. Ванильный: стандартное окно игры, из него вернуться можно кнопкой в правом нижнем углу окна модов или здесь. Только на вашем экране.</RimCoop.Settings.ModStyleTip>
+  <RimCoop.ModList.Classic>Стандартное окно игры</RimCoop.ModList.Classic>
+  <RimCoop.ModList.MoreActions>Ещё…</RimCoop.ModList.MoreActions>
+  <RimCoop.ModList.EnableOne>Включить</RimCoop.ModList.EnableOne>
+  <RimCoop.ModList.View>Вид</RimCoop.ModList.View>
+  <RimCoop.ModList.Actions>Действия</RimCoop.ModList.Actions>
+  <RimCoop.ModList.NoDescription>У мода нет описания.</RimCoop.ModList.NoDescription>
+  <RimCoop.ModList.Source.Game>Игра</RimCoop.ModList.Source.Game>
+  <RimCoop.ModList.Source.Workshop>Мастерская</RimCoop.ModList.Source.Workshop>
+  <RimCoop.ModList.Source.Local>Локальный</RimCoop.ModList.Source.Local>
+  <RimCoop.ModList.CopyId>Нажмите, чтобы скопировать ID</RimCoop.ModList.CopyId>
+  <RimCoop.ModList.Folder>Папка</RimCoop.ModList.Folder>
+  <RimCoop.ModList.SearchHint>Название, автор, ID, описание</RimCoop.ModList.SearchHint>
+  <RimCoop.ModList.DisableOne>Выключить</RimCoop.ModList.DisableOne>
+  <RimCoop.ModList.Page>Страница мода</RimCoop.ModList.Page>
+  <RimCoop.ModList.UnsubscribeOne>Отписаться</RimCoop.ModList.UnsubscribeOne>
+  <RimCoop.ModList.All>Все {0}</RimCoop.ModList.All>
+  <RimCoop.ModList.Chip.Workshop>Мастерская {0}</RimCoop.ModList.Chip.Workshop>
+  <RimCoop.ModList.Chip.Local>Локальные {0}</RimCoop.ModList.Chip.Local>
+  <RimCoop.ModList.Chip.Problems>С предупреждениями {0}</RimCoop.ModList.Chip.Problems>
+  <RimCoop.ModList.Chip.Recent>Новые {0}</RimCoop.ModList.Chip.Recent>
+  <RimCoop.ModList.Chip.Marked>Отметки RimCoop {0}</RimCoop.ModList.Chip.Marked>
+  <RimCoop.ModList.More>Ещё…</RimCoop.ModList.More>
+  <RimCoop.ModList.MoreOn>Ещё: {0}</RimCoop.ModList.MoreOn>
+  <RimCoop.ModList.OnlyFor>только {0}</RimCoop.ModList.OnlyFor>
+  <RimCoop.ModList.PlaceAfter>Нельзя переместить {0}: его место сразу после {1}.</RimCoop.ModList.PlaceAfter>
+  <RimCoop.ModList.PlaceAfterGame>Нельзя переместить {0}: его место сразу после игры и дополнений.</RimCoop.ModList.PlaceAfterGame>
+  <RimCoop.ModList.PlaceTaken>Нельзя поставить {0} сюда: место сразу после игры и дополнений занято ({1}).</RimCoop.ModList.PlaceTaken>
+  <RimCoop.ModList.Undo>Отменить</RimCoop.ModList.Undo>
+  <RimCoop.ModList.UndoTip>Отменить последнее изменение списка: Ctrl или Cmd + Z. Отписку от мода отменить нельзя.</RimCoop.ModList.UndoTip>
+  <RimCoop.ModList.Redo>Вернуть</RimCoop.ModList.Redo>
+  <RimCoop.ModList.RedoTip>Вернуть отменённое: Ctrl или Cmd + Shift + Z, либо Ctrl + Y.</RimCoop.ModList.RedoTip>
+  <RimCoop.ModList.Changes>Изменения: {0}</RimCoop.ModList.Changes>
+  <RimCoop.ModList.ChangesTip>Что изменится после «Сохранить и закрыть».</RimCoop.ModList.ChangesTip>
+  <RimCoop.ModList.ChangesTitle>Несохранённые изменения</RimCoop.ModList.ChangesTitle>
+  <RimCoop.ModList.ChangesEnabled>Включены ({0})</RimCoop.ModList.ChangesEnabled>
+  <RimCoop.ModList.ChangesDisabled>Выключены ({0})</RimCoop.ModList.ChangesDisabled>
+  <RimCoop.ModList.ChangesMoved>Переставлены ({0})</RimCoop.ModList.ChangesMoved>
+  <RimCoop.ModList.ChangesNone>Изменений нет.</RimCoop.ModList.ChangesNone>
+  <RimCoop.ModList.ChangesRevert>Вернуть всё, как было при открытии</RimCoop.ModList.ChangesRevert>
+  <RimCoop.ModList.SortTip>Порядок выключенных модов. Включённые всегда стоят в порядке загрузки. Во время поиска выше стоят лучшие совпадения.</RimCoop.ModList.SortTip>
+  <RimCoop.ModList.Order.Default>как в игре</RimCoop.ModList.Order.Default>
+  <RimCoop.ModList.Order.Name>по названию</RimCoop.ModList.Order.Name>
+  <RimCoop.ModList.Order.Author>по автору</RimCoop.ModList.Order.Author>
+  <RimCoop.ModList.Order.Added>по добавлению</RimCoop.ModList.Order.Added>
+  <RimCoop.ModList.Order.Updated>по обновлению</RimCoop.ModList.Order.Updated>
+  <RimCoop.ModList.Show.Workshop>Из Мастерской Steam</RimCoop.ModList.Show.Workshop>
+  <RimCoop.ModList.Show.Local>Из папки Mods</RimCoop.ModList.Show.Local>
+  <RimCoop.ModList.Show.Official>Игра и дополнения</RimCoop.ModList.Show.Official>
+  <RimCoop.ModList.Show.Problems>С предупреждениями</RimCoop.ModList.Show.Problems>
+  <RimCoop.ModList.Show.OtherVersion>Не для этой версии игры</RimCoop.ModList.Show.OtherVersion>
+  <RimCoop.ModList.Show.Recent>Добавлены за 7 дней</RimCoop.ModList.Show.Recent>
+  <RimCoop.ModList.Show.WithCode>С кодом (DLL)</RimCoop.ModList.Show.WithCode>
+  <RimCoop.ModList.Show.WithoutCode>Без кода</RimCoop.ModList.Show.WithoutCode>
+  <RimCoop.ModList.Show.Marked>С отметкой RimCoop</RimCoop.ModList.Show.Marked>
+  <RimCoop.ModList.Show.Unmarked>Без отметки RimCoop</RimCoop.ModList.Show.Unmarked>
+  <RimCoop.ModList.PreviewsOn>Превью: вкл</RimCoop.ModList.PreviewsOn>
+  <RimCoop.ModList.PreviewsOff>Превью: выкл</RimCoop.ModList.PreviewsOff>
+  <RimCoop.ModList.SelectDisabled>Все показанные выключенные</RimCoop.ModList.SelectDisabled>
+  <RimCoop.ModList.SelectEnabled>Все показанные включённые</RimCoop.ModList.SelectEnabled>
+  <RimCoop.ModList.SelectNone>Снять выделение</RimCoop.ModList.SelectNone>
+  <RimCoop.ModList.SelectTip>Несколько модов можно выделить и мышью: Ctrl или Cmd — по одному, Shift — подряд.</RimCoop.ModList.SelectTip>
+  <RimCoop.ModList.SearchTip>Ищет по названию, автору, ID и описанию, прощает опечатки и неверную раскладку.\n\nавтор:имя или @имя — только по автору\nназвание:, id:, описание: — только по этому полю\n-слово — скрыть моды с этим словом</RimCoop.ModList.SearchTip>
+  <RimCoop.ModList.Field.Name>название</RimCoop.ModList.Field.Name>
+  <RimCoop.ModList.Field.Author>автор</RimCoop.ModList.Field.Author>
+  <RimCoop.ModList.Field.PackageId>ID мода</RimCoop.ModList.Field.PackageId>
+  <RimCoop.ModList.Field.Description>описание</RimCoop.ModList.Field.Description>
+  <RimCoop.ModList.Tag.Name>название</RimCoop.ModList.Tag.Name>
+  <RimCoop.ModList.Tag.Author>автор</RimCoop.ModList.Tag.Author>
+  <RimCoop.ModList.Tag.PackageId>ID</RimCoop.ModList.Tag.PackageId>
+  <RimCoop.ModList.Tag.Description>описание</RimCoop.ModList.Tag.Description>
+  <RimCoop.ModList.FoundBy>Найдено: {0}</RimCoop.ModList.FoundBy>
+  <RimCoop.ModList.Inexact>≈ — неточное совпадение: опечатка или другая раскладка.</RimCoop.ModList.Inexact>
+  <RimCoop.ModList.Selected>Выбрано модов: {0}</RimCoop.ModList.Selected>
+  <RimCoop.ModList.Enable>Включить ({0})</RimCoop.ModList.Enable>
+  <RimCoop.ModList.EnableDeps>С зависимостями</RimCoop.ModList.EnableDeps>
+  <RimCoop.ModList.EnableDepsTip>Включить выбранные вместе с установленными модами, которые им нужны, и отсортировать список.</RimCoop.ModList.EnableDepsTip>
+  <RimCoop.ModList.Disable>Выключить ({0})</RimCoop.ModList.Disable>
+  <RimCoop.ModList.Unsubscribe>Отписаться ({0})</RimCoop.ModList.Unsubscribe>
+  <RimCoop.ModList.Copy>Скопировать список</RimCoop.ModList.Copy>
+  <RimCoop.ModList.Copied>Скопировано модов: {0}</RimCoop.ModList.Copied>
+  <RimCoop.ModList.Missing>Не установлены нужные моды: {0}</RimCoop.ModList.Missing>
+  <RimCoop.Catalog.Open>Каталог RimCoop</RimCoop.Catalog.Open>
+  <RimCoop.Edit.Setting>Гостям можно менять пешек в Character Editor</RimCoop.Edit.Setting>
+  <RimCoop.Edit.SettingTip>Действует у хоста. Игрок правит копию пешки, игра идёт. После «Готово» игра встаёт на паузу, и изменения переносятся на пешку у всех сразу, без загрузки.</RimCoop.Edit.SettingTip>
+  <RimCoop.Edit.Draft>Черновик</RimCoop.Edit.Draft>
+  <RimCoop.Edit.Changed>Изменено пешек: {0}. В игре пока всё по-старому.</RimCoop.Edit.Changed>
+  <RimCoop.Edit.Done>Готово</RimCoop.Edit.Done>
+  <RimCoop.Edit.Discard>Отменить черновик</RimCoop.Edit.Discard>
+  <RimCoop.Edit.Sent>Черновик отправлен.</RimCoop.Edit.Sent>
+  <RimCoop.Edit.NothingSent>Отправлять нечего или нет связи. Черновик сохранён.</RimCoop.Edit.NothingSent>
+  <RimCoop.Edit.Applied>{0}: изменения пешки {1} применены, игра на паузе.</RimCoop.Edit.Applied>
+  <RimCoop.Edit.TheHost>Хост</RimCoop.Edit.TheHost>
+  <RimCoop.Edit.Skipped>{0}: не перенесено: {1}.</RimCoop.Edit.Skipped>
+  <RimCoop.Edit.NoDraft>Не удалось сделать черновик: {0}. Эту пешку здесь править нельзя.</RimCoop.Edit.NoDraft>
+  <RimCoop.Edit.CustomDefs>Character Editor применяет ваши сохранённые изменения генов, предметов и стадий жизни. Если у игроков они разные, игра разойдётся: сбросьте их в Character Editor или сделайте одинаковыми на всех компьютерах.</RimCoop.Edit.CustomDefs>
+  <RimCoop.Edit.NotInDraft>В черновике это действие отключено.</RimCoop.Edit.NotInDraft>
+  <RimCoop.Edit.BackupSaved>Колония до правки сохранена: {0}</RimCoop.Edit.BackupSaved>
+  <RimCoop.Edit.Refused.Off>{0}: хост запретил гостям править. Черновик сохранён.</RimCoop.Edit.Refused.Off>
+  <RimCoop.Edit.Refused.Busy>{0}: хост занят, попробуйте позже. Черновик сохранён.</RimCoop.Edit.Refused.Busy>
+  <RimCoop.Edit.Refused.Gone>{0}: пешки больше нет или она мертва. Черновик сохранён.</RimCoop.Edit.Refused.Gone>
+  <RimCoop.Edit.Refused.Backup>{0}: не удалось сохранить колонию перед правкой, изменения не применены.</RimCoop.Edit.Refused.Backup>
+  <RimCoop.Edit.Refused.Failed>{0}: при переносе произошла ошибка, часть изменений могла примениться. Черновик сохранён.</RimCoop.Edit.Refused.Failed>
+  <RimCoop.Edit.Part.Name>имя</RimCoop.Edit.Part.Name>
+  <RimCoop.Edit.Part.Age>возраст</RimCoop.Edit.Part.Age>
+  <RimCoop.Edit.Part.Body>пол и телосложение</RimCoop.Edit.Part.Body>
+  <RimCoop.Edit.Part.Look>внешность</RimCoop.Edit.Part.Look>
+  <RimCoop.Edit.Part.Backstory>предыстория</RimCoop.Edit.Part.Backstory>
+  <RimCoop.Edit.Part.Skills>навыки</RimCoop.Edit.Part.Skills>
+  <RimCoop.Edit.Part.Traits>черты</RimCoop.Edit.Part.Traits>
+  <RimCoop.Edit.Part.Health>здоровье</RimCoop.Edit.Part.Health>
+  <RimCoop.Edit.Part.Weapons>оружие</RimCoop.Edit.Part.Weapons>
+  <RimCoop.Edit.Part.Apparel>одежда</RimCoop.Edit.Part.Apparel>
+  <RimCoop.Edit.Part.Items>предметы</RimCoop.Edit.Part.Items>
+  <RimCoop.Edit.Part.Work>приоритеты работ</RimCoop.Edit.Part.Work>
+  <RimCoop.Edit.Part.Needs>потребности</RimCoop.Edit.Part.Needs>
+  <RimCoop.Edit.Part.Abilities>способности</RimCoop.Edit.Part.Abilities>
+  <RimCoop.Edit.Part.Genes>гены</RimCoop.Edit.Part.Genes>
+  <RimCoop.Edit.Part.Faction>фракция и вид пешки</RimCoop.Edit.Part.Faction>
+  <RimCoop.Edit.Part.Title>титул</RimCoop.Edit.Part.Title>
+  <RimCoop.Edit.Part.Thoughts>мысли</RimCoop.Edit.Part.Thoughts>
+  <RimCoop.Edit.Part.Records>записи</RimCoop.Edit.Part.Records>
+  <RimCoop.Edit.Part.Other>прочее</RimCoop.Edit.Part.Other>
+  <RimCoop.NoConnector.Title>Сторонние моды без RimCoop Connector: {0}</RimCoop.NoConnector.Title>
+  <RimCoop.NoConnector.Text>{0} — без коннектора эти моды не поддерживаются, игра может разойтись. Поставьте RimCoop Connector сразу после RimCoop всем игрокам.</RimCoop.NoConnector.Text>
+  <!-- Окна и панели обзора колонии (зоны, счета, политики, исследования, планета, панель лобби). -->
+  <RimCoop.Ui.AllowedAreasNativeMovementRestrictions>Разрешённые зоны — ограничения передвижения</RimCoop.Ui.AllowedAreasNativeMovementRestrictions>
+  <RimCoop.Ui.WorldChangedOrConnectionUnavailable>Мир изменился или соединение недоступно; откройте зоны заново</RimCoop.Ui.WorldChangedOrConnectionUnavailable>
+  <RimCoop.Ui.WaitingForAllowedAreas>Ожидание разрешённых зон…</RimCoop.Ui.WaitingForAllowedAreas>
+  <RimCoop.Ui.CreateArea>Создать зону</RimCoop.Ui.CreateArea>
+  <RimCoop.Ui.HideOverlay>Скрыть наложение</RimCoop.Ui.HideOverlay>
+  <RimCoop.Ui.BuiltIn>(встроенная)</RimCoop.Ui.BuiltIn>
+  <RimCoop.Ui.Rename>Переименовать</RimCoop.Ui.Rename>
+  <RimCoop.Ui.AddCells>Добавить клетки</RimCoop.Ui.AddCells>
+  <RimCoop.Ui.RemoveCells>Убрать клетки</RimCoop.Ui.RemoveCells>
+  <RimCoop.Ui.Invert>Инвертировать</RimCoop.Ui.Invert>
+  <RimCoop.Ui.Clear>Очистить</RimCoop.Ui.Clear>
+  <RimCoop.Ui.Delete>Удалить</RimCoop.Ui.Delete>
+  <RimCoop.Ui.SetRGBColor>Задать цвет RGB</RimCoop.Ui.SetRGBColor>
+  <RimCoop.Ui.CopyCellsFrom>Копировать клетки из…</RimCoop.Ui.CopyCellsFrom>
+  <RimCoop.Ui.AssignmentsFollowTheGameS>Назначения работают по правилам игры. Призванные пешки и некоторые занятия могут игнорировать назначенную зону.</RimCoop.Ui.AssignmentsFollowTheGameS>
+  <RimCoop.Ui.TemporarilyIgnored>временно игнорируется</RimCoop.Ui.TemporarilyIgnored>
+  <RimCoop.Ui.Unrestricted>Без ограничений</RimCoop.Ui.Unrestricted>
+  <RimCoop.Ui.WorldChangedReopenBuild>Мир изменился; откройте строительство заново</RimCoop.Ui.WorldChangedReopenBuild>
+  <RimCoop.Ui.BuildAvailableOnTheHost>Строительство — доступно на хосте</RimCoop.Ui.BuildAvailableOnTheHost>
+  <RimCoop.Ui.ChooseAMaterial>Выберите материал ·</RimCoop.Ui.ChooseAMaterial>
+  <RimCoop.Ui.Choose>Выбрать</RimCoop.Ui.Choose>
+  <RimCoop.Ui.WorldChangedOrColonyEditing>Мир изменился или правка колонии отключена. Откройте настройки заново.</RimCoop.Ui.WorldChangedOrColonyEditing>
+  <RimCoop.Ui.WaitingForBuildingSettings>Ожидание настроек постройки…</RimCoop.Ui.WaitingForBuildingSettings>
+  <RimCoop.Ui.SharedStorage>общее хранилище:</RimCoop.Ui.SharedStorage>
+  <RimCoop.Ui.HostConfirmation>Подтверждение хоста</RimCoop.Ui.HostConfirmation>
+  <RimCoop.Ui.BuildingSettings>Настройки постройки</RimCoop.Ui.BuildingSettings>
+  <RimCoop.Ui.StorageFilters>Фильтры хранения</RimCoop.Ui.StorageFilters>
+  <RimCoop.Ui.Categories>Категории</RimCoop.Ui.Categories>
+  <RimCoop.Ui.RenameGroup>Переименовать группу</RimCoop.Ui.RenameGroup>
+  <RimCoop.Ui.OpenStorageFiltersToConfigure>Откройте «Фильтры хранения», чтобы настроить это хранилище.</RimCoop.Ui.OpenStorageFiltersToConfigure>
+  <RimCoop.Ui.NoSupportedSettingsForThis>У этой постройки нет поддерживаемых настроек.</RimCoop.Ui.NoSupportedSettingsForThis>
+  <RimCoop.Ui.On>Вкл.</RimCoop.Ui.On>
+  <RimCoop.Ui.Off>Выкл.</RimCoop.Ui.Off>
+  <RimCoop.Ui.Apply>Применить</RimCoop.Ui.Apply>
+  <RimCoop.Ui.Priority>Приоритет:</RimCoop.Ui.Priority>
+  <RimCoop.Ui.AllowAll>Разрешить всё</RimCoop.Ui.AllowAll>
+  <RimCoop.Ui.DisallowAll>Запретить всё</RimCoop.Ui.DisallowAll>
+  <RimCoop.Ui.CopySettings>Копировать настройки…</RimCoop.Ui.CopySettings>
+  <RimCoop.Ui.Special>Особое ·</RimCoop.Ui.Special>
+  <RimCoop.Ui.Allowed>Разрешено</RimCoop.Ui.Allowed>
+  <RimCoop.Ui.Forbidden>Запрещено</RimCoop.Ui.Forbidden>
+  <RimCoop.Ui.CategoryControlsChangeItemTypes>Категории меняют типы вещей; особые условия настраиваются отдельно.</RimCoop.Ui.CategoryControlsChangeItemTypes>
+  <RimCoop.Ui.Mixed>Смешано</RimCoop.Ui.Mixed>
+  <RimCoop.Ui.WorldChangedReopenColonyInformation>Мир изменился; откройте сведения о колонии заново.</RimCoop.Ui.WorldChangedReopenColonyInformation>
+  <RimCoop.Ui.WaitingForColonyInformation>Ожидание сведений о колонии…</RimCoop.Ui.WaitingForColonyInformation>
+  <RimCoop.Ui.ColonyInformationHostTick>Сведения о колонии · тик хоста</RimCoop.Ui.ColonyInformationHostTick>
+  <RimCoop.Ui.SomeEntriesOmittedByTransfer>часть записей опущена из-за лимита передачи</RimCoop.Ui.SomeEntriesOmittedByTransfer>
+  <RimCoop.Ui.Resources>Ресурсы</RimCoop.Ui.Resources>
+  <RimCoop.Ui.Messages>Сообщения</RimCoop.Ui.Messages>
+  <RimCoop.Ui.Letters>Письма</RimCoop.Ui.Letters>
+  <RimCoop.Ui.Alerts>Тревоги</RimCoop.Ui.Alerts>
+  <RimCoop.Ui.Threats>Угрозы</RimCoop.Ui.Threats>
+  <RimCoop.Ui.Read>Прочитано</RimCoop.Ui.Read>
+  <RimCoop.Ui.Details>Подробности</RimCoop.Ui.Details>
+  <RimCoop.Ui.Show>Показать</RimCoop.Ui.Show>
+  <RimCoop.Ui.NativeStoredResourceCountsLoose>Количество ресурсов на складах. Вещи вне хранилищ не учитываются.</RimCoop.Ui.NativeStoredResourceCountsLoose>
+  <RimCoop.Ui.WorldChangedReopenDetails>Мир изменился; откройте подробности заново.</RimCoop.Ui.WorldChangedReopenDetails>
+  <RimCoop.Ui.WaitingForObjectInformation>Ожидание сведений об объекте…</RimCoop.Ui.WaitingForObjectInformation>
+  <RimCoop.Ui.TextTruncated>текст обрезан</RimCoop.Ui.TextTruncated>
+  <RimCoop.Ui.DismissLetter>Закрыть письмо</RimCoop.Ui.DismissLetter>
+  <RimCoop.Ui.Colony>Колония</RimCoop.Ui.Colony>
+  <RimCoop.Ui.Paused>Пауза</RimCoop.Ui.Paused>
+  <RimCoop.Ui.Speed>Скорость</RimCoop.Ui.Speed>
+  <RimCoop.Ui.World>Мир</RimCoop.Ui.World>
+  <RimCoop.Ui.Information>Сведения</RimCoop.Ui.Information>
+  <RimCoop.Ui.Connection>Соединение</RimCoop.Ui.Connection>
+  <RimCoop.Ui.Pause>Пауза</RimCoop.Ui.Pause>
+  <RimCoop.Ui.WorkSchedule>Работа и расписание</RimCoop.Ui.WorkSchedule>
+  <RimCoop.Ui.Pawns>Пешки</RimCoop.Ui.Pawns>
+  <RimCoop.Ui.Map>Карта</RimCoop.Ui.Map>
+  <RimCoop.Ui.Build>Строить</RimCoop.Ui.Build>
+  <RimCoop.Ui.Research>Исследовать</RimCoop.Ui.Research>
+  <RimCoop.Ui.Policies>Политики</RimCoop.Ui.Policies>
+  <RimCoop.Ui.PawnPolicies>Политики пешек</RimCoop.Ui.PawnPolicies>
+  <RimCoop.Ui.Areas>Зоны доступа</RimCoop.Ui.Areas>
+  <RimCoop.Ui.Production>Производство</RimCoop.Ui.Production>
+  <RimCoop.Ui.NoProductionTableIsAvailable>На хосте нет доступного верстака</RimCoop.Ui.NoProductionTableIsAvailable>
+  <RimCoop.Ui.Filters>Фильтры</RimCoop.Ui.Filters>
+  <RimCoop.Ui.Layers>Слои</RimCoop.Ui.Layers>
+  <RimCoop.Ui.Inventory>Инвентарь</RimCoop.Ui.Inventory>
+  <RimCoop.Ui.SelectedObject>Выбранный объект</RimCoop.Ui.SelectedObject>
+  <RimCoop.Ui.Focus>Фокус</RimCoop.Ui.Focus>
+  <RimCoop.Ui.Undraft>Отозвать</RimCoop.Ui.Undraft>
+  <RimCoop.Ui.Draft>Призвать</RimCoop.Ui.Draft>
+  <RimCoop.Ui.Settings>Настройки</RimCoop.Ui.Settings>
+  <RimCoop.Ui.Cancel>Отмена</RimCoop.Ui.Cancel>
+  <RimCoop.Ui.Bills>Счета</RimCoop.Ui.Bills>
+  <RimCoop.Ui.ResourcesInStorage>Ресурсы на складах</RimCoop.Ui.ResourcesInStorage>
+  <RimCoop.Ui.Threats_e3a>угрозы</RimCoop.Ui.Threats_e3a>
+  <RimCoop.Ui.ReturnToColony>Вернуться в колонию</RimCoop.Ui.ReturnToColony>
+  <RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>RimCoop — лобби и обзор колонии</RimCoop.Ui.RimCoopMultiplayerLobbyAndColony>
+  <RimCoop.Ui.Address>Адрес</RimCoop.Ui.Address>
+  <RimCoop.Ui.Port>Порт</RimCoop.Ui.Port>
+  <RimCoop.Ui.RoomCode6Digits>Код комнаты (6 цифр)</RimCoop.Ui.RoomCode6Digits>
+  <RimCoop.Ui.HostLobby>Создать лобби</RimCoop.Ui.HostLobby>
+  <RimCoop.Ui.HostColony>Принять игроков</RimCoop.Ui.HostColony>
+  <RimCoop.Ui.Connecting>Подключение…</RimCoop.Ui.Connecting>
+  <RimCoop.Ui.Connect>Подключиться</RimCoop.Ui.Connect>
+  <RimCoop.Ui.Disconnect>Отключиться</RimCoop.Ui.Disconnect>
+  <RimCoop.Ui.NewCode>Новый код</RimCoop.Ui.NewCode>
+  <RimCoop.Ui.AllowPauseSpeed>Разрешить паузу и скорость</RimCoop.Ui.AllowPauseSpeed>
+  <RimCoop.Ui.AllowPawnOrders>Разрешить приказы пешкам</RimCoop.Ui.AllowPawnOrders>
+  <RimCoop.Ui.AllowColonyOrders>Разрешить приказы колонии</RimCoop.Ui.AllowColonyOrders>
+  <RimCoop.Ui.HostCreateALobbyFrom>Хост: создайте лобби в главном меню до того, как открыть «Новая колония» или «Загрузить»; уже загруженную колонию тоже можно открыть для друзей. Гость: оставайтесь в главном меню и подключайтесь по адресу хоста в сети, порту и коду комнаты. Оба: включите одинаковые моды и настройки.</RimCoop.Ui.HostCreateALobbyFrom>
+  <RimCoop.Ui.Tick>Тик</RimCoop.Ui.Tick>
+  <RimCoop.Ui.Map_377>карта</RimCoop.Ui.Map_377>
+  <RimCoop.Ui.Pawns_89c>пешек</RimCoop.Ui.Pawns_89c>
+  <RimCoop.Ui.Speed_92b>скорость</RimCoop.Ui.Speed_92b>
+  <RimCoop.Ui.Assignments>Назначения</RimCoop.Ui.Assignments>
+  <RimCoop.Ui.ColonyInfo>О колонии</RimCoop.Ui.ColonyInfo>
+  <RimCoop.Ui.PawnCoordinatesHealthCurrentJob>Пешка | координаты | здоровье | текущее дело (обновляется дважды в секунду)</RimCoop.Ui.PawnCoordinatesHealthCurrentJob>
+  <RimCoop.Ui.RimCoopPreGameLobby>RimCoop · Лобби перед игрой</RimCoop.Ui.RimCoopPreGameLobby>
+  <RimCoop.Ui.RimCoopConnectedToLobby>RimCoop · Подключение к лобби</RimCoop.Ui.RimCoopConnectedToLobby>
+  <RimCoop.Ui.CloseLobby>Закрыть лобби</RimCoop.Ui.CloseLobby>
+  <RimCoop.Ui.Leave>Выйти</RimCoop.Ui.Leave>
+  <RimCoop.Ui.Players>Игроки:</RimCoop.Ui.Players>
+  <RimCoop.Ui.Address_303>Адрес:</RimCoop.Ui.Address_303>
+  <RimCoop.Ui.Port_448>Порт:</RimCoop.Ui.Port_448>
+  <RimCoop.Ui.Code>Код:</RimCoop.Ui.Code>
+  <RimCoop.Ui.CreateNewColony>Создать новую колонию</RimCoop.Ui.CreateNewColony>
+  <RimCoop.Ui.OrSelectAHostSave>Или выберите сохранение хоста:</RimCoop.Ui.OrSelectAHostSave>
+  <RimCoop.Ui.Selected>выбрано</RimCoop.Ui.Selected>
+  <RimCoop.Ui.LoadSelectedSave>Загрузить выбранное сохранение</RimCoop.Ui.LoadSelectedSave>
+  <RimCoop.Ui.ShareTheAddressPortAnd>Передайте гостям адрес, порт и код.</RimCoop.Ui.ShareTheAddressPortAnd>
+  <RimCoop.Ui.Players_291>игроков</RimCoop.Ui.Players_291>
+  <RimCoop.Ui.Host>Хост:</RimCoop.Ui.Host>
+  <RimCoop.Ui.HostSave>Сохранение хоста:</RimCoop.Ui.HostSave>
+  <RimCoop.Ui.DiscussTheSetupWithThe>Обсудите настройку с хостом</RimCoop.Ui.DiscussTheSetupWithThe>
+  <RimCoop.Ui.Send>Отправить</RimCoop.Ui.Send>
+  <RimCoop.Ui.MapObjectFilters>Фильтры объектов карты</RimCoop.Ui.MapObjectFilters>
+  <RimCoop.Ui.ColonistsAndNeutralPawns>Колонисты и нейтральные пешки</RimCoop.Ui.ColonistsAndNeutralPawns>
+  <RimCoop.Ui.HostilePawnsAndObjects>Враждебные пешки и объекты</RimCoop.Ui.HostilePawnsAndObjects>
+  <RimCoop.Ui.BuildingsAndFurniture>Постройки и мебель</RimCoop.Ui.BuildingsAndFurniture>
+  <RimCoop.Ui.ItemsAndStacks>Вещи и стопки</RimCoop.Ui.ItemsAndStacks>
+  <RimCoop.Ui.PlantsAndTrees>Растения и деревья</RimCoop.Ui.PlantsAndTrees>
+  <RimCoop.Ui.BlueprintsAndFrames>Чертежи и каркасы</RimCoop.Ui.BlueprintsAndFrames>
+  <RimCoop.Ui.OtherObjects>Прочие объекты</RimCoop.Ui.OtherObjects>
+  <RimCoop.Ui.ShowAll>Показать всё</RimCoop.Ui.ShowAll>
+  <RimCoop.Ui.HideProps>Скрыть декор</RimCoop.Ui.HideProps>
+  <RimCoop.Ui.MapLayers>Слои карты</RimCoop.Ui.MapLayers>
+  <RimCoop.Ui.TerrainTextures>Текстуры местности</RimCoop.Ui.TerrainTextures>
+  <RimCoop.Ui.RoofOverlays>Наложение крыш</RimCoop.Ui.RoofOverlays>
+  <RimCoop.Ui.StockpileAndGrowingZones>Зоны хранения и выращивания</RimCoop.Ui.StockpileAndGrowingZones>
+  <RimCoop.Ui.WorkDesignationsAndForbiddenMarks>Отметки работ и запретов</RimCoop.Ui.WorkDesignationsAndForbiddenMarks>
+  <RimCoop.Ui.CellGrid>Сетка клеток</RimCoop.Ui.CellGrid>
+  <RimCoop.Ui.PawnNames>Имена пешек</RimCoop.Ui.PawnNames>
+  <RimCoop.Ui.WorkMarkKey>Обозначения отметок работ</RimCoop.Ui.WorkMarkKey>
+  <RimCoop.Ui.UUninstallBlueStockpileGreen>U = демонтаж · синий = зона хранения · зелёный = зона выращивания</RimCoop.Ui.UUninstallBlueStockpileGreen>
+  <RimCoop.Ui.OverviewMapMarkers>Метки на обзорной карте</RimCoop.Ui.OverviewMapMarkers>
+  <RimCoop.Ui.HostilePawnsAndThreats>Враждебные пешки и угрозы</RimCoop.Ui.HostilePawnsAndThreats>
+  <RimCoop.Ui.Blueprints>Чертежи</RimCoop.Ui.Blueprints>
+  <RimCoop.Ui.CurrentViewRectangle>Текущая область обзора</RimCoop.Ui.CurrentViewRectangle>
+  <RimCoop.Ui.InCoOpThisItem>В кооперативе этот фильтр вещей пока не синхронизируется, поэтому изменить его здесь нельзя.</RimCoop.Ui.InCoOpThisItem>
+  <RimCoop.Ui.WaitingForCompleteMapSnapshot>Ожидание полного снимка карты…</RimCoop.Ui.WaitingForCompleteMapSnapshot>
+  <RimCoop.Ui.Drafted>Призван</RimCoop.Ui.Drafted>
+  <RimCoop.Ui.Undrafted>Не призван</RimCoop.Ui.Undrafted>
+  <RimCoop.Ui.RetryLast>Повторить</RimCoop.Ui.RetryLast>
+  <RimCoop.Ui.Target>Цель…</RimCoop.Ui.Target>
+  <RimCoop.Ui.Attack>Атаковать</RimCoop.Ui.Attack>
+  <RimCoop.Ui.Stop>Стоп</RimCoop.Ui.Stop>
+  <RimCoop.Ui.SelectAColonistDraftRight>Выберите колониста · Призовите · ПКМ по месту назначения</RimCoop.Ui.SelectAColonistDraftRight>
+  <RimCoop.Ui.InventoryCare>Инвентарь / уход</RimCoop.Ui.InventoryCare>
+  <RimCoop.Ui.ChooseTarget>Выберите цель…</RimCoop.Ui.ChooseTarget>
+  <RimCoop.Ui.Interact>Взаимодействовать</RimCoop.Ui.Interact>
+  <RimCoop.Ui.Select>Выбрать</RimCoop.Ui.Select>
+  <RimCoop.Ui.Orders>Приказы</RimCoop.Ui.Orders>
+  <RimCoop.Ui.Zones>Зоны</RimCoop.Ui.Zones>
+  <RimCoop.Ui.Rotate>Повернуть</RimCoop.Ui.Rotate>
+  <RimCoop.Ui.CancelBuild>Отменить строительство</RimCoop.Ui.CancelBuild>
+  <RimCoop.Ui.ClickACell>щёлкните клетку</RimCoop.Ui.ClickACell>
+  <RimCoop.Ui.ChooseSecondCorner>выберите второй угол</RimCoop.Ui.ChooseSecondCorner>
+  <RimCoop.Ui.ChooseFirstCorner>выберите первый угол</RimCoop.Ui.ChooseFirstCorner>
+  <RimCoop.Ui.Area>зона —</RimCoop.Ui.Area>
+  <RimCoop.Ui.Mode>Режим:</RimCoop.Ui.Mode>
+  <RimCoop.Ui.Auto>авто</RimCoop.Ui.Auto>
+  <RimCoop.Ui.Melee>ближний бой</RimCoop.Ui.Melee>
+  <RimCoop.Ui.Ranged>дальний бой</RimCoop.Ui.Ranged>
+  <RimCoop.Ui.FitMap>Вписать карту</RimCoop.Ui.FitMap>
+  <RimCoop.Ui.Cell>Клетка</RimCoop.Ui.Cell>
+  <RimCoop.Ui.Fogged>туман</RimCoop.Ui.Fogged>
+  <RimCoop.Ui.Roof>крыша</RimCoop.Ui.Roof>
+  <RimCoop.Ui.Mine>шахта</RimCoop.Ui.Mine>
+  <RimCoop.Ui.Growing>зона выращивания</RimCoop.Ui.Growing>
+  <RimCoop.Ui.Stockpile>зона хранения</RimCoop.Ui.Stockpile>
+  <RimCoop.Ui.OverviewClickToFocus>Обзор · щёлкните, чтобы перейти</RimCoop.Ui.OverviewClickToFocus>
+  <RimCoop.Ui.WorldChangedOrPawnOrders>Мир изменился или приказы пешкам отключены. Откройте окно заново.</RimCoop.Ui.WorldChangedOrPawnOrders>
+  <RimCoop.Ui.Pawn>Пешка</RimCoop.Ui.Pawn>
+  <RimCoop.Ui.InventoryAndCare>инвентарь и уход</RimCoop.Ui.InventoryAndCare>
+  <RimCoop.Ui.GearInventory>Снаряжение и инвентарь</RimCoop.Ui.GearInventory>
+  <RimCoop.Ui.FoodHealth>Еда и здоровье</RimCoop.Ui.FoodHealth>
+  <RimCoop.Ui.Interactions>Взаимодействия</RimCoop.Ui.Interactions>
+  <RimCoop.Ui.Operations>Операции</RimCoop.Ui.Operations>
+  <RimCoop.Ui.WaitingForHost>Ожидание хоста…</RimCoop.Ui.WaitingForHost>
+  <RimCoop.Ui.CarriedMass>Масса груза:</RimCoop.Ui.CarriedMass>
+  <RimCoop.Ui.Equipment>Снаряжение ·</RimCoop.Ui.Equipment>
+  <RimCoop.Ui.Apparel>Одежда ·</RimCoop.Ui.Apparel>
+  <RimCoop.Ui.Inventory_ce6>Инвентарь ·</RimCoop.Ui.Inventory_ce6>
+  <RimCoop.Ui.Locked>заблокировано</RimCoop.Ui.Locked>
+  <RimCoop.Ui.Forced>принудительно</RimCoop.Ui.Forced>
+  <RimCoop.Ui.Unforce>Снять принуждение</RimCoop.Ui.Unforce>
+  <RimCoop.Ui.Consume>Употребить</RimCoop.Ui.Consume>
+  <RimCoop.Ui.Remove>Снять</RimCoop.Ui.Remove>
+  <RimCoop.Ui.Drop>Бросить</RimCoop.Ui.Drop>
+  <RimCoop.Ui.Food>Еда:</RimCoop.Ui.Food>
+  <RimCoop.Ui.Rest>Отдых:</RimCoop.Ui.Rest>
+  <RimCoop.Ui.Job>Дело:</RimCoop.Ui.Job>
+  <RimCoop.Ui.NoVisibleHealthConditions>Видимых проблем со здоровьем нет</RimCoop.Ui.NoVisibleHealthConditions>
+  <RimCoop.Ui.ClearMenu>Очистить меню</RimCoop.Ui.ClearMenu>
+  <RimCoop.Ui.ChooseAnItemOrPatient>Выберите вещь или пациента; доступные действия предоставляет хост.</RimCoop.Ui.ChooseAnItemOrPatient>
+  <RimCoop.Ui.AddNativeMedicalOperation>Добавить медицинскую операцию</RimCoop.Ui.AddNativeMedicalOperation>
+  <RimCoop.Ui.Suspended>приостановлено</RimCoop.Ui.Suspended>
+  <RimCoop.Ui.Resume>Продолжить</RimCoop.Ui.Resume>
+  <RimCoop.Ui.Suspend>Приостановить</RimCoop.Ui.Suspend>
+  <RimCoop.Ui.ConfirmationClosedOrWorldChanged>Окно подтверждения закрыто или мир изменился.</RimCoop.Ui.ConfirmationClosedOrWorldChanged>
+  <RimCoop.Ui.Amount>Количество (</RimCoop.Ui.Amount>
+  <RimCoop.Ui.WorldChangedOrPawnOrders_472>Мир изменился или приказы пешкам отключены.</RimCoop.Ui.WorldChangedOrPawnOrders_472>
+  <RimCoop.Ui.NativeItemPatientActions>Действия с вещью или пациентом</RimCoop.Ui.NativeItemPatientActions>
+  <RimCoop.Ui.Refresh>Обновить</RimCoop.Ui.Refresh>
+  <RimCoop.Ui.MenuExpiredRefreshToUse>Меню устарело. Обновите его, чтобы увидеть актуальные действия.</RimCoop.Ui.MenuExpiredRefreshToUse>
+  <RimCoop.Ui.NoNativeActionsAvailableFor>Для этой пешки и цели действий нет.</RimCoop.Ui.NoNativeActionsAvailableFor>
+  <RimCoop.Ui.Unavailable>Недоступно</RimCoop.Ui.Unavailable>
+  <RimCoop.Ui.Waiting>Ожидание…</RimCoop.Ui.Waiting>
+  <RimCoop.Ui.PawnPoliciesNativeColonySettings>Политики пешек — настройки колонии</RimCoop.Ui.PawnPoliciesNativeColonySettings>
+  <RimCoop.Ui.WorldChangedOrPawnControl>Мир изменился или управление пешками недоступно; откройте политики заново</RimCoop.Ui.WorldChangedOrPawnControl>
+  <RimCoop.Ui.WaitingForPawnPolicies>Ожидание политик пешек…</RimCoop.Ui.WaitingForPawnPolicies>
+  <RimCoop.Ui.EditPolicies>Изменить политики</RimCoop.Ui.EditPolicies>
+  <RimCoop.Ui.Food_35b>Еда</RimCoop.Ui.Food_35b>
+  <RimCoop.Ui.Apparel_634>Одежда</RimCoop.Ui.Apparel_634>
+  <RimCoop.Ui.Drugs>Препараты</RimCoop.Ui.Drugs>
+  <RimCoop.Ui.MedicalCare>Медпомощь</RimCoop.Ui.MedicalCare>
+  <RimCoop.Ui.SelfTend>Самолечение</RimCoop.Ui.SelfTend>
+  <RimCoop.Ui.HostileResponse>Реакция на врагов</RimCoop.Ui.HostileResponse>
+  <RimCoop.Ui.ForcedApparel>Обязательная одежда</RimCoop.Ui.ForcedApparel>
+  <RimCoop.Ui.Unlock>Разблокировать (</RimCoop.Ui.Unlock>
+  <RimCoop.Ui.ClickAPawnForInventory>Щёлкните пешку, чтобы открыть инвентарь и медицинские операции. Для правки политик нужно разрешение колонии.</RimCoop.Ui.ClickAPawnForInventory>
+  <RimCoop.Ui.WorldMapIndependentColonyView>Карта мира · независимый обзор колонии · общая симуляция хоста</RimCoop.Ui.WorldMapIndependentColonyView>
+  <RimCoop.Ui.FormCaravan>Собрать караван</RimCoop.Ui.FormCaravan>
+  <RimCoop.Ui.AttachTrade>Подключить торговлю</RimCoop.Ui.AttachTrade>
+  <RimCoop.Ui.WaitingForWorldDataFrom>Ожидание данных мира от хоста…</RimCoop.Ui.WaitingForWorldDataFrom>
+  <RimCoop.Ui.ColonyMaps>Карты колонии</RimCoop.Ui.ColonyMaps>
+  <RimCoop.Ui.GeneratingWorldAtlas>Создаётся атлас мира…</RimCoop.Ui.GeneratingWorldAtlas>
+  <RimCoop.Ui.CaravansAndWorldSites>Караваны и объекты мира</RimCoop.Ui.CaravansAndWorldSites>
+  <RimCoop.Ui.Selected_9a9>Выбрано</RimCoop.Ui.Selected_9a9>
+  <RimCoop.Ui.Caravan>Караван</RimCoop.Ui.Caravan>
+  <RimCoop.Ui.Travel>Путь</RimCoop.Ui.Travel>
+  <RimCoop.Ui.CaravanActions>Действия каравана</RimCoop.Ui.CaravanActions>
+  <RimCoop.Ui.Destination>Цель</RimCoop.Ui.Destination>
+  <RimCoop.Ui.SetDestination>Задать цель</RimCoop.Ui.SetDestination>
+  <RimCoop.Ui.Quests>Задания</RimCoop.Ui.Quests>
+  <RimCoop.Ui.SetCaravanRoute>Задать маршрут каравана</RimCoop.Ui.SetCaravanRoute>
+  <RimCoop.Ui.CreateCaravan>Создать караван</RimCoop.Ui.CreateCaravan>
+  <RimCoop.Ui.CompleteTrade>Завершить торговлю</RimCoop.Ui.CompleteTrade>
+  <RimCoop.Ui.ChooseAQuestStartCaravan>Выберите задание, начните сбор каравана или подключите идущую торговлю, чтобы изменить её здесь.</RimCoop.Ui.ChooseAQuestStartCaravan>
+  <RimCoop.Ui.WorldListCapped>список мира сокращён</RimCoop.Ui.WorldListCapped>
+  <RimCoop.Ui.ColonyPolicyEditor>Редактор политик колонии</RimCoop.Ui.ColonyPolicyEditor>
+  <RimCoop.Ui.WorldChangedOrColonyEditing_c40>Мир изменился или правка колонии отключена. Откройте политики заново.</RimCoop.Ui.WorldChangedOrColonyEditing_c40>
+  <RimCoop.Ui.WaitingForPolicyCatalogue>Ожидание списка политик…</RimCoop.Ui.WaitingForPolicyCatalogue>
+  <RimCoop.Ui.SelectPolicy>Выбор политики</RimCoop.Ui.SelectPolicy>
+  <RimCoop.Ui.Food_154>Еда ·</RimCoop.Ui.Food_154>
+  <RimCoop.Ui.Drugs_940>Препараты ·</RimCoop.Ui.Drugs_940>
+  <RimCoop.Ui.New>Новая</RimCoop.Ui.New>
+  <RimCoop.Ui.FoodPolicy>Политика питания</RimCoop.Ui.FoodPolicy>
+  <RimCoop.Ui.ApparelPolicy>Политика одежды</RimCoop.Ui.ApparelPolicy>
+  <RimCoop.Ui.DrugPolicy>Политика препаратов</RimCoop.Ui.DrugPolicy>
+  <RimCoop.Ui.CreatingNativePolicy>Создаётся политика…</RimCoop.Ui.CreatingNativePolicy>
+  <RimCoop.Ui.ChooseAPolicyToEdit>Выберите политику для правки.</RimCoop.Ui.ChooseAPolicyToEdit>
+  <RimCoop.Ui.DefaultPolicy>Политика по умолчанию</RimCoop.Ui.DefaultPolicy>
+  <RimCoop.Ui.MakeDefault>Сделать основной</RimCoop.Ui.MakeDefault>
+  <RimCoop.Ui.CopyFrom>Копировать из…</RimCoop.Ui.CopyFrom>
+  <RimCoop.Ui.HitPoints>Прочность, %</RimCoop.Ui.HitPoints>
+  <RimCoop.Ui.Quality06>Качество 0–6</RimCoop.Ui.Quality06>
+  <RimCoop.Ui.Editing>правка</RimCoop.Ui.Editing>
+  <RimCoop.Ui.ForAddiction>При зависимости</RimCoop.Ui.ForAddiction>
+  <RimCoop.Ui.ForRecreation>Для отдыха</RimCoop.Ui.ForRecreation>
+  <RimCoop.Ui.Scheduled>По расписанию</RimCoop.Ui.Scheduled>
+  <RimCoop.Ui.On_db3>вкл.</RimCoop.Ui.On_db3>
+  <RimCoop.Ui.Off_da7>выкл.</RimCoop.Ui.Off_da7>
+  <RimCoop.Ui.Current>сейчас</RimCoop.Ui.Current>
+  <RimCoop.Ui.AllStorage>Все хранилища</RimCoop.Ui.AllStorage>
+  <RimCoop.Ui.DropOnFloor>Бросить на пол</RimCoop.Ui.DropOnFloor>
+  <RimCoop.Ui.BestStockpile>Лучшая зона хранения</RimCoop.Ui.BestStockpile>
+  <RimCoop.Ui.CountProductsIn>Считать продукты в:</RimCoop.Ui.CountProductsIn>
+  <RimCoop.Ui.DeliverProductsTo>Доставлять продукты в:</RimCoop.Ui.DeliverProductsTo>
+  <RimCoop.Ui.ProductionSettingsHostConfirmed>Настройки производства — подтверждены хостом</RimCoop.Ui.ProductionSettingsHostConfirmed>
+  <RimCoop.Ui.WorldChangedOrColonyControl>Мир изменился или управление колонией недоступно</RimCoop.Ui.WorldChangedOrColonyControl>
+  <RimCoop.Ui.BillNoLongerExists>Этого счёта больше нет</RimCoop.Ui.BillNoLongerExists>
+  <RimCoop.Ui.CopyBill>Копировать счёт</RimCoop.Ui.CopyBill>
+  <RimCoop.Ui.Worker>Исполнитель:</RimCoop.Ui.Worker>
+  <RimCoop.Ui.State>Состояние:</RimCoop.Ui.State>
+  <RimCoop.Ui.WorkerProduction>Производство по исполнителю</RimCoop.Ui.WorkerProduction>
+  <RimCoop.Ui.WorkerGroup>Группа исполнителей:</RimCoop.Ui.WorkerGroup>
+  <RimCoop.Ui.AnyMechanitor>Любой механитор</RimCoop.Ui.AnyMechanitor>
+  <RimCoop.Ui.Anyone>Любой</RimCoop.Ui.Anyone>
+  <RimCoop.Ui.SlavesOnly>Только рабы</RimCoop.Ui.SlavesOnly>
+  <RimCoop.Ui.MechsOnly>Только механоиды</RimCoop.Ui.MechsOnly>
+  <RimCoop.Ui.NonMechsOnly>Только не механоиды</RimCoop.Ui.NonMechsOnly>
+  <RimCoop.Ui.CountedProducts>Учитываемые продукты:</RimCoop.Ui.CountedProducts>
+  <RimCoop.Ui.ThresholdPause>пауза по порогу</RimCoop.Ui.ThresholdPause>
+  <RimCoop.Ui.PauseAtTarget>Пауза при цели:</RimCoop.Ui.PauseAtTarget>
+  <RimCoop.Ui.ResumeBelowTargetWhenInventory>Возобновить, когда запас упадёт до</RimCoop.Ui.ResumeBelowTargetWhenInventory>
+  <RimCoop.Ui.IncludeEquipped>Учитывать надетое:</RimCoop.Ui.IncludeEquipped>
+  <RimCoop.Ui.IncludeTainted>Учитывать испорченное:</RimCoop.Ui.IncludeTainted>
+  <RimCoop.Ui.CountOnlyAllowedMaterials>Считать только разрешённые материалы:</RimCoop.Ui.CountOnlyAllowedMaterials>
+  <RimCoop.Ui.Quality0Awful1Poor>Качество: 0 ужасное · 1 плохое · 2 обычное · 3 хорошее · 4 отличное · 5 шедевральное · 6 легендарное</RimCoop.Ui.Quality0Awful1Poor>
+  <RimCoop.Ui.SpecialIngredientFilters>Особые фильтры ингредиентов</RimCoop.Ui.SpecialIngredientFilters>
+  <RimCoop.Ui.BillIngredientsFixedIngredientsRemain>Ингредиенты счёта — заданные ингредиенты остаются обязательными</RimCoop.Ui.BillIngredientsFixedIngredientsRemain>
+  <RimCoop.Ui.ClearOptional>Очистить необязательные</RimCoop.Ui.ClearOptional>
+  <RimCoop.Ui.RecipeDefaults>По умолчанию для рецепта</RimCoop.Ui.RecipeDefaults>
+  <RimCoop.Ui.ProductionBillsHostQueue>Производство — очередь хоста</RimCoop.Ui.ProductionBillsHostQueue>
+  <RimCoop.Ui.WorldChangedOrColonyControl_2d0>Мир изменился или управление колонией недоступно; откройте счета заново</RimCoop.Ui.WorldChangedOrColonyControl_2d0>
+  <RimCoop.Ui.WaitingForWorkTableOr>Ожидание верстака или верстак убран</RimCoop.Ui.WaitingForWorkTableOr>
+  <RimCoop.Ui.Operational>Работает</RimCoop.Ui.Operational>
+  <RimCoop.Ui.NeedsPowerFuelOrRepair>Нужна энергия, топливо или ремонт</RimCoop.Ui.NeedsPowerFuelOrRepair>
+  <RimCoop.Ui.Bills_7e2>счетов</RimCoop.Ui.Bills_7e2>
+  <RimCoop.Ui.AddRecipe>Добавить рецепт</RimCoop.Ui.AddRecipe>
+  <RimCoop.Ui.Suspended_e5e>Приостановлено ·</RimCoop.Ui.Suspended_e5e>
+  <RimCoop.Ui.Forever>Бесконечно</RimCoop.Ui.Forever>
+  <RimCoop.Ui.Until>До</RimCoop.Ui.Until>
+  <RimCoop.Ui.Remaining>Осталось</RimCoop.Ui.Remaining>
+  <RimCoop.Ui.SelectABillToChange>Выберите счёт, чтобы изменить настройки</RimCoop.Ui.SelectABillToChange>
+  <RimCoop.Ui.Quantity>Количество</RimCoop.Ui.Quantity>
+  <RimCoop.Ui.DoCount>Сделать</RimCoop.Ui.DoCount>
+  <RimCoop.Ui.UntilTarget>До цели</RimCoop.Ui.UntilTarget>
+  <RimCoop.Ui.Ingredients>Ингредиенты</RimCoop.Ui.Ingredients>
+  <RimCoop.Ui.SetRadius>Задать радиус</RimCoop.Ui.SetRadius>
+  <RimCoop.Ui.SkillRange>Диапазон навыка</RimCoop.Ui.SkillRange>
+  <RimCoop.Ui.SetSkills>Задать навыки</RimCoop.Ui.SetSkills>
+  <RimCoop.Ui.IngredientFilter>Фильтр ингредиентов</RimCoop.Ui.IngredientFilter>
+  <RimCoop.Ui.MoreSettings>Ещё настройки</RimCoop.Ui.MoreSettings>
+  <RimCoop.Ui.ResearchHostSimulation>Исследования — симуляция хоста</RimCoop.Ui.ResearchHostSimulation>
+  <RimCoop.Ui.WorldChangedReopenResearch>Мир изменился; откройте исследования заново</RimCoop.Ui.WorldChangedReopenResearch>
+  <RimCoop.Ui.WaitingForResearch>Ожидание данных об исследованиях…</RimCoop.Ui.WaitingForResearch>
+  <RimCoop.Ui.HostHasNotAllowedColony>Хост не разрешил приказы колонии</RimCoop.Ui.HostHasNotAllowedColony>
+  <RimCoop.Ui.Completed>Завершено (</RimCoop.Ui.Completed>
+  <RimCoop.Ui.Continue>Продолжить —</RimCoop.Ui.Continue>
+  <RimCoop.Ui.Active>Текущее:</RimCoop.Ui.Active>
+  <RimCoop.Ui.None>Нет</RimCoop.Ui.None>
+  <RimCoop.Ui.AllCategories>Все категории</RimCoop.Ui.AllCategories>
+  <RimCoop.Ui.ShowCompleted>Показывать завершённые</RimCoop.Ui.ShowCompleted>
+  <RimCoop.Ui.ColonyAssignmentsConfirmedByThe>Назначения колонии — подтверждены хостом</RimCoop.Ui.ColonyAssignmentsConfirmedByThe>
+  <RimCoop.Ui.WorldChangedReopenAssignments>Мир изменился; откройте назначения заново</RimCoop.Ui.WorldChangedReopenAssignments>
+  <RimCoop.Ui.WaitingForAssignments>Ожидание назначений…</RimCoop.Ui.WaitingForAssignments>
+  <RimCoop.Ui.HostHasNotAllowedPawn>Хост не разрешил приказы пешкам</RimCoop.Ui.HostHasNotAllowedPawn>
+  <RimCoop.Ui.Work>Работа</RimCoop.Ui.Work>
+  <RimCoop.Ui.Schedule>Расписание</RimCoop.Ui.Schedule>
+  <RimCoop.Ui.ManualPriorities>Ручные приоритеты:</RimCoop.Ui.ManualPriorities>
+  <RimCoop.Ui.1First4LastOff>1 — первым · 4 — последним · «Выкл.» отключает работу</RimCoop.Ui.1First4LastOff>
+  <RimCoop.Ui.ClickToEnableOrDisable>Щёлкните, чтобы включить или отключить работу</RimCoop.Ui.ClickToEnableOrDisable>
+  <RimCoop.Ui.Assign>Назначить:</RimCoop.Ui.Assign>
+  <RimCoop.Ui.SelectAnAssignmentThenAn>Выберите назначение, затем час или «Весь день»</RimCoop.Ui.SelectAnAssignmentThenAn>
+  <RimCoop.Ui.Colonist>Колонист</RimCoop.Ui.Colonist>
+  <RimCoop.Ui.AllDay>Весь день</RimCoop.Ui.AllDay>
+  <RimCoop.Ui.Copy>Копировать</RimCoop.Ui.Copy>
+  <RimCoop.Ui.Paste>Вставить</RimCoop.Ui.Paste>
+  <RimCoop.Ui.First>первым</RimCoop.Ui.First>
+  <RimCoop.Ui.Last>последним</RimCoop.Ui.Last>
+  <RimCoop.Ui.Enabled>включено</RimCoop.Ui.Enabled>
+  <RimCoop.Ui.WorldChangedReopenZones>Мир изменился; откройте зоны заново</RimCoop.Ui.WorldChangedReopenZones>
+  <RimCoop.Ui.ZonesTwoClicksChooseOpposite>Зоны — два щелчка задают противоположные углы (не более 4096 клеток)</RimCoop.Ui.ZonesTwoClicksChooseOpposite>
+  <RimCoop.Ui.NewStockpile>Новая зона хранения</RimCoop.Ui.NewStockpile>
+  <RimCoop.Ui.NewGrowingZone>Новая зона выращивания</RimCoop.Ui.NewGrowingZone>
+  <RimCoop.Ui.Crop>Культура</RimCoop.Ui.Crop>
+  <RimCoop.Ui.SelectAZoneToEdit>Выберите зону, чтобы изменить её подтверждённые настройки</RimCoop.Ui.SelectAZoneToEdit>
+  <RimCoop.Ui.Expand>Расширить</RimCoop.Ui.Expand>
+  <RimCoop.Ui.Shrink>Сузить</RimCoop.Ui.Shrink>
+  <RimCoop.Ui.DeleteZone>Удалить зону</RimCoop.Ui.DeleteZone>
+  <RimCoop.Ui.Sowing>Посев:</RimCoop.Ui.Sowing>
+  <RimCoop.Ui.Allowed_c3d>разрешено</RimCoop.Ui.Allowed_c3d>
+  <RimCoop.Ui.Harvest>Сбор урожая:</RimCoop.Ui.Harvest>
+  <RimCoop.Ui.Next>(далее)</RimCoop.Ui.Next>
+  <RimCoop.Ui.ClearFilter>Очистить фильтр</RimCoop.Ui.ClearFilter>
+  <RimCoop.Ui.AdvancedStorage>Расширенные настройки хранения…</RimCoop.Ui.AdvancedStorage>
+  <RimCoop.Ui.Quality>Качество</RimCoop.Ui.Quality>
+  <RimCoop.Ui.Min>Мин.:</RimCoop.Ui.Min>
+  <RimCoop.Ui.Max>Макс.:</RimCoop.Ui.Max>
+  <RimCoop.Ui.ApplyRange>Применить диапазон</RimCoop.Ui.ApplyRange>
+  <RimCoop.Ui.Current_198>Сейчас:</RimCoop.Ui.Current_198>
+  <RimCoop.Ui.PlantType>Вид растения</RimCoop.Ui.PlantType>
+  <RimCoop.Ui.ItemFilter>Фильтр вещей</RimCoop.Ui.ItemFilter>
+  <RimCoop.Ui.DeletePolicyConfirm>Удалить политику «{0}»? Правила игры не позволяют удалить политику, пока она назначена.</RimCoop.Ui.DeletePolicyConfirm>
+  <RimCoop.Ui.MedicalOperationLimitReached>Достигнут предел медицинских операций</RimCoop.Ui.MedicalOperationLimitReached>
+  <RimCoop.Ui.NoCare>Без ухода</RimCoop.Ui.NoCare>
+  <RimCoop.Ui.NoMedicine>Без лекарств</RimCoop.Ui.NoMedicine>
+  <RimCoop.Ui.HerbalOrWorse>Травяные или хуже</RimCoop.Ui.HerbalOrWorse>
+  <RimCoop.Ui.NormalOrWorse>Обычные или хуже</RimCoop.Ui.NormalOrWorse>
+  <RimCoop.Ui.BestAvailable>Лучшие из доступных</RimCoop.Ui.BestAvailable>
+  <RimCoop.Ui.Ignore>Игнорировать</RimCoop.Ui.Ignore>
+  <RimCoop.Ui.Flee>Бежать</RimCoop.Ui.Flee>
+  <RimCoop.Ui.CountProductHp>Учитывать прочность продукта, %</RimCoop.Ui.CountProductHp>
+  <RimCoop.Ui.CountProductQuality>Учитывать качество продукта (0–6)</RimCoop.Ui.CountProductQuality>
+  <RimCoop.Ui.IngredientHp>Прочность ингредиента, %</RimCoop.Ui.IngredientHp>
+  <RimCoop.Ui.IngredientQuality>Качество ингредиента (0–6)</RimCoop.Ui.IngredientQuality>
+  <RimCoop.Ui.CarryInInventory>Носить в инвентаре (0–{0})</RimCoop.Ui.CarryInInventory>
+  <RimCoop.Ui.EveryNDays>Раз в N дней (0.1–25)</RimCoop.Ui.EveryNDays>
+  <RimCoop.Ui.OnlyBelowMood>Только при настроении ниже, %</RimCoop.Ui.OnlyBelowMood>
+  <RimCoop.Ui.OnlyBelowRecreation>Только при отдыхе ниже, %</RimCoop.Ui.OnlyBelowRecreation>
+  <RimCoop.Connect.Ended>Соединение с хостом закрыто</RimCoop.Connect.Ended>
+  <RimCoop.Connect.CopySaved>Ваша копия колонии сохранена: «{0}».</RimCoop.Connect.CopySaved>
+  <RimCoop.Squad.Open>Отряды</RimCoop.Squad.Open>
+  <RimCoop.Squad.Title>Отряды колонии</RimCoop.Squad.Title>
+  <RimCoop.Squad.Players>Игроки</RimCoop.Squad.Players>
+  <RimCoop.Squad.Colonists>Колонисты</RimCoop.Squad.Colonists>
+  <RimCoop.Squad.None>без отряда</RimCoop.Squad.None>
+  <RimCoop.Squad.NotYours>{0}: {1}, приказ не выполнен</RimCoop.Squad.NotYours>
+  <RimCoop.Squad.MayNotAssign>Это изменить может только хост</RimCoop.Squad.MayNotAssign>
+  <RimCoop.Squad.ChatMark>[отряду] {0}</RimCoop.Squad.ChatMark>
+  <RimCoop.Squad.Color1>Синие</RimCoop.Squad.Color1>
+  <RimCoop.Squad.Color2>Красные</RimCoop.Squad.Color2>
+  <RimCoop.Squad.Color3>Зелёные</RimCoop.Squad.Color3>
+  <RimCoop.Squad.Color4>Жёлтые</RimCoop.Squad.Color4>
+  <RimCoop.Squad.You>Вы в отряде «{0}»</RimCoop.Squad.You>
+  <RimCoop.Squad.YouNone>Вы пока без отряда</RimCoop.Squad.YouNone>
+  <RimCoop.Squad.HintHost>Нажмите цветной круг, чтобы поставить игрока или колониста в отряд. Колонистов можно выделить на карте и перевести сразу всех. Колонист без отряда слушается всех.</RimCoop.Squad.HintHost>
+  <RimCoop.Squad.HintGuest>Игроков по отрядам расставляет хост. Вы берёте свободных колонистов себе, отдаёте своих или отпускаете. Сообщение в чате с «/о » видит только ваш отряд.</RimCoop.Squad.HintGuest>
+  <RimCoop.Squad.Selected>Выделено на карте: {0}</RimCoop.Squad.Selected>
+  <RimCoop.Squad.Empty>нет игроков</RimCoop.Squad.Empty>
+  <RimCoop.Squad.Count>колонистов: {0}</RimCoop.Squad.Count>
+  <RimCoop.Squad.Take>Взять себе</RimCoop.Squad.Take>
+  <RimCoop.Squad.Release>Отпустить</RimCoop.Squad.Release>
+  <RimCoop.ModSessions>Окна модов ({0})</RimCoop.ModSessions>
+</LanguageData>

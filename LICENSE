@@ -1,0 +1,51 @@
+RimCoop License 1.0
+
+Copyright (c) 2026-2027 STICKEERS. All rights not granted below are reserved.
+
+This license covers RimCoop, RimCoop Connector, Mod Window Redux and the other
+original material in this repository (the "Original Work"): source code,
+compiled builds, texts and artwork by STICKEERS. The copyright in the Original
+Work stays with STICKEERS.
+
+1. You may, free of charge:
+   a) download, use and study the Original Work;
+   b) pass unchanged copies to the people you play with;
+   c) modify it, and publish mods based on it (a "Derivative"), subject to the
+      conditions in section 2.
+
+2. Conditions for publishing a Derivative:
+   a) Credit the author visibly: in the mod's About.xml description AND on every
+      page where the Derivative is published (for example its Steam Workshop
+      page), include:
+      "Based on RimCoop by STICKEERS — https://github.com/iamakhnach/RimCoop"
+   b) State that it is a modified version, and do not present it as the original
+      or as endorsed by STICKEERS.
+   c) Use your own name and packageId, and your own cover and icon.
+   d) Include this license file. The conditions in this section also apply to
+      anything further based on your Derivative.
+
+3. You may not re-upload the Original Work unchanged (for example to the Steam
+   Workshop or a mod site) or claim it as your own, without written permission
+   from STICKEERS.
+
+4. Third-party material is not covered by this license and keeps its own terms.
+   See the THIRD_PARTY_NOTICES.md files. RimWorld and its assets belong to
+   Ludeon Studios.
+
+5. If you break these conditions, the permissions in this license end.
+
+6. THE ORIGINAL WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. THE
+   AUTHOR IS NOT LIABLE FOR ANY DAMAGES ARISING FROM ITS USE, INCLUDING LOST
+   SAVE FILES.
+
+The English text above is the license. The Russian summary below is for
+convenience only.
+
+КРАТКО ПО-РУССКИ
+Мод можно бесплатно использовать, изучать, изменять и выпускать на его основе
+свои моды. Права на оригинал остаются за STICKEERS. В моде на основе RimCoop
+обязательно заметно укажите в описании About.xml и на странице публикации:
+«Based on RimCoop by STICKEERS — https://github.com/iamakhnach/RimCoop».
+Напишите, что это изменённая версия, дайте ей своё название, packageId и
+обложку и приложите этот файл. Перезаливать оригинал без изменений и выдавать
+его за свой без письменного разрешения нельзя.

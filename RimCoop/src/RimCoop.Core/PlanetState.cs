@@ -1,0 +1,19 @@
+using System;
+using System.IO;
+using System.Collections.Generic;
+namespace RimCoop.Core {
+public enum WorldAction {SelectMap=1,CaravanMove=2,CaravanStop=3,CaravanOptions=4,Invoke=5,FormCaravan=6,Quest=7,ClaimTrade=8,Amount=9,Route=10,Commit=11,Cancel=12,Refresh=13}
+public sealed class PlanetEntry {public string Key="",Label="",Text="",Map="";public int Tile,Layer,Kind;public float X,Y,Z;}
+public sealed class PlanetState {public string Scope="",Texture="";public int Tick;public bool Truncated;public List<PlanetEntry> Maps=new List<PlanetEntry>(),Objects=new List<PlanetEntry>(),Quests=new List<PlanetEntry>();}
+public sealed class TransferRow {public string Key="",Label="",Text="";public int Count,Min,Max;}
+public sealed class NativePanel {public string Scope="",Map="",Key="",Label="",Revision="",Description="";public int Kind;public List<TransferRow> Rows=new List<TransferRow>();public List<CareOptionView> Options=new List<CareOptionView>();}
+public static class PlanetWire {
+ static void Write(BinaryWriter w,List<PlanetEntry> list,int max){if(list.Count>max)throw new InvalidDataException("World list too large");w.Write(list.Count);foreach(var e in list){foreach(var t in new[]{e.Key,e.Label,e.Text,e.Map})Wire.Text(w,t);w.Write(e.Tile);w.Write(e.Layer);w.Write(e.Kind);w.Write(e.X);w.Write(e.Y);w.Write(e.Z);}}
+ static int Count(BinaryReader r,int max){int n=r.ReadInt32();if(n<0||n>max)throw new InvalidDataException("World list too large");return n;}
+ static List<PlanetEntry> Read(BinaryReader r,int max){var list=new List<PlanetEntry>();int n=Count(r,max);for(int i=0;i<n;i++){var e=new PlanetEntry{Key=Wire.Text(r),Label=Wire.Text(r),Text=Wire.Text(r),Map=Wire.Text(r),Tile=r.ReadInt32(),Layer=r.ReadInt32(),Kind=r.ReadInt32(),X=r.ReadSingle(),Y=r.ReadSingle(),Z=r.ReadSingle()};if(e.Tile<0||e.Layer<0||float.IsNaN(e.X)||float.IsNaN(e.Y)||float.IsNaN(e.Z)||Math.Abs(e.X)>10000||Math.Abs(e.Y)>10000||Math.Abs(e.Z)>10000)throw new InvalidDataException("Invalid world entry");list.Add(e);}return list;}
+ public static byte[] Encode(PlanetState s)=>Wire.Payload(w=>{Wire.Text(w,s.Scope);Wire.Text(w,s.Texture);w.Write(s.Tick);w.Write(s.Truncated);Write(w,s.Maps,128);Write(w,s.Objects,2048);Write(w,s.Quests,128);});
+ public static PlanetState Decode(byte[] b)=>Wire.Decode(b,r=>{var s=new PlanetState{Scope=Wire.Text(r),Texture=Wire.Text(r),Tick=r.ReadInt32(),Truncated=r.ReadBoolean(),Maps=Read(r,128),Objects=Read(r,2048),Quests=Read(r,128)};if(s.Scope.Length!=32||s.Texture.Length!=0&&s.Texture.Length!=32||s.Tick<0)throw new InvalidDataException("Invalid planet scope");return s;});
+ public static byte[] Encode(NativePanel p)=>Wire.Payload(w=>{foreach(var t in new[]{p.Scope,p.Map,p.Key,p.Label,p.Revision,p.Description})Wire.Text(w,t);w.Write(p.Kind);if(p.Rows.Count>2048||p.Options.Count>512)throw new InvalidDataException("Native panel too large");w.Write(p.Rows.Count);foreach(var row in p.Rows){Wire.Text(w,row.Key);Wire.Text(w,row.Label);Wire.Text(w,row.Text);w.Write(row.Count);w.Write(row.Min);w.Write(row.Max);}w.Write(p.Options.Count);foreach(var o in p.Options){Wire.Text(w,o.Key);Wire.Text(w,o.Label);w.Write(o.Enabled);}});
+ public static NativePanel Panel(byte[] b)=>Wire.Decode(b,r=>{var p=new NativePanel{Scope=Wire.Text(r),Map=Wire.Text(r),Key=Wire.Text(r),Label=Wire.Text(r),Revision=Wire.Text(r),Description=Wire.Text(r),Kind=r.ReadInt32()};if(p.Scope.Length!=32||p.Map.Length==0||p.Key.Length!=32)throw new InvalidDataException("Invalid panel scope");int n=Count(r,2048);for(int i=0;i<n;i++){var row=new TransferRow{Key=Wire.Text(r),Label=Wire.Text(r),Text=Wire.Text(r),Count=r.ReadInt32(),Min=r.ReadInt32(),Max=r.ReadInt32()};if(row.Key.Length!=32||row.Min>row.Max)throw new InvalidDataException("Invalid transfer row");p.Rows.Add(row);}n=Count(r,512);for(int i=0;i<n;i++)p.Options.Add(new CareOptionView{Key=Wire.Text(r),Label=Wire.Text(r),Enabled=r.ReadBoolean()});return p;});
+}
+}
