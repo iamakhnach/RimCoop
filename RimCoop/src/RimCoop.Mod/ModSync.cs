@@ -291,8 +291,7 @@ internal sealed class Dialog_ModSync : Window {
   float by = rect.yMax - 84f;
   if (phase == Phase.Downloading) { DrawDownloads(new Rect(rect.x, by, rect.width, 84f)); return; }
   if (problem.Length > 0) { GUI.color = CoopUi.Bad; Widgets.Label(new Rect(rect.x, by + 26f, rect.width, 24f), problem); GUI.color = Color.white; }
-  // Steam did not answer: ask without its names.
-  if (asked != null && Time.realtimeSinceStartup - askedAt > 10f) { query?.Cancel(); AskDownload(new Dictionary<ulong, (string title, ulong subscribers)>()); }
+  WaitForSteam();
   var button = new Rect(rect.xMax - 330f, rect.yMax - 40f, 330f, 40f);
   if (Blocked) {
    GUI.color = CoopUi.Warn; Widgets.Label(new Rect(rect.x, rect.yMax - 36f, rect.width - 340f, 36f), CoopUi.T("ModSync.Blocked")); GUI.color = Color.white;
@@ -318,7 +317,7 @@ internal sealed class Dialog_ModSync : Window {
    }
    y += 24f + noteHeight + 2f;
   }
-  if (diff.GameDiffers) { Header(CoopUi.T("ModSync.GameHeader"), CoopUi.Bad); Line(CoopUi.T("ModSync.GameLine", host.Game, LocalVersion()), CoopUi.T("ModSync.GameNote")); }
+  if (diff.GameDiffers) { Header(CoopUi.T("ModSync.GameHeader"), CoopUi.Bad); Line(CoopUi.T("ModSync.GameLine", ShownName.Plain(host.Game), LocalVersion()), CoopUi.T("ModSync.GameNote")); }
   if (diff.RimCoopDiffers) { Header(CoopUi.T("ModSync.RimCoopHeader"), CoopUi.Bad); Line(CoopUi.T("ModSync.RimCoopLine", Or(host.RimCoop), Or(Session.LocalModList?.RimCoop ?? "")), CoopUi.T("ModSync.RimCoopNote")); }
   if (diff.Missing.Count > 0) {
    Header(CoopUi.T("ModSync.MissingHeader", diff.Missing.Count), CoopUi.Warn);
@@ -337,6 +336,8 @@ internal sealed class Dialog_ModSync : Window {
    foreach (var (h, m) in diff.Different) {
     string versions = h.Version.Length > 0 || m.Version.Length > 0 ? CoopUi.T("ModSync.Versions", Or(h.Version), Or(m.Version)) + " " : "";
     string note = Steam && MayUpdate(h) ? CoopUi.T("ModSync.WillUpdate") + " " + WorkshopPage(h.Workshop) : CoopUi.T("ModSync.NeedSameFiles");
+    // One mod name, two Workshop items: the player is told, whether or not anything is downloaded.
+    if (h.Workshop != 0 && h.Workshop != m.Workshop) note += " " + CoopUi.T(Steam && MayUpdate(h) ? "ModSync.OtherItemSwitch" : "ModSync.OtherItem", WorkshopPage(h.Workshop));
     Line(Label(h), versions + note);
    }
   }
@@ -355,20 +356,20 @@ internal sealed class Dialog_ModSync : Window {
   }
   if (diff.Values.Count > 0) {
    Header(CoopUi.T("ModSync.ValuesHeader", diff.Values.Count), CoopUi.Subtle);
-   foreach (var v in diff.Values) Line(v.Key == ModListDiff.LanguageKey ? CoopUi.T("ModSync.Language") : ModHooks.SettingName?.Invoke(v.Key) ?? v.Key, ModHooks.SettingName?.Invoke(v.Key) != null ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", v.Value));
+   foreach (var v in diff.Values) Line(v.Key == ModListDiff.LanguageKey ? CoopUi.T("ModSync.Language") : ShownName.Plain(ModHooks.SettingName?.Invoke(v.Key) ?? v.Key), ModHooks.SettingName?.Invoke(v.Key) != null ? CoopUi.T("ModSync.SettingsTake") : CoopUi.T("ModSync.ValueHost", ShownName.Plain(v.Value)));
   }
   return y;
  }
 
- static string Or(string v) => v.Length > 0 ? v : "?";
+ static string Or(string v) => v.Length > 0 ? ShownName.Plain(v) : "?";
  static string LocalVersion() => VersionControl.CurrentVersionString;
  static bool Same(string a, string b) => ModListDiff.Normalize(a.Split('/')[0]) == ModListDiff.Normalize(b.Split('/')[0]) && a.Substring(a.IndexOf('/') + 1) == b.Substring(b.IndexOf('/') + 1);
- // The host's words: no rich text tags, which could hide or restyle what is shown.
- static string Label(ModEntry e) => CoopChat.Clean(e.Name.Length > 0 && e.Name != e.Id ? e.Name : e.Id);
+ // The host's words: no rich text tags, which could hide or restyle what is shown, and no addresses of their own.
+ static string Label(ModEntry e) => ShownName.Plain(e.Name.Length > 0 && e.Name != e.Id ? e.Name : e.Id);
  string SettingsName(string key) {
   string id = key.Split('/')[0];
   var mod = host.Mods.FirstOrDefault(m => ModListDiff.Normalize(m.Id) == ModListDiff.Normalize(id)) ?? Session.LocalModList?.Mods.FirstOrDefault(m => ModListDiff.Normalize(m.Id) == ModListDiff.Normalize(id));
-  return mod != null ? Label(mod) : id;
+  return mod != null ? Label(mod) : ShownName.Plain(id);
  }
 
  // ---- syncing ----
@@ -383,42 +384,79 @@ internal sealed class Dialog_ModSync : Window {
  }
 
  // What Steam itself says about the items, asked before the player agrees: the names in the list are the host's.
+ // Nothing is downloaded that Steam has not described.
  CallResult<SteamUGCQueryCompleted_t>? query;
  List<ModEntry>? asked;
+ readonly Queue<ulong> toAsk = new Queue<ulong>();
+ readonly Dictionary<ulong, (string title, ulong owner, ulong subscribers)> found = new Dictionary<ulong, (string title, ulong owner, ulong subscribers)>();
  float askedAt;
+ bool namingAuthors;
+ const int ItemsPerQuery = 50;
 
  void Describe(List<ModEntry> fetched) {
   if (asked != null) return;
-  asked = fetched; askedAt = Time.realtimeSinceStartup;
+  asked = fetched; found.Clear(); toAsk.Clear(); namingAuthors = false;
+  foreach (var id in fetched.Select(e => e.Workshop).Distinct()) toAsk.Enqueue(id);
+  AskNext();
+ }
+
+ /// <summary>Steam answers about a page of items at a time.</summary>
+ void AskNext() {
+  askedAt = Time.realtimeSinceStartup;
+  if (toAsk.Count == 0) { namingAuthors = true; return; }
   try {
-   var ids = fetched.Select(e => new PublishedFileId_t(e.Workshop)).Distinct().Take(50).ToArray();
-   var handle = SteamUGC.CreateQueryUGCDetailsRequest(ids, (uint)ids.Length);
+   var ids = new List<PublishedFileId_t>();
+   while (toAsk.Count > 0 && ids.Count < ItemsPerQuery) ids.Add(new PublishedFileId_t(toAsk.Dequeue()));
+   var handle = SteamUGC.CreateQueryUGCDetailsRequest(ids.ToArray(), (uint)ids.Count);
    query = CallResult<SteamUGCQueryCompleted_t>.Create((result, failed) => {
-    var found = new Dictionary<ulong, (string title, ulong subscribers)>();
-    if (!failed && result.m_eResult == EResult.k_EResultOK)
+    bool answered = !failed && result.m_eResult == EResult.k_EResultOK;
+    if (answered)
      for (uint i = 0; i < result.m_unNumResultsReturned; i++) {
       if (!SteamUGC.GetQueryUGCResult(result.m_handle, i, out var d) || d.m_eResult != EResult.k_EResultOK) continue;
       SteamUGC.GetQueryUGCStatistic(result.m_handle, i, EItemStatistic.k_EItemStatistic_NumUniqueSubscriptions, out ulong subscribers);
-      found[d.m_nPublishedFileId.m_PublishedFileId] = (d.m_rgchTitle, subscribers);
+      found[d.m_nPublishedFileId.m_PublishedFileId] = (d.m_rgchTitle, d.m_ulSteamIDOwner, subscribers);
      }
     SteamUGC.ReleaseQueryUGCRequest(result.m_handle);
-    AskDownload(found);
+    if (answered) AskNext(); else AskDownload();
    });
    query.Set(SteamUGC.SendQueryUGCRequest(handle));
   } catch (Exception e) {
    Log.Warning("[RimCoop] Could not ask Steam about the items: " + e.Message);
-   AskDownload(new Dictionary<ulong, (string title, ulong subscribers)>());
+   AskDownload();
   }
  }
 
- void AskDownload(Dictionary<ulong, (string title, ulong subscribers)> found) {
+ /// <summary>Every frame while a question to Steam is open.</summary>
+ void WaitForSteam() {
+  if (asked == null) return;
+  float waited = Time.realtimeSinceStartup - askedAt;
+  if (namingAuthors) {
+   // Authors' names arrive on their own; a name that does not is shown as unknown.
+   bool loading = false;
+   foreach (var item in found.Values) loading |= SteamFriends.RequestUserInformation(new CSteamID(item.owner), true);
+   if (!loading || waited > 5f) AskDownload();
+  } else if (waited > 10f) { query?.Cancel(); AskDownload(); }
+ }
+
+ static string Author(ulong owner) {
+  var name = ShownName.Plain(SteamFriends.GetFriendPersonaName(new CSteamID(owner)));
+  return name.Length == 0 || name == "[unknown]" ? "?" : name;
+ }
+
+ void AskDownload() {
   var fetched = asked;
   if (fetched == null || !Find.WindowStack.IsOpen(this)) return;
   asked = null;
-  string list = string.Join("\n", fetched.Select(e => {
-   if (!found.TryGetValue(e.Workshop, out var item)) return CoopUi.T("ModSync.ItemUnknown", Label(e)) + " — " + WorkshopPage(e.Workshop);
-   string title = CoopChat.Clean(item.title);
-   string line = CoopUi.T("ModSync.ItemKnown", title, item.subscribers.ToString()) + " — " + WorkshopPage(e.Workshop);
+  var unknown = fetched.Where(e => !found.ContainsKey(e.Workshop)).Select(e => WorkshopPage(e.Workshop)).Distinct().ToList();
+  if (unknown.Count > 0) {
+   Find.WindowStack.Add(new Dialog_MessageBox(CoopUi.T("ModSync.NoSteamInfo", string.Join("\n", unknown))));
+   return;
+  }
+  // The address first: it is the one thing on the line that no one else wrote.
+  string list = string.Join("\n\n", fetched.Select(e => {
+   var item = found[e.Workshop];
+   string title = ShownName.Plain(item.title);
+   string line = WorkshopPage(e.Workshop) + "\n" + CoopUi.T("ModSync.ItemKnown", title, Author(item.owner), item.subscribers.ToString());
    return string.Equals(title.Trim(), Label(e).Trim(), StringComparison.OrdinalIgnoreCase) ? line : line + " " + CoopUi.T("ModSync.ItemHostName", Label(e));
   }));
   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.DownloadConfirm", list), ConfirmSettings, true));
