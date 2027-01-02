@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<!-- The minimap and the map preview of RimCoop as a mod of its own: a copy of their code (src/RimCoop.Mod/MiniMap*.cs,
+     TilePreview.cs, MapReroll.cs). A change there has to be carried over by hand. -->
+<PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>MinimapAndPreview</AssemblyName><NoStdLib>true</NoStdLib><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><Nullable>enable</Nullable><LangVersion>latest</LangVersion><ImplicitUsings>disable</ImplicitUsings>
+<RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
+<ItemGroup>
+  <Reference Include="$(RimWorldManaged)/System*.dll" Private="false"/>
+  <Reference Include="Assembly-CSharp"><HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="UnityStubs"><HintPath>$(RimWorldManaged)/UnityStubs.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith"><HintPath>$(RimWorldManaged)/Waylith.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.UnityCompat"><HintPath>$(RimWorldManaged)/Waylith.UnityCompat.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Waylith.Windowing"><HintPath>$(RimWorldManaged)/Waylith.Windowing.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="com.rlabrecque.steamworks.net"><HintPath>$(RimWorldManaged)/com.rlabrecque.steamworks.net.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="mscorlib"><HintPath>$(RimWorldManaged)/mscorlib.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="netstandard"><HintPath>$(RimWorldManaged)/netstandard.dll</HintPath><Private>false</Private></Reference>
+  <Reference Include="Microsoft.Win32.Registry"><HintPath>$(RimWorldManaged)/Microsoft.Win32.Registry.dll</HintPath><Private>false</Private></Reference>
+</ItemGroup>
+<!-- Harmony comes from the Harmony mod at run time. -->
+<ItemGroup><PackageReference Include="Lib.Harmony" Version="2.4.1" ExcludeAssets="runtime"/></ItemGroup>
+<Target Name="PackageMod" AfterTargets="Build"><Copy SourceFiles="$(TargetDir)MinimapAndPreview.dll" DestinationFolder="../../Mod/Assemblies"/></Target></Project>

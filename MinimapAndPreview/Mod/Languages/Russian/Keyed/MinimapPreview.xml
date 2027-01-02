@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MMP.SetupTilePreview>Превью карты клетки</MMP.SetupTilePreview>
+  <MMP.SetupTilePreviewNoTile>Сначала выберите клетку на планете.</MMP.SetupTilePreviewNoTile>
+  <MMP.MapReroll.Tip>Превью карты этого тайла: можно посмотреть другие варианты и выбрать один.</MMP.MapReroll.Tip>
+  <MMP.MapReroll.TipRerolled>Превью карты этого тайла. Сейчас выбран вариант {0}.</MMP.MapReroll.TipRerolled>
+  <MMP.MapReroll.Done>Карта тайла перегенерирована ({0}). Она появится, когда на тайл придут или поселятся.</MMP.MapReroll.Done>
+  <MMP.MapReroll.DoneReset>Для тайла снова исходная карта.</MMP.MapReroll.DoneReset>
+  <MMP.MapPreview.Title>Карта тайла</MMP.MapPreview.Title>
+  <MMP.MapPreview.Original>Исходная карта</MMP.MapPreview.Original>
+  <MMP.MapPreview.Variant>Вариант {0}</MMP.MapPreview.Variant>
+  <MMP.MapPreview.Chosen>выбран</MMP.MapPreview.Chosen>
+  <MMP.MapPreview.NotChosen>не выбран</MMP.MapPreview.NotChosen>
+  <MMP.MapPreview.HasMap>На этом тайле уже есть карта.</MMP.MapPreview.HasMap>
+  <MMP.MapPreview.Making>Строим превью…</MMP.MapPreview.Making>
+  <MMP.MapPreview.Failed>Не удалось построить превью: {0}</MMP.MapPreview.Failed>
+  <MMP.MapPreview.Mountains>Горы</MMP.MapPreview.Mountains>
+  <MMP.MapPreview.Water>Вода</MMP.MapPreview.Water>
+  <MMP.MapPreview.Size>Размер карты</MMP.MapPreview.Size>
+  <MMP.MapPreview.Note>Руины, растения и животные не показаны. Руины могут сдвинуть часть гейзеров.</MMP.MapPreview.Note>
+  <MMP.MapPreview.PickDone>Этот вариант уже выбран</MMP.MapPreview.PickDone>
+  <MMP.MapPreview.ViewTerrain>Местность</MMP.MapPreview.ViewTerrain>
+  <MMP.MapPreview.ViewSoil>Плодородие</MMP.MapPreview.ViewSoil>
+  <MMP.MapPreview.ViewStone>Камень</MMP.MapPreview.ViewStone>
+  <MMP.MapPreview.ViewPollution>Загрязнение</MMP.MapPreview.ViewPollution>
+  <MMP.MapPreview.NoStone>На этой карте нет скал</MMP.MapPreview.NoStone>
+  <MMP.MapPreview.Polluted>Загрязнено</MMP.MapPreview.Polluted>
+  <MMP.MapPreview.Clean>Чисто</MMP.MapPreview.Clean>
+  <MMP.MapPreview.NeverPolluted>Не загрязняется</MMP.MapPreview.NeverPolluted>
+  <MMP.MapPreview.PollutionApprox>Места примерные</MMP.MapPreview.PollutionApprox>
+  <MMP.MapPreview.CheatOff>Чит-режим: выкл.</MMP.MapPreview.CheatOff>
+  <MMP.MapPreview.CheatOn>Чит-режим: вкл.</MMP.MapPreview.CheatOn>
+  <MMP.MapPreview.CheatTip>Показывает скрытое: руды, пещеры, древнюю опасность и пещеры, где могут появиться ульи. Видно только вам, карта и игра не меняются.</MMP.MapPreview.CheatTip>
+  <MMP.MapPreview.CardHidden>Скрытое (чит-режим)</MMP.MapPreview.CardHidden>
+  <MMP.MapPreview.Caves>Пещеры</MMP.MapPreview.Caves>
+  <MMP.MapPreview.None>нет</MMP.MapPreview.None>
+  <MMP.MapPreview.CellCount>{0} кл.</MMP.MapPreview.CellCount>
+  <MMP.MapPreview.Danger>Древняя опасность</MMP.MapPreview.Danger>
+  <MMP.MapPreview.DangerMore>≈ 1 и ещё до {0}</MMP.MapPreview.DangerMore>
+  <MMP.MapPreview.NotExpected>не ожидается</MMP.MapPreview.NotExpected>
+  <MMP.MapPreview.Hives>Ульи насекомых</MMP.MapPreview.Hives>
+  <MMP.MapPreview.UpTo>до {0}</MMP.MapPreview.UpTo>
+  <MMP.MapPreview.HiddenNote>Знак ≈: место примерное, его могут сдвинуть руины. Где встанет вторая древняя опасность, заранее неизвестно. Для ульев отмечены пещеры, где они могут появиться. Постройки могут закрыть часть руды.</MMP.MapPreview.HiddenNote>
+  <MMP.MapPreview.Cave>Пещера</MMP.MapPreview.Cave>
+  <MMP.MapPreview.CaveHives>Пещера, здесь возможны ульи</MMP.MapPreview.CaveHives>
+  <MMP.MapPreview.DangerHere>Древняя опасность (место примерное)</MMP.MapPreview.DangerHere>
+  <MMP.MapPreview.SoilRich>Богатая почва</MMP.MapPreview.SoilRich>
+  <MMP.MapPreview.SoilNormal>Обычная почва</MMP.MapPreview.SoilNormal>
+  <MMP.MapPreview.SoilPoor>Бедная почва</MMP.MapPreview.SoilPoor>
+  <MMP.MapPreview.SoilRichShort>Богатая</MMP.MapPreview.SoilRichShort>
+  <MMP.MapPreview.SoilNormalShort>Обычная</MMP.MapPreview.SoilNormalShort>
+  <MMP.MapPreview.SoilPoorShort>Бедная</MMP.MapPreview.SoilPoorShort>
+  <MMP.MapPreview.SoilNoneShort>Пустая</MMP.MapPreview.SoilNoneShort>
+  <MMP.MapPreview.RockShort>Горы</MMP.MapPreview.RockShort>
+  <MMP.MapPreview.WaterShort>Вода</MMP.MapPreview.WaterShort>
+  <MMP.MapPreview.Rock>Скала</MMP.MapPreview.Rock>
+  <MMP.MapPreview.Cell>{0} · плодородие {1}</MMP.MapPreview.Cell>
+  <MMP.MapPreview.Hover>Красные метки: паровые гейзеры. Наведите на клетку, чтобы узнать почву.</MMP.MapPreview.Hover>
+  <MMP.MapPreview.Geysers>Гейзеры</MMP.MapPreview.Geysers>
+  <MMP.MapPreview.HideGeysers>Скрыть гейзеры</MMP.MapPreview.HideGeysers>
+  <MMP.MapPreview.ShowGeysers>Показать гейзеры</MMP.MapPreview.ShowGeysers>
+  <MMP.MapPreview.HoverPlain>Наведите на клетку, чтобы узнать почву.</MMP.MapPreview.HoverPlain>
+  <MMP.MapPreview.CardMap>На этой карте</MMP.MapPreview.CardMap>
+  <MMP.MapPreview.CardClimate>Климат</MMP.MapPreview.CardClimate>
+  <MMP.MapPreview.CardTile>Клетка планеты</MMP.MapPreview.CardTile>
+  <MMP.MapPreview.CardFeatures>Особенности</MMP.MapPreview.CardFeatures>
+  <MMP.MapPreview.Previous>Предыдущий</MMP.MapPreview.Previous>
+  <MMP.MapPreview.Next>Следующий</MMP.MapPreview.Next>
+  <MMP.MapPreview.Pick>Выбрать этот</MMP.MapPreview.Pick>
+  <MMP.MapPreview.Button>Карта тайла</MMP.MapPreview.Button>
+  <MMP.MapPreview.ButtonVariant>Карта тайла (вар. {0})</MMP.MapPreview.ButtonVariant>
+  <MMP.Settings.ShowMiniMap>Показывать мини-карту</MMP.Settings.ShowMiniMap>
+  <MMP.MiniMap.Title>Карта</MMP.MiniMap.Title>
+  <MMP.MiniMap.Help>Щелчок или перетаскивание по карте — переместить камеру.\nПравый щелчок — пинг.\nКолесо мыши — масштаб.\nЗа эту строку панель можно перетащить.</MMP.MiniMap.Help>
+  <MMP.MiniMap.SizeTip>Размер мини-карты</MMP.MiniMap.SizeTip>
+  <MMP.MiniMap.Animals>Звери</MMP.MiniMap.Animals>
+  <MMP.MiniMap.AnimalsTip>Показывать или скрывать животных: свои жёлтые, дикие сиреневые. Враждебные видны всегда.</MMP.MiniMap.AnimalsTip>
+  <MMP.MiniMap.ZoomCycleTip>Следующий масштаб</MMP.MiniMap.ZoomCycleTip>
+  <MMP.MiniMap.ResizeTip>Потяните, чтобы увеличить или уменьшить мини-карту</MMP.MiniMap.ResizeTip>
+  <MMP.MiniMap.CollapseTip>Свернуть или развернуть</MMP.MiniMap.CollapseTip>
+  <MMP.MiniMap.HideUiTip>Скрыть кнопки и панели: останется только карта</MMP.MiniMap.HideUiTip>
+  <MMP.MiniMap.ShowUiTip>Показать кнопки и панели</MMP.MiniMap.ShowUiTip>
+  <MMP.MM.Open>Настроить мини-карту…</MMP.MM.Open>
+  <MMP.MM.Theme>Стиль мини-карты</MMP.MM.Theme>
+  <MMP.MM.Theme.Classic>Классический</MMP.MM.Theme.Classic>
+  <MMP.MM.Theme.Tactical>Фирменный</MMP.MM.Theme.Tactical>
+  <MMP.MM.OpenTip>Настройки мини-карты (то же по правому клику на заголовке)</MMP.MM.OpenTip>
+  <MMP.MM.Note>Всё это только на вашем экране и ни на что не влияет в игре. Если спрятать все кнопки, окно настроек открывается правым кликом по заголовку мини-карты или из настроек мода.</MMP.MM.Note>
+  <MMP.MM.Panel>Окно</MMP.MM.Panel>
+  <MMP.MM.Picture>Картинка</MMP.MM.Picture>
+  <MMP.MM.Marks>Отметки</MMP.MM.Marks>
+  <MMP.MM.Style>Стиль</MMP.MM.Style>
+  <MMP.MM.Reset>Сбросить</MMP.MM.Reset>
+  <MMP.MM.Clean>Чистая карта</MMP.MM.Clean>
+  <MMP.MM.mmTitle>Заголовок «Карта»</MMP.MM.mmTitle>
+  <MMP.MM.mmBtnSettings>Кнопка настроек «...»</MMP.MM.mmBtnSettings>
+  <MMP.MM.mmBtnSize>Кнопка размера S/M/L</MMP.MM.mmBtnSize>
+  <MMP.MM.mmBtnBare>Кнопка «UI» (только карта)</MMP.MM.mmBtnBare>
+  <MMP.MM.mmBtnCollapse>Кнопка свернуть</MMP.MM.mmBtnCollapse>
+  <MMP.MM.mmStats>Плитки: колонисты, враги, масштаб</MMP.MM.mmStats>
+  <MMP.MM.mmTools>Ряд кнопок под картой</MMP.MM.mmTools>
+  <MMP.MM.mmToolZoom>Кнопки «-» и «+»</MMP.MM.mmToolZoom>
+  <MMP.MM.mmToolEnemy>Кнопка «Враг»</MMP.MM.mmToolEnemy>
+  <MMP.MM.mmToolPing>Кнопка «Пинг»</MMP.MM.mmToolPing>
+  <MMP.MM.mmToolAnimals>Кнопка «Звери»</MMP.MM.mmToolAnimals>
+  <MMP.MM.miniMapBare>Показывать только картинку</MMP.MM.miniMapBare>
+  <MMP.MM.mmNorth>Метка севера</MMP.MM.mmNorth>
+  <MMP.MM.mmReadout>Подпись под мышью (местность и клетка)</MMP.MM.mmReadout>
+  <MMP.MM.mmCameraFrame>Рамка вашей камеры</MMP.MM.mmCameraFrame>
+  <MMP.MM.mmHoverFrame>Рамка под мышью</MMP.MM.mmHoverFrame>
+  <MMP.MM.mmInset>Обзор всей карты в углу</MMP.MM.mmInset>
+  <MMP.MM.mmShade>Затемнение по краям</MMP.MM.mmShade>
+  <MMP.MM.mmPings>Пинги</MMP.MM.mmPings>
+  <MMP.MM.mmColonists>Колонисты</MMP.MM.mmColonists>
+  <MMP.MM.mmEnemies>Враги</MMP.MM.mmEnemies>
+  <MMP.MM.mmOthers>Гости и прочие</MMP.MM.mmOthers>
+  <MMP.MM.miniMapAnimals>Звери</MMP.MM.miniMapAnimals>
+  <MMP.MM.mmFires>Огонь</MMP.MM.mmFires>
+  <MMP.MM.MapStyle>Стиль карты</MMP.MM.MapStyle>
+  <MMP.MM.FrameStyle>Рамка</MMP.MM.FrameStyle>
+  <MMP.MM.MarkerStyle>Форма отметок</MMP.MM.MarkerStyle>
+  <MMP.MM.MarkerScale>Размер отметок</MMP.MM.MarkerScale>
+  <MMP.MM.PanelAlpha>Прозрачность окна</MMP.MM.PanelAlpha>
+  <MMP.MM.MapStyle.Classic>Классика</MMP.MM.MapStyle.Classic>
+  <MMP.MM.MapStyle.Dark>Тёмная</MMP.MM.MapStyle.Dark>
+  <MMP.MM.MapStyle.Gray>Чёрно-белая</MMP.MM.MapStyle.Gray>
+  <MMP.MM.MapStyle.Blueprint>Чертёж</MMP.MM.MapStyle.Blueprint>
+  <MMP.MM.MapStyle.Sepia>Сепия</MMP.MM.MapStyle.Sepia>
+  <MMP.MM.MapStyle.Vivid>Яркая</MMP.MM.MapStyle.Vivid>
+  <MMP.MM.FrameStyle.Accent>Золотая, враги мигают</MMP.MM.FrameStyle.Accent>
+  <MMP.MM.FrameStyle.Thin>Тонкая</MMP.MM.FrameStyle.Thin>
+  <MMP.MM.FrameStyle.None>Без рамки</MMP.MM.FrameStyle.None>
+  <MMP.MM.MarkerStyle.Dot>Точка</MMP.MM.MarkerStyle.Dot>
+  <MMP.MM.MarkerStyle.Square>Квадрат</MMP.MM.MarkerStyle.Square>
+  <MMP.MM.MarkerStyle.Diamond>Ромб</MMP.MM.MarkerStyle.Diamond>
+  <MMP.MM.MarkerStyle.Ring>Кольцо</MMP.MM.MarkerStyle.Ring>
+  <MMP.MiniMap.ZoomOutTip>Отдалить</MMP.MiniMap.ZoomOutTip>
+  <MMP.MiniMap.ZoomInTip>Приблизить</MMP.MiniMap.ZoomInTip>
+  <MMP.MiniMap.HomeTip>К колонистам</MMP.MiniMap.HomeTip>
+  <MMP.MiniMap.Enemy>Враг</MMP.MiniMap.Enemy>
+  <MMP.MiniMap.EnemyTip>К следующему врагу</MMP.MiniMap.EnemyTip>
+  <MMP.MiniMap.NoEnemies>Врагов не видно.</MMP.MiniMap.NoEnemies>
+  <MMP.MiniMap.Ping>Пинг</MMP.MiniMap.Ping>
+  <MMP.MiniMap.PingTip>Нажмите, затем щёлкните по мини-карте. Быстрее: правый щелчок по карте.</MMP.MiniMap.PingTip>
+  <MMP.MiniMap.North>С</MMP.MiniMap.North>
+  <MMP.MiniMap.Colonists>колонистов</MMP.MiniMap.Colonists>
+  <MMP.MiniMap.Enemies>врагов</MMP.MiniMap.Enemies>
+  <MMP.MiniMap.Zoom>масштаб</MMP.MiniMap.Zoom>
+  <MMP.MiniMap.Downed>без сознания или ранен</MMP.MiniMap.Downed>
+  <MMP.RimCoop>Если включён RimCoop: превью тайлов даёт он, а эта мини-карта видна только в одиночной игре. В кооперативе работает мини-карта RimCoop.</MMP.RimCoop>
+  <MMP.Name>Мини-карта и превью тайлов</MMP.Name>
+</LanguageData>
