@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RimCoop.Core;
+using Verse;
 
 namespace RimCoop {
 /// <summary>
@@ -20,6 +21,29 @@ public static partial class Session {
   || System.Net.IPAddress.TryParse(address.Trim(), out var ip) && System.Net.IPAddress.IsLoopback(ip);
 
  static IEnumerable<string[]> HostKeyLines() => (RimCoopSettings.Current.hostKeys ?? "").Split('\n').Select(l => l.Split('|')).Where(p => p.Length == 2);
+
+ // ---- the warning before the first join ----
+
+ const int MaxWarnedHosts = 64;
+
+ static IEnumerable<string> WarnedHosts() => (RimCoopSettings.Current.warnedHosts ?? "").Split('\n').Where(l => l.Length > 0);
+
+ static bool HostWarned(string address, int port) => WarnedHosts().Contains(HostAt(address, port));
+
+ /// <summary>Joining a host means loading its colony and, if the player agrees, its mods: said once for each host.
+ /// The join goes on only from the button.</summary>
+ static void WarnAboutHost(string address, int port, string code) {
+  if (Find.WindowStack.Windows.Any(w => w is Dialog_HostWarning)) return;
+  Find.WindowStack.Add(new Dialog_HostWarning(() => {
+   string at = HostAt(address, port);
+   RimCoopSettings.Current.warnedHosts = string.Join("\n", new[] { at }.Concat(WarnedHosts().Where(l => l != at)).Take(MaxWarnedHosts));
+   RimCoopSettings.Current.Write();
+   try {
+    Join(address, port, code);
+    if (!Find.WindowStack.Windows.Any(w => w is CoopMenuWindow)) Find.WindowStack.Add(new CoopMenuWindow(join: true));
+   } catch (Exception e) { Notify(e.Message); }
+  }));
+ }
 
  /// <summary>The check for one connection, made from what is saved now.</summary>
  static Func<string, bool> HostCheck(string address, int port) {
@@ -57,6 +81,14 @@ public static partial class Session {
   if (!HostKeyChanged) return;
   KeepHostKey(joinTargetAddress!, joinTargetPort, Refusal!.Detail);
   Join(joinTargetAddress!, joinTargetPort, joinTargetCode);
+ }
+}
+
+/// <summary>"Join only people you know and trust", over every other window until answered.</summary>
+internal sealed class Dialog_HostWarning : Dialog_MessageBox {
+ internal Dialog_HostWarning(Action join)
+  : base(CoopUi.T("HostWarning.Text"), CoopUi.T("HostWarning.Join"), join, CoopUi.T("ModSync.Close"), null, CoopUi.T("HostWarning.Title")) {
+  layer = WindowLayer.Super;
  }
 }
 }

@@ -219,9 +219,13 @@ public static partial class Session {
   CoopLog.SessionStarted("HOST",(pregame?"lobby":"colony")+" on "+address+":"+port+(SteamTransport.Available?", Steam on":""));
  }
  public static void Join(string address,int port,string token){
+  if(Current.ProgramState==ProgramState.Playing)throw new InvalidOperationException("Connect from the main menu; this observer does not replace a loaded colony");
+#if !RIMCOOP_QA
+  // The first time with a host: a word about whom to join, before anything is sent to it.
+  if(!HostWarned(address,port)){WarnAboutHost(address,port,token);return;}
+#endif
   DevTools.ResetForSession();
   JoinRefused="";
-  if(Current.ProgramState==ProgramState.Playing)throw new InvalidOperationException("Connect from the main menu; this observer does not replace a loaded colony");
   Stop();Refusal=null;HostModList=null;ModDiff=null;NoteJoin(address,port,token);joinTarget=new JoinTarget{Address=address,Port=port,Token=token};StartConnecting();
   CoopLog.SessionStarted("GUEST","joining "+address+(SteamTransport.TryParseAddress(address,out _)?"":":"+port));
  }

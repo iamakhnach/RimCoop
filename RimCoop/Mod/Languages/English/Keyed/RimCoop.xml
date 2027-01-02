@@ -817,6 +817,9 @@
   <RimCoop.HostRefused.Kicked>A player you removed tried to come back and was turned away.</RimCoop.HostRefused.Kicked>
   <RimCoop.Refused.Full>The host’s game has no free place.</RimCoop.Refused.Full>
   <RimCoop.HostRefused.Full>A player did not enter: there is no free place.</RimCoop.HostRefused.Full>
+  <RimCoop.HostWarning.Title>Join only people you trust</RimCoop.HostWarning.Title>
+  <RimCoop.HostWarning.Text>Connect only to people you know and trust.\n\nYour game loads the host's colony and can, with your consent, download and turn on the host's mods and take their settings. A mod is a program: it can do on your computer anything the game can.</RimCoop.HostWarning.Text>
+  <RimCoop.HostWarning.Join>I trust this host</RimCoop.HostWarning.Join>
   <RimCoop.Refused.HostKey>The host at this address is not the one you joined before. Nothing was sent to it.</RimCoop.Refused.HostKey>
   <RimCoop.HostKey.Trust>It is my friend: join</RimCoop.HostKey.Trust>
   <RimCoop.HostKey.Confirm>This address now shows another host key. That happens when your friend reinstalled the game or moved to another computer, or when another person uses the address now. It can also mean someone is intercepting the connection.\n\nAsk your friend before going on. Trust the new key and join?</RimCoop.HostKey.Confirm>

@@ -817,6 +817,9 @@
   <RimCoop.HostRefused.Kicked>Убранный вами игрок пытался вернуться, его не впустили.</RimCoop.HostRefused.Kicked>
   <RimCoop.Refused.Full>В игре хоста нет свободных мест.</RimCoop.Refused.Full>
   <RimCoop.HostRefused.Full>Игрок не вошёл: свободных мест нет.</RimCoop.HostRefused.Full>
+  <RimCoop.HostWarning.Title>Только к тем, кому доверяете</RimCoop.HostWarning.Title>
+  <RimCoop.HostWarning.Text>Подключайтесь только к тем, кого знаете и кому доверяете.\n\nВаша игра загружает колонию хоста и может с вашего согласия скачать и включить его моды и взять их настройки. Мод — это программа: он может делать на вашем компьютере всё, что может игра.</RimCoop.HostWarning.Text>
+  <RimCoop.HostWarning.Join>Я доверяю этому хосту</RimCoop.HostWarning.Join>
   <RimCoop.Refused.HostKey>По этому адресу отвечает не тот хост, к которому вы подключались раньше. Ему ничего не отправлено.</RimCoop.Refused.HostKey>
   <RimCoop.HostKey.Trust>Это мой друг: подключиться</RimCoop.HostKey.Trust>
   <RimCoop.HostKey.Confirm>У этого адреса теперь другой ключ хоста. Так бывает, если друг переустановил игру или перешёл на другой компьютер, или адресом теперь пользуется другой человек. Это может значить и то, что соединение кто-то перехватывает.\n\nСначала спросите друга. Доверять новому ключу и подключиться?</RimCoop.HostKey.Confirm>
