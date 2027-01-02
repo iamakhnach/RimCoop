@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Gekopieerde mods: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Ontwerp van het modvenster</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Hoekig: het donkere venster van Mod Window Redux met rechte hoeken (standaard). Afgerond: hetzelfde met afgeronde hoeken. Standaard: het oorspronkelijke spelvenster, met rechtsonder een knop om terug te keren, of via deze instelling. Alleen zichtbaar op jouw scherm.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Deze mod doet niets: RimCoop is actief met hetzelfde modvenster.</ModWindow.Off>
+  <ModWindow.Off>De mod staat uit: RimCoop is actief en heeft een eigen modvenster en console.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modafbeeldingen in de lijst</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Toon de voorbeeldafbeeldingen van mods op de kaarten in de lijst.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Compacte lijst</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Catalogus</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Console</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>{0} van {1} getoond</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mods: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Naar het einde</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Info</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Waarschuwingen</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Fouten</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Berichten zoeken…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Wissen</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Alles kopiëren</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Kopiëren</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Openen bij fout</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pauzeren bij fout</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Details:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Meer</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Naar de laatste fout</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Details sluiten</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Geen overeenkomende berichten</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Bericht</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Waarschuwing</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Fout</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klassiek</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Vernieuwde console</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Het debuglogvenster met filters, zoeken en kleurmarkeringen. Zet uit om het venster van het spel terug te krijgen. Alleen op jouw scherm.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Consolestijl</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

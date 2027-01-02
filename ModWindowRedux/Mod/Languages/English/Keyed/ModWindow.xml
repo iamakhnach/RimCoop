@@ -137,7 +137,7 @@
   <ModWindow.ModList.Missing>Required mods are not installed: {0}</ModWindow.ModList.Missing>
   <ModWindow.Settings.Style>Mod window design</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Square: Mod Window Redux's dark window with straight corners (the default). Rounded: the same with rounded corners. Vanilla: the game's own window, with a button in the bottom right of the mod window to come back, or here. Only on your screen.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>This mod does nothing: RimCoop is active with the same mod window.</ModWindow.Off>
+  <ModWindow.Off>The mod is off: RimCoop is active and has its own mod window and console.</ModWindow.Off>
   <ModWindow.Settings.Previews>Mod pictures in the list</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Show the mods' previews in the cards of the list.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Compact list</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Catalog</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Console</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Showing {0} of {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mods: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ To the end</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Info</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Warnings</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Errors</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Search messages…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Clear</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Copy all</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Copy</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Open on error</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pause on error</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Details:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>More</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Go to the last error</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Close details</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>No matching messages</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Message</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Warning</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Error</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Classic</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Redesigned console</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>The debug log window with filters, search and colour marks. Turn it off to get the game's window back. Only on your screen.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Console style</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

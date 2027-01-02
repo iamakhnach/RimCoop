@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Mods copiats: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Disseny de la finestra de mods</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Quadrat: finestra fosca de Mod Window Redux amb cantonades rectes (predeterminat). Arrodonit: la mateixa finestra amb cantonades arrodonides. Original: la finestra del joc, amb un botó a la part inferior dreta per tornar-hi, o des d'aquí. Només afecta la teva pantalla.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Aquest mod no fa res: RimCoop està actiu amb la mateixa finestra de mods.</ModWindow.Off>
+  <ModWindow.Off>El mod està desactivat: RimCoop està actiu i té la seva finestra de mods i consola.</ModWindow.Off>
   <ModWindow.Settings.Previews>Imatges dels mods a la llista</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Mostra les previsualitzacions dels mods a les targetes de la llista.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Llista compacta</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Catàleg</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Consola</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Mostrant {0} de {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mods: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Al final</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Informació</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Avisos</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Errors</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Cerca als missatges…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Neteja</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Copia-ho tot</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Copia</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Obre en cas d'error</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pausa en cas d'error</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Detalls:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Més</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Vés a l'últim error</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Tanca els detalls</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Cap missatge coincident</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Missatge</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Avís</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Error</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Clàssic</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Consola redissenyada</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>La finestra del registre de depuració amb filtres, cerca i marques de color. Desactiva-la per recuperar la finestra del joc. Només a la teva pantalla.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Estil de la consola</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

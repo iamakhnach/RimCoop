@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>已複製模組：{0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>模組視窗樣式</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>方角：Mod Window Redux 的深色直角視窗（默認）。圓角：相同界面，但使用圓角。原版：游戲自帶視窗，可通過模組視窗右下角的按鈕或此處切換回來。僅影響你的屏幕。</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>此模組不會生效：RimCoop 已啓用相同的模組視窗。</ModWindow.Off>
+  <ModWindow.Off>本模組未運作：RimCoop 已啟用，它自帶模組視窗與主控台。</ModWindow.Off>
   <ModWindow.Settings.Previews>在列表中顯示模組圖片</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>在列表卡片中顯示模組預覽圖片。</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>緊湊列表</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>目錄</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>主控台</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>顯示 {0} / {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>模組：{0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ 到結尾</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>資訊</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>警告</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>錯誤</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>搜尋訊息…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>清除</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>全部複製</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>複製</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>出錯時開啟</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>出錯時暫停</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>詳細資料：</ModWindow.Log.Trace>
+  <ModWindow.Log.More>更多</ModWindow.Log.More>
+  <ModWindow.Log.ToError>前往最後一個錯誤</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>關閉詳細資料</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>沒有符合的訊息</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>訊息</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>警告</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>錯誤</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>經典</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>新版主控台</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>附篩選、搜尋與顏色標記的除錯記錄視窗。關閉後恢復遊戲原本的視窗。僅影響你的畫面。</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>主控台樣式</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

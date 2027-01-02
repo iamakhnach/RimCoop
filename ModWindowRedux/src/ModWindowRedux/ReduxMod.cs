@@ -6,7 +6,7 @@ using UnityEngine;
 using Verse;
 
 namespace ModWindowRedux {
-/// <summary>Mod Window Redux: a new window for the game's Mods page. The window of RimCoop is the same one, so the two
+/// <summary>Mod Window Redux: a new window for the game's Mods page and a new console. RimCoop has both, so the two
 /// may both be switched on: with RimCoop active this mod does nothing.</summary>
 public sealed class ReduxMod : Mod {
  internal const string Id = "stickeers.modwindowredux";
@@ -18,9 +18,10 @@ public sealed class ReduxMod : Mod {
  public ReduxMod(ModContentPack content) : base(content) {
   Config.Current = GetSettings<Config>();
   if (RimCoopActive) {
-   Log.Message("[Mod Window Redux] RimCoop is active and has the same mod window: this mod does nothing.");
+   Log.Message("[Mod Window Redux] RimCoop is active and has its own mod window and console: this mod does nothing.");
    return;
   }
+  LogAutoOpen.Apply();
   try { new Harmony(Id).PatchAll(typeof(ReduxMod).Assembly); Running = true; }
   catch (Exception e) { Log.Error("[Mod Window Redux] The patches could not be applied, the game's own window stays: " + e); }
  }
@@ -41,6 +42,13 @@ public sealed class ReduxMod : Mod {
   list.Gap(8f);
   list.CheckboxLabeled(Ui.T("Settings.Previews"), ref current.modPreviews, Ui.T("Settings.PreviewsTip"));
   list.CheckboxLabeled(Ui.T("Settings.Compact"), ref current.modCompact, Ui.T("Settings.CompactTip"));
+  list.Gap(8f);
+  list.CheckboxLabeled(Ui.T("Settings.Console"), ref current.prettyConsole, Ui.T("Settings.ConsoleTip"));
+  if (current.prettyConsole && list.ButtonTextLabeled(Ui.T("Settings.ConsoleTheme"), Ui.T("Log.Theme." + LogConsole.Themes[Mathf.Clamp(current.consoleTheme, 0, 1)]))) {
+   var options = new List<FloatMenuOption>();
+   for (int theme = 0; theme < LogConsole.Themes.Length; theme++) { int chosen = theme; options.Add(new FloatMenuOption(Ui.T("Log.Theme." + LogConsole.Themes[chosen]), () => current.consoleTheme = chosen)); }
+   Find.WindowStack.Add(new FloatMenu(options));
+  }
   list.End();
  }
 }

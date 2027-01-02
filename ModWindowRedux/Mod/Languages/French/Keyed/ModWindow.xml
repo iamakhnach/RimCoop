@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Mods copiés : {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Design de la fenêtre des mods</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Carré : fenêtre sombre de Mod Window Redux aux angles droits (par défaut). Arrondi : la même avec des angles arrondis. Classique : fenêtre du jeu, avec un bouton en bas à droite pour revenir, ou via ce réglage. N'affecte que votre affichage.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Ce mod ne fait rien : RimCoop est actif avec la même fenêtre de mods.</ModWindow.Off>
+  <ModWindow.Off>Le mod est inactif : RimCoop est activé et possède sa propre fenêtre des mods et sa console.</ModWindow.Off>
   <ModWindow.Settings.Previews>Images des mods dans la liste</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Afficher les aperçus des mods sur les cartes de la liste.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Liste compacte</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Catalogue</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Console</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>{0} sur {1} affichés</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mods : {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Aller à la fin</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Infos</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Avertissements</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Erreurs</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Rechercher dans les messages…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Effacer</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Tout copier</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Copier</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Ouvrir en cas d'erreur</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pause en cas d'erreur</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Détails :</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Plus</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Aller à la dernière erreur</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Fermer les détails</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Aucun message correspondant</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Message</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Avertissement</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Erreur</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Classique</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Nouvelle console</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>La fenêtre du journal de débogage avec filtres, recherche et repères de couleur. Désactivez-la pour retrouver la fenêtre du jeu. Sur votre écran uniquement.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Style de la console</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

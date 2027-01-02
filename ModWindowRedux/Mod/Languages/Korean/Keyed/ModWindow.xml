@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>복사한 모드: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>모드 창 디자인</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>각진 디자인: 모서리가 각진 Mod Window Redux의 어두운 창(기본값). 둥근 디자인: 모서리가 둥근 동일한 창. 기본 디자인: 게임의 원래 창. 모드 창 오른쪽 아래 버튼이나 이 설정에서 다시 변경할 수 있습니다. 변경 사항은 자신의 화면에만 적용됩니다.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>이 모드는 작동하지 않습니다. 동일한 모드 창을 사용하는 RimCoop이 활성화되어 있습니다.</ModWindow.Off>
+  <ModWindow.Off>모드가 꺼져 있습니다: 자체 모드 창과 콘솔이 있는 RimCoop이 활성화되어 있습니다.</ModWindow.Off>
   <ModWindow.Settings.Previews>목록에 모드 이미지 표시</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>목록의 카드에 모드 미리보기 이미지를 표시합니다.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>간단한 목록</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>카탈로그</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>콘솔</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>{1}개 중 {0}개 표시</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>모드: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ 끝으로</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>정보</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>경고</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>오류</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>메시지 검색…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>지우기</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>모두 복사</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>복사</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>오류 시 열기</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>오류 시 일시정지</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>세부 정보:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>더보기</ModWindow.Log.More>
+  <ModWindow.Log.ToError>마지막 오류로</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>세부 정보 닫기</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>일치하는 메시지 없음</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>메시지</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>경고</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>오류</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>클래식</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>새 콘솔</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>필터, 검색, 색상 표시가 있는 디버그 로그 창입니다. 끄면 게임 기본 창으로 돌아갑니다. 내 화면에만 적용됩니다.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>콘솔 스타일</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

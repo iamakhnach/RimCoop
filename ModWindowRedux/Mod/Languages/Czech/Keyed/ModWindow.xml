@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Zkopírované mody: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Vzhled okna modů</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Hranatý: tmavé okno Mod Window Redux s rovnými rohy (výchozí). Zaoblený: stejné okno se zaoblenými rohy. Původní: okno hry s tlačítkem vpravo dole pro návrat, případně zde. Platí jen pro vaši obrazovku.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Tento mod nic nedělá: RimCoop je aktivní se stejným oknem modů.</ModWindow.Off>
+  <ModWindow.Off>Mód je vypnutý: je aktivní RimCoop s vlastním oknem módů a konzolí.</ModWindow.Off>
   <ModWindow.Settings.Previews>Obrázky modů v seznamu</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Zobrazit náhledové obrázky modů na kartách seznamu.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompaktní seznam</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Katalog</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Konzole</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Zobrazeno {0} z {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>módů: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Na konec</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Informace</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Varování</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Chyby</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Hledat ve zprávách…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Vymazat</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Kopírovat vše</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Kopírovat</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Otevřít při chybě</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pozastavit při chybě</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Podrobnosti:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Více</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Na poslední chybu</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Zavřít podrobnosti</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Žádné odpovídající zprávy</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Zpráva</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Varování</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Chyba</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klasický</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Nová konzole</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Okno ladicího protokolu s filtry, hledáním a barevnými značkami. Vypnutím vrátíte okno hry. Jen na vaší obrazovce.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Styl konzole</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

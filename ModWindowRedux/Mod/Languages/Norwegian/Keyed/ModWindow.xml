@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopierte modifikasjoner: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Utforming av modifikasjonsvinduet</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kantet: Mod Window Redux sitt mørke vindu med rette hjørner (standard). Avrundet: samme vindu med avrundede hjørner. Standard: spillets eget vindu. Du kan bytte tilbake med knappen nederst til høyre i modifikasjonsvinduet eller her. Gjelder bare din skjerm.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Denne modifikasjonen gjør ingenting: RimCoop er aktiv med samme modifikasjonsvindu.</ModWindow.Off>
+  <ModWindow.Off>Modden er av: RimCoop er aktiv og har sitt eget moddvindu og sin egen konsoll.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modifikasjonsbilder i listen</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Vis forhåndsvisningsbilder på kortene i modifikasjonslisten.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompakt liste</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Katalog</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Konsoll</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Viser {0} av {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>modder: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Til slutten</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Info</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Advarsler</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Feil</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Søk i meldinger…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Tøm</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Kopier alt</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Kopier</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Åpne ved feil</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pause ved feil</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Detaljer:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Mer</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Gå til siste feil</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Lukk detaljer</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Ingen samsvarende meldinger</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Melding</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Advarsel</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Feil</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klassisk</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Ny konsoll</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Vinduet for feilsøkingsloggen med filtre, søk og fargemerker. Slå av for å få tilbake spillets vindu. Kun på din skjerm.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Konsollstil</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

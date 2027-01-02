@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Скопійовано модів: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Оформлення вікна модів</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Прямокутне: темне вікно Mod Window Redux із прямими кутами (типово). Заокруглене: те саме із заокругленими кутами. Стандартне: власне вікно гри з кнопкою повернення внизу праворуч або тут. Змінюється лише на вашому екрані.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Цей мод нічого не робить: RimCoop активний і використовує таке саме вікно модів.</ModWindow.Off>
+  <ModWindow.Off>Мод не працює: активний RimCoop із власним вікном модів і консоллю.</ModWindow.Off>
   <ModWindow.Settings.Previews>Зображення модів у списку</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Показувати зображення модів у картках списку.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Компактний список</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Каталог</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>в. {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Консоль</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Показано {0} з {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>модів: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ У кінець</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Інфо</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Попередження</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Помилки</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Пошук у повідомленнях…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Очистити</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Копіювати все</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Копіювати</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Відкривати при помилці</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Пауза при помилці</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Подробиці:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Ще</ModWindow.Log.More>
+  <ModWindow.Log.ToError>До останньої помилки</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Закрити подробиці</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Немає відповідних повідомлень</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Повідомлення</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Попередження</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Помилка</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Класичний</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Нова консоль</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Вікно журналу налагодження з фільтрами, пошуком і кольоровими позначками. Вимкніть, щоб повернути вікно гри. Лише на вашому екрані.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Стиль консолі</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

@@ -17,6 +17,12 @@ public sealed class Config : ModSettings {
  public List<string> modFavorites = new List<string>();
  public Dictionary<string, string> modTags = new Dictionary<string, string>(), modNotes = new Dictionary<string, string>();
  public int modSort;
+ /// <summary>The game's debug log window drawn anew; off: the game's own.</summary>
+ public bool prettyConsole = true;
+ /// <summary>The console's look: 0 the game's buttons and colours, 1 those of the mod window.</summary>
+ public int consoleTheme = 1;
+ /// <summary>Whether an error may open the console by itself (LogAutoOpen).</summary>
+ public bool consoleAutoOpen = true;
 
  public override void ExposeData() {
   Scribe_Values.Look(ref modPreviews, "modPreviews", true);
@@ -27,6 +33,9 @@ public sealed class Config : ModSettings {
   Scribe_Collections.Look(ref modFavorites, "modFavorites", LookMode.Value);
   Scribe_Collections.Look(ref modTags, "modTags", LookMode.Value, LookMode.Value);
   Scribe_Collections.Look(ref modNotes, "modNotes", LookMode.Value, LookMode.Value);
+  Scribe_Values.Look(ref prettyConsole, "prettyConsole", true);
+  Scribe_Values.Look(ref consoleTheme, "consoleTheme", 1);
+  Scribe_Values.Look(ref consoleAutoOpen, "consoleAutoOpen", true);
   modFavorites ??= new List<string>();
   modTags ??= new Dictionary<string, string>();
   modNotes ??= new Dictionary<string, string>();

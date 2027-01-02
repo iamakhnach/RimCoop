@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopioituja modeja: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modi-ikkunan ulkoasu</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kulmikas: Mod Window Reduxin tumma ikkuna suorilla kulmilla (oletus). Pyöristetty: sama pyöristetyillä kulmilla. Alkuperäinen: pelin oma ikkuna, jonka oikeassa alakulmassa on paluupainike. Voit palata myös tästä. Vaikuttaa vain omaan näkymääsi.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Tämä modi ei tee mitään: RimCoop on käytössä ja sisältää saman modi-ikkunan.</ModWindow.Off>
+  <ModWindow.Off>Modi ei ole käytössä: RimCoop on aktiivinen, ja siinä on oma modi-ikkuna ja konsoli.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modien kuvat luettelossa</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Näytä modien esikatselukuvat luettelon korteissa.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Tiivis luettelo</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Luettelo</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Konsoli</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Näytetään {0}/{1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>modeja: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Loppuun</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Tiedot</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Varoitukset</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Virheet</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Hae viesteistä…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Tyhjennä</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Kopioi kaikki</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Kopioi</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Avaa virheen sattuessa</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Tauko virheen sattuessa</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Lisätiedot:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Lisää</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Viimeisimpään virheeseen</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Sulje lisätiedot</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Ei vastaavia viestejä</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Viesti</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Varoitus</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Virhe</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klassinen</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Uudistettu konsoli</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Virheenkorjauslokin ikkuna, jossa on suodattimet, haku ja värimerkinnät. Poista käytöstä saadaksesi pelin ikkunan takaisin. Vain omalla näytölläsi.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Konsolin tyyli</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

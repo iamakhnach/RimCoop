@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Số mod đã sao chép: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Giao diện cửa sổ mod</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Góc vuông: cửa sổ tối của Mod Window Redux với góc vuông (mặc định). Bo góc: giao diện tương tự với góc bo tròn. Mặc định: cửa sổ gốc của trò chơi, có nút ở góc dưới bên phải để quay lại, hoặc chọn tại đây. Chỉ ảnh hưởng đến màn hình của bạn.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Mod này không hoạt động: RimCoop đang bật và sử dụng cùng cửa sổ mod.</ModWindow.Off>
+  <ModWindow.Off>Mod đang tắt: RimCoop đang bật và có cửa sổ mod cùng bảng điều khiển riêng.</ModWindow.Off>
   <ModWindow.Settings.Previews>Ảnh mod trong danh sách</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Hiển thị ảnh xem trước của mod trên các thẻ trong danh sách.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Danh sách thu gọn</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Danh mục</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Bảng điều khiển</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Đang hiển thị {0}/{1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mod: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Xuống cuối</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Thông tin</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Cảnh báo</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Lỗi</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Tìm trong thông báo…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Xóa</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Sao chép tất cả</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Sao chép</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Mở khi có lỗi</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Tạm dừng khi có lỗi</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Chi tiết:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Thêm</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Đến lỗi mới nhất</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Đóng chi tiết</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Không có thông báo phù hợp</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Thông báo</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Cảnh báo</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Lỗi</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Cổ điển</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Bảng điều khiển mới</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Cửa sổ nhật ký gỡ lỗi có bộ lọc, tìm kiếm và đánh dấu màu. Tắt để dùng lại cửa sổ của trò chơi. Chỉ trên màn hình của bạn.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Kiểu bảng điều khiển</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

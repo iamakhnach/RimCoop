@@ -137,7 +137,7 @@
   <ModWindow.ModList.Missing>Не установлены нужные моды: {0}</ModWindow.ModList.Missing>
   <ModWindow.Settings.Style>Дизайн окна модов</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Квадратный: тёмное окно Mod Window Redux с прямыми углами (по умолчанию). Округлый: то же со скруглёнными углами. Ванильный: стандартное окно игры, из него вернуться можно кнопкой в правом нижнем углу окна модов или здесь. Только на вашем экране.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Мод не работает: активен RimCoop с таким же окном модов.</ModWindow.Off>
+  <ModWindow.Off>Мод не работает: активен RimCoop со своим окном модов и консолью.</ModWindow.Off>
   <ModWindow.Settings.Previews>Картинки модов в списке</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Показывать превью модов в карточках списка.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Компактный список</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Каталог</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Консоль</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Показано {0} из {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>модов: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ В конец</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Инфо</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Предупреждения</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Ошибки</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Поиск по сообщениям…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Очистить</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Копировать всё</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Копировать</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Открывать при ошибке</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Пауза при ошибке</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Подробности:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Ещё</ModWindow.Log.More>
+  <ModWindow.Log.ToError>К последней ошибке</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Закрыть подробности</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Нет подходящих сообщений</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Сообщение</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Предупреждение</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Ошибка</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Классический</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Новая консоль</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Окно журнала отладки с фильтрами, поиском и цветными метками. Выключите, чтобы вернуть окно игры. Только на вашем экране.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Стиль консоли</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

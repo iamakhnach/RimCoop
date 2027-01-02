@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>コピーしたMOD：{0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>MOD画面のデザイン</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>角ばったデザイン：直角のダークテーマ画面（標準）。角丸デザイン：同じ画面を角丸で表示。標準デザイン：ゲーム本来の画面。MOD画面右下のボタン、またはこの設定から戻せます。変更は自分の画面にのみ適用されます。</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>このMODは動作しません。同じMOD画面を使用するRimCoopが有効です。</ModWindow.Off>
+  <ModWindow.Off>このModは停止中です：RimCoopが有効で、独自のMod画面とコンソールがあります。</ModWindow.Off>
   <ModWindow.Settings.Previews>一覧にMODの画像を表示</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>一覧のカードにMODのプレビュー画像を表示します。</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>コンパクトな一覧</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>カタログ</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>コンソール</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>{1}件中{0}件を表示</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>Mod：{0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ 末尾へ</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>情報</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>警告</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>エラー</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>メッセージを検索…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>消去</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>すべてコピー</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>コピー</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>エラー時に開く</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>エラー時に一時停止</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>詳細：</ModWindow.Log.Trace>
+  <ModWindow.Log.More>その他</ModWindow.Log.More>
+  <ModWindow.Log.ToError>最後のエラーへ</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>詳細を閉じる</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>一致するメッセージはありません</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>メッセージ</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>警告</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>エラー</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>クラシック</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>新しいコンソール</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>絞り込み、検索、色分けに対応したデバッグログ画面です。オフにするとゲーム標準の画面に戻ります。自分の画面のみに適用されます。</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>コンソールのスタイル</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

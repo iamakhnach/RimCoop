@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>已复制模组：{0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>模组窗口样式</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>方角：Mod Window Redux 的深色直角窗口（默认）。圆角：相同界面，但使用圆角。原版：游戏自带窗口，可通过模组窗口右下角的按钮或此处切换回来。仅影响你的屏幕。</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>此模组不会生效：RimCoop 已启用相同的模组窗口。</ModWindow.Off>
+  <ModWindow.Off>本模组未运行：RimCoop 已启用，它自带模组窗口和控制台。</ModWindow.Off>
   <ModWindow.Settings.Previews>在列表中显示模组图片</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>在列表卡片中显示模组预览图。</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>紧凑列表</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>目录</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>控制台</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>显示 {0} / {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>模组：{0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ 到末尾</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>信息</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>警告</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>错误</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>搜索消息…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>清空</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>全部复制</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>复制</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>出错时打开</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>出错时暂停</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>详情：</ModWindow.Log.Trace>
+  <ModWindow.Log.More>更多</ModWindow.Log.More>
+  <ModWindow.Log.ToError>转到最后一个错误</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>关闭详情</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>没有匹配的消息</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>消息</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>警告</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>错误</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>经典</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>新版控制台</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>带筛选、搜索和颜色标记的调试日志窗口。关闭后恢复游戏原版窗口。仅影响你的屏幕。</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>控制台样式</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

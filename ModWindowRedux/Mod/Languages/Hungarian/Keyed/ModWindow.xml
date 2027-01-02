@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Másolt modok: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modablak megjelenése</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Szögletes: a Mod Window Redux sötét ablaka egyenes sarkokkal (alapértelmezett). Lekerekített: ugyanez lekerekített sarkokkal. Eredeti: a játék saját ablaka, amelyből a jobb alsó gombbal vagy itt térhetsz vissza. Csak a te képernyődön érvényes.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Ez a mod nem csinál semmit: a RimCoop ugyanilyen modablakkal aktív.</ModWindow.Off>
+  <ModWindow.Off>A mod nem működik: a RimCoop aktív, és saját modablaka és konzolja van.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modképek a listában</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>A modok előnézeti képeinek megjelenítése a listakártyákon.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Tömör lista</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Katalógus</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Konzol</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>{0}/{1} megjelenítve</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>modok: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ A végére</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Infó</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Figyelmeztetések</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Hibák</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Keresés az üzenetekben…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Törlés</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Összes másolása</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Másolás</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Megnyitás hiba esetén</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Szünet hiba esetén</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Részletek:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Több</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Az utolsó hibához</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Részletek bezárása</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Nincs egyező üzenet</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Üzenet</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Figyelmeztetés</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Hiba</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klasszikus</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Megújult konzol</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>A hibakeresési napló ablaka szűrőkkel, kereséssel és színjelölésekkel. Kapcsold ki a játék saját ablakának visszaállításához. Csak a te képernyődön.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Konzol stílusa</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

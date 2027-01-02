@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopierade moddar: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Moddfönstrets layout</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kantig: mörkt Mod Window Redux-fönster med raka hörn (standard). Rundad: samma fönster med rundade hörn. Original: spelets fönster, med en knapp längst ned till höger för att återgå, eller härifrån. Påverkar bara din skärm.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Den här modden gör ingenting: RimCoop är aktivt med samma moddfönster.</ModWindow.Off>
+  <ModWindow.Off>Modden är avstängd: RimCoop är aktiv och har ett eget moddfönster och en egen konsol.</ModWindow.Off>
   <ModWindow.Settings.Previews>Moddbilder i listan</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Visa moddarnas förhandsbilder på korten i listan.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompakt lista</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Katalog</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Konsol</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Visar {0} av {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>moddar: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Till slutet</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Info</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Varningar</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Fel</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Sök bland meddelanden…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Rensa</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Kopiera allt</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Kopiera</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Öppna vid fel</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pausa vid fel</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Detaljer:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Mer</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Till senaste felet</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Stäng detaljer</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Inga matchande meddelanden</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Meddelande</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Varning</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Fel</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klassisk</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Ny konsol</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Felsökningsloggens fönster med filter, sökning och färgmarkeringar. Stäng av för att få tillbaka spelets fönster. Endast på din skärm.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Konsolens stil</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

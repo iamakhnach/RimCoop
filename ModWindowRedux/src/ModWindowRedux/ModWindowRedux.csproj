@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<!-- Mod Window Redux: the redesigned Mods page of the game, a mod of its own. It compiles against the game's libraries
-     only, as RimCoop does. Its window is a copy of RimCoop's (src/RimCoop.Mod/Mod*.cs): the two do not run together. -->
+<!-- Mod Window Redux: the redesigned Mods page and debug log window of the game, a mod of its own. It compiles against the game's libraries
+     only, as RimCoop does. Its window and console are copies of RimCoop's (src/RimCoop.Mod/Mod*.cs, LogConsole.cs): the two do not run together. -->
 <PropertyGroup><TargetFramework>net9.0</TargetFramework><AssemblyName>ModWindowRedux</AssemblyName><NoStdLib>true</NoStdLib><DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences><Nullable>enable</Nullable><LangVersion>latest</LangVersion><ImplicitUsings>disable</ImplicitUsings>
 <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">$(HOME)/Library/Application Support/Steam/steamapps/common/RimWorld/RimWorld.app/Contents/MacOS</RimWorldManaged><RimWorldManaged Condition="!Exists('$(RimWorldManaged)/Assembly-CSharp.dll')">$(MSBuildThisFileDirectory)../../../../QA/games/RimWorld17/RimWorld.app/Contents/MacOS</RimWorldManaged></PropertyGroup>
 <ItemGroup>

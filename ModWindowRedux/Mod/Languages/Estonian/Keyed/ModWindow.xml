@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Kopeeritud mode: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Modide akna kujundus</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Kandiline: Mod Window Reduxi tumeda sirgete nurkadega aken (vaikimisi). Ümar: sama ümarate nurkadega. Algne: mängu enda aken, mille paremas alanurgas on tagasipöördumise nupp; siit saab samuti tagasi minna. Mõjutab ainult sinu ekraani.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>See mod ei tee midagi: RimCoop on aktiivne ja kasutab sama modide akent.</ModWindow.Off>
+  <ModWindow.Off>Mod on välja lülitatud: RimCoop on aktiivne ning sellel on oma modide aken ja konsool.</ModWindow.Off>
   <ModWindow.Settings.Previews>Modide pildid loendis</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Näita modide eelvaatepilte loendi kaartidel.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Kompaktne loend</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Kataloog</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Konsool</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Näidatud {0}/{1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mode: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Lõppu</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Info</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Hoiatused</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Vead</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Otsi sõnumitest…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Tühjenda</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Kopeeri kõik</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Kopeeri</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Ava vea korral</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Paus vea korral</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Üksikasjad:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Veel</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Viimase vea juurde</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Sulge üksikasjad</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Sobivaid sõnumeid pole</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Sõnum</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Hoiatus</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Viga</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Klassikaline</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Uus konsool</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Silumislogi aken filtrite, otsingu ja värvimärgistega. Lülita välja, et saada tagasi mängu aken. Ainult sinu ekraanil.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Konsooli stiil</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

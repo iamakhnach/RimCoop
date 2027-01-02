@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Mod copiate: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Aspetto della finestra delle mod</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Squadrato: la finestra scura di Mod Window Redux con angoli retti (predefinito). Arrotondato: la stessa finestra con angoli arrotondati. Originale: la finestra del gioco, da cui puoi tornare tramite il pulsante in basso a destra o da qui. Vale solo per il tuo schermo.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Questa mod non ha effetto: RimCoop è attivo con la stessa finestra delle mod.</ModWindow.Off>
+  <ModWindow.Off>La mod è inattiva: RimCoop è attivo e ha la propria finestra delle mod e la propria console.</ModWindow.Off>
   <ModWindow.Settings.Previews>Immagini delle mod nell'elenco</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Mostra le anteprime delle mod nelle schede dell'elenco.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Elenco compatto</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Catalogo</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Console</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>{0} di {1} mostrati</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mod: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Alla fine</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Info</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Avvisi</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Errori</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Cerca nei messaggi…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Svuota</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Copia tutto</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Copia</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Apri in caso di errore</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pausa in caso di errore</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Dettagli:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Altro</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Vai all'ultimo errore</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Chiudi i dettagli</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Nessun messaggio corrispondente</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Messaggio</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Avviso</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Errore</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Classico</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Nuova console</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>La finestra del registro di debug con filtri, ricerca e segni colorati. Disattivala per riavere la finestra del gioco. Solo sul tuo schermo.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Stile della console</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

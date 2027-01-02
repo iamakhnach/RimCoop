@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Moduri copiate: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Aspectul ferestrei de moduri</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Colțuri drepte: fereastra întunecată Mod Window Redux cu colțuri drepte (implicit). Colțuri rotunjite: aceeași fereastră, cu colțuri rotunjite. Original: fereastra jocului, cu un buton în dreapta jos pentru revenire, sau poți reveni de aici. Afectează doar afișarea ta.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Acest mod nu face nimic: RimCoop este activ și folosește aceeași fereastră de moduri.</ModWindow.Off>
+  <ModWindow.Off>Modul este inactiv: RimCoop este activ și are propria fereastră de moduri și consolă.</ModWindow.Off>
   <ModWindow.Settings.Previews>Imagini ale modurilor în listă</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Afișează imaginile de previzualizare ale modurilor în cardurile listei.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Listă compactă</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Catalog</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>v {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Consolă</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Se afișează {0} din {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>moduri: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ La sfârșit</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Informații</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Avertismente</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Erori</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Caută în mesaje…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Golește</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Copiază tot</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Copiază</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Deschide la eroare</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Pauză la eroare</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Detalii:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Mai mult</ModWindow.Log.More>
+  <ModWindow.Log.ToError>La ultima eroare</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Închide detaliile</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Niciun mesaj potrivit</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Mesaj</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Avertisment</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Eroare</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Clasic</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Consolă reproiectată</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Fereastra jurnalului de depanare cu filtre, căutare și marcaje colorate. Dezactiveaz-o pentru a reveni la fereastra jocului. Doar pe ecranul tău.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Stilul consolei</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>

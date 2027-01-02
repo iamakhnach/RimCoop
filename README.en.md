@@ -12,7 +12,7 @@
 | --- | --- |
 | Co-op with the base game and optional DLC | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [RimCoop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867942622) |
 | Co-op with other mods | Add [RimCoop Connector](https://steamcommunity.com/sharedfiles/filedetails/?id=3854182247). Its version must match RimCoop. Some mods have limited support. |
-| Single player with the redesigned Mods menu | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Mod Window Redux](https://steamcommunity.com/sharedfiles/filedetails/?id=3857541233). RimCoop already includes this menu. |
+| Single player with the redesigned Mods menu | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) and [Mod Window Redux](https://steamcommunity.com/sharedfiles/filedetails/?id=3857541233), which also redesigns the console. RimCoop already includes both. |
 | Just the minimap and the tile map preview, without co-op | Harmony and [Minimap & Map Preview](MinimapAndPreview/README.md), not yet tested in game |
 
 Subscribe on Steam Workshop. If a page is unavailable, ask the host for a ready-to-play copy. **GitHub’s “Download ZIP” does not include the compiled mods.** For manual installation, put each complete mod folder in RimWorld’s Mods folder. Remove older copies before updating. Keep only one copy of each mod.

@@ -137,7 +137,7 @@
   <ModWindow.ModList.Copied>Αντιγράφηκαν mods: {0}</ModWindow.ModList.Copied>
   <ModWindow.Settings.Style>Σχέδιο παραθύρου mods</ModWindow.Settings.Style>
   <ModWindow.Settings.StyleTip>Γωνίες: σκούρο παράθυρο Mod Window Redux με ίσιες γωνίες (προεπιλογή). Στρογγυλεμένο: το ίδιο με στρογγυλεμένες γωνίες. Αρχικό: το αρχικό παράθυρο παιχνιδιού, με κουμπί κάτω δεξιά για επιστροφή· εναλλακτικά, χρησιμοποιήστε αυτή τη ρύθμιση. Επηρεάζει μόνο τη δική σας εμφάνιση.</ModWindow.Settings.StyleTip>
-  <ModWindow.Off>Αυτό το mod δεν έχει αποτέλεσμα: το RimCoop είναι ενεργό με το ίδιο παράθυρο mods.</ModWindow.Off>
+  <ModWindow.Off>Το mod είναι ανενεργό: το RimCoop είναι ενεργό και έχει δικό του παράθυρο mods και κονσόλα.</ModWindow.Off>
   <ModWindow.Settings.Previews>Εικόνες mods στη λίστα</ModWindow.Settings.Previews>
   <ModWindow.Settings.PreviewsTip>Εμφάνιση εικόνων προεπισκόπησης στις κάρτες των mods.</ModWindow.Settings.PreviewsTip>
   <ModWindow.Settings.Compact>Συμπαγής λίστα</ModWindow.Settings.Compact>
@@ -145,4 +145,30 @@
   <ModWindow.Name>Mod Window Redux</ModWindow.Name>
   <ModWindow.Catalog.Open>Κατάλογος</ModWindow.Catalog.Open>
   <ModWindow.ModList.VersionBadge>έκδ. {0}</ModWindow.ModList.VersionBadge>
+  <ModWindow.Log.Title>Κονσόλα</ModWindow.Log.Title>
+  <ModWindow.Log.Shown>Εμφάνιση {0} από {1}</ModWindow.Log.Shown>
+  <ModWindow.Log.Mods>mods: {0}</ModWindow.Log.Mods>
+  <ModWindow.Log.ToEnd>↓ Στο τέλος</ModWindow.Log.ToEnd>
+  <ModWindow.Log.Info>Πληροφορίες</ModWindow.Log.Info>
+  <ModWindow.Log.Warnings>Προειδοποιήσεις</ModWindow.Log.Warnings>
+  <ModWindow.Log.Errors>Σφάλματα</ModWindow.Log.Errors>
+  <ModWindow.Log.Search>Αναζήτηση μηνυμάτων…</ModWindow.Log.Search>
+  <ModWindow.Log.Clear>Εκκαθάριση</ModWindow.Log.Clear>
+  <ModWindow.Log.CopyAll>Αντιγραφή όλων</ModWindow.Log.CopyAll>
+  <ModWindow.Log.CopyOne>Αντιγραφή</ModWindow.Log.CopyOne>
+  <ModWindow.Log.AutoOpen>Άνοιγμα σε σφάλμα</ModWindow.Log.AutoOpen>
+  <ModWindow.Log.PauseOnError>Παύση σε σφάλμα</ModWindow.Log.PauseOnError>
+  <ModWindow.Log.Trace>Λεπτομέρειες:</ModWindow.Log.Trace>
+  <ModWindow.Log.More>Περισσότερα</ModWindow.Log.More>
+  <ModWindow.Log.ToError>Στο τελευταίο σφάλμα</ModWindow.Log.ToError>
+  <ModWindow.Log.CloseDetails>Κλείσιμο λεπτομερειών</ModWindow.Log.CloseDetails>
+  <ModWindow.Log.NoMatches>Δεν βρέθηκαν μηνύματα</ModWindow.Log.NoMatches>
+  <ModWindow.Log.Message>Μήνυμα</ModWindow.Log.Message>
+  <ModWindow.Log.Warning>Προειδοποίηση</ModWindow.Log.Warning>
+  <ModWindow.Log.Error>Σφάλμα</ModWindow.Log.Error>
+  <ModWindow.Log.Theme.Classic>Κλασικό</ModWindow.Log.Theme.Classic>
+  <ModWindow.Settings.Console>Νέα κονσόλα</ModWindow.Settings.Console>
+  <ModWindow.Settings.ConsoleTip>Το παράθυρο του αρχείου αποσφαλμάτωσης με φίλτρα, αναζήτηση και χρωματικές σημάνσεις. Απενεργοποιήστε το για να επιστρέψει το παράθυρο του παιχνιδιού. Μόνο στη δική σας οθόνη.</ModWindow.Settings.ConsoleTip>
+  <ModWindow.Settings.ConsoleTheme>Στυλ κονσόλας</ModWindow.Settings.ConsoleTheme>
+  <ModWindow.Log.Theme.Redux>Mod Window Redux</ModWindow.Log.Theme.Redux>
 </LanguageData>
