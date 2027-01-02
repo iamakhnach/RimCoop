@@ -86,7 +86,7 @@ internal static class BillSync {
     if (stack.Count >= BillStack.MaxCount) return "Work table has 15 bills already";
     var type = GenTypes.GetTypeInAnyAssembly(p[1]);
     var recipe = DefDatabase<RecipeDef>.GetNamedSilentFail(p[2]);
-    if (type == null || recipe == null) return "Recipe unavailable on this table";
+    if (type == null || !typeof(Bill).IsAssignableFrom(type) || recipe == null) return "Recipe unavailable on this table";
     Bill? bill;
     try {
      var style = (Precept_ThingStyle?)CallCodec.Decode(p[3], typeof(Precept_ThingStyle));

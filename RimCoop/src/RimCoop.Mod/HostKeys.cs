@@ -7,6 +7,7 @@ namespace RimCoop {
 /// <summary>
 /// The hosts this player joined by address, by the identity they showed (SecureStream). The first answer from an
 /// address is taken on trust; a different identity later stops the join until the player says it is the same friend.
+/// An address of this computer is left out: a tunnel listens there (RimCoop Link), one address for every friend.
 /// </summary>
 public static partial class Session {
  const int MaxHostKeys = 32;
@@ -15,6 +16,9 @@ public static partial class Session {
 
  static string HostAt(string address, int port) => address.Trim().ToLowerInvariant().Replace("|", "") + ":" + port;
 
+ static bool ThisComputer(string address) => address.Trim().Equals("localhost", StringComparison.OrdinalIgnoreCase)
+  || System.Net.IPAddress.TryParse(address.Trim(), out var ip) && System.Net.IPAddress.IsLoopback(ip);
+
  static IEnumerable<string[]> HostKeyLines() => (RimCoopSettings.Current.hostKeys ?? "").Split('\n').Select(l => l.Split('|')).Where(p => p.Length == 2);
 
  /// <summary>The check for one connection, made from what is saved now.</summary>
@@ -22,6 +26,7 @@ public static partial class Session {
   string at = HostAt(address, port);
   string? known = HostKeyLines().FirstOrDefault(p => p[0] == at)?[1];
   seenHostKey = null;
+  if (ThisComputer(address)) return _ => true;
   return id => {
    if (known != null && known != id) return false;
    seenHostKey = id;

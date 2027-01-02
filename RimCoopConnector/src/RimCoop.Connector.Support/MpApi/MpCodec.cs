@@ -133,7 +133,7 @@ public static class MpCodec {
   if (Implements(t, "ISynchronizable")) { var o = Construct(t); CallSynchronizable(o, false, null, r); return o; }
   object? v = null;
   if (Primitive(null, r, t, ref v!)) return v;
-  if (t == typeof(Type) || typeof(Type).IsAssignableFrom(t)) { var n = r.ReadString(); return TypeByName(n) ?? throw new InvalidDataException("Unknown type " + n); }
+  if (t == typeof(Type) || typeof(Type).IsAssignableFrom(t)) return NamedType(r.ReadString());
   if (t.IsEnum) return Enum.ToObject(t, r.ReadInt64());
   foreach (var codec in Codecs) if (codec.Handles(t)) return codec.Read(r, t);
   if (t.IsArray) {
@@ -154,6 +154,12 @@ public static class MpCodec {
    return o;
   }
   throw new NotSupportedException("RimCoop cannot synchronize a value of type " + t.FullName);
+ }
+
+ /// <summary>A type sent as a value comes from another player, like the type of an argument.</summary>
+ static Type NamedType(string name) {
+  var type = TypeByName(name) ?? throw new InvalidDataException("Unknown type " + name);
+  return CommandTypes.MayBeNamed(type) ? type : throw new InvalidDataException(name + " cannot be sent in a command");
  }
 
  static int Count(BinaryReader r) { int n = r.ReadInt32(); if (n < 0 || n > 1_000_000) throw new InvalidDataException("Invalid collection size"); return n; }
@@ -246,7 +252,7 @@ public static class MpCodec {
    }
    case "BindType": {
     if (writing) w!.Write(TypeName((Type)call.Args[0]!));
-    else { var n = r!.ReadString(); call.Args[0] = TypeByName(n) ?? throw new InvalidDataException("Unknown type " + n); }
+    else call.Args[0] = NamedType(r!.ReadString());
     return null;
    }
    default: throw new NotSupportedException("SyncWorker." + call.Name);

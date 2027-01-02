@@ -468,12 +468,12 @@ internal static partial class MpBridge {
 
  // ---- payload transport (several commands for big calls) ----
 
- const int Chunk = 5400;
+ const int Chunk = 5400, MaxParts = 64;
 
  static void Submit(string kind, string key, byte[] payload, CallContext? ctx) {
   string text = Convert.ToBase64String(payload);
   int count = Math.Max(1, (text.Length + Chunk - 1) / Chunk);
-  if (count > 64) { Session.Notify("This change is too large to synchronize at once"); return; }
+  if (count > MaxParts) { Session.Notify("This change is too large to synchronize at once"); return; }
   string id = count == 1 ? "" : Guid.NewGuid().ToString("N").Substring(0, 12);
   for (int i = 0; i < count; i++)
    ModSupport.Submit(kind, Find.CurrentMap, text.Substring(i * Chunk, Math.Min(Chunk, text.Length - i * Chunk)), stuff: key + "\u001f" + id + "\u001f" + i + "\u001f" + count, modifiers: ModSupport.Modifiers());
@@ -485,15 +485,20 @@ internal static partial class MpBridge {
  static bool TryPayload(Intent c, out string key, out byte[] bytes) {
   key = ""; bytes = Array.Empty<byte>();
   var p = c.Stuff.Split('\u001f');
-  if (p.Length != 4 || !int.TryParse(p[2], out int i) || !int.TryParse(p[3], out int n) || n < 1 || i < 0 || i >= n) throw new InvalidDataException("Invalid Multiplayer API command");
+  if (p.Length != 4 || !int.TryParse(p[2], out int i) || !int.TryParse(p[3], out int n) || n < 1 || n > MaxParts || i < 0 || i >= n || c.Option.Length > Chunk) throw new InvalidDataException("Invalid Multiplayer API command");
   key = p[0];
   string text;
   if (n == 1) text = c.Option;
   else {
    string id = c.Scope + "|" + p[1];
-   if (i == 0) parts[id] = new System.Text.StringBuilder();
+   // A player sends the parts of one call together: an unfinished one of theirs is never completed later.
+   if (i == 0) {
+    foreach (var old in parts.Keys.Where(k => k.StartsWith(c.Scope + "|", StringComparison.Ordinal)).ToList()) parts.Remove(old);
+    parts[id] = new System.Text.StringBuilder();
+   }
    // The beginning was dropped by a reload: the whole command is lost, for every player alike.
    if (!parts.TryGetValue(id, out var sb)) return false;
+   if (sb.Length + c.Option.Length > Chunk * MaxParts) { parts.Remove(id); throw new InvalidDataException("Invalid Multiplayer API command"); }
    sb.Append(c.Option);
    if (i < n - 1) return false;
    parts.Remove(id); text = sb.ToString();
