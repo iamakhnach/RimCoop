@@ -379,7 +379,10 @@
   <RimCoop.ModSync.WillUpdate>Будет обновлён из Мастерской Steam. Если после этого версии всё равно разные — пусть хост тоже обновит этот мод.</RimCoop.ModSync.WillUpdate>
   <RimCoop.ModSync.DownloadConfirm>Хост просит скачать из Мастерской Steam:\n{0}\n\nМод — это программа: он может делать на компьютере всё, что может игра. Названия, авторы и число подписчиков взяты из Steam; проверьте, что это те самые моды. Скачать и включить?</RimCoop.ModSync.DownloadConfirm>
   <RimCoop.ModSync.ItemKnown>«{0}» — автор: {1}, подписчиков: {2}</RimCoop.ModSync.ItemKnown>
-  <RimCoop.ModSync.NoSteamInfo>Steam не дал сведений об этих предметах, поэтому ничего не скачано:\n{0}\n\nПроверьте, что Steam в сети, и попробуйте ещё раз.</RimCoop.ModSync.NoSteamInfo>
+  <RimCoop.ModSync.ItemUnknown>Не проверено в Steam. Хост называет его «{0}»</RimCoop.ModSync.ItemUnknown>
+  <RimCoop.ModSync.DownloadAnyway>Всё равно скачать</RimCoop.ModSync.DownloadAnyway>
+  <RimCoop.ModSync.UnverifiedConfirm>Steam не подтвердил, что это за моды. Хост мог подменить мод: под знакомым названием может оказаться другой, с любым кодом внутри.\n\n{0}\n\nМод — это программа: он может делать на компьютере всё, что может игра. Откройте каждый адрес и проверьте, прежде чем продолжать. Всё равно скачать и включить?</RimCoop.ModSync.UnverifiedConfirm>
+  <RimCoop.ModSync.NoSteamInfo>Steam не дал сведений об этих предметах, поэтому пока ничего не скачано:\n{0}\n\nПроверьте, что Steam в сети, и попробуйте ещё раз.</RimCoop.ModSync.NoSteamInfo>
   <RimCoop.ModSync.OtherItem>У хоста этот мод из другого предмета Мастерской, чем у вас: {0}. Из него ничего не скачивается.</RimCoop.ModSync.OtherItem>
   <RimCoop.ModSync.OtherItemSwitch>У хоста этот мод из другого предмета Мастерской, чем тот, что включён у вас: {0}. Вместо вашей копии будет включена ваша копия этого предмета.</RimCoop.ModSync.OtherItemSwitch>
   <RimCoop.ModSync.ItemHostName>[у хоста он назван «{0}»]</RimCoop.ModSync.ItemHostName>

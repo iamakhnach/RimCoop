@@ -379,7 +379,10 @@
   <RimCoop.ModSync.WillUpdate>It will be updated from the Steam Workshop. If the versions still differ afterwards, the host should update this mod too.</RimCoop.ModSync.WillUpdate>
   <RimCoop.ModSync.DownloadConfirm>The host asks to download from the Steam Workshop:\n{0}\n\nA mod is a program: it can do on this computer anything the game can. Titles, authors and subscriber counts come from Steam; check these are the mods you expect. Download and enable them?</RimCoop.ModSync.DownloadConfirm>
   <RimCoop.ModSync.ItemKnown>“{0}” — author: {1}, subscribers: {2}</RimCoop.ModSync.ItemKnown>
-  <RimCoop.ModSync.NoSteamInfo>Steam gave no information about these items, so nothing was downloaded:\n{0}\n\nCheck that Steam is online and try again.</RimCoop.ModSync.NoSteamInfo>
+  <RimCoop.ModSync.ItemUnknown>Not checked with Steam. The host calls it “{0}”</RimCoop.ModSync.ItemUnknown>
+  <RimCoop.ModSync.DownloadAnyway>Download anyway</RimCoop.ModSync.DownloadAnyway>
+  <RimCoop.ModSync.UnverifiedConfirm>Steam did not confirm what these are. The host may have substituted a mod: under a familiar name there can be another one, with any code in it.\n\n{0}\n\nA mod is a program: it can do on this computer anything the game can. Open each address and check it before going on. Download and enable them anyway?</RimCoop.ModSync.UnverifiedConfirm>
+  <RimCoop.ModSync.NoSteamInfo>Steam gave no information about these items, so nothing has been downloaded:\n{0}\n\nCheck that Steam is online and try again.</RimCoop.ModSync.NoSteamInfo>
   <RimCoop.ModSync.OtherItem>The host's copy comes from another Workshop item than yours: {0}. Nothing is downloaded from it.</RimCoop.ModSync.OtherItem>
   <RimCoop.ModSync.OtherItemSwitch>The host's copy comes from another Workshop item than the one you use now: {0}. Your copy of that item will be turned on instead.</RimCoop.ModSync.OtherItemSwitch>
   <RimCoop.ModSync.ItemHostName>[the host calls it “{0}”]</RimCoop.ModSync.ItemHostName>

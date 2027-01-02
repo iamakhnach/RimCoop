@@ -452,18 +452,21 @@ internal sealed class Dialog_ModSync : Window {
   if (fetched == null || !Find.WindowStack.IsOpen(this)) return;
   asked = null;
   var unknown = fetched.Where(e => !found.ContainsKey(e.Workshop)).Select(e => WorkshopPage(e.Workshop)).Distinct().ToList();
-  if (unknown.Count > 0) {
-   Find.WindowStack.Add(new Dialog_MessageBox(CoopUi.T("ModSync.NoSteamInfo", string.Join("\n", unknown))));
-   return;
-  }
   // The address first: it is the one thing on the line that no one else wrote.
   string list = string.Join("\n\n", fetched.Select(e => {
-   var item = found[e.Workshop];
+   if (!found.TryGetValue(e.Workshop, out var item)) return WorkshopPage(e.Workshop) + "\n" + CoopUi.T("ModSync.ItemUnknown", Label(e));
    string title = ShownName.Plain(item.title);
    string line = WorkshopPage(e.Workshop) + "\n" + CoopUi.T("ModSync.ItemKnown", title, Author(item.owner), item.subscribers.ToString());
    return string.Equals(title.Trim(), Label(e).Trim(), StringComparison.OrdinalIgnoreCase) ? line : line + " " + CoopUi.T("ModSync.ItemHostName", Label(e));
   }));
-  Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.DownloadConfirm", list), ConfirmSettings, true));
+  if (unknown.Count == 0) {
+   Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.DownloadConfirm", list), ConfirmSettings, true));
+   return;
+  }
+  // Without Steam's word nothing is downloaded, unless the player asks for it and agrees once more.
+  Find.WindowStack.Add(new Dialog_MessageBox(CoopUi.T("ModSync.NoSteamInfo", string.Join("\n", unknown)),
+   CoopUi.T("ModSync.Close"), null, CoopUi.T("ModSync.DownloadAnyway"),
+   () => Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(CoopUi.T("ModSync.UnverifiedConfirm", list), ConfirmSettings, true))));
  }
 
  void ConfirmSettings() {
