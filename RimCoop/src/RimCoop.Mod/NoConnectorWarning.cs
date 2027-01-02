@@ -21,7 +21,7 @@ internal static class NoConnectorWarning {
 
  static bool Own(string id) {
   var plain = ModListDiff.Normalize(id);
-  return plain == "brrainz.harmony" || plain == ModListDiff.RimCoopId || plain == ModListDiff.ConnectorId || plain == "stickeers.rimcoop.link";   // Link only carries the connection
+  return plain == "brrainz.harmony" || plain == ModListDiff.RimCoopId || plain == ModListDiff.ConnectorId || ModListDiff.Ignored(plain) || plain == "stickeers.rimcoop.link";   // Link only carries the connection
  }
 
  /// <summary>Draws the banner at the top of <paramref name="r"/> when there is something to warn about; returns its height.</summary>

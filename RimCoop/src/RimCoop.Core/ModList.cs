@@ -142,15 +142,21 @@ public static class ModListDiff {
  public const string RimCoopId = "stickeers.rimcoop";
  /// <summary>RimCoop Connector: RimCoop's own mod for third-party mod support, never treated as one of them.</summary>
  public const string ConnectorId = "stickeers.rimcoop.connector";
+ /// <summary>STICKEERS mods that repeat a part of RimCoop (the Mods page, the minimap and map preview) and do nothing
+ /// beside it: they are not compared, so one player may have them switched on and another not.</summary>
+ static readonly HashSet<string> IdleBesideRimCoop = new HashSet<string>(StringComparer.Ordinal) { "stickeers.modwindowredux", "stickeers.minimappreview" };
+ public static bool Ignored(string id) => IdleBesideRimCoop.Contains(Normalize(id));
  /// <summary>The shared value holding the game language.</summary>
  public const string LanguageKey = "game language";
 
  public static ModListReport Compare(ModListInfo host, ModListInfo mine) {
   var report = new ModListReport { GameDiffers = host.Game != mine.Game };
   var myMods = new Dictionary<string, ModEntry>(StringComparer.Ordinal);
-  foreach (var e in mine.Mods) myMods[Normalize(e.Id)] = e;
-  var hostIds = new HashSet<string>(host.Mods.Select(e => Normalize(e.Id)), StringComparer.Ordinal);
-  foreach (var h in host.Mods) {
+  var hostMods = host.Mods.Where(e => !Ignored(e.Id)).ToList();
+  var mineMods = mine.Mods.Where(e => !Ignored(e.Id)).ToList();
+  foreach (var e in mineMods) myMods[Normalize(e.Id)] = e;
+  var hostIds = new HashSet<string>(hostMods.Select(e => Normalize(e.Id)), StringComparer.Ordinal);
+  foreach (var h in hostMods) {
    string id = Normalize(h.Id);
    if (!myMods.TryGetValue(id, out var m)) { report.Missing.Add(h); continue; }
    // Official content (Core, DLC) is the same wherever it is installed from: only its presence counts.
@@ -159,9 +165,9 @@ public static class ModListDiff {
     else report.Different.Add((h, m));
    }
   }
-  foreach (var m in mine.Mods) if (!hostIds.Contains(Normalize(m.Id))) report.Extra.Add(m);
-  var hostOrder = host.Mods.Select(e => Normalize(e.Id)).Where(myMods.ContainsKey).ToList();
-  var myOrder = mine.Mods.Select(e => Normalize(e.Id)).Where(hostIds.Contains).ToList();
+  foreach (var m in mineMods) if (!hostIds.Contains(Normalize(m.Id))) report.Extra.Add(m);
+  var hostOrder = hostMods.Select(e => Normalize(e.Id)).Where(myMods.ContainsKey).ToList();
+  var myOrder = mineMods.Select(e => Normalize(e.Id)).Where(hostIds.Contains).ToList();
   report.OrderDiffers = !hostOrder.SequenceEqual(myOrder);
   // Settings: by mod id (normalized) and settings class.
   string SettingKey(string key) { int slash = key.IndexOf('/'); return slash < 0 ? key : Normalize(key.Substring(0, slash)) + key.Substring(slash); }

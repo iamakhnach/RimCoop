@@ -147,6 +147,6 @@
   <MMP.MiniMap.Enemies>enemies</MMP.MiniMap.Enemies>
   <MMP.MiniMap.Zoom>zoom</MMP.MiniMap.Zoom>
   <MMP.MiniMap.Downed>downed</MMP.MiniMap.Downed>
-  <MMP.RimCoop>RimCoop is enabled: it provides the tile preview, and this minimap shows in single player only. In co-op the RimCoop minimap is used.</MMP.RimCoop>
+  <MMP.RimCoop>RimCoop is enabled: this mod does nothing, RimCoop provides the minimap and the tile preview.</MMP.RimCoop>
   <MMP.Name>Minimap &amp; Map Preview</MMP.Name>
 </LanguageData>

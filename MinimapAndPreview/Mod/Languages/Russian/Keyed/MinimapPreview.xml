@@ -147,6 +147,6 @@
   <MMP.MiniMap.Enemies>врагов</MMP.MiniMap.Enemies>
   <MMP.MiniMap.Zoom>масштаб</MMP.MiniMap.Zoom>
   <MMP.MiniMap.Downed>без сознания или ранен</MMP.MiniMap.Downed>
-  <MMP.RimCoop>Если включён RimCoop: превью тайлов даёт он, а эта мини-карта видна только в одиночной игре. В кооперативе работает мини-карта RimCoop.</MMP.RimCoop>
+  <MMP.RimCoop>Включён RimCoop: этот мод ничего не делает, мини-карту и превью тайлов даёт RimCoop.</MMP.RimCoop>
   <MMP.Name>Мини-карта и превью тайлов</MMP.Name>
 </LanguageData>

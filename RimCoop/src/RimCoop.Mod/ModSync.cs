@@ -36,6 +36,7 @@ public static partial class Session {
    else if (p.Length >= 3 && p[0] == "settings") settingHashes[p[1]] = p[2];
   }
   foreach (var pack in LoadedModManager.RunningModsListForReading) {
+   if (ModListDiff.Ignored(pack.PackageId)) continue;
    var meta = pack.ModMetaData;
    ulong workshop = 0;
    try { var id = meta?.GetPublishedFileId() ?? PublishedFileId_t.Invalid; if (id != PublishedFileId_t.Invalid && id.m_PublishedFileId != 0) workshop = id.m_PublishedFileId; } catch { }
@@ -532,10 +533,13 @@ internal sealed class Dialog_ModSync : Window {
    var ids = new List<string>();
    var missing = new List<string>();
    foreach (var e in host.Mods) {
+    if (ModListDiff.Ignored(e.Id)) continue;
     var mod = Installed(e);
     if (mod == null) { missing.Add(Label(e)); continue; }
     ids.Add(mod.PackageId);
    }
+   // Mods that do nothing beside RimCoop are each player's own choice: this player's stay switched on.
+   ids.AddRange(ModsConfig.ActiveModsInLoadOrder.Select(m => m.PackageId).Where(ModListDiff.Ignored).ToList());
    if (settingsConfirmed) WriteSettings();
    // The language must match, so it is switched together with the mod list, without a separate tick.
    if (HostLanguage is { } language) {

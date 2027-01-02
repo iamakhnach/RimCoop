@@ -27,7 +27,7 @@ internal static partial class MiniMap {
  static int enemyIndex;
 
  static Config Settings => Config.Current;
- internal static bool Wanted => Settings.showMiniMap && Current.ProgramState == ProgramState.Playing && !Entry.CoopRunning && Find.CurrentMap != null && !WorldRendererUtility.WorldSelected;
+ internal static bool Wanted => Settings.showMiniMap && Current.ProgramState == ProgramState.Playing && Find.CurrentMap != null && !WorldRendererUtility.WorldSelected;
 
  // ---- the picture of the ground ----
 

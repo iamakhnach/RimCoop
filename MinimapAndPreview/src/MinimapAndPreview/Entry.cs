@@ -4,35 +4,22 @@ using UnityEngine;
 using Verse;
 
 namespace MinimapPreview {
-/// <summary>
-/// The mod's start. RimCoop has the same minimap and preview, so beside it this mod steps back: the tile preview
-/// is left to RimCoop altogether, and the minimap here shows only while no co-op session runs (RimCoop draws its
-/// own only during one, so single player would otherwise have none).
-/// </summary>
+/// <summary>The mod's start. RimCoop has the same minimap and preview, so with RimCoop active this mod does nothing,
+/// as Mod Window Redux does; RimCoop leaves both out when it compares the players' mods.</summary>
 public sealed class Entry : Mod {
  const string Id = "stickeers.minimappreview";
- static bool rimCoop;
- static Func<bool>? session;
-
- /// <summary>True while a RimCoop session owns the screen. Also true if RimCoop is there but cannot be asked.</summary>
- internal static bool CoopRunning => rimCoop && (session == null || session());
 
  // With the Workshop copy of RimCoop beside a local one the game adds "_steam" to the id of one of them.
- static bool RimCoopActive => ModLister.GetActiveModWithIdentifier("stickeers.rimcoop", ignorePostfix: true) != null;
+ internal static bool RimCoopActive => ModLister.GetActiveModWithIdentifier("stickeers.rimcoop", ignorePostfix: true) != null;
 
  public Entry(ModContentPack content) : base(content) {
   Config.Current = GetSettings<Config>();
-  rimCoop = RimCoopActive;
   try {
    var harmony = new Harmony(Id);
-   Type[] patches = { typeof(MiniMapWheelPatch), typeof(MiniMapUpdatePatch), typeof(MiniMapOverlayPatch), typeof(PingDrawPatch), typeof(PingClickPatch), typeof(ReleasePatch) };
-   if (rimCoop) {
-    // Types of another mod are all loaded by now, whatever the load order.
-    var getter = AccessTools.TypeByName("RimCoop.CoopChat") is Type chat ? AccessTools.PropertyGetter(chat, "Active") : null;
-    if (getter != null) session = AccessTools.MethodDelegate<Func<bool>>(getter);
-    else Log.Warning("[Minimap & Map Preview] This RimCoop version cannot be asked about its session: the minimap stays off.");
-    foreach (var type in patches) harmony.CreateClassProcessor(type).Patch();
-    Log.Message("[Minimap & Map Preview] RimCoop is active: it provides the tile preview, and the minimap here is for single player.");
+   if (RimCoopActive) {
+    // Only this: the game makes the world component by itself, and it must stay out of the save of a co-op game.
+    harmony.CreateClassProcessor(typeof(KeepOutOfSavePatch)).Patch();
+    Log.Message("[Minimap & Map Preview] RimCoop is active and has the same minimap and preview: this mod does nothing.");
    } else harmony.PatchAll(typeof(Entry).Assembly);
   }
   catch (Exception e) { Log.Error("[Minimap & Map Preview] The patches could not be applied: " + e); }
@@ -43,7 +30,7 @@ public sealed class Entry : Mod {
  public override void DoSettingsWindowContents(Rect rect) {
   var s = Config.Current;
   float y = rect.y;
-  if (rimCoop) y += Ui.Hint(new Rect(rect.x, y, rect.width, 60f), Ui.T("RimCoop")) + 10f;
+  if (RimCoopActive) { Ui.Hint(new Rect(rect.x, y, rect.width, 60f), Ui.T("RimCoop")); return; }
   Widgets.CheckboxLabeled(new Rect(rect.x, y, 420f, 28f), Ui.T("Settings.ShowMiniMap"), ref s.showMiniMap);
   y += 34f;
   y += MiniMapSettingsWindow.ThemeSwitch(new Rect(rect.x, y, 420f, 30f)) + 4f;

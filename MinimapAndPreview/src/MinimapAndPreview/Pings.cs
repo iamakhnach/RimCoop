@@ -36,14 +36,14 @@ internal static class Pings {
 
 [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.MapInterfaceUpdate))]
 static class PingDrawPatch {
- static void Postfix() { if (!Entry.CoopRunning) Pings.DrawWorld(); }
+ static void Postfix() { Pings.DrawWorld(); }
 }
 
 [HarmonyPatch(typeof(MapInterface), nameof(MapInterface.HandleMapClicks))]
 static class PingClickPatch {
  static void Prefix() {
   var ev = Event.current;
-  if (ev == null || ev.type != EventType.MouseDown || ev.button != 0 || !ev.alt || Entry.CoopRunning || !MiniMap.Wanted) return;
+  if (ev == null || ev.type != EventType.MouseDown || ev.button != 0 || !ev.alt || !MiniMap.Wanted) return;
   var cell = UI.MouseCell();
   var map = Find.CurrentMap;
   if (WorldRendererUtility.WorldSelected || !cell.InBounds(map)) return;

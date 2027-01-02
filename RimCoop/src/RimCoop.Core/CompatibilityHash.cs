@@ -56,7 +56,7 @@ public static class CompatibilityHash {
  /// game-changing part of a mod's entry in HugsLib's shared settings file.</param>
  public static string Compute(string gameAssembly,IEnumerable<ContentPack> packs,string settingsFolder,string? gameVersion=null,List<string>? report=null,IEnumerable<KeyValuePair<string,string>>? settingsFiles=null,IEnumerable<KeyValuePair<string,string>>? settingsValues=null){
   using(var data=new MemoryStream())using(var writer=new BinaryWriter(data,Encoding.UTF8,true)){
-   writer.Write("RimCoop-content-3");string game=gameVersion??Digest(gameAssembly);writer.Write(game);report?.Add("game "+game);var list=packs.ToList();writer.Write(list.Count);var fileLines=new List<string>();
+   writer.Write("RimCoop-content-3");string game=gameVersion??Digest(gameAssembly);writer.Write(game);report?.Add("game "+game);var list=packs.Where(p=>!ModListDiff.Ignored(p.Id)).ToList();writer.Write(list.Count);var fileLines=new List<string>();
    // The id without the "_steam"/"_copy" ending the game adds when a mod is installed twice (a local copy
    // and the Workshop one): the same mod on another computer has the plain id.
    foreach(var pack in list){if(string.IsNullOrEmpty(pack.Id)||!Directory.Exists(pack.Root))throw new InvalidDataException("Missing active content pack");writer.Write(ModListDiff.Normalize(pack.Id));

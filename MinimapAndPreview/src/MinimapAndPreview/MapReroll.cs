@@ -78,6 +78,7 @@ public sealed class RerolledMapSeeds : WorldComponent {
 
  internal static RerolledMapSeeds? Get() => Find.World?.GetComponent<RerolledMapSeeds>();
 
+ internal bool Empty => rerolls.Count == 0;
  internal int Count(PlanetTile tile) => rerolls.TryGetValue(MapReroll.Key(tile), out int n) ? n : 0;
  internal void Set(PlanetTile tile, int n) { if (n == 0) rerolls.Remove(MapReroll.Key(tile)); else rerolls[MapReroll.Key(tile)] = n; }
 
@@ -86,6 +87,22 @@ public sealed class RerolledMapSeeds : WorldComponent {
   Scribe_Collections.Look(ref rerolls, "rerolls", LookMode.Value, LookMode.Value);
   if (Scribe.mode == LoadSaveMode.PostLoadInit && rerolls == null) rerolls = new Dictionary<string, int>();
  }
+}
+
+/// <summary>The component is written into the save only while it holds a picked variant and RimCoop is not active:
+/// a save then opens without this mod, and a co-op guest who lacks it can load the host's game.</summary>
+[HarmonyPatch(typeof(World), "ExposeComponents")]
+static class KeepOutOfSavePatch {
+ static void Prefix(World __instance, out WorldComponent? __state) {
+  __state = null;
+  if (Scribe.mode != LoadSaveMode.Saving) return;
+  var own = __instance.GetComponent<RerolledMapSeeds>();
+  if (own == null || !own.Empty && !Entry.RimCoopActive) return;
+  __instance.components.Remove(own);
+  __state = own;
+ }
+
+ static void Finalizer(World __instance, WorldComponent? __state) { if (__state != null) __instance.components.Add(__state); }
 }
 
 /// <summary>Before GenerateMap sets Rand.Seed from the map seed, the seed passes through MapReroll.Adjust.</summary>
