@@ -457,15 +457,19 @@ internal static class EditState {
    string path = change.Key;
    int dot = path.LastIndexOf('.');
    string last = dot < 0 ? path : path.Substring(dot + 1);
+   if (last == "#") continue;
    object? target = dot < 0 ? root : Navigate(root, path.Substring(0, dot));
    if (target == null) throw new InvalidOperationException("Edit path " + path + " no longer exists");
    // Definitions are the same for everyone and never edited by a player; a thing does not turn into another.
    if (target is Def) throw new InvalidOperationException("Definitions cannot be edited");
    if (target is ThingFilter filter) { ApplyFilter(filter, last, change.Value); continue; }
-   if (last == "#") { continue; }
    var field = FieldNamed(target.GetType(), last) ?? throw new InvalidOperationException("Unknown field " + last);
    if (field.Name == "def" && (target is Thing || target is Hediff || target is Gene || target is Faction || target is RimWorld.Planet.WorldObject))
     throw new InvalidOperationException("The kind of a thing cannot be edited");
+   // What a thing is to the game (its number, place and amount) is never a setting of a window.
+   if (target is Thing && identity.Contains(field.Name)) throw new InvalidOperationException("This field of a thing cannot be edited");
+   // Only what Take can write as empty may be emptied.
+   if (change.Value == "~" && !MayBeEmpty(field.FieldType)) throw new InvalidOperationException("This field cannot be emptied");
    // A collection is refilled in place: other objects may hold the same instance.
    if (CollectionKind(field.FieldType) != null && (change.Value.StartsWith("C", StringComparison.Ordinal) || change.Value.StartsWith("M", StringComparison.Ordinal))) {
     var existing = field.GetValue(target);
@@ -479,6 +483,11 @@ internal static class EditState {
   }
  }
 
+ static readonly HashSet<string> identity = new HashSet<string>(StringComparer.Ordinal) { "thingIDNumber", "mapIndexOrState", "positionInt", "stackCount" };
+ static bool MayBeEmpty(Type t) => !t.IsValueType && (t == typeof(string) || typeof(Def).IsAssignableFrom(t) || Addressable(t) || DefList(t) != null || CollectionKind(t) != null);
+
+ /// <summary>A path goes only where <see cref="Walk"/> goes: into filters and into the few settings objects. It never
+ /// leads from the edited object to another one it merely refers to.</summary>
  static object? Navigate(object root, string path) {
   object? current = root;
   foreach (var segment in path.Split('.')) {
@@ -489,6 +498,10 @@ internal static class EditState {
    if (name.StartsWith("@", StringComparison.Ordinal)) return current;
    var field = FieldNamed(current.GetType(), name);
    if (field == null) return null;
+   var type = field.FieldType;
+   bool holds = index < 0 ? typeof(ThingFilter).IsAssignableFrom(type) || Recurse(type)
+    : type.IsGenericType && typeof(IList).IsAssignableFrom(type) && Recurse(type.GetGenericArguments()[0]);
+   if (!holds) return null;
    current = field.GetValue(current);
    if (index >= 0) current = current is IList list && index < list.Count ? list[index] : null;
    if (current is Def) return null;

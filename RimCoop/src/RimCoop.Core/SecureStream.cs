@@ -6,32 +6,75 @@ using System.Text;
 namespace RimCoop.Core {
 /// <summary>
 /// Encryption of a connection by address (Steam connections are already encrypted by Steam). Key exchange: the
-/// guest sends the magic, the host answers with the magic and its RSA key, the guest returns a random secret
-/// encrypted with that key; both derive their keys from it. Then records of [length][IV][AES-256-CBC][HMAC-SHA256],
-/// numbered in each direction, so a changed, repeated or reordered record ends the connection.
-/// This stops reading and altering the traffic of an existing connection. It does NOT prove who the host is:
-/// someone able to intercept the connection from its start can pose as the host.
+/// guest sends the magic; the host answers with the magic, its identity key (kept between games), a key made for this
+/// game start, a fresh random number and the identity's signature of the last two; the guest returns a random secret
+/// encrypted with the game key; both derive their keys from the secret and the host's number, so a recorded
+/// connection cannot be played again. Then records of [length][IV][AES-256-CBC][HMAC-SHA256], numbered in each
+/// direction, so a changed, repeated or reordered record ends the connection.
+/// The guest remembers the identity of each address (<see cref="HostId"/>): someone who intercepts a later
+/// connection cannot pose as that host. The first connection to an address is taken on trust.
 /// </summary>
 public sealed class SecureStream : Stream {
- /// <summary>"RCE1". Read as a frame length by an older RimCoop it is far over the limit, so it fails at once.</summary>
- static readonly byte[] Magic = { 0x52, 0x43, 0x45, 0x31 };
- const int MaxPlain = 64 * 1024, IvSize = 16, MacSize = 32, SecretSize = 48, KeyBits = 2048;
+ /// <summary>"RCE2". Read as a frame length by an older RimCoop it is far over the limit, so it fails at once.</summary>
+ static readonly byte[] Magic = { 0x52, 0x43, 0x45, 0x32 };
+ const int MaxPlain = 64 * 1024, IvSize = 16, MacSize = 32, SecretSize = 48, NonceSize = 32, KeyBits = 2048;
 
  static readonly object keyLock = new object();
- static RSACryptoServiceProvider? hostKey;
+ static RSACryptoServiceProvider? hostKey, identityKey;
+ /// <summary>Where this computer keeps the key it is known by as a host ("" keeps it for this game start only).</summary>
+ public static string IdentityPath = "";
 
- /// <summary>Makes the host's key (it takes a moment), once per game start. Safe to call from any thread.</summary>
- static RSACryptoServiceProvider HostKey() {
-  lock (keyLock) {
-   if (hostKey == null) {
-    var key = new RSACryptoServiceProvider(KeyBits) { PersistKeyInCsp = false };
-    key.ExportCspBlob(false);
-    hostKey = key;
+ /// <summary>On the guest's side: which host answered, as a fingerprint of its identity key ("" on the host).</summary>
+ public string HostId { get; private set; } = "";
+
+ static RSACryptoServiceProvider NewKey() {
+  var key = new RSACryptoServiceProvider(KeyBits) { PersistKeyInCsp = false };
+  key.ExportCspBlob(false);
+  return key;
+ }
+
+ static RSACryptoServiceProvider Identity() {
+  if (identityKey != null) return identityKey;
+  try {
+   if (IdentityPath.Length > 0 && File.Exists(IdentityPath)) {
+    var kept = new RSACryptoServiceProvider { PersistKeyInCsp = false };
+    kept.ImportCspBlob(File.ReadAllBytes(IdentityPath));
+    if (kept.KeySize >= KeyBits && !kept.PublicOnly) return identityKey = kept;
    }
-   return hostKey;
-  }
+  } catch (Exception e) when (e is CryptographicException || e is IOException || e is UnauthorizedAccessException) { }
+  var made = NewKey();
+  try { if (IdentityPath.Length > 0) File.WriteAllBytes(IdentityPath, made.ExportCspBlob(true)); }
+  catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+  return identityKey = made;
+ }
+
+ /// <summary>Makes the host's keys (it takes a moment). Safe to call from any thread.</summary>
+ static RSACryptoServiceProvider HostKey() {
+  lock (keyLock) { Identity(); return hostKey ??= NewKey(); }
  }
  public static void PrepareHostKey() => System.Threading.ThreadPool.QueueUserWorkItem(_ => { try { HostKey(); } catch { } });
+
+ static byte[] Signed(byte[] sessionKey, byte[] nonce) {
+  var label = Encoding.ASCII.GetBytes("RimCoop host");
+  var all = new byte[label.Length + nonce.Length + sessionKey.Length];
+  Buffer.BlockCopy(label, 0, all, 0, label.Length);
+  Buffer.BlockCopy(nonce, 0, all, label.Length, nonce.Length);
+  Buffer.BlockCopy(sessionKey, 0, all, label.Length + nonce.Length, sessionKey.Length);
+  return all;
+ }
+
+ static byte[] Random(int count) {
+  var bytes = new byte[count];
+  using (var random = RandomNumberGenerator.Create()) random.GetBytes(bytes);
+  return bytes;
+ }
+
+ static byte[] Join(byte[] a, byte[] b) {
+  var all = new byte[a.Length + b.Length];
+  Buffer.BlockCopy(a, 0, all, 0, a.Length);
+  Buffer.BlockCopy(b, 0, all, a.Length, b.Length);
+  return all;
+ }
 
  /// <summary>Host side. Null when the other side did not ask for encryption; <paramref name="first"/> then holds
  /// the four bytes already read from the connection.</summary>
@@ -39,30 +82,44 @@ public sealed class SecureStream : Stream {
   first = Exact(inner, 4);
   if (!Same(first, Magic)) return null;
   var key = HostKey();
-  byte[] publicKey, secret;
-  lock (keyLock) publicKey = key.ExportCspBlob(false);
+  var nonce = Random(NonceSize);
+  byte[] identity, sessionKey, signature, secret;
+  lock (keyLock) {
+   identity = identityKey!.ExportCspBlob(false);
+   sessionKey = key.ExportCspBlob(false);
+   signature = identityKey.SignData(Signed(sessionKey, nonce), "SHA256");
+  }
   inner.Write(Magic, 0, 4);
-  WriteBlock(inner, publicKey);
+  WriteBlock(inner, identity); WriteBlock(inner, sessionKey); WriteBlock(inner, nonce); WriteBlock(inner, signature);
   var sealedSecret = ReadBlock(inner, 1024);
   lock (keyLock) secret = key.Decrypt(sealedSecret, true);
   if (secret.Length != SecretSize) throw new InvalidDataException("Invalid encryption secret");
-  return new SecureStream(inner, secret, host: true);
+  return new SecureStream(inner, Join(secret, nonce), host: true);
  }
 
- /// <summary>Guest side. Null when the host does not encrypt (an older RimCoop).</summary>
+ /// <summary>Guest side. Null when the host does not speak this encryption (another RimCoop version).</summary>
  public static SecureStream? Connect(Stream inner) {
   inner.Write(Magic, 0, 4);
   inner.Flush();
   if (!Same(Exact(inner, 4), Magic)) return null;
-  var publicKey = ReadBlock(inner, 1024);
-  var secret = new byte[SecretSize];
-  using (var random = RandomNumberGenerator.Create()) random.GetBytes(secret);
+  var identity = ReadBlock(inner, 1024);
+  var sessionKey = ReadBlock(inner, 1024);
+  var nonce = ReadBlock(inner, NonceSize);
+  var signature = ReadBlock(inner, 1024);
+  using (var known = new RSACryptoServiceProvider { PersistKeyInCsp = false }) {
+   known.ImportCspBlob(identity);
+   if (known.KeySize < KeyBits) throw new InvalidDataException("Weak host key");
+   if (nonce.Length != NonceSize || !known.VerifyData(Signed(sessionKey, nonce), "SHA256", signature)) throw new InvalidDataException("The host's signature does not match its key");
+  }
+  var secret = Random(SecretSize);
   using (var rsa = new RSACryptoServiceProvider { PersistKeyInCsp = false }) {
-   rsa.ImportCspBlob(publicKey);
+   rsa.ImportCspBlob(sessionKey);
    if (rsa.KeySize < KeyBits) throw new InvalidDataException("Weak host key");
    WriteBlock(inner, rsa.Encrypt(secret, true));
   }
-  return new SecureStream(inner, secret, host: false);
+  string id;
+  using (var sha = SHA256.Create()) id = BitConverter.ToString(sha.ComputeHash(identity)).Replace("-", "");
+  return new SecureStream(inner, Join(secret, nonce), host: false) { HostId = id };
  }
 
  readonly Stream inner;

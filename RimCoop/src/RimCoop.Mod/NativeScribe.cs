@@ -103,6 +103,7 @@ internal static class ScribeSync {
   // The saved object is the document's root element ("saveable"); loading looks for it under a parent.
   var doc = new XmlDocument();
   doc.LoadXml("<root>" + xml + "</root>");
+  Check(doc);
   T? result = null;
   try {
    Scribe.loader.curXmlParent = doc.DocumentElement;
@@ -122,6 +123,12 @@ internal static class ScribeSync {
    Scribe.mode = LoadSaveMode.Inactive;
   }
   return result;
+ }
+
+ /// <summary>Refuses XML that names an object a save never holds.</summary>
+ internal static void Check(XmlDocument doc) {
+  if (!CommandTypes.ClassesAllowed(doc.DocumentElement!, name => GenTypes.GetTypeInAnyAssembly(name), typeof(IExposable)))
+   throw new InvalidDataException("The synchronized object names a type that a save does not hold");
  }
 
  /// <summary>What a loaded object may refer to: things (also held ones), world pawns, factions, maps, world objects,

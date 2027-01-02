@@ -456,6 +456,11 @@ public sealed class CoopMenuWindow : Window {
      Find.WindowStack.Add(new Dialog_ModSync(Session.HostModList!, Session.ModDiff!));
     y += 40f;
    }
+   if (Session.HostKeyChanged) {
+    if (Widgets.ButtonText(new Rect(0f, y, Math.Min(view.width, 420f), 34f), T("HostKey.Trust")))
+     Find.WindowStack.Add(Dialog_MessageBox.CreateConfirmation(T("HostKey.Confirm"), Session.TrustNewHostKey, true));
+    y += 40f;
+   }
    y += Colored(new Rect(0f, y, view.width, 2000f), T("JoinRefused") + "\n" + RefusalText(), Bad) + 6f;
   } else if (problem.Length > 0 && kind != JoinHelpers.Kind.Empty) y += Colored(new Rect(0f, y, view.width, 40f), problem, Subtle) + 6f;
   else {

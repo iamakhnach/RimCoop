@@ -636,6 +636,7 @@ internal static class SetupMirror {
   if (Scribe.mode != LoadSaveMode.Inactive) return null;
   var doc = new XmlDocument();
   doc.LoadXml("<root>" + xml + "</root>");
+  ScribeSync.Check(doc);
   T? result = null;
   string? error = null;
   Silent++; silenced = 0;

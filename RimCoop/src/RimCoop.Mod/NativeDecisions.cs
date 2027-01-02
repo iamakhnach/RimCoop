@@ -228,6 +228,8 @@ public sealed class RimCoopSettings : ModSettings {
  public string knownGuests = "";
  /// <summary>This player's permanent key, made once: the hosts that let this player in recognize it by it.</summary>
  public string guestKey = "";
+ /// <summary>Guest: the identity of each host joined by address, "address:port|fingerprint" per line, newest first.</summary>
+ public string hostKeys = "";
  /// <summary>Guest: hosts joined by address are remembered for one-click joining.</summary>
  public bool rememberHosts = true;
  /// <summary>This player only: other players' cursors and selection frames on the map, and the strip with their names.</summary>
@@ -313,6 +315,7 @@ public sealed class RimCoopSettings : ModSettings {
   Scribe_Values.Look(ref hideSetup, "hideSetup", false);
   Scribe_Values.Look(ref knownGuests, "knownGuests", "");
   Scribe_Values.Look(ref guestKey, "guestKey", "");
+  Scribe_Values.Look(ref hostKeys, "hostKeys", "");
   Scribe_Values.Look(ref rememberHosts, "rememberHosts", true);
   Scribe_Values.Look(ref showCursors, "showCursors", true);
   Scribe_Values.Look(ref showPlayerStrip, "showPlayerStrip", true);

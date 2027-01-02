@@ -14,7 +14,7 @@ using Frame=RimCoop.Core.Frame;
 
 namespace RimCoop {
 public sealed class CoopMod : Mod {
- public CoopMod(ModContentPack content):base(content){CoopLog.Init();CoopLog.ModList();HashSeedDeterminism.Apply();RimCoopSettings.Current=GetSettings<RimCoopSettings>();LogAutoOpen.Apply();ApplyPatches();Log.Message("[RimCoop] Initialized; patches follow when the game has loaded; protocol "+Wire.Version);}
+ public CoopMod(ModContentPack content):base(content){CoopLog.Init();SecureStream.IdentityPath=System.IO.Path.Combine(GenFilePaths.ConfigFolderPath,"RimCoop_HostKey.bin");CoopLog.ModList();HashSeedDeterminism.Apply();RimCoopSettings.Current=GetSettings<RimCoopSettings>();LogAutoOpen.Apply();ApplyPatches();Log.Message("[RimCoop] Initialized; patches follow when the game has loaded; protocol "+Wire.Version);}
  // PatchAll aborts on the first incompatible target, which silently disables the whole mod
  // when RimWorld changes one method signature. Apply each class independently instead.
  /// <summary>A patch class whose targets could not all be patched at once: each target on its own.</summary>
@@ -225,7 +225,7 @@ public static partial class Session {
   Stop();Refusal=null;HostModList=null;ModDiff=null;NoteJoin(address,port,token);joinTarget=new JoinTarget{Address=address,Port=port,Token=token};StartConnecting();
   CoopLog.SessionStarted("GUEST","joining "+address+(SteamTransport.TryParseAddress(address,out _)?"":":"+port));
  }
- static void StartConnecting(){var target=joinTarget!;string hash=Fingerprint();Status="Connecting…";CoopLog.Write("NET","Connecting to "+target.Address+(SteamTransport.TryParseAddress(target.Address,out _)?" (Steam)":":"+target.Port));HostAdmission.PrepareHello(SteamTransport.TryParseAddress(target.Address,out _)?target.Address:target.Address+":"+target.Port);connecting=SteamTransport.TryParseAddress(target.Address,out ulong steamHost)?Task.Run(()=>SteamTransport.Connect(steamHost,target.Token,hash)):Task.Run(()=>Listener.Connect(target.Address,target.Port,target.Token,hash));}
+ static void StartConnecting(){var target=joinTarget!;string hash=Fingerprint();Status="Connecting…";CoopLog.Write("NET","Connecting to "+target.Address+(SteamTransport.TryParseAddress(target.Address,out _)?" (Steam)":":"+target.Port));HostAdmission.PrepareHello(SteamTransport.TryParseAddress(target.Address,out _)?target.Address:target.Address+":"+target.Port);var trusted=HostCheck(target.Address,target.Port);connecting=SteamTransport.TryParseAddress(target.Address,out ulong steamHost)?Task.Run(()=>SteamTransport.Connect(steamHost,target.Token,hash)):Task.Run(()=>Listener.Connect(target.Address,target.Port,target.Token,hash,trusted));}
  /// <summary>The connection to the host was lost during a shared game: this player's copy (complete up to the
  /// last step) is saved, so the colony can be continued — for example by hosting it.</summary>
  static string SaveGuestBackup(){
@@ -251,7 +251,9 @@ public static partial class Session {
   if(c.Action==ActionKind.Dialog)return c.Value==(int)DialogSync.Op.Job;
   if(c.Action!=ActionKind.Gizmo&&!(c.Action==ActionKind.Edit&&c.Value==(int)EditWatch.Op.Fields))return false;
   var target=EditAddress.Resolve(c.Def);
-  return target is Pawn||target is RimWorld.Pawn_PlayerSettings||target is RimWorld.Pawn_TrainingTracker||target is RimWorld.Pawn_GuestTracker;
+  return target is Pawn||target is RimWorld.Pawn_PlayerSettings||target is RimWorld.Pawn_TrainingTracker||target is RimWorld.Pawn_GuestTracker
+   ||target is RimWorld.Pawn_PsychicEntropyTracker||target is Gene||target is MechanitorControlGroup||target is ThingComp{parent:Pawn}
+   ||c.Def.StartsWith("ppart:",StringComparison.Ordinal);
  }
  /// <summary>Host: the permission boxes are remembered for the next session.</summary>
  public static void KeepPermissions(){
@@ -356,7 +358,7 @@ public static partial class Session {
 #endif
    UpdatePauseNotice();
    DesignationBatcher.Flush();
-   if(connecting!=null&&connecting.IsCompleted){var done=connecting;connecting=null;if(done.IsFaulted){var failure=done.Exception!.GetBaseException();var why=failure.Message;Log.Message("[RimCoop] Could not connect to "+joinTarget?.Address+":"+joinTarget?.Port+": "+why);
+   if(connecting!=null&&connecting.IsCompleted){var done=connecting;connecting=null;KeepSeenHostKey();if(done.IsFaulted){var failure=done.Exception!.GetBaseException();var why=failure.Message;Log.Message("[RimCoop] Could not connect to "+joinTarget?.Address+":"+joinTarget?.Port+": "+why);
     // The host answered and refused (other game or mods, wrong code): retrying cannot help.
     if(failure is System.IO.InvalidDataException||failure is JoinRefusedException||failure is ProtocolMismatchException){var refusal=failure as JoinRefusedException??(failure is ProtocolMismatchException pm?new JoinRefusedException(Wire.RefuseProtocol,pm.Remote+"||",Array.Empty<byte>()):new JoinRefusedException("",why,Array.Empty<byte>()));JoinRefused=ExplainRefusal(refusal);joinTarget=null;Status="Offline";Log.Message("[RimCoop] Join refused ("+refusal.Code+"): "+JoinRefused);}
     else ScheduleRetry(why,neverConnected:true);}else{client=done.Result;SendProfile(client);retryDelay=1;retryingSince=-1;Status="Connected; waiting for host snapshot";CoopLog.Write("NET","Connected to the host; waiting for the colony");nextPing=0;}}

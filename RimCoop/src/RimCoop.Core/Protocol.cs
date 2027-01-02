@@ -21,7 +21,7 @@ public sealed class ColonyView {
  public List<PawnView> Pawns = new List<PawnView>();
 }
 public static class Wire {
- public const int Version=88, MaxFrame=1024*1024, MaxPawns=4096;
+ public const int Version=89, MaxFrame=1024*1024, MaxPawns=4096;
  const int Magic=0x52434F50;
  public static byte[] Payload(Action<BinaryWriter> write) {
   using(var s=new MemoryStream()) { using(var w=new BinaryWriter(s,Encoding.UTF8,true)) write(w); return s.ToArray(); }
@@ -99,6 +99,8 @@ public static class Wire {
  }
  /// <summary>Why a host refuses a join. The guest shows each in its own words (and language).</summary>
  public const string RefuseCode="room-code", RefuseMods="mods", RefuseProtocol="protocol", RefuseHandshake="handshake", RefuseFull="full", RefuseDeclined="declined", RefuseKicked="kicked", RefuseStopped="stopped";
+ /// <summary>Decided by the guest: another host key than this address had before.</summary>
+ public const string RefuseHostKey="host-key";
  const string RefusalMark="RIMCOOP-REFUSED";
  /// <summary>A refusal: a code, a detail (for "protocol": the host's protocol and RimCoop version) and extra data (for "mods": the host's mod list).</summary>
  public static byte[] Refusal(string code,string detail,byte[]? extra=null)=>Payload(w=>{Text(w,RefusalMark+"\t"+code+"\t"+detail);var x=extra??Array.Empty<byte>();w.Write(x.Length);w.Write(x);});
@@ -123,9 +125,11 @@ public static class Wire {
  }
  public static void ReadSettingsFrames(Stream s,JoinRefusedException into){
   try{
+   long total=0;
    for(int i=0;i<ModListWire.MaxMods*4;i++){
     var f=Read(s);
-    if(f.Kind!=Kind.ModSettings||f.Payload.Length==0)break;
+    // The sender stops at the same size: more than this is not from RimCoop.
+    if(f.Kind!=Kind.ModSettings||f.Payload.Length==0||(total+=f.Payload.Length)>16L*1024*1024)break;
     into.Settings.Add(f.Payload);
    }
   }catch(Exception){}

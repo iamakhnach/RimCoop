@@ -76,6 +76,7 @@ public static partial class Session {
    case Wire.RefuseKicked: return CoopUi.T("Refused.Kicked");
    case Wire.RefuseFull: return CoopUi.T("Refused.Full");
    case Wire.RefuseStopped: return CoopUi.T("Refused.Stopped");
+   case Wire.RefuseHostKey: return CoopUi.T("Refused.HostKey");
    case Wire.RefuseProtocol: {
     var p = e.Detail.Split('|');
     string host = p.Length > 1 && p[1].Length > 0 ? p[1] : (p.Length > 0 ? "#" + p[0] : "?");
@@ -86,9 +87,12 @@ public static partial class Session {
     try {
      Fingerprint();
      HostModList = e.Extra.Length > 0 ? ModListWire.Decode(e.Extra) : null;
+     // A few compressed kilobytes can unpack to many megabytes: what is kept has a limit.
+     long unpacked = 0;
      if (HostModList != null) foreach (var frame in e.Settings) {
       try {
        var file = ModListWire.DecodeSettingsFile(frame);
+       if ((unpacked += file.Content.Length) > 96L * 1024 * 1024) break;
        var entry = HostModList.Settings.FirstOrDefault(x => x.Key == file.Key && x.Hash == file.Hash);
        if (entry != null) entry.Content = file.Content;
       } catch (Exception x) { Log.Warning("[RimCoop] A settings file of the host could not be read: " + x.Message); }

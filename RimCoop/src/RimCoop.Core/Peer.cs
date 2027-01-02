@@ -365,12 +365,15 @@ public sealed class Listener : IDisposable {
    if(!request.Wait(AskTimeoutMs)||Volatile.Read(ref closed)!=0){request.Answer(false);throw new JoinRefusedException(Wire.RefuseDeclined,"",Array.Empty<byte>());}
   }finally{Interlocked.Decrement(ref asking);}
  }
- public static Peer Connect(string address,int port,string token,string fingerprint){
+ /// <param name="trustedHost">Given the host's identity (<see cref="SecureStream.HostId"/>), false stops the join.</param>
+ public static Peer Connect(string address,int port,string token,string fingerprint,Func<string,bool>? trustedHost=null){
   var c=new TcpClient();connecting=c;try{
    var task=c.ConnectAsync(address,port);if(!task.Wait(5000))throw new IOException("Connection timeout");
    // The first answer may wait for the host's key to be made.
    c.ReceiveTimeout=20000;c.SendTimeout=5000;
    var s=SecureStream.Connect(c.GetStream())??throw new JoinRefusedException(Wire.RefuseProtocol,"≤63||",Array.Empty<byte>());
+   // Before anything of this player is sent: is this the host that answered at this address before?
+   if(trustedHost!=null&&!trustedHost(s.HostId))throw new JoinRefusedException(Wire.RefuseHostKey,s.HostId,Array.Empty<byte>());
    c.ReceiveTimeout=5000;
    Wire.Write(s,new Frame{Kind=Kind.Hello,Sequence=1,Payload=Wire.Hello(token,fingerprint)});
    var reply=Wire.Read(s);

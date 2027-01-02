@@ -817,6 +817,9 @@
   <RimCoop.HostRefused.Kicked>A player you removed tried to come back and was turned away.</RimCoop.HostRefused.Kicked>
   <RimCoop.Refused.Full>The host’s game has no free place.</RimCoop.Refused.Full>
   <RimCoop.HostRefused.Full>A player did not enter: there is no free place.</RimCoop.HostRefused.Full>
+  <RimCoop.Refused.HostKey>The host at this address is not the one you joined before. Nothing was sent to it.</RimCoop.Refused.HostKey>
+  <RimCoop.HostKey.Trust>It is my friend: join</RimCoop.HostKey.Trust>
+  <RimCoop.HostKey.Confirm>This address now shows another host key. That happens when your friend reinstalled the game or moved to another computer, or when another person uses the address now. It can also mean someone is intercepting the connection.\n\nAsk your friend before going on. Trust the new key and join?</RimCoop.HostKey.Confirm>
   <RimCoop.Refused.Stopped>The host’s shared game has stopped after a synchronization error. Ask the host to load a save or host again, then join.</RimCoop.Refused.Stopped>
   <RimCoop.HostRefused.Stopped>A player did not enter: the shared game has stopped. Load a save or host again.</RimCoop.HostRefused.Stopped>
   <RimCoop.Host.HideSetup>Hide colony creation from players</RimCoop.Host.HideSetup>
