@@ -12,8 +12,7 @@
 | --- | --- |
 | Вместе, с базовой игрой и любыми официальными дополнениями | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) и [RimCoop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867942622) |
 | Вместе, со сторонними модами | Добавьте [RimCoop Connector](https://steamcommunity.com/sharedfiles/filedetails/?id=3854182247) той же версии, что и RimCoop. [Как проверить свою сборку](RimCoopConnector/README.md) |
-| В одиночку, с новым меню модов | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) и [Mod Window Redux](https://steamcommunity.com/sharedfiles/filedetails/?id=3857541233) (с новой консолью). [Это меню и консоль уже входят в RimCoop](ModWindowRedux/README.md) |
-| Только мини-карту и превью карты тайла, без кооператива | Harmony и [Minimap & Map Preview](MinimapAndPreview/README.md), пока не проверен в игре |
+| В одиночку, с новым меню модов | [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) и [Mod Window Redux](https://steamcommunity.com/sharedfiles/filedetails/?id=3857541233) (с новой консолью). Это меню и консоль уже входят в RimCoop |
 
 Подпишитесь на нужные моды в Мастерской Steam. Если страница пока закрыта, попросите у хоста готовую сборку. **Архив «Download ZIP» с GitHub для установки не подходит.**
 

@@ -1,16 +1,12 @@
 #!/bin/bash
 # Builds RimCoop (Release) and fully replaces the mod in the game's Mods folder, and nowhere else.
-# Mod Window Redux (the redesigned Mods page, a separate mod) is installed with --window, to
-# Mods/ModWindowRedux; once installed it is updated on every run.
 # RimCoop Connector (support of third-party mods) is installed with --connector, to Mods/RimCoopConnector;
 # once installed it is updated on every run, since both mods must have one version.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CONNECTOR=0
-WINDOW=0
 for arg in "$@"; do
   [ "$arg" = "--connector" ] && CONNECTOR=1
-  [ "$arg" = "--window" ] && WINDOW=1
 done
 
 # The game: RIMWORLD_DIR, else the first Steam library (macOS, Linux, Steam Deck) that has RimWorld.
@@ -103,28 +99,4 @@ if [ "$CONNECTOR" = 1 ]; then
     [ -f "$ROOT/../RimCoopConnector/Mod/About/PublishedFileId.txt" ] && cp "$ROOT/../RimCoopConnector/Mod/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
     echo "Installed -> $t"
   done
-fi
-
-# Mod Window Redux: when asked for, or when a copy is already installed. With RimCoop active it does nothing.
-for d in "$MODS"/*/; do
-  is_mod "$d/About/About.xml" stickeers.modwindowredux && WINDOW=1
-done
-if [ "$WINDOW" = 1 ]; then
-  dotnet build "$ROOT/../ModWindowRedux/src/ModWindowRedux/ModWindowRedux.csproj" -c Release "-p:RimWorldManaged=$MANAGED"
-  TARGETS=()
-  for d in "$MODS"/*/; do
-    is_mod "$d/About/About.xml" stickeers.modwindowredux && TARGETS+=("${d%/}")
-  done
-  [ ${#TARGETS[@]} -eq 0 ] && TARGETS=("$MODS/ModWindowRedux")
-  for t in "${TARGETS[@]}"; do
-    case "$t" in */Mods/*) ;; *) echo "Refusing to touch $t"; exit 1;; esac
-    mkdir -p "$t"
-    if [ -f "$t/About/PublishedFileId.txt" ] && [ ! -f "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt" ]; then
-      cp "$t/About/PublishedFileId.txt" "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt"
-    fi
-    rsync -a --delete --exclude '.DS_Store' --exclude 'About/PublishedFileId.txt' "$ROOT/../ModWindowRedux/Mod/" "$t/"
-    [ -f "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt" ] && cp "$ROOT/../ModWindowRedux/Mod/About/PublishedFileId.txt" "$t/About/PublishedFileId.txt"
-    echo "Installed -> $t"
-  done
-  echo "NOTE: Mod Window Redux does nothing while RimCoop is active (the window is the same)."
 fi

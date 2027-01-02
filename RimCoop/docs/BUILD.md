@@ -21,21 +21,3 @@ RimCoop/tools/build-and-install.sh --connector   # собрать и устан�
 Библиотека Multiplayer API в `RimCoop/lib`.
 
 Как автору сделать свой мод кооперативным: [`ExampleCoopMod`](../../ExampleCoopMod/src/README.md).
-
-## Mod Window Redux
-
-Новое окно модов игры, отдельный мод. От RimCoop не зависит. Включить можно оба: при включённом RimCoop этот мод ничего не делает. Описание: [`MOD-WINDOW.md`](MOD-WINDOW.md).
-
-| Папка | Что внутри |
-|---|---|
-| `src/ModWindowRedux` | код мода |
-| `Mod` | файлы мода: `About`, `Languages`; DLL в `Assemblies` появляется при сборке |
-
-Из корня репозитория:
-
-```bash
-dotnet build ModWindowRedux/src/ModWindowRedux/ModWindowRedux.csproj -c Release
-RimCoop/tools/build-and-install.sh --window   # ставит и RimCoop
-```
-
-Окно — копия кода из RimCoop (`RimCoop/src/RimCoop.Mod/Mod*.cs`): правки нужно вносить в оба места.

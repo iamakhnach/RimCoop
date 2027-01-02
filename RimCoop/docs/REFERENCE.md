@@ -186,9 +186,9 @@
 | `src/RimCoop.Mod` | сам мод: патчи Harmony, интерфейс, синхронизация действий |
 | `Mod` | файлы RimCoop: `About`, `Defs`, `Languages`; DLL в `Assemblies` появляются при сборке |
 | `docs` | устройство lockstep и окна модов, список модов, история изменений |
-| `tools` | сборка и установка всех трёх модов |
+| `tools` | сборка и установка RimCoop и Connector |
 
-Соседние папки: [`RimCoopConnector`](../../RimCoopConnector/README.md) и [`ModWindowRedux`](../../ModWindowRedux/README.md).
+Соседняя папка: [`RimCoopConnector`](../../RimCoopConnector/README.md).
 Команды ниже запускаются из папки `RimCoop`.
 
 Нужны .NET SDK и установленная RimWorld (сборка ссылается на её DLL).
